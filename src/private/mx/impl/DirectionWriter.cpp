@@ -1477,6 +1477,14 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         harmony.setPrintFrame(myConverter.convert(printFrameChord->printFrame));
     }
 
+    // The font also belongs to the whole <harmony>. Take it from the first chord that states one.
+    const auto fontChord = std::find_if(chords.cbegin(), chords.cend(),
+                                        [](const api::ChordData &c) { return c.fontData != api::FontData{}; });
+    if (fontChord != chords.cend())
+    {
+        setAttributesFromFontData(fontChord->fontData, harmony);
+    }
+
     // The level and footnote also belong to the whole <harmony>; each comes from the first chord
     // that has one. A later chord with a different one is reported.
     const auto levelChord =
@@ -1526,6 +1534,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             core::Numeral numeral{};
             core::NumeralRoot numeralRoot{};
             numeralRoot.setValue(core::NumeralValue{chordIter->numeralRoot});
+            setAttributesFromFontData(chordIter->componentFonts.numeralRoot, numeralRoot);
 
             if (!chordIter->numeralRootText.empty())
             {
@@ -1538,6 +1547,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             {
                 core::HarmonyAlter numeralAlter{};
                 numeralAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->numeralAlter)}});
+                setAttributesFromFontData(chordIter->componentFonts.numeralAlter, numeralAlter);
                 numeral.setNumeralAlter(numeralAlter);
             }
 
@@ -1579,6 +1589,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         case api::HarmonyChordSource::function: {
             core::StyleText function{};
             function.setValue(chordIter->functionText);
+            setAttributesFromFontData(chordIter->componentFonts.function, function);
             grp.setChoice(core::HarmonyChordGroupChoice::function(function));
             break;
         }
@@ -1595,12 +1606,14 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             core::RootStep rootStep{};
             rootStep.setValue(myConverter.convert(step));
             rootStep.setText(chordIter->rootText);
+            setAttributesFromFontData(chordIter->componentFonts.root, rootStep);
             root.setRootStep(rootStep);
 
             if (chordIter->rootAlter != 0)
             {
                 core::HarmonyAlter rootAlter{};
                 rootAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->rootAlter)}});
+                setAttributesFromFontData(chordIter->componentFonts.rootAlter, rootAlter);
                 root.setRootAlter(rootAlter);
             }
 
@@ -1615,12 +1628,14 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             core::BassStep bassStep{};
             bassStep.setValue(myConverter.convert(chordIter->bass));
             bassStep.setText(chordIter->bassText);
+            setAttributesFromFontData(chordIter->componentFonts.bass, bassStep);
             bass.setBassStep(bassStep);
 
             if (chordIter->bassSeparator.has_value())
             {
                 core::StyleText bassSeparator{};
                 bassSeparator.setValue(*chordIter->bassSeparator);
+                setAttributesFromFontData(chordIter->componentFonts.bassSeparator, bassSeparator);
                 bass.setBassSeparator(bassSeparator);
             }
 
@@ -1633,6 +1648,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             {
                 core::HarmonyAlter bassAlter{};
                 bassAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->bassAlter)}});
+                setAttributesFromFontData(chordIter->componentFonts.bassAlter, bassAlter);
                 bass.setBassAlter(bassAlter);
             }
 
@@ -1643,6 +1659,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         {
             core::Inversion inversion{};
             inversion.setValue(core::NonNegativeInteger{chordIter->inversion});
+            setAttributesFromFontData(chordIter->componentFonts.inversion, inversion);
             reportAdjusted(myDiagnostics, cursorLocation(myCursor), "harmony inversion", chordIter->inversion,
                            inversion.value().value());
             grp.setInversion(inversion);
@@ -1651,6 +1668,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         const auto k = myConverter.convert(chordIter->chordKind);
         core::Kind kind{};
         kind.setValue(k);
+        setAttributesFromFontData(chordIter->componentFonts.kind, kind);
 
         if (chordIter->text.has_value())
         {
@@ -1751,6 +1769,9 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 break;
             }
 
+            setAttributesFromFontData(extension.componentFonts.type, degreeType);
+            setAttributesFromFontData(extension.componentFonts.value, degreeValue);
+            setAttributesFromFontData(extension.componentFonts.alter, degreeAlter);
             degree.setDegreeType(degreeType);
             degree.setDegreeValue(degreeValue);
             degree.setDegreeAlter(degreeAlter);

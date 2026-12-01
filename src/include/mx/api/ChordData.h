@@ -5,6 +5,7 @@
 #pragma once
 
 #include "mx/api/ApiCommon.h"
+#include "mx/api/FontData.h"
 #include "mx/api/FootnoteData.h"
 #include "mx/api/LevelData.h"
 #include "mx/api/MiscData.h"
@@ -83,6 +84,28 @@ enum class ExtensionAlter
     doubleSharp
 };
 
+// The fonts of the pieces of a chord-symbol degree, such as the "add", the sharp, and the "9" of
+// "add#9". Leave a piece's font unspecified to print it in the chord symbol's font.
+class ExtensionComponentFonts
+{
+  public:
+    ExtensionComponentFonts();
+
+    // The degree number, such as the 9 of "#9".
+    FontData value;
+    // The accidental before the degree number, such as the sharp of "#9".
+    FontData alter;
+    // The word that says what the degree does, such as "add" or "omit".
+    FontData type;
+};
+
+MXAPI_EQUALS_BEGIN(ExtensionComponentFonts)
+MXAPI_EQUALS_MEMBER(value)
+MXAPI_EQUALS_MEMBER(alter)
+MXAPI_EQUALS_MEMBER(type)
+MXAPI_EQUALS_END;
+MXAPI_NOT_EQUALS_AND_VECTORS(ExtensionComponentFonts);
+
 class Extension
 {
   public:
@@ -92,6 +115,8 @@ class Extension
     ExtensionAlter extensionAlter;
     ExtensionNumber extensionNumber;
     Bool printObject;
+    // Fonts for the pieces of this degree that print differently from the rest of the chord symbol.
+    ExtensionComponentFonts componentFonts;
 
     inline int getAlterValue() const
     {
@@ -141,6 +166,7 @@ MXAPI_EQUALS_MEMBER(extensionType)
 MXAPI_EQUALS_MEMBER(extensionAlter)
 MXAPI_EQUALS_MEMBER(extensionNumber)
 MXAPI_EQUALS_MEMBER(printObject)
+MXAPI_EQUALS_MEMBER(componentFonts)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(Extension);
 
@@ -246,6 +272,51 @@ enum class BassArrangement
     diagonal
 };
 
+// The fonts of the pieces of a chord symbol, for a symbol whose pieces do not all print in the same
+// font. A chord symbol often prints its accidentals in a music font and its letters in a text font,
+// or its suffix in a smaller size than its root. Leave a piece's font unspecified to print it in the
+// chord symbol's font (ChordData::fontData).
+class ChordComponentFonts
+{
+  public:
+    ChordComponentFonts();
+
+    // The root's letter, or its rootText, such as the C of "C#m7".
+    FontData root;
+    // The accidental after the root, such as the sharp of "C#m7".
+    FontData rootAlter;
+    // The chord kind's text after the root, such as the "m7" of "C#m7".
+    FontData kind;
+    // The bass note's letter, or its bassText, such as the G of "C/G".
+    FontData bass;
+    // The accidental after the bass note, such as the flat of "C/Bb".
+    FontData bassAlter;
+    // The text between the chord and its bass note, such as the "/" of "C/G" or the "on" of "C on G".
+    FontData bassSeparator;
+    // The numeral of a Roman-numeral or Nashville-number chord, such as the "V" of "V7".
+    FontData numeralRoot;
+    // The accidental before the numeral, such as the flat of "bVII".
+    FontData numeralAlter;
+    // The text of a chord written with functionText.
+    FontData function;
+    // The inversion number of a chord that shows its inversion.
+    FontData inversion;
+};
+
+MXAPI_EQUALS_BEGIN(ChordComponentFonts)
+MXAPI_EQUALS_MEMBER(root)
+MXAPI_EQUALS_MEMBER(rootAlter)
+MXAPI_EQUALS_MEMBER(kind)
+MXAPI_EQUALS_MEMBER(bass)
+MXAPI_EQUALS_MEMBER(bassAlter)
+MXAPI_EQUALS_MEMBER(bassSeparator)
+MXAPI_EQUALS_MEMBER(numeralRoot)
+MXAPI_EQUALS_MEMBER(numeralAlter)
+MXAPI_EQUALS_MEMBER(function)
+MXAPI_EQUALS_MEMBER(inversion)
+MXAPI_EQUALS_END;
+MXAPI_NOT_EQUALS_AND_VECTORS(ChordComponentFonts);
+
 class ChordData
 {
   public:
@@ -325,6 +396,11 @@ class ChordData
     // value; when they differ, the first chord that is not unspecified is used.
     Bool printFrame;
     PositionData positionData;
+    // The font the chord symbol prints in. The chords of one direction share a single font, so give
+    // them all the same value; when they differ, the first chord that specifies a font is used.
+    FontData fontData;
+    // Fonts for the pieces of the chord symbol that print differently from fontData.
+    ChordComponentFonts componentFonts;
 
     // The editorial status of the chord symbol (see LevelData), for example a chord the editor
     // supplied. The chords of one direction share a single level, so give them all the same
@@ -367,6 +443,8 @@ MXAPI_EQUALS_MEMBER(hasFrameData)
 MXAPI_EQUALS_MEMBER(frameData)
 MXAPI_EQUALS_MEMBER(printFrame)
 MXAPI_EQUALS_MEMBER(positionData)
+MXAPI_EQUALS_MEMBER(fontData)
+MXAPI_EQUALS_MEMBER(componentFonts)
 MXAPI_EQUALS_MEMBER(level)
 MXAPI_EQUALS_MEMBER(footnote)
 MXAPI_EQUALS_END;

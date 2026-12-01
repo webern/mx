@@ -822,4 +822,176 @@ TEST(harmonyBassSeparatorAndArrangementEquality, HarmonyExtrasApi)
 
 T_END;
 
+// Builds a font with only a family, so each piece of a chord symbol can carry a font of its own.
+static FontData chordFontNamed(const std::string &family)
+{
+    FontData font;
+    font.fontFamily.push_back(family);
+    return font;
+}
+
+// The whole chord symbol prints in one font, written on <harmony>.
+TEST(harmonyFontRoundTrip, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &chord = chordOf(score);
+    chord.root = Step::c;
+    chord.chordKind = ChordKind::major;
+    chord.fontData = chordFontNamed("Times New Roman");
+    chord.fontData.sizeType = FontSizeType::point;
+    chord.fontData.sizePoint = 12.0;
+    chord.fontData.weight = FontWeight::bold;
+
+    const auto xml = mxtest::toXml(score);
+    const auto harmonyStart = xml.find("<harmony");
+    REQUIRE(harmonyStart != std::string::npos);
+    const auto harmonyTag = xml.substr(harmonyStart, xml.find('>', harmonyStart) - harmonyStart);
+    CHECK(harmonyTag.find("font-family=\"Times New Roman\"") != std::string::npos);
+    CHECK(harmonyTag.find("font-weight=\"bold\"") != std::string::npos);
+
+    const auto out = mxtest::roundTrip(score);
+    const auto &outChord = firstChord(out);
+    CHECK(chord.fontData == outChord.fontData);
+    CHECK(ChordComponentFonts{} == outChord.componentFonts);
+}
+
+T_END;
+
+// Each piece of a root chord with a bass, an inversion, and a degree prints in its own font.
+TEST(harmonyRootChordComponentFontsRoundTrip, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &chord = chordOf(score);
+    chord.root = Step::c;
+    chord.rootAlter = 1;
+    chord.chordKind = ChordKind::minorSeventh;
+    chord.text = "m7";
+    chord.bass = Step::g;
+    chord.bassAlter = -1;
+    chord.bassSeparator = "/";
+    chord.hasInversion = true;
+    chord.inversion = 1;
+    chord.componentFonts.root = chordFontNamed("Root Font");
+    chord.componentFonts.rootAlter = chordFontNamed("Root Alter Font");
+    chord.componentFonts.kind = chordFontNamed("Kind Font");
+    chord.componentFonts.bass = chordFontNamed("Bass Font");
+    chord.componentFonts.bassAlter = chordFontNamed("Bass Alter Font");
+    chord.componentFonts.bassSeparator = chordFontNamed("Bass Separator Font");
+    chord.componentFonts.inversion = chordFontNamed("Inversion Font");
+    Extension extension;
+    extension.extensionType = ExtensionType::add;
+    extension.extensionNumber = ExtensionNumber::ninth;
+    extension.extensionAlter = ExtensionAlter::sharp;
+    extension.componentFonts.value = chordFontNamed("Degree Value Font");
+    extension.componentFonts.alter = chordFontNamed("Degree Alter Font");
+    extension.componentFonts.type = chordFontNamed("Degree Type Font");
+    chord.extensions.push_back(extension);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("font-family=\"Kind Font\">minor-seventh</kind>") != std::string::npos);
+    CHECK(xml.find("<degree-alter font-family=\"Degree Alter Font\"") != std::string::npos);
+
+    const auto out = mxtest::roundTrip(score);
+    const auto &outChord = firstChord(out);
+    CHECK(FontData{} == outChord.fontData);
+    CHECK(chord.componentFonts == outChord.componentFonts);
+    REQUIRE(outChord.extensions.size() == 1);
+    CHECK(extension.componentFonts == outChord.extensions.front().componentFonts);
+}
+
+T_END;
+
+TEST(harmonyNumeralComponentFontsRoundTrip, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &chord = chordOf(score);
+    chord.harmonyChordSource = HarmonyChordSource::numeral;
+    chord.numeralRoot = 7;
+    chord.numeralRootText = "VII";
+    chord.hasNumeralAlter = true;
+    chord.numeralAlter = -1;
+    chord.chordKind = ChordKind::major;
+    chord.componentFonts.numeralRoot = chordFontNamed("Numeral Font");
+    chord.componentFonts.numeralAlter = chordFontNamed("Numeral Alter Font");
+
+    const auto out = mxtest::roundTrip(score);
+    CHECK(chord.componentFonts == firstChord(out).componentFonts);
+}
+
+T_END;
+
+TEST(harmonyFunctionFontRoundTrip, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &chord = chordOf(score);
+    chord.harmonyChordSource = HarmonyChordSource::function;
+    chord.functionText = "V";
+    chord.chordKind = ChordKind::major;
+    chord.componentFonts.function = chordFontNamed("Function Font");
+
+    const auto out = mxtest::roundTrip(score);
+    CHECK(chord.componentFonts == firstChord(out).componentFonts);
+}
+
+T_END;
+
+TEST(harmonyFontUnspecifiedIsNotWritten, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &chord = chordOf(score);
+    chord.root = Step::c;
+    chord.rootAlter = 1;
+    chord.chordKind = ChordKind::major;
+    chord.bass = Step::g;
+    chord.bassSeparator = "/";
+    chord.extensions.emplace_back();
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("font-") == std::string::npos);
+}
+
+T_END;
+
+// The chords of one <harmony> share its font; it comes from the first chord that states one.
+TEST(harmonyFontMultiChord, HarmonyExtrasApi)
+{
+    auto score = makeScoreWithChord();
+    auto &direction = score.parts.front().measures.front().staves.front().directions.front();
+    direction.chords.emplace_back();
+    direction.chords.emplace_back();
+    for (auto &chord : direction.chords)
+    {
+        chord.root = Step::c;
+        chord.chordKind = ChordKind::major;
+    }
+    direction.chords[1].fontData = chordFontNamed("Second");
+    direction.chords[2].fontData = chordFontNamed("Third");
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("font-family=\"Second\"") != std::string::npos);
+    CHECK(xml.find("Third") == std::string::npos);
+
+    const auto out = mxtest::roundTrip(score);
+    const auto &outDirection = out.parts.front().measures.front().staves.front().directions.front();
+    REQUIRE(outDirection.chords.size() == 3);
+    for (const auto &outChord : outDirection.chords)
+    {
+        CHECK(direction.chords[1].fontData == outChord.fontData);
+    }
+}
+
+T_END;
+
+TEST(harmonyComponentFontFromFile, HarmonyExtrasApi)
+{
+    const auto score = mxtest::MxFileRepository::loadFile("kind.3.0.xml");
+    const auto &outChord = firstChord(score);
+    REQUIRE(outChord.componentFonts.kind.fontFamily.size() == 1);
+    CHECK_EQUAL("x", outChord.componentFonts.kind.fontFamily.front());
+    CHECK(FontStyle::normal == outChord.componentFonts.kind.style);
+    CHECK(FontData{} == outChord.fontData);
+}
+
+T_END;
+
 #endif
