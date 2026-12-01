@@ -1239,11 +1239,13 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         const auto &root = choice.asRoot();
         chord.root = myConverter.convert(root.rootStep().value());
         chord.rootText = root.rootStep().text();
+        chord.componentFonts.root = getFontData(root.rootStep());
 
         if (root.rootAlter().has_value())
         {
             const double rawAlter = root.rootAlter()->value().value().value();
             chord.rootAlter = mx::utility::roundTo<double, int>(rawAlter);
+            chord.componentFonts.rootAlter = getFontData(*root.rootAlter());
             reportRounded("root-alter", rawAlter, chord.rootAlter);
         }
         break;
@@ -1252,6 +1254,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         chord.harmonyChordSource = api::HarmonyChordSource::numeral;
         const auto &numeral = choice.asNumeral();
         chord.numeralRoot = numeral.numeralRoot().value().value();
+        chord.componentFonts.numeralRoot = getFontData(numeral.numeralRoot());
 
         if (numeral.numeralRoot().text().has_value())
         {
@@ -1263,6 +1266,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
             chord.hasNumeralAlter = true;
             const double rawAlter = numeral.numeralAlter()->value().value().value();
             chord.numeralAlter = mx::utility::roundTo<double, int>(rawAlter);
+            chord.componentFonts.numeralAlter = getFontData(*numeral.numeralAlter());
             reportRounded("numeral-alter", rawAlter, chord.numeralAlter);
         }
 
@@ -1300,6 +1304,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     case core::HarmonyChordGroupChoice::Kind::function: {
         chord.harmonyChordSource = api::HarmonyChordSource::function;
         chord.functionText = choice.asFunction().value();
+        chord.componentFonts.function = getFontData(choice.asFunction());
         break;
     }
     default:
@@ -1314,6 +1319,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     chord.chordKind = myConverter.convert(kind.value());
 
     chord.text = kind.text();
+    chord.componentFonts.kind = getFontData(kind);
 
     if (kind.useSymbols().has_value())
     {
@@ -1344,10 +1350,12 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         const auto &bass = *inGrp.bass();
         chord.bass = myConverter.convert(bass.bassStep().value());
         chord.bassText = bass.bassStep().text();
+        chord.componentFonts.bass = getFontData(bass.bassStep());
 
         if (bass.bassSeparator().has_value())
         {
             chord.bassSeparator = bass.bassSeparator()->value();
+            chord.componentFonts.bassSeparator = getFontData(*bass.bassSeparator());
         }
 
         if (bass.arrangement().has_value())
@@ -1359,6 +1367,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         {
             const double rawAlter = bass.bassAlter()->value().value().value();
             chord.bassAlter = mx::utility::roundTo<double, int>(rawAlter);
+            chord.componentFonts.bassAlter = getFontData(*bass.bassAlter());
             reportRounded("bass-alter", rawAlter, chord.bassAlter);
         }
     }
@@ -1367,6 +1376,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     {
         chord.hasInversion = true;
         chord.inversion = inGrp.inversion()->value().value();
+        chord.componentFonts.inversion = getFontData(*inGrp.inversion());
     }
 
     const auto &degrees = inGrp.degree();
@@ -1467,6 +1477,10 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
             break;
         }
 
+        extension.componentFonts.type = getFontData(degree.degreeType());
+        extension.componentFonts.value = getFontData(degree.degreeValue());
+        extension.componentFonts.alter = getFontData(degree.degreeAlter());
+
         if (degree.printObject().has_value())
         {
             if (degree.printObject()->tag() == core::YesNo::Tag::yes)
@@ -1566,6 +1580,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     }
 
     chord.positionData = getPositionData(inHarmony);
+    chord.fontData = getFontData(inHarmony);
     chord.level = getLevel(inHarmony.editorial());
     chord.footnote = getFootnote(inHarmony.editorial());
 

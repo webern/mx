@@ -13,9 +13,19 @@ namespace api
 // CTOR AND COPY ///////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
+ExtensionComponentFonts::ExtensionComponentFonts() : value{}, alter{}, type{}
+{
+}
+
 Extension::Extension()
     : extensionType{ExtensionType::add}, extensionAlter{ExtensionAlter::none}, extensionNumber{ExtensionNumber::first},
-      printObject{Bool::unspecified}
+      printObject{Bool::unspecified}, componentFonts{}
+{
+}
+
+ChordComponentFonts::ChordComponentFonts()
+    : root{}, rootAlter{}, kind{}, bass{}, bassAlter{}, bassSeparator{}, numeralRoot{}, numeralAlter{}, function{},
+      inversion{}
 {
 }
 
@@ -37,7 +47,7 @@ ChordData::ChordData()
       useSymbols{Bool::unspecified}, stackDegrees{Bool::unspecified}, parenthesesDegrees{Bool::unspecified},
       bass{Step::unspecified}, bassAlter{0}, bassText{}, bassSeparator{}, bassArrangement{BassArrangement::unspecified},
       inversion{0}, hasInversion{false}, extensions{}, miscData{}, hasFrameData{false}, frameData{},
-      printFrame{Bool::unspecified}, positionData{}, level{}, footnote{}
+      printFrame{Bool::unspecified}, positionData{}, fontData{}, componentFonts{}, level{}, footnote{}
 {
 }
 
