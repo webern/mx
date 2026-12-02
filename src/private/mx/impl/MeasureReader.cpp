@@ -231,6 +231,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     myPreviousNoteBucketStaffIndex = -1;
     myVoiceGroups.clear();
     myNextVoiceBucket = 0;
+    myMeasureStyleEvents.clear();
     scanForCrossStaffBeamGroups();
 
     const auto mdcSpan = myPartwiseMeasure.musicData();
@@ -287,6 +288,9 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     myCurrentCursor.isFirstMeasureInPart = false;
 
     consolidateVoicesForAllStaves();
+    applyMeasureStyleEvents(std::move(myMeasureStyleEvents), myOutMeasureData.staves, myCurrentCursor.openMeasureStyles,
+                            myDiagnostics, measureOnlyLocation(myCurrentCursor));
+    myMeasureStyleEvents.clear();
 
     // move the data to a temp then return the temp
     auto temp = api::MeasureData{std::move(myOutMeasureData)};
@@ -895,19 +899,41 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         myCurrentCursor.ticksPerQuarter = ticksPerQuarter;
     }
 
-    // TODO - continue work on measure numbering and style etc
     for (const auto &measureStyle : inMxAttributes.measureStyle())
     {
-        if (measureStyle.choice().isMultipleRest())
+        int staffIndex = api::INDEX_UNSPECIFIED;
+        if (measureStyle.number().has_value())
         {
-            const auto &mr = measureStyle.choice().asMultipleRest();
-            myOutMeasureData.multiMeasureRest = mr.value().value();
-            myOutMeasureData.multiMeasureRestUseSymbols = api::Bool::unspecified;
-            if (mr.useSymbols().has_value())
-            {
-                myOutMeasureData.multiMeasureRestUseSymbols =
-                    mr.useSymbols()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
-            }
+            staffIndex = measureStyle.number()->value() - 1;
+        }
+
+        if (!measureStyle.choice().isMultipleRest())
+        {
+            myMeasureStyleEvents.push_back(
+                MeasureStyleEvent{myCurrentCursor.tickTimePosition, staffIndex, measureStyle.choice()});
+            continue;
+        }
+
+        const auto &mr = measureStyle.choice().asMultipleRest();
+        myOutMeasureData.multiMeasureRest = mr.value().value();
+        myOutMeasureData.multiMeasureRestUseSymbols = api::Bool::unspecified;
+        if (mr.useSymbols().has_value())
+        {
+            myOutMeasureData.multiMeasureRestUseSymbols =
+                mr.useSymbols()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
+        }
+
+        myOutMeasureData.multiMeasureRestStaffIndex.reset();
+        if (staffIndex >= myCurrentCursor.getNumStaves())
+        {
+            myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
+                                 measureLocation(myCurrentCursor),
+                                 "multiple-rest staff number " + std::to_string(staffIndex + 1) +
+                                     " is out of range; applying it to all staves");
+        }
+        else if (staffIndex >= 0)
+        {
+            myOutMeasureData.multiMeasureRestStaffIndex = staffIndex;
         }
     }
 

@@ -52,14 +52,16 @@ namespace mx
 {
 namespace impl
 {
-MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const MeasureCursor &inCursor,
-                             const ScoreWriter &inScoreWriter)
-    : myMeasureData{inMeasureData}, myOutMeasure{}, myPreviousCursor{inCursor}, myScoreWriter{inScoreWriter},
-      myPropertiesWriter{nullptr}, myConverter{}, myBarlinesIter{inMeasureData.barlines.cbegin()},
-      myBarlinesEnd{inMeasureData.barlines.cend()}, myMeasureKeysIter{inMeasureData.keys.cbegin()},
-      myMeasureKeysEnd{inMeasureData.keys.cend()}, myMeasureTransposeIter{inMeasureData.transpositions.cbegin()},
+MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const api::MeasureData *inPreviousMeasureData,
+                             const MeasureCursor &inCursor, const ScoreWriter &inScoreWriter)
+    : myMeasureData{inMeasureData}, myPreviousMeasureData{inPreviousMeasureData}, myOutMeasure{},
+      myPreviousCursor{inCursor}, myScoreWriter{inScoreWriter}, myPropertiesWriter{nullptr}, myConverter{},
+      myBarlinesIter{inMeasureData.barlines.cbegin()}, myBarlinesEnd{inMeasureData.barlines.cend()},
+      myMeasureKeysIter{inMeasureData.keys.cbegin()}, myMeasureKeysEnd{inMeasureData.keys.cend()},
+      myMeasureTransposeIter{inMeasureData.transpositions.cbegin()},
       myMeasureTransposeEnd{inMeasureData.transpositions.cend()}, myMeasureForPartIter{inMeasureData.forParts.cbegin()},
-      myMeasureForPartEnd{inMeasureData.forParts.cend()}, myHistory{inCursor}
+      myMeasureForPartEnd{inMeasureData.forParts.cend()}, myHistory{inCursor}, myMeasureStyleWrites{},
+      myMeasureStyleIter{myMeasureStyleWrites.cend()}
 {
 }
 
@@ -76,6 +78,10 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
     myMeasureKeysIter = myMeasureData.keys.cbegin();
     myMeasureTransposeIter = myMeasureData.transpositions.cbegin();
     myMeasureForPartIter = myMeasureData.forParts.cbegin();
+    myMeasureStyleWrites =
+        makeMeasureStyleWrites(myPreviousMeasureData, myMeasureData, myHistory.getCursor().getNumStaves(),
+                               myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()));
+    myMeasureStyleIter = myMeasureStyleWrites.cbegin();
 
     writeMeasureGlobals();
     writeStaves();
@@ -193,8 +199,26 @@ void MeasureWriter::writeMeasureGlobals()
 
     if (myMeasureData.multiMeasureRest > 0)
     {
-        myPropertiesWriter->writeMultipleRest(myMeasureData.multiMeasureRest, myMeasureData.multiMeasureRestUseSymbols);
+        myPropertiesWriter->writeMultipleRest(myMeasureData.multiMeasureRest, myMeasureData.multiMeasureRestUseSymbols,
+                                              myMeasureData.multiMeasureRestStaffIndex);
     }
+
+    // The measure styles that change at the opening barline, on every staff. The ones that change
+    // later are written by each staff's pass.
+    std::vector<MeasureStyleWrite> laterMeasureStyles;
+    for (auto &write : myMeasureStyleWrites)
+    {
+        if (write.tickTimePosition <= 0)
+        {
+            myPropertiesWriter->writeMeasureStyle(write.style);
+        }
+        else
+        {
+            laterMeasureStyles.push_back(std::move(write));
+        }
+    }
+    myMeasureStyleWrites = std::move(laterMeasureStyles);
+    myMeasureStyleIter = myMeasureStyleWrites.cbegin();
 
     if (!myMeasureData.timeSignature.isImplicit)
     {
@@ -273,6 +297,17 @@ void MeasureWriter::writeMeasureGlobals()
         {
             myPropertiesWriter->writeTranspose(api::INDEX_UNSPECIFIED, part.transposition.value());
         }
+    }
+}
+
+void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
+{
+    const int staffIndex = myHistory.getCursor().staffIndex;
+    while (myMeasureStyleIter != myMeasureStyleWrites.cend() && myMeasureStyleIter->staffIndex == staffIndex &&
+           myMeasureStyleIter->tickTimePosition <= inTickTimePosition)
+    {
+        myPropertiesWriter->writeMeasureStyle(myMeasureStyleIter->style);
+        ++myMeasureStyleIter;
     }
 }
 
@@ -716,6 +751,8 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 ++clefIter;
             }
 
+            writeMeasureStyles(myHistory.getCursor().tickTimePosition);
+
             for (; staffKeyIter != staffKeyEnd &&
                    staffKeyIter->tickTimePosition <= myHistory.getCursor().tickTimePosition;
                  ++staffKeyIter)
@@ -752,9 +789,11 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     bool areStaffKeysRemaining = staffKeyIter != staffKeyEnd;
     bool areMeasureTransposesRemaining = myMeasureTransposeIter != myMeasureTransposeEnd;
     bool areMeasureForPartsRemaining = myMeasureForPartIter != myMeasureForPartEnd;
+    bool areMeasureStylesRemaining = myMeasureStyleIter != myMeasureStyleWrites.cend() &&
+                                     myMeasureStyleIter->staffIndex == myHistory.getCursor().staffIndex;
 
     if (areClefsRemaining || areMeasureKeysRemaining || areStaffKeysRemaining || areMeasureTransposesRemaining ||
-        areMeasureForPartsRemaining)
+        areMeasureForPartsRemaining || areMeasureStylesRemaining)
     {
         for (; clefIter != inStaff.clefs.cend(); ++clefIter)
         {
@@ -787,6 +826,8 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         {
             myPropertiesWriter->writeForPart(*myMeasureForPartIter);
         }
+
+        writeMeasureStyles(std::numeric_limits<int>::max());
         myPropertiesWriter->flushBuffer();
     }
 

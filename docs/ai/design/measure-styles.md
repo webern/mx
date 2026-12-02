@@ -177,14 +177,17 @@ comparison, not the public headers.
 
 ### Reading
 
-`PartReader` keeps, per staff, the measure repeat and the slash-notation entry that are open at
-the end of the previous measure, and hands them to each `MeasureReader`.
+The measure cursor carries, per staff, the measure repeat and the slash-notation entry that are
+open at the end of the previous measure (`MeasureCursor::openMeasureStyles`). `MeasureReader`
+collects the measure's `<measure-style>` events with their ticks and applies them once its voices
+are consolidated (`impl/MeasureStyleFunctions.cpp`).
 
 1. At tick 0 the open styles carry in: the staff's `measureRepeat` is set, and a slash-notation
    entry opens at tick 0. A `stop` at tick 0 ends the run at the barline, so nothing carries in.
 2. `<measure-style>` elements are processed in tick order. A `start` opens a style and replaces an
-   open style of the same family, stopping it at the same tick. A `stop` closes the open style: for
-   slash notation it sets `stopTickTimePosition`.
+   open style of the same family, stopping it at the same tick. Slash notation and beat repeats are
+   one family. A `stop` closes the open style: for slash notation it sets `stopTickTimePosition`,
+   and a stop at or before the tick where the entry starts removes it.
 3. A measure repeat covers whole measures: a `start` covers the measure that holds it, and a `stop`
    at any tick ends the run before that measure.
 4. `number="n"` targets staff `n - 1`; no `number` targets every staff. An out-of-range number is
@@ -206,9 +209,10 @@ staff in the previous measure:
   measure does not have an equal one; `start` at tick 0 when this measure has one and the previous
   measure does not have an equal one. Stop precedes start.
 - Slash notation: an entry `start`s at its `tickTimePosition` unless it sits at tick 0 and
-  continues the previous measure's last entry. It `stop`s at `stopTickTimePosition` when present.
-  An entry that runs to the barline and is not continued gets its `stop` at tick 0 of the next
-  measure. The last measure of the part does not write a trailing `stop`.
+  continues the previous measure's last entry. It `stop`s at `stopTickTimePosition` when present,
+  and otherwise where the next entry of the measure begins.
+- An open last entry: when the next measure does not continue it, it gets its `stop` at tick 0 of
+  the next measure. The last measure of the part does not write a trailing `stop`.
 
 The changes are then written as `<measure-style>` elements in `<attributes>`, at tick 0 with the
 other measure-start attributes and mid-measure through the path that writes mid-measure clefs
@@ -216,9 +220,10 @@ other measure-start attributes and mid-measure through the path that writes mid-
 staff has the same list of changes, each change is written once without `number`, during the
 first staff's pass. Otherwise every change gets `number`. A one-staff part never writes `number`.
 
-`PropertiesWriter` gains `writeMeasureRepeat`, `writeSlashNotation` and a staff-number argument on
-`writeMultipleRest`; all three share one helper that wraps a `MeasureStyleChoice` in a
-`MeasureStyle`.
+`PartWriter` hands each `MeasureWriter` the previous measure, and
+`impl/MeasureStyleFunctions.cpp` turns the pair into the list of `core::MeasureStyle` elements to
+write. `PropertiesWriter` gains `writeMeasureStyle`, which the multiple rest also uses, and a
+staff-number argument on `writeMultipleRest`.
 
 Invalid values have defined results. `measures` or `slashes` below 1 is written as 1, the
 positive-integer minimum, with a diagnostic. A negative `beatDots` is written as no dots. A
@@ -247,10 +252,8 @@ feature. Each one that passes `make api-roundtrip` is pinned in `roundtrip-basel
 
 ## Plan
 
-1. Measure repeats. `MeasureRepeatData`, `StaffData::measureRepeat`, the `PartReader` carry-in,
-   the writer's per-staff change list with the numberless collapse, and
-   `MeasureData::multiMeasureRestStaffIndex`, which shares the numbered write path.
-2. Slash notation and beat repeats. `SlashNotation.h`, `StaffData::slashNotation`, mid-measure
-   placement, the slash beat and excepted voices.
-3. Denigma exports Finale's effective alternate notation per staff and measure by setting these
+1. `mx`: `MeasureRepeatData`, `SlashNotation.h`, the two `StaffData` fields,
+   `MeasureData::multiMeasureRestStaffIndex`, the reader and writer, the unit tests and the
+   round-trip pins, in one pull request.
+2. Denigma exports Finale's effective alternate notation per staff and measure by setting these
    fields, and removes the `@todo`.

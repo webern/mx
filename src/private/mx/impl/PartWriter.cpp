@@ -443,9 +443,11 @@ void PartWriter::writeMeasures(const mx::api::PartData &inPartData, core::Partwi
     }
 
     core::OneOrMore<core::PartwiseMeasure> measures{};
+    const api::MeasureData *previousMeasure = nullptr;
     for (const auto &measure : inPartData.measures)
     {
-        MeasureWriter writer{measure, cursor, myScoreWriter};
+        MeasureWriter writer{measure, previousMeasure, cursor, myScoreWriter};
+        previousMeasure = &measure;
         measures.add(writer.getPartwiseMeasure());
         cursor.isFirstMeasureInPart = false;
         ++cursor.measureIndex;

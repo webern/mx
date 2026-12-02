@@ -98,6 +98,11 @@ class MeasureData
     // Meaningful only when multiMeasureRest is greater than zero.
     Bool multiMeasureRestUseSymbols;
 
+    // Which staff of the part the multi-measure rest is drawn on, zero-based from the top staff.
+    // Meaningful only when multiMeasureRest is greater than zero. Absent means every staff, which
+    // is the usual case.
+    std::optional<int> multiMeasureRestStaffIndex;
+
     // The implicit attribute is set to "yes" for measures where the measure number should never
     // appear, such as pickup measures and the last half of mid-measure repeats. The value is "no"
     // if not specified.
@@ -154,6 +159,7 @@ MXAPI_EQUALS_MEMBER(partNameDisplay)
 MXAPI_EQUALS_MEMBER(partAbbreviationDisplay)
 MXAPI_EQUALS_MEMBER(multiMeasureRest)
 MXAPI_EQUALS_MEMBER(multiMeasureRestUseSymbols)
+MXAPI_EQUALS_MEMBER(multiMeasureRestStaffIndex)
 MXAPI_EQUALS_MEMBER(implicit)
 MXAPI_EQUALS_MEMBER(nonControlling)
 MXAPI_EQUALS_MEMBER(width)
