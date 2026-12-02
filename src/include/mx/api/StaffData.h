@@ -45,6 +45,12 @@ class StaffData
     // from staffSize. For example it might be staffSize=150, staffScaling = 100.
     double staffScaling = DOUBLE_UNSPECIFIED;
 
+    // Where in the measure the staff settings above take effect, in ticks from the start of the
+    // measure. 0, the default, puts the change at the barline. A later tick changes the staff partway
+    // through the measure, for example a staff that drops to zero lines on beat 3. The settings all
+    // change together at this one position.
+    int staffDetailsTickTimePosition = 0;
+
     std::vector<ClefData> clefs;
 
     // for the use case where key signatures
@@ -94,6 +100,7 @@ MXAPI_EQUALS_MEMBER(lineDetails)
 MXAPI_EQUALS_MEMBER(staffTunings)
 MXAPI_DOUBLES_EQUALS_MEMBER(staffSize)
 MXAPI_DOUBLES_EQUALS_MEMBER(staffScaling)
+MXAPI_EQUALS_MEMBER(staffDetailsTickTimePosition)
 MXAPI_EQUALS_MEMBER(clefs)
 MXAPI_EQUALS_MEMBER(keys)
 MXAPI_EQUALS_MEMBER(directions)

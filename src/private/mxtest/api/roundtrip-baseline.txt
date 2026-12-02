@@ -939,3 +939,7 @@ custom/hammer-on-pull-off.xml
 lysuite/ly21d_Chords_SchubertStabatMater.xml
 lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml
 lysuite/ly42b_MultiVoice_MidMeasureClefChange.xml
+# Unblocked by StaffData::staffDetailsTickTimePosition. A <staff-details> partway through a measure
+# was written at the start of the measure; it is now written at its tick.
+lysuite/ly14a_StaffDetails_LineChanges.xml
+lysuite/ly22b_Staff_Notestyles.xml
