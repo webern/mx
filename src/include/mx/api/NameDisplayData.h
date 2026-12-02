@@ -48,7 +48,8 @@ class NameDisplaySegment
     const std::string text() const;
 
     // Returns the accidental sign. Check isAccidental() first; a text piece returns
-    // Accidental::none. A piece whose sign is Accidental::none prints nothing and is not written.
+    // Accidental::none. A piece whose sign is Accidental::none does not print a sign and is not
+    // written.
     Accidental accidental() const;
 
     // The SMuFL glyph to draw for an accidental piece, such as "accidentalFlatSmall". Use it with
@@ -90,7 +91,7 @@ struct NameDisplayData
 std::string toPlainText(const std::string &text, const std::vector<NameDisplaySegment> &continuations);
 
 // The usual plain-text spelling of an accidental sign in a name, such as "b" for a flat or "#"
-// for a sharp. Returns an empty string for a sign that has no usual spelling.
+// for a sharp. Returns an empty string for a sign that does not have a usual spelling.
 std::string toPlainText(Accidental accidental);
 
 MXAPI_EQUALS_BEGIN(NameDisplayData)
