@@ -288,6 +288,12 @@ if(MX_API)
     file(GLOB_RECURSE SRC_MXTEST_IMPL ${PRIVATE_DIR}/mxtest/impl/*.cpp ${PRIVATE_DIR}/mxtest/impl/*.h)
     file(GLOB_RECURSE SRC_MXTEST_IMPORT ${PRIVATE_DIR}/mxtest/import/*.cpp ${PRIVATE_DIR}/mxtest/import/*.h)
     file(GLOB_RECURSE SRC_CPUL_API ${PRIVATE_DIR}/cpul/*.cpp ${PRIVATE_DIR}/cpul/*.h)
+    # The round-trip comparison pieces that the unit tests exercise directly.
+    set(SRC_MXTEST_COMPARE
+        ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
+        ${PRIVATE_DIR}/mxtest/corert/Compare.h
+        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
+        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.h)
 
     find_package(Threads)
     add_executable(mxtest
@@ -296,6 +302,7 @@ if(MX_API)
         ${SRC_MXTEST_FILE}
         ${SRC_MXTEST_IMPL}
         ${SRC_MXTEST_IMPORT}
+        ${SRC_MXTEST_COMPARE}
         ${SRC_CPUL_API})
     target_include_directories(mxtest PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest mx mxpugi ${CMAKE_THREAD_LIBS_INIT})
@@ -319,6 +326,8 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
         ${PRIVATE_DIR}/mxtest/corert/Fixer.cpp
         ${PRIVATE_DIR}/mxtest/corert/Fixer.h
+        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
+        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/import/Normalize.cpp
         ${PRIVATE_DIR}/mxtest/import/Normalize.h
         ${PRIVATE_DIR}/mxtest/import/DecimalFields.h

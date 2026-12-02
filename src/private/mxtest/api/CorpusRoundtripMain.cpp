@@ -25,6 +25,7 @@
 #include "mxpugi/mxpugi.hpp"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
+#include "mxtest/corert/NotationsOrder.h"
 #include "mxtest/import/Normalize.h"
 
 #include <algorithm>
@@ -516,6 +517,11 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     // states the narrowed size rather than the one the source wrote.
     narrowOctaveShiftSizes(expectedDoc.document_element());
 
+    // The api writes the children of <notations> in one fixed order. Where the source orders them
+    // differently without changing which spanner ends or begins first, adopt the written order on
+    // the expected side (#507). This matches children by content, so it runs last.
+    mxtest::corert::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
+
     // Compare
     const auto fail = mxtest::corert::compareElements(expectedDoc.document_element(), actualDoc.document_element());
     if (fail.isFailure)
@@ -658,6 +664,12 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
     canonicalizeDirectionSpellings(actualDoc);
     if (!actualDoc.save_file(actualPath.c_str()))
         std::cerr << "dump: failed to write " << actualPath << "\n";
+
+    // The <notations> alignment needs the actual side, so the expected file is written again with
+    // it applied.
+    mxtest::corert::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
+    if (!expectedDoc.save_file(expectedPath.c_str()))
+        std::cerr << "dump: failed to write " << expectedPath << "\n";
 }
 
 } // namespace
