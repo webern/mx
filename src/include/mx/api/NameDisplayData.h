@@ -18,7 +18,7 @@ namespace mx
 namespace api
 {
 // One more piece of a displayed part name, drawn after the piece before it. Most names are one
-// piece of text. A name that prints an accidental sign, such as "Clarinet in B♭", is more than one
+// piece of text. A name that prints an accidental sign, such as "Clarinet in Bb", is more than one
 // piece: the text "Clarinet in B" and then a flat. A piece is either text or an accidental sign,
 // which is drawn in a music font.
 //
@@ -70,7 +70,7 @@ struct NameDisplayData
     PrintData printData;
     PositionData positionData;
 
-    // The pieces that follow text, in order, such as the flat of "Clarinet in B♭". Empty for a
+    // The pieces that follow text, in order, such as the flat of "Clarinet in Bb". Empty for a
     // name that is one piece of text, which is the usual case.
     std::vector<NameDisplaySegment> continuations;
 };

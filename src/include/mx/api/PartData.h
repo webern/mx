@@ -183,7 +183,7 @@ class PartData
     PositionData displayNamePositionData;
 
     // The pieces of the displayed name that follow displayName, in order, such as the flat of
-    // "Clarinet in B♭". Empty for a name that is one piece of text, which is the usual case.
+    // "Clarinet in Bb". Empty for a name that is one piece of text, which is the usual case.
     std::vector<NameDisplaySegment> displayNameContinuations;
 
     std::string displayAbbreviation;
@@ -191,7 +191,7 @@ class PartData
     PositionData displayAbbreviationPositionData;
 
     // The pieces of the displayed abbreviation that follow displayAbbreviation, in order, such as
-    // the flat and the " Cl." of "B♭ Cl.".
+    // the flat and the " Cl." of "Bb Cl.".
     std::vector<NameDisplaySegment> displayAbbreviationContinuations;
 
     // Names of this <score-part>'s repeatable <group> elements. MusicXML documentation:
