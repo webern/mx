@@ -60,7 +60,8 @@ bool SlashNotationChoice::operator==(const SlashNotationChoice &other) const
 {
     return tickTimePosition == other.tickTimePosition && stopTickTimePosition == other.stopTickTimePosition &&
            beatDurationName == other.beatDurationName && beatDots == other.beatDots && useDots == other.useDots &&
-           exceptVoices == other.exceptVoices && myValue == other.myValue;
+           exceptVoices == other.exceptVoices && fontData == other.fontData && color == other.color &&
+           myValue == other.myValue;
 }
 
 } // namespace api

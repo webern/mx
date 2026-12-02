@@ -15,6 +15,8 @@
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
+#include "mx/impl/FontFunctions.h"
+#include "mx/impl/PrintFunctions.h"
 
 #include <algorithm>
 #include <string>
@@ -23,6 +25,27 @@ namespace mx
 {
 namespace impl
 {
+
+MeasureStyleFormatting readMeasureStyleFormatting(const core::MeasureStyle &measureStyle)
+{
+    MeasureStyleFormatting formatting;
+    formatting.fontData = getFontData(measureStyle);
+    if (measureStyle.color().has_value())
+    {
+        formatting.color = getColor(measureStyle);
+    }
+    return formatting;
+}
+
+void writeMeasureStyleFormatting(const api::FontData &fontData, const std::optional<api::ColorData> &color,
+                                 core::MeasureStyle &outMeasureStyle)
+{
+    setAttributesFromFontData(fontData, outMeasureStyle);
+    if (color.has_value())
+    {
+        setAttributesFromColorData(*color, outMeasureStyle);
+    }
+}
 
 bool slashNotationContinues(const api::SlashNotationChoice &a, const api::SlashNotationChoice &b)
 {
@@ -204,6 +227,8 @@ void applyStaffMeasureStyleEvents(const std::vector<const MeasureStyleEvent *> &
             if (isStart)
             {
                 measureRepeat = readMeasureRepeat(choice.asMeasureRepeat());
+                measureRepeat->fontData = event->formatting.fontData;
+                measureRepeat->color = event->formatting.color;
                 ioOpen.measureRepeat = measureRepeat;
                 isMeasureRepeatStarted = true;
             }
@@ -222,6 +247,8 @@ void applyStaffMeasureStyleEvents(const std::vector<const MeasureStyleEvent *> &
             if (isStart)
             {
                 entries.push_back(readSlashNotation(choice, event->tickTimePosition, ioStaff, diagnostics, location));
+                entries.back().fontData = event->formatting.fontData;
+                entries.back().color = event->formatting.color;
                 isLastEntryOpen = true;
             }
         }
@@ -422,10 +449,22 @@ std::vector<api::SlashNotationChoice> sortedSlashNotation(const api::StaffData &
     return entries;
 }
 
+// A <measure-style> element holding choice. Stops are written without formatting.
+core::MeasureStyle makeMeasureStyleElement(core::MeasureStyleChoice choice, const api::FontData &fontData = {},
+                                           const std::optional<api::ColorData> &color = std::nullopt)
+{
+    core::MeasureStyle style;
+    writeMeasureStyleFormatting(fontData, color, style);
+    style.setChoice(std::move(choice));
+    return style;
+}
+
 struct MeasureStyleChange
 {
     int tickTimePosition = 0;
-    core::MeasureStyleChoice choice;
+
+    // The element to write, without its number attribute.
+    core::MeasureStyle style;
 
     bool operator==(const MeasureStyleChange &other) const = default;
 };
@@ -443,11 +482,13 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
     const bool isRepeatContinued = previousRepeat.has_value() && staff.measureRepeat == previousRepeat;
     if (previousRepeat.has_value() && !isRepeatContinued)
     {
-        changes.push_back({0, makeMeasureRepeatStop()});
+        changes.push_back({0, makeMeasureStyleElement(makeMeasureRepeatStop())});
     }
     if (staff.measureRepeat.has_value() && !isRepeatContinued)
     {
-        changes.push_back({0, makeMeasureRepeatStart(*staff.measureRepeat, diagnostics, location)});
+        const auto &repeat = *staff.measureRepeat;
+        changes.push_back({0, makeMeasureStyleElement(makeMeasureRepeatStart(repeat, diagnostics, location),
+                                                      repeat.fontData, repeat.color)});
     }
 
     std::optional<api::SlashNotationChoice> previousOpen;
@@ -467,7 +508,7 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
 
     if (previousOpen.has_value() && !isSlashContinued)
     {
-        changes.push_back({0, makeSlashNotationStop(*previousOpen)});
+        changes.push_back({0, makeMeasureStyleElement(makeSlashNotationStop(*previousOpen))});
     }
 
     for (size_t i = 0; i < entries.size(); ++i)
@@ -476,7 +517,9 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
         const int start = std::max(entry.tickTimePosition, 0);
         if (i > 0 || !isSlashContinued)
         {
-            changes.push_back({start, makeSlashNotationStart(entry, staff, diagnostics, location)});
+            changes.push_back(
+                {start, makeMeasureStyleElement(makeSlashNotationStart(entry, staff, diagnostics, location),
+                                                entry.fontData, entry.color)});
         }
 
         std::optional<int> stop = entry.stopTickTimePosition;
@@ -495,7 +538,7 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
                 diagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, std::move(stopLocation),
                                    "a slash notation stop at or before its start is written at the start");
             }
-            changes.push_back({std::max(*stop, start), makeSlashNotationStop(entry)});
+            changes.push_back({std::max(*stop, start), makeMeasureStyleElement(makeSlashNotationStop(entry))});
         }
     }
 
@@ -544,7 +587,7 @@ std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *pr
             MeasureStyleWrite write;
             write.tickTimePosition = change.tickTimePosition;
             write.staffIndex = 0;
-            write.style.setChoice(change.choice);
+            write.style = change.style;
             writes.push_back(std::move(write));
         }
         return writes;
@@ -557,8 +600,8 @@ std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *pr
             MeasureStyleWrite write;
             write.tickTimePosition = change.tickTimePosition;
             write.staffIndex = static_cast<int>(staffIndex);
+            write.style = change.style;
             write.style.setNumber(core::StaffNumber{static_cast<int>(staffIndex) + 1});
-            write.style.setChoice(change.choice);
             writes.push_back(std::move(write));
         }
     }

@@ -126,6 +126,27 @@ std::string makeMeasureStyleXml(const std::vector<std::string> &measureStyles)
     xml += "</part></score-partwise>";
     return xml;
 }
+
+// A bold 12-point font in one family, the kind a notation program would set on a measure style.
+FontData makeMeasureStyleFont(const std::string &family)
+{
+    FontData font;
+    font.fontFamily = {family};
+    font.sizeType = FontSizeType::point;
+    font.sizePoint = 12.0;
+    font.weight = FontWeight::bold;
+    font.style = FontStyle::italic;
+    return font;
+}
+
+ColorData makeMeasureStyleColor(uint8_t red, uint8_t green, uint8_t blue)
+{
+    ColorData color;
+    color.red = red;
+    color.green = green;
+    color.blue = blue;
+    return color;
+}
 } // namespace mxtest::api::measure_style_test
 
 TEST(measureRepeatRunWritesOneStartAndOneStop, MeasureStyle)
@@ -483,6 +504,150 @@ TEST(slashNotationChoiceAccessors, MeasureStyle)
     CHECK(choice.beatRepeat().slashes == std::optional<int>{3});
     CHECK(choice.slash().useStems == Bool::unspecified);
     CHECK(choice != SlashNotationChoice{});
+}
+
+T_END;
+
+TEST(measureRepeatFontAndColorRoundTrip, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(4, 1);
+    MeasureRepeatData repeat;
+    repeat.fontData = makeMeasureStyleFont("Bravura");
+    repeat.color = makeMeasureStyleColor(255, 0, 0);
+    measureStyleStaff(score, 1, 0).measureRepeat = repeat;
+    measureStyleStaff(score, 2, 0).measureRepeat = repeat;
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "font-family=\"Bravura\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#FF0000\""));
+
+    const auto out = mxtest::fromXml(xml);
+    CHECK(!measureStyleStaff(out, 0, 0).measureRepeat.has_value());
+    CHECK(measureStyleStaff(out, 1, 0).measureRepeat == repeat);
+    CHECK(measureStyleStaff(out, 2, 0).measureRepeat == repeat);
+    CHECK(!measureStyleStaff(out, 3, 0).measureRepeat.has_value());
+}
+
+T_END;
+
+TEST(measureRepeatColorChangeStartsANewRun, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(2, 1);
+    MeasureRepeatData red;
+    red.color = makeMeasureStyleColor(255, 0, 0);
+    MeasureRepeatData blue;
+    blue.color = makeMeasureStyleColor(0, 0, 255);
+    measureStyleStaff(score, 0, 0).measureRepeat = red;
+    measureStyleStaff(score, 1, 0).measureRepeat = blue;
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(2, countMeasureStyleText(xml, "<measure-repeat type=\"start\">"));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-repeat type=\"stop\""));
+
+    const auto out = mxtest::fromXml(xml);
+    CHECK(measureStyleStaff(out, 0, 0).measureRepeat == red);
+    CHECK(measureStyleStaff(out, 1, 0).measureRepeat == blue);
+}
+
+T_END;
+
+TEST(slashNotationFontAndColorOnEveryStaffAreWrittenOnce, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(2, 2);
+    SlashNotationChoice entry{BeatRepeatData{}};
+    entry.tickTimePosition = 4;
+    entry.fontData = makeMeasureStyleFont("Petaluma");
+    entry.color = makeMeasureStyleColor(0, 128, 0);
+    entry.color->isAlphaSpecified = true;
+    entry.color->alpha = 128;
+    for (int s = 0; s < 2; ++s)
+    {
+        measureStyleStaff(score, 0, s).slashNotation = {entry};
+    }
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "font-family=\"Petaluma\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#80008000\""));
+    CHECK(xml.find("<measure-style number") == std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    for (int s = 0; s < 2; ++s)
+    {
+        CHECK(measureStyleStaff(out, 0, s).slashNotation == measureStyleStaff(score, 0, s).slashNotation);
+        CHECK(measureStyleStaff(out, 1, s).slashNotation.empty());
+    }
+}
+
+T_END;
+
+TEST(slashNotationStavesWithDifferentColorsAreNumbered, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 2);
+    SlashNotationChoice entry;
+    measureStyleStaff(score, 0, 0).slashNotation = {entry};
+    entry.color = makeMeasureStyleColor(0, 0, 255);
+    measureStyleStaff(score, 0, 1).slashNotation = {entry};
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-style number=\"1\">"));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-style number=\"2\" color=\"#0000FF\">"));
+
+    const auto out = mxtest::fromXml(xml);
+    CHECK(measureStyleStaff(out, 0, 0).slashNotation == measureStyleStaff(score, 0, 0).slashNotation);
+    CHECK(measureStyleStaff(out, 0, 1).slashNotation == measureStyleStaff(score, 0, 1).slashNotation);
+}
+
+T_END;
+
+TEST(multiMeasureRestFontAndColorRoundTrip, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 1);
+    auto &measure = score.parts.front().measures.front();
+    measure.multiMeasureRest = 4;
+    measure.multiMeasureRestFontData = makeMeasureStyleFont("Times New Roman");
+    measure.multiMeasureRestColor = makeMeasureStyleColor(16, 32, 48);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "font-family=\"Times New Roman\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#102030\""));
+
+    const auto out = mxtest::fromXml(xml);
+    const auto &outMeasure = out.parts.front().measures.front();
+    CHECK_EQUAL(4, outMeasure.multiMeasureRest);
+    CHECK(outMeasure.multiMeasureRestFontData == measure.multiMeasureRestFontData);
+    CHECK(outMeasure.multiMeasureRestColor == measure.multiMeasureRestColor);
+}
+
+T_END;
+
+TEST(multiMeasureRestFormattingIsReadFromXml, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    const auto xml = makeMeasureStyleXml({"<measure-style number=\"1\" font-family=\"x\" font-style=\"normal\" "
+                                          "font-size=\"1\" font-weight=\"normal\" color=\"#FF000000\">"
+                                          "<multiple-rest>1</multiple-rest></measure-style>"});
+    const auto out = mxtest::fromXml(xml);
+    const auto &measure = out.parts.front().measures.front();
+    CHECK_EQUAL(1, measure.multiMeasureRest);
+    REQUIRE(measure.multiMeasureRestStaffIndex.has_value());
+    CHECK_EQUAL(0, *measure.multiMeasureRestStaffIndex);
+    CHECK(measure.multiMeasureRestFontData.fontFamily == std::vector<std::string>{"x"});
+    CHECK(measure.multiMeasureRestFontData.style == FontStyle::normal);
+    CHECK(measure.multiMeasureRestFontData.weight == FontWeight::normal);
+    CHECK(measure.multiMeasureRestFontData.sizeType == FontSizeType::point);
+    CHECK_DOUBLES_EQUAL(1.0, measure.multiMeasureRestFontData.sizePoint, 0.0001);
+    REQUIRE(measure.multiMeasureRestColor.has_value());
+    CHECK(measure.multiMeasureRestColor->isAlphaSpecified);
+    CHECK_EQUAL(255, static_cast<int>(measure.multiMeasureRestColor->alpha));
+    CHECK_EQUAL(0, static_cast<int>(measure.multiMeasureRestColor->red));
+
+    const auto rewritten = mxtest::toXml(out);
+    CHECK_EQUAL(1, countMeasureStyleText(rewritten, "color=\"#FF000000\""));
 }
 
 T_END;

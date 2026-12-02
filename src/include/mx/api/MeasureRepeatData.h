@@ -5,6 +5,8 @@
 #pragma once
 
 #include "mx/api/ApiCommon.h"
+#include "mx/api/ColorData.h"
+#include "mx/api/FontData.h"
 
 #include <optional>
 
@@ -31,11 +33,19 @@ class MeasureRepeatData
 
     // The number of slashes in the repeat sign. Leave it absent for the usual sign.
     std::optional<int> slashes;
+
+    // The font and color of the repeat sign and of any number drawn with it. Leave them at their
+    // defaults to let the notation program choose. Only the font family, style, size and weight are
+    // used.
+    FontData fontData;
+    std::optional<ColorData> color;
 };
 
 MXAPI_EQUALS_BEGIN(MeasureRepeatData)
 MXAPI_EQUALS_MEMBER(measures)
 MXAPI_EQUALS_MEMBER(slashes)
+MXAPI_EQUALS_MEMBER(fontData)
+MXAPI_EQUALS_MEMBER(color)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(MeasureRepeatData);
 

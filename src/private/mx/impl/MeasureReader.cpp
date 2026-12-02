@@ -910,8 +910,9 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
 
         if (!measureStyle.choice().isMultipleRest())
         {
-            myMeasureStyleEvents.push_back(
-                MeasureStyleEvent{myCurrentCursor.tickTimePosition, staffIndex, measureStyle.choice()});
+            myMeasureStyleEvents.push_back(MeasureStyleEvent{myCurrentCursor.tickTimePosition, staffIndex,
+                                                             measureStyle.choice(),
+                                                             readMeasureStyleFormatting(measureStyle)});
             continue;
         }
 
@@ -944,6 +945,9 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         const auto &mr = measureStyle.choice().asMultipleRest();
         myOutMeasureData.multiMeasureRest = mr.value().value();
         myOutMeasureData.multiMeasureRestStaffIndex = restStaffIndex;
+        auto restFormatting = readMeasureStyleFormatting(measureStyle);
+        myOutMeasureData.multiMeasureRestFontData = std::move(restFormatting.fontData);
+        myOutMeasureData.multiMeasureRestColor = std::move(restFormatting.color);
         myOutMeasureData.multiMeasureRestUseSymbols = api::Bool::unspecified;
         if (mr.useSymbols().has_value())
         {

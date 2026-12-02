@@ -232,8 +232,27 @@ Two adjacent runs of an equal style merge into one run, because each measure sta
 style in effect. Numbered styles that agree on every staff are written numberless. Both
 normalizations leave the display unchanged.
 
-The `font`, `color` and `id` attributes of `<measure-style>` stay unmodeled. They appear only in
-synthetic corpus files; #568 covers font and color, and #408 covers `id`.
+### Font and color
+
+`<measure-style>` has `font-family`, `font-style`, `font-size`, `font-weight` and `color`
+attributes. They format what the style draws: the count of a multiple rest, the repeat sign, the
+slashes. The formatting belongs to one style, so it lives next to it, as `FontData fontData` and
+`std::optional<ColorData> color`, the shape `DampData` and `FootnoteData` use:
+
+- `MeasureRepeatData::fontData` and `MeasureRepeatData::color`.
+- `SlashNotationChoice::fontData` and `SlashNotationChoice::color`, shared by both kinds.
+- `MeasureData::multiMeasureRestFontData` and `MeasureData::multiMeasureRestColor`, beside the
+  other multiple-rest fields.
+
+The formatting is part of the style, so it takes part in the run comparison: a measure repeat
+whose color changes from one measure to the next is a stop and a new start. The reader takes the
+formatting from the `start` element; the writer puts it only on the `start`, and writes `stop`
+elements without it. Formatting on a `stop` element has nothing to apply to and is not read.
+
+`FontData` also carries underline, overline and line-through counts, which `<measure-style>` does
+not have; the writer does not use them.
+
+The `id` attribute of `<measure-style>` stays unmodeled; #408 covers it.
 
 ### Testing
 
