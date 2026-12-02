@@ -14,9 +14,11 @@
 #include "mx/api/TransposeData.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Key.h"
+#include "mx/core/generated/MeasureStyle.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/impl/DiagnosticsContext.h"
 
+#include <optional>
 #include <span>
 
 namespace mx
@@ -73,7 +75,9 @@ class PropertiesWriter
     // <transpose> and <for-part> cannot share an <attributes> element, so writing one while the
     // buffer holds the other flushes the buffer first.
     void writeForPart(const api::ForPartData &inForPartData);
-    void writeMultipleRest(int measureCount, api::Bool useSymbols);
+    // staffIndex limits the multiple rest to one staff; absent means every staff.
+    void writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex);
+    void writeMeasureStyle(core::MeasureStyle measureStyle);
 
   private:
     void allocate();

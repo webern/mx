@@ -89,7 +89,7 @@ void PropertiesWriter::writeDivisions(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols)
+void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex)
 {
     core::MultipleRest multipleRest{};
     multipleRest.setValue(core::PositiveInteger{measureCount});
@@ -99,7 +99,16 @@ void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols)
     }
 
     core::MeasureStyle measureStyle{};
+    if (staffIndex.has_value() && *staffIndex >= 0)
+    {
+        measureStyle.setNumber(core::StaffNumber{*staffIndex + 1});
+    }
     measureStyle.setChoice(core::MeasureStyleChoice::multipleRest(std::move(multipleRest)));
+    writeMeasureStyle(std::move(measureStyle));
+}
+
+void PropertiesWriter::writeMeasureStyle(core::MeasureStyle measureStyle)
+{
     myAttributes.addMeasureStyle(std::move(measureStyle));
     myHasContent = true;
 }

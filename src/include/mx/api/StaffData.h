@@ -9,9 +9,12 @@
 #include "mx/api/DirectionData.h"
 #include "mx/api/KeyData.h"
 #include "mx/api/LineDetailData.h"
+#include "mx/api/MeasureRepeatData.h"
+#include "mx/api/SlashNotation.h"
 #include "mx/api/StaffTuningData.h"
 #include "mx/api/VoiceData.h"
 
+#include <optional>
 #include <vector>
 
 namespace mx
@@ -51,6 +54,15 @@ class StaffData
     std::vector<KeyData> keys;
     std::vector<DirectionData> directions;
     std::map<int, VoiceData> voices;
+
+    // Present when this measure of the staff is drawn as a repeat sign (%) instead of its notes.
+    // Set it on every measure the sign covers; see MeasureRepeatData.
+    std::optional<MeasureRepeatData> measureRepeat;
+
+    // The stretches of this measure of the staff that are drawn as slashes or as beat repeats, in
+    // tick order. A stretch that continues from the previous measure starts at tick 0; see
+    // SlashNotationChoice.
+    std::vector<SlashNotationChoice> slashNotation;
 };
 
 inline bool voicesAreEqual(const std::map<int, VoiceData> &l, const std::map<int, VoiceData> &r)
@@ -85,6 +97,8 @@ MXAPI_DOUBLES_EQUALS_MEMBER(staffScaling)
 MXAPI_EQUALS_MEMBER(clefs)
 MXAPI_EQUALS_MEMBER(keys)
 MXAPI_EQUALS_MEMBER(directions)
+MXAPI_EQUALS_MEMBER(measureRepeat)
+MXAPI_EQUALS_MEMBER(slashNotation)
 if (!(voicesAreEqual(lhs.voices, rhs.voices)))
 {
     MX_SHOW_UNEQUAL("StaffData", "voices");

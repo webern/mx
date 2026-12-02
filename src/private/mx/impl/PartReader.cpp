@@ -122,6 +122,7 @@ api::PartData PartReader::getPartData()
         myCurrentCursor.timeSignature = measureData.timeSignature;
         myCurrentCursor.staffTimeSignatures = measureData.staffTimeSignatures;
         myCurrentCursor.ticksPerQuarter = reader.getCursor().ticksPerQuarter;
+        myCurrentCursor.openMeasureStyles = reader.getCursor().openMeasureStyles;
         myOutPartData.measures.emplace_back(std::move(measureData));
         ++myCurrentCursor.measureIndex;
         myPreviousCursor = myCurrentCursor;
