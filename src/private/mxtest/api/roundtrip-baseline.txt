@@ -912,3 +912,13 @@ musuite/testVoiceMapper1.xml
 # figured bass.
 synthetic/level.3.0.xml
 synthetic/level.4.0.xml
+
+# Unblocked by StaffData::measureRepeat and StaffData::slashNotation. <measure-repeat>,
+# <beat-repeat> and <slash> were dropped; each staff of each measure now keeps the style in effect,
+# with its slash beat, dots and excepted voices.
+synthetic/beat-repeat.3.0.xml
+synthetic/except-voice.3.1.xml
+synthetic/measure-repeat.3.0.xml
+synthetic/slash.3.0.xml
+synthetic/slash-dot.3.0.xml
+synthetic/slash-type.3.0.xml

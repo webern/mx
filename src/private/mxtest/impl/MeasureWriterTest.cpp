@@ -77,7 +77,7 @@ TestItems setupTestItems(TestParameters params)
         std::make_unique<MeasureCursor>(static_cast<int>(t.measureData->staves.size()), params.ticksPerQuarter);
     t.measureCursor->partIndex = params.partIndex;
     t.measureCursor->measureIndex = params.measureIndex;
-    t.measureWriter = std::make_unique<MeasureWriter>(*t.measureData, *t.measureCursor, *t.scoreWriter);
+    t.measureWriter = std::make_unique<MeasureWriter>(*t.measureData, nullptr, *t.measureCursor, *t.scoreWriter);
     return t;
 }
 

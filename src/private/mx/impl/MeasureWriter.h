@@ -11,6 +11,7 @@
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MeasureCursor.h"
+#include "mx/impl/MeasureStyleFunctions.h"
 #include "mx/impl/PropertiesWriter.h"
 
 #include <list>
@@ -26,8 +27,9 @@ class ScoreWriter;
 class MeasureWriter
 {
   public:
-    MeasureWriter(const api::MeasureData &inMeasureData, const MeasureCursor &inCursor,
-                  const ScoreWriter &inScoreWriter);
+    // inPreviousMeasureData is the measure before this one in the part, or nullptr for the first.
+    MeasureWriter(const api::MeasureData &inMeasureData, const api::MeasureData *inPreviousMeasureData,
+                  const MeasureCursor &inCursor, const ScoreWriter &inScoreWriter);
     core::PartwiseMeasure getPartwiseMeasure();
 
   public:
@@ -191,6 +193,7 @@ class MeasureWriter
   private:
     using NoteIter = std::vector<api::NoteData>::const_iterator;
     const api::MeasureData &myMeasureData;
+    const api::MeasureData *myPreviousMeasureData;
     core::PartwiseMeasure myOutMeasure;
     MeasureCursor myPreviousCursor;
     const ScoreWriter &myScoreWriter;
@@ -209,8 +212,16 @@ class MeasureWriter
     const std::vector<api::ForPartData>::const_iterator myMeasureForPartEnd;
     History myHistory;
 
+    // The <measure-style> elements of the measure, by staff and then by tick, and the next one to
+    // write.
+    std::vector<MeasureStyleWrite> myMeasureStyleWrites;
+    std::vector<MeasureStyleWrite>::const_iterator myMeasureStyleIter;
+
   private:
     void writeMeasureGlobals();
+    // Writes the <measure-style> elements of the current staff whose tick is at or before
+    // inTickTimePosition.
+    void writeMeasureStyles(int inTickTimePosition);
     void writeSystemInfo();
     void writePageInfo(const api::PageData &inNewPageData);
     void writeMeasureNumbering();

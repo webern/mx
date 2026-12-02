@@ -8,6 +8,7 @@
 #include "mx/impl/Converter.h"
 #include "mx/impl/DiagnosticsContext.h"
 #include "mx/impl/MeasureCursor.h"
+#include "mx/impl/MeasureStyleFunctions.h"
 
 #include <map>
 #include <mutex>
@@ -102,6 +103,10 @@ class MeasureReader
 
     // keyed by staff bucket
     mutable std::map<int, StaffVoiceGroups> myVoiceGroups;
+
+    // The measure repeat, beat repeat and slash events of the measure, applied once its voices are
+    // final.
+    mutable std::vector<MeasureStyleEvent> myMeasureStyleEvents;
 
     // The next voice bucket to hand out. Buckets count up through the measure, so on each staff
     // they sort by backup run first and by order of appearance within the run.
