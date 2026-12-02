@@ -5,8 +5,8 @@ Tracking issue: webern/mx#507.
 ## Background
 
 A MusicXML `<note>` carries its slurs, ties, tuplets, articulations, ornaments and other marks in a
-`<notations>` element. The schema makes the children of `<notations>` an unbounded choice, so any
-order is valid. `mx::api` does not record the order it read; `NotationsWriter` writes every note in
+`<notations>` element. The schema puts the editorial elements (`<footnote>`, `<level>`) first and
+then an unbounded choice of everything else, so after the editorial elements any order is valid. `mx::api` does not record the order it read; `NotationsWriter` writes every note in
 one fixed order (`src/private/mx/impl/NotationsWriter.cpp`, `getNotations`). That order was set in
 #490:
 
@@ -44,17 +44,14 @@ change the meaning: `<encoding>` children (#220), odd/even page margins (#277), 
 
 ## Problem
 
-Two questions were left open by #490.
-
-First, is the writer's order the best default? It was chosen from the corpus, but only the ties,
-tuplets and slurs were counted, and the placement of the marks and containers after them was not
-examined.
-
-Second, the comparison is strict about order. A source that orders `<notations>` children
+The round-trip comparison is strict about the order of `<notations>` children. A source that orders `<notations>` children
 differently from the writer fails the round trip even when it means the same music, so a file can
 never be pinned because of a harmless export habit. The comparison cannot simply ignore order,
 though, because within a spanner group the order is the music: a chain and a single-note spanner
 hold the same two elements in opposite orders.
+
+The writer's order itself also needs checking. #490 chose it from the corpus, but counted only the
+ties, tuplets and slurs; where the marks and containers after them belong was not examined.
 
 ## Solution
 
@@ -140,6 +137,8 @@ next to `compareElements`, so the unit tests can call it.
 - At each `<notations>` pair with the same number of element children (two or more), it matches
   every actual child to the first unused expected child that `compareElements` finds equal. If any
   actual child does not have a match, it stops.
+- Leading `<footnote>` and `<level>` children stay where they are. Only the choice after them is
+  rearranged.
 - A child's group is its element name and its `number` attribute, with a missing number read as 1.
   The rearrangement is applied only if, for every group, the matched expected children appear in
   increasing source order.
@@ -153,9 +152,10 @@ matching children by content needs both sides in their final form. The `--dump` 
 so the failure classifier sees what the comparison sees.
 
 Unit tests in `src/private/mxtest/api/NotationsOrderCompareTest.cpp` run the comparison on small
-hand-written scores: a cross-kind reorder and a different-number reorder pass, and a stop, start
-against start, stop on one slur or tie fails. The `mxtest` binary now also builds `Compare.cpp` and
-`NotationsOrder.cpp` for these tests.
+hand-written scores: a cross-kind reorder, a different-number reorder and a reorder around two
+identical children pass; a stop, start against start, stop on one slur or tie fails, as does a
+reversed continue and stop, and a reorder inside `<ornaments>`. The `mxtest` binary also builds
+`Compare.cpp` and `NotationsOrder.cpp` for these tests.
 
 ## Plan
 

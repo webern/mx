@@ -86,10 +86,25 @@ bool notationsOrderKeepsGroups(const std::vector<mxpugi::xml_node> &expected, co
     return true;
 }
 
+// The children of a <notations> that follow its leading editorial <footnote> and <level>. Those
+// come first in the schema, so they are left where they are.
+std::vector<mxpugi::xml_node> notationsOrderChoiceChildren(mxpugi::xml_node notations)
+{
+    auto children = notationsOrderElementChildren(notations);
+    std::size_t editorialCount = 0;
+    while (editorialCount < children.size() && (std::string_view{children[editorialCount].name()} == "footnote" ||
+                                                std::string_view{children[editorialCount].name()} == "level"))
+    {
+        ++editorialCount;
+    }
+    children.erase(children.begin(), children.begin() + static_cast<std::ptrdiff_t>(editorialCount));
+    return children;
+}
+
 void notationsOrderAlign(mxpugi::xml_node expected, mxpugi::xml_node actual)
 {
-    const auto expectedChildren = notationsOrderElementChildren(expected);
-    const auto actualChildren = notationsOrderElementChildren(actual);
+    const auto expectedChildren = notationsOrderChoiceChildren(expected);
+    const auto actualChildren = notationsOrderChoiceChildren(actual);
     if (expectedChildren.size() != actualChildren.size() || expectedChildren.size() < 2)
     {
         return;
@@ -101,6 +116,8 @@ void notationsOrderAlign(mxpugi::xml_node expected, mxpugi::xml_node actual)
         return;
     }
 
+    // The editorial children are all ahead of the choice, so moving each choice child to the end in
+    // the new order leaves them in front.
     for (const std::size_t i : *order)
     {
         expected.append_move(expectedChildren[i]);

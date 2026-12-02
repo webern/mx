@@ -111,4 +111,48 @@ TEST(reorderWithDifferentContentRejected, NotationsOrderCompare)
 
 T_END
 
+// Continue and stop on one slur number are two points along the same slur, so reversing them
+// changes the music.
+TEST(sameNumberContinueStopRejected, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    CHECK(!comparesEqual(R"(<slur type="continue"/><slur type="stop"/>)",
+                         R"(<slur type="stop"/><slur type="continue"/>)"));
+}
+
+T_END
+
+// Two identical children keep their order among themselves, and the slur moves past them.
+TEST(identicalChildrenReorderAccepted, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    CHECK(comparesEqual(
+        R"(<articulations><accent/></articulations><articulations><accent/></articulations><slur type="start"/>)",
+        R"(<slur type="start"/><articulations><accent/></articulations><articulations><accent/></articulations>)"));
+}
+
+T_END
+
+// The children of <ornaments> are compared in order. A wavy line that stops and one that starts
+// inside one <ornaments> are not rearranged.
+TEST(orderInsideOrnamentsStaysStrict, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    CHECK(!comparesEqual(R"(<ornaments><wavy-line type="stop"/><wavy-line type="start"/></ornaments>)",
+                         R"(<ornaments><wavy-line type="start"/><wavy-line type="stop"/></ornaments>)"));
+}
+
+T_END
+
+// A footnote comes first in <notations>. It stays there while the children after it are
+// rearranged.
+TEST(footnoteStaysFirst, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    CHECK(comparesEqual(R"(<footnote>a</footnote><slur type="stop"/><tied type="stop"/>)",
+                        R"(<footnote>a</footnote><tied type="stop"/><slur type="stop"/>)"));
+}
+
+T_END
+
 #endif
