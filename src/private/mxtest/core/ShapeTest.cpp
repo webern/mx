@@ -167,6 +167,26 @@ TEST(BoxedChoiceValueSemantics, Shapes)
     CHECK(!a.asNote().dynamics());
 }
 
+TEST(MisplacedFirstElementMessage, Shapes)
+{
+    // With no element before it, the message says the element cannot come first.
+    mx::xml::Document doc;
+    REQUIRE(doc.loadString("<pitch><octave>4</octave></pitch>"));
+    std::string message;
+    try
+    {
+        throwMisplacedElement(firstElement(doc.documentElement()));
+    }
+    catch (const ParseError &e)
+    {
+        CHECK(ErrorCode::wrongElementOrder == e.error().code);
+        message = e.error().message;
+    }
+    CHECK_EQUAL(std::string{"element <octave> cannot come first in <pitch>; <pitch> allows <octave> elsewhere, but "
+                            "not here"},
+                message);
+}
+
 TEST(StrictStructureParse, Shapes)
 {
     // Wrong sequence order: known name in the wrong position.

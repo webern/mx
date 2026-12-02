@@ -348,4 +348,7 @@ TEST(OtherOutOfOrderNoteElementStillFails, ImportDiagnostics)
     REQUIRE(!result.ok());
     CHECK(ErrorCode::wrongElementOrder == result.error().code);
     CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/voice"}, result.error().path);
+    CHECK_EQUAL(std::string{"element <voice> cannot come after <type> in <note>; <note> allows <voice> elsewhere, "
+                            "but not here given the elements before it"},
+                result.error().message);
 }

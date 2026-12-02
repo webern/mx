@@ -7,6 +7,8 @@
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 
+#include <utility>
+
 namespace mx::core
 {
 
@@ -25,6 +27,18 @@ xml::Node firstElement(xml::Node parent)
 xml::Node nextElement(xml::Node node)
 {
     for (xml::Node n = node.nextSibling(); n; n = n.nextSibling())
+    {
+        if (n.type() == xml::NodeType::element)
+        {
+            return n;
+        }
+    }
+    return {};
+}
+
+xml::Node previousElement(xml::Node node)
+{
+    for (xml::Node n = node.previousSibling(); n; n = n.previousSibling())
     {
         if (n.type() == xml::NodeType::element)
         {
@@ -168,8 +182,24 @@ std::string nodePath(xml::Node node)
 
 [[noreturn]] void throwMisplacedElement(xml::Node el)
 {
-    throw ParseError{
-        Error{ErrorCode::wrongElementOrder, nodePath(el), std::string{"element <"} + el.name() + "> is out of order"}};
+    // The parent's schema allows this element name, so the problem is where it sits. Either it is
+    // truly out of order, or an earlier element picked a form of the parent that does not include
+    // it (in the schema, a <cue/> note has no <tie>, for example). The parser does not know which,
+    // so the message names the element before it to help the reader see what ruled it out.
+    const std::string name = el.name();
+    const std::string parent = el.parent().name();
+    std::string message = "element <" + name + "> ";
+    if (const xml::Node previous = previousElement(el))
+    {
+        message += std::string{"cannot come after <"} + previous.name() + "> in <" + parent + ">";
+        message += "; <" + parent + "> allows <" + name + "> elsewhere, but not here given the elements before it";
+    }
+    else
+    {
+        message += "cannot come first in <" + parent + ">";
+        message += "; <" + parent + "> allows <" + name + "> elsewhere, but not here";
+    }
+    throw ParseError{Error{ErrorCode::wrongElementOrder, nodePath(el), std::move(message)}};
 }
 
 [[noreturn]] void throwUnknownAttribute(xml::Node el, const char *attribute_name)

@@ -74,6 +74,9 @@ TEST(RejectsOctaveBeforeStep, Document)
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
     CHECK(e.path.find("pitch") != std::string::npos);
+    CHECK_EQUAL(std::string{"element <step> cannot come after <octave> in <pitch>; <pitch> allows <step> elsewhere, "
+                            "but not here given the elements before it"},
+                e.message);
 }
 
 TEST(RejectsUnknownElement, Document)
