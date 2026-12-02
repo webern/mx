@@ -62,6 +62,7 @@ TEST(RejectsDuplicatePitch, Document)
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
     CHECK(e.path.find("/score-partwise/part/measure/note") == 0);
+    CHECK_EQUAL(std::string{"expected <duration> in <note> but found <pitch>; <duration> appears later"}, e.message);
 }
 
 TEST(RejectsOctaveBeforeStep, Document)
@@ -74,6 +75,54 @@ TEST(RejectsOctaveBeforeStep, Document)
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
     CHECK(e.path.find("pitch") != std::string::npos);
+    CHECK_EQUAL(std::string{"expected <step> in <pitch> but found <octave>; <step> appears later"}, e.message);
+}
+
+TEST(RejectsDuplicateStep, Document)
+{
+    // The second <step> sits where <octave> belongs. The message names what the parser found
+    // there, not the element before <octave>.
+    const Error e = parseExpectingError(
+        "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><note>"
+        "<pitch><step>C</step><step>D</step><octave>4</octave></pitch>"
+        "<duration>1</duration>"
+        "</note></measure></part></score-partwise>");
+    CHECK(e.code == ErrorCode::wrongElementOrder);
+    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/pitch/octave"}, e.path);
+    CHECK_EQUAL(std::string{"expected <octave> in <pitch> but found <step>; <octave> appears later"}, e.message);
+}
+
+TEST(RejectsGraceNoteDuration, Document)
+{
+    // <duration> is a <note> child, but the <grace/> form of a note does not have one. Nothing is
+    // out of order, so the message names the element before it instead.
+    const Error e = parseExpectingError(
+        "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><note>"
+        "<grace/><pitch><step>C</step><octave>4</octave></pitch>"
+        "<duration>1</duration>"
+        "</note></measure></part></score-partwise>");
+    CHECK(e.code == ErrorCode::wrongElementOrder);
+    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/duration"}, e.path);
+    CHECK_EQUAL(std::string{"element <duration> cannot come after <pitch> in <note>; <note> allows <duration> "
+                            "elsewhere, but not here given the elements before it"},
+                e.message);
+}
+
+TEST(RejectsRepeatedType, Document)
+{
+    const Error e = parseExpectingError(
+        "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><note>"
+        "<pitch><step>C</step><octave>4</octave></pitch>"
+        "<duration>1</duration><type>quarter</type><type>half</type>"
+        "</note></measure></part></score-partwise>");
+    CHECK(e.code == ErrorCode::wrongElementOrder);
+    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/type[2]"}, e.path);
+    CHECK_EQUAL(
+        std::string{"element <type> cannot follow another <type> in <note>; <note> does not allow another <type> here"},
+        e.message);
 }
 
 TEST(RejectsUnknownElement, Document)

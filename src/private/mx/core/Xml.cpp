@@ -7,6 +7,8 @@
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 
+#include <utility>
+
 namespace mx::core
 {
 
@@ -25,6 +27,18 @@ xml::Node firstElement(xml::Node parent)
 xml::Node nextElement(xml::Node node)
 {
     for (xml::Node n = node.nextSibling(); n; n = n.nextSibling())
+    {
+        if (n.type() == xml::NodeType::element)
+        {
+            return n;
+        }
+    }
+    return {};
+}
+
+xml::Node previousElement(xml::Node node)
+{
+    for (xml::Node n = node.previousSibling(); n; n = n.previousSibling())
     {
         if (n.type() == xml::NodeType::element)
         {
@@ -168,8 +182,32 @@ std::string nodePath(xml::Node node)
 
 [[noreturn]] void throwMisplacedElement(xml::Node el)
 {
-    throw ParseError{
-        Error{ErrorCode::wrongElementOrder, nodePath(el), std::string{"element <"} + el.name() + "> is out of order"}};
+    // The parent's schema allows this element name, so the problem is where it sits. Either it is
+    // truly out of order, or an earlier element picked a form of the parent that does not include
+    // it: a <grace/> note has no <duration>, for example. The parser does not know which, so the
+    // message names the element before it to help the reader see what ruled it out. That is the
+    // element before it in the document, which may be one the parser skipped, such as a <tie>
+    // dropped from a note.
+    const std::string name = el.name();
+    const std::string parent = el.parent().name();
+    std::string message = "element <" + name + "> ";
+    const xml::Node previous = previousElement(el);
+    if (!previous)
+    {
+        message +=
+            "cannot come first in <" + parent + ">; <" + parent + "> allows <" + name + "> elsewhere, but not here";
+    }
+    else if (std::string_view{previous.name()} == name)
+    {
+        message += "cannot follow another <" + name + "> in <" + parent + ">; <" + parent +
+                   "> does not allow another <" + name + "> here";
+    }
+    else
+    {
+        message += std::string{"cannot come after <"} + previous.name() + "> in <" + parent + ">; <" + parent +
+                   "> allows <" + name + "> elsewhere, but not here given the elements before it";
+    }
+    throw ParseError{Error{ErrorCode::wrongElementOrder, nodePath(el), std::move(message)}};
 }
 
 [[noreturn]] void throwUnknownAttribute(xml::Node el, const char *attribute_name)
@@ -190,7 +228,12 @@ std::string nodePath(xml::Node node)
     {
         if (n.type() == xml::NodeType::element && std::string_view{n.name()} == missing)
         {
-            throwMisplacedElement(n);
+            // The required element is here, but later than the parser expected it. The message
+            // names what the parser found where it expected the missing element; the path points
+            // at the missing element.
+            throw ParseError{Error{ErrorCode::wrongElementOrder, nodePath(n),
+                                   std::string{"expected <"} + missing + "> in <" + parent.name() + "> but found <" +
+                                       cursor.name() + ">; <" + missing + "> appears later"}};
         }
     }
     throwMissingElement(parent, missing);

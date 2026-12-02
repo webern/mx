@@ -27,6 +27,8 @@ xml::Node firstElement(xml::Node parent);
 
 xml::Node nextElement(xml::Node node);
 
+xml::Node previousElement(xml::Node node);
+
 bool cursorIs(xml::Node node, std::string_view name);
 
 /// The element's DIRECT text content (first pcdata/cdata child), never null.
@@ -54,6 +56,8 @@ std::string nodePath(xml::Node node);
 
 [[noreturn]] void throwUnknownElement(xml::Node el);
 
+/// The parent allows an element with this name, but not at this position: wrongElementOrder,
+/// with a message that names the element before it.
 [[noreturn]] void throwMisplacedElement(xml::Node el);
 
 [[noreturn]] void throwUnknownAttribute(xml::Node el, const char *attribute_name);
