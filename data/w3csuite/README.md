@@ -5,8 +5,9 @@ A selection of test files from the MusicXML specification repository (issue #240
 - Source: https://github.com/w3c/musicxml (`tests/files/`)
 - Commit: `47eafbadb3059530b18b3a9914c239ff7325a415`
 - Specification: MusicXML 4.1 (in development), by the W3C Music Notation Community Group
-- License: Copyright (c) 2004-2026 the Contributors to the MusicXML Specification, published by
-  the W3C Music Notation Community Group under the W3C Community Contributor License Agreement
+- License: the repository has no separate license file. Its schema header reads "Copyright (c)
+  2004-2026 the Contributors to the MusicXML Specification, published by the W3C Music Notation
+  Community Group under the W3C Community Contributor License Agreement (CLA)"
   (https://www.w3.org/community/about/agreements/cla/). The CLA grants anyone a copyright license
   to reproduce, modify and distribute the material, on condition that a derivative work credits
   the specification by name and version. This file is that credit.
@@ -29,6 +30,9 @@ corpus does not already exercise; the others add at most a single enumeration va
 | File                                       | Upstream name                    | New coverage                             |
 |--------------------------------------------|----------------------------------|------------------------------------------|
 | `repeats-jumps-schematron-invalid.musicxml` | `repeats-jumps.invalid.musicxml` | `segno` and `coda` as children of `barline` |
+
+The "invalid" variant was chosen because it is the only file with both `segno` and `coda` in a
+`barline`; its valid sibling, `repeats-jumps.musicxml`, has only the `coda`.
 
 The file was renamed because a `.invalid` infix reads like `mx`'s own invalid-file marker (see
 `data/README.md`). Upstream, "invalid" means that it fails the repository's Schematron rules for

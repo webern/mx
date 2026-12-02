@@ -32,7 +32,7 @@ already exercises (`placement="below"`, `print-object="no"`, `type="maxima"`) or
 |------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | `01g-Pitches-AllArrowAccidentals.musicxml` | 12 `accidental` values: the arrow accidentals (`arrow-up`, `sharp-down`, `flat-flat-up`, ...)                                      |
 | `01h-Pitches-TurkishPersian.musicxml`      | 14 `accidental` values: Turkish and Persian accidentals (`koron`, `slash-flat`, `sharp-1` to `sharp-5`, `flat-1` to `flat-4`, ...) |
-| `11i-TimeSignatures-Alternate.musicxml`    | all five `time-relation` values (`bracket`, `equals`, `hyphen`, `slash`, `space`)                                                  |
+| `11i-TimeSignatures-Alternate.musicxml`    | the five `time-relation` values the corpus lacked (`bracket`, `equals`, `hyphen`, `slash`, `space`)                              |
 | `13e-KeySignatures-Cancel.musicxml`        | `cancel@location` values `right` and `before-barline`                                                                             |
 | `31a-Directions.musicxml`                  | `principal-voice@symbol="plain"`, `principal-voice@type="stop"`, `staff-divide@type="up-down"`, `string-mute@type="off"`, `words@enclosure="oval"` |
 | `32e-Fermatas.musicxml`                    | `fermata` shapes `double-angled`, `double-dot`, `double-square`, `half-curve`                                                     |
