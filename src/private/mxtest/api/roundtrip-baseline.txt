@@ -930,6 +930,5 @@ synthetic/measure-style.3.0.xml
 
 # Unblocked by HammerOnPullOffStart and HammerOnPullOffStop. <hammer-on> and <pull-off> were
 # dropped; a note now keeps each start and stop with its number, label text and position.
-ksuite/k004a_Technical.xml
 synthetic/hammer-on.3.0.xml
 synthetic/pull-off.3.0.xml
