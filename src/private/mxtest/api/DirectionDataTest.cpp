@@ -14,6 +14,8 @@
 #include "mxtest/api/TestHelpers.h"
 #include "mxtest/file/Path.h"
 
+#include <algorithm>
+
 using namespace std;
 using namespace mx::api;
 using namespace mxtest;
@@ -719,6 +721,105 @@ TEST(MiddleBarlineBeforeOffsetDirectionKeepsTick, DirectionData)
     REQUIRE(rmeasure.staves.front().directions.size() == 1);
     CHECK_EQUAL(30, rmeasure.staves.front().directions.front().tickTimePosition);
     CHECK(rscore.parts.front().measures == score.parts.front().measures);
+}
+
+T_END;
+
+// Whether each voice of the first staff has its notes at the same ticks, with the same durations, in
+// both scores.
+inline bool directionDataTestSameNoteTimes(const ScoreData &inExpected, const ScoreData &inActual)
+{
+    const auto &expected = inExpected.parts.front().measures.front().staves.front().voices;
+    const auto &actual = inActual.parts.front().measures.front().staves.front().voices;
+    const auto isSameTime = [](const NoteData &lhs, const NoteData &rhs) {
+        return lhs.tickTimePosition == rhs.tickTimePosition &&
+               lhs.durationData.durationTimeTicks == rhs.durationData.durationTimeTicks;
+    };
+    const auto isSameVoice = [&](const auto &lhs, const auto &rhs) {
+        return std::equal(lhs.second.notes.cbegin(), lhs.second.notes.cend(), rhs.second.notes.cbegin(),
+                          rhs.second.notes.cend(), isSameTime);
+    };
+    return std::equal(expected.cbegin(), expected.cend(), actual.cbegin(), actual.cend(), isSameVoice);
+}
+
+// One staff with two voices: a quarter note on beat 1, and a whole note. inDirection is added to the
+// staff.
+inline ScoreData directionDataTestTwoVoices(const DirectionData &inDirection)
+{
+    ScoreData score;
+    score.ticksPerQuarter = 10;
+    score.parts.emplace_back();
+    auto &measure = score.parts.back().measures.emplace_back();
+    auto &staff = measure.staves.emplace_back();
+    staff.voices[0].notes.push_back(directionDataTestNote(0, 10, DurationName::quarter));
+    staff.voices[1].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
+    staff.directions.push_back(inDirection);
+    return score;
+}
+
+// The first voice ends on beat 2 and the second voice ends at the end of the measure, where the
+// direction is. The direction is written after the second voice, so no <forward> is needed to reach
+// it.
+TEST(OffsetDirectionAfterVoiceThatReachesItsTick, DirectionData)
+{
+    const auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(40, -30));
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") == std::string::npos);
+    CHECK(xml.rfind("<note") < xml.find("<direction"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 1);
+    CHECK_EQUAL(40, rstaff.directions.front().tickTimePosition);
+    REQUIRE(rstaff.directions.front().offset.has_value());
+    CHECK_EQUAL(-30, *rstaff.directions.front().offset);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// A direction without an offset goes after the voice that reaches its tick too, so it does not need
+// an <offset> to get there.
+TEST(DirectionWithoutOffsetAfterVoiceThatReachesItsTick, DirectionData)
+{
+    auto direction = directionDataTestOffsetForte(40, 0);
+    direction.offset.reset();
+    const auto score = directionDataTestTwoVoices(direction);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") == std::string::npos);
+    CHECK(xml.find("<offset") == std::string::npos);
+    CHECK(xml.rfind("<note") < xml.find("<direction"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 1);
+    CHECK_EQUAL(40, rstaff.directions.front().tickTimePosition);
+    CHECK(!rstaff.directions.front().offset.has_value());
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// Two later voices end at the direction's tick. It is written after the first of them, ahead of the
+// <backup> into the last voice.
+TEST(OffsetDirectionAfterFirstVoiceThatReachesItsTick, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(40, -30));
+    auto &staff = score.parts.front().measures.front().staves.front();
+    staff.voices[2].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") == std::string::npos);
+    CHECK(xml.find("<direction") < xml.rfind("<backup>"));
+    CHECK(xml.find("<direction") > xml.find("<backup>"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 1);
+    CHECK_EQUAL(40, rstaff.directions.front().tickTimePosition);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
 }
 
 T_END;
