@@ -253,10 +253,11 @@ class MeasureWriter
     void writeDirections(dIter &directionIter, const dIter &directionEnd, const NoteIter &inNoteIter,
                          const NoteIter &inNotesBegin, const NoteIter &inNoteEnd);
 
+    using VoicePassIter = std::vector<VoicePass>::const_iterator;
+
     // Whether the staff's next direction waits for a later pass of the staff, instead of being
     // written at the end of the pass that just finished. It waits when the first later pass that
     // reaches its tick ends exactly there. inLaterPass is the pass after the one that just finished.
-    using VoicePassIter = std::vector<VoicePass>::const_iterator;
     bool isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd, VoicePassIter inLaterPass,
                                      VoicePassIter inPassesEnd) const;
 

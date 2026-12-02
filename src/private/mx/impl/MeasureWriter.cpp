@@ -718,8 +718,8 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         auto noteEnd = notes.cend();
 
         // A waiting direction comes after this pass's first note, so there is nothing to write before
-        // it. The write position still stands where the last pass ended, which is not this pass's
-        // time.
+        // it. Here writeDirections would measure from where the previous pass ended, not from this
+        // pass's first note, and could write the waiting direction too soon.
         if (directionIter != directionEnd && !isDirectionWaiting)
         {
             backupToLeadingDirection(directionIter, directionEnd, noteIter, noteEnd);
@@ -1082,16 +1082,21 @@ void MeasureWriter::backupToLeadingDirection(const dIter &directionIter, const d
 bool MeasureWriter::isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd,
                                                 VoicePassIter inLaterPass, VoicePassIter inPassesEnd) const
 {
-    // At the end of a pass, the staff's directions that are still to be written all come at or after
-    // the write position. If the next one is later, it can be written here only after a <forward>,
+    // At the end of a pass, the staff's directions that are still to be written usually come at or
+    // after the write position. If the next one is later, it can be written here only after a <forward>,
     // or with an <offset> that reaches its tick. A later voice whose notes end exactly at the
     // direction's tick reaches it with neither, so the direction, and the ones after it, wait for
     // that voice. Many exporters lay a measure out this way.
     //
-    // The first later pass that gets as far as the direction would write it, so it is the only
-    // candidate. It must end at the direction's tick; one that goes past it would write the
-    // direction before one of its notes, away from its tick. A pass that ends before the direction
-    // does not write it, and asks the same question at its own end.
+    // The first later pass with a note that gets as far as the direction would write it, so it is
+    // the only candidate. No note of it may go past the direction's tick, or the pass would write the
+    // direction before that note, away from its tick, and its last note must end at the tick. A pass
+    // whose notes all end before the direction does not write it, and asks the same question at its
+    // own end.
+    //
+    // A middle barline between here and the direction is written at its own tick by the <forward>
+    // that reaches the direction here. If the direction waited, the barline would be written later,
+    // at the wrong tick.
     if (directionIter == directionEnd)
     {
         return false;
@@ -1103,23 +1108,43 @@ bool MeasureWriter::isNextDirectionForLaterPass(const dIter &directionIter, cons
         return false;
     }
 
+    const int cursorTick = cursor().tickTimePosition;
+    const bool isBarlineOnTheWay = std::any_of(myBarlinesIter, myBarlinesEnd, [&](const api::BarlineData &inBarline) {
+        return inBarline.location == api::HorizontalAlignment::center && inBarline.tickTimePosition > cursorTick &&
+               inBarline.tickTimePosition <= directionTick;
+    });
+    if (isBarlineOnTheWay)
+    {
+        return false;
+    }
+
+    const auto noteEnd = [](const api::NoteData &inNote) {
+        const int ticks = inNote.isGrace ? 0 : std::max(inNote.durationData.durationTimeTicks, 0);
+        return inNote.tickTimePosition + ticks;
+    };
+
     for (; inLaterPass != inPassesEnd; ++inLaterPass)
     {
         const auto &notes = inLaterPass->notes();
-        if (notes.empty() || notes.front().tickTimePosition < 0 || notes.back().tickTimePosition < 0)
+        const bool isNegativeTick = std::any_of(
+            notes.cbegin(), notes.cend(), [](const api::NoteData &inNote) { return inNote.tickTimePosition < 0; });
+        if (notes.empty() || isNegativeTick)
         {
             return false;
         }
 
-        const auto &lastNote = notes.back();
-        const int lastNoteTicks = lastNote.isGrace ? 0 : std::max(lastNote.durationData.durationTimeTicks, 0);
-        const int passEnd = lastNote.tickTimePosition + lastNoteTicks;
-        if (passEnd < directionTick)
+        const bool isBeforeDirection = std::all_of(
+            notes.cbegin(), notes.cend(), [&](const api::NoteData &inNote) { return noteEnd(inNote) < directionTick; });
+        if (isBeforeDirection)
         {
             continue;
         }
 
-        return passEnd == directionTick && notes.front().tickTimePosition < directionTick;
+        const bool isNotPastDirection = std::all_of(notes.cbegin(), notes.cend(), [&](const api::NoteData &inNote) {
+            return noteEnd(inNote) <= directionTick;
+        });
+        return isNotPastDirection && noteEnd(notes.back()) == directionTick &&
+               notes.front().tickTimePosition < directionTick;
     }
 
     return false;

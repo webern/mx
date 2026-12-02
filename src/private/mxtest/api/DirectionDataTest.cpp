@@ -627,6 +627,9 @@ TEST(OffsetDirectionAfterFirstOfTwoVoicesKeepsTick, DirectionData)
     staff.voices[1].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
     staff.directions.push_back(directionDataTestOffsetForte(20, 2));
 
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") != std::string::npos);
+
     const auto rscore = mxtest::roundTrip(score);
     const auto &rstaff = rscore.parts.front().measures.front().staves.front();
     REQUIRE(rstaff.directions.size() == 1);
@@ -819,6 +822,138 @@ TEST(OffsetDirectionAfterFirstVoiceThatReachesItsTick, DirectionData)
     const auto &rstaff = rscore.parts.front().measures.front().staves.front();
     REQUIRE(rstaff.directions.size() == 1);
     CHECK_EQUAL(40, rstaff.directions.front().tickTimePosition);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// The second voice ends before the direction, so the direction waits for the third voice, which ends
+// at its tick.
+TEST(OffsetDirectionWaitsPastVoiceThatEndsBeforeIt, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(40, -30));
+    auto &staff = score.parts.front().measures.front().staves.front();
+    staff.voices[1].notes.front().durationData.durationTimeTicks = 20;
+    staff.voices[1].notes.front().durationData.durationName = DurationName::half;
+    staff.voices[2].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") == std::string::npos);
+    CHECK(xml.rfind("<note") < xml.find("<direction"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 1);
+    CHECK_EQUAL(40, rstaff.directions.front().tickTimePosition);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// The second voice ends at the first direction's tick. Both directions are written after it, and the
+// second one is reached with a <forward>.
+TEST(TwoOffsetDirectionsAfterVoiceThatReachesTheFirst, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(30, -20));
+    auto &staff = score.parts.front().measures.front().staves.front();
+    staff.voices[1].notes.front().durationData.durationTimeTicks = 30;
+    staff.voices[1].notes.front().durationData.durationName = DurationName::half;
+    staff.voices[1].notes.front().durationData.durationDots = 1;
+    staff.directions.push_back(directionDataTestOffsetForte(35, 2));
+
+    const auto xml = mxtest::toXml(score);
+    const auto forward = xml.find("<forward>");
+    REQUIRE(forward != std::string::npos);
+    CHECK(xml.find("<forward>", forward + 1) == std::string::npos);
+    CHECK(xml.rfind("<note") < xml.find("<direction"));
+    CHECK(xml.find("<direction") < forward);
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 2);
+    CHECK_EQUAL(30, rstaff.directions.at(0).tickTimePosition);
+    CHECK_EQUAL(35, rstaff.directions.at(1).tickTimePosition);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// The rule works one staff at a time: the direction on the upper staff waits for its second voice,
+// and the lower staff is written after it as usual.
+TEST(OffsetDirectionAfterVoiceThatReachesItsTickWithTwoStaves, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(40, -30));
+    auto &measure = score.parts.front().measures.front();
+    auto &lower = measure.staves.emplace_back();
+    lower.voices[0].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") == std::string::npos);
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaves = rscore.parts.front().measures.front().staves;
+    REQUIRE(rstaves.size() == 2);
+    REQUIRE(rstaves.front().directions.size() == 1);
+    CHECK_EQUAL(40, rstaves.front().directions.front().tickTimePosition);
+    CHECK(rstaves.back().directions.empty());
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+    REQUIRE(rstaves.back().voices.size() == 1);
+    REQUIRE(rstaves.back().voices.cbegin()->second.notes.size() == 1);
+    CHECK_EQUAL(0, rstaves.back().voices.cbegin()->second.notes.front().tickTimePosition);
+}
+
+T_END;
+
+// The second voice ends on a chord whose first note is longer than its last. Its last note ends at
+// the direction's tick, but its first note goes past it, so the direction does not wait for that
+// voice. It is reached with a <forward> after the first voice, and keeps its tick.
+TEST(OffsetDirectionDoesNotWaitForChordThatGoesPastIt, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(30, 2));
+    auto &notes = score.parts.front().measures.front().staves.front().voices[1].notes;
+    notes.clear();
+    notes.push_back(directionDataTestNote(0, 20, DurationName::half));
+    auto longNote = directionDataTestNote(20, 20, DurationName::half);
+    longNote.isChord = true;
+    notes.push_back(longNote);
+    auto shortNote = directionDataTestNote(20, 10, DurationName::quarter);
+    shortNote.isChord = true;
+    shortNote.pitchData.step = Step::e;
+    notes.push_back(shortNote);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<forward>") != std::string::npos);
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    REQUIRE(rstaff.directions.size() == 1);
+    CHECK_EQUAL(30, rstaff.directions.front().tickTimePosition);
+    REQUIRE(rstaff.directions.front().offset.has_value());
+    CHECK_EQUAL(2, *rstaff.directions.front().offset);
+}
+
+T_END;
+
+// A middle barline between the first voice's end and the direction is written at its own tick, so
+// the direction does not wait for the second voice; it is reached with a <forward> that stops at the
+// barline.
+TEST(MiddleBarlineBeforeDirectionThatCouldWait, DirectionData)
+{
+    auto score = directionDataTestTwoVoices(directionDataTestOffsetForte(40, -30));
+    auto &measure = score.parts.front().measures.front();
+    BarlineData barline{};
+    barline.tickTimePosition = 20;
+    barline.location = HorizontalAlignment::center;
+    barline.barlineType = BarlineType::dashed;
+    measure.barlines.push_back(barline);
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rmeasure = rscore.parts.front().measures.front();
+    REQUIRE(rmeasure.barlines.size() == 1);
+    CHECK_EQUAL(20, rmeasure.barlines.front().tickTimePosition);
+    REQUIRE(rmeasure.staves.size() == 1);
+    REQUIRE(rmeasure.staves.front().directions.size() == 1);
+    CHECK_EQUAL(40, rmeasure.staves.front().directions.front().tickTimePosition);
     CHECK(directionDataTestSameNoteTimes(score, rscore));
 }
 
