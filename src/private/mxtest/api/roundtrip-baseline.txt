@@ -707,6 +707,7 @@ musetrainer/Canon_in_D_easy.xml
 musetrainer/Carol_of_the_Bells_easy_piano.xml
 musetrainer/Lacrimosa_-_Requiem.xml
 musetrainer/Prelude_I_in_C_major_BWV_846_-_Well_Tempered_Clavier_First_Book.xml
+musetrainer/Prelude_No._2_BWV_847_in_C_Minor.xml
 synthetic/source.3.0.xml
 
 # Unblocked by DirectionData::directive: the api had no field for <direction>'s
