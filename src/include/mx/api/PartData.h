@@ -23,6 +23,12 @@ struct MidiData
     std::string virtualLibrary;
     std::string virtualName;
 
+    // Most users can ignore this; leave it false. MusicXML can name a virtual instrument with an
+    // empty element that gives neither a library nor a sound. Set this to write that empty element
+    // when virtualLibrary and virtualName are both empty. Reading a file sets it when the file has
+    // one.
+    bool writeEmptyVirtualInstrument;
+
     // The name of the playback device or sound bank for this instrument, for example the name of a
     // MIDI output device, or a sound or bank label. This is often left empty.
     std::string device;
@@ -70,10 +76,10 @@ struct MidiData
     bool isElevationSpecified;
 
     MidiData()
-        : virtualLibrary{}, virtualName{}, device{}, devicePort{}, writeDeviceId{Bool::unspecified}, name{},
-          bank{VALUE_UNSPECIFIED}, channel{VALUE_UNSPECIFIED}, program{VALUE_UNSPECIFIED}, unpitched{VALUE_UNSPECIFIED},
-          volume{0.0}, isVolumeSpecified{false}, pan{0.0}, isPanSpecified{false}, elevation{0.0},
-          isElevationSpecified{false}
+        : virtualLibrary{}, virtualName{}, writeEmptyVirtualInstrument{false}, device{}, devicePort{},
+          writeDeviceId{Bool::unspecified}, name{}, bank{VALUE_UNSPECIFIED}, channel{VALUE_UNSPECIFIED},
+          program{VALUE_UNSPECIFIED}, unpitched{VALUE_UNSPECIFIED}, volume{0.0}, isVolumeSpecified{false}, pan{0.0},
+          isPanSpecified{false}, elevation{0.0}, isElevationSpecified{false}
     {
     }
 };
@@ -176,9 +182,17 @@ class PartData
     PrintData displayNamePrintData;
     PositionData displayNamePositionData;
 
+    // The pieces of the displayed name that follow displayName, in order, such as the flat of
+    // "Clarinet in B♭". Empty for a name that is one piece of text, which is the usual case.
+    std::vector<NameDisplaySegment> displayNameContinuations;
+
     std::string displayAbbreviation;
     PrintData displayAbbreviationPrintData;
     PositionData displayAbbreviationPositionData;
+
+    // The pieces of the displayed abbreviation that follow displayAbbreviation, in order, such as
+    // the flat and the " Cl." of "B♭ Cl.".
+    std::vector<NameDisplaySegment> displayAbbreviationContinuations;
 
     // Names of this <score-part>'s repeatable <group> elements. MusicXML documentation:
     // "The group element allows the use of different versions of the part for different
@@ -274,6 +288,7 @@ class PartData
 MXAPI_EQUALS_BEGIN(MidiData)
 MXAPI_EQUALS_MEMBER(virtualLibrary)
 MXAPI_EQUALS_MEMBER(virtualName)
+MXAPI_EQUALS_MEMBER(writeEmptyVirtualInstrument)
 MXAPI_EQUALS_MEMBER(device)
 MXAPI_EQUALS_MEMBER(devicePort)
 MXAPI_EQUALS_MEMBER(writeDeviceId)
@@ -310,9 +325,11 @@ MXAPI_EQUALS_MEMBER(abbreviationPrintObject)
 MXAPI_EQUALS_MEMBER(displayName)
 MXAPI_EQUALS_MEMBER(displayNamePrintData)
 MXAPI_EQUALS_MEMBER(displayNamePositionData)
+MXAPI_EQUALS_MEMBER(displayNameContinuations)
 MXAPI_EQUALS_MEMBER(displayAbbreviation)
 MXAPI_EQUALS_MEMBER(displayAbbreviationPrintData)
 MXAPI_EQUALS_MEMBER(displayAbbreviationPositionData)
+MXAPI_EQUALS_MEMBER(displayAbbreviationContinuations)
 MXAPI_EQUALS_MEMBER(groups)
 MXAPI_EQUALS_MEMBER(instrumentData)
 MXAPI_EQUALS_MEMBER(additionalInstruments)

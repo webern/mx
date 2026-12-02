@@ -9,6 +9,7 @@
 #include "mx/api/PrintData.h"
 
 #include <string>
+#include <vector>
 
 namespace mx
 {
@@ -27,12 +28,22 @@ namespace impl
 // <display-text> runs, with <accidental-text> rendered as "b"/"#".
 std::string extractDisplayText(const core::NameDisplay &nameDisplay);
 
-// Reads the formatting (font, color, and print-style position attributes) of a
-// name-display element from its first <display-text> run. The api models a
-// display name as a single formatted string, so a multi-run display collapses
-// to the formatting of its first run.
+// The api splits a name-display into a head and its continuations. The head is
+// the first run when that run is a <display-text>; it becomes the api's plain
+// text field and its formatting. Every other run, in order, is a continuation
+// (api::NameDisplaySegment). A display that starts with <accidental-text> has
+// an empty head.
+
+// The text of the head run, or an empty string when there is no head.
+std::string extractDisplayHeadText(const core::NameDisplay &nameDisplay);
+
+// Reads the formatting (font, color, and print-style position attributes) of
+// the head run. Leaves the outputs untouched when there is no head.
 void extractDisplayFormatting(const core::NameDisplay &nameDisplay, api::PrintData &outPrintData,
                               api::PositionData &outPositionData);
+
+// The runs after the head, as api segments.
+std::vector<api::NameDisplaySegment> extractDisplayContinuations(const core::NameDisplay &nameDisplay);
 
 // Build a minimal name-display carrying a single, unformatted <display-text>
 // run. The inverse of extractDisplayText for plain-text display names.
@@ -44,6 +55,13 @@ core::NameDisplay makeNameDisplay(const std::string &text);
 // attributes (see api/PartData.h for the full rationale).
 core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
                                   const api::PositionData &positionData);
+
+// As above, followed by one run per continuation. The head run is left out
+// when its text is empty and there are continuations, so a name that starts
+// with an accidental does not begin with an empty <display-text>.
+core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
+                                  const api::PositionData &positionData,
+                                  const std::vector<api::NameDisplaySegment> &continuations);
 
 // core -> api: a name-display as text and formatting, with the element's print-object attribute
 // read into printData.printObject.

@@ -53,6 +53,8 @@ api::InstrumentChangeData readVirtualInstrumentData(const core::VirtualInstrumen
     if (inGroup.virtualInstrument().has_value())
     {
         const auto &virtualInstrument = *inGroup.virtualInstrument();
+        out.writeEmptyVirtualInstrument =
+            !virtualInstrument.virtualLibrary().has_value() && !virtualInstrument.virtualName().has_value();
 
         if (virtualInstrument.virtualName().has_value())
         {
@@ -82,7 +84,7 @@ core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::Instrumen
         outGroup.setChoice(core::VirtualInstrumentDataGroupChoice::solo(core::Empty{}));
     }
 
-    if (inData.virtualName.size() > 0 || inData.virtualLibrary.size() > 0)
+    if (inData.virtualName.size() > 0 || inData.virtualLibrary.size() > 0 || inData.writeEmptyVirtualInstrument)
     {
         core::VirtualInstrument virtualInstrument{};
 
