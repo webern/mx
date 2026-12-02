@@ -291,7 +291,7 @@ void NoteFunctions::parseNotations() const
             }
             case core::NotationsChoice::Kind::technical: {
                 TechnicalFunctions funcs{notationsChoice.asTechnical().choice(), myCursor};
-                funcs.parseTechnicalMarks(myOutNoteData.noteAttachmentData.marks);
+                funcs.parseTechnical(myOutNoteData.noteAttachmentData);
                 break;
             }
             case core::NotationsChoice::Kind::articulations: {

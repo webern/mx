@@ -4,6 +4,7 @@
 
 #include "mx/impl/SpannerResolver.h"
 #include "mx/api/GlissandoData.h"
+#include "mx/api/HammerOnPullOffData.h"
 #include "mx/impl/OttavaFunctions.h"
 #include "mx/impl/VoicePass.h"
 #include "mx/impl/WriteRefusal.h"
@@ -26,7 +27,8 @@ namespace impl
 // elements (octave-shift, bracket, dashes) whose number attributes are
 // independent of each other in MusicXML, so each gets its own pool.
 // GlissandoType similarly distinguishes <glissando> from <slide>, two distinct
-// elements with independent number attributes. Pedal lines number themselves
+// elements with independent number attributes, and HammerOnPullOffType does the
+// same for <hammer-on> and <pull-off>. Pedal lines number themselves
 // independently of every other family too. Tuplets use the number attribute for
 // the same purpose, to tell nested tuplets apart.
 enum class SpannerNumberClass
@@ -41,6 +43,8 @@ enum class SpannerNumberClass
     glissando,
     slide,
     wavyLine,
+    hammerOn,
+    pullOff,
     tuplet
 };
 
@@ -188,6 +192,17 @@ class SpannerEventCollector
         {
             add(SpannerNumberClass::wavyLine, &start, start.number, true, false);
         }
+
+        // NotationsWriter emits hammer-on/pull-off stops, then starts, and skips any whose type
+        // is unspecified.
+        for (const auto &stop : attachments.hammerOnPullOffStops)
+        {
+            addHammerOnPullOff(stop.hammerOnPullOffType, &stop, stop.number, false, true);
+        }
+        for (const auto &start : attachments.hammerOnPullOffStarts)
+        {
+            addHammerOnPullOff(start.hammerOnPullOffType, &start, start.number, true, false);
+        }
     }
 
     // Mirrors DirectionWriter::emitDirectionTypes: one pass over the ordered direction-type
@@ -301,6 +316,19 @@ class SpannerEventCollector
         const auto spannerClass =
             inGlissandoType == api::GlissandoType::slide ? SpannerNumberClass::slide : SpannerNumberClass::glissando;
         add(spannerClass, inObject, inNumber, inOpens, inCloses);
+    }
+
+    void addHammerOnPullOff(api::HammerOnPullOffType inType, const void *inObject, const api::SpannerNumber &inNumber,
+                            bool inOpens, bool inCloses)
+    {
+        if (inType == api::HammerOnPullOffType::hammerOn)
+        {
+            add(SpannerNumberClass::hammerOn, inObject, inNumber, inOpens, inCloses);
+        }
+        else if (inType == api::HammerOnPullOffType::pullOff)
+        {
+            add(SpannerNumberClass::pullOff, inObject, inNumber, inOpens, inCloses);
+        }
     }
 
     int myPosition = 0;
@@ -545,6 +573,10 @@ static const char *spannerClassName(SpannerNumberClass inClass)
         return "slide";
     case SpannerNumberClass::wavyLine:
         return "wavy-line";
+    case SpannerNumberClass::hammerOn:
+        return "hammer-on";
+    case SpannerNumberClass::pullOff:
+        return "pull-off";
     case SpannerNumberClass::tuplet:
         return "tuplet";
     }
@@ -669,7 +701,8 @@ void SpannerResolver::resolvePart(const api::PartData &inPart, int partIndex, Di
         }
         if (spannerClass == SpannerNumberClass::slur || spannerClass == SpannerNumberClass::tie ||
             spannerClass == SpannerNumberClass::glissando || spannerClass == SpannerNumberClass::slide ||
-            spannerClass == SpannerNumberClass::wavyLine)
+            spannerClass == SpannerNumberClass::wavyLine || spannerClass == SpannerNumberClass::hammerOn ||
+            spannerClass == SpannerNumberClass::pullOff)
         {
             spannerDetectSameNoteSpans(classAndEvents.second, mySameNoteSpanPartners);
         }

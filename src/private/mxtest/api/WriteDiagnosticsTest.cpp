@@ -378,4 +378,18 @@ TEST(noteInstrumentNotInPartIsDropped, WriteDiagnostics)
 
 T_END
 
+TEST(unspecifiedHammerOnPullOffIsDropped, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    writeDiagnosticsNote(score, 0).noteAttachmentData.hammerOnPullOffStarts.emplace_back(
+        HammerOnPullOffType::unspecified);
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::droppedData,
+                          "a hammer-on or pull-off with an unspecified type is not written");
+}
+
+T_END
+
 #endif

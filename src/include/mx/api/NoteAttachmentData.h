@@ -6,6 +6,7 @@
 
 #include "mx/api/CurveData.h"
 #include "mx/api/GlissandoData.h"
+#include "mx/api/HammerOnPullOffData.h"
 #include "mx/api/MarkData.h"
 #include "mx/api/TupletData.h"
 #include "mx/api/WavyLineData.h"
@@ -28,6 +29,8 @@ class NoteAttachmentData
     std::vector<WavyLineStart> wavyLineStarts;
     std::vector<WavyLineContinue> wavyLineContinuations;
     std::vector<WavyLineStop> wavyLineStops;
+    std::vector<HammerOnPullOffStart> hammerOnPullOffStarts;
+    std::vector<HammerOnPullOffStop> hammerOnPullOffStops;
 };
 
 MXAPI_EQUALS_BEGIN(NoteAttachmentData)
@@ -42,6 +45,8 @@ MXAPI_EQUALS_MEMBER(glissandoStops)
 MXAPI_EQUALS_MEMBER(wavyLineStarts)
 MXAPI_EQUALS_MEMBER(wavyLineContinuations)
 MXAPI_EQUALS_MEMBER(wavyLineStops)
+MXAPI_EQUALS_MEMBER(hammerOnPullOffStarts)
+MXAPI_EQUALS_MEMBER(hammerOnPullOffStops)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(NoteAttachmentData);
 } // namespace api

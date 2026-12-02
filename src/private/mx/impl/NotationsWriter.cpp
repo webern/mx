@@ -27,6 +27,7 @@
 #include "mx/core/generated/FermataShape.h"
 #include "mx/core/generated/Fingering.h"
 #include "mx/core/generated/Fret.h"
+#include "mx/core/generated/HammerOnPullOff.h"
 #include "mx/core/generated/Handbell.h"
 #include "mx/core/generated/HandbellValue.h"
 #include "mx/core/generated/HarmonMute.h"
@@ -73,6 +74,7 @@
 #include "mx/impl/CurveFunctions.h"
 #include "mx/impl/DynamicsWriter.h"
 #include "mx/impl/GlissandoFunctions.h"
+#include "mx/impl/HammerOnPullOffFunctions.h"
 #include "mx/impl/IdFunctions.h"
 #include "mx/impl/MarkDataFunctions.h"
 #include "mx/impl/OrnamentsFunctions.h"
@@ -405,6 +407,10 @@ core::Notations NotationsWriter::getNotations() const
     // shape real files use. A wavy line that starts and stops on the same note is the exception:
     // its stop is held back and written right after its start (#429).
     addWavyLineStopsAndContinues(ornaments);
+
+    // Hammer-ons and pull-offs come first inside <technical>, ahead of marks such as string and
+    // fret, which is where real files put them.
+    addHammerOnsAndPullOffs(technicals);
 
     for (const auto &mark : myNoteData.noteAttachmentData.marks)
     {
@@ -894,6 +900,69 @@ void NotationsWriter::addWavyLineStarts(core::Ornaments &outOrnaments) const
             }
         }
     }
+}
+
+void NotationsWriter::addHammerOnsAndPullOffs(core::Technical &outTechnical) const
+{
+    const auto &attachments = myNoteData.noteAttachmentData;
+    const auto &spannerResolver = myScoreWriter.getSpannerResolver();
+    const auto reportUnspecified = [this]() {
+        myScoreWriter.getDiagnostics().report(api::Severity::error, api::DiagnosticCode::droppedData,
+                                              cursorLocation(myCursor),
+                                              "a hammer-on or pull-off with an unspecified type is not written");
+    };
+
+    // Stops are written before starts, so a note that ends one hammer-on and begins the next
+    // reads in order (#139). A hammer-on or pull-off that starts and stops on this same note is
+    // the exception: its stop is held back and written right after its start (#429).
+    for (const auto &stop : attachments.hammerOnPullOffStops)
+    {
+        if (stop.hammerOnPullOffType == api::HammerOnPullOffType::unspecified)
+        {
+            reportUnspecified();
+            continue;
+        }
+        if (spannerResolver.sameNoteSpanPartner(&stop) != nullptr)
+        {
+            continue;
+        }
+        addHammerOnPullOffStop(stop, outTechnical);
+    }
+
+    for (const auto &start : attachments.hammerOnPullOffStarts)
+    {
+        if (start.hammerOnPullOffType == api::HammerOnPullOffType::unspecified)
+        {
+            reportUnspecified();
+            continue;
+        }
+        const auto element = writeHammerOnPullOffStart(start, spannerResolver.emittedNumber(start.number, &start));
+        outTechnical.addChoice(start.hammerOnPullOffType == api::HammerOnPullOffType::pullOff
+                                   ? core::TechnicalChoice::pullOff(element)
+                                   : core::TechnicalChoice::hammerOn(element));
+
+        const void *sameNoteStop = spannerResolver.sameNoteSpanPartner(&start);
+        if (sameNoteStop != nullptr)
+        {
+            for (const auto &stop : attachments.hammerOnPullOffStops)
+            {
+                if (&stop == sameNoteStop)
+                {
+                    addHammerOnPullOffStop(stop, outTechnical);
+                }
+            }
+        }
+    }
+}
+
+void NotationsWriter::addHammerOnPullOffStop(const api::HammerOnPullOffStop &inStop,
+                                             core::Technical &outTechnical) const
+{
+    const auto resolvedNumber = myScoreWriter.getSpannerResolver().emittedNumber(inStop.number, &inStop);
+    const auto element = writeHammerOnPullOffStop(inStop, resolvedNumber);
+    outTechnical.addChoice(inStop.hammerOnPullOffType == api::HammerOnPullOffType::pullOff
+                               ? core::TechnicalChoice::pullOff(element)
+                               : core::TechnicalChoice::hammerOn(element));
 }
 
 core::NotationsChoice NotationsWriter::makeArticulationsNotationsChoice() const

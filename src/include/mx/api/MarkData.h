@@ -140,8 +140,6 @@ enum class MarkType
     snapPizzicato,
     fret,
     string_,
-    // hammerOn,
-    // pullOff,
     bend, ///< a guitar bend; how far and what kind of bend is in MarkDataChoice (BendMarkData)
     // tap,
     heel,

@@ -25,6 +25,7 @@
 #include "mx/core/generated/Technical.h"
 #include "mx/core/generated/TechnicalChoice.h"
 #include "mx/impl/Converter.h"
+#include "mx/impl/HammerOnPullOffFunctions.h"
 #include "mx/impl/MarkDataFunctions.h"
 
 namespace mx
@@ -230,6 +231,22 @@ api::BendMarkData technicalFunctionsBendMarkData(const core::Bend &inBend, const
 TechnicalFunctions::TechnicalFunctions(std::span<const core::TechnicalChoice> inTechnicalChoiceSet, Cursor inCursor)
     : myTechnicalChoiceSet{inTechnicalChoiceSet}, myCursor{inCursor}
 {
+}
+
+void TechnicalFunctions::parseTechnical(api::NoteAttachmentData &outAttachments) const
+{
+    for (const auto &techChoice : myTechnicalChoiceSet)
+    {
+        if (techChoice.kind() == core::TechnicalChoice::Kind::hammerOn)
+        {
+            parseHammerOnPullOff(techChoice.asHammerOn(), api::HammerOnPullOffType::hammerOn, outAttachments);
+        }
+        else if (techChoice.kind() == core::TechnicalChoice::Kind::pullOff)
+        {
+            parseHammerOnPullOff(techChoice.asPullOff(), api::HammerOnPullOffType::pullOff, outAttachments);
+        }
+    }
+    parseTechnicalMarks(outAttachments.marks);
 }
 
 void TechnicalFunctions::parseTechnicalMarks(std::vector<api::MarkData> &outMarks) const
