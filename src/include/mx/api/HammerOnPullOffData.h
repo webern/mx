@@ -38,8 +38,8 @@ struct HammerOnPullOffStart
     // that draws the score decide how to label it.
     std::string text;
 
-    PositionData positionData; // placement rides in positionData.placement
-    PrintData printData;       // font and color
+    PositionData positionData; // includes whether it is drawn above or below the staff
+    PrintData printData;       // the label's font and color
 
     HammerOnPullOffStart(HammerOnPullOffType inHammerOnPullOffType)
         : hammerOnPullOffType{inHammerOnPullOffType}, number{}, text{}, positionData{}, printData{}
@@ -47,6 +47,7 @@ struct HammerOnPullOffStart
     }
 };
 
+// The label, font and color belong to the start.
 struct HammerOnPullOffStop
 {
     HammerOnPullOffType hammerOnPullOffType;

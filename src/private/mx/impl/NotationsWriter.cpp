@@ -409,7 +409,8 @@ core::Notations NotationsWriter::getNotations() const
     addWavyLineStopsAndContinues(ornaments);
 
     // Hammer-ons and pull-offs come first inside <technical>, ahead of marks such as string and
-    // fret, which is where real files put them.
+    // fret, which is where real files put them. The api does not record where they sat among
+    // the marks, so they are written first whatever order a file read in had them.
     addHammerOnsAndPullOffs(technicals);
 
     for (const auto &mark : myNoteData.noteAttachmentData.marks)

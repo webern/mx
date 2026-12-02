@@ -40,10 +40,10 @@ namespace impl
 // except where a voice is written in the gaps of the voice before it), and
 // within a note curve stops/continues/starts, glissando/slide stops then
 // starts, tuplet starts then stops, wavy-line stops/continues/starts,
-// hammer-on/pull-off stops then starts (mirroring NotationsWriter within each class; the order between classes
-// does not matter, since each class has its own pool), and each staff's
-// directions in
-// vector order (mirroring DirectionWriter's per-direction emission order). An
+// hammer-on/pull-off stops then starts (mirroring NotationsWriter within each
+// class; the order between classes does not matter, since each class has its
+// own pool), and each staff's directions in vector order (mirroring
+// DirectionWriter's per-direction emission order). An
 // identity spanner takes the lowest number that is free across its whole
 // serialized extent -- from its first event to its last, whichever of
 // start/stop comes first in the stream -- and releases it afterward. The one

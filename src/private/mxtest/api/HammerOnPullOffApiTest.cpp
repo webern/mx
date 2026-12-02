@@ -236,8 +236,16 @@ TEST(hammerOnAndPullOffAreNotMarks, HammerOnPullOff)
             {
                 for (const auto &note : voice.second.notes)
                 {
-                    starts += static_cast<int>(note.noteAttachmentData.hammerOnPullOffStarts.size());
-                    stops += static_cast<int>(note.noteAttachmentData.hammerOnPullOffStops.size());
+                    const auto &attachments = note.noteAttachmentData;
+                    starts += static_cast<int>(attachments.hammerOnPullOffStarts.size());
+                    stops += static_cast<int>(attachments.hammerOnPullOffStops.size());
+
+                    // In this file each hammer-on and pull-off is the only thing in its
+                    // <technical>, so none of it may also show up as a mark.
+                    if (!attachments.hammerOnPullOffStarts.empty() || !attachments.hammerOnPullOffStops.empty())
+                    {
+                        CHECK(attachments.marks.empty());
+                    }
                 }
             }
         }
