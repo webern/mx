@@ -26,6 +26,9 @@
 #include "mx/utility/Throw.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <vector>
 
 namespace mx
 {
@@ -42,6 +45,7 @@ api::NoteData NoteFunctions::parseNote() const
     // but we are writing to a mutable NoteData (for convenience)
     std::lock_guard<std::mutex> guard{myMutex};
     myOutNoteData = api::NoteData{};
+    myPartialTieElements.clear();
     impl::NoteReader reader{myNote};
 
     if (reader.getIsRest())
@@ -168,6 +172,7 @@ api::NoteData NoteFunctions::parseNote() const
         myOutNoteData.durationData.timeModificationNormalType = api::DurationName::unspecified;
         myOutNoteData.durationData.timeModificationNormalTypeDots = 0;
     }
+    findPartialTies(reader);
     parseNotations();
     myOutNoteData.positionData = impl::getPositionData(myNote);
     myOutNoteData.printData = impl::getPrintData(myNote);
@@ -181,8 +186,10 @@ api::NoteData NoteFunctions::parseNote() const
         myOutNoteData.stem = converter.convert(reader.getStem());
         myOutNoteData.stemPositionData = impl::getPositionData(*myNote.stem());
     }
-    myOutNoteData.isTieStart = reader.getIsTieStart();
-    myOutNoteData.isTieStop = reader.getIsTieStop();
+    // The <tie> that says which side a partial tie is drawn on belongs to the partial tie, not to
+    // an ordinary tie.
+    myOutNoteData.isTieStart = reader.getIsTieStart() && !myOutNoteData.outgoingPartialTie.has_value();
+    myOutNoteData.isTieStop = reader.getIsTieStop() && !myOutNoteData.incomingPartialTie.has_value();
     myOutNoteData.lyrics = reader.getLyrics();
 
     myOutNoteData.level = impl::getLevel(myNote.editorialVoice());
@@ -252,6 +259,84 @@ api::DurationName NoteFunctions::deriveNoteTypeFromDurationValue(const NoteReade
     return api::DurationName::unspecified;
 }
 
+// True when two <tied> elements, a start directly followed by a stop, can be one partial tie: both
+// hold only what api::PartialTie holds, and they agree on it.
+static bool noteFunctionsIsPartialTiePair(const core::Tied &inStart, const core::Tied &inStop)
+{
+    return inStart.type() == core::TiedType::start() && inStop.type() == core::TiedType::stop() &&
+           isPartialTieShaped(inStart) && isPartialTieShaped(inStop) &&
+           parsePartialTie(inStart) == parsePartialTie(inStop);
+}
+
+// MusicXML draws a partial tie (see api::PartialTie) as a <tied type="start"> followed by a
+// <tied type="stop"> on one note. The pair alone does not say which side the tie is on, and the
+// same pair is also how let-ring ties were written before MusicXML had a let-ring type. The
+// note's <tie> element decides: a <tie type="stop"> that no ordinary <tied type="stop"> accounts
+// for means the tie arrives from the left, and an unaccounted <tie type="start"> means it leaves
+// to the right. A pair is read as a partial tie only when the <tie> elements settle the side;
+// otherwise the elements are left for parseNotations to read as curves. Cue notes cannot carry
+// <tie>, so their pairs are always left as curves.
+void NoteFunctions::findPartialTies(const NoteReader &reader) const
+{
+    if (reader.getIsCue())
+    {
+        return;
+    }
+
+    std::vector<const core::Tied *> tieds;
+    for (const auto &notations : myNote.notations())
+    {
+        for (const auto &notationsChoice : notations.choice())
+        {
+            if (notationsChoice.kind() == core::NotationsChoice::Kind::tied &&
+                notationsChoice.asTied().type() != core::TiedType::letRing())
+            {
+                tieds.push_back(&notationsChoice.asTied());
+            }
+        }
+    }
+
+    std::vector<std::size_t> pairs;
+    int ordinaryStarts = 0;
+    int ordinaryStops = 0;
+    for (std::size_t i = 0; i < tieds.size(); ++i)
+    {
+        if (i + 1 < tieds.size() && noteFunctionsIsPartialTiePair(*tieds.at(i), *tieds.at(i + 1)))
+        {
+            pairs.push_back(i);
+            ++i;
+            continue;
+        }
+        if (tieds.at(i)->type() == core::TiedType::start())
+        {
+            ++ordinaryStarts;
+        }
+        else if (tieds.at(i)->type() == core::TiedType::stop())
+        {
+            ++ordinaryStops;
+        }
+    }
+
+    const bool isIncomingFree = reader.getIsTieStop() && ordinaryStops == 0;
+    const bool isOutgoingFree = reader.getIsTieStart() && ordinaryStarts == 0;
+
+    const auto take = [&](std::size_t inPairIndex, std::optional<api::PartialTie> &outTie) {
+        outTie = parsePartialTie(*tieds.at(inPairIndex));
+        myPartialTieElements.push_back(tieds.at(inPairIndex));
+        myPartialTieElements.push_back(tieds.at(inPairIndex + 1));
+    };
+
+    if (pairs.size() == 1 && isIncomingFree != isOutgoingFree)
+    {
+        take(pairs.front(), isIncomingFree ? myOutNoteData.incomingPartialTie : myOutNoteData.outgoingPartialTie);
+    }
+    else if (pairs.size() == 2 && isIncomingFree && isOutgoingFree)
+    {
+        take(pairs.at(0), myOutNoteData.incomingPartialTie);
+        take(pairs.at(1), myOutNoteData.outgoingPartialTie);
+    }
+}
+
 void NoteFunctions::parseNotations() const
 {
     for (const auto &notations : myNote.notations())
@@ -263,7 +348,13 @@ void NoteFunctions::parseNotations() const
             switch (choice)
             {
             case core::NotationsChoice::Kind::tied: {
-                parseCurve(notationsChoice.asTied(), myOutNoteData);
+                const auto &tied = notationsChoice.asTied();
+                if (std::find(myPartialTieElements.cbegin(), myPartialTieElements.cend(), &tied) !=
+                    myPartialTieElements.cend())
+                {
+                    break;
+                }
+                parseCurve(tied, myOutNoteData);
                 break;
             }
             case core::NotationsChoice::Kind::slur: {

@@ -80,6 +80,7 @@
 #include "mx/impl/ScoreWriter.h"
 #include "mx/impl/WavyLineFunctions.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -289,18 +290,7 @@ core::Notations NotationsWriter::getNotations() const
     const auto &spannerResolver = myScoreWriter.getSpannerResolver();
 
     reportUnwritableCurves();
-    addCurves(api::CurveType::tie, outNotations);
-
-    // A laissez-vibrer / let-ring tie is a lone <tied type="let-ring"> with no
-    // start/stop pairing, so it is emitted from its own field rather than the
-    // curve vectors above.
-    if (myNoteData.tieLetRing.has_value())
-    {
-        core::Tied tied;
-        writeAttributesFromTieLetRing(*myNoteData.tieLetRing, tied, myScoreWriter.getDiagnostics(),
-                                      cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::tied(tied));
-    }
+    addTies(outNotations);
 
     addGlissandoAndSlide(outNotations);
 
@@ -625,6 +615,76 @@ core::Notations NotationsWriter::getNotations() const
     return outNotations;
 }
 
+// Writes every <tied> of the note, in the order the ties appear in the score from left to right:
+// ties that end here, an incoming partial tie, tie continues, ties that start here, an outgoing
+// partial tie, and last a let-ring tie. The isTieStop and isTieStart flags only add a bare <tied>
+// when the curve vectors do not already hold one with its full attributes.
+void NotationsWriter::addTies(core::Notations &outNotations) const
+{
+    addCurveStops(api::CurveType::tie, outNotations);
+    if (myNoteData.isTieStop && !hasTieCurve(false))
+    {
+        core::Tied tied;
+        tied.setType(core::TiedType::stop());
+        outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
+    }
+
+    if (myNoteData.incomingPartialTie.has_value())
+    {
+        addPartialTie(*myNoteData.incomingPartialTie, outNotations);
+    }
+
+    addCurveContinues(api::CurveType::tie, outNotations);
+    addCurveStarts(api::CurveType::tie, outNotations);
+    if (myNoteData.isTieStart && !hasTieCurve(true))
+    {
+        core::Tied tied;
+        tied.setType(core::TiedType::start());
+        outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
+    }
+
+    if (myNoteData.outgoingPartialTie.has_value())
+    {
+        addPartialTie(*myNoteData.outgoingPartialTie, outNotations);
+    }
+
+    // A laissez-vibrer / let-ring tie is a lone <tied type="let-ring"> with no
+    // start/stop pairing, so it is emitted from its own field rather than the
+    // curve vectors above.
+    if (myNoteData.tieLetRing.has_value())
+    {
+        core::Tied tied;
+        writeAttributesFromTieLetRing(*myNoteData.tieLetRing, tied, myScoreWriter.getDiagnostics(),
+                                      cursorLocation(myCursor));
+        outNotations.addChoice(core::NotationsChoice::tied(tied));
+    }
+}
+
+// True when the note's curve vectors already carry a tie curve in the given direction.
+bool NotationsWriter::hasTieCurve(bool isStart) const
+{
+    const auto &attachments = myNoteData.noteAttachmentData;
+    if (isStart)
+    {
+        return std::any_of(attachments.curveStarts.cbegin(), attachments.curveStarts.cend(),
+                           [](const api::CurveStart &curve) { return curve.curveType == api::CurveType::tie; });
+    }
+    return std::any_of(attachments.curveStops.cbegin(), attachments.curveStops.cend(),
+                       [](const api::CurveStop &curve) { return curve.curveType == api::CurveType::tie; });
+}
+
+// A partial tie is drawn on one side of the note only. MusicXML writes it as a start followed by a
+// stop on the same note; the sound-level <tie> that NoteWriter writes says which side it is on.
+void NotationsWriter::addPartialTie(const api::PartialTie &inPartialTie, core::Notations &outNotations) const
+{
+    for (const auto &type : {core::TiedType::start(), core::TiedType::stop()})
+    {
+        core::Tied tied;
+        writeAttributesFromPartialTie(inPartialTie, type, tied);
+        outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
+    }
+}
+
 // A curve is written as <tied> when its type is tie and as <slur> when its type is slur. A curve
 // whose type is unspecified could be either one, so there is no element to write for it. Each such
 // curve is reported as dropped data, and addCurves skips it.
@@ -675,10 +735,15 @@ void NotationsWriter::reportUnwritableCurves() const
 // note that holds a one-note curve can carry the same numbers.
 void NotationsWriter::addCurves(api::CurveType inCurveType, core::Notations &outNotations) const
 {
-    const auto &spannerResolver = myScoreWriter.getSpannerResolver();
-    const auto &attachments = myNoteData.noteAttachmentData;
+    addCurveStops(inCurveType, outNotations);
+    addCurveContinues(inCurveType, outNotations);
+    addCurveStarts(inCurveType, outNotations);
+}
 
-    for (const auto &curve : attachments.curveStops)
+void NotationsWriter::addCurveStops(api::CurveType inCurveType, core::Notations &outNotations) const
+{
+    const auto &spannerResolver = myScoreWriter.getSpannerResolver();
+    for (const auto &curve : myNoteData.noteAttachmentData.curveStops)
     {
         if (curve.curveType != inCurveType || spannerResolver.sameNoteSpanPartner(&curve) != nullptr)
         {
@@ -686,8 +751,12 @@ void NotationsWriter::addCurves(api::CurveType inCurveType, core::Notations &out
         }
         addCurveStop(curve, outNotations);
     }
+}
 
-    for (const auto &curve : attachments.curveContinuations)
+void NotationsWriter::addCurveContinues(api::CurveType inCurveType, core::Notations &outNotations) const
+{
+    const auto &spannerResolver = myScoreWriter.getSpannerResolver();
+    for (const auto &curve : myNoteData.noteAttachmentData.curveContinuations)
     {
         if (curve.curveType != inCurveType)
         {
@@ -709,7 +778,12 @@ void NotationsWriter::addCurves(api::CurveType inCurveType, core::Notations &out
             outNotations.addChoice(core::NotationsChoice::slur(slur));
         }
     }
+}
 
+void NotationsWriter::addCurveStarts(api::CurveType inCurveType, core::Notations &outNotations) const
+{
+    const auto &spannerResolver = myScoreWriter.getSpannerResolver();
+    const auto &attachments = myNoteData.noteAttachmentData;
     for (const auto &curve : attachments.curveStarts)
     {
         if (curve.curveType != inCurveType)

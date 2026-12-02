@@ -6,11 +6,13 @@
 
 #include "mx/api/NoteData.h"
 #include "mx/core/generated/Note.h"
+#include "mx/core/generated/Tied.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/DiagnosticsContext.h"
 #include "mx/impl/MeasureCursor.h"
 
 #include <mutex>
+#include <vector>
 
 namespace mx
 {
@@ -31,10 +33,14 @@ class NoteFunctions
     DiagnosticsContext myDiagnostics;
     mutable api::NoteData myOutNoteData;
     mutable std::mutex myMutex;
+    // The <tied> elements that findPartialTies turned into a partial tie, which parseNotations
+    // must not also read as curves.
+    mutable std::vector<const core::Tied *> myPartialTieElements;
 
   private:
     api::DurationName deriveNoteTypeFromDurationValue(const NoteReader &reader) const;
     void parseNotations() const;
+    void findPartialTies(const NoteReader &reader) const;
 };
 } // namespace impl
 } // namespace mx

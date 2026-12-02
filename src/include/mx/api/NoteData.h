@@ -104,6 +104,32 @@ MXAPI_EQUALS_MEMBER(id)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(TieLetRing);
 
+// A tie drawn on one side of a note only, because the note it joins is not next to it in the
+// written music. The common case is a repeat with endings: a note held from before the first
+// ending into the second ending gets a short tie drawn into it from the left, and a note at the
+// end of a first ending, held into the start of the repeat, gets a short tie drawn out of it to
+// the right. Ties into and out of a coda are drawn the same way. See NoteData::incomingPartialTie
+// and NoteData::outgoingPartialTie.
+struct PartialTie
+{
+    // Whether the tie curves over or under the note. Leave it unspecified to let the notation
+    // program decide.
+    CurveOrientation curveOrientation;
+
+    // The color of the tie. Leave it empty to draw the tie in the color of the note.
+    std::optional<ColorData> color;
+
+    PartialTie() : curveOrientation{CurveOrientation::unspecified}, color{}
+    {
+    }
+};
+
+MXAPI_EQUALS_BEGIN(PartialTie)
+MXAPI_EQUALS_MEMBER(curveOrientation)
+MXAPI_EQUALS_MEMBER(color)
+MXAPI_EQUALS_END;
+MXAPI_NOT_EQUALS_AND_VECTORS(PartialTie);
+
 class NoteData
 {
   public:
@@ -132,6 +158,26 @@ class NoteData
     // A laissez-vibrer / let-ring tie on this note (a lone <tied type="let-ring">
     // with no matching stop). Independent of isTieStart / isTieStop. See TieLetRing.
     std::optional<TieLetRing> tieLetRing;
+
+    // A tie that arrives at this note from a note that is not just before it, drawn as a short
+    // tie into the note from the left. The note is held, not struck again. For example, the first
+    // note of a second ending, held from a note before the first ending. In MusicXML this is a
+    // <tie type="stop"> and a <tied type="start"> followed by a <tied type="stop">. It can be set
+    // along with isTieStart, for a note that is also tied on to the next note. Do not also set
+    // isTieStop: a note is held from only one place. If both are set, both ties are drawn and
+    // the note is held once. On a cue note only the drawn tie is written, because a cue note is
+    // not played.
+    std::optional<PartialTie> incomingPartialTie;
+
+    // A tie that leaves this note for a note that is not just after it, drawn as a short tie out
+    // of the note to the right. For example, the last note of a first ending, held into the first
+    // note of the repeat. In MusicXML this is a <tie type="start"> and a <tied type="start">
+    // followed by a <tied type="stop">. It can be set along with isTieStop, for a note that is
+    // also tied from the note before it. Do not also set isTieStart: a note is held into only one
+    // place. If both are set, both ties are drawn and the note is held once. On a cue note only
+    // the drawn tie is written, because a cue note is not played. This is not a let-ring tie (see
+    // tieLetRing), which does not join two notes.
+    std::optional<PartialTie> outgoingPartialTie;
 
     // MusicXML's four <note> flavors -- normal, grace, cue, and grace-cue --
     // are the four combinations of these two independent flags. Schema facts:
@@ -289,6 +335,8 @@ MXAPI_EQUALS_MEMBER(isChord)
 MXAPI_EQUALS_MEMBER(isTieStart)
 MXAPI_EQUALS_MEMBER(isTieStop)
 MXAPI_EQUALS_MEMBER(tieLetRing)
+MXAPI_EQUALS_MEMBER(incomingPartialTie)
+MXAPI_EQUALS_MEMBER(outgoingPartialTie)
 MXAPI_EQUALS_MEMBER(isGrace)
 MXAPI_EQUALS_MEMBER(isCue)
 MXAPI_EQUALS_MEMBER(graceSlash)

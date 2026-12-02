@@ -53,7 +53,13 @@ class NotationsWriter
     void addWavyLineStopsAndContinues(core::Ornaments &outOrnaments) const;
     void addWavyLineStarts(core::Ornaments &outOrnaments) const;
     void reportUnwritableCurves() const;
+    void addTies(core::Notations &outNotations) const;
+    bool hasTieCurve(bool isStart) const;
+    void addPartialTie(const api::PartialTie &inPartialTie, core::Notations &outNotations) const;
     void addCurves(api::CurveType inCurveType, core::Notations &outNotations) const;
+    void addCurveStops(api::CurveType inCurveType, core::Notations &outNotations) const;
+    void addCurveContinues(api::CurveType inCurveType, core::Notations &outNotations) const;
+    void addCurveStarts(api::CurveType inCurveType, core::Notations &outNotations) const;
     void addCurveStop(const api::CurveStop &inCurveStop, core::Notations &outNotations) const;
 };
 } // namespace impl

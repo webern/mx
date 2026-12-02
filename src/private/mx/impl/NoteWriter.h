@@ -45,10 +45,8 @@ class NoteWriter
     mutable core::Note myOutNote;
     mutable core::FullNoteGroup myOutFullNoteGroup;
     mutable std::vector<core::Tie> myOutTies;
-    mutable std::vector<core::NotationsChoice> myOutTieNotationsChoices;
 
   private:
-    bool hasTieCurve(bool isStart) const;
     void addTie(bool isStart) const;
     void setNoteChoiceAndFullNoteGroup(bool isStartOfChord) const;
     void assembleNoteChoice() const;
