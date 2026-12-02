@@ -932,6 +932,4 @@ synthetic/measure-style.3.0.xml
 # dropped; a note now keeps each start and stop with its number, label text and position.
 synthetic/hammer-on.3.0.xml
 synthetic/pull-off.3.0.xml
-lysuite/ly32a_Notations.xml
-lysuite/ly33a_Spanners.xml
-recsuite/BrookeWestSample.xml
+custom/hammer-on-pull-off.xml
