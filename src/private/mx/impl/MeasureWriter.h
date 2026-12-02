@@ -217,6 +217,9 @@ class MeasureWriter
     std::vector<MeasureStyleWrite> myMeasureStyleWrites;
     std::vector<MeasureStyleWrite>::const_iterator myMeasureStyleIter;
 
+    // How many <backup> elements the measure has so far.
+    int myBackupCount = 0;
+
   private:
     void writeMeasureGlobals();
     // Writes the <measure-style> elements of the current staff whose tick is at or before
@@ -238,6 +241,10 @@ class MeasureWriter
     void writeBarline(const api::BarlineData &barline);
     using dirs = std::vector<api::DirectionData>;
     using dIter = dirs::const_iterator;
+    // Writes a <backup> to the start of the measure and a <forward> to where a pass starts, for a pass
+    // that names a voice already written on the staff since the last <backup>.
+    void backupForRepeatedVoiceName(const std::vector<api::NoteData> &inNotes, const dIter &directionIter,
+                                    const dIter &directionEnd);
     void backupToLeadingDirection(const dIter &directionIter, const dIter &directionEnd, const NoteIter &firstNote,
                                   const NoteIter &notesEnd);
     void writeDirections(dIter &directionIter, const dIter &directionEnd, const NoteIter &inNoteIter,

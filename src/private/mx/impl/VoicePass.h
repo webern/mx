@@ -7,6 +7,7 @@
 #include "mx/api/StaffData.h"
 
 #include <map>
+#include <string>
 #include <vector>
 
 namespace mx
@@ -15,9 +16,11 @@ namespace impl
 {
 // A pass is one trip forward through the time of a measure on one staff: notes written in time
 // order, with a <forward> over any gap and no <backup> in between. MeasureWriter writes a staff as
-// one or more passes, with a <backup> between them that goes back to where the next pass starts. A
-// pass usually holds one voice. It holds more than one when a voice only plays in the rests of the
-// voice before it, so that the voices can share the pass, each note carrying its own <voice> text.
+// one or more passes. A pass that starts before the write position follows a <backup> to its start,
+// and one that starts later follows a <forward>, except that a pass naming a voice already written on
+// the staff since the last <backup> always follows a <backup>. A pass usually holds one voice. It
+// holds more than one when a voice only plays in the rests of the voice before it, so that the voices
+// can share the pass, each note carrying its own <voice> text.
 using VoicePassVoiceIter = std::map<int, api::VoiceData>::const_iterator;
 
 // One note of a pass and the voice it belongs to. note points into the ScoreData being written, so
@@ -46,6 +49,9 @@ struct VoicePass
     // The notes in the order they are written: the voice's own notes when the pass has one voice.
     const std::vector<api::NoteData> &notes() const;
 };
+
+// The text NoteWriter puts in the <voice> element of a voice's notes: its label, or else its number.
+std::string voicePassVoiceText(VoicePassVoiceIter voice);
 
 // Groups a staff's voices, in key order, into the passes MeasureWriter writes them in. Each voice
 // joins the pass before it when it fits into that pass's gaps; otherwise it starts a pass of its

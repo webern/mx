@@ -46,7 +46,10 @@
 #include "mx/impl/VoicePass.h"
 #include "mx/utility/Throw.h"
 
+#include <algorithm>
 #include <limits>
+#include <set>
+#include <string>
 
 namespace mx
 {
@@ -660,8 +663,31 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     auto directionIter = inStaff.directions.cbegin();
     auto directionEnd = inStaff.directions.cend();
 
+    // The <voice> texts written on this staff since the last <backup>, and the number of backups when
+    // that started.
+    std::set<std::string> voiceTextsSinceBackup;
+    int backupCountForVoiceTexts = myBackupCount;
+    const auto forgetVoiceTextsBeforeBackup = [&]() {
+        if (backupCountForVoiceTexts != myBackupCount)
+        {
+            voiceTextsSinceBackup.clear();
+            backupCountForVoiceTexts = myBackupCount;
+        }
+    };
+
     for (const auto &pass : makeVoicePasses(inStaff))
     {
+        forgetVoiceTextsBeforeBackup();
+        const bool isVoiceTextRepeated =
+            std::any_of(pass.voices.cbegin(), pass.voices.cend(), [&](const VoicePassVoiceIter &voice) {
+                return voiceTextsSinceBackup.count(voicePassVoiceText(voice)) > 0;
+            });
+
+        if (isVoiceTextRepeated)
+        {
+            backupForRepeatedVoiceName(pass.notes(), directionIter, directionEnd);
+        }
+
         bool isFirstNote = true;
         int currentChordTickPosition = -1;
         int previousChordTickPosition = -2;
@@ -762,6 +788,9 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
             myPropertiesWriter->flushBuffer();
             writeDirections(directionIter, directionEnd, noteIter, std::cbegin(notes), noteEnd);
+
+            forgetVoiceTextsBeforeBackup();
+            voiceTextsSinceBackup.insert(voicePassVoiceText(written.voice));
 
             NoteWriter writer{
                 apiNote,   myHistory.getCursor(), myScoreWriter, myPreviousCursor.isChordActive, voice.second.notes,
@@ -878,6 +907,7 @@ void MeasureWriter::backup(const int inTicks)
     b.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(safeTickAmount)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::backup(b));
     myHistory.advanceTickTimePosition(-1 * safeTickAmount, "write backup");
+    ++myBackupCount;
 }
 
 void MeasureWriter::forward(const int ticks)
@@ -929,6 +959,53 @@ void MeasureWriter::advanceCursorIfNeeded(const api::NoteData &currentNote, cons
     else
     {
         myHistory.log("no advance");
+    }
+}
+
+void MeasureWriter::backupForRepeatedVoiceName(const std::vector<api::NoteData> &inNotes, const dIter &directionIter,
+                                               const dIter &directionEnd)
+{
+    // A reader puts the notes of a staff that have one <voice> text into one voice unless a <backup>
+    // lies between them. A pass that starts where the stream already is, or later, would follow the
+    // voice of the same name without one, and the two voices would read back as one. So the pass
+    // backs up to the start of the measure and moves forward again to its first note, or to a
+    // direction that comes before it.
+    if (inNotes.empty() || inNotes.front().tickTimePosition < 0)
+    {
+        return;
+    }
+
+    int target = inNotes.front().tickTimePosition;
+    if (directionIter != directionEnd)
+    {
+        target = std::min(target, std::max(0, directionIter->tickTimePosition));
+    }
+
+    // a pass that starts earlier than the stream backs up to its start anyway
+    if (target < cursor().tickTimePosition)
+    {
+        return;
+    }
+
+    if (cursor().tickTimePosition == 0)
+    {
+        // The voice of the same name takes up no time, for example when it holds only grace notes, so
+        // there is nothing to back up over.
+        myScoreWriter.getDiagnostics().report(
+            api::Severity::warning, api::DiagnosticCode::droppedData, cursorLocation(cursor()),
+            "a voice shares its <voice> text with another voice of the staff that takes up no time, so "
+            "the two are written as one voice");
+        return;
+    }
+
+    // A middle barline at the end of the previous pass stays ahead of this <backup>.
+    writeMidMeasureBarlines();
+    myPropertiesWriter->flushBuffer();
+    backup(cursor().tickTimePosition);
+
+    if (target > 0)
+    {
+        forward(target);
     }
 }
 

@@ -55,8 +55,7 @@ static std::vector<VoicePassUnit> voicePassUnits(VoicePassVoiceIter voice)
     return units;
 }
 
-// The text NoteWriter puts in each note's <voice> element.
-static std::string voicePassVoiceText(VoicePassVoiceIter voice)
+std::string voicePassVoiceText(VoicePassVoiceIter voice)
 {
     return voice->second.label.empty() ? std::to_string(voice->first + 1) : voice->second.label;
 }
