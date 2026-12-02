@@ -18,7 +18,8 @@ namespace api
 // A measure drawn as a repeat sign (%) in place of its notes. The notes are still written in the
 // measure: the sign only changes how they are displayed. Set it on each staff of each measure that
 // is drawn this way. Consecutive measures with an equal MeasureRepeatData form one run of repeat
-// signs, so a run of three measures sets it on all three.
+// signs, so a run of three measures sets it on all three. A change of font or color from one
+// measure to the next starts a new run, which restarts the pattern of a two-bar sign.
 //
 // Example, a one-bar repeat sign in measures 2 and 3 of a one-staff part:
 //   part.measures[1].staves[0].measureRepeat = MeasureRepeatData{};

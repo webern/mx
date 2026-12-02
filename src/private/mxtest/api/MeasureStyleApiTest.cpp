@@ -127,7 +127,7 @@ std::string makeMeasureStyleXml(const std::vector<std::string> &measureStyles)
     return xml;
 }
 
-// A bold 12-point font in one family, the kind a notation program would set on a measure style.
+// A bold italic 12-point font in one family, the kind a notation program would set on a measure style.
 FontData makeMeasureStyleFont(const std::string &family)
 {
     FontData font;
@@ -648,6 +648,84 @@ TEST(multiMeasureRestFormattingIsReadFromXml, MeasureStyle)
 
     const auto rewritten = mxtest::toXml(out);
     CHECK_EQUAL(1, countMeasureStyleText(rewritten, "color=\"#FF000000\""));
+}
+
+T_END;
+
+TEST(slashFormattingContinuesAcrossTheBarline, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(3, 1);
+    SlashNotationChoice entry;
+    entry.fontData = makeMeasureStyleFont("Bravura");
+    entry.color = makeMeasureStyleColor(255, 0, 0);
+    measureStyleStaff(score, 0, 0).slashNotation = {makeSlashEntry(entry, 8, std::nullopt)};
+    measureStyleStaff(score, 1, 0).slashNotation = {makeSlashEntry(entry, 0, std::nullopt)};
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"start\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"stop\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "font-family=\"Bravura\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#FF0000\""));
+
+    const auto out = mxtest::fromXml(xml);
+    CHECK(measureStyleStaff(out, 0, 0).slashNotation == measureStyleStaff(score, 0, 0).slashNotation);
+    CHECK(measureStyleStaff(out, 1, 0).slashNotation == measureStyleStaff(score, 1, 0).slashNotation);
+    CHECK(measureStyleStaff(out, 2, 0).slashNotation.empty());
+}
+
+T_END;
+
+TEST(slashColorChangeAtTheBarlineStopsAndStarts, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(2, 1);
+    SlashNotationChoice red;
+    red.color = makeMeasureStyleColor(255, 0, 0);
+    SlashNotationChoice blue;
+    blue.color = makeMeasureStyleColor(0, 0, 255);
+    measureStyleStaff(score, 0, 0).slashNotation = {red};
+    measureStyleStaff(score, 1, 0).slashNotation = {blue};
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(2, countMeasureStyleText(xml, "<slash type=\"start\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"stop\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#FF0000\""));
+    CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#0000FF\""));
+
+    const auto out = mxtest::fromXml(xml);
+    CHECK(measureStyleStaff(out, 0, 0).slashNotation == measureStyleStaff(score, 0, 0).slashNotation);
+    CHECK(measureStyleStaff(out, 1, 0).slashNotation == measureStyleStaff(score, 1, 0).slashNotation);
+}
+
+T_END;
+
+TEST(formattedStylesAreReadFromXml, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    const auto xml = makeMeasureStyleXml(
+        {"<measure-style font-family=\"Bravura\" color=\"#00FF00\"><measure-repeat type=\"start\">1</measure-repeat>"
+         "</measure-style><measure-style number=\"2\" color=\"#0000FF\"><slash type=\"start\" /></measure-style>",
+         "<measure-style><measure-repeat type=\"stop\" /></measure-style>"
+         "<measure-style number=\"2\"><slash type=\"stop\" /></measure-style>"});
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.parts.front().measures.size() == 2);
+
+    MeasureRepeatData expectedRepeat;
+    expectedRepeat.fontData.fontFamily = {"Bravura"};
+    expectedRepeat.color = makeMeasureStyleColor(0, 255, 0);
+    for (int s = 0; s < 2; ++s)
+    {
+        CHECK(measureStyleStaff(out, 0, s).measureRepeat == expectedRepeat);
+        CHECK(!measureStyleStaff(out, 1, s).measureRepeat.has_value());
+    }
+
+    CHECK(measureStyleStaff(out, 0, 0).slashNotation.empty());
+    const auto &entries = measureStyleStaff(out, 0, 1).slashNotation;
+    REQUIRE(entries.size() == 1);
+    CHECK(entries.front().color == std::optional<ColorData>{makeMeasureStyleColor(0, 0, 255)});
+    CHECK(entries.front().fontData == FontData{});
+    CHECK(measureStyleStaff(out, 1, 1).slashNotation.empty());
 }
 
 T_END;
