@@ -43,10 +43,7 @@ and it drops the `number` attribute.
 
 Measure repeats and slash notation are everyday notation in lead sheets, rhythm-section parts and
 drum parts, and `mx::api` cannot express them. A file that uses them loses them on read, and a
-program that writes MusicXML through `mx::api` cannot request them. Denigma, which converts Finale
-files, has a `@todo` waiting on this (`src/formats/musicxml/musicxml_measures.cpp:1153`): Finale
-gives each staff an effective "alternate notation" per measure, and denigma exports the underlying
-notes as ordinary notation because it has nowhere to put the display.
+program that writes MusicXML through `mx::api` cannot request them.
 
 The raw MusicXML shape is a poor fit for the api. A style is an event: a `start` in one measure
 and a `stop` some measures later, with the meaning of every measure in between depending on an
@@ -236,7 +233,7 @@ style in effect. Numbered styles that agree on every staff are written numberles
 normalizations leave the display unchanged.
 
 The `font`, `color` and `id` attributes of `<measure-style>` stay unmodeled. They appear only in
-synthetic corpus files, and #408 covers `id`.
+synthetic corpus files; #568 covers font and color, and #408 covers `id`.
 
 ### Testing
 
@@ -252,8 +249,6 @@ feature. Each one that passes `make api-roundtrip` is pinned in `roundtrip-basel
 
 ## Plan
 
-1. `mx`: `MeasureRepeatData`, `SlashNotation.h`, the two `StaffData` fields,
-   `MeasureData::multiMeasureRestStaffIndex`, the reader and writer, the unit tests and the
-   round-trip pins, in one pull request.
-2. Denigma exports Finale's effective alternate notation per staff and measure by setting these
-   fields, and removes the `@todo`.
+One pull request adds `MeasureRepeatData`, `SlashNotation.h`, the two `StaffData` fields,
+`MeasureData::multiMeasureRestStaffIndex`, the reader and writer, the unit tests and the round-trip
+pins.
