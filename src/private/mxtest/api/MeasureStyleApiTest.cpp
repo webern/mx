@@ -428,6 +428,27 @@ TEST(multiMeasureRestStaffIndexRoundTrip, MeasureStyle)
 
 T_END;
 
+TEST(secondMultipleRestForAnotherStaffIsReported, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    const auto xml =
+        makeMeasureStyleXml({"<measure-style number=\"1\"><multiple-rest>3</multiple-rest></measure-style>"
+                             "<measure-style number=\"2\"><multiple-rest>3</multiple-rest></measure-style>"});
+    std::istringstream iss{xml};
+    auto docResult = MusicXml::fromStream(iss);
+    REQUIRE(docResult.ok());
+    Diagnostics diagnostics;
+    const auto scoreResult = getScore(std::move(docResult).value(), diagnostics);
+    REQUIRE(scoreResult.ok());
+    const auto &measure = scoreResult.value().parts.front().measures.front();
+    CHECK_EQUAL(3, measure.multiMeasureRest);
+    REQUIRE(measure.multiMeasureRestStaffIndex.has_value());
+    CHECK_EQUAL(1, *measure.multiMeasureRestStaffIndex);
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::droppedData));
+}
+
+T_END;
+
 TEST(invalidMeasureRepeatValuesAreWrittenAsOne, MeasureStyle)
 {
     using namespace mxtest::api::measure_style_test;

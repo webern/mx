@@ -915,16 +915,7 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
             continue;
         }
 
-        const auto &mr = measureStyle.choice().asMultipleRest();
-        myOutMeasureData.multiMeasureRest = mr.value().value();
-        myOutMeasureData.multiMeasureRestUseSymbols = api::Bool::unspecified;
-        if (mr.useSymbols().has_value())
-        {
-            myOutMeasureData.multiMeasureRestUseSymbols =
-                mr.useSymbols()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
-        }
-
-        myOutMeasureData.multiMeasureRestStaffIndex.reset();
+        std::optional<int> restStaffIndex;
         if (staffIndex >= myCurrentCursor.getNumStaves())
         {
             myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
@@ -934,7 +925,30 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         }
         else if (staffIndex >= 0)
         {
-            myOutMeasureData.multiMeasureRestStaffIndex = staffIndex;
+            restStaffIndex = staffIndex;
+        }
+
+        // MeasureData holds one multiple rest, for one staff or for all of them. A second one that
+        // names other staves replaces the first.
+        if (myOutMeasureData.multiMeasureRest > 0 && myOutMeasureData.multiMeasureRestStaffIndex != restStaffIndex)
+        {
+            const auto describeStaff = [](const std::optional<int> &index) {
+                return index.has_value() ? "staff " + std::to_string(*index + 1) : std::string{"every staff"};
+            };
+            myDiagnostics.report(
+                api::Severity::warning, api::DiagnosticCode::droppedData, measureLocation(myCurrentCursor),
+                "the multiple rest for " + describeStaff(myOutMeasureData.multiMeasureRestStaffIndex) +
+                    " is not read; the multiple rest for " + describeStaff(restStaffIndex) + " replaces it");
+        }
+
+        const auto &mr = measureStyle.choice().asMultipleRest();
+        myOutMeasureData.multiMeasureRest = mr.value().value();
+        myOutMeasureData.multiMeasureRestStaffIndex = restStaffIndex;
+        myOutMeasureData.multiMeasureRestUseSymbols = api::Bool::unspecified;
+        if (mr.useSymbols().has_value())
+        {
+            myOutMeasureData.multiMeasureRestUseSymbols =
+                mr.useSymbols()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
         }
     }
 
