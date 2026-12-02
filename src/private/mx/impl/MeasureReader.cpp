@@ -899,6 +899,7 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         myCurrentCursor.ticksPerQuarter = ticksPerQuarter;
     }
 
+    // TODO - continue work on measure numbering and style etc
     for (const auto &measureStyle : inMxAttributes.measureStyle())
     {
         int staffIndex = api::INDEX_UNSPECIFIED;
