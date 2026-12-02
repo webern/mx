@@ -45,10 +45,11 @@ class StaffData
     // from staffSize. For example it might be staffSize=150, staffScaling = 100.
     double staffScaling = DOUBLE_UNSPECIFIED;
 
-    // Where in the measure the staff settings above take effect, in ticks from the start of the
-    // measure. 0, the default, puts the change at the barline. A later tick changes the staff partway
-    // through the measure, for example a staff that drops to zero lines on beat 3. The settings all
-    // change together at this one position.
+    // Where in the measure the changes to staffLines, lineDetails, staffTunings, staffSize and
+    // staffScaling take effect, in ticks from the start of the measure. 0, the default, puts the
+    // change at the barline. A later tick changes the staff partway through the measure, for example
+    // a staff that drops to zero lines on beat 3; before that tick the staff keeps the settings it
+    // had in the previous measure. These changes all happen together at this one position.
     int staffDetailsTickTimePosition = 0;
 
     std::vector<ClefData> clefs;

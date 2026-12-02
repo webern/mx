@@ -6,9 +6,14 @@
 #ifdef MX_COMPILE_API_TESTS
 
 #include "cpul/cpulTestHarness.h"
+#include "mx/api/Diagnostics.h"
+#include "mx/api/MusicXml.h"
 #include "mx/api/ScoreData.h"
 #include "mxtest/api/TestHelpers.h"
 
+#include <algorithm>
+#include <array>
+#include <sstream>
 #include <string>
 
 using namespace std;
@@ -43,9 +48,9 @@ static ScoreData makeScoreForStaffDetailsTick(int inStaffCount)
     return score;
 }
 
-// One measure of four quarter notes on a one-staff part, with inMiddle placed between the third and
-// fourth notes.
-static std::string xmlForStaffDetailsTick(const std::string &inMiddle)
+// One measure of four quarter notes on a one-staff part. inStart goes in the measure-start
+// <attributes>, and each entry of inBeforeNote goes just before the note with the same index.
+static std::string xmlForStaffDetailsTick(const std::string &inStart, const std::array<std::string, 4> &inBeforeNote)
 {
     const std::string note = R"(
       <note>
@@ -56,6 +61,11 @@ static std::string xmlForStaffDetailsTick(const std::string &inMiddle)
         <duration>1</duration>
         <type>quarter</type>
       </note>)";
+    std::string notes;
+    for (const auto &before : inBeforeNote)
+    {
+        notes += before + note;
+    }
     return R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <score-partwise version="4.0">
   <part-list>
@@ -66,12 +76,25 @@ static std::string xmlForStaffDetailsTick(const std::string &inMiddle)
   <part id="P1">
     <measure number="1">
       <attributes>
-        <divisions>1</divisions>
+        <divisions>1</divisions>)" +
+           inStart + R"(
       </attributes>)" +
-           note + note + note + inMiddle + note + R"(
+           notes + R"(
     </measure>
   </part>
 </score-partwise>)";
+}
+
+// A mid-measure <attributes> that holds only a <staff-details> with inStaffLines lines.
+static std::string staffLinesAttributesForStaffDetailsTick(int inStaffLines)
+{
+    return R"(
+      <attributes>
+        <staff-details>
+          <staff-lines>)" +
+           std::to_string(inStaffLines) + R"(</staff-lines>
+        </staff-details>
+      </attributes>)";
 }
 
 // Counts the <note> elements that come before inNeedle in inXml.
@@ -82,10 +105,15 @@ static int notesBeforeForStaffDetailsTick(const std::string &inXml, const std::s
     {
         return -1;
     }
+    // Match <note> and <note ...> but not <notehead> or <notations>.
     int count = 0;
     for (auto pos = inXml.find("<note"); pos != std::string::npos && pos < end; pos = inXml.find("<note", pos + 1))
     {
-        ++count;
+        const auto next = pos + 5;
+        if (next < inXml.size() && (inXml[next] == '>' || inXml[next] == ' '))
+        {
+            ++count;
+        }
     }
     return count;
 }
@@ -93,12 +121,7 @@ static int notesBeforeForStaffDetailsTick(const std::string &inXml, const std::s
 // A <staff-details> before the fourth note is read at the fourth note's tick.
 TEST(midMeasureStaffDetailsRead, StaffDetailsTick)
 {
-    const auto score = fromXml(xmlForStaffDetailsTick(R"(
-      <attributes>
-        <staff-details>
-          <staff-lines>0</staff-lines>
-        </staff-details>
-      </attributes>)"));
+    const auto score = fromXml(xmlForStaffDetailsTick("", {"", "", "", staffLinesAttributesForStaffDetailsTick(0)}));
     REQUIRE(!score.parts.empty());
     const auto &staff = score.parts.back().measures.back().staves.back();
     CHECK_EQUAL(0, staff.staffLines);
@@ -107,14 +130,49 @@ TEST(midMeasureStaffDetailsRead, StaffDetailsTick)
 
 T_END;
 
-// A <staff-details> at the start of the measure is read at tick 0.
+// A <staff-details> in the measure-start <attributes> is read at tick 0.
 TEST(measureStartStaffDetailsRead, StaffDetailsTick)
 {
-    const auto score = fromXml(xmlForStaffDetailsTick(""));
+    const auto score = fromXml(xmlForStaffDetailsTick(R"(
+        <staff-details>
+          <staff-lines>4</staff-lines>
+        </staff-details>)",
+                                                      {"", "", "", ""}));
     REQUIRE(!score.parts.empty());
     const auto &staff = score.parts.back().measures.back().staves.back();
-    CHECK_EQUAL(VALUE_UNSPECIFIED, staff.staffLines);
+    CHECK_EQUAL(4, staff.staffLines);
     CHECK_EQUAL(0, staff.staffDetailsTickTimePosition);
+}
+
+T_END;
+
+// When one staff changes twice in a measure, the later change is kept at its own tick and the
+// earlier one is reported as dropped.
+TEST(twoStaffDetailsChangesRead, StaffDetailsTick)
+{
+    const auto xml = xmlForStaffDetailsTick(
+        "", {"", staffLinesAttributesForStaffDetailsTick(0), "", staffLinesAttributesForStaffDetailsTick(5)});
+    std::istringstream stream{xml};
+    auto document = MusicXml::fromStream(stream);
+    REQUIRE(document.ok());
+    Diagnostics diagnostics;
+    const auto scoreResult = getScore(document.value(), diagnostics);
+    REQUIRE(scoreResult.ok());
+    const auto &score = scoreResult.value();
+    const auto &staff = score.parts.back().measures.back().staves.back();
+    CHECK_EQUAL(5, staff.staffLines);
+    CHECK_EQUAL(3 * score.ticksPerQuarter, staff.staffDetailsTickTimePosition);
+
+    bool isReported = false;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData &&
+            diagnostic.message.find("the earlier change at tick") != std::string::npos)
+        {
+            isReported = true;
+        }
+    }
+    CHECK(isReported);
 }
 
 T_END;
@@ -193,6 +251,69 @@ TEST(midMeasureStaffDetailsSecondStaff, StaffDetailsTick)
     CHECK_EQUAL(0, outMeasure.staves.at(0).staffDetailsTickTimePosition);
     CHECK_EQUAL(3, outMeasure.staves.at(1).staffLines);
     CHECK_EQUAL(2, outMeasure.staves.at(1).staffDetailsTickTimePosition);
+}
+
+T_END;
+
+// When the first voice has no note at the change's tick, the change is written in the pass of the
+// voice that reaches it: after the first voice's whole note and the second voice's first two
+// quarters.
+TEST(staffDetailsTickReachedByLaterVoice, StaffDetailsTick)
+{
+    auto score = makeScoreForStaffDetailsTick(1);
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.voices[1] = staff.voices[0];
+    NoteData whole;
+    whole.tickTimePosition = 0;
+    whole.durationData.durationName = DurationName::whole;
+    whole.durationData.durationTimeTicks = 4;
+    staff.voices[0].notes = {whole};
+    staff.staffLines = 0;
+    staff.staffDetailsTickTimePosition = 2;
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(3, notesBeforeForStaffDetailsTick(xml, "<staff-details>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    CHECK_EQUAL(0, outStaff.staffLines);
+    CHECK_EQUAL(2, outStaff.staffDetailsTickTimePosition);
+}
+
+T_END;
+
+// A staff-details change and a clef change at the same tick share one <attributes> element.
+TEST(staffDetailsTickWithMidMeasureClef, StaffDetailsTick)
+{
+    auto score = makeScoreForStaffDetailsTick(1);
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.staffLines = 1;
+    staff.staffDetailsTickTimePosition = 2;
+    ClefData clef;
+    clef.setBass();
+    clef.tickTimePosition = 2;
+    clef.location = ClefLocation::midMeasure;
+    staff.clefs.push_back(clef);
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(2, notesBeforeForStaffDetailsTick(xml, "<staff-details>"));
+    CHECK_EQUAL(2, notesBeforeForStaffDetailsTick(xml, "<sign>F</sign>"));
+    const auto clefPos = xml.find("<sign>F</sign>");
+    const auto staffDetailsPos = xml.find("<staff-details>");
+    REQUIRE(clefPos != std::string::npos);
+    REQUIRE(staffDetailsPos != std::string::npos);
+    const auto first = std::min(clefPos, staffDetailsPos);
+    const auto last = std::max(clefPos, staffDetailsPos);
+    CHECK(xml.substr(first, last - first).find("</attributes>") == std::string::npos);
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    CHECK_EQUAL(1, outStaff.staffLines);
+    CHECK_EQUAL(2, outStaff.staffDetailsTickTimePosition);
+    REQUIRE(outStaff.clefs.size() == 1);
+    CHECK_EQUAL(2, outStaff.clefs.front().tickTimePosition);
 }
 
 T_END;
