@@ -1,0 +1,7 @@
+<fixups>
+  <remove>
+    <name>tie</name>
+    <parent>note</parent>
+    <when-child>cue</when-child>
+  </remove>
+</fixups>

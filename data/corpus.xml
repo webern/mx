@@ -4,20 +4,20 @@
      usage (descending). Do not edit by hand; regenerate with the tool. -->
 <corpus-features>
   <summary>
-    <files total="841" wild="447" synthetic="394"/>
+    <files total="842" wild="448" synthetic="394"/>
     <elements total="442" used-in-wild="329" synthetic-only="113"/>
   </summary>
   <elements>
-    <element name="measure" total-files="841" wild-files="447" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="measure" total-files="842" wild-files="448" synthetic-files="394" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="447" synthetic-files="394"/>
-        <attribute name="width" wild-files="157" synthetic-files="2"/>
+        <attribute name="number" wild-files="448" synthetic-files="394"/>
+        <attribute name="width" wild-files="158" synthetic-files="2"/>
         <attribute name="implicit" wild-files="24" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="non-controlling" wild-files="0" synthetic-files="2"/>
         <attribute name="text" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="447">
+      <wild-files count="448">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -30,7 +30,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 435 more -->
+        <!-- 436 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -429,11 +429,11 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part" total-files="841" wild-files="447" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="part" total-files="842" wild-files="448" synthetic-files="394" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="447" synthetic-files="394"/>
+        <attribute name="id" wild-files="448" synthetic-files="394"/>
       </attributes>
-      <wild-files count="447">
+      <wild-files count="448">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -446,7 +446,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 435 more -->
+        <!-- 436 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -845,8 +845,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-list" total-files="841" wild-files="447" synthetic-files="394" min-synthetic-version="3.0">
-      <wild-files count="447">
+    <element name="part-list" total-files="842" wild-files="448" synthetic-files="394" min-synthetic-version="3.0">
+      <wild-files count="448">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -859,7 +859,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 435 more -->
+        <!-- 436 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -1258,7 +1258,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-name" total-files="841" wild-files="447" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="part-name" total-files="842" wild-files="448" synthetic-files="394" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="41" synthetic-files="1"/>
         <attribute name="color" wild-files="1" synthetic-files="1"/>
@@ -1272,7 +1272,7 @@
         <attribute name="relative-x" wild-files="0" synthetic-files="1"/>
         <attribute name="relative-y" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="447">
+      <wild-files count="448">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -1285,7 +1285,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 435 more -->
+        <!-- 436 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -1684,11 +1684,11 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-part" total-files="841" wild-files="447" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="score-part" total-files="842" wild-files="448" synthetic-files="394" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="447" synthetic-files="394"/>
+        <attribute name="id" wild-files="448" synthetic-files="394"/>
       </attributes>
-      <wild-files count="447">
+      <wild-files count="448">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -1701,7 +1701,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 435 more -->
+        <!-- 436 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -2100,11 +2100,11 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-partwise" total-files="838" wild-files="444" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="score-partwise" total-files="839" wild-files="445" synthetic-files="394" min-synthetic-version="3.0">
       <attributes>
         <attribute name="version" wild-files="170" synthetic-files="394"/>
       </attributes>
-      <wild-files count="444">
+      <wild-files count="445">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -2117,7 +2117,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 432 more -->
+        <!-- 433 more -->
       </wild-files>
       <synthetic-files count="394" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -2516,8 +2516,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="duration" total-files="459" wild-files="442" synthetic-files="17" min-synthetic-version="3.0">
-      <wild-files count="442">
+    <element name="duration" total-files="460" wild-files="443" synthetic-files="17" min-synthetic-version="3.0">
+      <wild-files count="443">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -2530,7 +2530,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 430 more -->
+        <!-- 431 more -->
       </wild-files>
       <synthetic-files count="17" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -2552,8 +2552,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="attributes" total-files="484" wild-files="440" synthetic-files="44" min-synthetic-version="3.0">
-      <wild-files count="440">
+    <element name="attributes" total-files="485" wild-files="441" synthetic-files="44" min-synthetic-version="3.0">
+      <wild-files count="441">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -2566,7 +2566,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 428 more -->
+        <!-- 429 more -->
       </wild-files>
       <synthetic-files count="44" min-version="3.0">
         <file version="3.0">synthetic/beat-repeat.3.0.xml</file>
@@ -2615,8 +2615,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="divisions" total-files="451" wild-files="440" synthetic-files="11" min-synthetic-version="3.0">
-      <wild-files count="440">
+    <element name="divisions" total-files="452" wild-files="441" synthetic-files="11" min-synthetic-version="3.0">
+      <wild-files count="441">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -2629,7 +2629,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 428 more -->
+        <!-- 429 more -->
       </wild-files>
       <synthetic-files count="11" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -2645,11 +2645,11 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="note" total-files="667" wild-files="440" synthetic-files="227" min-synthetic-version="3.0">
+    <element name="note" total-files="668" wild-files="441" synthetic-files="227" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="default-x" wild-files="148" synthetic-files="2"/>
-        <attribute name="default-y" wild-files="58" synthetic-files="2"/>
-        <attribute name="print-object" wild-files="25" synthetic-files="2"/>
+        <attribute name="default-x" wild-files="149" synthetic-files="2"/>
+        <attribute name="default-y" wild-files="59" synthetic-files="2"/>
+        <attribute name="print-object" wild-files="26" synthetic-files="2"/>
         <attribute name="dynamics" wild-files="23" synthetic-files="2"/>
         <attribute name="color" wild-files="2" synthetic-files="2"/>
         <attribute name="font-family" wild-files="2" synthetic-files="2"/>
@@ -2669,7 +2669,7 @@
         <attribute name="release" wild-files="0" synthetic-files="2"/>
         <attribute name="time-only" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="440">
+      <wild-files count="441">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -2682,7 +2682,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 428 more -->
+        <!-- 429 more -->
       </wild-files>
       <synthetic-files count="227" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -2914,9 +2914,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="clef" total-files="424" wild-files="417" synthetic-files="7" min-synthetic-version="3.0">
+    <element name="clef" total-files="425" wild-files="418" synthetic-files="7" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="114" synthetic-files="2"/>
+        <attribute name="number" wild-files="115" synthetic-files="2"/>
         <attribute name="color" wild-files="2" synthetic-files="2"/>
         <attribute name="additional" wild-files="0" synthetic-files="2"/>
         <attribute name="after-barline" wild-files="0" synthetic-files="2"/>
@@ -2932,7 +2932,7 @@
         <attribute name="relative-y" wild-files="0" synthetic-files="2"/>
         <attribute name="size" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="417">
+      <wild-files count="418">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -2945,7 +2945,7 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 405 more -->
+        <!-- 406 more -->
       </wild-files>
       <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -2957,8 +2957,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="line" total-files="422" wild-files="417" synthetic-files="5" min-synthetic-version="3.0">
-      <wild-files count="417">
+    <element name="line" total-files="423" wild-files="418" synthetic-files="5" min-synthetic-version="3.0">
+      <wild-files count="418">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -2971,7 +2971,7 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 405 more -->
+        <!-- 406 more -->
       </wild-files>
       <synthetic-files count="5" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -2981,8 +2981,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="sign" total-files="425" wild-files="417" synthetic-files="8" min-synthetic-version="3.0">
-      <wild-files count="417">
+    <element name="sign" total-files="426" wild-files="418" synthetic-files="8" min-synthetic-version="3.0">
+      <wild-files count="418">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -2995,7 +2995,7 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 405 more -->
+        <!-- 406 more -->
       </wild-files>
       <synthetic-files count="8" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -3008,11 +3008,11 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="type" total-files="428" wild-files="417" synthetic-files="11" min-synthetic-version="3.0">
+    <element name="type" total-files="429" wild-files="418" synthetic-files="11" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="size" wild-files="8" synthetic-files="0"/>
+        <attribute name="size" wild-files="9" synthetic-files="0"/>
       </attributes>
-      <wild-files count="417">
+      <wild-files count="418">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -3025,7 +3025,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 405 more -->
+        <!-- 406 more -->
       </wild-files>
       <synthetic-files count="11" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -3041,9 +3041,9 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="time" total-files="428" wild-files="416" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="time" total-files="429" wild-files="417" synthetic-files="12" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="symbol" wild-files="110" synthetic-files="2"/>
+        <attribute name="symbol" wild-files="111" synthetic-files="2"/>
         <attribute name="print-object" wild-files="3" synthetic-files="2"/>
         <attribute name="color" wild-files="2" synthetic-files="2"/>
         <attribute name="default-x" wild-files="0" synthetic-files="2"/>
@@ -3060,7 +3060,7 @@
         <attribute name="separator" wild-files="0" synthetic-files="2"/>
         <attribute name="valign" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="416">
+      <wild-files count="417">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -3073,7 +3073,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 404 more -->
+        <!-- 405 more -->
       </wild-files>
       <synthetic-files count="12" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
@@ -3090,8 +3090,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beat-type" total-files="426" wild-files="415" synthetic-files="11" min-synthetic-version="3.0">
-      <wild-files count="415">
+    <element name="beat-type" total-files="427" wild-files="416" synthetic-files="11" min-synthetic-version="3.0">
+      <wild-files count="416">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -3104,7 +3104,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 403 more -->
+        <!-- 404 more -->
       </wild-files>
       <synthetic-files count="11" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
@@ -3120,8 +3120,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beats" total-files="426" wild-files="415" synthetic-files="11" min-synthetic-version="3.0">
-      <wild-files count="415">
+    <element name="beats" total-files="427" wild-files="416" synthetic-files="11" min-synthetic-version="3.0">
+      <wild-files count="416">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -3134,7 +3134,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 403 more -->
+        <!-- 404 more -->
       </wild-files>
       <synthetic-files count="11" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
@@ -3150,8 +3150,8 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="voice" total-files="720" wild-files="410" synthetic-files="310" min-synthetic-version="3.0">
-      <wild-files count="410">
+    <element name="voice" total-files="721" wild-files="411" synthetic-files="310" min-synthetic-version="3.0">
+      <wild-files count="411">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -3164,7 +3164,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 398 more -->
+        <!-- 399 more -->
       </wild-files>
       <synthetic-files count="310" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -3479,8 +3479,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="octave" total-files="636" wild-files="409" synthetic-files="227" min-synthetic-version="3.0">
-      <wild-files count="409">
+    <element name="octave" total-files="637" wild-files="410" synthetic-files="227" min-synthetic-version="3.0">
+      <wild-files count="410">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -3493,7 +3493,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 397 more -->
+        <!-- 398 more -->
       </wild-files>
       <synthetic-files count="227" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -3725,8 +3725,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="pitch" total-files="636" wild-files="409" synthetic-files="227" min-synthetic-version="3.0">
-      <wild-files count="409">
+    <element name="pitch" total-files="637" wild-files="410" synthetic-files="227" min-synthetic-version="3.0">
+      <wild-files count="410">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -3739,7 +3739,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 397 more -->
+        <!-- 398 more -->
       </wild-files>
       <synthetic-files count="227" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -3971,8 +3971,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="step" total-files="636" wild-files="409" synthetic-files="227" min-synthetic-version="3.0">
-      <wild-files count="409">
+    <element name="step" total-files="637" wild-files="410" synthetic-files="227" min-synthetic-version="3.0">
+      <wild-files count="410">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -3985,7 +3985,7 @@
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <!-- 397 more -->
+        <!-- 398 more -->
       </wild-files>
       <synthetic-files count="227" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -4217,8 +4217,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="identification" total-files="414" wild-files="406" synthetic-files="8" min-synthetic-version="3.0">
-      <wild-files count="406">
+    <element name="identification" total-files="415" wild-files="407" synthetic-files="8" min-synthetic-version="3.0">
+      <wild-files count="407">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4231,7 +4231,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 394 more -->
+        <!-- 395 more -->
       </wild-files>
       <synthetic-files count="8" min-version="3.0">
         <file version="3.0">synthetic/creator.3.0.xml</file>
@@ -4244,7 +4244,7 @@
         <file version="3.0">synthetic/source.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="key" total-files="385" wild-files="378" synthetic-files="7" min-synthetic-version="3.0">
+    <element name="key" total-files="386" wild-files="379" synthetic-files="7" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="6" synthetic-files="2"/>
         <attribute name="number" wild-files="5" synthetic-files="2"/>
@@ -4259,7 +4259,7 @@
         <attribute name="relative-x" wild-files="0" synthetic-files="2"/>
         <attribute name="relative-y" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="378">
+      <wild-files count="379">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4272,7 +4272,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 366 more -->
+        <!-- 367 more -->
       </wild-files>
       <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -4284,8 +4284,8 @@
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="fifths" total-files="381" wild-files="376" synthetic-files="5" min-synthetic-version="3.0">
-      <wild-files count="376">
+    <element name="fifths" total-files="382" wild-files="377" synthetic-files="5" min-synthetic-version="3.0">
+      <wild-files count="377">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4298,7 +4298,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 364 more -->
+        <!-- 365 more -->
       </wild-files>
       <synthetic-files count="5" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -4328,11 +4328,11 @@
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="bar-style" total-files="314" wild-files="313" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="bar-style" total-files="315" wild-files="314" synthetic-files="1" min-synthetic-version="3.0">
       <attributes>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="313">
+      <wild-files count="314">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4345,21 +4345,21 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 301 more -->
+        <!-- 302 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/bar-style.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="barline" total-files="319" wild-files="313" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="barline" total-files="320" wild-files="314" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="location" wild-files="309" synthetic-files="2"/>
+        <attribute name="location" wild-files="310" synthetic-files="2"/>
         <attribute name="coda" wild-files="0" synthetic-files="2"/>
         <attribute name="divisions" wild-files="0" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="segno" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="313">
+      <wild-files count="314">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4372,7 +4372,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 301 more -->
+        <!-- 302 more -->
       </wild-files>
       <synthetic-files count="6" min-version="3.0">
         <file version="3.0">synthetic/bar-style.3.0.xml</file>
@@ -4383,7 +4383,29 @@
         <file version="4.0">synthetic/repeat.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="encoding" total-files="288" wild-files="285" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="encoding" total-files="289" wild-files="286" synthetic-files="3" min-synthetic-version="3.0">
+      <wild-files count="286">
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>custom/systems-and-pages.xml</file>
+        <file>custom/transposition.musicxml</file>
+        <file>foundsuite/12 Horn Duets.xml</file>
+        <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
+        <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
+        <file>foundsuite/An Chloe.xml</file>
+        <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
+        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
+        <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
+        <file>foundsuite/Invention 1.xml</file>
+        <file>foundsuite/Invention 2.xml</file>
+        <!-- 274 more -->
+      </wild-files>
+      <synthetic-files count="3" min-version="3.0">
+        <file version="3.0">synthetic/encoder.3.0.xml</file>
+        <file version="3.0">synthetic/encoding-description.3.0.xml</file>
+        <file version="3.0">synthetic/software.3.0.xml</file>
+      </synthetic-files>
+    </element>
+    <element name="software" total-files="286" wild-files="285" synthetic-files="1" min-synthetic-version="3.0">
       <wild-files count="285">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4399,34 +4421,12 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 273 more -->
       </wild-files>
-      <synthetic-files count="3" min-version="3.0">
-        <file version="3.0">synthetic/encoder.3.0.xml</file>
-        <file version="3.0">synthetic/encoding-description.3.0.xml</file>
-        <file version="3.0">synthetic/software.3.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="software" total-files="285" wild-files="284" synthetic-files="1" min-synthetic-version="3.0">
-      <wild-files count="284">
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>custom/systems-and-pages.xml</file>
-        <file>custom/transposition.musicxml</file>
-        <file>foundsuite/12 Horn Duets.xml</file>
-        <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
-        <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
-        <file>foundsuite/An Chloe.xml</file>
-        <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
-        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
-        <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <file>foundsuite/Invention 1.xml</file>
-        <file>foundsuite/Invention 2.xml</file>
-        <!-- 272 more -->
-      </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/software.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="instrument-name" total-files="280" wild-files="274" synthetic-files="6" min-synthetic-version="3.0">
-      <wild-files count="274">
+    <element name="instrument-name" total-files="281" wild-files="275" synthetic-files="6" min-synthetic-version="3.0">
+      <wild-files count="275">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4439,7 +4439,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 262 more -->
+        <!-- 263 more -->
       </wild-files>
       <synthetic-files count="6" min-version="3.0">
         <file version="3.0">synthetic/instrument-abbreviation.3.0.xml</file>
@@ -4450,11 +4450,11 @@
         <file version="3.0">synthetic/virtual-name.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-instrument" total-files="280" wild-files="274" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="score-instrument" total-files="281" wild-files="275" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="274" synthetic-files="6"/>
+        <attribute name="id" wild-files="275" synthetic-files="6"/>
       </attributes>
-      <wild-files count="274">
+      <wild-files count="275">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4467,7 +4467,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 262 more -->
+        <!-- 263 more -->
       </wild-files>
       <synthetic-files count="6" min-version="3.0">
         <file version="3.0">synthetic/instrument-abbreviation.3.0.xml</file>
@@ -4478,8 +4478,8 @@
         <file version="3.0">synthetic/virtual-name.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="encoding-date" total-files="273" wild-files="273" synthetic-files="0">
-      <wild-files count="273">
+    <element name="encoding-date" total-files="274" wild-files="274" synthetic-files="0">
+      <wild-files count="274">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -4492,16 +4492,16 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 261 more -->
+        <!-- 262 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="midi-instrument" total-files="270" wild-files="268" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="midi-instrument" total-files="271" wild-files="269" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="268" synthetic-files="2"/>
+        <attribute name="id" wild-files="269" synthetic-files="2"/>
       </attributes>
-      <wild-files count="268">
+      <wild-files count="269">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4514,15 +4514,15 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 256 more -->
+        <!-- 257 more -->
       </wild-files>
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/elevation.3.0.xml</file>
         <file version="3.0">synthetic/midi-name.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="midi-channel" total-files="266" wild-files="266" synthetic-files="0">
-      <wild-files count="266">
+    <element name="midi-channel" total-files="267" wild-files="267" synthetic-files="0">
+      <wild-files count="267">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4535,13 +4535,13 @@
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
-        <!-- 254 more -->
+        <!-- 255 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="midi-program" total-files="266" wild-files="266" synthetic-files="0">
-      <wild-files count="266">
+    <element name="midi-program" total-files="267" wild-files="267" synthetic-files="0">
+      <wild-files count="267">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4554,13 +4554,13 @@
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
-        <!-- 254 more -->
+        <!-- 255 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="pan" total-files="240" wild-files="240" synthetic-files="0">
-      <wild-files count="240">
+    <element name="pan" total-files="241" wild-files="241" synthetic-files="0">
+      <wild-files count="241">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4573,13 +4573,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 228 more -->
+        <!-- 229 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="volume" total-files="240" wild-files="240" synthetic-files="0">
-      <wild-files count="240">
+    <element name="volume" total-files="241" wild-files="241" synthetic-files="0">
+      <wild-files count="241">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4592,12 +4592,12 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 228 more -->
+        <!-- 229 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="stem" total-files="230" wild-files="229" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="stem" total-files="231" wild-files="230" synthetic-files="1" min-synthetic-version="3.0">
       <attributes>
         <attribute name="default-y" wild-files="87" synthetic-files="1"/>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
@@ -4605,7 +4605,7 @@
         <attribute name="relative-x" wild-files="0" synthetic-files="1"/>
         <attribute name="relative-y" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="229">
+      <wild-files count="230">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/transposition.musicxml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -4618,17 +4618,17 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 217 more -->
+        <!-- 218 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/stem.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="rest" total-files="227" wild-files="227" synthetic-files="0">
+    <element name="rest" total-files="228" wild-files="228" synthetic-files="0">
       <attributes>
         <attribute name="measure" wild-files="78" synthetic-files="0"/>
       </attributes>
-      <wild-files count="227">
+      <wild-files count="228">
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -4641,17 +4641,17 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 215 more -->
+        <!-- 216 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="notations" total-files="339" wild-files="217" synthetic-files="122" min-synthetic-version="3.0">
+    <element name="notations" total-files="340" wild-files="218" synthetic-files="122" min-synthetic-version="3.0">
       <attributes>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="print-object" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="217">
+      <wild-files count="218">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -4664,7 +4664,7 @@
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
-        <!-- 205 more -->
+        <!-- 206 more -->
       </wild-files>
       <synthetic-files count="122" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -4833,15 +4833,15 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beam" total-files="181" wild-files="179" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="beam" total-files="182" wild-files="180" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="179" synthetic-files="2"/>
+        <attribute name="number" wild-files="180" synthetic-files="2"/>
         <attribute name="color" wild-files="0" synthetic-files="2"/>
         <attribute name="fan" wild-files="0" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="repeater" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="179">
+      <wild-files count="180">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -4854,15 +4854,15 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 167 more -->
+        <!-- 168 more -->
       </wild-files>
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/beam.3.0.xml</file>
         <file version="3.1">synthetic/beam.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="alter" total-files="178" wild-files="178" synthetic-files="0">
-      <wild-files count="178">
+    <element name="alter" total-files="179" wild-files="179" synthetic-files="0">
+      <wild-files count="179">
         <file>custom/transposition.musicxml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -4875,21 +4875,21 @@
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
-        <!-- 166 more -->
+        <!-- 167 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="print" total-files="176" wild-files="170" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="print" total-files="177" wild-files="171" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="new-system" wild-files="155" synthetic-files="2"/>
-        <attribute name="new-page" wild-files="120" synthetic-files="2"/>
+        <attribute name="new-system" wild-files="156" synthetic-files="2"/>
+        <attribute name="new-page" wild-files="121" synthetic-files="2"/>
         <attribute name="page-number" wild-files="72" synthetic-files="2"/>
         <attribute name="blank-page" wild-files="3" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="staff-spacing" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="170">
+      <wild-files count="171">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -4902,7 +4902,7 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 158 more -->
+        <!-- 159 more -->
       </wild-files>
       <synthetic-files count="6" min-version="3.0">
         <file version="3.0">synthetic/measure-distance.3.0.xml</file>
@@ -4913,7 +4913,7 @@
         <file version="3.1">synthetic/print.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="dot" total-files="167" wild-files="166" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="dot" total-files="168" wild-files="167" synthetic-files="1" min-synthetic-version="3.0">
       <attributes>
         <attribute name="relative-x" wild-files="5" synthetic-files="1"/>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
@@ -4926,7 +4926,7 @@
         <attribute name="placement" wild-files="0" synthetic-files="1"/>
         <attribute name="relative-y" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="166">
+      <wild-files count="167">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -4939,7 +4939,7 @@
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
-        <!-- 154 more -->
+        <!-- 155 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/dot.3.0.xml</file>
@@ -4968,8 +4968,8 @@
         <file version="3.0">synthetic/creator.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="defaults" total-files="170" wild-files="161" synthetic-files="9" min-synthetic-version="3.0">
-      <wild-files count="161">
+    <element name="defaults" total-files="171" wild-files="162" synthetic-files="9" min-synthetic-version="3.0">
+      <wild-files count="162">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -4982,7 +4982,7 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="9" min-version="3.0">
         <file version="4.0">synthetic/concert-score.4.0.xml</file>
@@ -4996,14 +4996,14 @@
         <file version="3.0">synthetic/word-font.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="direction" total-files="253" wild-files="161" synthetic-files="92" min-synthetic-version="3.0">
+    <element name="direction" total-files="254" wild-files="162" synthetic-files="92" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="placement" wild-files="150" synthetic-files="3"/>
+        <attribute name="placement" wild-files="151" synthetic-files="3"/>
         <attribute name="directive" wild-files="27" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="2"/>
         <attribute name="system" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="161">
+      <wild-files count="162">
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5016,7 +5016,7 @@
         <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
         <file>foundsuite/PepAiraSco.xml</file>
         <file>foundsuite/PezR44Sco.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="92" min-version="3.0">
         <file version="3.0">synthetic/accordion-registration.3.0.xml</file>
@@ -5113,11 +5113,11 @@
         <file version="3.1">synthetic/words.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="direction-type" total-files="253" wild-files="161" synthetic-files="92" min-synthetic-version="3.0">
+    <element name="direction-type" total-files="254" wild-files="162" synthetic-files="92" min-synthetic-version="3.0">
       <attributes>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="161">
+      <wild-files count="162">
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5130,7 +5130,7 @@
         <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
         <file>foundsuite/PepAiraSco.xml</file>
         <file>foundsuite/PezR44Sco.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="92" min-version="3.0">
         <file version="3.0">synthetic/accordion-registration.3.0.xml</file>
@@ -5227,8 +5227,8 @@
         <file version="3.1">synthetic/words.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="millimeters" total-files="161" wild-files="161" synthetic-files="0">
-      <wild-files count="161">
+    <element name="millimeters" total-files="162" wild-files="162" synthetic-files="0">
+      <wild-files count="162">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5241,13 +5241,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="scaling" total-files="161" wild-files="161" synthetic-files="0">
-      <wild-files count="161">
+    <element name="scaling" total-files="162" wild-files="162" synthetic-files="0">
+      <wild-files count="162">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5260,13 +5260,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="tenths" total-files="161" wild-files="161" synthetic-files="0">
-      <wild-files count="161">
+    <element name="tenths" total-files="162" wild-files="162" synthetic-files="0">
+      <wild-files count="162">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5279,13 +5279,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 149 more -->
+        <!-- 150 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="left-margin" total-files="159" wild-files="159" synthetic-files="0">
-      <wild-files count="159">
+    <element name="left-margin" total-files="160" wild-files="160" synthetic-files="0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5298,13 +5298,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="page-height" total-files="159" wild-files="159" synthetic-files="0">
-      <wild-files count="159">
+    <element name="page-height" total-files="160" wild-files="160" synthetic-files="0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5317,13 +5317,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="page-layout" total-files="159" wild-files="159" synthetic-files="0">
-      <wild-files count="159">
+    <element name="page-layout" total-files="160" wild-files="160" synthetic-files="0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5336,13 +5336,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="page-width" total-files="159" wild-files="159" synthetic-files="0">
-      <wild-files count="159">
+    <element name="page-width" total-files="160" wild-files="160" synthetic-files="0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5355,13 +5355,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="right-margin" total-files="159" wild-files="159" synthetic-files="0">
-      <wild-files count="159">
+    <element name="right-margin" total-files="160" wild-files="160" synthetic-files="0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5374,13 +5374,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="system-layout" total-files="161" wild-files="159" synthetic-files="2" min-synthetic-version="3.0">
-      <wild-files count="159">
+    <element name="system-layout" total-files="162" wild-files="160" synthetic-files="2" min-synthetic-version="3.0">
+      <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5393,15 +5393,15 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 147 more -->
+        <!-- 148 more -->
       </wild-files>
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/left-divider.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="bottom-margin" total-files="158" wild-files="158" synthetic-files="0">
-      <wild-files count="158">
+    <element name="bottom-margin" total-files="159" wild-files="159" synthetic-files="0">
+      <wild-files count="159">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5414,16 +5414,16 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 146 more -->
+        <!-- 147 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="page-margins" total-files="158" wild-files="158" synthetic-files="0">
+    <element name="page-margins" total-files="159" wild-files="159" synthetic-files="0">
       <attributes>
-        <attribute name="type" wild-files="158" synthetic-files="0"/>
+        <attribute name="type" wild-files="159" synthetic-files="0"/>
       </attributes>
-      <wild-files count="158">
+      <wild-files count="159">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5436,13 +5436,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 146 more -->
+        <!-- 147 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="system-margins" total-files="158" wild-files="158" synthetic-files="0">
-      <wild-files count="158">
+    <element name="system-margins" total-files="159" wild-files="159" synthetic-files="0">
+      <wild-files count="159">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5455,13 +5455,13 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 146 more -->
+        <!-- 147 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="top-margin" total-files="158" wild-files="158" synthetic-files="0">
-      <wild-files count="158">
+    <element name="top-margin" total-files="159" wild-files="159" synthetic-files="0">
+      <wild-files count="159">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5474,13 +5474,13 @@
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
-        <!-- 146 more -->
+        <!-- 147 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="top-system-distance" total-files="158" wild-files="158" synthetic-files="0">
-      <wild-files count="158">
+    <element name="top-system-distance" total-files="159" wild-files="159" synthetic-files="0">
+      <wild-files count="159">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5493,13 +5493,13 @@
         <file>foundsuite/Invention 1.xml</file>
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
-        <!-- 146 more -->
+        <!-- 147 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="system-distance" total-files="154" wild-files="154" synthetic-files="0">
-      <wild-files count="154">
+    <element name="system-distance" total-files="155" wild-files="155" synthetic-files="0">
+      <wild-files count="155">
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -5512,12 +5512,12 @@
         <file>foundsuite/Invention 2.xml</file>
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
-        <!-- 142 more -->
+        <!-- 143 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="accidental" total-files="151" wild-files="149" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="accidental" total-files="152" wild-files="150" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="parentheses" wild-files="4" synthetic-files="2"/>
         <attribute name="editorial" wild-files="3" synthetic-files="2"/>
@@ -5535,7 +5535,7 @@
         <attribute name="size" wild-files="0" synthetic-files="2"/>
         <attribute name="smufl" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="149">
+      <wild-files count="150">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -5548,7 +5548,7 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 137 more -->
+        <!-- 138 more -->
       </wild-files>
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/accidental.3.0.xml</file>
@@ -5598,9 +5598,9 @@
         <file version="3.0">synthetic/miscellaneous-field.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="sound" total-files="155" wild-files="146" synthetic-files="9" min-synthetic-version="3.0">
+    <element name="sound" total-files="156" wild-files="147" synthetic-files="9" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="tempo" wild-files="136" synthetic-files="2"/>
+        <attribute name="tempo" wild-files="137" synthetic-files="2"/>
         <attribute name="dynamics" wild-files="53" synthetic-files="2"/>
         <attribute name="damper-pedal" wild-files="5" synthetic-files="2"/>
         <attribute name="dacapo" wild-files="2" synthetic-files="2"/>
@@ -5619,7 +5619,7 @@
         <attribute name="sostenuto-pedal" wild-files="0" synthetic-files="2"/>
         <attribute name="time-only" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="146">
+      <wild-files count="147">
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -5632,7 +5632,7 @@
         <file>foundsuite/O_Holy_Night-Adam-1974.xml</file>
         <file>foundsuite/O_Holy_Night.xml</file>
         <file>foundsuite/PepAiraSco.xml</file>
-        <!-- 134 more -->
+        <!-- 135 more -->
       </wild-files>
       <synthetic-files count="9" min-version="3.0">
         <file version="4.0">synthetic/first.4.0.xml</file>
@@ -5646,12 +5646,12 @@
         <file version="4.0">synthetic/swing.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="credit" total-files="151" wild-files="142" synthetic-files="9" min-synthetic-version="3.0">
+    <element name="credit" total-files="152" wild-files="143" synthetic-files="9" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="page" wild-files="139" synthetic-files="1"/>
+        <attribute name="page" wild-files="140" synthetic-files="1"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="142">
+      <wild-files count="143">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5664,7 +5664,7 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 130 more -->
+        <!-- 131 more -->
       </wild-files>
       <synthetic-files count="9" min-version="3.0">
         <file version="3.0">synthetic/bookmark.3.0.xml</file>
@@ -5678,13 +5678,13 @@
         <file version="3.0">synthetic/link.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="credit-words" total-files="145" wild-files="142" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="credit-words" total-files="146" wild-files="143" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="default-x" wild-files="141" synthetic-files="2"/>
-        <attribute name="default-y" wild-files="141" synthetic-files="2"/>
-        <attribute name="valign" wild-files="140" synthetic-files="2"/>
-        <attribute name="justify" wild-files="137" synthetic-files="2"/>
-        <attribute name="font-size" wild-files="91" synthetic-files="2"/>
+        <attribute name="default-x" wild-files="142" synthetic-files="2"/>
+        <attribute name="default-y" wild-files="142" synthetic-files="2"/>
+        <attribute name="valign" wild-files="141" synthetic-files="2"/>
+        <attribute name="justify" wild-files="138" synthetic-files="2"/>
+        <attribute name="font-size" wild-files="92" synthetic-files="2"/>
         <attribute name="font-family" wild-files="56" synthetic-files="2"/>
         <attribute name="halign" wild-files="19" synthetic-files="2"/>
         <attribute name="xml:space" wild-files="11" synthetic-files="2"/>
@@ -5704,7 +5704,7 @@
         <attribute name="rotation" wild-files="0" synthetic-files="2"/>
         <attribute name="underline" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="142">
+      <wild-files count="143">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5717,7 +5717,7 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 130 more -->
+        <!-- 131 more -->
       </wild-files>
       <synthetic-files count="3" min-version="3.0">
         <file version="3.1">synthetic/credit-symbol.3.1.xml</file>
@@ -5758,14 +5758,14 @@
         <file version="3.0">synthetic/part-abbreviation.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="supports" total-files="140" wild-files="140" synthetic-files="0">
+    <element name="supports" total-files="141" wild-files="141" synthetic-files="0">
       <attributes>
-        <attribute name="element" wild-files="140" synthetic-files="0"/>
-        <attribute name="type" wild-files="140" synthetic-files="0"/>
-        <attribute name="attribute" wild-files="138" synthetic-files="0"/>
-        <attribute name="value" wild-files="138" synthetic-files="0"/>
+        <attribute name="element" wild-files="141" synthetic-files="0"/>
+        <attribute name="type" wild-files="141" synthetic-files="0"/>
+        <attribute name="attribute" wild-files="139" synthetic-files="0"/>
+        <attribute name="value" wild-files="139" synthetic-files="0"/>
       </attributes>
-      <wild-files count="140">
+      <wild-files count="141">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>custom/transposition.musicxml</file>
@@ -5778,13 +5778,13 @@
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
         <file>foundsuite/Invention_13.xml</file>
-        <!-- 128 more -->
+        <!-- 129 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="backup" total-files="136" wild-files="136" synthetic-files="0">
-      <wild-files count="136">
+    <element name="backup" total-files="137" wild-files="137" synthetic-files="0">
+      <wild-files count="137">
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/An Chloe.xml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -5797,14 +5797,14 @@
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
         <file>foundsuite/Invention_13.xml</file>
-        <!-- 124 more -->
+        <!-- 125 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="tied" total-files="139" wild-files="134" synthetic-files="5" min-synthetic-version="3.0">
+    <element name="tied" total-files="140" wild-files="135" synthetic-files="5" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="type" wild-files="134" synthetic-files="5"/>
+        <attribute name="type" wild-files="135" synthetic-files="5"/>
         <attribute name="orientation" wild-files="12" synthetic-files="2"/>
         <attribute name="number" wild-files="4" synthetic-files="2"/>
         <attribute name="relative-y" wild-files="2" synthetic-files="2"/>
@@ -5824,7 +5824,7 @@
         <attribute name="relative-x" wild-files="0" synthetic-files="2"/>
         <attribute name="space-length" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="134">
+      <wild-files count="135">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -5837,7 +5837,7 @@
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
-        <!-- 122 more -->
+        <!-- 123 more -->
       </wild-files>
       <synthetic-files count="5" min-version="3.0">
         <file version="3.0">synthetic/notations.3.0.xml</file>
@@ -5847,14 +5847,14 @@
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="word-font" total-files="135" wild-files="134" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="word-font" total-files="136" wild-files="135" synthetic-files="1" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="font-family" wild-files="134" synthetic-files="1"/>
-        <attribute name="font-size" wild-files="132" synthetic-files="1"/>
+        <attribute name="font-family" wild-files="135" synthetic-files="1"/>
+        <attribute name="font-size" wild-files="133" synthetic-files="1"/>
         <attribute name="font-style" wild-files="0" synthetic-files="1"/>
         <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="134">
+      <wild-files count="135">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -5867,18 +5867,18 @@
         <file>foundsuite/Invention_12.xml</file>
         <file>foundsuite/Invention_13.xml</file>
         <file>foundsuite/Invention_14.xml</file>
-        <!-- 122 more -->
+        <!-- 123 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/word-font.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="tie" total-files="135" wild-files="133" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="tie" total-files="136" wild-files="134" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="type" wild-files="133" synthetic-files="2"/>
+        <attribute name="type" wild-files="134" synthetic-files="2"/>
         <attribute name="time-only" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="133">
+      <wild-files count="134">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -5891,15 +5891,15 @@
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
-        <!-- 121 more -->
+        <!-- 122 more -->
       </wild-files>
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/tie.3.0.xml</file>
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff" total-files="456" wild-files="123" synthetic-files="333" min-synthetic-version="3.0">
-      <wild-files count="123">
+    <element name="staff" total-files="457" wild-files="124" synthetic-files="333" min-synthetic-version="3.0">
+      <wild-files count="124">
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -5912,7 +5912,7 @@
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
         <file>foundsuite/Invention_12.xml</file>
-        <!-- 111 more -->
+        <!-- 112 more -->
       </wild-files>
       <synthetic-files count="333" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
@@ -6250,8 +6250,8 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staves" total-files="115" wild-files="115" synthetic-files="0">
-      <wild-files count="115">
+    <element name="staves" total-files="116" wild-files="116" synthetic-files="0">
+      <wild-files count="116">
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/An Chloe.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
@@ -6264,7 +6264,7 @@
         <file>foundsuite/Invention_12.xml</file>
         <file>foundsuite/Invention_13.xml</file>
         <file>foundsuite/Invention_14.xml</file>
-        <!-- 103 more -->
+        <!-- 104 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
@@ -6334,6 +6334,34 @@
         <file version="3.0">synthetic/unstress.3.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="lyric-font" total-files="111" wild-files="110" synthetic-files="1" min-synthetic-version="3.0">
+      <attributes>
+        <attribute name="font-family" wild-files="110" synthetic-files="1"/>
+        <attribute name="font-size" wild-files="110" synthetic-files="1"/>
+        <attribute name="font-style" wild-files="0" synthetic-files="1"/>
+        <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
+        <attribute name="name" wild-files="0" synthetic-files="1"/>
+        <attribute name="number" wild-files="0" synthetic-files="1"/>
+      </attributes>
+      <wild-files count="110">
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>foundsuite/Invention 1.xml</file>
+        <file>foundsuite/Invention 2.xml</file>
+        <file>foundsuite/Invention 3.xml</file>
+        <file>foundsuite/Invention_10.xml</file>
+        <file>foundsuite/Invention_11.xml</file>
+        <file>foundsuite/Invention_12.xml</file>
+        <file>foundsuite/Invention_13.xml</file>
+        <file>foundsuite/Invention_14.xml</file>
+        <file>foundsuite/Invention_15.xml</file>
+        <file>foundsuite/Invention_4.xml</file>
+        <file>foundsuite/Invention_5.xml</file>
+        <!-- 98 more -->
+      </wild-files>
+      <synthetic-files count="1" min-version="3.0">
+        <file version="3.0">synthetic/lyric-font.3.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="lyric" total-files="117" wild-files="109" synthetic-files="8" min-synthetic-version="3.0">
       <attributes>
         <attribute name="number" wild-files="109" synthetic-files="2"/>
@@ -6375,34 +6403,6 @@
         <file version="3.0">synthetic/text.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="lyric-font" total-files="110" wild-files="109" synthetic-files="1" min-synthetic-version="3.0">
-      <attributes>
-        <attribute name="font-family" wild-files="109" synthetic-files="1"/>
-        <attribute name="font-size" wild-files="109" synthetic-files="1"/>
-        <attribute name="font-style" wild-files="0" synthetic-files="1"/>
-        <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
-        <attribute name="name" wild-files="0" synthetic-files="1"/>
-        <attribute name="number" wild-files="0" synthetic-files="1"/>
-      </attributes>
-      <wild-files count="109">
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>foundsuite/Invention 1.xml</file>
-        <file>foundsuite/Invention 2.xml</file>
-        <file>foundsuite/Invention 3.xml</file>
-        <file>foundsuite/Invention_10.xml</file>
-        <file>foundsuite/Invention_11.xml</file>
-        <file>foundsuite/Invention_12.xml</file>
-        <file>foundsuite/Invention_13.xml</file>
-        <file>foundsuite/Invention_14.xml</file>
-        <file>foundsuite/Invention_15.xml</file>
-        <file>foundsuite/Invention_4.xml</file>
-        <file>foundsuite/Invention_5.xml</file>
-        <!-- 97 more -->
-      </wild-files>
-      <synthetic-files count="1" min-version="3.0">
-        <file version="3.0">synthetic/lyric-font.3.0.xml</file>
-      </synthetic-files>
-    </element>
     <element name="text" total-files="115" wild-files="109" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-family" wild-files="50" synthetic-files="1"/>
@@ -6442,8 +6442,8 @@
         <file version="3.0">synthetic/text.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="chord" total-files="101" wild-files="101" synthetic-files="0">
-      <wild-files count="101">
+    <element name="chord" total-files="102" wild-files="102" synthetic-files="0">
+      <wild-files count="102">
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -6456,7 +6456,7 @@
         <file>foundsuite/O_Holy_Night.xml</file>
         <file>foundsuite/PepAiraSco.xml</file>
         <file>foundsuite/Rimsky-Korsakov Op11 No4.xml</file>
-        <!-- 89 more -->
+        <!-- 90 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
@@ -6571,6 +6571,30 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
+    <element name="beat-unit" total-files="95" wild-files="90" synthetic-files="5" min-synthetic-version="3.0">
+      <wild-files count="90">
+        <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
+        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
+        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
+        <file>foundsuite/PepAiraSco.xml</file>
+        <file>foundsuite/PezR44Sco.xml</file>
+        <file>foundsuite/RonCLunSco.xml</file>
+        <file>foundsuite/Απτάλικο.xml</file>
+        <file>kiritan_singing/kiritan_singing_01.xml</file>
+        <file>kiritan_singing/kiritan_singing_02.xml</file>
+        <file>kiritan_singing/kiritan_singing_03.xml</file>
+        <file>kiritan_singing/kiritan_singing_04.xml</file>
+        <file>kiritan_singing/kiritan_singing_05.xml</file>
+        <!-- 78 more -->
+      </wild-files>
+      <synthetic-files count="5" min-version="3.0">
+        <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
+        <file version="3.0">synthetic/metronome.3.0.xml</file>
+        <file version="3.1">synthetic/metronome.3.1.xml</file>
+        <file version="4.0">synthetic/metronome.4.0.xml</file>
+        <file version="3.0">synthetic/per-minute.3.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="distance" total-files="90" wild-files="90" synthetic-files="0">
       <attributes>
         <attribute name="type" wild-files="90" synthetic-files="0"/>
@@ -6631,37 +6655,13 @@
         <file version="4.0">synthetic/measure-numbering.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beat-unit" total-files="94" wild-files="89" synthetic-files="5" min-synthetic-version="3.0">
-      <wild-files count="89">
-        <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
-        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
-        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
-        <file>foundsuite/PepAiraSco.xml</file>
-        <file>foundsuite/PezR44Sco.xml</file>
-        <file>foundsuite/RonCLunSco.xml</file>
-        <file>foundsuite/Απτάλικο.xml</file>
-        <file>kiritan_singing/kiritan_singing_01.xml</file>
-        <file>kiritan_singing/kiritan_singing_02.xml</file>
-        <file>kiritan_singing/kiritan_singing_03.xml</file>
-        <file>kiritan_singing/kiritan_singing_04.xml</file>
-        <file>kiritan_singing/kiritan_singing_05.xml</file>
-        <!-- 77 more -->
-      </wild-files>
-      <synthetic-files count="5" min-version="3.0">
-        <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
-        <file version="3.0">synthetic/metronome.3.0.xml</file>
-        <file version="3.1">synthetic/metronome.3.1.xml</file>
-        <file version="4.0">synthetic/metronome.4.0.xml</file>
-        <file version="3.0">synthetic/per-minute.3.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="metronome" total-files="102" wild-files="89" synthetic-files="13" min-synthetic-version="3.0">
+    <element name="metronome" total-files="103" wild-files="90" synthetic-files="13" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-family" wild-files="64" synthetic-files="3"/>
         <attribute name="font-size" wild-files="64" synthetic-files="3"/>
         <attribute name="default-y" wild-files="58" synthetic-files="3"/>
         <attribute name="halign" wild-files="57" synthetic-files="3"/>
-        <attribute name="parentheses" wild-files="24" synthetic-files="3"/>
+        <attribute name="parentheses" wild-files="25" synthetic-files="3"/>
         <attribute name="font-weight" wild-files="7" synthetic-files="3"/>
         <attribute name="relative-x" wild-files="3" synthetic-files="3"/>
         <attribute name="color" wild-files="1" synthetic-files="3"/>
@@ -6673,7 +6673,7 @@
         <attribute name="relative-y" wild-files="0" synthetic-files="3"/>
         <attribute name="valign" wild-files="0" synthetic-files="3"/>
       </attributes>
-      <wild-files count="89">
+      <wild-files count="90">
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
@@ -6686,7 +6686,7 @@
         <file>kiritan_singing/kiritan_singing_03.xml</file>
         <file>kiritan_singing/kiritan_singing_04.xml</file>
         <file>kiritan_singing/kiritan_singing_05.xml</file>
-        <!-- 77 more -->
+        <!-- 78 more -->
       </wild-files>
       <synthetic-files count="13" min-version="3.0">
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
@@ -6704,14 +6704,14 @@
         <file version="3.0">synthetic/per-minute.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="per-minute" total-files="94" wild-files="89" synthetic-files="5" min-synthetic-version="3.0">
+    <element name="per-minute" total-files="95" wild-files="90" synthetic-files="5" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-family" wild-files="0" synthetic-files="1"/>
         <attribute name="font-size" wild-files="0" synthetic-files="1"/>
         <attribute name="font-style" wild-files="0" synthetic-files="1"/>
         <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="89">
+      <wild-files count="90">
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
@@ -6724,7 +6724,7 @@
         <file>kiritan_singing/kiritan_singing_03.xml</file>
         <file>kiritan_singing/kiritan_singing_04.xml</file>
         <file>kiritan_singing/kiritan_singing_05.xml</file>
-        <!-- 77 more -->
+        <!-- 78 more -->
       </wild-files>
       <synthetic-files count="5" min-version="3.0">
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
@@ -6734,8 +6734,8 @@
         <file version="3.0">synthetic/per-minute.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff-distance" total-files="87" wild-files="87" synthetic-files="0">
-      <wild-files count="87">
+    <element name="staff-distance" total-files="88" wild-files="88" synthetic-files="0">
+      <wild-files count="88">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -6748,16 +6748,16 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 75 more -->
+        <!-- 76 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="staff-layout" total-files="87" wild-files="87" synthetic-files="0">
+    <element name="staff-layout" total-files="88" wild-files="88" synthetic-files="0">
       <attributes>
-        <attribute name="number" wild-files="79" synthetic-files="0"/>
+        <attribute name="number" wild-files="80" synthetic-files="0"/>
       </attributes>
-      <wild-files count="87">
+      <wild-files count="88">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -6770,7 +6770,7 @@
         <file>foundsuite/Invention 3.xml</file>
         <file>foundsuite/Invention_10.xml</file>
         <file>foundsuite/Invention_11.xml</file>
-        <!-- 75 more -->
+        <!-- 76 more -->
       </wild-files>
       <synthetic-files count="0">
       </synthetic-files>
@@ -6837,12 +6837,12 @@
         <file version="3.0">synthetic/credit-type.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="words" total-files="80" wild-files="77" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="words" total-files="81" wild-files="78" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="font-weight" wild-files="44" synthetic-files="2"/>
-        <attribute name="font-size" wild-files="41" synthetic-files="2"/>
+        <attribute name="font-weight" wild-files="45" synthetic-files="2"/>
+        <attribute name="font-size" wild-files="42" synthetic-files="2"/>
         <attribute name="default-y" wild-files="37" synthetic-files="2"/>
-        <attribute name="font-style" wild-files="23" synthetic-files="2"/>
+        <attribute name="font-style" wild-files="24" synthetic-files="2"/>
         <attribute name="default-x" wild-files="15" synthetic-files="2"/>
         <attribute name="font-family" wild-files="14" synthetic-files="2"/>
         <attribute name="relative-x" wild-files="14" synthetic-files="2"/>
@@ -6863,7 +6863,7 @@
         <attribute name="rotation" wild-files="0" synthetic-files="2"/>
         <attribute name="underline" wild-files="0" synthetic-files="2"/>
       </attributes>
-      <wild-files count="77">
+      <wild-files count="78">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -6876,7 +6876,7 @@
         <file>foundsuite/RonCLunSco.xml</file>
         <file>foundsuite/SCHUBERT An die Sonne.xml</file>
         <file>foundsuite/Schubert_der_Mueller.xml</file>
-        <!-- 65 more -->
+        <!-- 66 more -->
       </wild-files>
       <synthetic-files count="3" min-version="3.0">
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
@@ -7099,6 +7099,30 @@
         <file version="3.0">synthetic/rights.3.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="midi-device" total-files="55" wild-files="54" synthetic-files="1" min-synthetic-version="3.0">
+      <attributes>
+        <attribute name="id" wild-files="41" synthetic-files="1"/>
+        <attribute name="port" wild-files="41" synthetic-files="1"/>
+      </attributes>
+      <wild-files count="54">
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>foundsuite/Invention 1.xml</file>
+        <file>foundsuite/Invention 2.xml</file>
+        <file>foundsuite/Invention 3.xml</file>
+        <file>foundsuite/Invention_10.xml</file>
+        <file>foundsuite/Invention_11.xml</file>
+        <file>foundsuite/Invention_12.xml</file>
+        <file>foundsuite/Invention_13.xml</file>
+        <file>foundsuite/Invention_14.xml</file>
+        <file>foundsuite/Invention_15.xml</file>
+        <file>foundsuite/Invention_4.xml</file>
+        <file>foundsuite/Invention_5.xml</file>
+        <!-- 42 more -->
+      </wild-files>
+      <synthetic-files count="1" min-version="3.0">
+        <file version="3.0">synthetic/midi-device.3.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="tuplet" total-files="60" wild-files="54" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
         <attribute name="type" wild-files="54" synthetic-files="6"/>
@@ -7136,30 +7160,6 @@
         <file version="3.0">synthetic/tuplet-type.3.0.xml</file>
         <file version="3.0">synthetic/tuplet.3.0.xml</file>
         <file version="3.1">synthetic/tuplet.3.1.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="midi-device" total-files="54" wild-files="53" synthetic-files="1" min-synthetic-version="3.0">
-      <attributes>
-        <attribute name="id" wild-files="40" synthetic-files="1"/>
-        <attribute name="port" wild-files="40" synthetic-files="1"/>
-      </attributes>
-      <wild-files count="53">
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>foundsuite/Invention 1.xml</file>
-        <file>foundsuite/Invention 2.xml</file>
-        <file>foundsuite/Invention 3.xml</file>
-        <file>foundsuite/Invention_10.xml</file>
-        <file>foundsuite/Invention_11.xml</file>
-        <file>foundsuite/Invention_12.xml</file>
-        <file>foundsuite/Invention_13.xml</file>
-        <file>foundsuite/Invention_14.xml</file>
-        <file>foundsuite/Invention_15.xml</file>
-        <file>foundsuite/Invention_4.xml</file>
-        <file>foundsuite/Invention_5.xml</file>
-        <!-- 41 more -->
-      </wild-files>
-      <synthetic-files count="1" min-version="3.0">
-        <file version="3.0">synthetic/midi-device.3.0.xml</file>
       </synthetic-files>
     </element>
     <element name="movement-title" total-files="54" wild-files="53" synthetic-files="1" min-synthetic-version="3.0">
@@ -7218,9 +7218,9 @@
         <file version="3.1">synthetic/wedge.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="fermata" total-files="49" wild-files="48" synthetic-files="1" min-synthetic-version="3.1">
+    <element name="fermata" total-files="50" wild-files="49" synthetic-files="1" min-synthetic-version="3.1">
       <attributes>
-        <attribute name="type" wild-files="47" synthetic-files="1"/>
+        <attribute name="type" wild-files="48" synthetic-files="1"/>
         <attribute name="default-y" wild-files="18" synthetic-files="1"/>
         <attribute name="default-x" wild-files="14" synthetic-files="1"/>
         <attribute name="relative-x" wild-files="3" synthetic-files="1"/>
@@ -7232,7 +7232,7 @@
         <attribute name="font-weight" wild-files="1" synthetic-files="1"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="48">
+      <wild-files count="49">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -7245,17 +7245,17 @@
         <file>foundsuite/Invention_4.xml</file>
         <file>foundsuite/Invention_5.xml</file>
         <file>foundsuite/Invention_7.xml</file>
-        <!-- 36 more -->
+        <!-- 37 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.1">
         <file version="3.1">synthetic/fermata.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="ornaments" total-files="69" wild-files="47" synthetic-files="22" min-synthetic-version="3.0">
+    <element name="ornaments" total-files="70" wild-files="48" synthetic-files="22" min-synthetic-version="3.0">
       <attributes>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
       </attributes>
-      <wild-files count="47">
+      <wild-files count="48">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <file>foundsuite/An Chloe.xml</file>
@@ -7268,7 +7268,7 @@
         <file>foundsuite/Invention_12.xml</file>
         <file>foundsuite/Invention_15.xml</file>
         <file>foundsuite/Invention_4.xml</file>
-        <!-- 35 more -->
+        <!-- 36 more -->
       </wild-files>
       <synthetic-files count="22" min-version="3.0">
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
@@ -7295,6 +7295,44 @@
         <file version="4.0">synthetic/wavy-line.4.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="display-octave" total-files="46" wild-files="46" synthetic-files="0">
+      <wild-files count="46">
+        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
+        <file>foundsuite/O_Holy_Night.xml</file>
+        <file>foundsuite/PepAiraSco.xml</file>
+        <file>foundsuite/RonCLunSco.xml</file>
+        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
+        <file>foundsuite/Schubert_der_Mueller.xml</file>
+        <file>ksuite/k013a_OrchestralScoreFinale.xml</file>
+        <file>ksuite/k013b_OrchestralScoreSibelius.xml</file>
+        <file>lysuite/ly02b_Rests_PitchedRests.xml</file>
+        <file>lysuite/ly22d_Parenthesized_Noteheads.xml</file>
+        <file>lysuite/ly41c_StaffGroups.xml</file>
+        <file>lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml</file>
+        <!-- 34 more -->
+      </wild-files>
+      <synthetic-files count="0">
+      </synthetic-files>
+    </element>
+    <element name="display-step" total-files="46" wild-files="46" synthetic-files="0">
+      <wild-files count="46">
+        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
+        <file>foundsuite/O_Holy_Night.xml</file>
+        <file>foundsuite/PepAiraSco.xml</file>
+        <file>foundsuite/RonCLunSco.xml</file>
+        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
+        <file>foundsuite/Schubert_der_Mueller.xml</file>
+        <file>ksuite/k013a_OrchestralScoreFinale.xml</file>
+        <file>ksuite/k013b_OrchestralScoreSibelius.xml</file>
+        <file>lysuite/ly02b_Rests_PitchedRests.xml</file>
+        <file>lysuite/ly22d_Parenthesized_Noteheads.xml</file>
+        <file>lysuite/ly41c_StaffGroups.xml</file>
+        <file>lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml</file>
+        <!-- 34 more -->
+      </wild-files>
+      <synthetic-files count="0">
+      </synthetic-files>
+    </element>
     <element name="f" total-files="47" wild-files="46" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="46">
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -7313,44 +7351,6 @@
       </wild-files>
       <synthetic-files count="1" min-version="4.0">
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="display-octave" total-files="45" wild-files="45" synthetic-files="0">
-      <wild-files count="45">
-        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
-        <file>foundsuite/O_Holy_Night.xml</file>
-        <file>foundsuite/PepAiraSco.xml</file>
-        <file>foundsuite/RonCLunSco.xml</file>
-        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
-        <file>foundsuite/Schubert_der_Mueller.xml</file>
-        <file>ksuite/k013a_OrchestralScoreFinale.xml</file>
-        <file>ksuite/k013b_OrchestralScoreSibelius.xml</file>
-        <file>lysuite/ly02b_Rests_PitchedRests.xml</file>
-        <file>lysuite/ly22d_Parenthesized_Noteheads.xml</file>
-        <file>lysuite/ly41c_StaffGroups.xml</file>
-        <file>lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml</file>
-        <!-- 33 more -->
-      </wild-files>
-      <synthetic-files count="0">
-      </synthetic-files>
-    </element>
-    <element name="display-step" total-files="45" wild-files="45" synthetic-files="0">
-      <wild-files count="45">
-        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
-        <file>foundsuite/O_Holy_Night.xml</file>
-        <file>foundsuite/PepAiraSco.xml</file>
-        <file>foundsuite/RonCLunSco.xml</file>
-        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
-        <file>foundsuite/Schubert_der_Mueller.xml</file>
-        <file>ksuite/k013a_OrchestralScoreFinale.xml</file>
-        <file>ksuite/k013b_OrchestralScoreSibelius.xml</file>
-        <file>lysuite/ly02b_Rests_PitchedRests.xml</file>
-        <file>lysuite/ly22d_Parenthesized_Noteheads.xml</file>
-        <file>lysuite/ly41c_StaffGroups.xml</file>
-        <file>lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml</file>
-        <!-- 33 more -->
-      </wild-files>
-      <synthetic-files count="0">
       </synthetic-files>
     </element>
     <element name="clef-octave-change" total-files="44" wild-files="44" synthetic-files="0">
@@ -7687,6 +7687,25 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="forward" total-files="32" wild-files="32" synthetic-files="0">
+      <wild-files count="32">
+        <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
+        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
+        <file>foundsuite/O_Holy_Night-Adam-1871.xml</file>
+        <file>foundsuite/O_Holy_Night.xml</file>
+        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
+        <file>foundsuite/Schubert_der_Mueller.xml</file>
+        <file>logicpro/logic01a_homoSapiens.xml</file>
+        <file>mjbsuite/FreezingSmall.xml</file>
+        <file>mjbsuite/chords_simple.xml</file>
+        <file>mjbsuite/freezing.old.xml</file>
+        <file>mjbsuite/freezing.xml</file>
+        <file>mjbsuite/krz_v40.xml</file>
+        <!-- 20 more -->
+      </wild-files>
+      <synthetic-files count="0">
+      </synthetic-files>
+    </element>
     <element name="repeat" total-files="33" wild-files="32" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
         <attribute name="direction" wild-files="32" synthetic-files="1"/>
@@ -7711,25 +7730,6 @@
       </wild-files>
       <synthetic-files count="1" min-version="4.0">
         <file version="4.0">synthetic/repeat.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="forward" total-files="31" wild-files="31" synthetic-files="0">
-      <wild-files count="31">
-        <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
-        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
-        <file>foundsuite/O_Holy_Night-Adam-1871.xml</file>
-        <file>foundsuite/O_Holy_Night.xml</file>
-        <file>foundsuite/SCHUBERT An die Sonne.xml</file>
-        <file>foundsuite/Schubert_der_Mueller.xml</file>
-        <file>logicpro/logic01a_homoSapiens.xml</file>
-        <file>mjbsuite/FreezingSmall.xml</file>
-        <file>mjbsuite/chords_simple.xml</file>
-        <file>mjbsuite/freezing.old.xml</file>
-        <file>mjbsuite/freezing.xml</file>
-        <file>mjbsuite/krz_v40.xml</file>
-        <!-- 19 more -->
-      </wild-files>
-      <synthetic-files count="0">
       </synthetic-files>
     </element>
     <element name="offset" total-files="30" wild-files="30" synthetic-files="0">
@@ -8191,8 +8191,8 @@
         <file version="3.0">synthetic/group-symbol.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="source" total-files="27" wild-files="26" synthetic-files="1" min-synthetic-version="3.0">
-      <wild-files count="26">
+    <element name="source" total-files="28" wild-files="27" synthetic-files="1" min-synthetic-version="3.0">
+      <wild-files count="27">
         <file>musetrainer/Ave_Maria_D839_-_Schubert_-_Solo_Piano_Arrg..xml</file>
         <file>musetrainer/Bach_Minuet_in_G_Major_BWV_Anh._114.xml</file>
         <file>musetrainer/Bella_Ciao.xml</file>
@@ -8205,7 +8205,7 @@
         <file>musetrainer/Erik_Satie_-_Gymnopedie_No.1.xml</file>
         <file>musetrainer/Happy_Birthday_To_You_C_Major.xml</file>
         <file>musetrainer/Hungarian_Dance_No_5_in_G_Minor.xml</file>
-        <!-- 14 more -->
+        <!-- 15 more -->
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/source.3.0.xml</file>
@@ -8259,6 +8259,46 @@
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="pedal" total-files="25" wild-files="23" synthetic-files="2" min-synthetic-version="3.0">
+      <attributes>
+        <attribute name="type" wild-files="23" synthetic-files="2"/>
+        <attribute name="line" wild-files="19" synthetic-files="2"/>
+        <attribute name="default-y" wild-files="8" synthetic-files="2"/>
+        <attribute name="relative-x" wild-files="5" synthetic-files="2"/>
+        <attribute name="halign" wild-files="3" synthetic-files="2"/>
+        <attribute name="relative-y" wild-files="1" synthetic-files="2"/>
+        <attribute name="abbreviated" wild-files="0" synthetic-files="1"/>
+        <attribute name="color" wild-files="0" synthetic-files="2"/>
+        <attribute name="default-x" wild-files="0" synthetic-files="2"/>
+        <attribute name="font-family" wild-files="0" synthetic-files="2"/>
+        <attribute name="font-size" wild-files="0" synthetic-files="2"/>
+        <attribute name="font-style" wild-files="0" synthetic-files="2"/>
+        <attribute name="font-weight" wild-files="0" synthetic-files="2"/>
+        <attribute name="id" wild-files="0" synthetic-files="1"/>
+        <attribute name="number" wild-files="0" synthetic-files="1"/>
+        <attribute name="sign" wild-files="0" synthetic-files="2"/>
+        <attribute name="valign" wild-files="0" synthetic-files="2"/>
+      </attributes>
+      <wild-files count="23">
+        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
+        <file>lysuite/ly31a_Directions.xml</file>
+        <file>lysuite/ly33a_Spanners.xml</file>
+        <file>mjbsuite/FreezingSmall.xml</file>
+        <file>mjbsuite/freezing.old.xml</file>
+        <file>mjbsuite/freezing.xml</file>
+        <file>musetrainer/Ave_Maria_D839_-_Schubert_-_Solo_Piano_Arrg..xml</file>
+        <file>musetrainer/Canon_in_D_3.xml</file>
+        <file>musetrainer/Chopin_-_Nocturne_Op._9_No._1.xml</file>
+        <file>musetrainer/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.xml</file>
+        <file>musetrainer/Nocturne_No._20_in_C_Minor.xml</file>
+        <file>musetrainer/Prelude_No._2_BWV_847_in_C_Minor.xml</file>
+        <!-- 11 more -->
+      </wild-files>
+      <synthetic-files count="2" min-version="3.0">
+        <file version="3.0">synthetic/pedal.3.0.xml</file>
+        <file version="3.1">synthetic/pedal.3.1.xml</file>
+      </synthetic-files>
+    </element>
     <element name="normal-type" total-files="23" wild-files="22" synthetic-files="1" min-synthetic-version="3.0">
       <wild-files count="22">
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -8277,46 +8317,6 @@
       </wild-files>
       <synthetic-files count="1" min-version="3.0">
         <file version="3.0">synthetic/metronome-tuplet.3.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="pedal" total-files="24" wild-files="22" synthetic-files="2" min-synthetic-version="3.0">
-      <attributes>
-        <attribute name="type" wild-files="22" synthetic-files="2"/>
-        <attribute name="line" wild-files="18" synthetic-files="2"/>
-        <attribute name="default-y" wild-files="8" synthetic-files="2"/>
-        <attribute name="relative-x" wild-files="5" synthetic-files="2"/>
-        <attribute name="halign" wild-files="3" synthetic-files="2"/>
-        <attribute name="relative-y" wild-files="1" synthetic-files="2"/>
-        <attribute name="abbreviated" wild-files="0" synthetic-files="1"/>
-        <attribute name="color" wild-files="0" synthetic-files="2"/>
-        <attribute name="default-x" wild-files="0" synthetic-files="2"/>
-        <attribute name="font-family" wild-files="0" synthetic-files="2"/>
-        <attribute name="font-size" wild-files="0" synthetic-files="2"/>
-        <attribute name="font-style" wild-files="0" synthetic-files="2"/>
-        <attribute name="font-weight" wild-files="0" synthetic-files="2"/>
-        <attribute name="id" wild-files="0" synthetic-files="1"/>
-        <attribute name="number" wild-files="0" synthetic-files="1"/>
-        <attribute name="sign" wild-files="0" synthetic-files="2"/>
-        <attribute name="valign" wild-files="0" synthetic-files="2"/>
-      </attributes>
-      <wild-files count="22">
-        <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
-        <file>lysuite/ly31a_Directions.xml</file>
-        <file>lysuite/ly33a_Spanners.xml</file>
-        <file>mjbsuite/FreezingSmall.xml</file>
-        <file>mjbsuite/freezing.old.xml</file>
-        <file>mjbsuite/freezing.xml</file>
-        <file>musetrainer/Ave_Maria_D839_-_Schubert_-_Solo_Piano_Arrg..xml</file>
-        <file>musetrainer/Canon_in_D_3.xml</file>
-        <file>musetrainer/Chopin_-_Nocturne_Op._9_No._1.xml</file>
-        <file>musetrainer/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.xml</file>
-        <file>musetrainer/Nocturne_No._20_in_C_Minor.xml</file>
-        <file>musetrainer/Prlude_No._4_in_E_Minor_Op._28_-_Frdric_Chopin.xml</file>
-        <!-- 10 more -->
-      </wild-files>
-      <synthetic-files count="2" min-version="3.0">
-        <file version="3.0">synthetic/pedal.3.0.xml</file>
-        <file version="3.1">synthetic/pedal.3.1.xml</file>
       </synthetic-files>
     </element>
     <element name="trill-mark" total-files="26" wild-files="22" synthetic-files="4" min-synthetic-version="3.0">
@@ -8505,6 +8505,40 @@
         <file version="3.1">synthetic/transpose.3.1.xml</file>
       </synthetic-files>
     </element>
+    <element name="arpeggiate" total-files="21" wild-files="18" synthetic-files="3" min-synthetic-version="3.0">
+      <attributes>
+        <attribute name="default-x" wild-files="4" synthetic-files="3"/>
+        <attribute name="direction" wild-files="2" synthetic-files="3"/>
+        <attribute name="number" wild-files="2" synthetic-files="3"/>
+        <attribute name="color" wild-files="0" synthetic-files="3"/>
+        <attribute name="default-y" wild-files="0" synthetic-files="3"/>
+        <attribute name="id" wild-files="0" synthetic-files="2"/>
+        <attribute name="placement" wild-files="0" synthetic-files="3"/>
+        <attribute name="relative-x" wild-files="0" synthetic-files="3"/>
+        <attribute name="relative-y" wild-files="0" synthetic-files="3"/>
+        <attribute name="unbroken" wild-files="0" synthetic-files="1"/>
+      </attributes>
+      <wild-files count="18">
+        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
+        <file>foundsuite/Invention 1.xml</file>
+        <file>lysuite/ly32a_Notations.xml</file>
+        <file>lysuite/ly32d_Arpeggio.xml</file>
+        <file>mjbsuite/freezing.old.xml</file>
+        <file>mjbsuite/freezing.xml</file>
+        <file>musetrainer/Canon_in_D.xml</file>
+        <file>musetrainer/Canon_in_D_3.xml</file>
+        <file>musetrainer/Chopin_-_Nocturne_Op._9_No._1.xml</file>
+        <file>musetrainer/Dance_of_the_sugar_plum_fairy.xml</file>
+        <file>musetrainer/Hungarian_Dance_No_5_in_G_Minor.xml</file>
+        <file>musetrainer/Mariage_dAmour.xml</file>
+        <!-- 6 more -->
+      </wild-files>
+      <synthetic-files count="3" min-version="3.0">
+        <file version="3.0">synthetic/arpeggiate.3.0.xml</file>
+        <file version="3.1">synthetic/arpeggiate.3.1.xml</file>
+        <file version="4.0">synthetic/arpeggiate.4.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="inverted-mordent" total-files="19" wild-files="18" synthetic-files="1" min-synthetic-version="3.0">
       <attributes>
         <attribute name="long" wild-files="5" synthetic-files="1"/>
@@ -8632,40 +8666,6 @@
         <file version="3.0">synthetic/triple-tongue.3.0.xml</file>
         <file version="3.0">synthetic/up-bow.3.0.xml</file>
         <file version="3.0">synthetic/with-bar.3.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="arpeggiate" total-files="20" wild-files="17" synthetic-files="3" min-synthetic-version="3.0">
-      <attributes>
-        <attribute name="default-x" wild-files="4" synthetic-files="3"/>
-        <attribute name="direction" wild-files="2" synthetic-files="3"/>
-        <attribute name="number" wild-files="2" synthetic-files="3"/>
-        <attribute name="color" wild-files="0" synthetic-files="3"/>
-        <attribute name="default-y" wild-files="0" synthetic-files="3"/>
-        <attribute name="id" wild-files="0" synthetic-files="2"/>
-        <attribute name="placement" wild-files="0" synthetic-files="3"/>
-        <attribute name="relative-x" wild-files="0" synthetic-files="3"/>
-        <attribute name="relative-y" wild-files="0" synthetic-files="3"/>
-        <attribute name="unbroken" wild-files="0" synthetic-files="1"/>
-      </attributes>
-      <wild-files count="17">
-        <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
-        <file>foundsuite/Invention 1.xml</file>
-        <file>lysuite/ly32a_Notations.xml</file>
-        <file>lysuite/ly32d_Arpeggio.xml</file>
-        <file>mjbsuite/freezing.old.xml</file>
-        <file>mjbsuite/freezing.xml</file>
-        <file>musetrainer/Canon_in_D.xml</file>
-        <file>musetrainer/Canon_in_D_3.xml</file>
-        <file>musetrainer/Chopin_-_Nocturne_Op._9_No._1.xml</file>
-        <file>musetrainer/Dance_of_the_sugar_plum_fairy.xml</file>
-        <file>musetrainer/Hungarian_Dance_No_5_in_G_Minor.xml</file>
-        <file>musetrainer/Mariage_dAmour.xml</file>
-        <!-- 5 more -->
-      </wild-files>
-      <synthetic-files count="3" min-version="3.0">
-        <file version="3.0">synthetic/arpeggiate.3.0.xml</file>
-        <file version="3.1">synthetic/arpeggiate.3.1.xml</file>
-        <file version="4.0">synthetic/arpeggiate.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="ending" total-files="19" wild-files="17" synthetic-files="2" min-synthetic-version="3.0">
@@ -8921,6 +8921,48 @@
         <file version="3.0">synthetic/root-step.3.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="mordent" total-files="17" wild-files="16" synthetic-files="1" min-synthetic-version="3.0">
+      <attributes>
+        <attribute name="long" wild-files="4" synthetic-files="1"/>
+        <attribute name="approach" wild-files="3" synthetic-files="1"/>
+        <attribute name="accelerate" wild-files="0" synthetic-files="1"/>
+        <attribute name="beats" wild-files="0" synthetic-files="1"/>
+        <attribute name="color" wild-files="0" synthetic-files="1"/>
+        <attribute name="default-x" wild-files="0" synthetic-files="1"/>
+        <attribute name="default-y" wild-files="0" synthetic-files="1"/>
+        <attribute name="departure" wild-files="0" synthetic-files="1"/>
+        <attribute name="font-family" wild-files="0" synthetic-files="1"/>
+        <attribute name="font-size" wild-files="0" synthetic-files="1"/>
+        <attribute name="font-style" wild-files="0" synthetic-files="1"/>
+        <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
+        <attribute name="last-beat" wild-files="0" synthetic-files="1"/>
+        <attribute name="placement" wild-files="0" synthetic-files="1"/>
+        <attribute name="relative-x" wild-files="0" synthetic-files="1"/>
+        <attribute name="relative-y" wild-files="0" synthetic-files="1"/>
+        <attribute name="second-beat" wild-files="0" synthetic-files="1"/>
+        <attribute name="start-note" wild-files="0" synthetic-files="1"/>
+        <attribute name="trill-step" wild-files="0" synthetic-files="1"/>
+        <attribute name="two-note-turn" wild-files="0" synthetic-files="1"/>
+      </attributes>
+      <wild-files count="16">
+        <file>foundsuite/Invention 1.xml</file>
+        <file>foundsuite/Invention 3.xml</file>
+        <file>foundsuite/Invention_10.xml</file>
+        <file>foundsuite/Invention_11.xml</file>
+        <file>foundsuite/Invention_12.xml</file>
+        <file>foundsuite/Invention_15.xml</file>
+        <file>foundsuite/Invention_5.xml</file>
+        <file>foundsuite/Invention_7.xml</file>
+        <file>foundsuite/Invention_9.xml</file>
+        <file>ksuite/k003a_Ornaments.xml</file>
+        <file>lysuite/ly32a_Notations.xml</file>
+        <file>musetrainer/Prelude_No._2_BWV_847_in_C_Minor.xml</file>
+        <!-- 4 more -->
+      </wild-files>
+      <synthetic-files count="1" min-version="3.0">
+        <file version="3.0">synthetic/mordent.3.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="notehead" total-files="18" wild-files="16" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="filled" wild-files="9" synthetic-files="2"/>
@@ -8950,48 +8992,6 @@
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/notehead.3.0.xml</file>
         <file version="3.1">synthetic/notehead.3.1.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="mordent" total-files="16" wild-files="15" synthetic-files="1" min-synthetic-version="3.0">
-      <attributes>
-        <attribute name="long" wild-files="4" synthetic-files="1"/>
-        <attribute name="approach" wild-files="3" synthetic-files="1"/>
-        <attribute name="accelerate" wild-files="0" synthetic-files="1"/>
-        <attribute name="beats" wild-files="0" synthetic-files="1"/>
-        <attribute name="color" wild-files="0" synthetic-files="1"/>
-        <attribute name="default-x" wild-files="0" synthetic-files="1"/>
-        <attribute name="default-y" wild-files="0" synthetic-files="1"/>
-        <attribute name="departure" wild-files="0" synthetic-files="1"/>
-        <attribute name="font-family" wild-files="0" synthetic-files="1"/>
-        <attribute name="font-size" wild-files="0" synthetic-files="1"/>
-        <attribute name="font-style" wild-files="0" synthetic-files="1"/>
-        <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
-        <attribute name="last-beat" wild-files="0" synthetic-files="1"/>
-        <attribute name="placement" wild-files="0" synthetic-files="1"/>
-        <attribute name="relative-x" wild-files="0" synthetic-files="1"/>
-        <attribute name="relative-y" wild-files="0" synthetic-files="1"/>
-        <attribute name="second-beat" wild-files="0" synthetic-files="1"/>
-        <attribute name="start-note" wild-files="0" synthetic-files="1"/>
-        <attribute name="trill-step" wild-files="0" synthetic-files="1"/>
-        <attribute name="two-note-turn" wild-files="0" synthetic-files="1"/>
-      </attributes>
-      <wild-files count="15">
-        <file>foundsuite/Invention 1.xml</file>
-        <file>foundsuite/Invention 3.xml</file>
-        <file>foundsuite/Invention_10.xml</file>
-        <file>foundsuite/Invention_11.xml</file>
-        <file>foundsuite/Invention_12.xml</file>
-        <file>foundsuite/Invention_15.xml</file>
-        <file>foundsuite/Invention_5.xml</file>
-        <file>foundsuite/Invention_7.xml</file>
-        <file>foundsuite/Invention_9.xml</file>
-        <file>ksuite/k003a_Ornaments.xml</file>
-        <file>lysuite/ly32a_Notations.xml</file>
-        <file>musuite/testNoteAttributes1.xml</file>
-        <!-- 3 more -->
-      </wild-files>
-      <synthetic-files count="1" min-version="3.0">
-        <file version="3.0">synthetic/mordent.3.0.xml</file>
       </synthetic-files>
     </element>
     <element name="octave-shift" total-files="17" wild-files="15" synthetic-files="2" min-synthetic-version="3.0">
@@ -10456,6 +10456,19 @@
         <file version="4.0">synthetic/bass.4.0.xml</file>
       </synthetic-files>
     </element>
+    <element name="cue" total-files="7" wild-files="5" synthetic-files="2" min-synthetic-version="4.0">
+      <wild-files count="5">
+        <file>mjbsuite/krz_v40.xml</file>
+        <file>musetrainer/Prelude_No._2_BWV_847_in_C_Minor.xml</file>
+        <file>recsuite/ActorPreludeSample.xml</file>
+        <file>recsuite/MahlFaGe4Sample.xml</file>
+        <file>recsuite/Telemann.xml</file>
+      </wild-files>
+      <synthetic-files count="2" min-version="4.0">
+        <file version="4.0">synthetic/grace-cue.4.0.xml</file>
+        <file version="4.0">synthetic/tied.cue.4.0.xml</file>
+      </synthetic-files>
+    </element>
     <element name="fz" total-files="5" wild-files="5" synthetic-files="0">
       <wild-files count="5">
         <file>ksuite/k007a_Notations_Dynamics.xml</file>
@@ -10684,18 +10697,6 @@
       <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="cue" total-files="6" wild-files="4" synthetic-files="2" min-synthetic-version="4.0">
-      <wild-files count="4">
-        <file>mjbsuite/krz_v40.xml</file>
-        <file>recsuite/ActorPreludeSample.xml</file>
-        <file>recsuite/MahlFaGe4Sample.xml</file>
-        <file>recsuite/Telemann.xml</file>
-      </wild-files>
-      <synthetic-files count="2" min-version="4.0">
-        <file version="4.0">synthetic/grace-cue.4.0.xml</file>
-        <file version="4.0">synthetic/tied.cue.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="encoding-description" total-files="5" wild-files="4" synthetic-files="1" min-synthetic-version="3.0">

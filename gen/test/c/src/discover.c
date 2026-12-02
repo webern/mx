@@ -50,13 +50,19 @@ static int is_audit_artifact(const char *path) {
     return strcmp(base, "corpus.xml") == 0;
 }
 
+/* A .invalid marker (unparseable by mx) or a .invalid.md note (invalid, but
+   mx's C++ target leniently supports it; this target has no skip-elements). */
 static int has_invalid_marker(const char *path) {
+    static const char *const suffixes[] = {".invalid", ".invalid.md"};
     size_t len = strlen(path);
-    char *marker = malloc(len + 9);
+    char *marker = malloc(len + 12);
     if (!marker) return 0;
-    sprintf(marker, "%s.invalid", path);
-    struct stat st;
-    int exists = stat(marker, &st) == 0;
+    int exists = 0;
+    for (size_t i = 0; i < 2 && !exists; i++) {
+        struct stat st;
+        sprintf(marker, "%s%s", path, suffixes[i]);
+        exists = stat(marker, &st) == 0;
+    }
     free(marker);
     return exists;
 }

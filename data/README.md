@@ -23,6 +23,11 @@ A file `foo.xml` (or `foo.musicxml`) that is **not** valid MusicXML must be acco
 marker file `foo.xml.invalid` whose contents describe, in prose, why the file is invalid. The
 marker tells the test suites that the file is not expected to be parseable by `mx`.
 
+A schema-invalid file that `mx` has decided to support anyway gets a `foo.xml.invalid.md` note
+instead. The C++ suites and the audit run it (with a `.fixup.xml` sidecar describing what `mx`
+changes), while the toy Go and C targets, which are strict, skip it. The note explains what is
+wrong with the file and how `mx` copes.
+
 ## `.fixup.xml` sidecar convention
 
 A file `foo.xml` that is schema-invalid but parseable due to `mx` leniency will have a sidecar file,
@@ -44,6 +49,20 @@ test by altering values it finds after loading the test file.
     <value>-1.11</value>
     <replacement-value>0</replacement-value>
   </replace>
+</fixups>
+```
+
+A `<remove>` rule deletes elements that `mx` skips on import (`[import.skip-elements]`): every
+child `name` of each `parent` element that also has a child `when-child` (optional) is dropped
+from the expected side.
+
+```xml
+<fixups>
+  <remove>
+    <name>tie</name>
+    <parent>note</parent>
+    <when-child>cue</when-child>
+  </remove>
 </fixups>
 ```
 
