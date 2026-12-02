@@ -35,8 +35,8 @@ struct InstrumentChangeData
 
     // Most users can ignore this; leave it false. MusicXML can name a virtual instrument with an
     // empty element that gives neither a library nor a sound. Set this to write that empty element
-    // when virtualLibrary and virtualName are both empty. Reading a file sets it when the file has
-    // one.
+    // when virtualLibrary and virtualName are both empty. Ignored when either name is set. Reading a
+    // file sets it when the file has one.
     bool writeEmptyVirtualInstrument = false;
 };
 

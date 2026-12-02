@@ -179,16 +179,17 @@ core::ScorePart PartWriter::getScorePart() const
 
     if (!myPartData.displayName.empty() || !myPartData.displayNameContinuations.empty())
     {
-        scorePart.setPartNameDisplay(makeNameDisplay(myPartData.displayName, myPartData.displayNamePrintData,
-                                                     myPartData.displayNamePositionData,
-                                                     myPartData.displayNameContinuations));
+        scorePart.setPartNameDisplay(
+            makeNameDisplay(myPartData.displayName, myPartData.displayNamePrintData, myPartData.displayNamePositionData,
+                            myPartData.displayNameContinuations, diagnostics(), partLocation(myPartIndex)));
     }
 
     if (!myPartData.displayAbbreviation.empty() || !myPartData.displayAbbreviationContinuations.empty())
     {
         scorePart.setPartAbbreviationDisplay(
             makeNameDisplay(myPartData.displayAbbreviation, myPartData.displayAbbreviationPrintData,
-                            myPartData.displayAbbreviationPositionData, myPartData.displayAbbreviationContinuations));
+                            myPartData.displayAbbreviationPositionData, myPartData.displayAbbreviationContinuations,
+                            diagnostics(), partLocation(myPartIndex)));
     }
 
     for (const auto &group : myPartData.groups)

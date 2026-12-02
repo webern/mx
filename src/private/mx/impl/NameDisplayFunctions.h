@@ -7,6 +7,7 @@
 #include "mx/api/NameDisplayData.h"
 #include "mx/api/PositionData.h"
 #include "mx/api/PrintData.h"
+#include "mx/impl/DiagnosticsContext.h"
 
 #include <string>
 #include <vector>
@@ -57,17 +58,21 @@ core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData 
                                   const api::PositionData &positionData);
 
 // As above, followed by one run per continuation. The head run is left out
-// when its text is empty and there are continuations, so a name that starts
-// with an accidental does not begin with an empty <display-text>.
+// when its text is empty, its formatting is the default, and there are
+// continuations, so a name that starts with an accidental does not begin with
+// an empty <display-text>. An accidental smufl name that is not a SMuFL
+// accidental glyph is not written and is reported to diagnostics.
 core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
                                   const api::PositionData &positionData,
-                                  const std::vector<api::NameDisplaySegment> &continuations);
+                                  const std::vector<api::NameDisplaySegment> &continuations,
+                                  const DiagnosticsContext &diagnostics, const api::Location &location);
 
 // core -> api: a name-display as text and formatting, with the element's print-object attribute
 // read into printData.printObject.
 api::NameDisplayData readNameDisplayData(const core::NameDisplay &nameDisplay);
 
 // api -> core: the inverse of readNameDisplayData.
-core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData);
+core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, const DiagnosticsContext &diagnostics,
+                                  const api::Location &location);
 } // namespace impl
 } // namespace mx

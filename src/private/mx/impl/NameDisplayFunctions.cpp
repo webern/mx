@@ -9,6 +9,7 @@
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/NameDisplay.h"
 #include "mx/core/generated/NameDisplayChoice.h"
+#include "mx/core/generated/SmuflAccidentalGlyphName.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/PositionFunctions.h"
@@ -88,6 +89,10 @@ std::vector<api::NameDisplaySegment> extractDisplayContinuations(const core::Nam
             const auto &at = run.asAccidentalText();
             Converter converter;
             api::NameDisplaySegment segment{converter.convert(at.value())};
+            if (at.smufl().has_value())
+            {
+                segment.smufl = at.smufl()->toString();
+            }
             segment.printData = getPrintData(at);
             segment.positionData = getPositionData(at);
             out.push_back(std::move(segment));
@@ -119,10 +124,12 @@ core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData 
 
 core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
                                   const api::PositionData &positionData,
-                                  const std::vector<api::NameDisplaySegment> &continuations)
+                                  const std::vector<api::NameDisplaySegment> &continuations,
+                                  const DiagnosticsContext &diagnostics, const api::Location &location)
 {
     core::NameDisplay nameDisplay{};
-    if (!text.empty() || continuations.empty())
+    const bool isHeadFormatted = printData != api::PrintData{} || positionData != api::PositionData{};
+    if (!text.empty() || isHeadFormatted || continuations.empty())
     {
         nameDisplay = makeNameDisplay(text, printData, positionData);
     }
@@ -139,6 +146,22 @@ core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData 
             Converter converter;
             core::AccidentalText at{};
             at.setValue(converter.convert(segment.accidental()));
+            // An empty glyph name names no glyph, so it is treated the same as no smufl.
+            if (segment.smufl.has_value() && !segment.smufl->empty())
+            {
+                // The strict parse: the lenient one would repair a wrong name into some other glyph.
+                core::SmuflAccidentalGlyphName glyph;
+                if (core::SmuflAccidentalGlyphName::tryParse(*segment.smufl, glyph))
+                {
+                    at.setSmufl(glyph);
+                }
+                else
+                {
+                    diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
+                                       "name accidental smufl \"" + *segment.smufl +
+                                           "\" is not a SMuFL accidental glyph name and is not written");
+                }
+            }
             setAttributesFromPrintData(segment.printData, at);
             setAttributesFromPositionData(segment.positionData, at);
             nameDisplay.addChoice(core::NameDisplayChoice::accidentalText(at));
@@ -169,10 +192,14 @@ api::NameDisplayData readNameDisplayData(const core::NameDisplay &nameDisplay)
     return out;
 }
 
-core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData)
+core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, const DiagnosticsContext &diagnostics,
+                                  const api::Location &location)
 {
-    auto nameDisplay = makeNameDisplay(nameDisplayData.text, nameDisplayData.printData, nameDisplayData.positionData,
-                                       nameDisplayData.continuations);
+    // print-object belongs to the <part-name-display> element, not to the head run.
+    auto headPrintData = nameDisplayData.printData;
+    headPrintData.printObject = api::Bool::unspecified;
+    auto nameDisplay = makeNameDisplay(nameDisplayData.text, headPrintData, nameDisplayData.positionData,
+                                       nameDisplayData.continuations, diagnostics, location);
     if (nameDisplayData.printData.printObject != api::Bool::unspecified)
     {
         nameDisplay.setPrintObject(nameDisplayData.printData.printObject == api::Bool::yes ? core::YesNo::yes()

@@ -8,6 +8,7 @@
 #include "cpul/cpulTestHarness.h"
 #include "mxtest/api/TestHelpers.h"
 
+#include <optional>
 #include <string>
 
 using namespace mx::api;
@@ -84,6 +85,68 @@ size_t countOf(const std::string &haystack, const std::string &needle)
         ++count;
     }
     return count;
+}
+
+// A part whose second measure changes the displayed name to "Clarinet in Eb", and which changes
+// to a sound with an empty <virtual-instrument>.
+std::string midScoreXml()
+{
+    return R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Clarinet</part-name>
+      <part-name-display>
+        <display-text font-weight="bold">Clarinet</display-text>
+      </part-name-display>
+      <score-instrument id="P1-I1">
+        <instrument-name>Clarinet</instrument-name>
+      </score-instrument>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <note>
+        <rest measure="yes"/>
+        <duration>4</duration>
+      </note>
+    </measure>
+    <measure number="2">
+      <print>
+        <part-name-display>
+          <display-text>Clarinet in E</display-text>
+          <accidental-text smufl="accidentalFlatSmall">flat</accidental-text>
+        </part-name-display>
+      </print>
+      <sound>
+        <instrument-change id="P1-I1">
+          <instrument-sound>wind.reed.clarinet.eflat</instrument-sound>
+          <virtual-instrument/>
+        </instrument-change>
+      </sound>
+      <note>
+        <rest measure="yes"/>
+        <duration>4</duration>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+}
+
+std::optional<InstrumentChangeData> findInstrumentChange(const ScoreData &score, int measureIndex)
+{
+    for (const auto &direction : score.parts.front().measures.at(measureIndex).staves.front().directions)
+    {
+        if (direction.isSoundDataSpecified && direction.soundData.instrumentChange.has_value())
+        {
+            return direction.soundData.instrumentChange;
+        }
+    }
+    return std::nullopt;
 }
 } // namespace mxtest::api::part_name_display_test
 
@@ -212,6 +275,118 @@ TEST(namedVirtualInstrumentIsNotEmpty, VirtualInstrument)
     const auto &midi = readBack.parts.front().instrumentData.midiData;
     CHECK_EQUAL("Library", midi.virtualLibrary);
     CHECK(!midi.writeEmptyVirtualInstrument);
+}
+
+T_END;
+
+TEST(midScoreNameChangeKeepsPieces, PartNameDisplay)
+{
+    const auto first = mxtest::fromXml(midScoreXml());
+    REQUIRE(first.parts.size() == 1);
+    REQUIRE(first.parts.front().measures.size() == 2);
+    const auto &display = first.parts.front().measures.at(1).partNameDisplay;
+    REQUIRE(display.has_value());
+    CHECK_EQUAL("Clarinet in E", display->text);
+    REQUIRE(display->continuations.size() == 1);
+    CHECK(display->continuations.at(0).accidental() == Accidental::flat);
+    REQUIRE(display->continuations.at(0).smufl.has_value());
+    CHECK_EQUAL("accidentalFlatSmall", *display->continuations.at(0).smufl);
+
+    const auto xml = mxtest::toXml(first);
+    CHECK(xml.find("<accidental-text smufl=\"accidentalFlatSmall\">flat</accidental-text>") != std::string::npos);
+    const auto second = mxtest::fromXml(xml);
+    REQUIRE(second.parts.size() == 1);
+    CHECK(second.parts.front().measures.at(1).partNameDisplay == display);
+}
+
+T_END;
+
+TEST(headTextAndFormattingRoundTrip, PartNameDisplay)
+{
+    const auto first = mxtest::fromXml(midScoreXml());
+    const auto second = mxtest::fromXml(mxtest::toXml(first));
+    REQUIRE(second.parts.size() == 1);
+    const auto &part = second.parts.front();
+    CHECK_EQUAL("Clarinet", part.displayName);
+    CHECK(part.displayNamePrintData.fontData.weight == FontWeight::bold);
+    CHECK(part.displayNameContinuations.empty());
+
+    const auto clarinet = mxtest::fromXml(mxtest::toXml(mxtest::fromXml(clarinetXml())));
+    REQUIRE(clarinet.parts.size() == 1);
+    CHECK_EQUAL("Clarinet in B", clarinet.parts.front().displayName);
+    CHECK_EQUAL("B", clarinet.parts.front().displayAbbreviation);
+}
+
+T_END;
+
+TEST(formattedEmptyHeadIsKept, PartNameDisplay)
+{
+    auto score = makeScore();
+    auto &part = score.parts.front();
+    part.displayNamePrintData.fontData.weight = FontWeight::bold;
+    part.displayNameContinuations.emplace_back(Accidental::flat);
+    const auto readBack = mxtest::fromXml(mxtest::toXml(score));
+    REQUIRE(readBack.parts.size() == 1);
+    CHECK(readBack.parts.front().displayNamePrintData.fontData.weight == FontWeight::bold);
+    CHECK(readBack.parts.front().displayNameContinuations == part.displayNameContinuations);
+}
+
+T_END;
+
+TEST(plainText, PartNameDisplay)
+{
+    const auto score = mxtest::fromXml(clarinetXml());
+    REQUIRE(score.parts.size() == 1);
+    const auto &part = score.parts.front();
+    CHECK_EQUAL("Clarinet in Bb", part.displayNameText());
+    CHECK_EQUAL("Bb Cl.", part.displayAbbreviationText());
+
+    auto unnamed = part;
+    unnamed.name.clear();
+    unnamed.abbreviation.clear();
+    CHECK_EQUAL("Clarinet in Bb", unnamed.effectiveName());
+    CHECK_EQUAL("Bb Cl.", unnamed.effectiveAbbreviation());
+
+    CHECK_EQUAL("#", toPlainText(Accidental::sharp));
+    CHECK_EQUAL("", toPlainText(Accidental::sori));
+}
+
+T_END;
+
+TEST(invalidSmuflIsReported, PartNameDisplay)
+{
+    auto score = makeScore();
+    NameDisplaySegment flat{Accidental::flat};
+    flat.smufl = "notAGlyph";
+    score.parts.front().displayNameContinuations.push_back(flat);
+    score.parts.front().displayName = "Clarinet in B";
+    Diagnostics diagnostics;
+    auto document = fromScore(score, diagnostics);
+    REQUIRE(document.ok());
+    bool isReported = false;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        isReported = isReported || (diagnostic.code == DiagnosticCode::droppedData &&
+                                    diagnostic.message.find("notAGlyph") != std::string::npos);
+    }
+    CHECK(isReported);
+}
+
+T_END;
+
+TEST(instrumentChangeEmptyVirtualInstrument, VirtualInstrument)
+{
+    const auto first = mxtest::fromXml(midScoreXml());
+    REQUIRE(first.parts.size() == 1);
+    const auto change = findInstrumentChange(first, 1);
+    REQUIRE(change.has_value());
+    CHECK(change->writeEmptyVirtualInstrument);
+
+    const auto xml = mxtest::toXml(first);
+    CHECK_EQUAL(size_t{1}, countOf(xml, "<virtual-instrument"));
+    const auto second = mxtest::fromXml(xml);
+    REQUIRE(second.parts.size() == 1);
+    CHECK(findInstrumentChange(second, 1) == change);
 }
 
 T_END;

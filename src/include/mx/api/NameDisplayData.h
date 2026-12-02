@@ -9,6 +9,7 @@
 #include "mx/api/PositionData.h"
 #include "mx/api/PrintData.h"
 
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -20,7 +21,8 @@ namespace api
 // One more piece of a displayed part name, drawn after the piece before it. Most names are one
 // piece of text. A name that prints an accidental sign, such as "Clarinet in Bb", is more than one
 // piece: the text "Clarinet in B" and then a flat. A piece is either text or an accidental sign,
-// which is drawn in a music font.
+// which is drawn in a music font. A name that begins with text keeps that text in its first field
+// (PartData::displayName or NameDisplayData::text), and the pieces after it go here.
 //
 // Defaults to text, empty.
 class NameDisplaySegment
@@ -46,8 +48,14 @@ class NameDisplaySegment
     const std::string text() const;
 
     // Returns the accidental sign. Check isAccidental() first; a text piece returns
-    // Accidental::none.
+    // Accidental::none. A piece whose sign is Accidental::none prints nothing and is not written.
     Accidental accidental() const;
+
+    // The SMuFL glyph to draw for an accidental piece, such as "accidentalFlatSmall". Use it with
+    // Accidental::other for a sign that MusicXML does not name. The name must be a SMuFL accidental
+    // glyph; any other name is not written and the write reports an error diagnostic. Not used for
+    // a text piece.
+    std::optional<std::string> smufl;
 
     // The font, color and position of this piece. A piece does not take on the formatting of the
     // piece before it. printData.printObject is not used.
@@ -66,6 +74,8 @@ MXAPI_NOT_EQUALS_AND_VECTORS(NameDisplaySegment);
 // set to no hides the name.
 struct NameDisplayData
 {
+    // The displayed name, or its first piece of text when the name has more than one piece; see
+    // continuations. printData and positionData format this piece.
     std::string text;
     PrintData printData;
     PositionData positionData;
@@ -74,6 +84,14 @@ struct NameDisplayData
     // name that is one piece of text, which is the usual case.
     std::vector<NameDisplaySegment> continuations;
 };
+
+// The whole name as plain text, with each accidental sign written as letters and symbols, such
+// as "Clarinet in Bb" for the text "Clarinet in B" followed by a flat.
+std::string toPlainText(const std::string &text, const std::vector<NameDisplaySegment> &continuations);
+
+// The usual plain-text spelling of an accidental sign in a name, such as "b" for a flat or "#"
+// for a sharp. Returns an empty string for a sign that has no usual spelling.
+std::string toPlainText(Accidental accidental);
 
 MXAPI_EQUALS_BEGIN(NameDisplayData)
 MXAPI_EQUALS_MEMBER(text)
