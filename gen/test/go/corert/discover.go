@@ -86,7 +86,14 @@ func isAuditArtifact(path string) bool {
 		filepath.Base(path) == "corpus.xml"
 }
 
+// hasInvalidMarker reports whether path is a file the strict toy target must
+// skip: a .invalid marker (unparseable by mx) or a .invalid.md note (invalid,
+// but mx's C++ target leniently supports it; this target has no skip-elements).
 func hasInvalidMarker(path string) bool {
-	_, err := os.Stat(path + ".invalid")
-	return err == nil
+	for _, suffix := range []string{".invalid", ".invalid.md"} {
+		if _, err := os.Stat(path + suffix); err == nil {
+			return true
+		}
+	}
+	return false
 }

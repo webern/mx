@@ -61,6 +61,27 @@ void applyRecursive(const std::vector<Fixup> &fixups, mxpugi::xml_node el)
     }
 }
 
+void applyRemovalsRecursive(const std::vector<Removal> &removals, mxpugi::xml_node el)
+{
+    for (const Removal &rm : removals)
+    {
+        if (std::string_view{el.name()} == rm.parent && (rm.whenChild.empty() || el.child(rm.whenChild.c_str())))
+        {
+            while (mxpugi::xml_node victim = el.child(rm.name.c_str()))
+            {
+                el.remove_child(victim);
+            }
+        }
+    }
+    for (mxpugi::xml_node c = el.first_child(); c; c = c.next_sibling())
+    {
+        if (c.type() == mxpugi::node_element)
+        {
+            applyRemovalsRecursive(removals, c);
+        }
+    }
+}
+
 } // namespace
 
 Fixer::Fixer(const std::string &inputFilePath)
@@ -106,15 +127,34 @@ Fixer::Fixer(const std::string &inputFilePath)
         fx.replacementValue = replacement.text().get();
         myFixups.push_back(std::move(fx));
     }
+    for (mxpugi::xml_node remove = root.child("remove"); remove; remove = remove.next_sibling("remove"))
+    {
+        Removal rm;
+        rm.name = remove.child("name").text().get();
+        rm.parent = remove.child("parent").text().get();
+        rm.whenChild = remove.child("when-child").text().get();
+        if (rm.name.empty() || rm.parent.empty())
+        {
+            continue;
+        }
+        myRemovals.push_back(std::move(rm));
+    }
 }
 
 void Fixer::applyToExpected(mxpugi::xml_document &expected) const
 {
-    if (myFixups.empty() || !expected.document_element())
+    if (!hasFixups() || !expected.document_element())
     {
         return;
     }
-    applyRecursive(myFixups, expected.document_element());
+    if (!myFixups.empty())
+    {
+        applyRecursive(myFixups, expected.document_element());
+    }
+    if (!myRemovals.empty())
+    {
+        applyRemovalsRecursive(myRemovals, expected.document_element());
+    }
 }
 
 } // namespace corert
