@@ -50,6 +50,14 @@ class StaffData
     // change at the barline. A later tick changes the staff partway through the measure, for example
     // a staff that drops to zero lines on beat 3; before that tick the staff keeps the settings it
     // had in the previous measure. These changes all happen together at this one position.
+    //
+    // This is a simplified subset of what MusicXML allows. A staff can have only one staff-details
+    // change per measure, and all five settings share this one tick. So a staff that changes these
+    // settings at different points in a measure, or more than once in a measure, cannot be
+    // represented. When reading such a file, the later change wins and the earlier one is reported
+    // as dropped. We chose this because we have not seen exporters or real scores do either: our test
+    // files have three changes partway through a measure, in two files, and none changes twice in one
+    // measure. This may change if there is a request for fuller support.
     int staffDetailsTickTimePosition = 0;
 
     std::vector<ClefData> clefs;
