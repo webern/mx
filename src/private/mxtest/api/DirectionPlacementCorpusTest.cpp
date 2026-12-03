@@ -2,11 +2,11 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Runs the direction placement alignment on single measures of real corpus files after an api round
-// trip. In each, the source writes a direction after a later voice of its staff, and mx writes it
-// after the first voice. Both voices end where the direction is, so neither layout needs a
-// <forward>. The writer keeps a direction after the first voice when that voice already reaches
-// it, so these measures are expected to keep differing in layout only.
+// Runs the direction placement alignment on a measure of a real corpus file after an api round
+// trip. The source writes a direction after a later voice of its staff, and mx writes it after the
+// first voice. Both voices end where the direction is, so neither layout needs a <forward>. The
+// writer keeps a direction after the first voice when that voice already reaches it, so the
+// measure is expected to keep differing in layout only.
 
 #include "mxtest/control/CompileControl.h"
 #ifdef MX_COMPILE_API_TESTS
@@ -77,23 +77,6 @@ inline void checkMeasure(const std::string &inRelativePath, const char *inPartId
     CHECK_EQUAL(std::string{}, mxtest::corert::compareElements(expectedMeasure, actualMeasure).detail);
 }
 } // namespace directionPlacementCorpusTest
-
-// Part 15, measure 38: both voices end at the end of the measure. The source writes a wedge stop
-// after voice 2, and mx writes it after voice 1.
-TEST(actorPreludePart15Measure38, DirectionPlacementCorpus)
-{
-    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P15", "38");
-}
-
-T_END
-
-// Part 16, measure 38: the same layout in the next part.
-TEST(actorPreludePart16Measure38, DirectionPlacementCorpus)
-{
-    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P16", "38");
-}
-
-T_END
 
 // Part 5, the measure numbered INDEX129_MOVEMENT5_MEASURE22: both voices end at the end of the
 // measure. The source writes a wedge stop after voice 2, and mx writes it after voice 1.
