@@ -933,3 +933,9 @@ synthetic/measure-style.3.0.xml
 synthetic/hammer-on.3.0.xml
 synthetic/pull-off.3.0.xml
 custom/hammer-on-pull-off.xml
+# Unblocked by the <notations> child order alignment in the api round-trip comparison. These
+# sources write <articulations> ahead of a <fermata> or <dynamics> on one note, and mx writes the
+# other way around; the order of those children does not change the music.
+lysuite/ly21d_Chords_SchubertStabatMater.xml
+lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml
+lysuite/ly42b_MultiVoice_MidMeasureClefChange.xml
