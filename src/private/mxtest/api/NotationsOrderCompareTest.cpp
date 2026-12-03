@@ -155,4 +155,43 @@ TEST(footnoteStaysFirst, NotationsOrderCompare)
 
 T_END
 
+// A partial tie: a tie that starts and stops on one note, written start first. The same two
+// elements written stop first are a tie chain instead, so the comparison fails.
+TEST(partialTiePairRejected, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    CHECK(!comparesEqual(R"(<tied type="start"/><tied type="stop"/>)", R"(<tied type="stop"/><tied type="start"/>)"));
+}
+
+T_END
+
+// A partial tie followed by a tie on to the next note: start, stop, start. Every other order of
+// those three ties is different music.
+TEST(partialTieChainOtherOrdersRejected, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    const std::string chain = R"(<tied type="start"/><tied type="stop"/><tied type="start"/>)";
+    CHECK(!comparesEqual(chain, R"(<tied type="stop"/><tied type="start"/><tied type="start"/>)"));
+    CHECK(!comparesEqual(chain, R"(<tied type="start"/><tied type="start"/><tied type="stop"/>)"));
+}
+
+T_END
+
+// The same chain with a slur and a tuplet in other places. The ties keep their order, so the
+// comparison passes.
+TEST(partialTieChainCrossKindReorderAccepted, NotationsOrderCompare)
+{
+    using namespace notationsOrderCompareTest;
+    const std::string written =
+        R"(<tied type="start"/><tied type="stop"/><tied type="start"/><tuplet type="start"/><slur type="start"/>)";
+    CHECK(comparesEqual(
+        R"(<slur type="start"/><tied type="start"/><tuplet type="start"/><tied type="stop"/><tied type="start"/>)",
+        written));
+    CHECK(comparesEqual(
+        R"(<tied type="start"/><slur type="start"/><tied type="stop"/><tuplet type="start"/><tied type="start"/>)",
+        written));
+}
+
+T_END
+
 #endif
