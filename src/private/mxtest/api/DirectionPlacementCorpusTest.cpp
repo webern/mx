@@ -3,8 +3,10 @@
 // Distributed under the MIT License
 
 // Runs the direction placement alignment on single measures of real corpus files after an api round
-// trip. In each, the source writes a direction among the notes of a later voice of its staff, and mx
-// writes it somewhere else that reaches the same time.
+// trip. In each, the source writes a direction after a later voice of its staff, and mx writes it
+// after the first voice. Both voices end where the direction is, so neither layout needs a
+// <forward>. The writer keeps a direction after the first voice when that voice already reaches
+// it, so these measures are expected to keep differing in layout only.
 
 #include "mxtest/control/CompileControl.h"
 #ifdef MX_COMPILE_API_TESTS
@@ -76,28 +78,28 @@ inline void checkMeasure(const std::string &inRelativePath, const char *inPartId
 }
 } // namespace directionPlacementCorpusTest
 
-// Part 2, measure 5, upper staff: the source writes a wedge stop after the sixth eighth of voice 2,
-// in the middle of voice 1's fourth quarter.
-TEST(mahlerMeasure5, DirectionPlacementCorpus)
+// Part 15, measure 38: both voices end at the end of the measure. The source writes a wedge stop
+// after voice 2, and mx writes it after voice 1.
+TEST(actorPreludePart15Measure38, DirectionPlacementCorpus)
 {
-    directionPlacementCorpusTest::checkMeasure("recsuite/MahlFaGe4Sample.xml", "P2", "5");
+    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P15", "38");
 }
 
 T_END
 
-// Part 14, measure 27: the source writes a crescendo wedge among the hidden notes of voice 2,
-// inside voice 1's whole note.
-TEST(actorPreludeMeasure27, DirectionPlacementCorpus)
+// Part 16, measure 38: the same layout in the next part.
+TEST(actorPreludePart16Measure38, DirectionPlacementCorpus)
 {
-    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P14", "27");
+    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P16", "38");
 }
 
 T_END
 
-// Part 14, measure 28: the same with a diminuendo wedge, inside voice 1's dotted half note.
-TEST(actorPreludeMeasure28, DirectionPlacementCorpus)
+// Part 5, the measure numbered INDEX129_MOVEMENT5_MEASURE22: both voices end at the end of the
+// measure. The source writes a wedge stop after voice 2, and mx writes it after voice 1.
+TEST(freezingPart5Measure22, DirectionPlacementCorpus)
 {
-    directionPlacementCorpusTest::checkMeasure("recsuite/ActorPreludeSample.xml", "P14", "28");
+    directionPlacementCorpusTest::checkMeasure("mjbsuite/freezing.xml", "P5", "INDEX129_MOVEMENT5_MEASURE22");
 }
 
 T_END
