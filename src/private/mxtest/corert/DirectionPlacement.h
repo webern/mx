@@ -22,13 +22,21 @@ namespace corert
 // where it is written plus its <offset>) and every other element gets the position where it is
 // written. Where two measures differ only in where the directions sit and in the <forward> and
 // <backup> elements needed to reach them, the expected measure is laid out like the actual one.
-// For that, every other element must compare equal and stay in the same order at the same time,
-// and every direction must find an equal direction on the other side at the same time. Directions
-// at the same time keep their order. Any other difference is left alone, so the comparison still
-// reports it.
+// That takes all of these:
+//
+// - Every other element compares equal and stays in the same order at the same time.
+// - Every direction finds an equal direction on the other side at the same time. Directions at the
+//   same time keep their order.
+// - Both measures reach the same furthest position, so the measure keeps its length.
+// - A direction does not move past an element that takes no time at its own time, such as a grace
+//   note or a mid-measure <barline>, because which side of it the direction is on can matter.
+// - In a part with more than one staff, a direction that moves names its <staff>.
+//
+// Any other difference leaves the expected measure as it was, so the comparison still reports it.
 //
 // Both documents must already be normalized for comparison (see normalizeForComparison), because
-// elements are matched with compareElements. Notes are matched after alignNotationsChildOrder.
+// elements are matched with compareElements. Notes are matched the way alignNotationsChildOrder
+// allows, and an accepted measure also gets that alignment.
 void alignDirectionPlacement(mxpugi::xml_node expected, mxpugi::xml_node actual);
 
 } // namespace corert

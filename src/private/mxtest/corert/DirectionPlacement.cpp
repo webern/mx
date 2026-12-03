@@ -7,6 +7,7 @@
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/NotationsOrder.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <optional>
@@ -34,6 +35,19 @@ struct DirectionPlacementItem
     mxpugi::xml_node node;
     Kind kind = Kind::fixed;
     double time = 0.0;
+    // How many fixed elements come before this one in its measure. Two directions that match but
+    // have a different count here sit on different sides of the fixed elements between them.
+    std::size_t fixedBefore = 0;
+    // True for a note that takes time. A grace note does not, and neither does anything that is not
+    // a note.
+    bool takesTime = false;
+};
+
+// The elements of one measure, with their times, and the furthest position the measure reaches.
+struct DirectionPlacementMeasure
+{
+    std::vector<DirectionPlacementItem> items;
+    double furthest = 0.0;
 };
 
 // Durations can be decimals, so times are compared with a small tolerance.
@@ -66,13 +80,16 @@ bool directionPlacementIsBareMove(mxpugi::xml_node move)
 
 // Walks the element children of a measure and gives each one its time. A note sits at the current
 // position and moves it forward by its duration. A chord note sits where the note before it
-// started and does not move it. A grace note has no duration. Empty when the measure has a
-// <forward> or <backup> that holds more than a duration.
-std::optional<std::vector<DirectionPlacementItem>> directionPlacementWalk(mxpugi::xml_node measure)
+// started and does not move it. A grace note has no duration. Empty when the walk cannot be
+// trusted: a <forward> or <backup> holds more than a duration, or <divisions> changes after the
+// first note, so that durations on either side of it are counted in different units.
+std::optional<DirectionPlacementMeasure> directionPlacementWalk(mxpugi::xml_node measure)
 {
-    std::vector<DirectionPlacementItem> items;
+    DirectionPlacementMeasure result;
     double position = 0.0;
     double noteStart = 0.0;
+    bool sawNote = false;
+    std::size_t fixedCount = 0;
     for (mxpugi::xml_node c = measure.first_child(); c; c = c.next_sibling())
     {
         if (c.type() != mxpugi::node_element)
@@ -83,8 +100,12 @@ std::optional<std::vector<DirectionPlacementItem>> directionPlacementWalk(mxpugi
         DirectionPlacementItem item;
         item.node = c;
         item.time = position;
+        item.fixedBefore = fixedCount;
         if (name == "note")
         {
+            sawNote = true;
+            const double duration = directionPlacementChildValue(c, "duration");
+            item.takesTime = duration > 0.0;
             if (c.child("chord"))
             {
                 item.time = noteStart;
@@ -92,7 +113,7 @@ std::optional<std::vector<DirectionPlacementItem>> directionPlacementWalk(mxpugi
             else
             {
                 noteStart = position;
-                position += directionPlacementChildValue(c, "duration");
+                position += duration;
             }
         }
         else if (name == "backup" || name == "forward")
@@ -110,9 +131,18 @@ std::optional<std::vector<DirectionPlacementItem>> directionPlacementWalk(mxpugi
             item.kind = DirectionPlacementItem::Kind::direction;
             item.time = position + directionPlacementChildValue(c, "offset");
         }
-        items.push_back(item);
+        else if (name == "attributes" && sawNote && c.child("divisions"))
+        {
+            return std::nullopt;
+        }
+        if (item.kind == DirectionPlacementItem::Kind::fixed)
+        {
+            ++fixedCount;
+        }
+        result.furthest = std::max(result.furthest, position);
+        result.items.push_back(item);
     }
-    return items;
+    return result;
 }
 
 std::vector<DirectionPlacementItem> directionPlacementOfKind(const std::vector<DirectionPlacementItem> &items,
@@ -129,6 +159,21 @@ std::vector<DirectionPlacementItem> directionPlacementOfKind(const std::vector<D
     return result;
 }
 
+// True when two fixed elements are equal, allowing the children of a <notations> to be in another
+// order the way alignNotationsChildOrder allows. The check runs on a copy, so the expected side is
+// not changed unless the whole measure is accepted.
+bool directionPlacementFixedEqual(mxpugi::xml_node expected, mxpugi::xml_node actual)
+{
+    if (!compareElements(expected, actual).isFailure)
+    {
+        return true;
+    }
+    mxpugi::xml_document scratch;
+    const mxpugi::xml_node copy = scratch.append_copy(expected);
+    alignNotationsChildOrder(copy, actual);
+    return !compareElements(copy, actual).isFailure;
+}
+
 // True when the elements that are not directions, forwards or backups are equal on both sides, in
 // the same order, at the same times.
 bool directionPlacementFixedMatch(const std::vector<DirectionPlacementItem> &expected,
@@ -140,14 +185,8 @@ bool directionPlacementFixedMatch(const std::vector<DirectionPlacementItem> &exp
     }
     for (std::size_t i = 0; i < expected.size(); ++i)
     {
-        if (!directionPlacementSameTime(expected[i].time, actual[i].time))
-        {
-            return false;
-        }
-        // The children of <notations> may be in another order. That is settled first, so that a
-        // note does not fail here for a reason the comparison would accept.
-        alignNotationsChildOrder(expected[i].node, actual[i].node);
-        if (compareElements(expected[i].node, actual[i].node).isFailure)
+        if (!directionPlacementSameTime(expected[i].time, actual[i].time) ||
+            !directionPlacementFixedEqual(expected[i].node, actual[i].node))
         {
             return false;
         }
@@ -203,24 +242,101 @@ std::optional<std::vector<std::size_t>> directionPlacementMatch(const std::vecto
     return order;
 }
 
+// True when the part that holds this measure has more than one staff somewhere. In a partwise
+// score the measure's parent is the part. In a timewise score the measure is a <part> inside a
+// <measure>, and the same part id is looked up in every measure.
+bool directionPlacementPartHasManyStaves(mxpugi::xml_node measure)
+{
+    const auto hasManyStaves = [](mxpugi::xml_node container) {
+        for (mxpugi::xml_node m = container.first_child(); m; m = m.next_sibling())
+        {
+            for (mxpugi::xml_node a = m.child("attributes"); a; a = a.next_sibling("attributes"))
+            {
+                if (a.child("staves").text().as_int() > 1)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+
+    if (std::string_view{measure.name()} == "measure")
+    {
+        return hasManyStaves(measure.parent());
+    }
+
+    const std::string_view id{measure.attribute("id").value()};
+    const mxpugi::xml_node score = measure.parent().parent();
+    for (mxpugi::xml_node m = score.child("measure"); m; m = m.next_sibling("measure"))
+    {
+        for (mxpugi::xml_node p = m.child("part"); p; p = p.next_sibling("part"))
+        {
+            if (std::string_view{p.attribute("id").value()} != id)
+            {
+                continue;
+            }
+            for (mxpugi::xml_node a = p.child("attributes"); a; a = a.next_sibling("attributes"))
+            {
+                if (a.child("staves").text().as_int() > 1)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// True when moving a direction from one side's spot to the other's keeps its meaning. On the way it
+// may pass notes that take time. It may not pass, at its own time, an element that takes no time:
+// a grace note, <attributes>, a <barline>, <harmony> and so on. Which side of those it is on can
+// matter, such as a dynamic before or after a grace note. When the part has more than one staff, a
+// direction that moves must name its staff, so that it does not depend on the notes around it.
+bool directionPlacementMoveIsSafe(const DirectionPlacementItem &expected, const DirectionPlacementItem &actual,
+                                  const std::vector<DirectionPlacementItem> &fixed, bool manyStaves)
+{
+    const std::size_t from = std::min(expected.fixedBefore, actual.fixedBefore);
+    const std::size_t to = std::max(expected.fixedBefore, actual.fixedBefore);
+    if (from == to)
+    {
+        return true;
+    }
+    if (manyStaves && !expected.node.child("staff"))
+    {
+        return false;
+    }
+    for (std::size_t i = from; i < to; ++i)
+    {
+        if (!fixed[i].takesTime && directionPlacementSameTime(fixed[i].time, expected.time))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void directionPlacementAlignMeasure(mxpugi::xml_node expected, mxpugi::xml_node actual)
 {
-    const auto expectedItems = directionPlacementWalk(expected);
-    const auto actualItems = directionPlacementWalk(actual);
-    if (!expectedItems || !actualItems)
+    const auto expectedMeasure = directionPlacementWalk(expected);
+    const auto actualMeasure = directionPlacementWalk(actual);
+    if (!expectedMeasure || !actualMeasure ||
+        !directionPlacementSameTime(expectedMeasure->furthest, actualMeasure->furthest))
     {
         return;
     }
+    const auto &expectedItems = expectedMeasure->items;
+    const auto &actualItems = actualMeasure->items;
 
-    const auto expectedDirections = directionPlacementOfKind(*expectedItems, DirectionPlacementItem::Kind::direction);
-    const auto actualDirections = directionPlacementOfKind(*actualItems, DirectionPlacementItem::Kind::direction);
+    const auto expectedDirections = directionPlacementOfKind(expectedItems, DirectionPlacementItem::Kind::direction);
+    const auto actualDirections = directionPlacementOfKind(actualItems, DirectionPlacementItem::Kind::direction);
     if (expectedDirections.empty())
     {
         return;
     }
 
-    const auto expectedFixed = directionPlacementOfKind(*expectedItems, DirectionPlacementItem::Kind::fixed);
-    const auto actualFixed = directionPlacementOfKind(*actualItems, DirectionPlacementItem::Kind::fixed);
+    const auto expectedFixed = directionPlacementOfKind(expectedItems, DirectionPlacementItem::Kind::fixed);
+    const auto actualFixed = directionPlacementOfKind(actualItems, DirectionPlacementItem::Kind::fixed);
     if (!directionPlacementFixedMatch(expectedFixed, actualFixed))
     {
         return;
@@ -232,13 +348,30 @@ void directionPlacementAlignMeasure(mxpugi::xml_node expected, mxpugi::xml_node 
         return;
     }
 
+    const bool manyStaves = directionPlacementPartHasManyStaves(expected);
+    for (std::size_t j = 0; j < actualDirections.size(); ++j)
+    {
+        if (!directionPlacementMoveIsSafe(expectedDirections[(*order)[j]], actualDirections[j], expectedFixed,
+                                          manyStaves))
+        {
+            return;
+        }
+    }
+
+    // The measure is accepted. Settle the order of <notations> children in each note now, so that
+    // the expected notes compare equal as they did in the check above.
+    for (std::size_t i = 0; i < expectedFixed.size(); ++i)
+    {
+        alignNotationsChildOrder(expectedFixed[i].node, actualFixed[i].node);
+    }
+
     // Lay the expected measure out like the actual one. Its own elements are moved into the actual
     // order, each <forward> and <backup> is copied from the actual side, and its old ones are
     // removed. Moving each element to the end in turn leaves the old moves in front.
-    const auto expectedMoves = directionPlacementOfKind(*expectedItems, DirectionPlacementItem::Kind::move);
+    const auto expectedMoves = directionPlacementOfKind(expectedItems, DirectionPlacementItem::Kind::move);
     std::size_t fixedIndex = 0;
     std::size_t directionIndex = 0;
-    for (const auto &item : *actualItems)
+    for (const auto &item : actualItems)
     {
         switch (item.kind)
         {
