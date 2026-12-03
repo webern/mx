@@ -337,6 +337,58 @@ inline api::TieLetRing parseTieLetRing(const core::Tied &inTied)
     return c;
 }
 
+// Writes one of the two <tied> elements of a partial tie (see api::PartialTie). inType is start
+// for the first element and stop for the second. Both carry the same orientation and color.
+inline void writeAttributesFromPartialTie(const api::PartialTie &inTie, const core::TiedType &inType,
+                                          core::Tied &outTied)
+{
+    outTied.setType(inType);
+
+    if (inTie.color.has_value())
+    {
+        setAttributesFromColorData(*inTie.color, outTied);
+    }
+
+    if (inTie.curveOrientation != api::CurveOrientation::unspecified)
+    {
+        outTied.setOrientation(inTie.curveOrientation == api::CurveOrientation::overhand ? core::OverUnder::over()
+                                                                                         : core::OverUnder::under());
+    }
+}
+
+// True when a <tied> carries only what an api::PartialTie can hold: its type, orientation and
+// color. A <tied> with a number, a position, a line style, a bezier point or an id is kept in the
+// curve vectors so that none of it is lost. Even number="1" is kept there: a partial tie does not
+// write a number, so reading one into a PartialTie would drop it on the next write.
+inline bool isPartialTieShaped(const core::Tied &inTied)
+{
+    return !inTied.number().has_value() && !inTied.lineType().has_value() && !inTied.dashLength().has_value() &&
+           !inTied.spaceLength().has_value() && !inTied.defaultX().has_value() && !inTied.defaultY().has_value() &&
+           !inTied.relativeX().has_value() && !inTied.relativeY().has_value() && !inTied.placement().has_value() &&
+           !inTied.bezierX().has_value() && !inTied.bezierY().has_value() && !inTied.bezierX2().has_value() &&
+           !inTied.bezierY2().has_value() && !inTied.bezierOffset().has_value() &&
+           !inTied.bezierOffset2().has_value() && !inTied.id().has_value();
+}
+
+// Reads the orientation and color of one <tied> element of a partial tie.
+inline api::PartialTie parsePartialTie(const core::Tied &inTied)
+{
+    api::PartialTie tie;
+
+    if (checkHasColor(&inTied))
+    {
+        tie.color = impl::getColor(inTied);
+    }
+
+    if (inTied.orientation().has_value())
+    {
+        tie.curveOrientation = *inTied.orientation() == core::OverUnder::over() ? api::CurveOrientation::overhand
+                                                                                : api::CurveOrientation::underhand;
+    }
+
+    return tie;
+}
+
 // takes either an mx::core::Tied or an mx::core::Slur
 // populates the outNoteData.curveStart, cureContinuations
 // or curveStop vector with the result

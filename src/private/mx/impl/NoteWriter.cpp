@@ -34,7 +34,6 @@
 #include "mx/core/generated/SmuflLyricsGlyphName.h"
 #include "mx/core/generated/Syllabic.h"
 #include "mx/core/generated/TextElementData.h"
-#include "mx/core/generated/Tied.h"
 #include "mx/core/generated/TimeModification.h"
 #include "mx/core/generated/TimeModificationGroup.h"
 #include "mx/core/generated/Unpitched.h"
@@ -93,8 +92,7 @@ NoteWriter::NoteWriter(const api::NoteData &inNoteData, const MeasureCursor &inC
                        int inNumVoices, const std::string &inVoiceLabel)
     : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter}, myConverter{},
       myIsPreviousNoteAChordMember{isPreviousNoteAChordMember}, mySiblingNotes{inSiblingNotes},
-      myNumVoices{inNumVoices}, myVoiceLabel{inVoiceLabel}, myOutNote{}, myOutFullNoteGroup{}, myOutTies{},
-      myOutTieNotationsChoices{}
+      myNumVoices{inNumVoices}, myVoiceLabel{inVoiceLabel}, myOutNote{}, myOutFullNoteGroup{}, myOutTies{}
 {
 }
 
@@ -103,7 +101,6 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
     myOutNote = core::Note{};
     myOutFullNoteGroup = core::FullNoteGroup{};
     myOutTies.clear();
-    myOutTieNotationsChoices.clear();
 
     setNoteChoiceAndFullNoteGroup(isStartOfChord);
     setFullNoteTypeChoice();
@@ -135,18 +132,6 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
     if (myNoteData.velocityStop.has_value())
     {
         myOutNote.setEndDynamics(core::NonNegativeDecimal{core::Decimal{*myNoteData.velocityStop}});
-    }
-
-    // The tie <notations> come first (as in the old writer, where they were
-    // created during setNoteChoiceAndFullNoteGroup).
-    if (!myOutTieNotationsChoices.empty())
-    {
-        core::Notations tieNotations;
-        for (auto &choice : myOutTieNotationsChoices)
-        {
-            tieNotations.addChoice(std::move(choice));
-        }
-        myOutNote.addNotations(std::move(tieNotations));
     }
 
     auto notations = notationsWriter.getNotations();
@@ -252,26 +237,8 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
     return myOutNote;
 }
 
-// True when the note's curve vectors already carry a tie curve in the given
-// direction. Those curves are written by NotationsWriter with their full
-// attributes, so the bare <tied> synthesized here would be a duplicate.
-bool NoteWriter::hasTieCurve(bool isStart) const
-{
-    if (isStart)
-    {
-        const auto &curves = myNoteData.noteAttachmentData.curveStarts;
-        return std::any_of(curves.cbegin(), curves.cend(),
-                           [](const api::CurveStart &curve) { return curve.curveType == api::CurveType::tie; });
-    }
-
-    const auto &curves = myNoteData.noteAttachmentData.curveStops;
-    return std::any_of(curves.cbegin(), curves.cend(),
-                       [](const api::CurveStop &curve) { return curve.curveType == api::CurveType::tie; });
-}
-
-// Records a tie in both of MusicXML's encodings: the sound-level <tie> (for the
-// note choice) and the matching <tied> notation. A single <notations> element
-// collects the tied choices, stop before start when both are present.
+// Records the sound-level <tie> (for the note choice). The matching <tied> notations are written
+// by NotationsWriter, which puts all of the note's ties in score order.
 void NoteWriter::addTie(bool isStart) const
 {
     // <tie> lives inside the note choice, and the schema gives it a slot in only
@@ -283,27 +250,20 @@ void NoteWriter::addTie(bool isStart) const
         tie.setType(isStart ? core::StartStop::start() : core::StartStop::stop());
         myOutTies.push_back(std::move(tie));
     }
-
-    // <tied> is a notation and <notations> sits outside the note choice, so it
-    // is legal on all four flavors -- cue and grace-cue notes included.
-    if (!hasTieCurve(isStart))
-    {
-        core::Tied tied;
-        tied.setType(isStart ? core::TiedType::start() : core::TiedType::stop());
-        myOutTieNotationsChoices.push_back(core::NotationsChoice::tied(std::move(tied)));
-    }
 }
 
 void NoteWriter::setNoteChoiceAndFullNoteGroup(bool isStartOfChord) const
 {
     myOutFullNoteGroup.setChord(myCursor.isChordActive && myIsPreviousNoteAChordMember && !isStartOfChord);
 
-    if (myNoteData.isTieStop)
+    // An incoming partial tie sounds like the stop of an ordinary tie, and an outgoing one like
+    // the start, so each sound is written once even when both kinds are set.
+    if (myNoteData.isTieStop || myNoteData.incomingPartialTie.has_value())
     {
         addTie(false);
     }
 
-    if (myNoteData.isTieStart)
+    if (myNoteData.isTieStart || myNoteData.outgoingPartialTie.has_value())
     {
         addTie(true);
     }
