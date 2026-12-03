@@ -63,6 +63,9 @@ api::InstrumentChangeData readVirtualInstrumentData(const core::VirtualInstrumen
         {
             out.virtualLibrary = *virtualInstrument.virtualLibrary();
         }
+
+        // An element whose names are both empty writes back as an empty element.
+        out.writeEmptyVirtualInstrument = out.virtualName.empty() && out.virtualLibrary.empty();
     }
 
     return out;
@@ -82,7 +85,7 @@ core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::Instrumen
         outGroup.setChoice(core::VirtualInstrumentDataGroupChoice::solo(core::Empty{}));
     }
 
-    if (inData.virtualName.size() > 0 || inData.virtualLibrary.size() > 0)
+    if (inData.virtualName.size() > 0 || inData.virtualLibrary.size() > 0 || inData.writeEmptyVirtualInstrument)
     {
         core::VirtualInstrument virtualInstrument{};
 

@@ -32,6 +32,12 @@ struct InstrumentChangeData
     // The sample library and the sound within it, for playback software that uses them.
     std::string virtualLibrary;
     std::string virtualName;
+
+    // Most users can ignore this; leave it false. MusicXML can name a virtual instrument with an
+    // empty element that gives neither a library nor a sound. Set this to write that empty element
+    // when virtualLibrary and virtualName are both empty. Ignored when either name is set. Reading a
+    // file sets it when the file has one.
+    bool writeEmptyVirtualInstrument = false;
 };
 
 MXAPI_EQUALS_BEGIN(InstrumentChangeData)
@@ -39,6 +45,7 @@ MXAPI_EQUALS_MEMBER(soundID)
 MXAPI_EQUALS_MEMBER(soloOrEnsemble)
 MXAPI_EQUALS_MEMBER(virtualLibrary)
 MXAPI_EQUALS_MEMBER(virtualName)
+MXAPI_EQUALS_MEMBER(writeEmptyVirtualInstrument)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(InstrumentChangeData);
 } // namespace api

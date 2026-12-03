@@ -52,12 +52,14 @@ bool PartReader::nameHasDeprecatedFormatting(const core::PartName &name)
 // formatting on the name element itself is migrated into the display model so it
 // is re-emitted at the modern location.
 void PartReader::readNameDisplay(const core::PartName &nameElement, const std::optional<core::NameDisplay> &display,
-                                 std::string &outText, api::PrintData &outPrintData, api::PositionData &outPositionData)
+                                 std::string &outText, api::PrintData &outPrintData, api::PositionData &outPositionData,
+                                 std::vector<api::NameDisplaySegment> &outContinuations)
 {
     if (display.has_value())
     {
-        outText = extractDisplayText(*display);
+        outText = extractDisplayHeadText(*display);
         extractDisplayFormatting(*display, outPrintData, outPositionData);
+        outContinuations = extractDisplayContinuations(*display);
     }
     else if (nameHasDeprecatedFormatting(nameElement))
     {
@@ -224,7 +226,8 @@ void PartReader::parseScorePart() const
     myOutPartData.name = corePartName.value();
     myOutPartData.namePrintObject = getPrintObject(corePartName);
     readNameDisplay(corePartName, myScorePart.partNameDisplay(), myOutPartData.displayName,
-                    myOutPartData.displayNamePrintData, myOutPartData.displayNamePositionData);
+                    myOutPartData.displayNamePrintData, myOutPartData.displayNamePositionData,
+                    myOutPartData.displayNameContinuations);
 
     if (myScorePart.partAbbreviation().has_value())
     {
@@ -232,13 +235,16 @@ void PartReader::parseScorePart() const
         myOutPartData.abbreviation = coreAbbreviation.value();
         myOutPartData.abbreviationPrintObject = getPrintObject(coreAbbreviation);
         readNameDisplay(coreAbbreviation, myScorePart.partAbbreviationDisplay(), myOutPartData.displayAbbreviation,
-                        myOutPartData.displayAbbreviationPrintData, myOutPartData.displayAbbreviationPositionData);
+                        myOutPartData.displayAbbreviationPrintData, myOutPartData.displayAbbreviationPositionData,
+                        myOutPartData.displayAbbreviationContinuations);
     }
     else if (myScorePart.partAbbreviationDisplay().has_value())
     {
-        myOutPartData.displayAbbreviation = extractDisplayText(*myScorePart.partAbbreviationDisplay());
+        myOutPartData.displayAbbreviation = extractDisplayHeadText(*myScorePart.partAbbreviationDisplay());
         extractDisplayFormatting(*myScorePart.partAbbreviationDisplay(), myOutPartData.displayAbbreviationPrintData,
                                  myOutPartData.displayAbbreviationPositionData);
+        myOutPartData.displayAbbreviationContinuations =
+            extractDisplayContinuations(*myScorePart.partAbbreviationDisplay());
     }
 
     for (const auto &group : myScorePart.group())
@@ -295,6 +301,7 @@ void PartReader::parseScoreInstrument(const core::ScoreInstrument &scoreInstrume
     outInstrument.soloOrEnsemble = sound.soloOrEnsemble;
     outInstrument.midiData.virtualLibrary = std::move(sound.virtualLibrary);
     outInstrument.midiData.virtualName = std::move(sound.virtualName);
+    outInstrument.midiData.writeEmptyVirtualInstrument = sound.writeEmptyVirtualInstrument;
 }
 
 api::InstrumentData *PartReader::findMidiGroupInstrument(const core::ScorePartMIDIGroup &grp,

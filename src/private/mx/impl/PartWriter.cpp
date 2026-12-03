@@ -177,17 +177,19 @@ core::ScorePart PartWriter::getScorePart() const
         scorePart.setPartAbbreviation(abbrev);
     }
 
-    if (myPartData.displayName.size() > 0)
+    if (!myPartData.displayName.empty() || !myPartData.displayNameContinuations.empty())
     {
-        scorePart.setPartNameDisplay(makeNameDisplay(myPartData.displayName, myPartData.displayNamePrintData,
-                                                     myPartData.displayNamePositionData));
+        scorePart.setPartNameDisplay(
+            makeNameDisplay(myPartData.displayName, myPartData.displayNamePrintData, myPartData.displayNamePositionData,
+                            myPartData.displayNameContinuations, diagnostics(), partLocation(myPartIndex)));
     }
 
-    if (myPartData.displayAbbreviation.size() > 0)
+    if (!myPartData.displayAbbreviation.empty() || !myPartData.displayAbbreviationContinuations.empty())
     {
-        scorePart.setPartAbbreviationDisplay(makeNameDisplay(myPartData.displayAbbreviation,
-                                                             myPartData.displayAbbreviationPrintData,
-                                                             myPartData.displayAbbreviationPositionData));
+        scorePart.setPartAbbreviationDisplay(
+            makeNameDisplay(myPartData.displayAbbreviation, myPartData.displayAbbreviationPrintData,
+                            myPartData.displayAbbreviationPositionData, myPartData.displayAbbreviationContinuations,
+                            diagnostics(), partLocation(myPartIndex)));
     }
 
     for (const auto &group : myPartData.groups)
@@ -262,6 +264,7 @@ core::ScoreInstrument PartWriter::makeScoreInstrument(const api::InstrumentData 
     sound.soloOrEnsemble = instrument.soloOrEnsemble;
     sound.virtualLibrary = instrument.midiData.virtualLibrary;
     sound.virtualName = instrument.midiData.virtualName;
+    sound.writeEmptyVirtualInstrument = instrument.midiData.writeEmptyVirtualInstrument;
     scoreInstrument.setVirtualInstrumentData(writeVirtualInstrumentData(sound));
 
     if (scoreInstrument.virtualInstrumentData() != core::VirtualInstrumentDataGroup{})

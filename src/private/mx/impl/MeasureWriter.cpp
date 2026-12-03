@@ -625,12 +625,15 @@ void MeasureWriter::writePartNameDisplays()
 
     if (myMeasureData.partNameDisplay.has_value())
     {
-        outPrint.setPartNameDisplay(makeNameDisplay(*myMeasureData.partNameDisplay));
+        outPrint.setPartNameDisplay(makeNameDisplay(*myMeasureData.partNameDisplay, myScoreWriter.getDiagnostics(),
+                                                    measureOnlyLocation(myHistory.getCursor())));
     }
 
     if (myMeasureData.partAbbreviationDisplay.has_value())
     {
-        outPrint.setPartAbbreviationDisplay(makeNameDisplay(*myMeasureData.partAbbreviationDisplay));
+        outPrint.setPartAbbreviationDisplay(makeNameDisplay(*myMeasureData.partAbbreviationDisplay,
+                                                            myScoreWriter.getDiagnostics(),
+                                                            measureOnlyLocation(myHistory.getCursor())));
     }
 
     if (printIndex >= 0)

@@ -6,6 +6,7 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/MeasureData.h"
+#include "mx/api/NameDisplayData.h"
 #include "mx/api/SoloOrEnsemble.h"
 #include "mx/api/SoundID.h"
 #include "mx/api/TransposeData.h"
@@ -22,6 +23,12 @@ struct MidiData
 {
     std::string virtualLibrary;
     std::string virtualName;
+
+    // Most users can ignore this; leave it false. MusicXML can name a virtual instrument with an
+    // empty element that gives neither a library nor a sound. Set this to write that empty element
+    // when virtualLibrary and virtualName are both empty. Ignored when either name is set. Reading a
+    // file sets it when the file has one.
+    bool writeEmptyVirtualInstrument;
 
     // The name of the playback device or sound bank for this instrument, for example the name of a
     // MIDI output device, or a sound or bank label. This is often left empty.
@@ -70,10 +77,10 @@ struct MidiData
     bool isElevationSpecified;
 
     MidiData()
-        : virtualLibrary{}, virtualName{}, device{}, devicePort{}, writeDeviceId{Bool::unspecified}, name{},
-          bank{VALUE_UNSPECIFIED}, channel{VALUE_UNSPECIFIED}, program{VALUE_UNSPECIFIED}, unpitched{VALUE_UNSPECIFIED},
-          volume{0.0}, isVolumeSpecified{false}, pan{0.0}, isPanSpecified{false}, elevation{0.0},
-          isElevationSpecified{false}
+        : virtualLibrary{}, virtualName{}, writeEmptyVirtualInstrument{false}, device{}, devicePort{},
+          writeDeviceId{Bool::unspecified}, name{}, bank{VALUE_UNSPECIFIED}, channel{VALUE_UNSPECIFIED},
+          program{VALUE_UNSPECIFIED}, unpitched{VALUE_UNSPECIFIED}, volume{0.0}, isVolumeSpecified{false}, pan{0.0},
+          isPanSpecified{false}, elevation{0.0}, isElevationSpecified{false}
     {
     }
 };
@@ -172,13 +179,25 @@ class PartData
     Bool namePrintObject = Bool::unspecified;
     Bool abbreviationPrintObject = Bool::unspecified;
 
+    // The displayed name, or its first piece of text when the name has more than one piece; see
+    // displayNameContinuations. displayNamePrintData and displayNamePositionData format this piece.
     std::string displayName;
     PrintData displayNamePrintData;
     PositionData displayNamePositionData;
 
+    // The pieces of the displayed name that follow displayName, in order, such as the flat of
+    // "Clarinet in Bb". Empty for a name that is one piece of text, which is the usual case.
+    std::vector<NameDisplaySegment> displayNameContinuations;
+
+    // The displayed abbreviation, or its first piece of text when the abbreviation has more than
+    // one piece; see displayAbbreviationContinuations.
     std::string displayAbbreviation;
     PrintData displayAbbreviationPrintData;
     PositionData displayAbbreviationPositionData;
+
+    // The pieces of the displayed abbreviation that follow displayAbbreviation, in order, such as
+    // the flat and the " Cl." of "Bb Cl.".
+    std::vector<NameDisplaySegment> displayAbbreviationContinuations;
 
     // Names of this <score-part>'s repeatable <group> elements. MusicXML documentation:
     // "The group element allows the use of different versions of the part for different
@@ -216,20 +235,31 @@ class PartData
 
     std::vector<MeasureData> measures;
 
-    // MusicXML requires <part-name>, but real files often leave it empty and
-    // place the human-readable name only in <part-name-display>. These helpers
-    // return the name to actually show: the canonical `name` when present,
-    // otherwise the `displayName` (and likewise for the abbreviation). The
-    // stored fields are left untouched, so the original document still
-    // round-trips.
-    inline const std::string &effectiveName() const
+    // The displayed name as plain text, with any accidental signs written as letters, such as
+    // "Clarinet in Bb". See toPlainText in NameDisplayData.h.
+    inline std::string displayNameText() const
     {
-        return !name.empty() ? name : displayName;
+        return toPlainText(displayName, displayNameContinuations);
     }
 
-    inline const std::string &effectiveAbbreviation() const
+    // The displayed abbreviation as plain text, such as "Bb Cl.".
+    inline std::string displayAbbreviationText() const
     {
-        return !abbreviation.empty() ? abbreviation : displayAbbreviation;
+        return toPlainText(displayAbbreviation, displayAbbreviationContinuations);
+    }
+
+    // MusicXML requires <part-name>, but real files often leave it empty and place the
+    // human-readable name only in <part-name-display>. These return the name to show: `name` when
+    // it is not empty, otherwise the displayed name as plain text (and likewise for the
+    // abbreviation).
+    inline std::string effectiveName() const
+    {
+        return !name.empty() ? name : displayNameText();
+    }
+
+    inline std::string effectiveAbbreviation() const
+    {
+        return !abbreviation.empty() ? abbreviation : displayAbbreviationText();
     }
 
     inline int getNumStaves() const
@@ -274,6 +304,7 @@ class PartData
 MXAPI_EQUALS_BEGIN(MidiData)
 MXAPI_EQUALS_MEMBER(virtualLibrary)
 MXAPI_EQUALS_MEMBER(virtualName)
+MXAPI_EQUALS_MEMBER(writeEmptyVirtualInstrument)
 MXAPI_EQUALS_MEMBER(device)
 MXAPI_EQUALS_MEMBER(devicePort)
 MXAPI_EQUALS_MEMBER(writeDeviceId)
@@ -310,9 +341,11 @@ MXAPI_EQUALS_MEMBER(abbreviationPrintObject)
 MXAPI_EQUALS_MEMBER(displayName)
 MXAPI_EQUALS_MEMBER(displayNamePrintData)
 MXAPI_EQUALS_MEMBER(displayNamePositionData)
+MXAPI_EQUALS_MEMBER(displayNameContinuations)
 MXAPI_EQUALS_MEMBER(displayAbbreviation)
 MXAPI_EQUALS_MEMBER(displayAbbreviationPrintData)
 MXAPI_EQUALS_MEMBER(displayAbbreviationPositionData)
+MXAPI_EQUALS_MEMBER(displayAbbreviationContinuations)
 MXAPI_EQUALS_MEMBER(groups)
 MXAPI_EQUALS_MEMBER(instrumentData)
 MXAPI_EQUALS_MEMBER(additionalInstruments)
