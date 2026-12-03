@@ -21,6 +21,9 @@ class VoiceData
     // voice is written with its own number. Set it when the name is not that number: a part
     // whose voices are numbered straight through its staves instead of restarting on each one,
     // or a program that writes words such as "FirstVoice" rather than numbers.
+    //
+    // Two voices on one staff may share a name; they are written with a <backup> between them. When
+    // reading MusicXML, notes on one staff with one name and no <backup> between them are one voice.
     std::string label;
 
     std::vector<NoteData> notes;

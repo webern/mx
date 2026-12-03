@@ -10,6 +10,7 @@
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
 
+#include <algorithm>
 #include <iterator>
 #include <map>
 #include <random>
@@ -381,6 +382,153 @@ TEST(aVoiceRepeatedAfterABackupStaysSeparate, VoiceInterleave)
     CHECK(Step::c == voices.cbegin()->second.notes.at(0).pitchData.step);
     REQUIRE(std::next(voices.cbegin())->second.notes.size() == 1);
     CHECK(Step::e == std::next(voices.cbegin())->second.notes.at(0).pitchData.step);
+}
+
+T_END;
+
+// Notes with the same voice name and no <backup> between them are one voice, even when a program
+// meant two. Here the stems point different ways and a <forward> separates the notes, but neither
+// says that a second voice begins, so both notes land in one voice.
+TEST(aVoiceNameRepeatedWithoutABackupIsOneVoice, VoiceInterleave)
+{
+    const auto withStem = [](std::string inNoteXml, const std::string &inStem) {
+        const std::string type = "</type>";
+        inNoteXml.insert(inNoteXml.find(type) + type.size(), "<stem>" + inStem + "</stem>");
+        return inNoteXml;
+    };
+    const auto xml = makeScoreXml(withStem(makeNoteXml("C", 1, "1"), "up") + makeForwardXml(1) +
+                                  withStem(makeNoteXml("E", 1, "1"), "down"));
+    const auto score = fromXml(xml);
+    REQUIRE(score.parts.size() == 1);
+    const int quarter = score.ticksPerQuarter;
+    const auto &voices = voicesOf(score);
+    REQUIRE(voices.size() == 1);
+    REQUIRE(voices.count(0) == 1);
+    const auto &notes = voices.at(0).notes;
+    REQUIRE(notes.size() == 2);
+    CHECK(Step::c == notes.at(0).pitchData.step);
+    CHECK_EQUAL(0, notes.at(0).tickTimePosition);
+    CHECK(Step::e == notes.at(1).pitchData.step);
+    CHECK_EQUAL(2 * quarter, notes.at(1).tickTimePosition);
+}
+
+T_END;
+
+// Two voices on one staff that share a name are written with a <backup> between them, even when the
+// second begins after the first ends, so that they read back as two voices.
+TEST(aRepeatedVoiceNameAfterTheVoiceEndsIsWrittenAfterABackup, VoiceInterleave)
+{
+    auto score = makeScore();
+    const int quarter = score.ticksPerQuarter;
+    auto &voices = voicesOf(score);
+    voices[0].notes = {makeNote(Step::c, 0, quarter, DurationName::quarter)};
+    voices[1].notes = {makeNote(Step::e, 2 * quarter, quarter, DurationName::quarter)};
+    voices[1].label = "1";
+    const auto xml = toXml(score);
+    CHECK_EQUAL(1, countOccurrences(xml, "<backup>"));
+    CHECK_EQUAL(1, countOccurrences(xml, "<forward>"));
+    const std::vector<std::string> expectedTexts{"1", "1"};
+    CHECK(expectedTexts == findVoiceTexts(xml));
+    CHECK_EQUAL(std::string{"CE"}, findSteps(xml));
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.parts.size() == 1);
+    const auto &outVoices = voicesOf(out);
+    REQUIRE(outVoices.size() == 2);
+    const auto &first = outVoices.cbegin()->second.notes;
+    const auto &second = std::next(outVoices.cbegin())->second.notes;
+    REQUIRE(first.size() == 1);
+    CHECK(Step::c == first.at(0).pitchData.step);
+    CHECK_EQUAL(0, first.at(0).tickTimePosition);
+    REQUIRE(second.size() == 1);
+    CHECK(Step::e == second.at(0).pitchData.step);
+    CHECK_EQUAL(2 * quarter, second.at(0).tickTimePosition);
+}
+
+T_END;
+
+// The second voice starts exactly where the first one ends. Without a <backup> its note would follow
+// the first voice's note with the same <voice> text and join that voice.
+TEST(aRepeatedVoiceNameRightAfterTheVoiceEndsIsWrittenAfterABackup, VoiceInterleave)
+{
+    auto score = makeScore();
+    const int quarter = score.ticksPerQuarter;
+    auto &voices = voicesOf(score);
+    voices[0].notes = {makeNote(Step::c, 0, quarter, DurationName::quarter)};
+    voices[1].notes = {makeNote(Step::d, quarter, quarter, DurationName::quarter)};
+    voices[1].label = "1";
+    const auto xml = toXml(score);
+    CHECK_EQUAL(1, countOccurrences(xml, "<backup>"));
+    CHECK_EQUAL(1, countOccurrences(xml, "<forward>"));
+    CHECK_EQUAL(std::string{"CD"}, findSteps(xml));
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.parts.size() == 1);
+    const auto &outVoices = voicesOf(out);
+    REQUIRE(outVoices.size() == 2);
+    const auto &first = outVoices.cbegin()->second.notes;
+    const auto &second = std::next(outVoices.cbegin())->second.notes;
+    REQUIRE(first.size() == 1);
+    CHECK(Step::c == first.at(0).pitchData.step);
+    CHECK_EQUAL(0, first.at(0).tickTimePosition);
+    REQUIRE(second.size() == 1);
+    CHECK(Step::d == second.at(0).pitchData.step);
+    CHECK_EQUAL(quarter, second.at(0).tickTimePosition);
+}
+
+T_END;
+
+// Here the voice with the lower key plays later in the measure, so the second voice written starts
+// before the stream's position and backs up to its note. Both voices come back with their own notes.
+TEST(aRepeatedVoiceNameInReverseKeyOrderReadsBackAsTwoVoices, VoiceInterleave)
+{
+    auto score = makeScore();
+    const int quarter = score.ticksPerQuarter;
+    auto &voices = voicesOf(score);
+    voices[0].notes = {makeNote(Step::e, 2 * quarter, quarter, DurationName::quarter)};
+    voices[1].notes = {makeNote(Step::c, 0, quarter, DurationName::quarter)};
+    voices[1].label = "1";
+    const auto xml = toXml(score);
+    CHECK_EQUAL(1, countOccurrences(xml, "<backup>"));
+    CHECK_EQUAL(std::string{"EC"}, findSteps(xml));
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.parts.size() == 1);
+    const auto &outVoices = voicesOf(out);
+    REQUIRE(outVoices.size() == 2);
+    const auto &first = outVoices.cbegin()->second.notes;
+    const auto &second = std::next(outVoices.cbegin())->second.notes;
+    REQUIRE(first.size() == 1);
+    CHECK(Step::e == first.at(0).pitchData.step);
+    CHECK_EQUAL(2 * quarter, first.at(0).tickTimePosition);
+    REQUIRE(second.size() == 1);
+    CHECK(Step::c == second.at(0).pitchData.step);
+    CHECK_EQUAL(0, second.at(0).tickTimePosition);
+}
+
+T_END;
+
+// When the first voice takes up no time, here a lone grace note, there is nothing to back up over.
+// The two voices are written as one stream, and the writer reports it.
+TEST(aRepeatedVoiceNameAfterAVoiceWithNoTimeIsReported, VoiceInterleave)
+{
+    auto score = makeScore();
+    const int quarter = score.ticksPerQuarter;
+    auto &voices = voicesOf(score);
+    auto grace = makeNote(Step::g, 0, 0, DurationName::eighth);
+    grace.isGrace = true;
+    voices[0].notes = {grace};
+    voices[1].notes = {makeNote(Step::c, 0, quarter, DurationName::quarter)};
+    voices[1].label = "1";
+
+    Diagnostics diagnostics;
+    auto document = fromScore(score, diagnostics);
+    REQUIRE(document.ok());
+    const auto all = diagnostics.all();
+    const auto isReport = [](const Diagnostic &d) {
+        return d.code == DiagnosticCode::droppedData && d.message.find("<voice> text") != std::string::npos;
+    };
+    CHECK_EQUAL(1, static_cast<int>(std::count_if(all.begin(), all.end(), isReport)));
 }
 
 T_END;

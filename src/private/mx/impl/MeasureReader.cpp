@@ -563,6 +563,10 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
 // those notes name at most one voice (they all have the same text, or none of them has a <voice>),
 // they are all one voice. The header calls each of these voices a group. scanForCrossStaffBeamGroups
 // splits voices by the same rules, so a change here belongs there too.
+//
+// Notes with the same text are one voice, even when the program that wrote them meant two. They
+// follow one another in time, so they never overlap, and neither stems nor anything else in the
+// file says reliably where one voice would end.
 int MeasureReader::findVoiceBucket(int staff, bool isChordContinuation, const std::string &voiceText) const
 {
     auto &staffGroups = myVoiceGroups[staff];
