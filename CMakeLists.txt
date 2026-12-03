@@ -292,6 +292,8 @@ if(MX_API)
     set(SRC_MXTEST_COMPARE
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
+        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.cpp
+        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.h
         ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
         ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.h)
 
@@ -324,6 +326,8 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/api/CorpusRoundtripMain.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
+        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.cpp
+        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.h
         ${PRIVATE_DIR}/mxtest/corert/Fixer.cpp
         ${PRIVATE_DIR}/mxtest/corert/Fixer.h
         ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
