@@ -47,6 +47,7 @@
 #include "mx/utility/Throw.h"
 
 #include <algorithm>
+#include <iterator>
 #include <limits>
 #include <set>
 #include <string>
@@ -693,8 +694,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         }
     };
 
-    for (const auto &pass : makeVoicePasses(inStaff))
+    // Set when the staff's next direction waits for a later pass; see isNextDirectionForLaterPass.
+    bool isDirectionWaiting = false;
+    const auto passes = makeVoicePasses(inStaff);
+    for (auto passIter = passes.cbegin(); passIter != passes.cend(); ++passIter)
     {
+        const auto &pass = *passIter;
         forgetVoiceTextsBeforeBackup();
         const bool isVoiceTextRepeated =
             std::any_of(pass.voices.cbegin(), pass.voices.cend(), [&](const VoicePassVoiceIter &voice) {
@@ -715,7 +720,10 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         auto noteIter = notes.cbegin();
         auto noteEnd = notes.cend();
 
-        if (directionIter != directionEnd)
+        // A waiting direction comes after this pass's first note, so there is nothing to write before
+        // it. Here writeDirections would measure from where the previous pass ended, not from this
+        // pass's first note, and could write the waiting direction too soon.
+        if (directionIter != directionEnd && !isDirectionWaiting)
         {
             backupToLeadingDirection(directionIter, directionEnd, noteIter, noteEnd);
             writeDirections(directionIter, directionEnd, noteIter, std::cbegin(notes), noteEnd);
@@ -828,7 +836,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
         } // foreach note
 
-        writeDirections(directionIter, directionEnd, std::cend(notes), std::cbegin(notes), std::cend(notes));
+        isDirectionWaiting =
+            isNextDirectionForLaterPass(directionIter, directionEnd, std::next(passIter), passes.cend());
+        if (!isDirectionWaiting)
+        {
+            writeDirections(directionIter, directionEnd, std::cend(notes), std::cbegin(notes), std::cend(notes));
+        }
 
     } // foreach pass
 
@@ -998,7 +1011,9 @@ void MeasureWriter::backupForRepeatedVoiceName(const std::vector<api::NoteData> 
     // lies between them. A pass that starts where the stream already is, or later, would follow the
     // voice of the same name without one, and the two voices would read back as one. So the pass
     // backs up to the start of the measure and moves forward again to its first note, or to a
-    // direction that comes before it.
+    // direction that comes before it. A direction that waits for a later pass (see
+    // isNextDirectionForLaterPass) always comes after that pass's first note, so it does not change
+    // where the pass starts.
     if (inNotes.empty() || inNotes.front().tickTimePosition < 0)
     {
         return;
@@ -1065,6 +1080,77 @@ void MeasureWriter::backupToLeadingDirection(const dIter &directionIter, const d
     writeMidMeasureBarlines();
     myPropertiesWriter->flushBuffer();
     backup(gap);
+}
+
+bool MeasureWriter::isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd,
+                                                VoicePassIter inLaterPass, VoicePassIter inPassesEnd) const
+{
+    // At the end of a pass, the staff's directions that are still to be written usually come at or
+    // after the write position. If the next one is later, it can be written here only after a <forward>,
+    // or with an <offset> that reaches its tick. A later voice whose notes end exactly at the
+    // direction's tick reaches it with neither, so the direction, and the ones after it, wait for
+    // that voice. Many exporters lay a measure out this way.
+    //
+    // The first later pass with a note that gets as far as the direction would write it, so it is
+    // the only candidate. No note of it may go past the direction's tick, or the pass would write the
+    // direction before that note, away from its tick, and its last note must end at the tick. A pass
+    // whose notes all end before the direction does not write it, and asks the same question at its
+    // own end.
+    //
+    // A middle barline between here and the direction is written at its own tick by the <forward>
+    // that reaches the direction here. If the direction waited, the barline would be written later,
+    // at the wrong tick.
+    if (directionIter == directionEnd)
+    {
+        return false;
+    }
+
+    const int directionTick = directionIter->tickTimePosition;
+    if (directionTick <= cursor().tickTimePosition)
+    {
+        return false;
+    }
+
+    const int cursorTick = cursor().tickTimePosition;
+    const bool isBarlineOnTheWay = std::any_of(myBarlinesIter, myBarlinesEnd, [&](const api::BarlineData &inBarline) {
+        return inBarline.location == api::HorizontalAlignment::center && inBarline.tickTimePosition > cursorTick &&
+               inBarline.tickTimePosition <= directionTick;
+    });
+    if (isBarlineOnTheWay)
+    {
+        return false;
+    }
+
+    const auto noteEnd = [](const api::NoteData &inNote) {
+        const int ticks = inNote.isGrace ? 0 : std::max(inNote.durationData.durationTimeTicks, 0);
+        return inNote.tickTimePosition + ticks;
+    };
+
+    for (; inLaterPass != inPassesEnd; ++inLaterPass)
+    {
+        const auto &notes = inLaterPass->notes();
+        const bool isNegativeTick = std::any_of(
+            notes.cbegin(), notes.cend(), [](const api::NoteData &inNote) { return inNote.tickTimePosition < 0; });
+        if (notes.empty() || isNegativeTick)
+        {
+            return false;
+        }
+
+        const bool isBeforeDirection = std::all_of(
+            notes.cbegin(), notes.cend(), [&](const api::NoteData &inNote) { return noteEnd(inNote) < directionTick; });
+        if (isBeforeDirection)
+        {
+            continue;
+        }
+
+        const bool isNotPastDirection = std::all_of(notes.cbegin(), notes.cend(), [&](const api::NoteData &inNote) {
+            return noteEnd(inNote) <= directionTick;
+        });
+        return isNotPastDirection && noteEnd(notes.back()) == directionTick &&
+               notes.front().tickTimePosition < directionTick;
+    }
+
+    return false;
 }
 
 void MeasureWriter::writeDirections(dIter &directionIter, const dIter &directionEnd, const NoteIter &inNoteIter,

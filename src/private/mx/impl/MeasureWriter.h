@@ -13,6 +13,7 @@
 #include "mx/impl/MeasureCursor.h"
 #include "mx/impl/MeasureStyleFunctions.h"
 #include "mx/impl/PropertiesWriter.h"
+#include "mx/impl/VoicePass.h"
 
 #include <list>
 #include <optional>
@@ -251,6 +252,14 @@ class MeasureWriter
                                   const NoteIter &notesEnd);
     void writeDirections(dIter &directionIter, const dIter &directionEnd, const NoteIter &inNoteIter,
                          const NoteIter &inNotesBegin, const NoteIter &inNoteEnd);
+
+    using VoicePassIter = std::vector<VoicePass>::const_iterator;
+
+    // Whether the staff's next direction waits for a later pass of the staff, instead of being
+    // written at the end of the pass that just finished. It waits when the first later pass that
+    // reaches its tick ends exactly there. inLaterPass is the pass after the one that just finished.
+    bool isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd, VoicePassIter inLaterPass,
+                                     VoicePassIter inPassesEnd) const;
 
     // Writes a direction, after moving the write position to it when moveToDirection allows.
     // inNextNoteTick is the tick of the voice's next note still to be written, or nullopt when no
