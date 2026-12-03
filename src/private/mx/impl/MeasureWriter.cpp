@@ -200,7 +200,9 @@ void MeasureWriter::writeMeasureGlobals()
     if (myMeasureData.multiMeasureRest > 0)
     {
         myPropertiesWriter->writeMultipleRest(myMeasureData.multiMeasureRest, myMeasureData.multiMeasureRestUseSymbols,
-                                              myMeasureData.multiMeasureRestStaffIndex);
+                                              myMeasureData.multiMeasureRestStaffIndex,
+                                              myMeasureData.multiMeasureRestFontData,
+                                              myMeasureData.multiMeasureRestColor);
     }
 
     // The measure styles that change at the opening barline, on every staff. The ones that change

@@ -5,6 +5,8 @@
 #pragma once
 
 #include "mx/api/ClefData.h"
+#include "mx/api/ColorData.h"
+#include "mx/api/FontData.h"
 #include "mx/api/ForPartData.h"
 #include "mx/api/KeyData.h"
 #include "mx/api/LineDetailData.h"
@@ -76,7 +78,8 @@ class PropertiesWriter
     // buffer holds the other flushes the buffer first.
     void writeForPart(const api::ForPartData &inForPartData);
     // staffIndex limits the multiple rest to one staff; absent means every staff.
-    void writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex);
+    void writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex,
+                           const api::FontData &fontData, const std::optional<api::ColorData> &color);
     void writeMeasureStyle(core::MeasureStyle measureStyle);
 
   private:

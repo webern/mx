@@ -5,7 +5,9 @@
 #pragma once
 
 #include "mx/api/ApiCommon.h"
+#include "mx/api/ColorData.h"
 #include "mx/api/DurationData.h"
+#include "mx/api/FontData.h"
 
 #include <optional>
 #include <variant>
@@ -96,6 +98,11 @@ class SlashNotationChoice
     // Voices of this staff that stay in normal notation while the rest of the staff is drawn as
     // slashes or beat repeats, given by their keys in StaffData::voices.
     std::vector<int> exceptVoices;
+
+    // The font and color of the slashes or beat-repeat signs. Leave them at their defaults to let
+    // the notation program choose. Only the font family, style, size and weight are used.
+    FontData fontData;
+    std::optional<ColorData> color;
 
     // Stemless slash notation.
     SlashNotationChoice();

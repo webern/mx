@@ -6,6 +6,8 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/BarlineData.h"
+#include "mx/api/ColorData.h"
+#include "mx/api/FontData.h"
 #include "mx/api/ForPartData.h"
 #include "mx/api/Id.h"
 #include "mx/api/KeyData.h"
@@ -103,6 +105,12 @@ class MeasureData
     // is the usual case.
     std::optional<int> multiMeasureRestStaffIndex;
 
+    // The font and color of the multi-measure rest and of the measure count drawn above it.
+    // Meaningful only when multiMeasureRest is greater than zero. Leave them at their defaults to
+    // let the notation program choose. Only the font family, style, size and weight are used.
+    FontData multiMeasureRestFontData;
+    std::optional<ColorData> multiMeasureRestColor;
+
     // The implicit attribute is set to "yes" for measures where the measure number should never
     // appear, such as pickup measures and the last half of mid-measure repeats. The value is "no"
     // if not specified.
@@ -160,6 +168,8 @@ MXAPI_EQUALS_MEMBER(partAbbreviationDisplay)
 MXAPI_EQUALS_MEMBER(multiMeasureRest)
 MXAPI_EQUALS_MEMBER(multiMeasureRestUseSymbols)
 MXAPI_EQUALS_MEMBER(multiMeasureRestStaffIndex)
+MXAPI_EQUALS_MEMBER(multiMeasureRestFontData)
+MXAPI_EQUALS_MEMBER(multiMeasureRestColor)
 MXAPI_EQUALS_MEMBER(implicit)
 MXAPI_EQUALS_MEMBER(nonControlling)
 MXAPI_EQUALS_MEMBER(width)

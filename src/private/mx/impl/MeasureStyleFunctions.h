@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "mx/api/ColorData.h"
+#include "mx/api/FontData.h"
 #include "mx/api/MeasureData.h"
 #include "mx/core/generated/MeasureStyle.h"
 #include "mx/core/generated/MeasureStyleChoice.h"
@@ -24,6 +26,17 @@ namespace mx
 namespace impl
 {
 
+// The font and color attributes of a <measure-style>. They format whatever the element draws.
+struct MeasureStyleFormatting
+{
+    api::FontData fontData;
+    std::optional<api::ColorData> color;
+};
+
+MeasureStyleFormatting readMeasureStyleFormatting(const core::MeasureStyle &measureStyle);
+void writeMeasureStyleFormatting(const api::FontData &fontData, const std::optional<api::ColorData> &color,
+                                 core::MeasureStyle &outMeasureStyle);
+
 // One <measure-style> event other than a multiple rest, at the tick where the reader found it.
 struct MeasureStyleEvent
 {
@@ -33,6 +46,9 @@ struct MeasureStyleEvent
     int staffIndex = api::INDEX_UNSPECIFIED;
 
     core::MeasureStyleChoice choice;
+
+    // Applies to the style a start event begins. A stop event's formatting is not read.
+    MeasureStyleFormatting formatting;
 };
 
 // True when b, at the start of a measure, continues the stretch that a leaves open at the end of

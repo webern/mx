@@ -922,3 +922,8 @@ synthetic/measure-repeat.3.0.xml
 synthetic/slash.3.0.xml
 synthetic/slash-dot.3.0.xml
 synthetic/slash-type.3.0.xml
+
+# Unblocked by the font and color of <measure-style> (MeasureRepeatData, SlashNotationChoice and
+# the multiMeasureRest fields of MeasureData). The 3.1 sibling still fails on the id attribute
+# (#408).
+synthetic/measure-style.3.0.xml

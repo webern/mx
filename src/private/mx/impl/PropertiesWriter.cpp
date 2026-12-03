@@ -49,6 +49,7 @@
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/IdFunctions.h"
+#include "mx/impl/MeasureStyleFunctions.h"
 #include "mx/impl/PrintFunctions.h"
 #include "mx/impl/TuningFunctions.h"
 
@@ -89,7 +90,8 @@ void PropertiesWriter::writeDivisions(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex)
+void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex,
+                                         const api::FontData &fontData, const std::optional<api::ColorData> &color)
 {
     core::MultipleRest multipleRest{};
     multipleRest.setValue(core::PositiveInteger{measureCount});
@@ -103,6 +105,7 @@ void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols,
     {
         measureStyle.setNumber(core::StaffNumber{*staffIndex + 1});
     }
+    writeMeasureStyleFormatting(fontData, color, measureStyle);
     measureStyle.setChoice(core::MeasureStyleChoice::multipleRest(std::move(multipleRest)));
     writeMeasureStyle(std::move(measureStyle));
 }
