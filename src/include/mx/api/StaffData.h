@@ -57,7 +57,8 @@ class StaffData
     // represented. When reading such a file, the later change wins and the earlier one is reported
     // as dropped. We chose this because we have not seen exporters or real scores do either: our test
     // files have three changes partway through a measure, in two files, and none changes twice in one
-    // measure. This may change if there is a request for fuller support.
+    // measure. WARNING: this behavior may change in the future if more comprehensive support is
+    // requested.
     int staffDetailsTickTimePosition = 0;
 
     std::vector<ClefData> clefs;
