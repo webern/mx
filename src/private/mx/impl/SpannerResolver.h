@@ -30,7 +30,7 @@ namespace impl
 //
 // Numbers come from a pool of 1..16 per part and per spanner class (slur,
 // tied, wedge, octave-shift, bracket, dashes, pedal, glissando, slide,
-// wavy-line, and tuplet each have their own pool; a slur numbered 1 and a
+// wavy-line, hammer-on, pull-off, and tuplet each have their own pool; a slur numbered 1 and a
 // wedge numbered 1 do not conflict). The number-level documentation scopes concurrency to the part,
 // never the staff: two spanners conflict exactly when they overlap in the
 // order a streaming reader encounters them, even when they sit on different
@@ -39,11 +39,11 @@ namespace impl
 // staff's notes in the order makeVoicePasses gives them (voices ascending,
 // except where a voice is written in the gaps of the voice before it), and
 // within a note curve stops/continues/starts, glissando/slide stops then
-// starts, tuplet starts then stops, wavy-line stops/continues/starts
-// (mirroring NotationsWriter within each class; the order between classes
-// does not matter, since each class has its own pool), and each staff's
-// directions in
-// vector order (mirroring DirectionWriter's per-direction emission order). An
+// starts, tuplet starts then stops, wavy-line stops/continues/starts,
+// hammer-on/pull-off stops then starts (mirroring NotationsWriter within each
+// class; the order between classes does not matter, since each class has its
+// own pool), and each staff's directions in vector order (mirroring
+// DirectionWriter's per-direction emission order). An
 // identity spanner takes the lowest number that is free across its whole
 // serialized extent -- from its first event to its last, whichever of
 // start/stop comes first in the stream -- and releases it afterward. The one
@@ -77,8 +77,8 @@ namespace impl
 // nothing pairs with a same-numbered start on its own note that nothing
 // closes. Both endpoints of each detected pair are recorded so the writer can
 // ask about either one (see sameNoteSpanPartner). Only the classes the writer
-// reorders this way are tracked: slur, tie, glissando, slide, and wavy-line
-// (#429). Tuplets are paired by the writer itself.
+// reorders this way are tracked: slur, tie, glissando, slide, wavy-line,
+// hammer-on, and pull-off (#429). Tuplets are paired by the writer itself.
 //
 // == Octave-shift stop sizes ==
 //
@@ -124,7 +124,7 @@ class SpannerResolver
     // The other end of a spanner that starts and stops on the same note, or
     // nullptr when the spanner extends beyond its note. inObject must be the
     // address of the same start/stop object that resolvePart visited. Tracked
-    // for slur, tie, glissando, slide, and wavy-line only -- the writer does
+    // for slur, tie, glissando, slide, wavy-line, hammer-on, and pull-off only -- the writer does
     // not reorder the other spanner classes this way.
     const void *sameNoteSpanPartner(const void *inObject) const;
 

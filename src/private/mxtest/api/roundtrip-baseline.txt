@@ -927,3 +927,9 @@ synthetic/slash-type.3.0.xml
 # the multiMeasureRest fields of MeasureData). The 3.1 sibling still fails on the id attribute
 # (#408).
 synthetic/measure-style.3.0.xml
+
+# Unblocked by HammerOnPullOffStart and HammerOnPullOffStop. <hammer-on> and <pull-off> were
+# dropped; a note now keeps each start and stop with its number, label text and position.
+synthetic/hammer-on.3.0.xml
+synthetic/pull-off.3.0.xml
+custom/hammer-on-pull-off.xml

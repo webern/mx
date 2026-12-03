@@ -333,9 +333,6 @@ const Converter::EnumMap<core::TechnicalChoice::Kind, api::MarkType> Converter::
     {core::TechnicalChoice::Kind::snapPizzicato, api::MarkType::snapPizzicato},
     {core::TechnicalChoice::Kind::fret, api::MarkType::fret},
     {core::TechnicalChoice::Kind::string, api::MarkType::string_},
-    // { core::TechnicalChoice::Kind::hammerOn,
-    // api::MarkType::unspecified }, {
-    // core::TechnicalChoice::Kind::pullOff, api::MarkType::unspecified },
     {core::TechnicalChoice::Kind::bend, api::MarkType::bend},
     // { core::TechnicalChoice::Kind::tap,
     // api::MarkType::unspecified },

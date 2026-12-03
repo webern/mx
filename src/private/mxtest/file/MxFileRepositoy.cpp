@@ -480,5 +480,7 @@ void MxFileRepository::initializeNameSubdirectoryMap()
     myNameSubdirectoryMap.emplace("slide.3.0.xml", "synthetic");
     myNameSubdirectoryMap.emplace("wavy-line.3.0.xml", "synthetic");
     myNameSubdirectoryMap.emplace("wavy-line.4.0.xml", "synthetic");
+    myNameSubdirectoryMap.emplace("hammer-on.3.0.xml", "synthetic");
+    myNameSubdirectoryMap.emplace("pull-off.3.0.xml", "synthetic");
 }
 } // namespace mxtest

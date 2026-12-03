@@ -52,6 +52,8 @@ class NotationsWriter
     void addGlissandoStop(const api::GlissandoStop &inGlissandoStop, core::Notations &outNotations) const;
     void addWavyLineStopsAndContinues(core::Ornaments &outOrnaments) const;
     void addWavyLineStarts(core::Ornaments &outOrnaments) const;
+    void addHammerOnsAndPullOffs(core::Technical &outTechnical) const;
+    void addHammerOnPullOffStop(const api::HammerOnPullOffStop &inStop, core::Technical &outTechnical) const;
     void reportUnwritableCurves() const;
     void addTies(core::Notations &outNotations) const;
     bool hasTieCurve(bool isStart) const;

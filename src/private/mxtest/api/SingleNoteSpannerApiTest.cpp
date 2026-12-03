@@ -220,6 +220,34 @@ TEST(glissandoToRestWritesStartThenStop, SingleNoteSpanner)
 
 T_END
 
+// A hammer-on that starts and stops on one note is written start-first too.
+TEST(sameNoteHammerOnWritesStartThenStop, SingleNoteSpanner)
+{
+    using namespace singleNoteSpannerApiTest;
+    auto score = makeScoreWithOneVoice();
+    auto &voice = getVoice(score);
+
+    voice.notes.push_back(makeGraceNote(Step::f, 4));
+    HammerOnPullOffStart start{HammerOnPullOffType::hammerOn};
+    start.number = SpannerNumber(1);
+    start.text = "H";
+    voice.notes.back().noteAttachmentData.hammerOnPullOffStarts.push_back(start);
+    HammerOnPullOffStop stop{HammerOnPullOffType::hammerOn};
+    stop.number = SpannerNumber(1);
+    voice.notes.back().noteAttachmentData.hammerOnPullOffStops.push_back(stop);
+
+    voice.notes.push_back(makeGraceNote(Step::f, 4));
+
+    const auto sequence = spannerSequence(toXml(score), 0, "hammer-on");
+    REQUIRE(sequence.size() == 2);
+    CHECK_EQUAL(std::string{"start"}, sequence.at(0).first);
+    CHECK_EQUAL(std::string{"1"}, sequence.at(0).second);
+    CHECK_EQUAL(std::string{"stop"}, sequence.at(1).first);
+    CHECK_EQUAL(std::string{"1"}, sequence.at(1).second);
+}
+
+T_END
+
 // The same shape as a slide, and with identity numbers instead of explicit ones.
 TEST(slideToRestWritesStartThenStop, SingleNoteSpanner)
 {
