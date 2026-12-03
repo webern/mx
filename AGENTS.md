@@ -36,7 +36,6 @@ mx/
   src/private/mx/examples/       <- api example programs
   src/private/mxtest/core/       <- mx::core unit tests (small)
   src/private/mxtest/corert/     <- core roundtrip test over the test corpus
-  src/private/mxtest/apirt/      <- normalization only the mx::api round-trip harness uses
   src/private/mxtest/import/     <- normalization shared by corert and api tests
   src/private/mxtest/api/        <- tests for the mx::api layer
   src/private/mxtest/impl/       <- tests for the mx::impl layer
@@ -156,6 +155,9 @@ Adding/removing a `data/` file: bump the pinned count in `CoreRoundtripTest.cpp`
 `ApiLoadSmokeTest` proves a file imports without crashing, not that the data is correct. The
 read->write->read gate (`make api-roundtrip` / `roundtrip-baseline.txt`) is the correctness check;
 pin a fixture there to defend a feature.
+
+Normalization that only the api round-trip harness uses, such as accepting another order of
+`<notations>` children, lives in `src/private/mxtest/apirt/`. The core round-trip does not use it.
 
 `make wasm-test` builds `mx::api` for Emscripten and runs the examples under Node: CI's check that
 mx still compiles and works client-side in a browser (a consumer, denigma, depends on this; issue
