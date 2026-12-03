@@ -222,6 +222,8 @@ class MeasureWriter
     // Writes the <measure-style> elements of the current staff whose tick is at or before
     // inTickTimePosition.
     void writeMeasureStyles(int inTickTimePosition);
+    // Writes the <staff-details> of inStaff, if it has any, into the pending <attributes>.
+    void writeStaffDetails(const api::StaffData &inStaff, int inStaffIndex);
     void writeSystemInfo();
     void writePageInfo(const api::PageData &inNewPageData);
     void writeMeasureNumbering();

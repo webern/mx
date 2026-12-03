@@ -248,15 +248,10 @@ void MeasureWriter::writeMeasureGlobals()
                 "staff line details are not written because the staff does not have a line count");
         }
 
-        if (staff.staffLines >= 0 || staff.staffSize >= 0.0 || !staff.staffTunings.empty())
+        // A staff-details change partway through the measure is written by the staff's own pass.
+        if (staff.staffDetailsTickTimePosition <= 0)
         {
-            int desiredStaffIndex = api::INDEX_UNSPECIFIED;
-            if (myHistory.getCursor().getNumStaves() > 1)
-            {
-                desiredStaffIndex = localStaffCounter;
-            }
-            myPropertiesWriter->writeStaffDetails(desiredStaffIndex, staff.staffLines, staff.staffSize,
-                                                  staff.staffScaling, staff.staffTunings, staff.lineDetails);
+            writeStaffDetails(staff, localStaffCounter);
         }
 
         auto clefIter = staff.clefs.cbegin();
@@ -300,6 +295,22 @@ void MeasureWriter::writeMeasureGlobals()
             myPropertiesWriter->writeTranspose(api::INDEX_UNSPECIFIED, part.transposition.value());
         }
     }
+}
+
+void MeasureWriter::writeStaffDetails(const api::StaffData &inStaff, int inStaffIndex)
+{
+    if (inStaff.staffLines < 0 && inStaff.staffSize < 0.0 && inStaff.staffTunings.empty())
+    {
+        return;
+    }
+
+    int desiredStaffIndex = api::INDEX_UNSPECIFIED;
+    if (myHistory.getCursor().getNumStaves() > 1)
+    {
+        desiredStaffIndex = inStaffIndex;
+    }
+    myPropertiesWriter->writeStaffDetails(desiredStaffIndex, inStaff.staffLines, inStaff.staffSize,
+                                          inStaff.staffScaling, inStaff.staffTunings, inStaff.lineDetails);
 }
 
 void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
@@ -657,6 +668,8 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     {
         ++clefIter;
     }
+    // Staff details at tick 0 were written with the measure-start attributes.
+    bool isStaffDetailsPending = inStaff.staffDetailsTickTimePosition > 0;
     auto staffKeyIter = inStaff.keys.cbegin();
     auto staffKeyEnd = inStaff.keys.cend();
     auto directionIter = inStaff.directions.cbegin();
@@ -753,6 +766,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 ++clefIter;
             }
 
+            if (isStaffDetailsPending && inStaff.staffDetailsTickTimePosition <= myHistory.getCursor().tickTimePosition)
+            {
+                writeStaffDetails(inStaff, myHistory.getCursor().staffIndex);
+                isStaffDetailsPending = false;
+            }
+
             writeMeasureStyles(myHistory.getCursor().tickTimePosition);
 
             for (; staffKeyIter != staffKeyEnd &&
@@ -795,8 +814,13 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                                      myMeasureStyleIter->staffIndex == myHistory.getCursor().staffIndex;
 
     if (areClefsRemaining || areMeasureKeysRemaining || areStaffKeysRemaining || areMeasureTransposesRemaining ||
-        areMeasureForPartsRemaining || areMeasureStylesRemaining)
+        areMeasureForPartsRemaining || areMeasureStylesRemaining || isStaffDetailsPending)
     {
+        if (isStaffDetailsPending)
+        {
+            writeStaffDetails(inStaff, myHistory.getCursor().staffIndex);
+        }
+
         for (; clefIter != inStaff.clefs.cend(); ++clefIter)
         {
             MX_ASSERT(clefIter != inStaff.clefs.cend());

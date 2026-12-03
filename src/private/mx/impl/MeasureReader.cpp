@@ -1441,6 +1441,28 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
         }
 
         auto &staffData = myOutMeasureData.staves.at(static_cast<size_t>(staffIndex));
+
+        // StaffData holds one staff-details position per measure. When the same staff changes again
+        // later in the measure, the later change replaces the earlier one, because the later values
+        // are the ones that carry into the following measures.
+        const int tick = std::max(0, myCurrentCursor.tickTimePosition);
+        const bool isAlreadyRead = staffData.staffLines >= 0 || staffData.staffSize >= 0.0 ||
+                                   !staffData.staffTunings.empty() || !staffData.lineDetails.empty();
+        if (isAlreadyRead && staffData.staffDetailsTickTimePosition != tick)
+        {
+            myDiagnostics.report(
+                api::Severity::error, api::DiagnosticCode::droppedData, measureLocation(myCurrentCursor),
+                "staff-details on staff " + std::to_string(staffIndex + 1) + ": the earlier change at tick " +
+                    std::to_string(staffData.staffDetailsTickTimePosition) + " is replaced by the later one at tick " +
+                    std::to_string(tick));
+            staffData.staffLines = api::VALUE_UNSPECIFIED;
+            staffData.lineDetails.clear();
+            staffData.staffTunings.clear();
+            staffData.staffSize = api::DOUBLE_UNSPECIFIED;
+            staffData.staffScaling = api::DOUBLE_UNSPECIFIED;
+        }
+        staffData.staffDetailsTickTimePosition = tick;
+
         if (staffDetails.group().has_value())
         {
             staffData.staffLines = staffDetails.group()->staffLines().value();
