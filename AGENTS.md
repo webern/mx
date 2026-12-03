@@ -36,6 +36,7 @@ mx/
   src/private/mx/examples/       <- api example programs
   src/private/mxtest/core/       <- mx::core unit tests (small)
   src/private/mxtest/corert/     <- core roundtrip test over the test corpus
+  src/private/mxtest/apirt/      <- normalization only the mx::api round-trip harness uses
   src/private/mxtest/import/     <- normalization shared by corert and api tests
   src/private/mxtest/api/        <- tests for the mx::api layer
   src/private/mxtest/impl/       <- tests for the mx::impl layer

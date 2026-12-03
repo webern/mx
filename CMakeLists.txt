@@ -288,14 +288,15 @@ if(MX_API)
     file(GLOB_RECURSE SRC_MXTEST_IMPL ${PRIVATE_DIR}/mxtest/impl/*.cpp ${PRIVATE_DIR}/mxtest/impl/*.h)
     file(GLOB_RECURSE SRC_MXTEST_IMPORT ${PRIVATE_DIR}/mxtest/import/*.cpp ${PRIVATE_DIR}/mxtest/import/*.h)
     file(GLOB_RECURSE SRC_CPUL_API ${PRIVATE_DIR}/cpul/*.cpp ${PRIVATE_DIR}/cpul/*.h)
-    # The round-trip comparison pieces that the unit tests exercise directly.
+    # The round-trip comparison pieces that the unit tests exercise directly. mxtest/apirt holds
+    # normalizations that only the mx::api round-trip harness uses; the core round-trip does not.
     set(SRC_MXTEST_COMPARE
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
-        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.cpp
-        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.h
-        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
-        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.h)
+        ${PRIVATE_DIR}/mxtest/apirt/DirectionPlacement.cpp
+        ${PRIVATE_DIR}/mxtest/apirt/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apirt/NotationsOrder.cpp
+        ${PRIVATE_DIR}/mxtest/apirt/NotationsOrder.h)
 
     find_package(Threads)
     add_executable(mxtest
@@ -324,14 +325,14 @@ if(MX_API)
     # Discovery mode (manual): mxtest-api-roundtrip discovery <dataRoot>
     add_executable(mxtest-api-roundtrip
         ${PRIVATE_DIR}/mxtest/api/CorpusRoundtripMain.cpp
+        ${PRIVATE_DIR}/mxtest/apirt/DirectionPlacement.cpp
+        ${PRIVATE_DIR}/mxtest/apirt/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apirt/NotationsOrder.cpp
+        ${PRIVATE_DIR}/mxtest/apirt/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
-        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.cpp
-        ${PRIVATE_DIR}/mxtest/corert/DirectionPlacement.h
         ${PRIVATE_DIR}/mxtest/corert/Fixer.cpp
         ${PRIVATE_DIR}/mxtest/corert/Fixer.h
-        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.cpp
-        ${PRIVATE_DIR}/mxtest/corert/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/import/Normalize.cpp
         ${PRIVATE_DIR}/mxtest/import/Normalize.h
         ${PRIVATE_DIR}/mxtest/import/DecimalFields.h

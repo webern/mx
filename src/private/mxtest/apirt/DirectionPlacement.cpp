@@ -2,10 +2,10 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-#include "mxtest/corert/DirectionPlacement.h"
+#include "mxtest/apirt/DirectionPlacement.h"
 
+#include "mxtest/apirt/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
-#include "mxtest/corert/NotationsOrder.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,7 +16,7 @@
 
 namespace mxtest
 {
-namespace corert
+namespace apirt
 {
 
 // One element child of a measure and the time where it sits, in divisions.
@@ -164,14 +164,14 @@ std::vector<DirectionPlacementItem> directionPlacementOfKind(const std::vector<D
 // not changed unless the whole measure is accepted.
 bool directionPlacementFixedEqual(mxpugi::xml_node expected, mxpugi::xml_node actual)
 {
-    if (!compareElements(expected, actual).isFailure)
+    if (!corert::compareElements(expected, actual).isFailure)
     {
         return true;
     }
     mxpugi::xml_document scratch;
     const mxpugi::xml_node copy = scratch.append_copy(expected);
     alignNotationsChildOrder(copy, actual);
-    return !compareElements(copy, actual).isFailure;
+    return !corert::compareElements(copy, actual).isFailure;
 }
 
 // True when the elements that are not directions, forwards or backups are equal on both sides, in
@@ -213,7 +213,7 @@ std::optional<std::vector<std::size_t>> directionPlacementMatch(const std::vecto
         for (std::size_t i = 0; i < expected.size(); ++i)
         {
             if (!taken[i] && directionPlacementSameTime(expected[i].time, a.time) &&
-                !compareElements(expected[i].node, a.node).isFailure)
+                !corert::compareElements(expected[i].node, a.node).isFailure)
             {
                 taken[i] = true;
                 order.push_back(i);
@@ -430,5 +430,5 @@ void alignDirectionPlacement(mxpugi::xml_node expected, mxpugi::xml_node actual)
     }
 }
 
-} // namespace corert
+} // namespace apirt
 } // namespace mxtest

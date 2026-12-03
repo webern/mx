@@ -8,7 +8,7 @@
 
 namespace mxtest
 {
-namespace corert
+namespace apirt
 {
 
 // When a staff has more than one voice, a <direction> can be written after any voice whose notes
@@ -34,10 +34,12 @@ namespace corert
 //
 // Any other difference leaves the expected measure as it was, so the comparison still reports it.
 //
-// Both documents must already be normalized for comparison (see normalizeForComparison), because
-// elements are matched with compareElements. Notes are matched the way alignNotationsChildOrder
-// allows, and an accepted measure also gets that alignment.
+// Only the mx::api round-trip harness uses this; the core round-trip compares strictly.
+//
+// Both documents must already be normalized for comparison (see corert::normalizeForComparison),
+// because elements are matched with corert::compareElements. Notes are matched the way
+// alignNotationsChildOrder allows, and an accepted measure also gets that alignment.
 void alignDirectionPlacement(mxpugi::xml_node expected, mxpugi::xml_node actual);
 
-} // namespace corert
+} // namespace apirt
 } // namespace mxtest

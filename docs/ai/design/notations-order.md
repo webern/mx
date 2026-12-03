@@ -128,8 +128,9 @@ side is left alone and the comparison reports the difference as before.
 
 ## Design
 
-`alignNotationsChildOrder(expected, actual)` lives in `src/private/mxtest/corert/NotationsOrder.cpp`
-next to `compareElements`, so the unit tests can call it.
+`alignNotationsChildOrder(expected, actual)` lives in `src/private/mxtest/apirt/NotationsOrder.cpp`,
+with the other normalizations that only the api round-trip uses. It matches children with
+`compareElements` from `src/private/mxtest/corert/Compare.cpp`, and the unit tests call it directly.
 
 - It walks both documents together, pairing element children by position the way `compareElements`
   does. It descends only into pairs with equal names, so it skips the parts where the documents

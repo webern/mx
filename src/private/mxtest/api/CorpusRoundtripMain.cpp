@@ -23,10 +23,10 @@
 #include "mx/api/MusicXml.h"
 #include "mx/core/Attribution.h"
 #include "mxpugi/mxpugi.hpp"
+#include "mxtest/apirt/DirectionPlacement.h"
+#include "mxtest/apirt/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
-#include "mxtest/corert/DirectionPlacement.h"
 #include "mxtest/corert/Fixer.h"
-#include "mxtest/corert/NotationsOrder.h"
 #include "mxtest/import/Normalize.h"
 
 #include <algorithm>
@@ -522,12 +522,12 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     // earlier voice with a <forward>. Where the source picked another voice than the api writer and
     // nothing else changed, adopt the written layout on the expected side (#587). This matches
     // elements by content, so it runs after the other normalizations.
-    mxtest::corert::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
+    mxtest::apirt::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
 
     // The api writes the children of <notations> in one fixed order. Where the source orders them
     // differently without changing which spanner ends or begins first, adopt the written order on
     // the expected side (#507). This matches children by content, so it runs last.
-    mxtest::corert::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
+    mxtest::apirt::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
 
     // Compare
     const auto fail = mxtest::corert::compareElements(expectedDoc.document_element(), actualDoc.document_element());
@@ -674,8 +674,8 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
 
     // The direction placement and <notations> alignments need the actual side, so the expected file
     // is written again with them applied.
-    mxtest::corert::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
-    mxtest::corert::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
+    mxtest::apirt::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
+    mxtest::apirt::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
     if (!expectedDoc.save_file(expectedPath.c_str()))
         std::cerr << "dump: failed to write " << expectedPath << "\n";
 }
