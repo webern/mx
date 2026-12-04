@@ -366,6 +366,11 @@ const Converter::EnumMap<core::LineType, api::LineType> Converter::lineType = {
     {core::LineType::wavy(), api::LineType::wavy},
 };
 
+const Converter::EnumMap<core::ShowFrets, api::ShowFrets> Converter::showFretsMap = {
+    {core::ShowFrets::numbers(), api::ShowFrets::numbers},
+    {core::ShowFrets::letters(), api::ShowFrets::letters},
+};
+
 const Converter::EnumMap<core::LineShape, api::TupletLineShape> Converter::lineShape = {
     {core::LineShape::straight(), api::TupletLineShape::straight},
     {core::LineShape::curved(), api::TupletLineShape::curved},
@@ -1913,6 +1918,16 @@ core::LineType Converter::convert(api::LineType value) const
 api::LineType Converter::convert(core::LineType value) const
 {
     return findApiItem(lineType, api::LineType::unspecified, value);
+}
+
+core::ShowFrets Converter::convert(api::ShowFrets value) const
+{
+    return findCoreItem(showFretsMap, core::ShowFrets::numbers(), value);
+}
+
+api::ShowFrets Converter::convert(core::ShowFrets value) const
+{
+    return findApiItem(showFretsMap, api::ShowFrets::unspecified, value);
 }
 
 core::LineShape Converter::convert(api::TupletLineShape value) const

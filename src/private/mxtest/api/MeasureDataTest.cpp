@@ -9,6 +9,7 @@
 #include "mx/api/MusicXml.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/file/MxFileRepository.h"
 
 using namespace std;
 using namespace mx::api;
@@ -354,6 +355,135 @@ TEST(staffTuningWithoutStaffLinesRoundTrip, MeasureData)
     const auto &outStaff = outScore.parts.front().measures.front().staves.front();
     CHECK_EQUAL(-1, outStaff.staffLines);
     CHECK(staff.staffTunings == outStaff.staffTunings);
+}
+
+T_END;
+
+// A guitar tablature staff with a capo on the third fret, showing its frets as letters, comes back
+// as it was set. The capo is written after the tunings, and show-frets is an attribute of
+// <staff-details>.
+TEST(capoAndShowFretsRoundTrip, MeasureData)
+{
+    ScoreData score;
+    score.parts.emplace_back();
+    auto &part = score.parts.back();
+    part.measures.emplace_back();
+    auto &measure = part.measures.back();
+    measure.staves.emplace_back();
+    auto &staff = measure.staves.back();
+    staff.staffLines = 6;
+    staff.staffTunings = {
+        makeStaffTuningForMeasureDataTest(1, Step::e, 2), makeStaffTuningForMeasureDataTest(2, Step::a, 2),
+        makeStaffTuningForMeasureDataTest(3, Step::d, 3), makeStaffTuningForMeasureDataTest(4, Step::g, 3),
+        makeStaffTuningForMeasureDataTest(5, Step::b, 3), makeStaffTuningForMeasureDataTest(6, Step::e, 4)};
+    staff.capo = 3;
+    staff.showFrets = ShowFrets::letters;
+    staff.voices[0].notes.emplace_back();
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<staff-details show-frets=\"letters\">") != std::string::npos);
+    const auto lastTuning = xml.find("<staff-tuning line=\"6\">");
+    const auto capo = xml.find("<capo>3</capo>");
+    REQUIRE(lastTuning != std::string::npos);
+    REQUIRE(capo != std::string::npos);
+    CHECK(lastTuning < capo);
+
+    const auto outScore = mxtest::fromXml(xml);
+    REQUIRE(1 == outScore.parts.size());
+    REQUIRE(1 == outScore.parts.front().measures.size());
+    REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
+    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+    REQUIRE(outStaff.capo.has_value());
+    CHECK_EQUAL(3, *outStaff.capo);
+    CHECK(ShowFrets::letters == outStaff.showFrets);
+    CHECK(staff.staffTunings == outStaff.staffTunings);
+}
+
+T_END;
+
+// A capo or a show-frets choice is enough on its own to write <staff-details>.
+TEST(capoAndShowFretsWithoutOtherStaffDetails, MeasureData)
+{
+    for (const bool isCapo : {true, false})
+    {
+        ScoreData score;
+        score.parts.emplace_back();
+        auto &part = score.parts.back();
+        part.measures.emplace_back();
+        auto &measure = part.measures.back();
+        measure.staves.emplace_back();
+        auto &staff = measure.staves.back();
+        if (isCapo)
+        {
+            staff.capo = 2;
+        }
+        else
+        {
+            staff.showFrets = ShowFrets::numbers;
+        }
+        staff.voices[0].notes.emplace_back();
+
+        const auto xml = mxtest::toXml(score);
+        CHECK(xml.find("<staff-details") != std::string::npos);
+        CHECK(xml.find("<staff-lines>") == std::string::npos);
+
+        const auto outScore = mxtest::fromXml(xml);
+        REQUIRE(1 == outScore.parts.size());
+        REQUIRE(1 == outScore.parts.front().measures.size());
+        REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
+        const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+        CHECK(staff.capo == outStaff.capo);
+        CHECK(staff.showFrets == outStaff.showFrets);
+    }
+}
+
+T_END;
+
+// A staff without a capo or a show-frets choice does not write either one.
+TEST(capoAndShowFretsAbsentByDefault, MeasureData)
+{
+    ScoreData score;
+    score.parts.emplace_back();
+    auto &part = score.parts.back();
+    part.measures.emplace_back();
+    auto &measure = part.measures.back();
+    measure.staves.emplace_back();
+    auto &staff = measure.staves.back();
+    staff.staffLines = 6;
+    staff.voices[0].notes.emplace_back();
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<capo>") == std::string::npos);
+    CHECK(xml.find("show-frets") == std::string::npos);
+
+    const auto outScore = mxtest::fromXml(xml);
+    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+    CHECK(!outStaff.capo.has_value());
+    CHECK(ShowFrets::unspecified == outStaff.showFrets);
+}
+
+T_END;
+
+// The read path against real files: the guitar staff of BrookeWestSample.xml has a capo on the
+// fourth fret, and the last staff of ly71e_TabStaves.xml shows its frets as letters.
+TEST(capoAndShowFretsFromCorpus, MeasureData)
+{
+    const auto brookeWest = mxtest::MxFileRepository::loadFile("BrookeWestSample.xml");
+    REQUIRE(2 == brookeWest.parts.size());
+    REQUIRE(!brookeWest.parts.at(1).measures.empty());
+    REQUIRE(!brookeWest.parts.at(1).measures.front().staves.empty());
+    const auto &guitarStaff = brookeWest.parts.at(1).measures.front().staves.front();
+    REQUIRE(guitarStaff.capo.has_value());
+    CHECK_EQUAL(4, *guitarStaff.capo);
+    CHECK(ShowFrets::unspecified == guitarStaff.showFrets);
+
+    const auto tabStaves = mxtest::MxFileRepository::loadFile("ly71e_TabStaves.xml");
+    REQUIRE(8 == tabStaves.parts.size());
+    REQUIRE(!tabStaves.parts.at(6).measures.empty());
+    REQUIRE(!tabStaves.parts.at(6).measures.front().staves.empty());
+    const auto &letterStaff = tabStaves.parts.at(6).measures.front().staves.front();
+    CHECK(ShowFrets::letters == letterStaff.showFrets);
+    CHECK(!letterStaff.capo.has_value());
 }
 
 T_END;

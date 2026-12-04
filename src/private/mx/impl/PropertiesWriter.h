@@ -11,6 +11,7 @@
 #include "mx/api/KeyData.h"
 #include "mx/api/LineDetailData.h"
 #include "mx/api/PartSymbolData.h"
+#include "mx/api/StaffData.h"
 #include "mx/api/StaffTuningData.h"
 #include "mx/api/TimeChoice.h"
 #include "mx/api/TransposeData.h"
@@ -21,7 +22,6 @@
 #include "mx/impl/DiagnosticsContext.h"
 
 #include <optional>
-#include <span>
 
 namespace mx
 {
@@ -65,12 +65,7 @@ class PropertiesWriter
     // <time number="N"> override.
     void writeTime(const api::TimeChoice &value, int staffIndex);
     void writeNumStaves(int value);
-    void writeStaffDetails(int staffIndex, int staffLines);
-    void writeStaffDetails(int staffIndex, int staffLines, double staffSize);
-    void writeStaffDetails(int staffIndex, int staffLines, double staffSize, double staffScaling);
-    void writeStaffDetails(int staffIndex, int staffLines, double staffSize, double staffScaling,
-                           std::span<const api::StaffTuningData> staffTunings,
-                           std::span<const api::LineDetailData> lineDetails);
+    void writeStaffDetails(int staffIndex, const api::StaffData &inStaff);
     void writeClef(int staffIndex, const api::ClefData &inClefData);
     void writePartSymbol(const api::PartSymbolData &inPartSymbolData);
     void writeTranspose(int staffIndex, const api::TransposeData &inTransposeData);
