@@ -298,6 +298,7 @@ class NoteData
     // measure. MusicXML's <forward> and <backup> tags will be automatically placed into the
     // MusicXML as required to facilitate the correct timing of notes based on their
     // tickTimePosition values.
+    // See ScoreData::ticksPerQuarter for the tick scale.
     int tickTimePosition;
     DurationData durationData;
 

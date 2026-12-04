@@ -161,11 +161,16 @@ class ScoreData
     std::vector<PartData> parts;
     std::vector<PartGroupData> partGroups;
 
-    /// The score's time resolution: how many `tickTimePosition`/duration ticks make up one
-    /// quarter note. Corresponds to the `<divisions>` MusicXML element. Choose a value with
-    /// enough factors for the durations you need (the default accommodates tuplets through
-    /// septuplets). Zero means the score does not have a time resolution: no durations exist
-    /// anywhere, and no `<divisions>` is written.
+    /// The score's time resolution: how many ticks make up one quarter note. Every
+    /// `tickTimePosition` and duration in the score uses this one scale. MusicXML's `<divisions>`
+    /// is per part and can change from measure to measure; when reading, mx uses the least common
+    /// multiple of every `<divisions>` in the file and converts each part to it. When writing,
+    /// every part gets this one value. A file whose parts use different `<divisions>` therefore
+    /// reads and writes back with one `<divisions>` and rescaled durations; the music is the same.
+    ///
+    /// Choose a value with enough factors for the durations you need (the default accommodates
+    /// tuplets through septuplets). Zero means the score does not have a time resolution: no
+    /// durations exist anywhere, and no `<divisions>` is written.
     int ticksPerQuarter;
 
     /// Specifies page breaks, system breaks, and changes to system and page layout. Global/default page and
