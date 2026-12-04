@@ -295,6 +295,8 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.h)
 
@@ -327,6 +329,8 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/api/CorpusRoundtripMain.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp

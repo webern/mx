@@ -943,3 +943,28 @@ lysuite/ly42b_MultiVoice_MidMeasureClefChange.xml
 # was written at the start of the measure; it is now written at its tick.
 lysuite/ly14a_StaffDetails_LineChanges.xml
 lysuite/ly22b_Staff_Notestyles.xml
+# Unblocked by the divisions conversion in the api round-trip comparison. These sources declare
+# different <divisions> in different parts, or change it partway through a part, and mx writes one
+# value for the whole score with every length converted to it.
+lysuite/ly03c_Rhythm_DivisionChange.xml
+lysuite/ly71e_TabStaves.xml
+mjbsuite/FreezingSmall.xml
+mjbsuite/OctoberXML.xml
+mjbsuite/ezinar.xml
+mjbsuite/freezing.old.xml
+mjbsuite/freezing.xml
+mjbsuite/krz_v40.xml
+logicpro/logic01a_homoSapiens.xml
+ksuite/Bombe.xml
+recsuite/ActorPreludeSample.xml
+recsuite/BeetAnGeSample.xml
+recsuite/BrahWiMeSample.xml
+recsuite/DebuMandSample.xml
+recsuite/FaurReveSample.xml
+recsuite/MozaChloSample.xml
+recsuite/MozaVeilSample.xml
+recsuite/MozartTrio.xml
+foundsuite/O_Holy_Night-Adam-1871.xml
+foundsuite/O_Holy_Night.xml
+foundsuite/Schubert_der_Mueller.xml
+foundsuite/Silent_Night_Young_1.xml

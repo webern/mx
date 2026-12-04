@@ -24,6 +24,7 @@
 #include "mx/core/Attribution.h"
 #include "mxpugi/mxpugi.hpp"
 #include "mxtest/apiroundtrip/DirectionPlacement.h"
+#include "mxtest/apiroundtrip/Divisions.h"
 #include "mxtest/apiroundtrip/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
@@ -494,6 +495,11 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     mxtest::corert::Fixer fixer(absolutePath);
     fixer.applyToExpected(expectedDoc);
 
+    // mx::api uses one divisions value for the whole score and writes every length in it. Convert
+    // the expected side to that scale, exactly and without mx's help, so a length that mx fails to
+    // convert still fails (#586). This runs before every step that compares times or content.
+    mxtest::apiroundtrip::normalizeDivisions(expectedDoc.document_element());
+
     // The api re-emits <encoding> children in canonical order; treat that order as
     // insignificant by canonicalizing both sides before comparing (#220).
     canonicalizeEncodingChildOrder(expectedDoc.document_element());
@@ -611,6 +617,7 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
     mxtest::corert::normalizeForComparison(expectedDoc);
     mxtest::corert::Fixer fixer(absolutePath);
     fixer.applyToExpected(expectedDoc);
+    mxtest::apiroundtrip::normalizeDivisions(expectedDoc.document_element());
     canonicalizeEncodingChildOrder(expectedDoc.document_element());
     collapseEqualPageMargins(expectedDoc.document_element());
     moveLeadingPrintFirst(expectedDoc.document_element());
