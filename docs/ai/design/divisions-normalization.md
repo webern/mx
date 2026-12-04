@@ -39,11 +39,11 @@ part of this design.
 A score whose parts use different divisions comes back with one value everywhere and every length
 rescaled. The music is the same, but the text differs, so the strict comparison fails. In the corpus
 (853 eligible files), 20 files declare different divisions in different parts and 3 change
-divisions within a part; one file does both, so 22 files are affected. Issue #586 counted 18 with a
-narrower rule. None of them is pinned, and none can be.
+divisions within a part; one file does both, so 22 files are affected. None of them is pinned, and
+none can be.
 
 The fix cannot be a relaxed comparison. A bug in the harness must not hide a bug in the product, and
-one such bug is open: the reader copies a `<direction>` or `<harmony>` `<offset>` as written,
+one such bug exists: the reader copies a `<direction>` or `<harmony>` `<offset>` as written,
 in the part's divisions, instead of converting it to the score clock (#590). A normalization that
 borrowed the reader's conversion, or that skipped offsets, would make that bug invisible.
 
@@ -51,7 +51,8 @@ borrowed the reader's conversion, or that skipped offsets, would make that bug i
 
 Before comparing, the harness converts the expected side to the score scale, the way a careful
 person would by hand: compute S, walk each part tracking D, multiply every length by S / D, and set
-every `<divisions>` to S. The written side is never touched, and the harness uses no `mx::impl` code.
+every `<divisions>` to S. The written side is never touched, and the harness does not use `mx::impl`
+code.
 
 ```xml
 <!-- source, part P1, D = 8, S = 24 -->      <!-- expected side after the rescale -->
@@ -60,15 +61,15 @@ every `<divisions>` to S. The written side is never touched, and the harness use
 <note>...<duration>8</duration>              <note>...<duration>24</duration>
 ```
 
-Today mx writes `<offset>4</offset>` there, so this part fails at the offset until #590 is fixed.
+Because of #590, mx writes `<offset>4</offset>` there, so the comparison fails at the offset.
 
 The rescale is all or nothing per document, and exact only. If any step would need rounding or
-guessing, the harness leaves the expected side exactly as it was, and the file fails as it does
-today.
+guessing, the harness leaves the expected side exactly as it was, and the comparison reports the
+difference.
 
 The set of lengths comes from the MusicXML XSD. The harness keeps the list in code and a unit test
 derives the same set from `docs/musicxml-4.0-ed15c23.xsd`, so an item the list misses is a test
-failure. The current set:
+failure. The set:
 
 | Item                        | Owner elements                          | Kind        |
 |-----------------------------|-----------------------------------------|-------------|
@@ -99,12 +100,12 @@ declines (leaves the document alone) when:
 
 - any `<divisions>` is not a positive integer. The reader rounds a decimal such as 2.5 to an
   integer, which moves notes in time; the harness does not copy that approximation, so the file
-  keeps failing and the rounding stays visible. The corpus has zero decimal `<divisions>`.
+  fails the comparison and the rounding stays visible. The corpus has zero decimal `<divisions>`.
 - S exceeds the `int` range. The reader then falls back to the largest value and rounds lengths in
   the other parts, which again is an approximation the comparison should report. The corpus has zero
   such files.
 
-A document without any `<divisions>`, or where every D already equals S, is left alone, which
+A document without any `<divisions>`, or where every D equals S, is left alone, which
 covers most of the corpus.
 
 ### The walk
@@ -112,11 +113,12 @@ covers most of the corpus.
 Each part is walked in document order with its own D, starting unknown. A `<divisions>` sets D, even
 mid-measure. For `score-partwise` that is each `<part>` in turn; for `score-timewise` it is each
 `<measure>` in turn, with D kept per part `id` across measures (timewise sources round-trip as
-timewise; none of them mixes divisions today).
+timewise; no timewise corpus file mixes divisions).
 
-- A length is multiplied by S / D using exact decimal arithmetic. The result must be an integer that
-  fits an `int`, since api ticks are `int`; otherwise the harness declines. A source length that is a
-  decimal, such as a duration of 1.5 at D = 2 with S = 4, becomes the integer 3 and is accepted.
+- A length is multiplied by S / D using exact decimal arithmetic. The result must be an integer
+  that fits an `int`, since api ticks are `int`; otherwise the harness declines. A source length
+  that is a decimal, such as a duration of 1.5 at D = 2 with S = 4, becomes the integer 3 and is
+  accepted.
 - A length in a part whose D equals S is left as written and not checked.
 - A length before the part's first `<divisions>` has an unknown D. MusicXML does not define it, so
   the harness declines. (The reader assumes S; copying that would hide a product guess.)
@@ -131,7 +133,7 @@ the expected side identical to the source.
 ### Later `<divisions>`
 
 After the rescale every `<divisions>` holds S. The first one in each part stays, matching what the
-writer emits. Every later one now restates the value in effect and is redundant, and the writer
+writer emits. Every later one restates the value in effect and is redundant, and the writer
 never writes one, so the harness removes it, then removes an `<attributes>` that is left
 without children or attributes. Without this the 3 files that change divisions within a part
 (`lysuite/ly03c_Rhythm_DivisionChange.xml` 1, 8, 38; `logicpro/logic01a_homoSapiens.xml` 10, 20;
@@ -170,10 +172,10 @@ In `runRoundtrip` (`src/private/mxtest/api/CorpusRoundtripMain.cpp`) the rescale
 expected-side step.
 
 - After normalization, because whitespace is gone and text values parse cleanly. The decimal-zero
-  and comma rules do not touch these fields, and the comparison already compares numbers by value.
+  and comma rules do not touch these fields, and the comparison compares numbers by value.
 - After the fixups, because a fixup changes the source into what mx reads, and the rescale must
   start from that.
-- Before the alignments that read time, such as `alignDirectionPlacement` (#588), which computes
+- Before the alignments that read time, such as `alignDirectionPlacement`, which computes
   positions from durations and offsets, and `alignNotationsChildOrder`, which matches children by
   content. Both need the two sides on one scale.
 
@@ -184,7 +186,8 @@ the comparison sees.
 
 The tests live in `src/private/mxtest/api/DivisionsCompareTest.cpp` and run in `mxtest`. Most pair a
 small hand-written source with a hand-written written side, run `normalizeDivisions` on the source,
-and call `compareElements`. They do not use the product, so they hold before and after #590.
+and call `compareElements`. They do not use the product, so a product bug cannot change their
+result.
 
 - #590, direction: parts with D = 8 and D = 24 (S = 24), an `<offset>` of 4 in the first part. A
   written side that converts every duration but keeps `<offset>4</offset>` fails at that offset; one
@@ -192,37 +195,36 @@ and call `compareElements`. They do not use the product, so they hold before and
 - The same pair for a `<harmony>` offset, a `<sound>` offset and a `<listening>` offset.
 - Every other length in the table, rescaled once.
 - A part where D equals S stays identical to the source.
-- Mid-part change: D goes 1 then 8; durations before the change are multiplied by 8, those after are
-  kept, the later `<divisions>` is removed with its now empty `<attributes>`, and an `<attributes>`
-  that also holds a `<key>` keeps the key.
+- Mid-part change: D goes 1 then 8; durations before the change are multiplied by 8, those after
+  are kept, the later `<divisions>` is removed with the `<attributes>` it leaves empty, and an
+  `<attributes>` that also holds a `<key>` keeps the key.
 - Declines leave the source identical: a decimal `<divisions>`, an S beyond `int`, a length before
   the first `<divisions>`, a declaration that differs from D.
 - Timewise: two parts with different divisions across two measures.
 - The XSD completeness test described above.
 
 One test uses the product. It reads a two-part score with an offset in the part whose divisions
-differ, writes it through `mx::api`, normalizes the source, and asserts the comparison fails at that
-`<offset>`. The #590 fix changes this assertion to a pass.
+differ, writes it through `mx::api`, normalizes the source, and asserts that the comparison fails
+at that `<offset>`, which is how the harness shows #590.
 
 ### Corpus
 
-CI runs only pinned files, and none of the 22 files is pinned, so the gate does not change. In
-discovery mode the 22 files stop failing on `<divisions>` and `<duration>`.
+CI runs only pinned files, and none of the 22 files is pinned. In discovery mode the rescale
+removes their `<divisions>` and `<duration>` differences.
 
-Seven hold direction
-offsets in parts whose D differs from S, and those fail at `<offset>` until #590 is fixed (or earlier
-on unrelated differences): `mjbsuite/FreezingSmall.xml` (35 offsets), `mjbsuite/freezing.xml` (216),
-`mjbsuite/freezing.old.xml` (216), `mjbsuite/krz_v40.xml` (64), `recsuite/ActorPreludeSample.xml`
-(201), `recsuite/DebuMandSample.xml` (12) and `recsuite/MozartTrio.xml` (3). Files that pass are
-pinned; these seven stay unpinned. No corpus file has a harmony, sound or listening offset in such a
+Seven of them hold direction offsets in parts whose D differs from S, so #590 makes them fail at
+`<offset>` (or earlier, on unrelated differences): `mjbsuite/FreezingSmall.xml` (35 offsets),
+`mjbsuite/freezing.xml` (216), `mjbsuite/freezing.old.xml` (216), `mjbsuite/krz_v40.xml` (64),
+`recsuite/ActorPreludeSample.xml` (201), `recsuite/DebuMandSample.xml` (12) and
+`recsuite/MozartTrio.xml` (3). No corpus file has a harmony, sound or listening offset in such a
 part, so those cases are covered by the unit tests only.
 
 ## Plan
 
 1. One PR: this doc, `src/private/mxtest/apiroundtrip/Divisions.cpp` and its header, the unit
    tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
-   `mxtest-api-roundtrip`, and pins for corpus files that newly pass. The same PR renames the harness directory
-   `src/private/mxtest/apirt/` to `src/private/mxtest/apiroundtrip/`.
+   `mxtest-api-roundtrip`, and pins for the corpus files that pass. The seven files above stay
+   unpinned.
 2. The #590 fix follows, with the product test flipped to a pass and any of the seven files that
    then pass pinned.
 
