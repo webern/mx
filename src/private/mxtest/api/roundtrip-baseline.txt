@@ -949,13 +949,3 @@ lysuite/ly22b_Staff_Notestyles.xml
 # source the same way (normalizeDivisions).
 lysuite/ly03c_Rhythm_DivisionChange.xml
 lysuite/ly71e_TabStaves.xml
-
-# Parts with different divisions and a direction or harmony <offset>, which mx converts to the
-# score's ticks like every duration.
-mjbsuite/FreezingSmall.xml
-mjbsuite/freezing.xml
-mjbsuite/freezing.old.xml
-mjbsuite/krz_v40.xml
-recsuite/ActorPreludeSample.xml
-recsuite/DebuMandSample.xml
-recsuite/MozartTrio.xml
