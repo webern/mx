@@ -690,11 +690,10 @@ TEST(fieldListMatchesXsd, DivisionsCompare)
 
 T_END
 
-// The product, for real: mx reads a harmony offset in the part at 4 divisions and writes it under
-// the score's 12 without converting it (#590), so the comparison fails at that offset. The other
-// part, already at 12, matches. When #590 is fixed, the first part matches too and this test should
-// change to expect that.
-TEST(productHarmonyOffsetCaught, DivisionsCompare)
+// The product, for real: mx reads a harmony offset in the part at 4 divisions, converts it to the
+// score's 12 like every duration, and writes it under the score's <divisions>. Both parts match the
+// converted source.
+TEST(productHarmonyOffsetConverted, DivisionsCompare)
 {
     using namespace divisionsCompareTest;
     std::istringstream stream{chordsScore()};
@@ -729,9 +728,7 @@ TEST(productHarmonyOffsetCaught, DivisionsCompare)
 
     const auto p1 = mxtest::corert::compareElements(expectedP1, actualP1);
     INFO(p1.detail);
-    CHECK(p1.isFailure);
-    CHECK(p1.detail.find("/harmony/offset:") != std::string::npos);
-    CHECK(p1.detail.find("expected '6'") != std::string::npos);
+    CHECK(!p1.isFailure);
 }
 
 T_END

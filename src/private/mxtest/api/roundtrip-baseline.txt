@@ -949,3 +949,22 @@ lysuite/ly22b_Staff_Notestyles.xml
 # source the same way (normalizeDivisions).
 lysuite/ly03c_Rhythm_DivisionChange.xml
 lysuite/ly71e_TabStaves.xml
+
+# Files that pass the api round trip.
+cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml
+cuthbertsuite/01h-Pitches-TurkishPersian.musicxml
+cuthbertsuite/11i-TimeSignatures-Alternate.musicxml
+cuthbertsuite/13e-KeySignatures-Cancel.musicxml
+cuthbertsuite/33k-Tie-Types.musicxml
+cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml
+foundsuite/Deutscher Tanz D.820.1.xml
+ksuite/k009a_Slurs.xml
+ksuite/k012a_Tempo_Markings.xml
+ksuite/temp.xml
+lysuite/ly41e_StaffGroups_InstrumentNames_Linebroken.xml
+synthetic/arrow-style.3.0.xml
+synthetic/arrowhead.3.1.xml
+synthetic/bass.4.0.xml
+synthetic/circular-arrow.3.0.xml
+synthetic/group-symbol.3.0.xml
+synthetic/per-minute.3.0.xml

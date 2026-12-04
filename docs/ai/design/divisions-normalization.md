@@ -1,6 +1,7 @@
 # Divisions in the api round trip
 
-Tracking issues: webern/mx#586 (the comparison), webern/mx#590 (the reader bug it must expose).
+Tracking issues: webern/mx#586 (the comparison), webern/mx#590 (an example of the bugs it must
+expose).
 
 ## Background
 
@@ -42,10 +43,10 @@ rescaled. The music is the same, but the text differs, so the strict comparison 
 divisions within a part; one file does both, so 22 files are affected. The comparison
 fails each of them on `<divisions>` and `<duration>` alone.
 
-The fix cannot be a relaxed comparison. A bug in the harness must not hide a bug in the product, and
-one such bug exists: the reader copies a `<direction>` or `<harmony>` `<offset>` as written,
-in the part's divisions, instead of converting it to the score clock (#590). A normalization that
-borrowed the reader's conversion, or that skipped offsets, would make that bug invisible.
+The fix cannot be a relaxed comparison. A bug in the harness must not hide a bug in the product. One
+example is a reader that copies a `<direction>` or `<harmony>` `<offset>` as written, in the part's
+divisions, instead of converting it to the score clock (#590). A normalization that borrowed the
+reader's conversion, or that skipped offsets, would make that kind of bug invisible.
 
 ## Solution
 
@@ -61,7 +62,8 @@ code.
 <note>...<duration>8</duration>              <note>...<duration>24</duration>
 ```
 
-Because of #590, mx writes `<offset>4</offset>` there, so the comparison fails at the offset.
+A written side that keeps `<offset>4</offset>` there fails at the offset, so the comparison reports
+an offset that mx did not convert.
 
 The rescale is all or nothing per document, and exact only. If any step would need rounding or
 guessing, the harness leaves the expected side exactly as it was, and the comparison reports the
@@ -189,9 +191,9 @@ small hand-written source with a hand-written written side, run `normalizeDivisi
 and call `compareElements`. They do not use the product, so a product bug cannot change their
 result.
 
-- #590, direction: parts with D = 8 and D = 24 (S = 24), an `<offset>` of 4 in the first part. A
-  written side that converts every duration but keeps `<offset>4</offset>` fails at that offset; one
-  with `<offset>12</offset>` passes.
+- Unconverted offset (#590), direction: parts with D = 8 and D = 24 (S = 24), an `<offset>` of 4 in
+  the first part. A written side that converts every duration but keeps `<offset>4</offset>` fails
+  at that offset; one with `<offset>12</offset>` passes.
 - The same pair for a `<harmony>` offset, a `<sound>` offset and a `<listening>` offset.
 - Every other length in the table, rescaled once.
 - A part where D equals S stays identical to the source.
@@ -203,9 +205,9 @@ result.
 - Timewise: two parts with different divisions across two measures.
 - The XSD completeness test described above.
 
-One test uses the product. It reads a two-part score with an offset in the part whose divisions
-differ, writes it through `mx::api`, normalizes the source, and asserts that the comparison fails
-at that `<offset>`, which is how the harness shows #590.
+One test uses the product. It reads a two-part score with a harmony offset in the part whose
+divisions differ, writes it through `mx::api`, normalizes the source, and asserts that the
+comparison passes. That holds only when mx converts the offset to the score's ticks.
 
 ### Corpus
 
@@ -216,8 +218,8 @@ passes when every length converts exactly and the api keeps everything else in i
 - A part that changes divisions partway through, such as `lysuite/ly03c_Rhythm_DivisionChange.xml`,
   because every length converts to S and the later `<divisions>` are removed.
 
-A file with a direction offset in a part whose D differs from S fails at that `<offset>` because of
-#590, unless it fails earlier on an unrelated difference. Seven files have such offsets:
+A file with a direction offset in a part whose D differs from S passes only when mx converts that
+offset (#590). Seven files have such offsets:
 `mjbsuite/FreezingSmall.xml` (35 offsets), `mjbsuite/freezing.xml` (216),
 `mjbsuite/freezing.old.xml` (216), `mjbsuite/krz_v40.xml` (64), `recsuite/ActorPreludeSample.xml`
 (201), `recsuite/DebuMandSample.xml` (12) and `recsuite/MozartTrio.xml` (3). No corpus file has a
@@ -229,7 +231,7 @@ only.
 1. One PR: this doc, `src/private/mxtest/apiroundtrip/Divisions.cpp` and its header, the unit
    tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
    `mxtest-api-roundtrip`, and pins for the corpus files that pass.
-2. The #590 fix follows, with the product test flipped to a pass and pins for the files that then
-   pass.
+2. The #590 fix: mx converts direction and harmony offsets to the score's ticks on read, the
+   product test asserts a pass, and the files that then pass are pinned.
 
 Recording per-part divisions in the api, and any other product change, is outside this design.

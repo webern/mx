@@ -42,6 +42,8 @@ class DirectionReader
     mx::api::DirectionData initializeData();
     void report(api::Severity severity, api::DiagnosticCode code, std::string message) const;
     void reportRounded(const char *name, double value, int rounded) const;
+    // Converts an <offset> from the part's divisions to the score's ticks, reporting any rounding.
+    int convertOffset(double divisions) const;
     void parseOffset();
     void parsePlacement();
     void parseSystemRelation();

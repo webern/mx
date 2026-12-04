@@ -15,6 +15,8 @@
 #include "mxtest/file/Path.h"
 
 #include <algorithm>
+#include <optional>
+#include <utility>
 
 using namespace std;
 using namespace mx::api;
@@ -1234,6 +1236,140 @@ TEST(WedgeNienteCircleEquality, DirectionData)
     CHECK(stop != circledStop);
     circledStop.nienteCircle = Bool::unspecified;
     CHECK(stop == circledStop);
+}
+
+T_END;
+
+// A part at 1 division and a part at 3 give the score 3 ticks per quarter. An <offset> in the first
+// part is in its own divisions, so it reads as three times as many ticks, and it is written that
+// way under the score's <divisions>.
+TEST(OffsetIsInScoreTicks, DirectionData)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      <harmony><root><root-step>C</root-step></root><kind>major</kind><offset>1</offset></harmony>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+      <direction><direction-type><words>a</words></direction-type><offset>-1</offset></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>3</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>12</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto offsetsOf = [](const ScoreData &score) {
+        const auto &directions = score.parts.front().measures.front().staves.front().directions;
+        std::optional<int> harmonyOffset;
+        std::optional<int> wordsOffset;
+        for (const auto &direction : directions)
+        {
+            if (!direction.chords.empty())
+            {
+                harmonyOffset = direction.offset;
+            }
+            else if (!direction.directionTypes.empty())
+            {
+                wordsOffset = direction.offset;
+            }
+        }
+        return std::make_pair(harmonyOffset, wordsOffset);
+    };
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(3, score.ticksPerQuarter);
+    const auto read = offsetsOf(score);
+    REQUIRE(read.first.has_value());
+    CHECK_EQUAL(3, *read.first);
+    REQUIRE(read.second.has_value());
+    CHECK_EQUAL(-3, *read.second);
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<divisions>3</divisions>") != std::string::npos);
+    CHECK(written.find("<divisions>1</divisions>") == std::string::npos);
+    CHECK(written.find("<offset>3</offset>") != std::string::npos);
+    CHECK(written.find("<offset>-3</offset>") != std::string::npos);
+    CHECK(written.find("<offset>1</offset>") == std::string::npos);
+    CHECK(written.find("<offset>-1</offset>") == std::string::npos);
+
+    const auto reread = mxtest::fromXml(written);
+    CHECK_EQUAL(3, reread.ticksPerQuarter);
+    const auto rereadOffsets = offsetsOf(reread);
+    REQUIRE(rereadOffsets.first.has_value());
+    CHECK_EQUAL(3, *rereadOffsets.first);
+    REQUIRE(rereadOffsets.second.has_value());
+    CHECK_EQUAL(-3, *rereadOffsets.second);
+}
+
+T_END;
+
+// A part that changes <divisions> converts each <offset> by the divisions in effect where it
+// stands. The first part starts at 1 division and changes to 2 in measure 2, then back to 1 in the
+// middle of measure 3; the second part is at 2, so the score has 2 ticks per quarter.
+TEST(OffsetFollowsDivisionsChange, DirectionData)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <attributes><divisions>2</divisions></attributes>
+      <direction><direction-type><words>a</words></direction-type><offset>1</offset></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note>
+      <attributes><divisions>1</divisions></attributes>
+      <direction><direction-type><words>b</words></direction-type><offset>1</offset></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(2, score.ticksPerQuarter);
+    const auto &measures = score.parts.front().measures;
+    REQUIRE(measures.size() == 3);
+
+    const auto &second = measures.at(1).staves.front().directions;
+    REQUIRE(second.size() == 1);
+    REQUIRE(second.front().offset.has_value());
+    CHECK_EQUAL(1, *second.front().offset);
+
+    const auto &third = measures.at(2).staves.front().directions;
+    REQUIRE(third.size() == 1);
+    CHECK_EQUAL(4, third.front().tickTimePosition);
+    REQUIRE(third.front().offset.has_value());
+    CHECK_EQUAL(2, *third.front().offset);
 }
 
 T_END;

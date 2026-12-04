@@ -50,14 +50,15 @@ struct DirectionData
     // alone.
     Bool directive;
 
-    // The source's <offset>, in divisions, or absent when the source did not have one. An <offset>
+    // How far the direction is drawn from its anchor, in the score's ticks
+    // (ScoreData::ticksPerQuarter), like tickTimePosition; absent when there is no <offset>. It is
+    // written as an <offset> under the score's <divisions>, which equals ticksPerQuarter. An offset
     // nudges only where the direction is *drawn*, shifting it away from the note it is anchored to;
     // it does not move that anchor. tickTimePosition holds the anchor -- the musical location the
     // direction belongs to -- so the drawn position is tickTimePosition + offset.
     //
-    // This field exists for round-trip fidelity: leave it absent when authoring and set
-    // tickTimePosition to where the direction belongs. The reader fills it in only to keep an
-    // <offset> already present in the source.
+    // Leave it absent when authoring and set tickTimePosition to where the direction belongs. The
+    // reader fills it in from an <offset> in the file it reads.
     //
     // MusicXML Documentation: An offset is represented in terms of divisions, and indicates where
     // the direction will appear relative to the current musical location. This affects the visual
