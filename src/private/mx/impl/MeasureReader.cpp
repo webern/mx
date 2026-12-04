@@ -1425,7 +1425,8 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
     for (const auto &staffDetails : inMxAttributes.staffDetails())
     {
         if (!staffDetails.group().has_value() && !staffDetails.staffSize().has_value() &&
-            staffDetails.staffTuning().empty())
+            staffDetails.staffTuning().empty() && !staffDetails.capo().has_value() &&
+            !staffDetails.showFrets().has_value())
         {
             continue;
         }
@@ -1451,7 +1452,8 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
         // are the ones that carry into the following measures.
         const int tick = std::max(0, myCurrentCursor.tickTimePosition);
         const bool isAlreadyRead = staffData.staffLines >= 0 || staffData.staffSize >= 0.0 ||
-                                   !staffData.staffTunings.empty() || !staffData.lineDetails.empty();
+                                   !staffData.staffTunings.empty() || !staffData.lineDetails.empty() ||
+                                   staffData.capo.has_value() || staffData.showFrets != api::ShowFrets::unspecified;
         if (isAlreadyRead && staffData.staffDetailsTickTimePosition != tick)
         {
             myDiagnostics.report(
@@ -1462,6 +1464,8 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
             staffData.staffLines = api::VALUE_UNSPECIFIED;
             staffData.lineDetails.clear();
             staffData.staffTunings.clear();
+            staffData.capo.reset();
+            staffData.showFrets = api::ShowFrets::unspecified;
             staffData.staffSize = api::DOUBLE_UNSPECIFIED;
             staffData.staffScaling = api::DOUBLE_UNSPECIFIED;
         }
@@ -1507,6 +1511,14 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
                 readTuningGroup(staffTuning.tuning(), myConverter, outTuning);
                 staffData.staffTunings.emplace_back(outTuning);
             }
+        }
+        if (staffDetails.capo().has_value())
+        {
+            staffData.capo = staffDetails.capo()->value();
+        }
+        if (staffDetails.showFrets().has_value())
+        {
+            staffData.showFrets = myConverter.convert(*staffDetails.showFrets());
         }
         if (staffDetails.staffSize().has_value())
         {

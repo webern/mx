@@ -329,38 +329,26 @@ void PropertiesWriter::writeNumStaves(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines)
-{
-    writeStaffDetails(staffIndex, staffLines, api::DOUBLE_UNSPECIFIED, api::DOUBLE_UNSPECIFIED);
-}
-
-void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines, double staffSize)
-{
-    writeStaffDetails(staffIndex, staffLines, staffSize, api::DOUBLE_UNSPECIFIED);
-}
-
-void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines, double staffSize, double staffScaling)
-{
-    writeStaffDetails(staffIndex, staffLines, staffSize, staffScaling, {}, {});
-}
-
-void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines, double staffSize, double staffScaling,
-                                         std::span<const api::StaffTuningData> staffTunings,
-                                         std::span<const api::LineDetailData> lineDetails)
+void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffData &inStaff)
 {
     core::StaffDetails staffDetails{};
+    Converter converter;
 
     if (staffIndex >= 0)
     {
         staffDetails.setNumber(core::StaffNumber{staffIndex + 1});
     }
 
-    if (staffLines >= 0)
+    if (inStaff.showFrets != api::ShowFrets::unspecified)
+    {
+        staffDetails.setShowFrets(converter.convert(inStaff.showFrets));
+    }
+
+    if (inStaff.staffLines >= 0)
     {
         core::StaffDetailsGroup sdg{};
-        sdg.setStaffLines(core::NonNegativeInteger{staffLines});
-        Converter lineDetailConverter;
-        for (const auto &lineDetailData : lineDetails)
+        sdg.setStaffLines(core::NonNegativeInteger{inStaff.staffLines});
+        for (const auto &lineDetailData : inStaff.lineDetails)
         {
             core::LineDetail lineDetail{};
             const core::StaffLine line{lineDetailData.line};
@@ -376,19 +364,18 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines, double 
             }
             if (lineDetailData.lineType != api::LineType::unspecified)
             {
-                lineDetail.setLineType(lineDetailConverter.convert(lineDetailData.lineType));
+                lineDetail.setLineType(converter.convert(lineDetailData.lineType));
             }
             if (lineDetailData.printObject != api::Bool::unspecified)
             {
-                lineDetail.setPrintObject(lineDetailConverter.convert(lineDetailData.printObject));
+                lineDetail.setPrintObject(converter.convert(lineDetailData.printObject));
             }
             sdg.addLineDetail(std::move(lineDetail));
         }
         staffDetails.setGroup(sdg);
     }
 
-    Converter converter;
-    for (const auto &tuning : staffTunings)
+    for (const auto &tuning : inStaff.staffTunings)
     {
         core::StaffTuning staffTuning{};
         const core::StaffLine line{tuning.line};
@@ -398,13 +385,20 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, int staffLines, double 
         staffDetails.addStaffTuning(std::move(staffTuning));
     }
 
-    if (staffSize >= 0.0)
+    if (inStaff.capo.has_value())
+    {
+        const core::NonNegativeInteger capo{*inStaff.capo};
+        reportAdjusted(myDiagnostics, myLocation, "capo", *inStaff.capo, capo.value());
+        staffDetails.setCapo(capo);
+    }
+
+    if (inStaff.staffSize >= 0.0)
     {
         core::StaffSize size{};
-        size.setValue(core::NonNegativeDecimal{core::Decimal{staffSize}});
-        if (staffScaling >= 0.0)
+        size.setValue(core::NonNegativeDecimal{core::Decimal{inStaff.staffSize}});
+        if (inStaff.staffScaling >= 0.0)
         {
-            size.setScaling(core::NonNegativeDecimal{core::Decimal{staffScaling}});
+            size.setScaling(core::NonNegativeDecimal{core::Decimal{inStaff.staffScaling}});
         }
         staffDetails.setStaffSize(size);
     }

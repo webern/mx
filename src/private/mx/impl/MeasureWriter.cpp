@@ -303,7 +303,8 @@ void MeasureWriter::writeMeasureGlobals()
 
 void MeasureWriter::writeStaffDetails(const api::StaffData &inStaff, int inStaffIndex)
 {
-    if (inStaff.staffLines < 0 && inStaff.staffSize < 0.0 && inStaff.staffTunings.empty())
+    if (inStaff.staffLines < 0 && inStaff.staffSize < 0.0 && inStaff.staffTunings.empty() &&
+        !inStaff.capo.has_value() && inStaff.showFrets == api::ShowFrets::unspecified)
     {
         return;
     }
@@ -313,8 +314,7 @@ void MeasureWriter::writeStaffDetails(const api::StaffData &inStaff, int inStaff
     {
         desiredStaffIndex = inStaffIndex;
     }
-    myPropertiesWriter->writeStaffDetails(desiredStaffIndex, inStaff.staffLines, inStaff.staffSize,
-                                          inStaff.staffScaling, inStaff.staffTunings, inStaff.lineDetails);
+    myPropertiesWriter->writeStaffDetails(desiredStaffIndex, inStaff);
 }
 
 void MeasureWriter::writeMeasureStyles(int inTickTimePosition)

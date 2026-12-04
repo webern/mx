@@ -50,6 +50,7 @@
 #include "mx/core/generated/OrnamentsGroupChoice.h"
 #include "mx/core/generated/PitchedValue.h"
 #include "mx/core/generated/RightLeftMiddle.h"
+#include "mx/core/generated/ShowFrets.h"
 #include "mx/core/generated/SoundID.h"
 #include "mx/core/generated/StartStopDiscontinue.h"
 #include "mx/core/generated/StartStopSingle.h"
@@ -173,6 +174,9 @@ class Converter
 
     core::LineType convert(api::LineType value) const;
     api::LineType convert(core::LineType value) const;
+
+    core::ShowFrets convert(api::ShowFrets value) const;
+    api::ShowFrets convert(core::ShowFrets value) const;
 
     core::LineShape convert(api::TupletLineShape value) const;
     api::TupletLineShape convert(core::LineShape value) const;
@@ -312,6 +316,7 @@ class Converter
     const static EnumMap<core::SystemRelation, api::SystemRelation> directionSystemRelationMap;
     const static EnumMap<core::StemValue, api::Stem> stemMap;
     const static EnumMap<core::LineType, api::LineType> lineType;
+    const static EnumMap<core::ShowFrets, api::ShowFrets> showFretsMap;
     const static EnumMap<core::LineShape, api::TupletLineShape> lineShape;
     const static EnumMap<core::WedgeType, api::WedgeType> wedgeMap;
     const static EnumMap<core::BarStyle, api::BarlineType> barlineMap;
