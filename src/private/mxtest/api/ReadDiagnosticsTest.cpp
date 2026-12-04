@@ -220,6 +220,28 @@ TEST(inexactOffsetConversionIsReported, ReadDiagnostics)
 
 T_END
 
+TEST(inexactNegativeOffsetConversionIsReported, ReadDiagnostics)
+{
+    // As above, with an <offset> of -0.25, which is -0.75 ticks.
+    const auto read = readDiagnostics(readDiagnosticsScore(
+        readDiagnosticsScorePart("P1") + readDiagnosticsScorePart("P2"),
+        readDiagnosticsPart("P1", "<attributes><divisions>2</divisions></attributes><direction><direction-type>"
+                                  "<words>a</words></direction-type><offset>-0.25</offset></direction>" +
+                                      readDiagnosticsRest()) +
+            readDiagnosticsPart("P2", "<attributes><divisions>3</divisions></attributes>" + readDiagnosticsRest())));
+    REQUIRE(read.ok);
+    CHECK_EQUAL(6, read.score.ticksPerQuarter);
+    const auto &directions = read.score.parts.front().measures.front().staves.front().directions;
+    REQUIRE(directions.size() == 1);
+    REQUIRE(directions.front().offset.has_value());
+    CHECK_EQUAL(-1, *directions.front().offset);
+    REQUIRE(read.diagnostics.all().size() == 1);
+    readDiagnosticsCheck(read.diagnostics.all()[0], DiagnosticCode::valueAdjusted,
+                         "offset -0.25 is -0.75 ticks; using -1");
+}
+
+T_END
+
 TEST(overflowingDivisionsUseTheLargest, ReadDiagnostics)
 {
     const auto part = [](const std::string &id, const std::string &divisions) {

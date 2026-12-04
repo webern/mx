@@ -1313,4 +1313,65 @@ TEST(OffsetIsInScoreTicks, DirectionData)
 
 T_END;
 
+// A part that changes <divisions> converts each <offset> by the divisions in effect where it
+// stands. The first part starts at 1 division and changes to 2 in measure 2, then back to 1 in the
+// middle of measure 3; the second part is at 2, so the score has 2 ticks per quarter.
+TEST(OffsetFollowsDivisionsChange, DirectionData)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <attributes><divisions>2</divisions></attributes>
+      <direction><direction-type><words>a</words></direction-type><offset>1</offset></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>half</type></note>
+      <attributes><divisions>1</divisions></attributes>
+      <direction><direction-type><words>b</words></direction-type><offset>1</offset></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(2, score.ticksPerQuarter);
+    const auto &measures = score.parts.front().measures;
+    REQUIRE(measures.size() == 3);
+
+    const auto &second = measures.at(1).staves.front().directions;
+    REQUIRE(second.size() == 1);
+    REQUIRE(second.front().offset.has_value());
+    CHECK_EQUAL(1, *second.front().offset);
+
+    const auto &third = measures.at(2).staves.front().directions;
+    REQUIRE(third.size() == 1);
+    CHECK_EQUAL(4, third.front().tickTimePosition);
+    REQUIRE(third.front().offset.has_value());
+    CHECK_EQUAL(2, *third.front().offset);
+}
+
+T_END;
+
 #endif
