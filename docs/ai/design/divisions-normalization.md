@@ -87,8 +87,8 @@ complex type `offset` extends it.
 ## Design
 
 The code is `normalizeDivisions(mxpugi::xml_node scoreRoot)` in
-`src/private/mxtest/apirt/Divisions.cpp`, namespace `mxtest::apirt`, with the field list in the same
-file and exposed to tests.
+`src/private/mxtest/apiroundtrip/Divisions.cpp`, namespace `mxtest::apiroundtrip`, with the field
+list in the same file and exposed to tests.
 
 ### The score scale
 
@@ -219,10 +219,10 @@ part, so those cases are covered by the unit tests only.
 
 ## Plan
 
-1. One PR: this doc, `src/private/mxtest/apirt/Divisions.cpp` and its header, the unit tests, the
-   two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and `mxtest-api-roundtrip`, and
-   pins for corpus files that newly pass. #588 also creates `src/private/mxtest/apirt/`; whichever
-   merges second merges the CMake lists.
+1. One PR: this doc, `src/private/mxtest/apiroundtrip/Divisions.cpp` and its header, the unit
+   tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
+   `mxtest-api-roundtrip`, and pins for corpus files that newly pass. The same PR renames the harness directory
+   `src/private/mxtest/apirt/` to `src/private/mxtest/apiroundtrip/`.
 2. The #590 fix follows, with the product test flipped to a pass and any of the seven files that
    then pass pinned.
 
