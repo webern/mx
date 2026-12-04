@@ -39,8 +39,8 @@ part of this design.
 A score whose parts use different divisions comes back with one value everywhere and every length
 rescaled. The music is the same, but the text differs, so the strict comparison fails. In the corpus
 (853 eligible files), 20 files declare different divisions in different parts and 3 change
-divisions within a part; one file does both, so 22 files are affected. None of them is pinned, and
-none can be.
+divisions within a part; one file does both, so 22 files are affected. The comparison
+fails each of them on `<divisions>` and `<duration>` alone.
 
 The fix cannot be a relaxed comparison. A bug in the harness must not hide a bug in the product, and
 one such bug exists: the reader copies a `<direction>` or `<harmony>` `<offset>` as written,
@@ -135,17 +135,17 @@ the expected side identical to the source.
 After the rescale every `<divisions>` holds S. The first one in each part stays, matching what the
 writer emits. Every later one restates the value in effect and is redundant, and the writer
 never writes one, so the harness removes it, then removes an `<attributes>` that is left
-without children or attributes. Without this the 3 files that change divisions within a part
-(`lysuite/ly03c_Rhythm_DivisionChange.xml` 1, 8, 38; `logicpro/logic01a_homoSapiens.xml` 10, 20;
-`foundsuite/Schubert_der_Mueller.xml` 480, 16) could never pass. None of them is pinned.
+without children or attributes. Without the removal, a file that changes divisions within a part
+cannot pass. The corpus has 3 (`lysuite/ly03c_Rhythm_DivisionChange.xml` 1, 8, 38;
+`logicpro/logic01a_homoSapiens.xml` 10, 20; `foundsuite/Schubert_der_Mueller.xml` 480, 16).
 
 The removal runs only in a document that gets rescaled. A document with uniform divisions is left
-alone, so a later `<divisions>` that restates the same value stays and still fails the comparison
+alone, so a later `<divisions>` that restates the same value stays, and the comparison reports it
 (`lysuite/ly46e_PickupMeasure_SecondVoiceStartsLater.xml` and `foundsuite/Yeah.xml`). That
 difference is outside this design.
 
-This removal applies only on the expected side. A writer that emits a stray `<divisions>` still
-fails.
+This removal applies only on the expected side. The comparison reports a stray `<divisions>` from
+the writer as a difference.
 
 ### Why the list is checked, not generated
 
@@ -153,8 +153,8 @@ The XSD gives the type of each item, but not its meaning: the `divisions` attrib
 and `<barline>` are typed like lengths and are declarations. Each entry needs that human decision,
 so the list lives in code with its kind. The test makes the list complete:
 
-- It parses the XSD with `mxpugi`, found through `MX_REPO_ROOT_PATH`
-  (`src/private/mxtest/file/Path.h`).
+- It parses the XSD with `mxpugi`, found through `MX_REPO_ROOT_PATH` from
+  `mxtest/file/PathRoot.h`, which CMake generates at configure time.
 - It collects the simple types derived by restriction from `divisions`, and the complex types whose
   simple content extends or restricts one of them.
 - It collects every element and attribute of those types and resolves each to its owner elements by
@@ -163,7 +163,7 @@ so the list lives in code with its kind. The test makes the list complete:
 
 A new schema version that adds a divisions-typed item fails the test until someone adds the entry
 and decides its kind. Generating the list would need a new generator target for one small table and
-would still need the kinds supplied by hand.
+would need the kinds supplied by hand either way.
 
 ### Order in the harness
 
@@ -209,23 +209,27 @@ at that `<offset>`, which is how the harness shows #590.
 
 ### Corpus
 
-CI runs only pinned files, and none of the 22 files is pinned. In discovery mode the rescale
-removes their `<divisions>` and `<duration>` differences.
+In the 22 affected files the rescale removes the `<divisions>` and `<duration>` differences. A file
+passes when every length converts exactly and the api keeps everything else in it. Two kinds pass:
 
-Seven of them hold direction offsets in parts whose D differs from S, so #590 makes them fail at
-`<offset>` (or earlier, on unrelated differences): `mjbsuite/FreezingSmall.xml` (35 offsets),
-`mjbsuite/freezing.xml` (216), `mjbsuite/freezing.old.xml` (216), `mjbsuite/krz_v40.xml` (64),
-`recsuite/ActorPreludeSample.xml` (201), `recsuite/DebuMandSample.xml` (12) and
-`recsuite/MozartTrio.xml` (3). No corpus file has a harmony, sound or listening offset in such a
-part, so those cases are covered by the unit tests only.
+- Parts that differ only in divisions, such as `lysuite/ly71e_TabStaves.xml` (divisions 1 and 2).
+- A part that changes divisions partway through, such as `lysuite/ly03c_Rhythm_DivisionChange.xml`,
+  because every length converts to S and the later `<divisions>` are removed.
+
+A file with a direction offset in a part whose D differs from S fails at that `<offset>` because of
+#590, unless it fails earlier on an unrelated difference. Seven files have such offsets:
+`mjbsuite/FreezingSmall.xml` (35 offsets), `mjbsuite/freezing.xml` (216),
+`mjbsuite/freezing.old.xml` (216), `mjbsuite/krz_v40.xml` (64), `recsuite/ActorPreludeSample.xml`
+(201), `recsuite/DebuMandSample.xml` (12) and `recsuite/MozartTrio.xml` (3). No corpus file has a
+harmony, sound or listening offset in such a part, so those cases are covered by the unit tests
+only.
 
 ## Plan
 
 1. One PR: this doc, `src/private/mxtest/apiroundtrip/Divisions.cpp` and its header, the unit
    tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
-   `mxtest-api-roundtrip`, and pins for the corpus files that pass. The seven files above stay
-   unpinned.
-2. The #590 fix follows, with the product test flipped to a pass and any of the seven files that
-   then pass pinned.
+   `mxtest-api-roundtrip`, and pins for the corpus files that pass.
+2. The #590 fix follows, with the product test flipped to a pass and pins for the files that then
+   pass.
 
 Recording per-part divisions in the api, and any other product change, is outside this design.
