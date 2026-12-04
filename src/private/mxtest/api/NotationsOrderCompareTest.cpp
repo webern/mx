@@ -11,7 +11,7 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mxpugi/mxpugi.hpp"
-#include "mxtest/apirt/NotationsOrder.h"
+#include "mxtest/apiroundtrip/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
 
 #include <string>
@@ -39,7 +39,7 @@ inline bool comparesEqual(const std::string &inExpectedNotations, const std::str
     }
     mxtest::corert::normalizeForComparison(expected);
     mxtest::corert::normalizeForComparison(actual);
-    mxtest::apirt::alignNotationsChildOrder(expected.document_element(), actual.document_element());
+    mxtest::apiroundtrip::alignNotationsChildOrder(expected.document_element(), actual.document_element());
     return !mxtest::corert::compareElements(expected.document_element(), actual.document_element()).isFailure;
 }
 } // namespace notationsOrderCompareTest
