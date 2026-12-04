@@ -96,6 +96,8 @@
 #include "mx/utility/StringToInt.h"
 #include "mx/utility/Unused.h"
 
+#include <cmath>
+
 namespace mx
 {
 namespace impl
@@ -125,6 +127,19 @@ void DirectionReader::reportRounded(const char *name, double value, int rounded)
         report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
                std::string{name} + " " + core::formatDouble(value) + " rounded to " + std::to_string(rounded));
     }
+}
+
+int DirectionReader::convertOffset(double divisions) const
+{
+    const double exactTicks = myCursor.convertDurationToExactGlobalTicks(divisions);
+    const int ticks = myCursor.convertDurationToGlobalTickScale(divisions);
+    if (std::abs(exactTicks - static_cast<double>(ticks)) > 1e-6)
+    {
+        report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
+               "offset " + core::formatDouble(divisions) + " is " + core::formatDouble(exactTicks) + " ticks; using " +
+                   std::to_string(ticks));
+    }
+    return ticks;
 }
 
 api::DirectionData DirectionReader::getDirectionData()
@@ -159,16 +174,16 @@ mx::api::DirectionData DirectionReader::initializeData()
 void DirectionReader::parseOffset()
 {
     // tickTimePosition is left at the anchor (the current musical location); the <offset> is a
-    // drawn-position nudge recorded verbatim, not folded into the tick. The writer re-emits it and
-    // MeasureWriter still places the direction by its anchor, so an offset that happens to land on
-    // a note tick stays distinguishable from a plain direction there.
+    // drawn-position nudge kept apart from it, not folded into the tick. The <offset> is in the
+    // part's divisions, so it is converted to the score's ticks like a duration. The writer
+    // re-emits it and MeasureWriter still places the direction by its anchor, so an offset that
+    // happens to land on a note tick stays distinguishable from a plain direction there.
     if (myDirection)
     {
         if (myDirection->offset().has_value())
         {
             const auto rawVal = myDirection->offset()->value().value().value();
-            myOutDirectionData.offset = static_cast<int>(std::ceil(rawVal - 0.5));
-            reportRounded("offset", rawVal, *myOutDirectionData.offset);
+            myOutDirectionData.offset = convertOffset(rawVal);
             if (myDirection->offset()->sound().has_value())
             {
                 myOutDirectionData.offsetSound = myConverter.convert(*myDirection->offset()->sound());
@@ -180,8 +195,7 @@ void DirectionReader::parseOffset()
         if (myHarmony->offset().has_value())
         {
             const auto rawVal = myHarmony->offset()->value().value().value();
-            myOutDirectionData.offset = static_cast<int>(std::ceil(rawVal - 0.5));
-            reportRounded("offset", rawVal, *myOutDirectionData.offset);
+            myOutDirectionData.offset = convertOffset(rawVal);
             if (myHarmony->offset()->sound().has_value())
             {
                 myOutDirectionData.offsetSound = myConverter.convert(*myHarmony->offset()->sound());

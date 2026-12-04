@@ -50,7 +50,8 @@ struct DirectionData
     // alone.
     Bool directive;
 
-    // The source's <offset>, in divisions, or absent when the source did not have one. An <offset>
+    // The source's <offset>, or absent when the source did not have one. It is measured in the
+    // score's ticks (ScoreData::ticksPerQuarter), like tickTimePosition. An <offset>
     // nudges only where the direction is *drawn*, shifting it away from the note it is anchored to;
     // it does not move that anchor. tickTimePosition holds the anchor -- the musical location the
     // direction belongs to -- so the drawn position is tickTimePosition + offset.
