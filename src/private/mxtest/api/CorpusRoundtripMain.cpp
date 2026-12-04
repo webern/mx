@@ -496,8 +496,8 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     fixer.applyToExpected(expectedDoc);
 
     // mx::api uses one divisions value for the whole score and writes every length in it. Convert
-    // the expected side to that scale, exactly and without mx's help, so a length that mx fails to
-    // convert still fails (#586). This runs before every step that compares times or content.
+    // the expected side to that scale, exactly and without mx's help, so a length that mx does not
+    // convert is a difference (#586). This runs before every step that compares times or content.
     mxtest::apiroundtrip::normalizeDivisions(expectedDoc.document_element());
 
     // The api re-emits <encoding> children in canonical order; treat that order as

@@ -289,7 +289,8 @@ if(MX_API)
     file(GLOB_RECURSE SRC_MXTEST_IMPORT ${PRIVATE_DIR}/mxtest/import/*.cpp ${PRIVATE_DIR}/mxtest/import/*.h)
     file(GLOB_RECURSE SRC_CPUL_API ${PRIVATE_DIR}/cpul/*.cpp ${PRIVATE_DIR}/cpul/*.h)
     # The round-trip comparison pieces that the unit tests exercise directly.
-    # mxtest/apiroundtrip holds normalizations that only the mx::api round-trip harness uses; the core round-trip does not.
+    # mxtest/apiroundtrip holds normalizations that only the mx::api round-trip harness uses; the
+    # core round-trip does not.
     set(SRC_MXTEST_COMPARE
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h

@@ -335,6 +335,10 @@ void normalizeDivisions(mxpugi::xml_node scoreRoot)
         {
             return;
         }
+        if (*value > std::numeric_limits<int>::max())
+        {
+            return;
+        }
         values.insert(*value);
         scoreScale = std::lcm(scoreScale, *value);
         if (scoreScale > std::numeric_limits<int>::max())

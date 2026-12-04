@@ -19,12 +19,14 @@
 #include "mxtest/corert/Compare.h"
 #include "mxtest/file/PathRoot.h"
 
+#include <cstddef>
 #include <map>
 #include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 namespace divisionsCompareTest
 {
@@ -141,6 +143,7 @@ class XsdDivisionsItems
     {
         findDerivedTypes();
         collectItems();
+        findUnhandledUses();
     }
 
     const std::set<XsdItem> &items() const
@@ -153,10 +156,20 @@ class XsdDivisionsItems
         return myItems.empty();
     }
 
+    // Places in the schema that use a divisions type in a way this walk does not follow, such as
+    // a divisions-typed item without an owner element, a ref to a divisions-typed declaration, or
+    // a union, list or anonymous type built on a divisions type. Each one could hide a value from
+    // the list, so the test requires none.
+    const std::vector<std::string> &problems() const
+    {
+        return myProblems;
+    }
+
   private:
     mxpugi::xml_node mySchema;
     std::set<std::string> myTypes;
     std::set<XsdItem> myItems;
+    std::vector<std::string> myProblems;
 
     // Every node with the given name, anywhere in the schema.
     void findAll(mxpugi::xml_node inNode, const std::string &inName, std::vector<mxpugi::xml_node> &outNodes) const
@@ -298,9 +311,87 @@ class XsdDivisionsItems
                 std::set<std::string> owners;
                 std::set<std::string> seen;
                 ownersOf(item.parent(), owners, seen);
+                const std::string itemName = item.attribute("name").value();
+                if (owners.empty() || owners.count(""))
+                {
+                    myProblems.push_back(std::string{kind} + " " + itemName + " has no owner element");
+                }
                 for (const auto &owner : owners)
                 {
-                    myItems.insert(XsdItem{owner, item.attribute("name").value(), std::string{kind} == "xs:attribute"});
+                    myItems.insert(XsdItem{owner, itemName, std::string{kind} == "xs:attribute"});
+                }
+            }
+        }
+    }
+
+    // The named simple or complex type that inNode is part of, or empty when the nearest type
+    // around it is anonymous.
+    static std::string enclosingNamedType(mxpugi::xml_node inNode)
+    {
+        for (mxpugi::xml_node n = inNode; n; n = n.parent())
+        {
+            const std::string name = n.name();
+            if (name == "xs:simpleType" || name == "xs:complexType")
+            {
+                return n.attribute("name").value();
+            }
+        }
+        return "";
+    }
+
+    static std::vector<std::string> splitWords(const std::string &inText)
+    {
+        std::vector<std::string> words;
+        std::istringstream in{inText};
+        std::string word;
+        while (in >> word)
+        {
+            words.push_back(word);
+        }
+        return words;
+    }
+
+    void findUnhandledUses()
+    {
+        // A ref borrows a global declaration's type, which collectItems does not follow.
+        std::set<std::string> globals;
+        for (mxpugi::xml_node c = mySchema.first_child(); c; c = c.next_sibling())
+        {
+            if (myTypes.count(c.attribute("type").value()))
+            {
+                globals.insert(std::string{c.name()} + ":" + c.attribute("name").value());
+            }
+        }
+        for (const char *const kind : {"xs:element", "xs:attribute"})
+        {
+            for (const auto &use : findAll(kind))
+            {
+                if (use.attribute("ref") && globals.count(std::string{kind} + ":" + use.attribute("ref").value()))
+                {
+                    myProblems.push_back(std::string{kind} + " ref=" + use.attribute("ref").value());
+                }
+            }
+        }
+
+        // A derivation from a divisions type is followed only when it defines a named type that
+        // findDerivedTypes found. Unions and lists of a divisions type are not followed at all.
+        for (const char *const name : {"xs:restriction", "xs:extension", "xs:union", "xs:list"})
+        {
+            for (const auto &n : findAll(name))
+            {
+                std::vector<std::string> named = splitWords(n.attribute("memberTypes").value());
+                named.push_back(n.attribute("itemType").value());
+                for (const auto &t : named)
+                {
+                    if (myTypes.count(t))
+                    {
+                        myProblems.push_back(std::string{name} + " uses " + t);
+                    }
+                }
+                const std::string base = n.attribute("base").value();
+                if (myTypes.count(base) && !myTypes.count(enclosingNamedType(n)))
+                {
+                    myProblems.push_back(std::string{name} + " base=" + base + " in a type that is not followed");
                 }
             }
         }
@@ -395,28 +486,45 @@ T_END
 TEST(everyLengthConverted, DivisionsCompare)
 {
     using namespace divisionsCompareTest;
-    const auto content = [](const std::string &d, const std::string &two, const std::string &three) {
-        return divisions(d) + R"(<sound divisions=")" + d + R"(" segno="s"/>)" + R"(<note attack=")" + two +
-               R"(" release="-)" + two + R"("><grace make-time=")" + two +
-               R"("/><pitch><step>C</step><octave>4</octave></pitch><notations><technical><bend><bend-alter>1</bend-alter><release offset=")" +
-               two + R"("/></bend></technical></notations></note>)" +
-               "<note><pitch><step>D</step><octave>4</octave></pitch><duration>" + two +
-               R"(</duration><notations><slur type="start" bezier-offset=")" + two + R"(" bezier-offset2=")" + three +
-               R"("/><tied type="start" bezier-offset=")" + two + R"(" bezier-offset2=")" + three +
-               R"("/></notations></note>)" + "<backup><duration>" + two + "</duration></backup><forward><duration>" +
-               two + "</duration></forward>" +
-               "<figured-bass><figure><figure-number>6</figure-number></figure><duration>" + two +
-               "</duration></figured-bass>" + R"(<barline location="right" divisions=")" + d +
+    // The values, in order: <divisions>, the divisions attribute of <sound>, attack, release,
+    // make-time, the offset of a bend's <release>, a note's <duration>, the two bezier offsets of
+    // a slur and of a tie, the <duration> of a backup, a forward and a figured bass, and the
+    // divisions attribute of <barline>.
+    const auto content = [](const std::vector<std::string> &v) {
+        return divisions(v[0]) + R"(<sound divisions=")" + v[1] + R"(" segno="s"/>)" + R"(<note attack=")" + v[2] +
+               R"(" release=")" + v[3] + R"("><grace make-time=")" + v[4] +
+               R"("/><pitch><step>C</step><octave>4</octave></pitch><notations><technical><bend>)"
+               R"(<bend-alter>1</bend-alter><release offset=")" +
+               v[5] + R"("/></bend></technical></notations></note>)" +
+               "<note><pitch><step>D</step><octave>4</octave></pitch><duration>" + v[6] +
+               R"(</duration><notations><slur type="start" bezier-offset=")" + v[7] + R"(" bezier-offset2=")" + v[8] +
+               R"("/><tied type="start" bezier-offset=")" + v[9] + R"(" bezier-offset2=")" + v[10] +
+               R"("/></notations></note>)" + "<backup><duration>" + v[11] + "</duration></backup><forward><duration>" +
+               v[12] + "</duration></forward>" +
+               "<figured-bass><figure><figure-number>6</figure-number></figure><duration>" + v[13] +
+               "</duration></figured-bass>" + R"(<barline location="right" divisions=")" + v[14] +
                R"("><segno/></barline>)";
     };
+    const std::vector<std::string> sourceValues = {"1",   "1", "1",   "-1", "1", "1", "1", "1",
+                                                   "1.5", "1", "1.5", "1",  "1", "1", "1"};
+    const std::vector<std::string> writtenValues = {"2", "2", "2", "-2", "2", "2", "2", "2",
+                                                    "3", "2", "3", "2",  "2", "2", "2"};
     const std::string other = part("P2", measure("1", divisions("2") + note("2")));
-    const std::string source = partwise(part("P1", measure("1", content("1", "1", "1.5"))) + other);
-    const std::string written = partwise(part("P1", measure("1", content("2", "2", "3"))) + other);
-    CHECK(comparesEqual(source, written));
+    const auto score = [&](const std::vector<std::string> &v) {
+        return partwise(part("P1", measure("1", content(v))) + other);
+    };
+    const std::string source = score(sourceValues);
+    CHECK(comparesEqual(source, score(writtenValues)));
 
-    // Each value is converted, so leaving any one of them at the source's value fails.
-    const std::string notConverted = partwise(part("P1", measure("1", content("2", "1", "3"))) + other);
-    CHECK(!comparesEqual(source, notConverted));
+    // Each value is converted: a written side that leaves any one of them at the source's value
+    // fails.
+    for (std::size_t i = 0; i < sourceValues.size(); ++i)
+    {
+        auto oneUnconverted = writtenValues;
+        oneUnconverted[i] = sourceValues[i];
+        INFO("value " << i << " left unconverted");
+        CHECK(!comparesEqual(source, score(oneUnconverted)));
+    }
 }
 
 T_END
@@ -476,6 +584,30 @@ TEST(midPartChange, DivisionsCompare)
 
 T_END
 
+// A part that changes from 1 to 2 divisions in the middle of a measure, after a quarter note. A
+// <backup> after the change counts in the new divisions, even though it reaches back before the
+// change, so it stays as written while the note before the change doubles.
+TEST(midMeasureChange, DivisionsCompare)
+{
+    using namespace divisionsCompareTest;
+    const std::string backup = "<backup><duration>2</duration></backup>";
+    const std::string source =
+        partwise(part("P1", measure("1", divisions("1") + note("1") + divisions("2") + backup + note("2"))));
+    const std::string written = partwise(part("P1", measure("1", divisions("2") + note("2") + backup + note("2"))));
+    CHECK(comparesEqual(source, written));
+
+    // The note before the change left in the old divisions fails.
+    const std::string unconverted = partwise(part("P1", measure("1", divisions("2") + note("1") + backup + note("2"))));
+    CHECK(failsAt(source, unconverted, "/note/duration"));
+
+    // A backup converted as if it were in the old divisions fails too.
+    const std::string doubledBackup = partwise(
+        part("P1", measure("1", divisions("2") + note("2") + "<backup><duration>4</duration></backup>" + note("2"))));
+    CHECK(failsAt(source, doubledBackup, "/backup/duration"));
+}
+
+T_END
+
 // Whenever the conversion would need rounding or a guess, the source is left exactly as it was.
 TEST(declinesLeaveSourceAlone, DivisionsCompare)
 {
@@ -530,6 +662,11 @@ TEST(fieldListMatchesXsd, DivisionsCompare)
     REQUIRE(xsd.load_file(path.c_str()));
     const XsdDivisionsItems fromXsd{xsd.document_element()};
     REQUIRE(!fromXsd.isEmpty());
+    for (const auto &problem : fromXsd.problems())
+    {
+        INFO("the XSD uses a divisions type in a way the test does not follow: " << problem);
+        CHECK(false);
+    }
 
     std::set<XsdItem> fromList;
     for (const auto &field : mxtest::apiroundtrip::divisionsFields())

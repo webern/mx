@@ -50,7 +50,7 @@ const std::vector<DivisionsField> &divisionsFields();
 // whole score needs: the least common multiple of every <divisions> value. Each part is walked in
 // document order, tracking the divisions in effect, and every length is multiplied by the score
 // scale over the divisions in effect. Every <divisions> becomes the score scale, and the later ones
-// in each part, which now say nothing new, are removed, as mx does not write them.
+// in each part restate the value in effect and are removed, as mx does not write them.
 //
 // It works out the conversion by itself and never calls the mx code under test, so a length that
 // mx fails to convert still shows up as a difference.

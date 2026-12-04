@@ -943,8 +943,9 @@ lysuite/ly42b_MultiVoice_MidMeasureClefChange.xml
 # was written at the start of the measure; it is now written at its tick.
 lysuite/ly14a_StaffDetails_LineChanges.xml
 lysuite/ly22b_Staff_Notestyles.xml
-# Unblocked by the divisions conversion in the api round-trip comparison. These sources change
-# <divisions> partway through a part, or declare different <divisions> in different parts, and mx
-# writes one value for the whole score with every length converted to it.
+# Divisions that differ between parts or within a part. The first changes <divisions> twice
+# within one part; the second declares different <divisions> in different parts. mx writes one
+# value for the whole score with every length converted to it, and the comparison converts the
+# source the same way (normalizeDivisions).
 lysuite/ly03c_Rhythm_DivisionChange.xml
 lysuite/ly71e_TabStaves.xml
