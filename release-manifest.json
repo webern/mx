@@ -1,15 +1,15 @@
 {
-  "version": "0.7.4",
-  "base_sha": "e5b663688ea9a943f9fca094524cd33690eb4d5d",
-  "run_id": 45031947728,
+  "version": "0.7.5",
+  "base_sha": "26756b2a37b36e7f1ce2214421b5ecab5bb28cb1",
+  "run_id": 47407332525,
   "targets": [
     {
       "target": "swift",
-      "version": "0.7.4",
-      "base_sha": "e5b663688ea9a943f9fca094524cd33690eb4d5d",
-      "artifact": "mx-release-swift-e5b663688ea9a943f9fca094524cd33690eb4d5d",
+      "version": "0.7.5",
+      "base_sha": "26756b2a37b36e7f1ce2214421b5ecab5bb28cb1",
+      "artifact": "mx-release-swift-26756b2a37b36e7f1ce2214421b5ecab5bb28cb1",
       "archive": "Mx.xcframework.zip",
-      "checksum": "08fab07000c7e1304dbbd5300bee58da8276a05f8851b09740bcee5b68f33cbf",
+      "checksum": "95371a4e3fcbc976dba8c98197b9244ba4f4369d6011572dab84ba155060ddb0",
       "platforms": [
         "macos-arm64",
         "macos-x86_64",
