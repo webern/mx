@@ -8,7 +8,7 @@
 
 namespace mxtest
 {
-namespace apirt
+namespace apiroundtrip
 {
 
 // The schema puts the editorial <footnote> and <level> first in <notations>, then an unbounded
@@ -30,5 +30,5 @@ namespace apirt
 // because children are matched with corert::compareElements.
 void alignNotationsChildOrder(mxpugi::xml_node expected, mxpugi::xml_node actual);
 
-} // namespace apirt
+} // namespace apiroundtrip
 } // namespace mxtest

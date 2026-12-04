@@ -11,7 +11,7 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mxpugi/mxpugi.hpp"
-#include "mxtest/apirt/DirectionPlacement.h"
+#include "mxtest/apiroundtrip/DirectionPlacement.h"
 #include "mxtest/corert/Compare.h"
 
 #include <string>
@@ -64,7 +64,7 @@ inline bool comparesEqual(const std::string &inExpectedMeasure, const std::strin
     }
     mxtest::corert::normalizeForComparison(expected);
     mxtest::corert::normalizeForComparison(actual);
-    mxtest::apirt::alignDirectionPlacement(expected.document_element(), actual.document_element());
+    mxtest::apiroundtrip::alignDirectionPlacement(expected.document_element(), actual.document_element());
     return !mxtest::corert::compareElements(expected.document_element(), actual.document_element()).isFailure;
 }
 

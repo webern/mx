@@ -8,7 +8,7 @@
 
 namespace mxtest
 {
-namespace apirt
+namespace apiroundtrip
 {
 
 // When a staff has more than one voice, a <direction> can be written after any voice whose notes
@@ -41,5 +41,5 @@ namespace apirt
 // alignNotationsChildOrder allows, and an accepted measure also gets that alignment.
 void alignDirectionPlacement(mxpugi::xml_node expected, mxpugi::xml_node actual);
 
-} // namespace apirt
+} // namespace apiroundtrip
 } // namespace mxtest

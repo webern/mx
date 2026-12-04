@@ -14,7 +14,7 @@
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
 #include "mxpugi/mxpugi.hpp"
-#include "mxtest/apirt/DirectionPlacement.h"
+#include "mxtest/apiroundtrip/DirectionPlacement.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/file/Path.h"
 
@@ -73,7 +73,7 @@ inline void checkMeasure(const std::string &inRelativePath, const char *inPartId
     INFO("source measure: " << expectedText.str());
     INFO("written measure: " << actualText.str());
     CHECK(mxtest::corert::compareElements(expectedMeasure, actualMeasure).isFailure);
-    mxtest::apirt::alignDirectionPlacement(expectedMeasure, actualMeasure);
+    mxtest::apiroundtrip::alignDirectionPlacement(expectedMeasure, actualMeasure);
     CHECK_EQUAL(std::string{}, mxtest::corert::compareElements(expectedMeasure, actualMeasure).detail);
 }
 } // namespace directionPlacementCorpusTest

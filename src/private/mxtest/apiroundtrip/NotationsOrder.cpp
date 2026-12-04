@@ -2,7 +2,7 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-#include "mxtest/apirt/NotationsOrder.h"
+#include "mxtest/apiroundtrip/NotationsOrder.h"
 
 #include "mxtest/corert/Compare.h"
 
@@ -15,7 +15,7 @@
 
 namespace mxtest
 {
-namespace apirt
+namespace apiroundtrip
 {
 
 std::vector<mxpugi::xml_node> notationsOrderElementChildren(mxpugi::xml_node parent)
@@ -149,5 +149,5 @@ void alignNotationsChildOrder(mxpugi::xml_node expected, mxpugi::xml_node actual
     }
 }
 
-} // namespace apirt
+} // namespace apiroundtrip
 } // namespace mxtest

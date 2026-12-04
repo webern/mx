@@ -2,9 +2,9 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-#include "mxtest/apirt/DirectionPlacement.h"
+#include "mxtest/apiroundtrip/DirectionPlacement.h"
 
-#include "mxtest/apirt/NotationsOrder.h"
+#include "mxtest/apiroundtrip/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
 
 #include <algorithm>
@@ -16,7 +16,7 @@
 
 namespace mxtest
 {
-namespace apirt
+namespace apiroundtrip
 {
 
 // One element child of a measure and the time where it sits, in divisions.
@@ -430,5 +430,5 @@ void alignDirectionPlacement(mxpugi::xml_node expected, mxpugi::xml_node actual)
     }
 }
 
-} // namespace apirt
+} // namespace apiroundtrip
 } // namespace mxtest
