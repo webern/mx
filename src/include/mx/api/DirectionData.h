@@ -57,9 +57,8 @@ struct DirectionData
     // it does not move that anchor. tickTimePosition holds the anchor -- the musical location the
     // direction belongs to -- so the drawn position is tickTimePosition + offset.
     //
-    // This field exists for round-trip fidelity: leave it absent when authoring and set
-    // tickTimePosition to where the direction belongs. The reader fills it in only to keep an
-    // <offset> already present in the source.
+    // Leave it absent when authoring and set tickTimePosition to where the direction belongs. The
+    // reader fills it in from an <offset> in the file it reads.
     //
     // MusicXML Documentation: An offset is represented in terms of divisions, and indicates where
     // the direction will appear relative to the current musical location. This affects the visual
