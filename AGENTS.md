@@ -156,6 +156,9 @@ Adding/removing a `data/` file: bump the pinned count in `CoreRoundtripTest.cpp`
 read->write->read gate (`make api-roundtrip` / `roundtrip-baseline.txt`) is the correctness check;
 pin a fixture there to defend a feature.
 
+Normalization that only the api round-trip harness uses, such as accepting another order of
+`<notations>` children, lives in `src/private/mxtest/apirt/`. The core round-trip does not use it.
+
 `make wasm-test` builds `mx::api` for Emscripten and runs the examples under Node: CI's check that
 mx still compiles and works client-side in a browser (a consumer, denigma, depends on this; issue
 #386). `make backend-pugixml-test` builds mx against a stock pugixml (`MX_XML_BACKEND=pugixml`, see

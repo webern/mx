@@ -2,7 +2,7 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-#include "mxtest/corert/NotationsOrder.h"
+#include "mxtest/apirt/NotationsOrder.h"
 
 #include "mxtest/corert/Compare.h"
 
@@ -15,7 +15,7 @@
 
 namespace mxtest
 {
-namespace corert
+namespace apirt
 {
 
 std::vector<mxpugi::xml_node> notationsOrderElementChildren(mxpugi::xml_node parent)
@@ -53,7 +53,7 @@ std::optional<std::vector<std::size_t>> notationsOrderMatch(const std::vector<mx
         bool found = false;
         for (std::size_t i = 0; i < expected.size(); ++i)
         {
-            if (!taken[i] && !compareElements(expected[i], a).isFailure)
+            if (!taken[i] && !corert::compareElements(expected[i], a).isFailure)
             {
                 taken[i] = true;
                 order.push_back(i);
@@ -149,5 +149,5 @@ void alignNotationsChildOrder(mxpugi::xml_node expected, mxpugi::xml_node actual
     }
 }
 
-} // namespace corert
+} // namespace apirt
 } // namespace mxtest

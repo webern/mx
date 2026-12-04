@@ -8,7 +8,7 @@
 
 namespace mxtest
 {
-namespace corert
+namespace apirt
 {
 
 // The schema puts the editorial <footnote> and <level> first in <notations>, then an unbounded
@@ -24,9 +24,11 @@ namespace corert
 // expected children are rearranged into the actual order. Leading <footnote> and <level> children
 // stay where they are. Any other difference is left alone, so the comparison still reports it.
 //
-// Both documents must already be normalized for comparison (see normalizeForComparison), because
-// children are matched with compareElements.
+// Only the mx::api round-trip harness uses this; the core round-trip compares strictly.
+//
+// Both documents must already be normalized for comparison (see corert::normalizeForComparison),
+// because children are matched with corert::compareElements.
 void alignNotationsChildOrder(mxpugi::xml_node expected, mxpugi::xml_node actual);
 
-} // namespace corert
+} // namespace apirt
 } // namespace mxtest
