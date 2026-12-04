@@ -135,8 +135,12 @@ writer emits. Every later one now restates the value in effect and is redundant,
 never writes one, so the harness removes it, then removes an `<attributes>` that is left
 without children or attributes. Without this the 3 files that change divisions within a part
 (`lysuite/ly03c_Rhythm_DivisionChange.xml` 1, 8, 38; `logicpro/logic01a_homoSapiens.xml` 10, 20;
-`foundsuite/Schubert_der_Mueller.xml` 480, 16) could never pass, and neither could the 2 that
-restate an unchanged value. None of these 5 files is pinned.
+`foundsuite/Schubert_der_Mueller.xml` 480, 16) could never pass. None of them is pinned.
+
+The removal runs only in a document that gets rescaled. A document with uniform divisions is left
+alone, so a later `<divisions>` that restates the same value stays and still fails the comparison
+(`lysuite/ly46e_PickupMeasure_SecondVoiceStartsLater.xml` and `foundsuite/Yeah.xml`). That
+difference is outside this design.
 
 This removal applies only on the expected side. A writer that emits a stray `<divisions>` still
 fails.
