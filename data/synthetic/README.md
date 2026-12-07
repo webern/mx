@@ -18,6 +18,14 @@ versions.
 for example `harmon-mute.3.0.xml`, `cancel.location.3.0.xml`, `key-accidental.smufl.3.1.xml`. Names
 stay under 50 characters; a numeric suffix disambiguates when needed.
 
+## Hand-authored scenario files
+
+A few files here are not one-element gap fillers but whole scores written by hand to reproduce an
+exporter's behavior that `mx::api` does not yet support. They keep a DOCTYPE and full headers like
+real exports, and a comment at the top states the issue and what each measure exercises. For
+example, `staff-details.mid-measure.4.0.xml` (issue #597) changes `<staff-details>` more than once
+inside a measure, as Denigma does when it exports Finale staff styles.
+
 ## Methodology
 
 How these files were produced, end to end, so the process can be repeated for a future version:

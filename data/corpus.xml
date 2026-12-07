@@ -4,14 +4,14 @@
      usage (descending). Do not edit by hand; regenerate with the tool. -->
 <corpus-features>
   <summary>
-    <files total="853" wild="459" synthetic="394"/>
+    <files total="854" wild="459" synthetic="395"/>
     <elements total="442" used-in-wild="338" synthetic-only="104"/>
   </summary>
   <elements>
-    <element name="measure" total-files="853" wild-files="459" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="measure" total-files="854" wild-files="459" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="459" synthetic-files="394"/>
-        <attribute name="width" wild-files="159" synthetic-files="2"/>
+        <attribute name="number" wild-files="459" synthetic-files="395"/>
+        <attribute name="width" wild-files="159" synthetic-files="3"/>
         <attribute name="implicit" wild-files="24" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
         <attribute name="non-controlling" wild-files="0" synthetic-files="2"/>
@@ -32,7 +32,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 447 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -354,6 +354,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -429,9 +430,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part" total-files="853" wild-files="459" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="part" total-files="854" wild-files="459" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="459" synthetic-files="394"/>
+        <attribute name="id" wild-files="459" synthetic-files="395"/>
       </attributes>
       <wild-files count="459">
         <file>custom/hammer-on-pull-off.xml</file>
@@ -448,7 +449,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 447 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -770,6 +771,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -845,7 +847,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-list" total-files="853" wild-files="459" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="part-list" total-files="854" wild-files="459" synthetic-files="395" min-synthetic-version="3.0">
       <wild-files count="459">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -861,7 +863,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 447 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -1183,6 +1185,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -1258,7 +1261,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-name" total-files="853" wild-files="459" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="part-name" total-files="854" wild-files="459" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="42" synthetic-files="1"/>
         <attribute name="color" wild-files="1" synthetic-files="1"/>
@@ -1287,7 +1290,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 447 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -1609,6 +1612,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -1684,9 +1688,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-part" total-files="853" wild-files="459" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="score-part" total-files="854" wild-files="459" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="459" synthetic-files="394"/>
+        <attribute name="id" wild-files="459" synthetic-files="395"/>
       </attributes>
       <wild-files count="459">
         <file>custom/hammer-on-pull-off.xml</file>
@@ -1703,7 +1707,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 447 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -2025,6 +2029,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -2100,9 +2105,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-partwise" total-files="850" wild-files="456" synthetic-files="394" min-synthetic-version="3.0">
+    <element name="score-partwise" total-files="851" wild-files="456" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="version" wild-files="181" synthetic-files="394"/>
+        <attribute name="version" wild-files="181" synthetic-files="395"/>
       </attributes>
       <wild-files count="456">
         <file>custom/hammer-on-pull-off.xml</file>
@@ -2119,7 +2124,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 444 more -->
       </wild-files>
-      <synthetic-files count="394" min-version="3.0">
+      <synthetic-files count="395" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -2441,6 +2446,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
@@ -2516,7 +2522,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="duration" total-files="471" wild-files="454" synthetic-files="17" min-synthetic-version="3.0">
+    <element name="duration" total-files="472" wild-files="454" synthetic-files="18" min-synthetic-version="3.0">
       <wild-files count="454">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -2532,7 +2538,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 442 more -->
       </wild-files>
-      <synthetic-files count="17" min-version="3.0">
+      <synthetic-files count="18" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
@@ -2546,13 +2552,14 @@
         <file version="3.0">synthetic/prefix.3.0.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/suffix.3.0.xml</file>
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="attributes" total-files="496" wild-files="452" synthetic-files="44" min-synthetic-version="3.0">
+    <element name="attributes" total-files="497" wild-files="452" synthetic-files="45" min-synthetic-version="3.0">
       <wild-files count="452">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -2568,7 +2575,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 440 more -->
       </wild-files>
-      <synthetic-files count="44" min-version="3.0">
+      <synthetic-files count="45" min-version="3.0">
         <file version="3.0">synthetic/beat-repeat.3.0.xml</file>
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
@@ -2603,6 +2610,7 @@
         <file version="3.0">synthetic/slash-dot.3.0.xml</file>
         <file version="3.0">synthetic/slash-type.3.0.xml</file>
         <file version="3.0">synthetic/slash.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
@@ -2615,7 +2623,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="divisions" total-files="463" wild-files="452" synthetic-files="11" min-synthetic-version="3.0">
+    <element name="divisions" total-files="464" wild-files="452" synthetic-files="12" min-synthetic-version="3.0">
       <wild-files count="452">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -2631,7 +2639,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 440 more -->
       </wild-files>
-      <synthetic-files count="11" min-version="3.0">
+      <synthetic-files count="12" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
@@ -2640,14 +2648,15 @@
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="note" total-files="679" wild-files="452" synthetic-files="227" min-synthetic-version="3.0">
+    <element name="note" total-files="680" wild-files="452" synthetic-files="228" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="default-x" wild-files="149" synthetic-files="2"/>
+        <attribute name="default-x" wild-files="149" synthetic-files="3"/>
         <attribute name="default-y" wild-files="59" synthetic-files="2"/>
         <attribute name="print-object" wild-files="26" synthetic-files="2"/>
         <attribute name="dynamics" wild-files="23" synthetic-files="2"/>
@@ -2684,7 +2693,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 440 more -->
       </wild-files>
-      <synthetic-files count="227" min-version="3.0">
+      <synthetic-files count="228" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -2869,6 +2878,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stopped.3.0.xml</file>
         <file version="3.1">synthetic/stopped.3.1.xml</file>
@@ -2914,9 +2924,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="clef" total-files="436" wild-files="429" synthetic-files="7" min-synthetic-version="3.0">
+    <element name="clef" total-files="437" wild-files="429" synthetic-files="8" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="116" synthetic-files="2"/>
+        <attribute name="number" wild-files="116" synthetic-files="3"/>
         <attribute name="color" wild-files="2" synthetic-files="2"/>
         <attribute name="additional" wild-files="0" synthetic-files="2"/>
         <attribute name="after-barline" wild-files="0" synthetic-files="2"/>
@@ -2947,68 +2957,71 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 417 more -->
       </wild-files>
-      <synthetic-files count="7" min-version="3.0">
-        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
-        <file version="3.0">synthetic/clef.3.0.xml</file>
-        <file version="3.1">synthetic/clef.3.1.xml</file>
-        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
-        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
-        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="line" total-files="434" wild-files="429" synthetic-files="5" min-synthetic-version="3.0">
-      <wild-files count="429">
-        <file>custom/hammer-on-pull-off.xml</file>
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>custom/systems-and-pages.xml</file>
-        <file>custom/transposition.musicxml</file>
-        <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
-        <file>cuthbertsuite/01h-Pitches-TurkishPersian.musicxml</file>
-        <file>cuthbertsuite/11i-TimeSignatures-Alternate.musicxml</file>
-        <file>cuthbertsuite/13e-KeySignatures-Cancel.musicxml</file>
-        <file>cuthbertsuite/31a-Directions.musicxml</file>
-        <file>cuthbertsuite/32e-Fermatas.musicxml</file>
-        <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
-        <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
-        <!-- 417 more -->
-      </wild-files>
-      <synthetic-files count="5" min-version="3.0">
-        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
-        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
-        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
-        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="sign" total-files="437" wild-files="429" synthetic-files="8" min-synthetic-version="3.0">
-      <wild-files count="429">
-        <file>custom/hammer-on-pull-off.xml</file>
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>custom/systems-and-pages.xml</file>
-        <file>custom/transposition.musicxml</file>
-        <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
-        <file>cuthbertsuite/01h-Pitches-TurkishPersian.musicxml</file>
-        <file>cuthbertsuite/11i-TimeSignatures-Alternate.musicxml</file>
-        <file>cuthbertsuite/13e-KeySignatures-Cancel.musicxml</file>
-        <file>cuthbertsuite/31a-Directions.musicxml</file>
-        <file>cuthbertsuite/32e-Fermatas.musicxml</file>
-        <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
-        <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
-        <!-- 417 more -->
-      </wild-files>
       <synthetic-files count="8" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/clef.3.0.xml</file>
         <file version="3.1">synthetic/clef.3.1.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="4.0">synthetic/part-clef.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="time" total-files="440" wild-files="428" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="line" total-files="435" wild-files="429" synthetic-files="6" min-synthetic-version="3.0">
+      <wild-files count="429">
+        <file>custom/hammer-on-pull-off.xml</file>
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>custom/systems-and-pages.xml</file>
+        <file>custom/transposition.musicxml</file>
+        <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
+        <file>cuthbertsuite/01h-Pitches-TurkishPersian.musicxml</file>
+        <file>cuthbertsuite/11i-TimeSignatures-Alternate.musicxml</file>
+        <file>cuthbertsuite/13e-KeySignatures-Cancel.musicxml</file>
+        <file>cuthbertsuite/31a-Directions.musicxml</file>
+        <file>cuthbertsuite/32e-Fermatas.musicxml</file>
+        <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
+        <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
+        <!-- 417 more -->
+      </wild-files>
+      <synthetic-files count="6" min-version="3.0">
+        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
+        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
+        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
+        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
+        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
+      </synthetic-files>
+    </element>
+    <element name="sign" total-files="438" wild-files="429" synthetic-files="9" min-synthetic-version="3.0">
+      <wild-files count="429">
+        <file>custom/hammer-on-pull-off.xml</file>
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>custom/systems-and-pages.xml</file>
+        <file>custom/transposition.musicxml</file>
+        <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
+        <file>cuthbertsuite/01h-Pitches-TurkishPersian.musicxml</file>
+        <file>cuthbertsuite/11i-TimeSignatures-Alternate.musicxml</file>
+        <file>cuthbertsuite/13e-KeySignatures-Cancel.musicxml</file>
+        <file>cuthbertsuite/31a-Directions.musicxml</file>
+        <file>cuthbertsuite/32e-Fermatas.musicxml</file>
+        <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
+        <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
+        <!-- 417 more -->
+      </wild-files>
+      <synthetic-files count="9" min-version="3.0">
+        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
+        <file version="3.0">synthetic/clef.3.0.xml</file>
+        <file version="3.1">synthetic/clef.3.1.xml</file>
+        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
+        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="4.0">synthetic/part-clef.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
+        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
+        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
+      </synthetic-files>
+    </element>
+    <element name="time" total-files="441" wild-files="428" synthetic-files="13" min-synthetic-version="3.0">
       <attributes>
         <attribute name="symbol" wild-files="114" synthetic-files="2"/>
         <attribute name="print-object" wild-files="3" synthetic-files="2"/>
@@ -3042,7 +3055,7 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 416 more -->
       </wild-files>
-      <synthetic-files count="12" min-version="3.0">
+      <synthetic-files count="13" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
@@ -3050,6 +3063,7 @@
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/senza-misura.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
         <file version="3.0">synthetic/time.3.0.xml</file>
         <file version="3.1">synthetic/time.3.1.xml</file>
@@ -3057,7 +3071,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beat-type" total-files="438" wild-files="427" synthetic-files="11" min-synthetic-version="3.0">
+    <element name="beat-type" total-files="439" wild-files="427" synthetic-files="12" min-synthetic-version="3.0">
       <wild-files count="427">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3073,13 +3087,14 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 415 more -->
       </wild-files>
-      <synthetic-files count="11" min-version="3.0">
+      <synthetic-files count="12" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/interchangeable.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
         <file version="3.0">synthetic/time.3.0.xml</file>
         <file version="3.1">synthetic/time.3.1.xml</file>
@@ -3087,7 +3102,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beats" total-files="438" wild-files="427" synthetic-files="11" min-synthetic-version="3.0">
+    <element name="beats" total-files="439" wild-files="427" synthetic-files="12" min-synthetic-version="3.0">
       <wild-files count="427">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3103,13 +3118,14 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 415 more -->
       </wild-files>
-      <synthetic-files count="11" min-version="3.0">
+      <synthetic-files count="12" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/interchangeable.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
         <file version="3.0">synthetic/time.3.0.xml</file>
         <file version="3.1">synthetic/time.3.1.xml</file>
@@ -3117,7 +3133,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="type" total-files="438" wild-files="427" synthetic-files="11" min-synthetic-version="3.0">
+    <element name="type" total-files="439" wild-files="427" synthetic-files="12" min-synthetic-version="3.0">
       <attributes>
         <attribute name="size" wild-files="9" synthetic-files="0"/>
       </attributes>
@@ -3136,7 +3152,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 415 more -->
       </wild-files>
-      <synthetic-files count="11" min-version="3.0">
+      <synthetic-files count="12" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
@@ -3145,12 +3161,13 @@
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="voice" total-files="731" wild-files="421" synthetic-files="310" min-synthetic-version="3.0">
+    <element name="voice" total-files="732" wild-files="421" synthetic-files="311" min-synthetic-version="3.0">
       <wild-files count="421">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3166,7 +3183,7 @@
         <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
         <!-- 409 more -->
       </wild-files>
-      <synthetic-files count="310" min-version="3.0">
+      <synthetic-files count="311" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -3413,6 +3430,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stick-location.3.0.xml</file>
@@ -3479,7 +3497,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="octave" total-files="646" wild-files="419" synthetic-files="227" min-synthetic-version="3.0">
+    <element name="octave" total-files="647" wild-files="419" synthetic-files="228" min-synthetic-version="3.0">
       <wild-files count="419">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3495,7 +3513,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 407 more -->
       </wild-files>
-      <synthetic-files count="227" min-version="3.0">
+      <synthetic-files count="228" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -3680,6 +3698,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stopped.3.0.xml</file>
         <file version="3.1">synthetic/stopped.3.1.xml</file>
@@ -3725,7 +3744,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="pitch" total-files="646" wild-files="419" synthetic-files="227" min-synthetic-version="3.0">
+    <element name="pitch" total-files="647" wild-files="419" synthetic-files="228" min-synthetic-version="3.0">
       <wild-files count="419">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3741,7 +3760,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 407 more -->
       </wild-files>
-      <synthetic-files count="227" min-version="3.0">
+      <synthetic-files count="228" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -3926,6 +3945,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stopped.3.0.xml</file>
         <file version="3.1">synthetic/stopped.3.1.xml</file>
@@ -3971,7 +3991,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="step" total-files="646" wild-files="419" synthetic-files="227" min-synthetic-version="3.0">
+    <element name="step" total-files="647" wild-files="419" synthetic-files="228" min-synthetic-version="3.0">
       <wild-files count="419">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -3987,7 +4007,7 @@
         <file>cuthbertsuite/32e-Fermatas.musicxml</file>
         <!-- 407 more -->
       </wild-files>
-      <synthetic-files count="227" min-version="3.0">
+      <synthetic-files count="228" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -4172,6 +4192,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stopped.3.0.xml</file>
         <file version="3.1">synthetic/stopped.3.1.xml</file>
@@ -4217,7 +4238,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="identification" total-files="424" wild-files="416" synthetic-files="8" min-synthetic-version="3.0">
+    <element name="identification" total-files="425" wild-files="416" synthetic-files="9" min-synthetic-version="3.0">
       <wild-files count="416">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4233,7 +4254,7 @@
         <file>foundsuite/12 Horn Duets.xml</file>
         <!-- 404 more -->
       </wild-files>
-      <synthetic-files count="8" min-version="3.0">
+      <synthetic-files count="9" min-version="3.0">
         <file version="3.0">synthetic/creator.3.0.xml</file>
         <file version="3.0">synthetic/encoder.3.0.xml</file>
         <file version="3.0">synthetic/encoding-description.3.0.xml</file>
@@ -4242,9 +4263,10 @@
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/software.3.0.xml</file>
         <file version="3.0">synthetic/source.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="key" total-files="397" wild-files="390" synthetic-files="7" min-synthetic-version="3.0">
+    <element name="key" total-files="398" wild-files="390" synthetic-files="8" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="6" synthetic-files="2"/>
         <attribute name="number" wild-files="5" synthetic-files="2"/>
@@ -4274,17 +4296,18 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 378 more -->
       </wild-files>
-      <synthetic-files count="7" min-version="3.0">
+      <synthetic-files count="8" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/key-octave.3.0.xml</file>
         <file version="3.0">synthetic/key.3.0.xml</file>
         <file version="3.1">synthetic/key.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="fifths" total-files="393" wild-files="388" synthetic-files="5" min-synthetic-version="3.0">
+    <element name="fifths" total-files="394" wild-files="388" synthetic-files="6" min-synthetic-version="3.0">
       <wild-files count="388">
         <file>custom/hammer-on-pull-off.xml</file>
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -4300,15 +4323,16 @@
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <!-- 376 more -->
       </wild-files>
-      <synthetic-files count="5" min-version="3.0">
+      <synthetic-files count="6" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/key-octave.3.0.xml</file>
         <file version="3.0">synthetic/key.3.0.xml</file>
         <file version="3.1">synthetic/key.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="mode" total-files="325" wild-files="324" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="mode" total-files="326" wild-files="324" synthetic-files="2" min-synthetic-version="3.0">
       <wild-files count="324">
         <file>custom/systems-and-pages.xml</file>
         <file>cuthbertsuite/11i-TimeSignatures-Alternate.musicxml</file>
@@ -4324,11 +4348,12 @@
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
         <!-- 312 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="bar-style" total-files="322" wild-files="321" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="bar-style" total-files="323" wild-files="321" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
       </attributes>
@@ -4347,13 +4372,14 @@
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <!-- 309 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/bar-style.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="barline" total-files="327" wild-files="321" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="barline" total-files="328" wild-files="321" synthetic-files="7" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="location" wild-files="317" synthetic-files="2"/>
+        <attribute name="location" wild-files="317" synthetic-files="3"/>
         <attribute name="coda" wild-files="0" synthetic-files="2"/>
         <attribute name="divisions" wild-files="0" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
@@ -4374,16 +4400,17 @@
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
         <!-- 309 more -->
       </wild-files>
-      <synthetic-files count="6" min-version="3.0">
+      <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/bar-style.3.0.xml</file>
         <file version="3.0">synthetic/barline.3.0.xml</file>
         <file version="3.1">synthetic/barline.3.1.xml</file>
         <file version="3.0">synthetic/ending.3.0.xml</file>
         <file version="4.0">synthetic/ending.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="encoding" total-files="290" wild-files="287" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="encoding" total-files="291" wild-files="287" synthetic-files="4" min-synthetic-version="3.0">
       <wild-files count="287">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4399,13 +4426,14 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 275 more -->
       </wild-files>
-      <synthetic-files count="3" min-version="3.0">
+      <synthetic-files count="4" min-version="3.0">
         <file version="3.0">synthetic/encoder.3.0.xml</file>
         <file version="3.0">synthetic/encoding-description.3.0.xml</file>
         <file version="3.0">synthetic/software.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="software" total-files="286" wild-files="285" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="software" total-files="287" wild-files="285" synthetic-files="2" min-synthetic-version="3.0">
       <wild-files count="285">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4421,11 +4449,12 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 273 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/software.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="instrument-name" total-files="282" wild-files="276" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="instrument-name" total-files="283" wild-files="276" synthetic-files="7" min-synthetic-version="3.0">
       <wild-files count="276">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4441,18 +4470,19 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 264 more -->
       </wild-files>
-      <synthetic-files count="6" min-version="3.0">
+      <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/instrument-abbreviation.3.0.xml</file>
         <file version="3.0">synthetic/instrument-name.3.0.xml</file>
         <file version="3.0">synthetic/instrument-sound-enum.3.0.xml</file>
         <file version="3.0">synthetic/instrument-sound.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/virtual-library.3.0.xml</file>
         <file version="3.0">synthetic/virtual-name.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-instrument" total-files="282" wild-files="276" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="score-instrument" total-files="283" wild-files="276" synthetic-files="7" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="276" synthetic-files="6"/>
+        <attribute name="id" wild-files="276" synthetic-files="7"/>
       </attributes>
       <wild-files count="276">
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -4469,16 +4499,17 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 264 more -->
       </wild-files>
-      <synthetic-files count="6" min-version="3.0">
+      <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/instrument-abbreviation.3.0.xml</file>
         <file version="3.0">synthetic/instrument-name.3.0.xml</file>
         <file version="3.0">synthetic/instrument-sound-enum.3.0.xml</file>
         <file version="3.0">synthetic/instrument-sound.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/virtual-library.3.0.xml</file>
         <file version="3.0">synthetic/virtual-name.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="encoding-date" total-files="274" wild-files="274" synthetic-files="0">
+    <element name="encoding-date" total-files="275" wild-files="274" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="274">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4494,12 +4525,13 @@
         <file>foundsuite/Invention 3.xml</file>
         <!-- 262 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="midi-instrument" total-files="272" wild-files="270" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="midi-instrument" total-files="273" wild-files="270" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="270" synthetic-files="2"/>
+        <attribute name="id" wild-files="270" synthetic-files="3"/>
       </attributes>
       <wild-files count="270">
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -4516,12 +4548,13 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 258 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.0">synthetic/elevation.3.0.xml</file>
         <file version="3.0">synthetic/midi-name.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="midi-channel" total-files="268" wild-files="268" synthetic-files="0">
+    <element name="midi-channel" total-files="269" wild-files="268" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="268">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4537,10 +4570,11 @@
         <file>foundsuite/Invention_10.xml</file>
         <!-- 256 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="midi-program" total-files="268" wild-files="268" synthetic-files="0">
+    <element name="midi-program" total-files="269" wild-files="268" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="268">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4556,10 +4590,11 @@
         <file>foundsuite/Invention_10.xml</file>
         <!-- 256 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="pan" total-files="242" wild-files="242" synthetic-files="0">
+    <element name="pan" total-files="243" wild-files="242" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="242">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4575,10 +4610,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 230 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="volume" total-files="242" wild-files="242" synthetic-files="0">
+    <element name="volume" total-files="243" wild-files="242" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="242">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -4594,10 +4630,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 230 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="stem" total-files="234" wild-files="233" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="stem" total-files="235" wild-files="233" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="default-y" wild-files="87" synthetic-files="1"/>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
@@ -4620,13 +4657,14 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 221 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="rest" total-files="231" wild-files="231" synthetic-files="0">
+    <element name="rest" total-files="232" wild-files="231" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="measure" wild-files="79" synthetic-files="0"/>
+        <attribute name="measure" wild-files="79" synthetic-files="1"/>
       </attributes>
       <wild-files count="231">
         <file>custom/systems-and-pages.xml</file>
@@ -4643,7 +4681,8 @@
         <file>foundsuite/Invention 1.xml</file>
         <!-- 219 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="notations" total-files="343" wild-files="221" synthetic-files="122" min-synthetic-version="3.0">
@@ -4791,7 +4830,7 @@
         <file version="3.0">synthetic/with-bar.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="work" total-files="185" wild-files="182" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="work" total-files="186" wild-files="182" synthetic-files="4" min-synthetic-version="3.0">
       <wild-files count="182">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/transposition.musicxml</file>
@@ -4807,13 +4846,14 @@
         <file>foundsuite/Invention_5.xml</file>
         <!-- 170 more -->
       </wild-files>
-      <synthetic-files count="3" min-version="3.0">
+      <synthetic-files count="4" min-version="3.0">
         <file version="3.0">synthetic/opus.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/work-number.3.0.xml</file>
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="work-title" total-files="183" wild-files="182" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="work-title" total-files="184" wild-files="182" synthetic-files="2" min-synthetic-version="3.0">
       <wild-files count="182">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/transposition.musicxml</file>
@@ -4829,13 +4869,14 @@
         <file>foundsuite/Invention_5.xml</file>
         <!-- 170 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beam" total-files="183" wild-files="181" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="beam" total-files="184" wild-files="181" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="181" synthetic-files="2"/>
+        <attribute name="number" wild-files="181" synthetic-files="3"/>
         <attribute name="color" wild-files="0" synthetic-files="2"/>
         <attribute name="fan" wild-files="0" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
@@ -4856,12 +4897,13 @@
         <file>foundsuite/Invention_10.xml</file>
         <!-- 169 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.0">synthetic/beam.3.0.xml</file>
         <file version="3.1">synthetic/beam.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="alter" total-files="180" wild-files="180" synthetic-files="0">
+    <element name="alter" total-files="181" wild-files="180" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="180">
         <file>custom/transposition.musicxml</file>
         <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
@@ -4877,12 +4919,13 @@
         <file>foundsuite/Invention 3.xml</file>
         <!-- 168 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="print" total-files="179" wild-files="173" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="print" total-files="180" wild-files="173" synthetic-files="7" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="new-system" wild-files="158" synthetic-files="2"/>
+        <attribute name="new-system" wild-files="158" synthetic-files="3"/>
         <attribute name="new-page" wild-files="121" synthetic-files="2"/>
         <attribute name="page-number" wild-files="72" synthetic-files="2"/>
         <attribute name="blank-page" wild-files="3" synthetic-files="2"/>
@@ -4904,16 +4947,17 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 161 more -->
       </wild-files>
-      <synthetic-files count="6" min-version="3.0">
+      <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/measure-distance.3.0.xml</file>
         <file version="3.0">synthetic/measure-layout.3.0.xml</file>
         <file version="3.0">synthetic/measure-numbering.3.0.xml</file>
         <file version="4.0">synthetic/measure-numbering.4.0.xml</file>
         <file version="3.0">synthetic/print.3.0.xml</file>
         <file version="3.1">synthetic/print.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="dot" total-files="169" wild-files="168" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="dot" total-files="170" wild-files="168" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="relative-x" wild-files="5" synthetic-files="1"/>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
@@ -4941,8 +4985,9 @@
         <file>foundsuite/Invention_11.xml</file>
         <!-- 156 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/dot.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="creator" total-files="166" wild-files="165" synthetic-files="1" min-synthetic-version="3.0">
@@ -4968,9 +5013,9 @@
         <file version="3.0">synthetic/creator.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="direction" total-files="256" wild-files="164" synthetic-files="92" min-synthetic-version="3.0">
+    <element name="direction" total-files="257" wild-files="164" synthetic-files="93" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="placement" wild-files="153" synthetic-files="3"/>
+        <attribute name="placement" wild-files="153" synthetic-files="4"/>
         <attribute name="directive" wild-files="27" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="2"/>
         <attribute name="system" wild-files="0" synthetic-files="1"/>
@@ -4990,7 +5035,7 @@
         <file>foundsuite/PepAiraSco.xml</file>
         <!-- 152 more -->
       </wild-files>
-      <synthetic-files count="92" min-version="3.0">
+      <synthetic-files count="93" min-version="3.0">
         <file version="3.0">synthetic/accordion-registration.3.0.xml</file>
         <file version="3.1">synthetic/accordion-registration.3.1.xml</file>
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
@@ -5060,6 +5105,7 @@
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="3.0">synthetic/sound.3.0.xml</file>
         <file version="3.1">synthetic/sound.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="3.0">synthetic/stick-location.3.0.xml</file>
         <file version="3.0">synthetic/stick-material.3.0.xml</file>
@@ -5085,7 +5131,7 @@
         <file version="3.1">synthetic/words.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="direction-type" total-files="256" wild-files="164" synthetic-files="92" min-synthetic-version="3.0">
+    <element name="direction-type" total-files="257" wild-files="164" synthetic-files="93" min-synthetic-version="3.0">
       <attributes>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
       </attributes>
@@ -5104,7 +5150,7 @@
         <file>foundsuite/PepAiraSco.xml</file>
         <!-- 152 more -->
       </wild-files>
-      <synthetic-files count="92" min-version="3.0">
+      <synthetic-files count="93" min-version="3.0">
         <file version="3.0">synthetic/accordion-registration.3.0.xml</file>
         <file version="3.1">synthetic/accordion-registration.3.1.xml</file>
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
@@ -5174,6 +5220,7 @@
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="3.0">synthetic/sound.3.0.xml</file>
         <file version="3.1">synthetic/sound.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="3.0">synthetic/stick-location.3.0.xml</file>
         <file version="3.0">synthetic/stick-material.3.0.xml</file>
@@ -5199,7 +5246,7 @@
         <file version="3.1">synthetic/words.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="defaults" total-files="172" wild-files="163" synthetic-files="9" min-synthetic-version="3.0">
+    <element name="defaults" total-files="173" wild-files="163" synthetic-files="10" min-synthetic-version="3.0">
       <wild-files count="163">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5215,7 +5262,7 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 151 more -->
       </wild-files>
-      <synthetic-files count="9" min-version="3.0">
+      <synthetic-files count="10" min-version="3.0">
         <file version="4.0">synthetic/concert-score.4.0.xml</file>
         <file version="3.1">synthetic/glyph.3.1.xml</file>
         <file version="3.0">synthetic/left-divider.3.0.xml</file>
@@ -5224,10 +5271,11 @@
         <file version="3.0">synthetic/music-font.3.0.xml</file>
         <file version="3.0">synthetic/other-appearance.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/word-font.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="millimeters" total-files="163" wild-files="163" synthetic-files="0">
+    <element name="millimeters" total-files="164" wild-files="163" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="163">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5243,10 +5291,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 151 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="scaling" total-files="163" wild-files="163" synthetic-files="0">
+    <element name="scaling" total-files="164" wild-files="163" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="163">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5262,10 +5311,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 151 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="tenths" total-files="163" wild-files="163" synthetic-files="0">
+    <element name="tenths" total-files="164" wild-files="163" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="163">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5281,10 +5331,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 151 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="left-margin" total-files="161" wild-files="161" synthetic-files="0">
+    <element name="left-margin" total-files="162" wild-files="161" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5300,10 +5351,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="page-height" total-files="161" wild-files="161" synthetic-files="0">
+    <element name="page-height" total-files="162" wild-files="161" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5319,10 +5371,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="page-layout" total-files="161" wild-files="161" synthetic-files="0">
+    <element name="page-layout" total-files="162" wild-files="161" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5338,10 +5391,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="page-width" total-files="161" wild-files="161" synthetic-files="0">
+    <element name="page-width" total-files="162" wild-files="161" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5357,10 +5411,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="right-margin" total-files="161" wild-files="161" synthetic-files="0">
+    <element name="right-margin" total-files="162" wild-files="161" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5376,10 +5431,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="system-layout" total-files="163" wild-files="161" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="system-layout" total-files="164" wild-files="161" synthetic-files="3" min-synthetic-version="3.0">
       <wild-files count="161">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5395,12 +5451,13 @@
         <file>foundsuite/Invention 3.xml</file>
         <!-- 149 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.0">synthetic/left-divider.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="bottom-margin" total-files="160" wild-files="160" synthetic-files="0">
+    <element name="bottom-margin" total-files="161" wild-files="160" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5416,12 +5473,13 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 148 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="page-margins" total-files="160" wild-files="160" synthetic-files="0">
+    <element name="page-margins" total-files="161" wild-files="160" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="type" wild-files="160" synthetic-files="0"/>
+        <attribute name="type" wild-files="160" synthetic-files="1"/>
       </attributes>
       <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
@@ -5438,10 +5496,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 148 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="system-margins" total-files="160" wild-files="160" synthetic-files="0">
+    <element name="system-margins" total-files="161" wild-files="160" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5457,10 +5516,11 @@
         <file>foundsuite/Invention 3.xml</file>
         <!-- 148 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="top-margin" total-files="160" wild-files="160" synthetic-files="0">
+    <element name="top-margin" total-files="161" wild-files="160" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5476,10 +5536,11 @@
         <file>foundsuite/Invention 2.xml</file>
         <!-- 148 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="top-system-distance" total-files="160" wild-files="160" synthetic-files="0">
+    <element name="top-system-distance" total-files="161" wild-files="160" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="160">
         <file>custom/musescore-slur-start-stop.musicxml</file>
         <file>custom/systems-and-pages.xml</file>
@@ -5495,10 +5556,11 @@
         <file>foundsuite/Invention 3.xml</file>
         <!-- 148 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="miscellaneous" total-files="157" wild-files="156" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="miscellaneous" total-files="158" wild-files="156" synthetic-files="2" min-synthetic-version="3.0">
       <wild-files count="156">
         <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
         <file>cuthbertsuite/01h-Pitches-TurkishPersian.musicxml</file>
@@ -5514,13 +5576,14 @@
         <file>lysuite/ly01c_Pitches_NoVoiceElement.xml</file>
         <!-- 144 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/miscellaneous-field.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="miscellaneous-field" total-files="157" wild-files="156" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="miscellaneous-field" total-files="158" wild-files="156" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="name" wild-files="156" synthetic-files="1"/>
+        <attribute name="name" wild-files="156" synthetic-files="2"/>
       </attributes>
       <wild-files count="156">
         <file>cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml</file>
@@ -5537,11 +5600,12 @@
         <file>lysuite/ly01c_Pitches_NoVoiceElement.xml</file>
         <!-- 144 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/miscellaneous-field.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="system-distance" total-files="156" wild-files="156" synthetic-files="0">
+    <element name="system-distance" total-files="157" wild-files="156" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="156">
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -5557,7 +5621,8 @@
         <file>foundsuite/Invention_10.xml</file>
         <!-- 144 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="accidental" total-files="154" wild-files="152" synthetic-files="2" min-synthetic-version="3.0">
@@ -5598,10 +5663,10 @@
         <file version="3.1">synthetic/accidental.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="sound" total-files="157" wild-files="148" synthetic-files="9" min-synthetic-version="3.0">
+    <element name="sound" total-files="158" wild-files="148" synthetic-files="10" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="tempo" wild-files="137" synthetic-files="2"/>
-        <attribute name="dynamics" wild-files="53" synthetic-files="2"/>
+        <attribute name="tempo" wild-files="137" synthetic-files="3"/>
+        <attribute name="dynamics" wild-files="53" synthetic-files="3"/>
         <attribute name="damper-pedal" wild-files="5" synthetic-files="2"/>
         <attribute name="dacapo" wild-files="3" synthetic-files="2"/>
         <attribute name="dalsegno" wild-files="2" synthetic-files="2"/>
@@ -5634,12 +5699,13 @@
         <file>foundsuite/PepAiraSco.xml</file>
         <!-- 136 more -->
       </wild-files>
-      <synthetic-files count="9" min-version="3.0">
+      <synthetic-files count="10" min-version="3.0">
         <file version="4.0">synthetic/first.4.0.xml</file>
         <file version="4.0">synthetic/instrument-change.4.0.xml</file>
         <file version="4.0">synthetic/second.4.0.xml</file>
         <file version="3.0">synthetic/sound.3.0.xml</file>
         <file version="3.1">synthetic/sound.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/straight.4.0.xml</file>
         <file version="4.0">synthetic/swing-style.4.0.xml</file>
         <file version="4.0">synthetic/swing-type.4.0.xml</file>
@@ -5725,7 +5791,7 @@
         <file version="3.1">synthetic/credit-words.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-abbreviation" total-files="143" wild-files="142" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="part-abbreviation" total-files="144" wild-files="142" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="4" synthetic-files="1"/>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
@@ -5754,14 +5820,15 @@
         <file>foundsuite/Invention_15.xml</file>
         <!-- 130 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/part-abbreviation.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="supports" total-files="142" wild-files="142" synthetic-files="0">
+    <element name="supports" total-files="143" wild-files="142" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="element" wild-files="142" synthetic-files="0"/>
-        <attribute name="type" wild-files="142" synthetic-files="0"/>
+        <attribute name="element" wild-files="142" synthetic-files="1"/>
+        <attribute name="type" wild-files="142" synthetic-files="1"/>
         <attribute name="attribute" wild-files="140" synthetic-files="0"/>
         <attribute name="value" wild-files="140" synthetic-files="0"/>
       </attributes>
@@ -5780,10 +5847,11 @@
         <file>foundsuite/Invention_13.xml</file>
         <!-- 130 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="backup" total-files="139" wild-files="139" synthetic-files="0">
+    <element name="backup" total-files="140" wild-files="139" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="139">
         <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
@@ -5799,7 +5867,8 @@
         <file>foundsuite/Invention_11.xml</file>
         <!-- 127 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="tied" total-files="141" wild-files="136" synthetic-files="5" min-synthetic-version="3.0">
@@ -5847,10 +5916,10 @@
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="word-font" total-files="137" wild-files="136" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="word-font" total-files="138" wild-files="136" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="font-family" wild-files="136" synthetic-files="1"/>
-        <attribute name="font-size" wild-files="134" synthetic-files="1"/>
+        <attribute name="font-family" wild-files="136" synthetic-files="2"/>
+        <attribute name="font-size" wild-files="134" synthetic-files="2"/>
         <attribute name="font-style" wild-files="0" synthetic-files="1"/>
         <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
       </attributes>
@@ -5869,7 +5938,8 @@
         <file>foundsuite/Invention_14.xml</file>
         <!-- 124 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/word-font.3.0.xml</file>
       </synthetic-files>
     </element>
@@ -5898,7 +5968,7 @@
         <file version="4.0">synthetic/tied.cue.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff" total-files="458" wild-files="125" synthetic-files="333" min-synthetic-version="3.0">
+    <element name="staff" total-files="459" wild-files="125" synthetic-files="334" min-synthetic-version="3.0">
       <wild-files count="125">
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <file>custom/segno_coda_roundtrip.3.1.xml</file>
@@ -5914,7 +5984,7 @@
         <file>foundsuite/Invention_11.xml</file>
         <!-- 113 more -->
       </wild-files>
-      <synthetic-files count="333" min-version="3.0">
+      <synthetic-files count="334" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -6186,6 +6256,7 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
         <file version="3.0">synthetic/staccatissimo.3.0.xml</file>
         <file version="3.0">synthetic/staccato.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.1">synthetic/staff-divide.3.1.xml</file>
         <file version="3.0">synthetic/stem.3.0.xml</file>
         <file version="3.0">synthetic/stick-location.3.0.xml</file>
@@ -6250,7 +6321,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staves" total-files="117" wild-files="117" synthetic-files="0">
+    <element name="staves" total-files="118" wild-files="117" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="117">
         <file>cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -6266,7 +6337,8 @@
         <file>foundsuite/Invention_13.xml</file>
         <!-- 105 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="work-number" total-files="115" wild-files="114" synthetic-files="1" min-synthetic-version="3.0">
@@ -6442,7 +6514,7 @@
         <file version="3.0">synthetic/text.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="chord" total-files="103" wild-files="103" synthetic-files="0">
+    <element name="chord" total-files="104" wild-files="103" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="103">
         <file>cuthbertsuite/33k-Tie-Types.musicxml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -6458,7 +6530,8 @@
         <file>foundsuite/PepAiraSco.xml</file>
         <!-- 91 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="syllabic" total-files="100" wild-files="100" synthetic-files="0">
@@ -6480,10 +6553,10 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="music-font" total-files="97" wild-files="96" synthetic-files="1" min-synthetic-version="3.0">
+    <element name="music-font" total-files="98" wild-files="96" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="font-family" wild-files="96" synthetic-files="1"/>
-        <attribute name="font-size" wild-files="94" synthetic-files="1"/>
+        <attribute name="font-family" wild-files="96" synthetic-files="2"/>
+        <attribute name="font-size" wild-files="94" synthetic-files="2"/>
         <attribute name="font-style" wild-files="0" synthetic-files="1"/>
         <attribute name="font-weight" wild-files="0" synthetic-files="1"/>
       </attributes>
@@ -6502,11 +6575,12 @@
         <file>kiritan_singing/kiritan_singing_05.xml</file>
         <!-- 84 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="3.0">
+      <synthetic-files count="2" min-version="3.0">
         <file version="3.0">synthetic/music-font.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="appearance" total-files="97" wild-files="95" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="appearance" total-files="98" wild-files="95" synthetic-files="3" min-synthetic-version="3.0">
       <wild-files count="95">
         <file>custom/systems-and-pages.xml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -6522,14 +6596,15 @@
         <file>kiritan_singing/kiritan_singing_05.xml</file>
         <!-- 83 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.1">synthetic/glyph.3.1.xml</file>
         <file version="3.0">synthetic/other-appearance.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="line-width" total-files="95" wild-files="95" synthetic-files="0">
+    <element name="line-width" total-files="96" wild-files="95" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="type" wild-files="95" synthetic-files="0"/>
+        <attribute name="type" wild-files="95" synthetic-files="1"/>
       </attributes>
       <wild-files count="95">
         <file>custom/systems-and-pages.xml</file>
@@ -6546,12 +6621,13 @@
         <file>kiritan_singing/kiritan_singing_05.xml</file>
         <!-- 83 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="note-size" total-files="95" wild-files="95" synthetic-files="0">
+    <element name="note-size" total-files="96" wild-files="95" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="type" wild-files="95" synthetic-files="0"/>
+        <attribute name="type" wild-files="95" synthetic-files="1"/>
       </attributes>
       <wild-files count="95">
         <file>custom/systems-and-pages.xml</file>
@@ -6568,10 +6644,11 @@
         <file>kiritan_singing/kiritan_singing_05.xml</file>
         <!-- 83 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beat-unit" total-files="96" wild-files="91" synthetic-files="5" min-synthetic-version="3.0">
+    <element name="beat-unit" total-files="97" wild-files="91" synthetic-files="6" min-synthetic-version="3.0">
       <wild-files count="91">
         <file>cuthbertsuite/31a-Directions.musicxml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -6587,21 +6664,22 @@
         <file>kiritan_singing/kiritan_singing_04.xml</file>
         <!-- 79 more -->
       </wild-files>
-      <synthetic-files count="5" min-version="3.0">
+      <synthetic-files count="6" min-version="3.0">
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
         <file version="3.0">synthetic/metronome.3.0.xml</file>
         <file version="3.1">synthetic/metronome.3.1.xml</file>
         <file version="4.0">synthetic/metronome.4.0.xml</file>
         <file version="3.0">synthetic/per-minute.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="metronome" total-files="104" wild-files="91" synthetic-files="13" min-synthetic-version="3.0">
+    <element name="metronome" total-files="105" wild-files="91" synthetic-files="14" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-family" wild-files="64" synthetic-files="3"/>
         <attribute name="font-size" wild-files="64" synthetic-files="3"/>
         <attribute name="default-y" wild-files="58" synthetic-files="3"/>
         <attribute name="halign" wild-files="57" synthetic-files="3"/>
-        <attribute name="parentheses" wild-files="25" synthetic-files="3"/>
+        <attribute name="parentheses" wild-files="25" synthetic-files="4"/>
         <attribute name="font-weight" wild-files="7" synthetic-files="3"/>
         <attribute name="relative-x" wild-files="3" synthetic-files="3"/>
         <attribute name="color" wild-files="1" synthetic-files="3"/>
@@ -6628,7 +6706,7 @@
         <file>kiritan_singing/kiritan_singing_04.xml</file>
         <!-- 79 more -->
       </wild-files>
-      <synthetic-files count="13" min-version="3.0">
+      <synthetic-files count="14" min-version="3.0">
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
         <file version="3.1">synthetic/metronome-arrows.3.1.xml</file>
         <file version="3.0">synthetic/metronome-beam.3.0.xml</file>
@@ -6642,9 +6720,10 @@
         <file version="3.1">synthetic/metronome.3.1.xml</file>
         <file version="4.0">synthetic/metronome.4.0.xml</file>
         <file version="3.0">synthetic/per-minute.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="per-minute" total-files="96" wild-files="91" synthetic-files="5" min-synthetic-version="3.0">
+    <element name="per-minute" total-files="97" wild-files="91" synthetic-files="6" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-family" wild-files="0" synthetic-files="1"/>
         <attribute name="font-size" wild-files="0" synthetic-files="1"/>
@@ -6666,17 +6745,18 @@
         <file>kiritan_singing/kiritan_singing_04.xml</file>
         <!-- 79 more -->
       </wild-files>
-      <synthetic-files count="5" min-version="3.0">
+      <synthetic-files count="6" min-version="3.0">
         <file version="3.1">synthetic/beat-unit-tied.3.1.xml</file>
         <file version="3.0">synthetic/metronome.3.0.xml</file>
         <file version="3.1">synthetic/metronome.3.1.xml</file>
         <file version="4.0">synthetic/metronome.4.0.xml</file>
         <file version="3.0">synthetic/per-minute.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="distance" total-files="90" wild-files="90" synthetic-files="0">
+    <element name="distance" total-files="91" wild-files="90" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="type" wild-files="90" synthetic-files="0"/>
+        <attribute name="type" wild-files="90" synthetic-files="1"/>
       </attributes>
       <wild-files count="90">
         <file>custom/systems-and-pages.xml</file>
@@ -6693,7 +6773,8 @@
         <file>kiritan_singing/kiritan_singing_09.xml</file>
         <!-- 78 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="measure-numbering" total-files="92" wild-files="90" synthetic-files="2" min-synthetic-version="3.0">
@@ -6734,7 +6815,7 @@
         <file version="4.0">synthetic/measure-numbering.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff-distance" total-files="88" wild-files="88" synthetic-files="0">
+    <element name="staff-distance" total-files="89" wild-files="88" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="88">
         <file>foundsuite/12 Horn Duets.xml</file>
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
@@ -6750,12 +6831,13 @@
         <file>foundsuite/Invention_11.xml</file>
         <!-- 76 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff-layout" total-files="88" wild-files="88" synthetic-files="0">
+    <element name="staff-layout" total-files="89" wild-files="88" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="number" wild-files="80" synthetic-files="0"/>
+        <attribute name="number" wild-files="80" synthetic-files="1"/>
       </attributes>
       <wild-files count="88">
         <file>foundsuite/12 Horn Duets.xml</file>
@@ -6772,7 +6854,8 @@
         <file>foundsuite/Invention_11.xml</file>
         <!-- 76 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="slur" total-files="83" wild-files="81" synthetic-files="2" min-synthetic-version="3.0">
@@ -6837,12 +6920,12 @@
         <file version="3.0">synthetic/credit-type.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="words" total-files="83" wild-files="80" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="words" total-files="84" wild-files="80" synthetic-files="4" min-synthetic-version="3.0">
       <attributes>
         <attribute name="font-weight" wild-files="45" synthetic-files="2"/>
         <attribute name="font-size" wild-files="42" synthetic-files="2"/>
         <attribute name="default-y" wild-files="38" synthetic-files="2"/>
-        <attribute name="font-style" wild-files="25" synthetic-files="2"/>
+        <attribute name="font-style" wild-files="25" synthetic-files="3"/>
         <attribute name="default-x" wild-files="15" synthetic-files="2"/>
         <attribute name="font-family" wild-files="14" synthetic-files="2"/>
         <attribute name="relative-x" wild-files="14" synthetic-files="2"/>
@@ -6878,7 +6961,8 @@
         <file>foundsuite/SCHUBERT An die Sonne.xml</file>
         <!-- 68 more -->
       </wild-files>
-      <synthetic-files count="3" min-version="3.0">
+      <synthetic-files count="4" min-version="3.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
         <file version="3.0">synthetic/words.3.0.xml</file>
         <file version="3.1">synthetic/words.3.1.xml</file>
@@ -6916,7 +7000,7 @@
         <file version="3.0">synthetic/staccato.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="dynamics" total-files="82" wild-files="75" synthetic-files="7" min-synthetic-version="3.0">
+    <element name="dynamics" total-files="83" wild-files="75" synthetic-files="8" min-synthetic-version="3.0">
       <attributes>
         <attribute name="default-y" wild-files="29" synthetic-files="1"/>
         <attribute name="halign" wild-files="24" synthetic-files="1"/>
@@ -6951,17 +7035,18 @@
         <file>foundsuite/Yeah.xml</file>
         <!-- 63 more -->
       </wild-files>
-      <synthetic-files count="7" min-version="3.0">
+      <synthetic-files count="8" min-version="3.0">
         <file version="3.1">synthetic/dynamics.3.1.xml</file>
         <file version="3.1">synthetic/n.3.1.xml</file>
         <file version="3.0">synthetic/other-dynamics.3.0.xml</file>
         <file version="3.1">synthetic/other-dynamics.3.1.xml</file>
         <file version="3.1">synthetic/pf.3.1.xml</file>
         <file version="3.1">synthetic/sfzp.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="p" total-files="62" wild-files="60" synthetic-files="2" min-synthetic-version="3.1">
+    <element name="p" total-files="63" wild-files="60" synthetic-files="3" min-synthetic-version="3.1">
       <wild-files count="60">
         <file>cuthbertsuite/31a-Directions.musicxml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -6977,8 +7062,9 @@
         <file>foundsuite/Yeah.xml</file>
         <!-- 48 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.1">
+      <synthetic-files count="3" min-version="3.1">
         <file version="3.1">synthetic/dynamics.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
@@ -7215,12 +7301,12 @@
         <file version="3.1">synthetic/fermata.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="wedge" total-files="53" wild-files="51" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="wedge" total-files="54" wild-files="51" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="type" wild-files="51" synthetic-files="2"/>
+        <attribute name="type" wild-files="51" synthetic-files="3"/>
         <attribute name="default-y" wild-files="21" synthetic-files="2"/>
         <attribute name="spread" wild-files="19" synthetic-files="2"/>
-        <attribute name="number" wild-files="16" synthetic-files="2"/>
+        <attribute name="number" wild-files="16" synthetic-files="3"/>
         <attribute name="relative-x" wild-files="14" synthetic-files="2"/>
         <attribute name="color" wild-files="0" synthetic-files="2"/>
         <attribute name="dash-length" wild-files="0" synthetic-files="2"/>
@@ -7246,7 +7332,8 @@
         <file>lysuite/ly43e_Multistaff_ClefDynamics.xml</file>
         <!-- 39 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/wedge.3.0.xml</file>
         <file version="3.1">synthetic/wedge.3.1.xml</file>
       </synthetic-files>
@@ -7333,7 +7420,7 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="f" total-files="48" wild-files="47" synthetic-files="1" min-synthetic-version="4.0">
+    <element name="f" total-files="49" wild-files="47" synthetic-files="2" min-synthetic-version="4.0">
       <wild-files count="47">
         <file>cuthbertsuite/31a-Directions.musicxml</file>
         <file>foundsuite/Adagio and Fugue in C minor, K.546.xml</file>
@@ -7349,7 +7436,8 @@
         <file>ksuite/k007a_Notations_Dynamics.xml</file>
         <!-- 35 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="4.0">
+      <synthetic-files count="2" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
@@ -7667,7 +7755,7 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="mf" total-files="38" wild-files="37" synthetic-files="1" min-synthetic-version="4.0">
+    <element name="mf" total-files="39" wild-files="37" synthetic-files="2" min-synthetic-version="4.0">
       <wild-files count="37">
         <file>cuthbertsuite/31a-Directions.musicxml</file>
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
@@ -7683,7 +7771,8 @@
         <file>ksuite/temp.xml</file>
         <!-- 25 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="4.0">
+      <synthetic-files count="2" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
@@ -7713,7 +7802,7 @@
         <file version="4.0">synthetic/repeat.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="forward" total-files="32" wild-files="32" synthetic-files="0">
+    <element name="forward" total-files="33" wild-files="32" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="32">
         <file>foundsuite/Deutscher Tanz D.820.1.xml</file>
         <file>foundsuite/Moments Musicaux Op16 No4.xml</file>
@@ -7729,7 +7818,8 @@
         <file>mjbsuite/krz_v40.xml</file>
         <!-- 20 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="offset" total-files="30" wild-files="30" synthetic-files="0">
@@ -8271,11 +8361,11 @@
         <file version="3.1">synthetic/pedal.3.1.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff-details" total-files="27" wild-files="24" synthetic-files="3" min-synthetic-version="3.0">
+    <element name="staff-details" total-files="28" wild-files="24" synthetic-files="4" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="print-object" wild-files="10" synthetic-files="0"/>
-        <attribute name="number" wild-files="5" synthetic-files="0"/>
-        <attribute name="print-spacing" wild-files="1" synthetic-files="0"/>
+        <attribute name="print-object" wild-files="10" synthetic-files="1"/>
+        <attribute name="number" wild-files="5" synthetic-files="1"/>
+        <attribute name="print-spacing" wild-files="1" synthetic-files="1"/>
         <attribute name="show-frets" wild-files="1" synthetic-files="0"/>
       </attributes>
       <wild-files count="24">
@@ -8293,8 +8383,9 @@
         <file>mjbsuite/freezing.old.xml</file>
         <!-- 12 more -->
       </wild-files>
-      <synthetic-files count="3" min-version="3.0">
+      <synthetic-files count="4" min-version="3.0">
         <file version="4.0">synthetic/line-detail.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
         <file version="3.0">synthetic/staff-type.3.0.xml</file>
       </synthetic-files>
@@ -8478,7 +8569,7 @@
         <file version="3.0">synthetic/extend.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="mp" total-files="19" wild-files="19" synthetic-files="0">
+    <element name="mp" total-files="20" wild-files="19" synthetic-files="1" min-synthetic-version="4.0">
       <wild-files count="19">
         <file>cuthbertsuite/31a-Directions.musicxml</file>
         <file>ksuite/k007a_Notations_Dynamics.xml</file>
@@ -8494,7 +8585,8 @@
         <file>musetrainer/Canon_in_D_3.xml</file>
         <!-- 7 more -->
       </wild-files>
-      <synthetic-files count="0">
+      <synthetic-files count="1" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="technical" total-files="65" wild-files="19" synthetic-files="46" min-synthetic-version="3.0">
@@ -8963,7 +9055,7 @@
         <file version="3.0">synthetic/mordent.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="notehead" total-files="18" wild-files="16" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="notehead" total-files="19" wild-files="16" synthetic-files="3" min-synthetic-version="3.0">
       <attributes>
         <attribute name="filled" wild-files="9" synthetic-files="2"/>
         <attribute name="parentheses" wild-files="2" synthetic-files="2"/>
@@ -8989,9 +9081,10 @@
         <file>musuite/testDrumset2.xml</file>
         <!-- 4 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.0">synthetic/notehead.3.0.xml</file>
         <file version="3.1">synthetic/notehead.3.1.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="octave-shift" total-files="18" wild-files="16" synthetic-files="2" min-synthetic-version="3.0">
@@ -9127,7 +9220,7 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="instrument-sound" total-files="16" wild-files="14" synthetic-files="2" min-synthetic-version="3.0">
+    <element name="instrument-sound" total-files="17" wild-files="14" synthetic-files="3" min-synthetic-version="3.0">
       <wild-files count="14">
         <file>foundsuite/Berlioz_Le_Corsaire.xml</file>
         <file>foundsuite/Black Note Study Op 10 no 5.xml</file>
@@ -9143,9 +9236,10 @@
         <file>mjbsuite/freezing.xml</file>
         <!-- 2 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="3.0">
+      <synthetic-files count="3" min-version="3.0">
         <file version="3.0">synthetic/instrument-sound-enum.3.0.xml</file>
         <file version="3.0">synthetic/instrument-sound.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="strong-accent" total-files="15" wild-files="14" synthetic-files="1" min-synthetic-version="3.0">
@@ -9288,7 +9382,7 @@
       <synthetic-files count="0">
       </synthetic-files>
     </element>
-    <element name="staff-lines" total-files="15" wild-files="13" synthetic-files="2" min-synthetic-version="4.0">
+    <element name="staff-lines" total-files="16" wild-files="13" synthetic-files="3" min-synthetic-version="4.0">
       <wild-files count="13">
         <file>ksuite/k013b_OrchestralScoreSibelius.xml</file>
         <file>lysuite/ly14a_StaffDetails_LineChanges.xml</file>
@@ -9304,8 +9398,9 @@
         <file>musuite/testTablature3.xml</file>
         <!-- 1 more -->
       </wild-files>
-      <synthetic-files count="2" min-version="4.0">
+      <synthetic-files count="3" min-version="4.0">
         <file version="4.0">synthetic/line-detail.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
       </synthetic-files>
     </element>
@@ -10744,9 +10839,9 @@
         <file version="3.0">synthetic/spiccato.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="staff-size" total-files="6" wild-files="5" synthetic-files="1" min-synthetic-version="4.0">
+    <element name="staff-size" total-files="7" wild-files="5" synthetic-files="2" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="scaling" wild-files="0" synthetic-files="1"/>
+        <attribute name="scaling" wild-files="0" synthetic-files="2"/>
       </attributes>
       <wild-files count="5">
         <file>foundsuite/RonCLunSco.xml</file>
@@ -10755,7 +10850,8 @@
         <file>recsuite/ActorPreludeSample.xml</file>
         <file>recsuite/BrookeWestSample.xml</file>
       </wild-files>
-      <synthetic-files count="1" min-version="4.0">
+      <synthetic-files count="2" min-version="4.0">
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="4.0">synthetic/staff-size.4.0.xml</file>
       </synthetic-files>
     </element>
@@ -13310,18 +13406,19 @@
         <file version="4.0">synthetic/level.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="line-detail" total-files="1" wild-files="0" synthetic-files="1" min-synthetic-version="4.0">
+    <element name="line-detail" total-files="2" wild-files="0" synthetic-files="2" min-synthetic-version="4.0">
       <attributes>
         <attribute name="color" wild-files="0" synthetic-files="1"/>
-        <attribute name="line" wild-files="0" synthetic-files="1"/>
+        <attribute name="line" wild-files="0" synthetic-files="2"/>
         <attribute name="line-type" wild-files="0" synthetic-files="1"/>
-        <attribute name="print-object" wild-files="0" synthetic-files="1"/>
+        <attribute name="print-object" wild-files="0" synthetic-files="2"/>
         <attribute name="width" wild-files="0" synthetic-files="1"/>
       </attributes>
       <wild-files count="0">
       </wild-files>
-      <synthetic-files count="1" min-version="4.0">
+      <synthetic-files count="2" min-version="4.0">
         <file version="4.0">synthetic/line-detail.4.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
     <element name="link" total-files="1" wild-files="0" synthetic-files="1" min-synthetic-version="3.0">
