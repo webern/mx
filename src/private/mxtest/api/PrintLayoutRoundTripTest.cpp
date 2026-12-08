@@ -12,8 +12,13 @@
 #include "mx/core/generated/MeasureNumberingValue.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Print.h"
+#include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/YesNo.h"
 #include "mxtest/api/RoundTrip.h"
+
+#include <optional>
+#include <sstream>
 
 using namespace std;
 using namespace mx::api;
@@ -50,18 +55,17 @@ ScoreData makeScoreWithMeasures(int numMeasures)
     s.parts.push_back(pd);
     return s;
 }
+
 } // namespace
 
-// Per-measure <print> <staff-layout> staff-distance was written by
-// MeasureWriter but never read back (parsePrint was a no-op and the
-// score-level scan ignored staff-layout). Verify it now survives.
+// A staff distance on one staff survives a round trip next to the score's system layout.
 TEST(printLayoutRoundTrip, perMeasureStaffDistance)
 {
     auto in = makeScoreWithMeasures(4);
+    in.parts.front().measures.at(2).staves.front().staffDistance = 87.5;
 
     SystemData sys{};
     sys.newSystem = Bool::yes;
-    sys.layout.staffDistance = 87.5;
     sys.layout.systemDistance = 120.0;
     in.layout.emplace(2, LayoutData{sys, PageData{}});
 
@@ -71,38 +75,12 @@ TEST(printLayoutRoundTrip, perMeasureStaffDistance)
     REQUIRE(it != out.layout.end());
     const auto &sysOut = it->second.system;
     CHECK(Bool::yes == sysOut.newSystem);
-    REQUIRE(static_cast<bool>(sysOut.layout.staffDistance));
-    CHECK_EQUAL(87.5, sysOut.layout.staffDistance.value());
     REQUIRE(static_cast<bool>(sysOut.layout.systemDistance));
     CHECK_EQUAL(120.0, sysOut.layout.systemDistance.value());
-}
 
-// A <staff-layout number="N"> is scoped to one staff of a multi-staff part; the writer
-// only ever emitted an unscoped <staff-layout> (matching SystemLayoutData::staffDistance),
-// and the reader dropped the number attribute on the one it read back, silently
-// misattributing the distance to staff 1. Verify a staff-scoped distance survives via
-// SystemLayoutData::staffDistances.
-TEST(printLayoutRoundTrip, staffScopedStaffDistance)
-{
-    auto in = makeScoreWithMeasures(1);
-    auto &staff0 = in.parts.front().measures.front().staves.front();
-    StaffData staff1 = staff0;
-    in.parts.front().measures.front().staves.push_back(staff1);
-
-    SystemData sys{};
-    sys.layout.staffDistances[1] = 65.0;
-    in.layout.emplace(0, LayoutData{sys, PageData{}});
-
-    const auto out = mxtest::roundTrip(in);
-
-    const auto it = out.layout.find(0);
-    REQUIRE(it != out.layout.end());
-    const auto &sysOut = it->second.system;
-    CHECK(!static_cast<bool>(sysOut.layout.staffDistance));
-    CHECK_EQUAL(1, static_cast<int>(sysOut.layout.staffDistances.size()));
-    const auto sdIt = sysOut.layout.staffDistances.find(1);
-    REQUIRE(sdIt != sysOut.layout.staffDistances.end());
-    CHECK_EQUAL(65.0, sdIt->second);
+    const auto &staffOut = out.parts.front().measures.at(2).staves.front();
+    REQUIRE(staffOut.staffDistance.has_value());
+    CHECK_EQUAL(87.5, *staffOut.staffDistance);
 }
 
 // Adds a second part, a copy of the first, to a score made by makeScoreWithMeasures.
@@ -199,6 +177,250 @@ TEST(printLayoutRoundTrip, scoreLayoutWithoutBreakWritesNoPrintInLaterParts)
     CHECK(top->layout().systemLayout().has_value());
 
     CHECK(printLayoutFindPrint(score, 1, 0) == nullptr);
+}
+
+// Adds a second staff, a copy of the first, to every measure of the first part.
+void printLayoutAddSecondStaff(ScoreData &ioScore)
+{
+    for (auto &measure : ioScore.parts.front().measures)
+    {
+        measure.staves.push_back(measure.staves.front());
+    }
+}
+
+// The number of <print> elements in one measure of one part as written by fromScore.
+int printLayoutCountPrints(const mx::core::ScorePartwise &inScore, int inPartIndex, int inMeasureIndex)
+{
+    int count = 0;
+    for (const auto &mdc : inScore.part()[inPartIndex].measure()[inMeasureIndex].musicData())
+    {
+        if (mdc.isPrint())
+        {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// The staff distance of the second staff of a two-staff part is written with number="2" and read
+// back into that staff alone.
+TEST(printLayoutRoundTrip, staffScopedStaffDistance)
+{
+    auto in = makeScoreWithMeasures(1);
+    printLayoutAddSecondStaff(in);
+    in.parts.front().measures.front().staves.at(1).staffDistance = 65.0;
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    const auto *print = printLayoutFindPrint(score, 0, 0);
+    REQUIRE(print != nullptr);
+    REQUIRE(print->layout().staffLayout().size() == 1);
+    const auto &staffLayout = print->layout().staffLayout().front();
+    REQUIRE(staffLayout.number().has_value());
+    CHECK_EQUAL(2, staffLayout.number()->value());
+
+    const auto out = mxtest::roundTrip(in);
+    const auto &staves = out.parts.front().measures.front().staves;
+    REQUIRE(staves.size() == 2);
+    CHECK(!staves.at(0).staffDistance.has_value());
+    REQUIRE(staves.at(1).staffDistance.has_value());
+    CHECK_EQUAL(65.0, *staves.at(1).staffDistance);
+    CHECK(out.layout.empty());
+}
+
+// Each part writes and reads its own staff distances. A part with a staff distance and nothing
+// else in a measure writes a <print> that holds only the staff layout.
+TEST(printLayoutRoundTrip, staffDistanceInEachPart)
+{
+    auto in = printLayoutTwoPartScore(2);
+    in.parts.at(0).measures.at(0).staves.front().staffDistance = 80.0;
+    in.parts.at(1).measures.at(0).staves.front().staffDistance = 90.0;
+    in.parts.at(1).measures.at(1).staves.front().staffDistance = 100.0;
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    CHECK(printLayoutFindPrint(score, 0, 1) == nullptr);
+    const auto *second = printLayoutFindPrint(score, 1, 1);
+    REQUIRE(second != nullptr);
+    CHECK(!second->newSystem().has_value());
+    CHECK(!second->newPage().has_value());
+    CHECK(!second->layout().systemLayout().has_value());
+    REQUIRE(second->layout().staffLayout().size() == 1);
+    REQUIRE(second->layout().staffLayout().front().staffDistance().has_value());
+    CHECK_EQUAL(100.0, second->layout().staffLayout().front().staffDistance()->value().value());
+
+    const auto out = mxtest::roundTrip(in);
+    CHECK(out.layout.empty());
+    REQUIRE(out.parts.size() == 2);
+    CHECK(out.parts.at(0).measures.at(0).staves.front().staffDistance == std::optional<double>{80.0});
+    CHECK(!out.parts.at(0).measures.at(1).staves.front().staffDistance.has_value());
+    CHECK(out.parts.at(1).measures.at(0).staves.front().staffDistance == std::optional<double>{90.0});
+    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{100.0});
+}
+
+// A later part's staff layout shares one <print> with the page break, and the later part does
+// not write the page number or the system layout.
+TEST(printLayoutRoundTrip, staffDistanceSharesPrintWithBreak)
+{
+    auto in = printLayoutTwoPartScore(2);
+    in.parts.at(1).measures.at(1).staves.front().staffDistance = 107.0;
+
+    SystemData sys{};
+    sys.layout.systemDistance = 114.0;
+    PageData page{};
+    page.newPage = Bool::yes;
+    page.pageNumber = "2";
+    in.layout.emplace(1, LayoutData{sys, page});
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    const auto *top = printLayoutFindPrint(score, 0, 1);
+    REQUIRE(top != nullptr);
+    CHECK(top->layout().staffLayout().empty());
+
+    CHECK_EQUAL(1, printLayoutCountPrints(score, 1, 1));
+    const auto *second = printLayoutFindPrint(score, 1, 1);
+    REQUIRE(second != nullptr);
+    REQUIRE(second->newPage().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == second->newPage()->tag());
+    CHECK(!second->pageNumber().has_value());
+    CHECK(!second->layout().systemLayout().has_value());
+    REQUIRE(second->layout().staffLayout().size() == 1);
+    REQUIRE(second->layout().staffLayout().front().staffDistance().has_value());
+    CHECK_EQUAL(107.0, second->layout().staffLayout().front().staffDistance()->value().value());
+
+    const auto out = mxtest::roundTrip(in);
+    CHECK(in.layout == out.layout);
+    CHECK(!out.parts.at(0).measures.at(1).staves.front().staffDistance.has_value());
+    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{107.0});
+}
+
+// A two-staff part whose <print> has a staff-layout without a number, which applies to staff 1,
+// and one for a third staff that the part does not have.
+const char *printLayoutStaffLayoutXml()
+{
+    return R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Piano</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <print>
+        <staff-layout>
+          <staff-distance>70</staff-distance>
+        </staff-layout>
+        <staff-layout number="3">
+          <staff-distance>80</staff-distance>
+        </staff-layout>
+      </print>
+      <attributes>
+        <divisions>1</divisions>
+        <staves>2</staves>
+      </attributes>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <type>whole</type>
+        <staff>1</staff>
+      </note>
+      <backup>
+        <duration>4</duration>
+      </backup>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>2</voice>
+        <type>whole</type>
+        <staff>2</staff>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+}
+
+TEST(printLayoutRoundTrip, staffLayoutRead)
+{
+    std::istringstream stream{printLayoutStaffLayoutXml()};
+    auto document = MusicXml::fromStream(stream);
+    REQUIRE(document.ok());
+
+    Diagnostics diagnostics;
+    const auto score = getScore(document.value(), diagnostics);
+    REQUIRE(score.ok());
+
+    const auto &staves = score.value().parts.front().measures.front().staves;
+    REQUIRE(staves.size() == 2);
+    REQUIRE(staves.at(0).staffDistance.has_value());
+    CHECK_EQUAL(70.0, *staves.at(0).staffDistance);
+    CHECK(!staves.at(1).staffDistance.has_value());
+    CHECK(score.value().layout.empty());
+
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            CHECK(Severity::error == diagnostic.severity);
+            ++droppedCount;
+        }
+    }
+    CHECK_EQUAL(1, droppedCount);
+}
+
+// The staff distance in <defaults> is written as a staff-layout without a number, followed by
+// one with a number for each staff that has its own value. They do not need a <system-layout>.
+TEST(printLayoutRoundTrip, defaultsStaffDistance)
+{
+    auto in = makeScoreWithMeasures(1);
+    in.defaults.staffDistance = 75.0;
+    in.defaults.staffDistances[1] = 60.0;
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    const auto &defaults = score.scoreHeader().defaults();
+    REQUIRE(defaults.has_value());
+    CHECK(!defaults->layout().systemLayout().has_value());
+    const auto staffLayouts = defaults->layout().staffLayout();
+    REQUIRE(staffLayouts.size() == 2);
+    CHECK(!staffLayouts[0].number().has_value());
+    REQUIRE(staffLayouts[0].staffDistance().has_value());
+    CHECK_EQUAL(75.0, staffLayouts[0].staffDistance()->value().value());
+    REQUIRE(staffLayouts[1].number().has_value());
+    CHECK_EQUAL(2, staffLayouts[1].number()->value());
+    REQUIRE(staffLayouts[1].staffDistance().has_value());
+    CHECK_EQUAL(60.0, staffLayouts[1].staffDistance()->value().value());
+
+    const auto out = mxtest::roundTrip(in);
+    REQUIRE(out.defaults.staffDistance.has_value());
+    CHECK_EQUAL(75.0, *out.defaults.staffDistance);
+    CHECK_EQUAL(1, static_cast<int>(out.defaults.staffDistances.size()));
+    const auto sdIt = out.defaults.staffDistances.find(1);
+    REQUIRE(sdIt != out.defaults.staffDistances.end());
+    CHECK_EQUAL(60.0, sdIt->second);
+    CHECK(!out.defaults.systemLayout.isUsed());
 }
 
 // A page break without a system break gives a later part a <print new-page="yes"> without the page

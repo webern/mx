@@ -182,6 +182,8 @@ class ScoreData
     ///
     /// Following MusicXML convention, system and page breaks apply to every part. Spacing and page settings
     /// belong to the whole score, so they are written once, in the top part.
+    /// The space between staves belongs to each part and is set on its staves: see
+    /// StaffData::staffDistance.
     std::map<MeasureIndex, LayoutData> layout;
 
     int getNumMeasures() const;

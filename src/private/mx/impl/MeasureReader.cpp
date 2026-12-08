@@ -50,6 +50,7 @@
 #include "mx/core/generated/Sound.h"
 #include "mx/core/generated/StaffDetails.h"
 #include "mx/core/generated/StaffDetailsGroup.h"
+#include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/StartStopDiscontinue.h"
 #include "mx/core/generated/Step.h"
@@ -1245,12 +1246,39 @@ void MeasureReader::parseFiguredBass(const core::FiguredBass &inMxFiguredBass, c
 
 void MeasureReader::parsePrint(const core::Print &inMxPrint) const
 {
-    // Per-measure <print> layout is read at the score level, keyed by
-    // measure index, in ScoreReader::scanForSystemInfo and
-    // ScoreReader::scanForPageInfo (which capture new-system, new-page,
-    // page-number, system-layout, staff-layout, and page-layout).
-    // measure-numbering is measure-scoped api state (MeasureData::measureNumbering,
-    // not carried forward like time/key), so it is captured directly here instead.
+    // The breaks, page layout and system layout of a <print> belong to the whole score, and
+    // ScoreReader reads them from the top part. The staff layout, measure numbering and part name
+    // displays belong to this part, and are read here.
+    for (const auto &staffLayout : inMxPrint.layout().staffLayout())
+    {
+        if (!staffLayout.staffDistance().has_value())
+        {
+            continue;
+        }
+
+        // A staff-layout without a number applies to staff 1.
+        const int staffNumber = staffLayout.number().has_value() ? staffLayout.number()->value() : 1;
+        const auto staffIndex = static_cast<size_t>(staffNumber - 1);
+        if (staffIndex >= myOutMeasureData.staves.size())
+        {
+            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
+                                 measureOnlyLocation(myCurrentCursor),
+                                 "staff-layout number " + std::to_string(staffNumber) +
+                                     " is above the part's staff count; its staff-distance is not read");
+            continue;
+        }
+
+        auto &staff = myOutMeasureData.staves.at(staffIndex);
+        if (staff.staffDistance.has_value())
+        {
+            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
+                                 measureOnlyLocation(myCurrentCursor),
+                                 "a measure has more than one staff-distance for staff " + std::to_string(staffNumber) +
+                                     "; only the last is read");
+        }
+        staff.staffDistance = staffLayout.staffDistance()->value().value();
+    }
+
     if (inMxPrint.measureNumbering().has_value())
     {
         const auto &measureNumbering = *inMxPrint.measureNumbering();

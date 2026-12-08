@@ -23,7 +23,6 @@
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
-#include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/SystemLayout.h"
 #include "mx/core/generated/SystemMargins.h"
 #include "mx/core/generated/TypedText.h"
@@ -553,26 +552,6 @@ void ScoreReader::scanForSystemInfo() const
                 if (systemLayout.topSystemDistance().has_value())
                 {
                     systemData.layout.topSystemDistance = systemLayout.topSystemDistance()->value().value();
-                }
-            }
-
-            // Per-measure <staff-layout> staff-distance. A source with an explicit number
-            // attribute is staff-scoped (a staffDistances map entry); one with no number applies
-            // to staff 1 by schema default and is captured as the plain unscoped value.
-            for (const auto &staffLayout : layoutGroup.staffLayout())
-            {
-                if (!staffLayout.staffDistance().has_value())
-                {
-                    continue;
-                }
-                const double distance = staffLayout.staffDistance()->value().value();
-                if (staffLayout.number().has_value())
-                {
-                    systemData.layout.staffDistances[staffLayout.number()->value() - 1] = distance;
-                }
-                else
-                {
-                    systemData.layout.staffDistance = distance;
                 }
             }
 

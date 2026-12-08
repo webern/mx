@@ -169,6 +169,8 @@ void MeasureWriter::writeMeasureGlobals()
         writePageInfo(layout.page);
     }
 
+    writeStaffLayouts();
+
     if (myMeasureData.measureNumbering != api::MeasureNumbering::unspecified)
     {
         writeMeasureNumbering();
@@ -367,27 +369,6 @@ void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
             outLayoutGroup.setSystemLayout(outSystemLayout);
             outPrint.setLayout(outLayoutGroup);
         }
-
-        if (inSystemLayout.staffDistance)
-        {
-            core::StaffLayout outStaffLayout{};
-            outStaffLayout.setStaffDistance(
-                core::Tenths{core::Decimal{static_cast<double>(inSystemLayout.staffDistance.value())}});
-            outLayoutGroup.addStaffLayout(outStaffLayout);
-            outPrint.setLayout(outLayoutGroup);
-        }
-
-        for (const auto &[staffIndex, staffDistance] : inSystemLayout.staffDistances)
-        {
-            core::StaffLayout outStaffLayout{};
-            const core::StaffNumber staffNumber{staffIndex + 1};
-            reportAdjusted(myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()),
-                           "staff-layout number", staffIndex + 1, staffNumber.value());
-            outStaffLayout.setNumber(staffNumber);
-            outStaffLayout.setStaffDistance(core::Tenths{core::Decimal{staffDistance}});
-            outLayoutGroup.addStaffLayout(outStaffLayout);
-            outPrint.setLayout(outLayoutGroup);
-        }
     }
 
     myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
@@ -504,6 +485,70 @@ void MeasureWriter::writePageInfo(const api::PageData &inPageData)
             {
                 newData.push_back(mdc);
             }
+            ++i;
+        }
+        myOutMeasure.setMusicData(std::move(newData));
+    }
+    else
+    {
+        myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
+    }
+}
+
+void MeasureWriter::writeStaffLayouts()
+{
+    const auto &staves = myMeasureData.staves;
+    const auto hasStaffDistance = [](const api::StaffData &staff) { return staff.staffDistance.has_value(); };
+    if (std::none_of(staves.cbegin(), staves.cend(), hasStaffDistance))
+    {
+        return;
+    }
+
+    // Same find-or-create <print> merge pattern as writePageInfo(): the staff layout shares the
+    // <print> element with any system or page layout already written for this measure.
+    const auto existingData = myOutMeasure.musicData();
+    int printIndex = -1;
+    int idx = 0;
+    for (const auto &mdc : existingData)
+    {
+        if (mdc.isPrint())
+        {
+            printIndex = idx;
+            break;
+        }
+        ++idx;
+    }
+
+    core::Print outPrint{};
+    if (printIndex >= 0)
+    {
+        outPrint = existingData[printIndex].asPrint();
+    }
+
+    auto outLayoutGroup = outPrint.layout();
+    for (size_t staffIndex = 0; staffIndex < staves.size(); ++staffIndex)
+    {
+        const auto &staffDistance = staves[staffIndex].staffDistance;
+        if (!staffDistance.has_value())
+        {
+            continue;
+        }
+
+        core::StaffLayout outStaffLayout{};
+        outStaffLayout.setNumber(core::StaffNumber{static_cast<int>(staffIndex) + 1});
+        outStaffLayout.setStaffDistance(core::Tenths{core::Decimal{*staffDistance}});
+        outLayoutGroup.addStaffLayout(std::move(outStaffLayout));
+    }
+    outPrint.setLayout(std::move(outLayoutGroup));
+
+    if (printIndex >= 0)
+    {
+        std::vector<core::MusicDataChoice> newData;
+        newData.reserve(existingData.size());
+        int i = 0;
+        for (const auto &mdc : existingData)
+        {
+            newData.push_back(i == printIndex ? core::MusicDataChoice::print(outPrint) : mdc);
             ++i;
         }
         myOutMeasure.setMusicData(std::move(newData));

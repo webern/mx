@@ -10,6 +10,7 @@
 #include "mx/api/PageLayoutData.h"
 #include "mx/api/SystemLayoutData.h"
 
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -120,6 +121,18 @@ class DefaultsData
     /// System layout. Note all members of SystemLayoutData are optional.
     SystemLayoutData systemLayout;
 
+    /// The space between staves, in tenths: from the bottom line of one staff to the top line of the
+    /// staff below it. Applies to every staff of every part that does not have its own entry in
+    /// staffDistances. One system can use another value; see StaffData::staffDistance.
+    OptionalDouble staffDistance;
+
+    /// Per-staff spacing for multi-staff parts, keyed by zero-based staff index: the space between
+    /// the bottom line of the previous staff and the top line of the keyed staff, in tenths, in every
+    /// part. Normally empty; only add an entry when one staff needs its own spacing, e.g. extra room
+    /// above an organ's pedal staff. For a given staff, an entry here wins; otherwise staffDistance
+    /// applies.
+    std::map<int, double> staffDistances;
+
     std::vector<AppearanceData> appearance;
 
     /// The `<music-font>` default. Engaged when the score declares a default
@@ -135,7 +148,7 @@ class DefaultsData
 
     DefaultsData()
         : scalingMillimeters{DOUBLE_UNSPECIFIED}, scalingTenths{DOUBLE_UNSPECIFIED}, pageLayout{}, systemLayout{},
-          appearance{}, musicFont{}, wordFont{}, lyricFonts{}
+          staffDistance{}, staffDistances{}, appearance{}, musicFont{}, wordFont{}, lyricFonts{}
     {
     }
 };
@@ -143,6 +156,8 @@ class DefaultsData
 MXAPI_EQUALS_BEGIN(DefaultsData)
 MXAPI_EQUALS_MEMBER(pageLayout)
 MXAPI_EQUALS_MEMBER(systemLayout)
+MXAPI_EQUALS_MEMBER(staffDistance)
+MXAPI_EQUALS_MEMBER(staffDistances)
 MXAPI_EQUALS_MEMBER(appearance)
 MXAPI_EQUALS_MEMBER(musicFont)
 MXAPI_EQUALS_MEMBER(wordFont)

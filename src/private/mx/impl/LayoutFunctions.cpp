@@ -114,6 +114,7 @@ void addDefaultsData(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup
     addScaling(inDefaults, outScoreHeaderGroup, diagnostics);
     addPageLayout(inDefaults.pageLayout, outScoreHeaderGroup);
     addSystemMargins(inDefaults, outScoreHeaderGroup, diagnostics);
+    addStaffLayout(inDefaults, outScoreHeaderGroup, diagnostics);
     addAppearance(inDefaults, outScoreHeaderGroup, diagnostics);
     addDefaultsFonts(inDefaults, outScoreHeaderGroup);
 }
@@ -242,16 +243,33 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         needsDefaults = true;
     }
 
-    if (inDefaults.systemLayout.staffDistance)
+    if (needsDefaults)
     {
-        core::StaffLayout staffLayout;
-        staffLayout.setStaffDistance(
-            toTenths(inDefaults.systemLayout.staffDistance.value(), diagnostics, "staff-distance"));
-        layout.addStaffLayout(staffLayout);
-        needsDefaults = true;
+        layout.setSystemLayout(systemLayout);
+        defaults.setLayout(layout);
+        outScoreHeaderGroup.setDefaults(defaults);
+    }
+}
+
+void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                    const DiagnosticsContext &diagnostics)
+{
+    if (!inDefaults.staffDistance && inDefaults.staffDistances.empty())
+    {
+        return;
     }
 
-    for (const auto &[staffIndex, staffDistance] : inDefaults.systemLayout.staffDistances)
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto layout = defaults.layout();
+
+    if (inDefaults.staffDistance)
+    {
+        core::StaffLayout staffLayout;
+        staffLayout.setStaffDistance(toTenths(inDefaults.staffDistance.value(), diagnostics, "staff-distance"));
+        layout.addStaffLayout(staffLayout);
+    }
+
+    for (const auto &[staffIndex, staffDistance] : inDefaults.staffDistances)
     {
         core::StaffLayout staffLayout;
         const core::StaffNumber staffNumber{staffIndex + 1};
@@ -259,15 +277,10 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         staffLayout.setNumber(staffNumber);
         staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, "staff-distance"));
         layout.addStaffLayout(staffLayout);
-        needsDefaults = true;
     }
 
-    if (needsDefaults)
-    {
-        layout.setSystemLayout(systemLayout);
-        defaults.setLayout(layout);
-        outScoreHeaderGroup.setDefaults(defaults);
-    }
+    defaults.setLayout(layout);
+    outScoreHeaderGroup.setDefaults(defaults);
 }
 
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -459,7 +472,7 @@ void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defau
 
     // A source with an explicit number attribute is staff-scoped (a staffDistances map entry);
     // one with no number applies to staff 1 by schema default and is captured as the plain
-    // unscoped value. Mirrors ScoreReader::scanForSystemInfo's per-measure handling.
+    // unscoped value.
     for (const auto &staffLayout : inScoreHeaderGroup.defaults()->layout().staffLayout())
     {
         if (!staffLayout.staffDistance().has_value())
@@ -469,11 +482,11 @@ void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defau
         const double distance = staffLayout.staffDistance()->value().value();
         if (staffLayout.number().has_value())
         {
-            outDefaults.systemLayout.staffDistances[staffLayout.number()->value() - 1] = distance;
+            outDefaults.staffDistances[staffLayout.number()->value() - 1] = distance;
         }
         else
         {
-            outDefaults.systemLayout.staffDistance = distance;
+            outDefaults.staffDistance = distance;
         }
     }
 }

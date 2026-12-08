@@ -515,9 +515,6 @@ api::LayoutData ScoreWriter::getPartLayout(api::MeasureIndex inMeasureIndex, int
     }
 
     // System margins and distances, page layout and page number are written in the top part only.
-    // The staff layout is written in every part, as it was read. ScoreReader reads it from the top
-    // part only, so each part gets a copy of the top part's staff layout. Per-part staff layout is
-    // #582.
     layout.system.layout.margins.reset();
     layout.system.layout.systemDistance.reset();
     layout.system.layout.topSystemDistance.reset();

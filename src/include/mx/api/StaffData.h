@@ -28,6 +28,13 @@ class StaffData
     // the measures after it. See StaffDetailsData.
     std::vector<StaffDetailsData> staffDetails;
 
+    // The space above this staff on the system that starts at this measure, in tenths: from the
+    // bottom line of the staff above to the top line of this one. For the top staff of a part, the
+    // staff above is the bottom staff of the part above it. It applies to that one system and is
+    // ignored for the top staff of a system. Absent means the score's defaults apply
+    // (DefaultsData::staffDistance).
+    std::optional<double> staffDistance;
+
     // The clef changes of this staff in this measure, in tick order.
     std::vector<ClefData> clefs;
 
@@ -74,6 +81,7 @@ inline bool voicesAreEqual(const std::map<int, VoiceData> &l, const std::map<int
 
 MXAPI_EQUALS_BEGIN(StaffData)
 MXAPI_EQUALS_MEMBER(staffDetails)
+MXAPI_EQUALS_MEMBER(staffDistance)
 MXAPI_EQUALS_MEMBER(clefs)
 MXAPI_EQUALS_MEMBER(keys)
 MXAPI_EQUALS_MEMBER(directions)

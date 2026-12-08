@@ -237,6 +237,9 @@ class MeasureWriter
     // this part's measure.
     void writeSystemInfo(const api::SystemData &inSystemData);
     void writePageInfo(const api::PageData &inNewPageData);
+    // Write the staff-layout elements of the staves that have a staffDistance into the measure's
+    // <print>, adding a <print> if the measure does not have one.
+    void writeStaffLayouts();
     void writeMeasureNumbering();
     void writePartNameDisplays();
     void writeStaves();

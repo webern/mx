@@ -21,6 +21,8 @@ void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &out
 void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup);
 void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
                       const DiagnosticsContext &diagnostics);
+void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                    const DiagnosticsContext &diagnostics);
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
                    const DiagnosticsContext &diagnostics);
 void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup);
