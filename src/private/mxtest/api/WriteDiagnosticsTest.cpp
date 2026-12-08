@@ -297,6 +297,68 @@ TEST(lineDetailsWithoutStaffLinesAreDropped, WriteDiagnostics)
 
 T_END
 
+// A clef change at inTick.
+inline ClefData writeDiagnosticsClef(int inTick)
+{
+    ClefData clef;
+    clef.setBass();
+    clef.tickTimePosition = inTick;
+    clef.location = ClefLocation::midMeasure;
+    return clef;
+}
+
+// fromScore puts the clefs of each staff in tick order before writing, so clefs out of order are
+// written in tick order without a report.
+TEST(clefsOutOfOrderAreSorted, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    auto &staff = score.parts.front().measures.front().staves.front();
+    auto alto = writeDiagnosticsClef(10);
+    alto.setAlto();
+    staff.clefs = {writeDiagnosticsClef(30), alto};
+
+    const auto diagnostics = writeDiagnostics(score);
+    CHECK(diagnostics.all().empty());
+
+    std::ostringstream xml;
+    REQUIRE(fromScore(score).value().writeToStream(xml).ok());
+    CHECK(xml.str().find("<sign>C</sign>") < xml.str().find("<sign>F</sign>"));
+}
+
+T_END
+
+TEST(clefTickBelowZeroIsMovedToZero, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().clefs = {writeDiagnosticsClef(-5)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    const auto &diagnostic = diagnostics.all().front();
+    writeDiagnosticsCheck(diagnostic, DiagnosticCode::valueAdjusted, "clef tick -5 is out of range; using 0");
+    CHECK_EQUAL(-5, diagnostic.location.tickTimePosition);
+}
+
+T_END
+
+TEST(clefTickPastMeasureEndIsMovedToEnd, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().clefs = {writeDiagnosticsClef(50)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::valueAdjusted,
+                          "clef tick 50 is out of range; using 40");
+
+    const auto readBack = getScore(fromScore(score).value()).value();
+    const auto &clefs = readBack.parts.front().measures.front().staves.front().clefs;
+    REQUIRE(clefs.size() == 1);
+    CHECK_EQUAL(40, clefs.front().tickTimePosition);
+}
+
+T_END
+
 TEST(unmatchedSlurIsReportedAtItsNote, WriteDiagnostics)
 {
     auto score = writeDiagnosticsScore(2);

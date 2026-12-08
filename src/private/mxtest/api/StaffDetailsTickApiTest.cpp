@@ -330,4 +330,148 @@ TEST(staffDetailsTickEquality, StaffDetailsTick)
 
 T_END;
 
+// A note for the clef placement tests, at inTick and lasting inTicks.
+static NoteData noteForClefPlacement(int inTick, int inTicks)
+{
+    NoteData note;
+    note.tickTimePosition = inTick;
+    note.durationData.durationName = DurationName::quarter;
+    note.durationData.durationTimeTicks = inTicks;
+    return note;
+}
+
+// A clef change at inTick.
+static ClefData bassClefForClefPlacement(int inTick)
+{
+    ClefData clef;
+    clef.setBass();
+    clef.tickTimePosition = inTick;
+    clef.location = ClefLocation::midMeasure;
+    return clef;
+}
+
+// A clef after the end of a note, where no note of the voice starts, is written at its tick, not at
+// the next note. The next note's <forward> follows it.
+TEST(clefInGapWrite, StaffDetailsTick)
+{
+    auto score = makeScoreForStaffDetailsTick(1);
+    score.ticksPerQuarter = 2;
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.voices[0].notes = {noteForClefPlacement(0, 2), noteForClefPlacement(2, 1), noteForClefPlacement(4, 4)};
+    staff.clefs.push_back(bassClefForClefPlacement(3));
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(2, notesBeforeForStaffDetailsTick(xml, "<sign>F</sign>"));
+    CHECK(xml.find("<sign>F</sign>") < xml.find("<forward>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    REQUIRE(outStaff.clefs.size() == 1);
+    CHECK_EQUAL(3, outStaff.clefs.front().tickTimePosition);
+    REQUIRE(outStaff.voices.size() == 1);
+    REQUIRE(outStaff.voices.at(0).notes.size() == 3);
+    CHECK_EQUAL(4, outStaff.voices.at(0).notes.at(2).tickTimePosition);
+}
+
+T_END;
+
+// A clef at the end of the measure, where the last voice written ends early, is written after that
+// voice with a <forward> to the end of the measure.
+TEST(clefAtMeasureEndAfterShortVoiceWrite, StaffDetailsTick)
+{
+    auto score = makeScoreForStaffDetailsTick(1);
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.voices[0].notes = {noteForClefPlacement(0, 4)};
+    staff.voices[1].notes = {noteForClefPlacement(0, 2)};
+    staff.clefs.push_back(bassClefForClefPlacement(4));
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(2, notesBeforeForStaffDetailsTick(xml, "<sign>F</sign>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    REQUIRE(outStaff.clefs.size() == 1);
+    CHECK_EQUAL(4, outStaff.clefs.front().tickTimePosition);
+    CHECK_EQUAL(2, static_cast<int>(outStaff.voices.size()));
+}
+
+T_END;
+
+// A middle barline between the end of a staff's notes and a clef after them is written at its own
+// tick on the way to the clef.
+TEST(clefAfterMiddleBarlineWrite, StaffDetailsTick)
+{
+    auto score = makeScoreForStaffDetailsTick(2);
+    auto &measure = score.parts.back().measures.back();
+    measure.staves.at(0).voices[0].notes = {noteForClefPlacement(0, 2)};
+    measure.staves.at(0).clefs.push_back(bassClefForClefPlacement(4));
+    measure.staves.at(1).voices[0].notes = {noteForClefPlacement(0, 4)};
+    BarlineData barline;
+    barline.tickTimePosition = 3;
+    barline.location = HorizontalAlignment::center;
+    barline.barlineType = BarlineType::dashed;
+    measure.barlines.push_back(barline);
+
+    const auto xml = toXml(score);
+    CHECK(xml.find("<bar-style>dashed</bar-style>") < xml.find("<sign>F</sign>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outMeasure = outScore.parts.back().measures.back();
+    REQUIRE(outMeasure.barlines.size() == 1);
+    CHECK_EQUAL(3, outMeasure.barlines.front().tickTimePosition);
+    REQUIRE(outMeasure.staves.size() == 2);
+    REQUIRE(outMeasure.staves.at(0).clefs.size() == 1);
+    CHECK_EQUAL(4, outMeasure.staves.at(0).clefs.front().tickTimePosition);
+    CHECK(outMeasure.staves.at(1).clefs.empty());
+}
+
+T_END;
+
+// A file can write a later clef in the first voice and an earlier one after a <backup> into the
+// second voice. The clefs read in tick order.
+TEST(clefsAcrossVoicesReadSorted, StaffDetailsTick)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>P1</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>3</duration><voice>1</voice></note>
+      <attributes>
+        <clef><sign>C</sign><line>3</line></clef>
+      </attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice></note>
+      <backup><duration>4</duration></backup>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice></note>
+      <attributes>
+        <clef><sign>F</sign><line>4</line></clef>
+      </attributes>
+      <note><pitch><step>E</step><octave>4</octave></pitch><duration>3</duration><voice>2</voice></note>
+    </measure>
+  </part>
+</score-partwise>)";
+    const auto score = fromXml(xml);
+    REQUIRE(!score.parts.empty());
+    const auto &staff = score.parts.back().measures.back().staves.back();
+    REQUIRE(staff.clefs.size() == 3);
+    CHECK_EQUAL(0, staff.clefs.at(0).tickTimePosition);
+    CHECK_EQUAL(1, staff.clefs.at(1).tickTimePosition);
+    CHECK(ClefSymbol::f == staff.clefs.at(1).symbol);
+    CHECK_EQUAL(3, staff.clefs.at(2).tickTimePosition);
+    CHECK(ClefSymbol::c == staff.clefs.at(2).symbol);
+}
+
+T_END;
+
 #endif
