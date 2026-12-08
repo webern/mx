@@ -17,6 +17,7 @@
 #include "mx/core/generated/YesNo.h"
 #include "mxtest/api/RoundTrip.h"
 
+#include <limits>
 #include <optional>
 #include <sstream>
 
@@ -579,6 +580,35 @@ TEST(printLayoutRoundTrip, staffDistanceAndMeasureNumberingInLaterPart)
     const auto out = mxtest::roundTrip(in);
     CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{95.0});
     CHECK(MeasureNumbering::system == out.parts.at(1).measures.at(1).measureNumbering);
+}
+
+// A staffDistances key that is not a zero-based staff index is not written and is reported as
+// dropped, so it cannot clamp to staff 1 and repeat the real staff 1 entry.
+TEST(printLayoutRoundTrip, invalidDefaultsStaffDistancesKeyWrite)
+{
+    auto in = makeScoreWithMeasures(1);
+    in.defaults.staffDistances[0] = 70.0;
+    in.defaults.staffDistances[-1] = 80.0;
+    in.defaults.staffDistances[std::numeric_limits<int>::max()] = 90.0;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(in, diagnostics);
+    REQUIRE(docResult.ok());
+
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            CHECK(Severity::error == diagnostic.severity);
+            ++droppedCount;
+        }
+    }
+    CHECK_EQUAL(2, droppedCount);
+
+    const auto out = mxtest::roundTrip(in);
+    REQUIRE(out.defaults.staffDistances.size() == 1);
+    CHECK_DOUBLES_EQUAL(70.0, out.defaults.staffDistances.at(0), 0.0001);
 }
 
 #endif

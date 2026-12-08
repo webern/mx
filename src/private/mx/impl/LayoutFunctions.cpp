@@ -32,6 +32,9 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/impl/FontFunctions.h"
 
+#include <limits>
+#include <string>
+
 namespace mx
 {
 namespace impl
@@ -271,10 +274,18 @@ void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup 
 
     for (const auto &[staffIndex, staffDistance] : inDefaults.staffDistances)
     {
+        // A key that is not a zero-based staff index has no staff number to write. Clamping it to
+        // staff 1 could write a second staff 1 entry, and the largest int has no staff number.
+        if (staffIndex < 0 || staffIndex == std::numeric_limits<int>::max())
+        {
+            diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                               "staffDistances key " + std::to_string(staffIndex) +
+                                   " is not a staff index; its staff-distance is not written");
+            continue;
+        }
+
         core::StaffLayout staffLayout;
-        const core::StaffNumber staffNumber{staffIndex + 1};
-        reportAdjusted(diagnostics, api::Location{}, "staff-layout number", staffIndex + 1, staffNumber.value());
-        staffLayout.setNumber(staffNumber);
+        staffLayout.setNumber(core::StaffNumber{staffIndex + 1});
         staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, "staff-distance"));
         layout.addStaffLayout(staffLayout);
     }
