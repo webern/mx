@@ -179,6 +179,10 @@ class ScoreData
     /// the layout/break is applied. For example, a newPage at MeasureIndex 10 indicates that measure index 10
     /// will be the first measure on a new page. `layout` corresponds to the `<print>` MusicXML element. (Note:
     /// prior to v0.5.0 we had `std::set<SystemData> systems`. The `layout` map replaces `systems`.)
+    ///
+    /// Following MusicXML convention, the system and page breaks are written in every part, and the system
+    /// margins and distances, page layout and page number are written in the top part only, because they
+    /// belong to the whole score.
     std::map<MeasureIndex, LayoutData> layout;
 
     int getNumMeasures() const;

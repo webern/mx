@@ -500,38 +500,28 @@ core::PartGroup ScoreWriter::makePartGroupStop(const api::PartGroupData &apiGrp)
     return mxGrp;
 }
 
-bool ScoreWriter::isSystemInfo(int measureIndex) const
+api::LayoutData ScoreWriter::getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const
 {
-    const auto iter = myScoreData.layout.find(measureIndex);
+    const auto iter = myScoreData.layout.find(inMeasureIndex);
     if (iter == std::cend(myScoreData.layout))
     {
-        return false;
+        return api::LayoutData{};
     }
-    return iter->second.system.isUsed();
-}
 
-std::optional<api::PageData> ScoreWriter::findPageLayoutData(api::MeasureIndex measureIndex) const
-{
-    const auto iter = myScoreData.layout.find(measureIndex);
-    if (iter == std::cend(myScoreData.layout))
+    auto layout = iter->second;
+    if (inPartIndex == 0)
     {
-        return std::nullopt;
+        return layout;
     }
-    if (!iter->second.page.isUsed())
-    {
-        return std::nullopt;
-    }
-    return iter->second.page;
-}
 
-api::SystemData ScoreWriter::getSystemData(int measureIndex) const
-{
-    const auto iter = myScoreData.layout.find(measureIndex);
-    if (iter == std::cend(myScoreData.layout))
-    {
-        return api::SystemData{};
-    }
-    return iter->second.system;
+    // System margins and distances, page layout and page number are written in the top part only.
+    // The staff layout stays because staves belong to a part.
+    layout.system.layout.margins.reset();
+    layout.system.layout.systemDistance.reset();
+    layout.system.layout.topSystemDistance.reset();
+    layout.page.pageLayoutData = api::PageLayoutData{};
+    layout.page.pageNumber.reset();
+    return layout;
 }
 } // namespace impl
 } // namespace mx

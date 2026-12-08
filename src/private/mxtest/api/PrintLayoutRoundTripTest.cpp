@@ -7,6 +7,10 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mx/core/generated/Document.h"
+#include "mx/core/generated/MusicDataChoice.h"
+#include "mx/core/generated/Print.h"
+#include "mx/core/generated/YesNo.h"
 #include "mxtest/api/RoundTrip.h"
 
 using namespace std;
@@ -97,6 +101,106 @@ TEST(printLayoutRoundTrip, staffScopedStaffDistance)
     const auto sdIt = sysOut.layout.staffDistances.find(1);
     REQUIRE(sdIt != sysOut.layout.staffDistances.end());
     CHECK_EQUAL(65.0, sdIt->second);
+}
+
+// Adds a second part, a copy of the first, to a score made by makeScoreWithMeasures.
+ScoreData printLayoutTwoPartScore(int numMeasures)
+{
+    auto score = makeScoreWithMeasures(numMeasures);
+    auto second = score.parts.front();
+    second.uniqueId = "P2";
+    second.name = "Oboe";
+    second.displayName = "Oboe";
+    score.parts.push_back(second);
+    return score;
+}
+
+// The <print> of one measure of one part as written by fromScore, or nullptr if there is none.
+const mx::core::Print *printLayoutFindPrint(const mx::core::ScorePartwise &inScore, int inPartIndex, int inMeasureIndex)
+{
+    const auto &measure = inScore.part()[inPartIndex].measure()[inMeasureIndex];
+    for (const auto &mdc : measure.musicData())
+    {
+        if (mdc.isPrint())
+        {
+            return &mdc.asPrint();
+        }
+    }
+    return nullptr;
+}
+
+// System and page layout belong to the whole score and are written in the top part only. The
+// system and page breaks are written in every part.
+TEST(printLayoutRoundTrip, scoreLayoutInTopPartOnly)
+{
+    auto in = printLayoutTwoPartScore(2);
+
+    SystemData sys{};
+    sys.newSystem = Bool::yes;
+    sys.layout.margins = LeftRight{10.0, 20.0};
+    sys.layout.systemDistance = 114.0;
+    sys.layout.topSystemDistance = 70.0;
+    PageData page{};
+    page.newPage = Bool::yes;
+    page.pageNumber = "2";
+    page.pageLayoutData.size = SizeData{1500.0, 1200.0};
+    in.layout.emplace(1, LayoutData{sys, page});
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    const auto *top = printLayoutFindPrint(score, 0, 1);
+    REQUIRE(top != nullptr);
+    REQUIRE(top->newSystem().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == top->newSystem()->tag());
+    REQUIRE(top->newPage().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == top->newPage()->tag());
+    REQUIRE(top->pageNumber().has_value());
+    CHECK_EQUAL("2", *top->pageNumber());
+    CHECK(top->layout().systemLayout().has_value());
+    CHECK(top->layout().pageLayout().has_value());
+
+    const auto *second = printLayoutFindPrint(score, 1, 1);
+    REQUIRE(second != nullptr);
+    REQUIRE(second->newSystem().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == second->newSystem()->tag());
+    REQUIRE(second->newPage().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == second->newPage()->tag());
+    CHECK(!second->pageNumber().has_value());
+    CHECK(!second->layout().systemLayout().has_value());
+    CHECK(!second->layout().pageLayout().has_value());
+
+    const auto out = mxtest::roundTrip(in);
+    const auto it = out.layout.find(1);
+    REQUIRE(it != out.layout.end());
+    CHECK(in.layout.at(1) == it->second);
+}
+
+// A measure whose layout has no break writes a <print> in the top part and none in the others.
+TEST(printLayoutRoundTrip, scoreLayoutWithoutBreakWritesNoPrintInLaterParts)
+{
+    auto in = printLayoutTwoPartScore(1);
+
+    SystemData sys{};
+    sys.layout.systemDistance = 121.0;
+    PageData page{};
+    page.pageNumber = "1";
+    in.layout.emplace(0, LayoutData{sys, page});
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    const auto *top = printLayoutFindPrint(score, 0, 0);
+    REQUIRE(top != nullptr);
+    CHECK(top->layout().systemLayout().has_value());
+    REQUIRE(top->pageNumber().has_value());
+    CHECK_EQUAL("1", *top->pageNumber());
+
+    CHECK(printLayoutFindPrint(score, 1, 0) == nullptr);
 }
 
 #endif
