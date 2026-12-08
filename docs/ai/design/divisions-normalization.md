@@ -177,7 +177,7 @@ expected-side step.
   and comma rules do not touch these fields, and the comparison compares numbers by value.
 - After the fixups, because a fixup changes the source into what mx reads, and the rescale must
   start from that.
-- Before the alignments that read time, such as `alignDirectionPlacement`, which computes
+- Before the alignments that read time, such as `alignMovablePlacement`, which computes
   positions from durations and offsets, and `alignNotationsChildOrder`, which matches children by
   content. Both need the two sides on one scale.
 

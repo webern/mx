@@ -294,8 +294,8 @@ if(MX_API)
     set(SRC_MXTEST_COMPARE
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
-        ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.cpp
-        ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/MovablePlacement.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/MovablePlacement.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.cpp
@@ -328,8 +328,8 @@ if(MX_API)
     # Discovery mode (manual): mxtest-api-roundtrip discovery <dataRoot>
     add_executable(mxtest-api-roundtrip
         ${PRIVATE_DIR}/mxtest/api/CorpusRoundtripMain.cpp
-        ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.cpp
-        ${PRIVATE_DIR}/mxtest/apiroundtrip/DirectionPlacement.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/MovablePlacement.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/MovablePlacement.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/Divisions.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.cpp
