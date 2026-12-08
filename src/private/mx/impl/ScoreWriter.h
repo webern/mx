@@ -44,8 +44,9 @@ class ScoreWriter
 
     /// The <print> layout of one measure of one part. MusicXML treats system and page layout as
     /// belonging to the whole score, and exporters write it in the top part only. So the top part
-    /// gets the full LayoutData for the measure, and every other part gets only the new-system and
-    /// new-page breaks and the staff layout.
+    /// gets the full LayoutData for the measure, and every other part gets the new-system and
+    /// new-page breaks. The staff layout is written in every part, as it was read (per-part staff
+    /// layout is #582).
     api::LayoutData getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const;
 
     // Get the writers shared spanner resolution state object.
