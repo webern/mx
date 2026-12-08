@@ -949,6 +949,10 @@ lysuite/ly22b_Staff_Notestyles.xml
 # held notes that mx writes after the staff's last note. The piano's own <staff-layout> is left
 # out of the file, because mx reads staff layout from the top part only (#582).
 synthetic/staff-details.mid-measure.4.0.xml
+
+# A staff-type in staff-details, which mx::api keeps in StaffDetailsData (#520).
+synthetic/staff-type.3.0.xml
+
 # Divisions that differ between parts or within a part. The first changes <divisions> twice
 # within one part; the second declares different <divisions> in different parts. mx writes one
 # value for the whole score with every length converted to it, and the comparison converts the
