@@ -28,13 +28,20 @@ class StaffData
     // the measures after it. See StaffDetailsData.
     std::vector<StaffDetailsData> staffDetails;
 
-    // The space above this staff on the system that starts at this measure, in tenths: from the
-    // bottom line of the staff above to the top line of this one. For the top staff of a part, the
-    // staff above is the bottom staff of the part above it. It applies to that one system and is
-    // ignored for the top staff of a system. A value holds for the rest of its system, so absent
-    // means the value set in an earlier measure of the same system is still in effect. If no
-    // measure of the system sets one, the score's defaults apply (DefaultsData::staffDistance and
-    // DefaultsData::staffDistances).
+    // The space above this staff for one system, in tenths. It is measured from the bottom line of
+    // the staff above to the top line of this staff. Use it when a system needs spacing that differs
+    // from the score's defaults (DefaultsData::staffDistance and DefaultsData::staffDistances).
+    //
+    // The staff above is the staff drawn just above this one in the system, even when it belongs
+    // to another part. For the second staff of a piano part, it is the piano's first staff. For
+    // the first staff of a part, it is the bottom staff of the part above. The top staff of a system
+    // has no staff above it, so a value there has no effect.
+    //
+    // A value covers the whole system that this measure is in, and only that system. It usually
+    // goes in the first measure of the system and is not repeated in the system's other measures.
+    // It does not carry over to the next system; a system without a value uses the defaults.
+    //
+    // Absent means this measure does not set the spacing.
     std::optional<double> staffDistance;
 
     // The clef changes of this staff in this measure, in tick order.
