@@ -611,4 +611,29 @@ TEST(printLayoutRoundTrip, invalidDefaultsStaffDistancesKeyWrite)
     CHECK_DOUBLES_EQUAL(70.0, out.defaults.staffDistances.at(0), 0.0001);
 }
 
+// MusicXML tenths may be negative, so negative defaults layout distances are written as given and
+// read back unchanged, with no diagnostic.
+TEST(printLayoutRoundTrip, negativeDefaultsDistancesRoundTrip)
+{
+    auto in = makeScoreWithMeasures(1);
+    in.defaults.staffDistance = -10.0;
+    in.defaults.staffDistances[1] = -20.0;
+    in.defaults.systemLayout.systemDistance = -30.0;
+    in.defaults.systemLayout.topSystemDistance = -40.0;
+
+    Diagnostics diagnostics;
+    REQUIRE(fromScore(in, diagnostics).ok());
+    CHECK(diagnostics.all().empty());
+
+    const auto out = mxtest::roundTrip(in);
+    REQUIRE(out.defaults.staffDistance.has_value());
+    CHECK_DOUBLES_EQUAL(-10.0, *out.defaults.staffDistance, 0.0001);
+    REQUIRE(out.defaults.staffDistances.size() == 1);
+    CHECK_DOUBLES_EQUAL(-20.0, out.defaults.staffDistances.at(1), 0.0001);
+    REQUIRE(out.defaults.systemLayout.systemDistance.has_value());
+    CHECK_DOUBLES_EQUAL(-30.0, *out.defaults.systemLayout.systemDistance, 0.0001);
+    REQUIRE(out.defaults.systemLayout.topSystemDistance.has_value());
+    CHECK_DOUBLES_EQUAL(-40.0, *out.defaults.systemLayout.topSystemDistance, 0.0001);
+}
+
 #endif

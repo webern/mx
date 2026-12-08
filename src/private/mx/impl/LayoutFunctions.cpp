@@ -32,6 +32,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/impl/FontFunctions.h"
 
+#include <cmath>
 #include <limits>
 #include <string>
 
@@ -42,9 +43,16 @@ namespace impl
 
 static core::Tenths toTenths(double value, const DiagnosticsContext &diagnostics, const char *name)
 {
-    const double written = value > 0.0 ? value : 0.0;
-    reportAdjusted(diagnostics, api::Location{}, name, value, written);
-    return core::Tenths{core::Decimal{written}};
+    // MusicXML tenths may be negative, so any finite value is written as given. NaN and infinity
+    // have no decimal spelling and are written as 0.
+    if (std::isfinite(value))
+    {
+        return core::Tenths{core::Decimal{value}};
+    }
+
+    diagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, api::Location{},
+                       std::string{name} + " is not a finite number; using 0");
+    return core::Tenths{core::Decimal{0.0}};
 }
 
 static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsData &inPageMargins)
