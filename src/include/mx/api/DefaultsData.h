@@ -121,17 +121,16 @@ class DefaultsData
     /// System layout. Note all members of SystemLayoutData are optional.
     SystemLayoutData systemLayout;
 
-    /// The space between staves, in tenths: from the bottom line of one staff to the top line of the
-    /// staff below it. This is the MusicXML staff layout that does not name a staff. MusicXML says
-    /// such a layout applies to staff 1, but mx keeps it apart from staffDistances and writes it
-    /// back without a staff number. One system can use another value; see
-    /// StaffData::staffDistance.
+    /// The score-wide default space above a staff, in tenths: from the bottom line of the staff
+    /// above to the top line of this one. Any system can override it; see StaffData::staffDistance.
+    /// It holds a staff layout that does not name a staff. MusicXML reads that as staff 1, but mx
+    /// keeps it apart from staffDistances so it is written back unchanged, without a number.
     OptionalDouble staffDistance;
 
-    /// Per-staff spacing for multi-staff parts, keyed by zero-based staff index: the space between
-    /// the bottom line of the previous staff and the top line of the keyed staff, in tenths, in every
-    /// part. Normally empty; only add an entry when one staff needs its own spacing, e.g. extra room
-    /// above an organ's pedal staff.
+    /// Score-wide defaults for particular staves, keyed by zero-based staff index, in tenths: the
+    /// space above the keyed staff, in every part. Sparse: it holds only the staves that the score
+    /// gives their own spacing, e.g. extra room above an organ's pedal staff, and is normally
+    /// empty. Any system can override an entry; see StaffData::staffDistance.
     std::map<int, double> staffDistances;
 
     std::vector<AppearanceData> appearance;
