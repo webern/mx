@@ -87,6 +87,16 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
                                myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()));
     myMeasureStyleIter = myMeasureStyleWrites.cbegin();
 
+    const int endTick = measureEndTick(myMeasureData);
+    myStaffAttributesChanges.clear();
+    for (const auto &staff : myMeasureData.staves)
+    {
+        auto location = measureOnlyLocation(myHistory.getCursor());
+        location.staffIndex = static_cast<int>(myStaffAttributesChanges.size());
+        myStaffAttributesChanges.push_back(
+            makeStaffAttributesChanges(staff, endTick, myScoreWriter.getDiagnostics(), std::move(location)));
+    }
+
     writeMeasureGlobals();
     writeStaves();
 
@@ -239,33 +249,15 @@ void MeasureWriter::writeMeasureGlobals()
         }
     }
 
-    int localStaffCounter = 0;
-
-    for (const auto &staff : myMeasureData.staves)
+    // The clef and staff-details changes at the opening barline, on every staff. The ones that
+    // change later are written by each staff's pass.
+    for (std::size_t staffIndex = 0; staffIndex < myStaffAttributesChanges.size(); ++staffIndex)
     {
-        // MusicXML only allows <line-detail> after <staff-lines>, so line details without a line
-        // count cannot be written.
-        if (staff.staffLines < 0 && !staff.lineDetails.empty())
+        const auto &changes = myStaffAttributesChanges.at(staffIndex);
+        if (!changes.empty() && changes.front().tickTimePosition == 0)
         {
-            myScoreWriter.getDiagnostics().report(
-                api::Severity::error, api::DiagnosticCode::droppedData, measureOnlyLocation(myHistory.getCursor()),
-                "staff line details are not written because the staff does not have a line count");
+            writeStaffAttributesChange(changes.front(), static_cast<int>(staffIndex));
         }
-
-        // A staff-details change partway through the measure is written by the staff's own pass.
-        if (staff.staffDetailsTickTimePosition <= 0)
-        {
-            writeStaffDetails(staff, localStaffCounter);
-        }
-
-        auto clefIter = staff.clefs.cbegin();
-        auto clefEnd = staff.clefs.cend();
-        while (clefIter != clefEnd && clefIter->tickTimePosition == 0)
-        {
-            myPropertiesWriter->writeClef(clefStaffIndex(localStaffCounter), *clefIter);
-            ++clefIter;
-        }
-        ++localStaffCounter;
     }
 
     while (myMeasureKeysIter != myMeasureKeysEnd && myMeasureKeysIter->tickTimePosition == 0)
@@ -301,20 +293,18 @@ void MeasureWriter::writeMeasureGlobals()
     }
 }
 
-void MeasureWriter::writeStaffDetails(const api::StaffData &inStaff, int inStaffIndex)
+void MeasureWriter::writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex)
 {
-    if (inStaff.staffLines < 0 && inStaff.staffSize < 0.0 && inStaff.staffTunings.empty() &&
-        !inStaff.capo.has_value() && inStaff.showFrets == api::ShowFrets::unspecified)
+    for (const auto &clef : inChange.clefs)
     {
-        return;
+        myPropertiesWriter->writeClef(clefStaffIndex(inStaffIndex), clef);
     }
 
-    int desiredStaffIndex = api::INDEX_UNSPECIFIED;
-    if (myHistory.getCursor().getNumStaves() > 1)
+    if (inChange.staffDetails.has_value())
     {
-        desiredStaffIndex = inStaffIndex;
+        // Like a clef, a staff-details carries a staff number only in a part with more than one staff.
+        myPropertiesWriter->writeStaffDetails(clefStaffIndex(inStaffIndex), *inChange.staffDetails);
     }
-    myPropertiesWriter->writeStaffDetails(desiredStaffIndex, inStaff);
 }
 
 void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
@@ -669,14 +659,18 @@ void MeasureWriter::writeStaves()
 void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 {
     const int numVoices = static_cast<int>(inStaff.voices.size());
-    auto clefIter = inStaff.clefs.cbegin();
-    const auto clefEnd = inStaff.clefs.cend();
-    while (clefIter != clefEnd && clefIter->tickTimePosition == 0)
+    const int staffIndex = myHistory.getCursor().staffIndex;
+
+    // The staff's clef and staff-details changes, in tick order, and which of them are written. A
+    // change is written at a note start or in a gap of the first pass that reaches its tick, so a
+    // change held under notes does not hold back a later one; the reader puts them in tick order
+    // again. A change at tick 0 was written with the measure-start attributes.
+    const auto &changes = myStaffAttributesChanges.at(static_cast<std::size_t>(staffIndex));
+    std::vector<bool> isChangeWritten(changes.size(), false);
+    if (!changes.empty() && changes.front().tickTimePosition == 0)
     {
-        ++clefIter;
+        isChangeWritten.front() = true;
     }
-    // Staff details at tick 0 were written with the measure-start attributes.
-    bool isStaffDetailsPending = inStaff.staffDetailsTickTimePosition > 0;
     auto staffKeyIter = inStaff.keys.cbegin();
     auto staffKeyEnd = inStaff.keys.cend();
     auto directionIter = inStaff.directions.cbegin();
@@ -747,6 +741,28 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             // end of a voice stays ahead of the <backup> into the next voice, and again after it, for
             // one that follows a <forward>.
             writeMidMeasureBarlines();
+
+            // A change in the gap before this note, where no note of the pass sounds, is written at
+            // its tick: a <forward> to the change, then the note's own <forward> covers the rest. A
+            // <forward> does not split a voice.
+            if (apiNote.tickTimePosition >= 0)
+            {
+                for (std::size_t changeIndex = 0; changeIndex < changes.size(); ++changeIndex)
+                {
+                    const int tick = changes.at(changeIndex).tickTimePosition;
+                    if (isChangeWritten.at(changeIndex) || tick < cursor().tickTimePosition ||
+                        tick >= apiNote.tickTimePosition)
+                    {
+                        continue;
+                    }
+                    myPropertiesWriter->flushBuffer();
+                    moveForwardTo(tick);
+                    writeStaffAttributesChange(changes.at(changeIndex), staffIndex);
+                    myPropertiesWriter->flushBuffer();
+                    isChangeWritten.at(changeIndex) = true;
+                }
+            }
+
             writeForwardOrBackupIfNeeded(apiNote);
             writeMidMeasureBarlines();
 
@@ -797,16 +813,16 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 ++myMeasureForPartIter;
             }
 
-            while (clefIter != clefEnd && clefIter->tickTimePosition <= myHistory.getCursor().tickTimePosition)
+            // A change at this note's start goes before the note. Chord members and grace notes share
+            // the tick, so it goes before the first of them.
+            for (std::size_t changeIndex = 0; changeIndex < changes.size(); ++changeIndex)
             {
-                myPropertiesWriter->writeClef(clefStaffIndex(myHistory.getCursor().staffIndex), *clefIter);
-                ++clefIter;
-            }
-
-            if (isStaffDetailsPending && inStaff.staffDetailsTickTimePosition <= myHistory.getCursor().tickTimePosition)
-            {
-                writeStaffDetails(inStaff, myHistory.getCursor().staffIndex);
-                isStaffDetailsPending = false;
+                if (!isChangeWritten.at(changeIndex) &&
+                    changes.at(changeIndex).tickTimePosition == cursor().tickTimePosition)
+                {
+                    writeStaffAttributesChange(changes.at(changeIndex), staffIndex);
+                    isChangeWritten.at(changeIndex) = true;
+                }
             }
 
             writeMeasureStyles(myHistory.getCursor().tickTimePosition);
@@ -850,7 +866,6 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     const auto iterEnd = std::cend(fakeEmptyNoteVector);
     writeDirections(directionIter, directionEnd, iterEnd, iterBegin, iterEnd);
 
-    bool areClefsRemaining = clefIter != clefEnd;
     bool areMeasureKeysRemaining = myMeasureKeysIter != myMeasureKeysEnd;
     bool areStaffKeysRemaining = staffKeyIter != staffKeyEnd;
     bool areMeasureTransposesRemaining = myMeasureTransposeIter != myMeasureTransposeEnd;
@@ -858,21 +873,9 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     bool areMeasureStylesRemaining = myMeasureStyleIter != myMeasureStyleWrites.cend() &&
                                      myMeasureStyleIter->staffIndex == myHistory.getCursor().staffIndex;
 
-    if (areClefsRemaining || areMeasureKeysRemaining || areStaffKeysRemaining || areMeasureTransposesRemaining ||
-        areMeasureForPartsRemaining || areMeasureStylesRemaining || isStaffDetailsPending)
+    if (areMeasureKeysRemaining || areStaffKeysRemaining || areMeasureTransposesRemaining ||
+        areMeasureForPartsRemaining || areMeasureStylesRemaining)
     {
-        if (isStaffDetailsPending)
-        {
-            writeStaffDetails(inStaff, myHistory.getCursor().staffIndex);
-        }
-
-        for (; clefIter != inStaff.clefs.cend(); ++clefIter)
-        {
-            MX_ASSERT(clefIter != inStaff.clefs.cend());
-            api::ClefData clef = *clefIter;
-            myPropertiesWriter->writeClef(clefStaffIndex(myHistory.getCursor().staffIndex), clef);
-        }
-
         if (myMeasureKeysIter != myMeasureKeysEnd)
         {
             if (myMeasureKeysIter->tickTimePosition)
@@ -899,8 +902,36 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         }
 
         writeMeasureStyles(std::numeric_limits<int>::max());
-        myPropertiesWriter->flushBuffer();
     }
+
+    // The tail: changes that no pass could write at a note start or in a gap, because a note of
+    // every pass holds through their ticks. They are written after the staff's last note, with a
+    // <backup> or <forward> to each tick. A <backup> here does not split a voice, because no note of
+    // the staff follows it. The first one shares the pending <attributes> when it is at the write
+    // position.
+    for (std::size_t changeIndex = 0; changeIndex < changes.size(); ++changeIndex)
+    {
+        if (isChangeWritten.at(changeIndex))
+        {
+            continue;
+        }
+        const int tick = changes.at(changeIndex).tickTimePosition;
+        if (tick != cursor().tickTimePosition)
+        {
+            writeMidMeasureBarlines();
+            myPropertiesWriter->flushBuffer();
+            if (tick < cursor().tickTimePosition)
+            {
+                backup(cursor().tickTimePosition - tick);
+            }
+            else
+            {
+                moveForwardTo(tick);
+            }
+        }
+        writeStaffAttributesChange(changes.at(changeIndex), staffIndex);
+    }
+    myPropertiesWriter->flushBuffer();
 
 } // func writeVoices
 
@@ -1262,10 +1293,15 @@ void MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, s
         return;
     }
 
-    // A middle barline on the way to the direction stops the <forward>, so that it is read back at
-    // its own tick and not at the direction's.
+    moveForwardTo(directionTick);
+}
+
+void MeasureWriter::moveForwardTo(int inTick)
+{
+    // A middle barline on the way stops the <forward>, so that it is read back at its own tick and
+    // not at inTick.
     while (myBarlinesIter != myBarlinesEnd && myBarlinesIter->location == api::HorizontalAlignment::center &&
-           myBarlinesIter->tickTimePosition <= directionTick)
+           myBarlinesIter->tickTimePosition <= inTick)
     {
         const int step = myBarlinesIter->tickTimePosition - cursor().tickTimePosition;
         if (step > 0)
@@ -1277,7 +1313,7 @@ void MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, s
         ++myBarlinesIter;
     }
 
-    const int rest = directionTick - cursor().tickTimePosition;
+    const int rest = inTick - cursor().tickTimePosition;
     if (rest > 0)
     {
         forward(rest);

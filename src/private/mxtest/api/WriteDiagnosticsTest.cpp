@@ -17,6 +17,7 @@
 
 #include <sstream>
 #include <string>
+#include <vector>
 
 using namespace mx::api;
 
@@ -281,7 +282,9 @@ TEST(lineDetailsWithoutStaffLinesAreDropped, WriteDiagnostics)
     LineDetailData lineDetail;
     lineDetail.line = 3;
     lineDetail.printObject = Bool::no;
-    staff.lineDetails = {lineDetail};
+    StaffDetailsData details;
+    details.lineDetails = {lineDetail};
+    staff.staffDetails = {details};
 
     const auto diagnostics = writeDiagnostics(score);
     REQUIRE(diagnostics.all().size() == 1);
@@ -293,6 +296,181 @@ TEST(lineDetailsWithoutStaffLinesAreDropped, WriteDiagnostics)
     std::ostringstream xml;
     REQUIRE(fromScore(score).value().writeToStream(xml).ok());
     CHECK(xml.str().find("<line-detail") == std::string::npos);
+}
+
+T_END
+
+// A clef change at inTick.
+inline ClefData writeDiagnosticsClef(int inTick)
+{
+    ClefData clef;
+    clef.setBass();
+    clef.tickTimePosition = inTick;
+    clef.location = ClefLocation::midMeasure;
+    return clef;
+}
+
+// fromScore puts the clefs of each staff in tick order before writing, so clefs out of order are
+// written in tick order without a report.
+TEST(clefsOutOfOrderAreSorted, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    auto &staff = score.parts.front().measures.front().staves.front();
+    auto alto = writeDiagnosticsClef(10);
+    alto.setAlto();
+    staff.clefs = {writeDiagnosticsClef(30), alto};
+
+    const auto diagnostics = writeDiagnostics(score);
+    CHECK(diagnostics.all().empty());
+
+    std::ostringstream xml;
+    REQUIRE(fromScore(score).value().writeToStream(xml).ok());
+    CHECK(xml.str().find("<sign>C</sign>") < xml.str().find("<sign>F</sign>"));
+}
+
+T_END
+
+TEST(clefTickBelowZeroIsMovedToZero, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().clefs = {writeDiagnosticsClef(-5)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    const auto &diagnostic = diagnostics.all().front();
+    writeDiagnosticsCheck(diagnostic, DiagnosticCode::valueAdjusted, "clef tick -5 is out of range; using 0");
+    CHECK_EQUAL(-5, diagnostic.location.tickTimePosition);
+}
+
+T_END
+
+TEST(clefTickPastMeasureEndIsMovedToEnd, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().clefs = {writeDiagnosticsClef(50)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::valueAdjusted,
+                          "clef tick 50 is out of range; using 40");
+
+    const auto readBack = getScore(fromScore(score).value()).value();
+    const auto &clefs = readBack.parts.front().measures.front().staves.front().clefs;
+    REQUIRE(clefs.size() == 1);
+    CHECK_EQUAL(40, clefs.front().tickTimePosition);
+}
+
+T_END
+
+// A staff-details change at inTick that sets the line count.
+inline StaffDetailsData writeDiagnosticsStaffLines(int inTick, int inStaffLines)
+{
+    StaffDetailsData details;
+    details.tickTimePosition = inTick;
+    details.staffLines = inStaffLines;
+    return details;
+}
+
+// The staff-details changes of the first staff of the first measure, after writing and reading
+// the score.
+inline std::vector<StaffDetailsData> writeDiagnosticsReadBackDetails(const ScoreData &score)
+{
+    const auto readBack = getScore(fromScore(score).value()).value();
+    return readBack.parts.front().measures.front().staves.front().staffDetails;
+}
+
+TEST(staffScalingWithoutStaffSizeIsDropped, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    StaffDetailsData details;
+    details.staffScaling = 75.0;
+    score.parts.front().measures.front().staves.front().staffDetails = {details};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::droppedData,
+                          "staff scaling is not written because the staff does not have a staff size");
+    CHECK(writeDiagnosticsReadBackDetails(score).empty());
+}
+
+T_END
+
+TEST(staffDetailsOutOfOrderAreSorted, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().staffDetails = {writeDiagnosticsStaffLines(30, 5),
+                                                                        writeDiagnosticsStaffLines(10, 1)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::valueAdjusted,
+                          "the staff-details changes of staff 1 are not in tick order; they are written in tick order");
+    const auto readBack = writeDiagnosticsReadBackDetails(score);
+    REQUIRE(readBack.size() == 2);
+    CHECK(readBack.at(0) == writeDiagnosticsStaffLines(10, 1));
+    CHECK(readBack.at(1) == writeDiagnosticsStaffLines(30, 5));
+}
+
+T_END
+
+TEST(staffDetailsAtOneTickAreMerged, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    StaffDetailsData frets;
+    frets.tickTimePosition = 20;
+    frets.showFrets = ShowFrets::letters;
+    score.parts.front().measures.front().staves.front().staffDetails = {writeDiagnosticsStaffLines(20, 6), frets};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    writeDiagnosticsCheck(diagnostics.all().front(), DiagnosticCode::valueAdjusted,
+                          "two staff-details changes of staff 1 at tick 20 are written as one");
+    CHECK_EQUAL(20, diagnostics.all().front().location.tickTimePosition);
+    const auto readBack = writeDiagnosticsReadBackDetails(score);
+    REQUIRE(readBack.size() == 1);
+    auto expected = writeDiagnosticsStaffLines(20, 6);
+    expected.showFrets = ShowFrets::letters;
+    CHECK(readBack.front() == expected);
+}
+
+T_END
+
+TEST(conflictingStaffDetailsAtOneTickKeepTheLater, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().staffDetails = {writeDiagnosticsStaffLines(20, 1),
+                                                                        writeDiagnosticsStaffLines(20, 3)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 2);
+    writeDiagnosticsCheck(diagnostics.all()[0], DiagnosticCode::valueAdjusted,
+                          "two staff-details changes of staff 1 at tick 20 are written as one");
+    writeDiagnosticsCheck(diagnostics.all()[1], DiagnosticCode::droppedData,
+                          "two staff-details changes of staff 1 at tick 20 both set staff-lines; the later value is "
+                          "written");
+    const auto readBack = writeDiagnosticsReadBackDetails(score);
+    REQUIRE(readBack.size() == 1);
+    CHECK(readBack.front() == writeDiagnosticsStaffLines(20, 3));
+}
+
+T_END
+
+TEST(staffDetailsTickOutsideTheMeasureIsMoved, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    score.parts.front().measures.front().staves.front().staffDetails = {writeDiagnosticsStaffLines(-5, 1),
+                                                                        writeDiagnosticsStaffLines(50, 5)};
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 2);
+    writeDiagnosticsCheck(diagnostics.all()[0], DiagnosticCode::valueAdjusted,
+                          "staff-details tick -5 is out of range; using 0");
+    writeDiagnosticsCheck(diagnostics.all()[1], DiagnosticCode::valueAdjusted,
+                          "staff-details tick 50 is out of range; using 40");
+    const auto readBack = writeDiagnosticsReadBackDetails(score);
+    REQUIRE(readBack.size() == 2);
+    CHECK(readBack.at(0) == writeDiagnosticsStaffLines(0, 1));
+    CHECK(readBack.at(1) == writeDiagnosticsStaffLines(40, 5));
 }
 
 T_END

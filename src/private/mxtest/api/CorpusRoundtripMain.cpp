@@ -23,8 +23,8 @@
 #include "mx/api/MusicXml.h"
 #include "mx/core/Attribution.h"
 #include "mxpugi/mxpugi.hpp"
-#include "mxtest/apiroundtrip/DirectionPlacement.h"
 #include "mxtest/apiroundtrip/Divisions.h"
+#include "mxtest/apiroundtrip/MovablePlacement.h"
 #include "mxtest/apiroundtrip/NotationsOrder.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
@@ -525,10 +525,11 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     narrowOctaveShiftSizes(expectedDoc.document_element());
 
     // A direction can be written after any voice of its staff that reaches its time, or after an
-    // earlier voice with a <forward>. Where the source picked another voice than the api writer and
-    // nothing else changed, adopt the written layout on the expected side (#587). This matches
-    // elements by content, so it runs after the other normalizations.
-    mxtest::apiroundtrip::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
+    // earlier voice with a <forward>, and so can a mid-measure clef or staff-details change. Where
+    // the source picked another voice than the api writer and nothing else changed, adopt the
+    // written layout on the expected side (#587). This matches elements by content, so it runs after
+    // the other normalizations.
+    mxtest::apiroundtrip::alignMovablePlacement(expectedDoc.document_element(), actualDoc.document_element());
 
     // The api writes the children of <notations> in one fixed order. Where the source orders them
     // differently without changing which spanner ends or begins first, adopt the written order on
@@ -679,9 +680,9 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
     if (!actualDoc.save_file(actualPath.c_str()))
         std::cerr << "dump: failed to write " << actualPath << "\n";
 
-    // The direction placement and <notations> alignments need the actual side, so the expected file
+    // The movable placement and <notations> alignments need the actual side, so the expected file
     // is written again with them applied.
-    mxtest::apiroundtrip::alignDirectionPlacement(expectedDoc.document_element(), actualDoc.document_element());
+    mxtest::apiroundtrip::alignMovablePlacement(expectedDoc.document_element(), actualDoc.document_element());
     mxtest::apiroundtrip::alignNotationsChildOrder(expectedDoc.document_element(), actualDoc.document_element());
     if (!expectedDoc.save_file(expectedPath.c_str()))
         std::cerr << "dump: failed to write " << expectedPath << "\n";

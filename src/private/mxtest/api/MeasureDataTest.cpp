@@ -144,6 +144,17 @@ TEST(tickAndShortBarlinesRoundTrip, MeasureData)
 
 T_END;
 
+// The only staff-details change of the first staff of the first measure. Fails the test when there
+// is not exactly one.
+inline const StaffDetailsData &measureDataTestDetails(const ScoreData &inScore)
+{
+    static const StaffDetailsData none;
+    const auto &staves = inScore.parts.front().measures.front().staves;
+    REQUIRE(!staves.empty());
+    REQUIRE(1 == staves.front().staffDetails.size());
+    return staves.empty() || staves.front().staffDetails.empty() ? none : staves.front().staffDetails.front();
+}
+
 TEST(staffLinesRoundTrip, MeasureData)
 {
     ScoreData score;
@@ -153,7 +164,8 @@ TEST(staffLinesRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 1;
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 1;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -164,7 +176,7 @@ TEST(staffLinesRoundTrip, MeasureData)
     CHECK_EQUAL(1, outScore.parts.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.size());
-    CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.front().staffLines);
+    CHECK(measureDataTestDetails(outScore).staffLines == std::optional<int>{1});
 }
 
 T_END;
@@ -178,7 +190,8 @@ TEST(staffSizeRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffSize = 80.5;
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffSize = 80.5;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -190,9 +203,9 @@ TEST(staffSizeRoundTrip, MeasureData)
     CHECK_EQUAL(1, outScore.parts.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.size());
-    CHECK(80.5 == outScore.parts.front().measures.front().staves.front().staffSize);
-    CHECK(-1.0 == outScore.parts.front().measures.front().staves.front().staffScaling);
-    CHECK_EQUAL(-1, outScore.parts.front().measures.front().staves.front().staffLines);
+    CHECK(80.5 == measureDataTestDetails(outScore).staffSize);
+    CHECK(!measureDataTestDetails(outScore).staffScaling.has_value());
+    CHECK(!measureDataTestDetails(outScore).staffLines.has_value());
 }
 
 T_END;
@@ -206,8 +219,9 @@ TEST(staffSizeScalingRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffSize = 80.5;
-    staff.staffScaling = 75.5;
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffSize = 80.5;
+    details.staffScaling = 75.5;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -219,9 +233,9 @@ TEST(staffSizeScalingRoundTrip, MeasureData)
     CHECK_EQUAL(1, outScore.parts.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.size());
-    CHECK(80.5 == outScore.parts.front().measures.front().staves.front().staffSize);
-    CHECK(75.5 == outScore.parts.front().measures.front().staves.front().staffScaling);
-    CHECK_EQUAL(-1, outScore.parts.front().measures.front().staves.front().staffLines);
+    CHECK(80.5 == measureDataTestDetails(outScore).staffSize);
+    CHECK(75.5 == measureDataTestDetails(outScore).staffScaling);
+    CHECK(!measureDataTestDetails(outScore).staffLines.has_value());
 }
 
 T_END;
@@ -235,8 +249,9 @@ TEST(staffLinesAndStaffSizeRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 1;
-    staff.staffSize = 80.5;
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 1;
+    details.staffSize = 80.5;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -248,9 +263,9 @@ TEST(staffLinesAndStaffSizeRoundTrip, MeasureData)
     CHECK_EQUAL(1, outScore.parts.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.size());
     CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.size());
-    CHECK_EQUAL(1, outScore.parts.front().measures.front().staves.front().staffLines);
-    CHECK(80.5 == outScore.parts.front().measures.front().staves.front().staffSize);
-    CHECK(-1.0 == outScore.parts.front().measures.front().staves.front().staffScaling);
+    CHECK(measureDataTestDetails(outScore).staffLines == std::optional<int>{1});
+    CHECK(80.5 == measureDataTestDetails(outScore).staffSize);
+    CHECK(!measureDataTestDetails(outScore).staffScaling.has_value());
 }
 
 T_END;
@@ -275,8 +290,9 @@ TEST(staffTuningRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 6;
-    staff.staffTunings = {
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 6;
+    details.staffTunings = {
         makeStaffTuningForMeasureDataTest(1, Step::e, 2), makeStaffTuningForMeasureDataTest(2, Step::a, 2),
         makeStaffTuningForMeasureDataTest(3, Step::d, 3), makeStaffTuningForMeasureDataTest(4, Step::g, 3),
         makeStaffTuningForMeasureDataTest(5, Step::b, 3), makeStaffTuningForMeasureDataTest(6, Step::e, 4)};
@@ -292,9 +308,9 @@ TEST(staffTuningRoundTrip, MeasureData)
     REQUIRE(1 == outScore.parts.size());
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
-    CHECK_EQUAL(6, outStaff.staffLines);
-    CHECK(staff.staffTunings == outStaff.staffTunings);
+    const auto &outStaff = measureDataTestDetails(outScore);
+    CHECK(outStaff.staffLines == std::optional<int>{6});
+    CHECK(details.staffTunings == outStaff.staffTunings);
 }
 
 T_END;
@@ -308,9 +324,10 @@ TEST(staffTuningAlterAndCentsRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 2;
-    staff.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::f, 3, 1),
-                          makeStaffTuningForMeasureDataTest(2, Step::c, 4, 0, 50.0)};
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 2;
+    details.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::f, 3, 1),
+                            makeStaffTuningForMeasureDataTest(2, Step::c, 4, 0, 50.0)};
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -321,13 +338,13 @@ TEST(staffTuningAlterAndCentsRoundTrip, MeasureData)
     REQUIRE(1 == outScore.parts.size());
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+    const auto &outStaff = measureDataTestDetails(outScore);
     REQUIRE(2 == outStaff.staffTunings.size());
     CHECK_EQUAL(1, outStaff.staffTunings.at(0).tuningAlter);
     CHECK(0.0 == outStaff.staffTunings.at(0).tuningCents);
     CHECK_EQUAL(0, outStaff.staffTunings.at(1).tuningAlter);
     CHECK(50.0 == outStaff.staffTunings.at(1).tuningCents);
-    CHECK(staff.staffTunings == outStaff.staffTunings);
+    CHECK(details.staffTunings == outStaff.staffTunings);
 }
 
 T_END;
@@ -341,7 +358,8 @@ TEST(staffTuningWithoutStaffLinesRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::d, 3)};
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::d, 3)};
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -352,9 +370,9 @@ TEST(staffTuningWithoutStaffLinesRoundTrip, MeasureData)
     REQUIRE(1 == outScore.parts.size());
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
-    CHECK_EQUAL(-1, outStaff.staffLines);
-    CHECK(staff.staffTunings == outStaff.staffTunings);
+    const auto &outStaff = measureDataTestDetails(outScore);
+    CHECK(!outStaff.staffLines.has_value());
+    CHECK(details.staffTunings == outStaff.staffTunings);
 }
 
 T_END;
@@ -371,13 +389,14 @@ TEST(capoAndShowFretsRoundTrip, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 6;
-    staff.staffTunings = {
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 6;
+    details.staffTunings = {
         makeStaffTuningForMeasureDataTest(1, Step::e, 2), makeStaffTuningForMeasureDataTest(2, Step::a, 2),
         makeStaffTuningForMeasureDataTest(3, Step::d, 3), makeStaffTuningForMeasureDataTest(4, Step::g, 3),
         makeStaffTuningForMeasureDataTest(5, Step::b, 3), makeStaffTuningForMeasureDataTest(6, Step::e, 4)};
-    staff.capo = 3;
-    staff.showFrets = ShowFrets::letters;
+    details.capo = 3;
+    details.showFrets = ShowFrets::letters;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -392,11 +411,11 @@ TEST(capoAndShowFretsRoundTrip, MeasureData)
     REQUIRE(1 == outScore.parts.size());
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+    const auto &outStaff = measureDataTestDetails(outScore);
     REQUIRE(outStaff.capo.has_value());
     CHECK_EQUAL(3, *outStaff.capo);
     CHECK(ShowFrets::letters == outStaff.showFrets);
-    CHECK(staff.staffTunings == outStaff.staffTunings);
+    CHECK(details.staffTunings == outStaff.staffTunings);
 }
 
 T_END;
@@ -413,13 +432,14 @@ TEST(capoAndShowFretsWithoutOtherStaffDetails, MeasureData)
         auto &measure = part.measures.back();
         measure.staves.emplace_back();
         auto &staff = measure.staves.back();
+        auto &details = staff.staffDetails.emplace_back();
         if (isCapo)
         {
-            staff.capo = 2;
+            details.capo = 2;
         }
         else
         {
-            staff.showFrets = ShowFrets::numbers;
+            details.showFrets = ShowFrets::numbers;
         }
         staff.voices[0].notes.emplace_back();
 
@@ -431,9 +451,9 @@ TEST(capoAndShowFretsWithoutOtherStaffDetails, MeasureData)
         REQUIRE(1 == outScore.parts.size());
         REQUIRE(1 == outScore.parts.front().measures.size());
         REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-        const auto &outStaff = outScore.parts.front().measures.front().staves.front();
-        CHECK(staff.capo == outStaff.capo);
-        CHECK(staff.showFrets == outStaff.showFrets);
+        const auto &outStaff = measureDataTestDetails(outScore);
+        CHECK(details.capo == outStaff.capo);
+        CHECK(details.showFrets == outStaff.showFrets);
     }
 }
 
@@ -449,7 +469,8 @@ TEST(capoAndShowFretsAbsentByDefault, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 6;
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 6;
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -457,7 +478,7 @@ TEST(capoAndShowFretsAbsentByDefault, MeasureData)
     CHECK(xml.find("show-frets") == std::string::npos);
 
     const auto outScore = mxtest::fromXml(xml);
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
+    const auto &outStaff = measureDataTestDetails(outScore);
     CHECK(!outStaff.capo.has_value());
     CHECK(ShowFrets::unspecified == outStaff.showFrets);
 }
@@ -472,7 +493,8 @@ TEST(capoAndShowFretsFromCorpus, MeasureData)
     REQUIRE(2 == brookeWest.parts.size());
     REQUIRE(!brookeWest.parts.at(1).measures.empty());
     REQUIRE(!brookeWest.parts.at(1).measures.front().staves.empty());
-    const auto &guitarStaff = brookeWest.parts.at(1).measures.front().staves.front();
+    REQUIRE(!brookeWest.parts.at(1).measures.front().staves.front().staffDetails.empty());
+    const auto &guitarStaff = brookeWest.parts.at(1).measures.front().staves.front().staffDetails.front();
     REQUIRE(guitarStaff.capo.has_value());
     CHECK_EQUAL(4, *guitarStaff.capo);
     CHECK(ShowFrets::unspecified == guitarStaff.showFrets);
@@ -481,7 +503,8 @@ TEST(capoAndShowFretsFromCorpus, MeasureData)
     REQUIRE(8 == tabStaves.parts.size());
     REQUIRE(!tabStaves.parts.at(6).measures.empty());
     REQUIRE(!tabStaves.parts.at(6).measures.front().staves.empty());
-    const auto &letterStaff = tabStaves.parts.at(6).measures.front().staves.front();
+    REQUIRE(!tabStaves.parts.at(6).measures.front().staves.front().staffDetails.empty());
+    const auto &letterStaff = tabStaves.parts.at(6).measures.front().staves.front().staffDetails.front();
     CHECK(ShowFrets::letters == letterStaff.showFrets);
     CHECK(!letterStaff.capo.has_value());
 }
@@ -497,9 +520,10 @@ TEST(staffTuningIsWrittenBetweenStaffLinesAndStaffSize, MeasureData)
     auto &measure = part.measures.back();
     measure.staves.emplace_back();
     auto &staff = measure.staves.back();
-    staff.staffLines = 1;
-    staff.staffSize = 80.5;
-    staff.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::a, 2)};
+    auto &details = staff.staffDetails.emplace_back();
+    details.staffLines = 1;
+    details.staffSize = 80.5;
+    details.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::a, 2)};
     staff.voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
@@ -516,10 +540,10 @@ TEST(staffTuningIsWrittenBetweenStaffLinesAndStaffSize, MeasureData)
     REQUIRE(1 == outScore.parts.size());
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(1 == outScore.parts.front().measures.front().staves.size());
-    const auto &outStaff = outScore.parts.front().measures.front().staves.front();
-    CHECK_EQUAL(1, outStaff.staffLines);
+    const auto &outStaff = measureDataTestDetails(outScore);
+    CHECK(outStaff.staffLines == std::optional<int>{1});
     CHECK(80.5 == outStaff.staffSize);
-    CHECK(staff.staffTunings == outStaff.staffTunings);
+    CHECK(details.staffTunings == outStaff.staffTunings);
 }
 
 T_END;
@@ -535,9 +559,10 @@ TEST(staffTuningOnSecondStaffOnly, MeasureData)
     measure.staves.emplace_back();
     measure.staves.at(0).voices[0].notes.emplace_back();
     measure.staves.at(1).voices[0].notes.emplace_back();
-    measure.staves.at(1).staffLines = 4;
-    measure.staves.at(1).staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::e, 1),
-                                         makeStaffTuningForMeasureDataTest(2, Step::a, 1)};
+    auto &details = measure.staves.at(1).staffDetails.emplace_back();
+    details.staffLines = 4;
+    details.staffTunings = {makeStaffTuningForMeasureDataTest(1, Step::e, 1),
+                            makeStaffTuningForMeasureDataTest(2, Step::a, 1)};
 
     const auto xml = mxtest::toXml(score);
     CHECK(xml.find("<staff-details number=\"2\">") != std::string::npos);
@@ -548,8 +573,8 @@ TEST(staffTuningOnSecondStaffOnly, MeasureData)
     REQUIRE(1 == outScore.parts.front().measures.size());
     REQUIRE(2 == outScore.parts.front().measures.front().staves.size());
     const auto &outStaves = outScore.parts.front().measures.front().staves;
-    CHECK(outStaves.at(0).staffTunings.empty());
-    CHECK(measure.staves.at(1).staffTunings == outStaves.at(1).staffTunings);
+    CHECK(outStaves.at(0).staffDetails.empty());
+    CHECK(measure.staves.at(1).staffDetails == outStaves.at(1).staffDetails);
 }
 
 T_END;

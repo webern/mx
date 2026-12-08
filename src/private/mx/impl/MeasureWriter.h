@@ -13,6 +13,7 @@
 #include "mx/impl/MeasureCursor.h"
 #include "mx/impl/MeasureStyleFunctions.h"
 #include "mx/impl/PropertiesWriter.h"
+#include "mx/impl/StaffAttributesFunctions.h"
 #include "mx/impl/VoicePass.h"
 
 #include <list>
@@ -221,13 +222,17 @@ class MeasureWriter
     // How many <backup> elements the measure has so far.
     int myBackupCount = 0;
 
+    // The clef and staff-details changes of each staff, one list per staff, in tick order.
+    std::vector<std::vector<StaffAttributesChange>> myStaffAttributesChanges;
+
   private:
     void writeMeasureGlobals();
     // Writes the <measure-style> elements of the current staff whose tick is at or before
     // inTickTimePosition.
     void writeMeasureStyles(int inTickTimePosition);
-    // Writes the <staff-details> of inStaff, if it has any, into the pending <attributes>.
-    void writeStaffDetails(const api::StaffData &inStaff, int inStaffIndex);
+    // Writes the clefs and staff-details of one change of the staff inStaffIndex into the pending
+    // <attributes>.
+    void writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex);
     void writeSystemInfo();
     void writePageInfo(const api::PageData &inNewPageData);
     void writeMeasureNumbering();
@@ -270,6 +275,10 @@ class MeasureWriter
     // the move does not fall between two notes of one voice. Middle barlines passed on the way are
     // written at their own ticks.
     void moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
+
+    // Moves the write position forward to inTick with <forward> elements. Middle barlines passed on
+    // the way are written at their own ticks.
+    void moveForwardTo(int inTick);
 
     inline const MeasureCursor &cursor() const
     {

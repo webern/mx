@@ -2,7 +2,7 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Runs the direction placement alignment on a measure of a real corpus file after an api round
+// Runs the movable placement alignment on a measure of a real corpus file after an api round
 // trip. The source writes a direction after a later voice of its staff, and mx writes it after the
 // first voice. Both voices end where the direction is, so neither layout needs a <forward>. The
 // writer keeps a direction after the first voice when that voice already reaches it, so the
@@ -14,7 +14,7 @@
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
 #include "mxpugi/mxpugi.hpp"
-#include "mxtest/apiroundtrip/DirectionPlacement.h"
+#include "mxtest/apiroundtrip/MovablePlacement.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/file/Path.h"
 
@@ -22,7 +22,7 @@
 #include <string>
 #include <utility>
 
-namespace directionPlacementCorpusTest
+namespace movablePlacementCorpusTest
 {
 // The measure with the given number in the part with the given id, without its <print>. A <print>
 // can differ after the round trip for reasons that have nothing to do with directions, and the api
@@ -40,7 +40,7 @@ inline mxpugi::xml_node measureWithoutPrint(mxpugi::xml_document &inDoc, const c
 }
 
 // Round-trips the file through mx::api and checks one measure: the written measure differs from
-// the source before the direction placement alignment and matches it after.
+// the source before the movable placement alignment and matches it after.
 inline void checkMeasure(const std::string &inRelativePath, const char *inPartId, const char *inNumber)
 {
     const std::string path = mxtest::getResourcesDirectoryPath() + inRelativePath;
@@ -73,16 +73,16 @@ inline void checkMeasure(const std::string &inRelativePath, const char *inPartId
     INFO("source measure: " << expectedText.str());
     INFO("written measure: " << actualText.str());
     CHECK(mxtest::corert::compareElements(expectedMeasure, actualMeasure).isFailure);
-    mxtest::apiroundtrip::alignDirectionPlacement(expectedMeasure, actualMeasure);
+    mxtest::apiroundtrip::alignMovablePlacement(expectedMeasure, actualMeasure);
     CHECK_EQUAL(std::string{}, mxtest::corert::compareElements(expectedMeasure, actualMeasure).detail);
 }
-} // namespace directionPlacementCorpusTest
+} // namespace movablePlacementCorpusTest
 
 // Part 5, the measure numbered INDEX129_MOVEMENT5_MEASURE22: both voices end at the end of the
 // measure. The source writes a wedge stop after voice 2, and mx writes it after voice 1.
-TEST(freezingPart5Measure22, DirectionPlacementCorpus)
+TEST(freezingPart5Measure22, MovablePlacementCorpus)
 {
-    directionPlacementCorpusTest::checkMeasure("mjbsuite/freezing.xml", "P5", "INDEX129_MOVEMENT5_MEASURE22");
+    movablePlacementCorpusTest::checkMeasure("mjbsuite/freezing.xml", "P5", "INDEX129_MOVEMENT5_MEASURE22");
 }
 
 T_END
