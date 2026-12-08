@@ -238,6 +238,21 @@ bool movablePlacementFixedMatch(const std::vector<MovablePlacementItem> &expecte
     return true;
 }
 
+// The staff a clef or staff-details belongs to, from its number attribute, or the staff a note is
+// on, from its <staff>. MusicXML means staff 1 when either is missing.
+int movablePlacementStaffNumber(mxpugi::xml_node node)
+{
+    if (const auto number = node.attribute("number"))
+    {
+        return number.as_int(1);
+    }
+    if (const auto staff = node.child("staff"))
+    {
+        return staff.text().as_int(1);
+    }
+    return 1;
+}
+
 // True when two movable elements are clef or staff-details changes of different staves. Each staff
 // has its own clef and staff settings, so the order of such changes at one time does not matter.
 bool movablePlacementIsOtherStaffChange(const MovablePlacementItem &left, const MovablePlacementItem &right)
@@ -246,8 +261,7 @@ bool movablePlacementIsOtherStaffChange(const MovablePlacementItem &left, const 
     {
         return false;
     }
-    return std::string_view{left.node.attribute("number").value()} !=
-           std::string_view{right.node.attribute("number").value()};
+    return movablePlacementStaffNumber(left.node) != movablePlacementStaffNumber(right.node);
 }
 
 // For each actual movable element in turn, the index of the first expected movable element not yet
@@ -352,6 +366,10 @@ bool movablePlacementPartHasManyStaves(mxpugi::xml_node measure)
 // is on can matter, such as a dynamic before or after a grace note. When the part has more than one
 // staff, an element that moves must say which staff it belongs to, so that it does not depend on
 // the notes around it: a direction names its <staff>, and a clef or staff-details has a number.
+//
+// A clef or staff-details that the source puts before a note of its staff starting at its time
+// must also be written before that note. A program that reads the changes in document order
+// would otherwise draw the note with the old clef or staff.
 bool movablePlacementMoveIsSafe(const MovablePlacementItem &expected, const MovablePlacementItem &actual,
                                 const std::vector<MovablePlacementItem> &fixed, bool manyStaves)
 {
@@ -370,9 +388,21 @@ bool movablePlacementMoveIsSafe(const MovablePlacementItem &expected, const Mova
             return false;
         }
     }
+    // When the actual spot is later, the fixed elements passed on the way come before the
+    // element on the actual side.
+    const bool movesLater = expected.fixedBefore < actual.fixedBefore;
     for (std::size_t i = from; i < to; ++i)
     {
-        if (!fixed[i].takesTime && movablePlacementSameTime(fixed[i].time, expected.time))
+        if (!movablePlacementSameTime(fixed[i].time, expected.time))
+        {
+            continue;
+        }
+        if (!fixed[i].takesTime)
+        {
+            return false;
+        }
+        if (movesLater && expected.attributes && std::string_view{fixed[i].node.name()} == "note" &&
+            movablePlacementStaffNumber(fixed[i].node) == movablePlacementStaffNumber(expected.node))
         {
             return false;
         }

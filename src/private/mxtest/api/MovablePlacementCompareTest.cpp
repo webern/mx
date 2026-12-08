@@ -351,16 +351,46 @@ TEST(directionPastChordAccepted, MovablePlacementCompare)
 
 T_END
 
-// A staff-details change at beat 3 under a held note of voice 2. The source writes it in voice 1,
-// mx after voice 2 with a <backup> to its time.
+// A staff-details change at beat 3 under a held note of voice 2. The source writes it after voice
+// 2 with a <backup> to its time, and mx writes it before voice 1's note that starts there.
 TEST(staffDetailsPastNotesAccepted, MovablePlacementCompare)
 {
     using namespace movablePlacementCompareTest;
     const std::string change = attributes(staffLines(1));
-    const std::string expected = note("C", 2, 1) + change + note("D", 2, 1) + backup(4) + note("E", 4, 2);
-    const std::string actual = note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + change;
+    const std::string expected = note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + change;
+    const std::string actual = note("C", 2, 1) + change + note("D", 2, 1) + backup(4) + note("E", 4, 2);
     CHECK(comparesEqual(expected, actual));
-    CHECK(comparesEqual(actual, expected));
+}
+
+T_END
+
+// The other way around fails: a change that the source puts before a note of its staff starting at
+// its time may not be written after that note, or a program reading in document order would draw
+// the note with the old staff.
+TEST(attributesAfterSameStaffNoteAtItsTimeRejected, MovablePlacementCompare)
+{
+    using namespace movablePlacementCompareTest;
+    const std::string expected =
+        note("C", 2, 1) + attributes(staffLines(1)) + note("D", 2, 1) + backup(4) + note("E", 4, 2);
+    CHECK(!comparesEqual(expected, note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) +
+                                       attributes(staffLines(1))));
+    CHECK(!comparesEqual(note("C", 2, 1) + attributes(clef("F")) + note("D", 2, 1) + backup(4) + note("E", 4, 2),
+                         note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) +
+                             attributes(clef("F"))));
+}
+
+T_END
+
+// A change of staff 1 may pass a note of staff 2 that starts at its time.
+TEST(attributesPastOtherStaffNoteAtItsTimeAccepted, MovablePlacementCompare)
+{
+    using namespace movablePlacementCompareTest;
+    const std::string change = attributes(staffLines(1, 1));
+    const std::string expected = twoStaves() + staffNote("C", 4, 1, 1) + backup(2) + change + forward(2) + backup(4) +
+                                 staffNote("E", 2, 5, 2) + staffNote("F", 2, 5, 2);
+    const std::string actual = twoStaves() + staffNote("C", 4, 1, 1) + backup(4) + staffNote("E", 2, 5, 2) +
+                               staffNote("F", 2, 5, 2) + backup(2) + change;
+    CHECK(comparesEqual(expected, actual));
 }
 
 T_END
@@ -438,11 +468,27 @@ TEST(sameStaffClefOrderKept, MovablePlacementCompare)
     using namespace movablePlacementCompareTest;
     const std::string first = attributes(clef("F"));
     const std::string second = attributes(clef("C"));
-    const std::string expected = note("C", 2, 1) + first + second + note("D", 2, 1) + backup(4) + note("E", 4, 2);
+    const std::string expected =
+        note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + first + second;
+    CHECK(comparesEqual(expected, note("C", 2, 1) + first + second + note("D", 2, 1) + backup(4) + note("E", 4, 2)));
+    CHECK(!comparesEqual(expected, note("C", 2, 1) + second + first + note("D", 2, 1) + backup(4) + note("E", 4, 2)));
+}
+
+T_END
+
+// A clef without a number belongs to staff 1, so it and a clef with number="1" are changes of one
+// staff and keep their order.
+TEST(clefWithoutNumberIsStaffOne, MovablePlacementCompare)
+{
+    using namespace movablePlacementCompareTest;
+    const std::string unnumbered = attributes(clef("F"));
+    const std::string numbered = attributes(clef("C", 1));
+    const std::string expected =
+        note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + unnumbered + numbered;
     CHECK(comparesEqual(expected,
-                        note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + first + second));
+                        note("C", 2, 1) + unnumbered + numbered + note("D", 2, 1) + backup(4) + note("E", 4, 2)));
     CHECK(!comparesEqual(expected,
-                         note("C", 2, 1) + note("D", 2, 1) + backup(4) + note("E", 4, 2) + backup(2) + second + first));
+                         note("C", 2, 1) + numbered + unnumbered + note("D", 2, 1) + backup(4) + note("E", 4, 2)));
 }
 
 T_END
