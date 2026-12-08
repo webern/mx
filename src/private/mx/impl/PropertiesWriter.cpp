@@ -329,7 +329,7 @@ void PropertiesWriter::writeNumStaves(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffData &inStaff)
+void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetailsData &inDetails)
 {
     core::StaffDetails staffDetails{};
     Converter converter;
@@ -339,16 +339,33 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffData &i
         staffDetails.setNumber(core::StaffNumber{staffIndex + 1});
     }
 
-    if (inStaff.showFrets != api::ShowFrets::unspecified)
+    if (inDetails.showFrets != api::ShowFrets::unspecified)
     {
-        staffDetails.setShowFrets(converter.convert(inStaff.showFrets));
+        staffDetails.setShowFrets(converter.convert(inDetails.showFrets));
     }
 
-    if (inStaff.staffLines >= 0)
+    if (inDetails.printObject != api::Bool::unspecified)
+    {
+        staffDetails.setPrintObject(converter.convert(inDetails.printObject));
+    }
+
+    if (inDetails.printSpacing != api::Bool::unspecified)
+    {
+        staffDetails.setPrintSpacing(converter.convert(inDetails.printSpacing));
+    }
+
+    if (inDetails.staffType != api::StaffType::unspecified)
+    {
+        staffDetails.setStaffType(converter.convert(inDetails.staffType));
+    }
+
+    if (inDetails.staffLines.has_value())
     {
         core::StaffDetailsGroup sdg{};
-        sdg.setStaffLines(core::NonNegativeInteger{inStaff.staffLines});
-        for (const auto &lineDetailData : inStaff.lineDetails)
+        const core::NonNegativeInteger staffLines{*inDetails.staffLines};
+        reportAdjusted(myDiagnostics, myLocation, "staff-lines", *inDetails.staffLines, staffLines.value());
+        sdg.setStaffLines(staffLines);
+        for (const auto &lineDetailData : inDetails.lineDetails)
         {
             core::LineDetail lineDetail{};
             const core::StaffLine line{lineDetailData.line};
@@ -375,7 +392,7 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffData &i
         staffDetails.setGroup(sdg);
     }
 
-    for (const auto &tuning : inStaff.staffTunings)
+    for (const auto &tuning : inDetails.staffTunings)
     {
         core::StaffTuning staffTuning{};
         const core::StaffLine line{tuning.line};
@@ -385,20 +402,26 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffData &i
         staffDetails.addStaffTuning(std::move(staffTuning));
     }
 
-    if (inStaff.capo.has_value())
+    if (inDetails.capo.has_value())
     {
-        const core::NonNegativeInteger capo{*inStaff.capo};
-        reportAdjusted(myDiagnostics, myLocation, "capo", *inStaff.capo, capo.value());
+        const core::NonNegativeInteger capo{*inDetails.capo};
+        reportAdjusted(myDiagnostics, myLocation, "capo", *inDetails.capo, capo.value());
         staffDetails.setCapo(capo);
     }
 
-    if (inStaff.staffSize >= 0.0)
+    if (inDetails.staffSize.has_value())
     {
         core::StaffSize size{};
-        size.setValue(core::NonNegativeDecimal{core::Decimal{inStaff.staffSize}});
-        if (inStaff.staffScaling >= 0.0)
+        const core::NonNegativeDecimal staffSize{core::Decimal{*inDetails.staffSize}};
+        reportAdjusted(myDiagnostics, myLocation, "staff-size", *inDetails.staffSize,
+                       static_cast<double>(staffSize.value().value()));
+        size.setValue(staffSize);
+        if (inDetails.staffScaling.has_value())
         {
-            size.setScaling(core::NonNegativeDecimal{core::Decimal{inStaff.staffScaling}});
+            const core::NonNegativeDecimal scaling{core::Decimal{*inDetails.staffScaling}};
+            reportAdjusted(myDiagnostics, myLocation, "staff-size scaling", *inDetails.staffScaling,
+                           static_cast<double>(scaling.value().value()));
+            size.setScaling(scaling);
         }
         staffDetails.setStaffSize(size);
     }

@@ -256,8 +256,7 @@ void MeasureWriter::writeMeasureGlobals()
         const auto &changes = myStaffAttributesChanges.at(staffIndex);
         if (!changes.empty() && changes.front().tickTimePosition == 0)
         {
-            writeStaffAttributesChange(changes.front(), myMeasureData.staves.at(staffIndex),
-                                       static_cast<int>(staffIndex));
+            writeStaffAttributesChange(changes.front(), static_cast<int>(staffIndex));
         }
     }
 
@@ -294,18 +293,17 @@ void MeasureWriter::writeMeasureGlobals()
     }
 }
 
-void MeasureWriter::writeStaffAttributesChange(const StaffAttributesChange &inChange, const api::StaffData &inStaff,
-                                               int inStaffIndex)
+void MeasureWriter::writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex)
 {
     for (const auto &clef : inChange.clefs)
     {
         myPropertiesWriter->writeClef(clefStaffIndex(inStaffIndex), clef);
     }
 
-    if (inChange.hasStaffDetails)
+    if (inChange.staffDetails.has_value())
     {
         // Like a clef, a staff-details carries a staff number only in a part with more than one staff.
-        myPropertiesWriter->writeStaffDetails(clefStaffIndex(inStaffIndex), inStaff);
+        myPropertiesWriter->writeStaffDetails(clefStaffIndex(inStaffIndex), *inChange.staffDetails);
     }
 }
 
@@ -754,7 +752,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 {
                     myPropertiesWriter->flushBuffer();
                     moveForwardTo(changeIter->tickTimePosition);
-                    writeStaffAttributesChange(*changeIter, inStaff, staffIndex);
+                    writeStaffAttributesChange(*changeIter, staffIndex);
                     myPropertiesWriter->flushBuffer();
                     ++changeIter;
                 }
@@ -814,7 +812,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             // the tick, so it goes before the first of them.
             if (changeIter != changeEnd && changeIter->tickTimePosition == cursor().tickTimePosition)
             {
-                writeStaffAttributesChange(*changeIter, inStaff, staffIndex);
+                writeStaffAttributesChange(*changeIter, staffIndex);
                 ++changeIter;
             }
 
@@ -918,7 +916,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 moveForwardTo(tick);
             }
         }
-        writeStaffAttributesChange(*changeIter, inStaff, staffIndex);
+        writeStaffAttributesChange(*changeIter, staffIndex);
     }
     myPropertiesWriter->flushBuffer();
 

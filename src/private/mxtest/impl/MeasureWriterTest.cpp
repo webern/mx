@@ -514,8 +514,8 @@ TEST(staffDetailsWritesStaffLines, MeasureWriter)
     params.partIndex = 0;
     params.numStaves = 1;
     mxtest::TestItems t = mxtest::setupTestItems(params);
-    auto &staff = t.measureData->staves.at(0);
-    staff.staffLines = 1;
+    auto &apiDetails = t.measureData->staves.at(0).staffDetails.emplace_back();
+    apiDetails.staffLines = 1;
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
     auto musicData = partwiseMeasure.musicData();
@@ -544,12 +544,12 @@ TEST(staffDetailsWritesStaffTuning, MeasureWriter)
     params.partIndex = 0;
     params.numStaves = 1;
     mxtest::TestItems t = mxtest::setupTestItems(params);
-    auto &staff = t.measureData->staves.at(0);
+    auto &apiDetails = t.measureData->staves.at(0).staffDetails.emplace_back();
     mx::api::StaffTuningData tuning;
     tuning.line = 3;
     tuning.tuningStep = mx::api::Step::d;
     tuning.tuningOctave = 3;
-    staff.staffTunings.push_back(tuning);
+    apiDetails.staffTunings.push_back(tuning);
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
     auto musicData = partwiseMeasure.musicData();
@@ -581,8 +581,8 @@ TEST(staffDetailsWritesStaffSize, MeasureWriter)
     params.partIndex = 0;
     params.numStaves = 1;
     mxtest::TestItems t = mxtest::setupTestItems(params);
-    auto &staff = t.measureData->staves.at(0);
-    staff.staffSize = 80.5;
+    auto &apiDetails = t.measureData->staves.at(0).staffDetails.emplace_back();
+    apiDetails.staffSize = 80.5;
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
     auto musicData = partwiseMeasure.musicData();
@@ -613,9 +613,9 @@ TEST(staffDetailsWritesStaffSizeScaling, MeasureWriter)
     params.partIndex = 0;
     params.numStaves = 1;
     mxtest::TestItems t = mxtest::setupTestItems(params);
-    auto &staff = t.measureData->staves.at(0);
-    staff.staffSize = 80.5;
-    staff.staffScaling = 75.5;
+    auto &apiDetails = t.measureData->staves.at(0).staffDetails.emplace_back();
+    apiDetails.staffSize = 80.5;
+    apiDetails.staffScaling = 75.5;
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
     auto musicData = partwiseMeasure.musicData();
@@ -647,9 +647,9 @@ TEST(staffDetailsWritesStaffLinesAndStaffSize, MeasureWriter)
     params.partIndex = 0;
     params.numStaves = 1;
     mxtest::TestItems t = mxtest::setupTestItems(params);
-    auto &staff = t.measureData->staves.at(0);
-    staff.staffLines = 1;
-    staff.staffSize = 80.5;
+    auto &apiDetails = t.measureData->staves.at(0).staffDetails.emplace_back();
+    apiDetails.staffLines = 1;
+    apiDetails.staffSize = 80.5;
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
     auto musicData = partwiseMeasure.musicData();

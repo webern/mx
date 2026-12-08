@@ -9,10 +9,8 @@
 #include "mx/api/FontData.h"
 #include "mx/api/ForPartData.h"
 #include "mx/api/KeyData.h"
-#include "mx/api/LineDetailData.h"
 #include "mx/api/PartSymbolData.h"
-#include "mx/api/StaffData.h"
-#include "mx/api/StaffTuningData.h"
+#include "mx/api/StaffDetailsData.h"
 #include "mx/api/TimeChoice.h"
 #include "mx/api/TransposeData.h"
 #include "mx/core/generated/Attributes.h"
@@ -65,7 +63,8 @@ class PropertiesWriter
     // <time number="N"> override.
     void writeTime(const api::TimeChoice &value, int staffIndex);
     void writeNumStaves(int value);
-    void writeStaffDetails(int staffIndex, const api::StaffData &inStaff);
+    // Writes one staff-details change. staffIndex is INDEX_UNSPECIFIED to write it without a number.
+    void writeStaffDetails(int staffIndex, const api::StaffDetailsData &inDetails);
     void writeClef(int staffIndex, const api::ClefData &inClefData);
     void writePartSymbol(const api::PartSymbolData &inPartSymbolData);
     void writeTranspose(int staffIndex, const api::TransposeData &inTransposeData);

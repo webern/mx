@@ -817,7 +817,7 @@ musuite/testHarmony2.xml
 # home, so it was written back as a plain <key> and the signature became visible.
 musuite/testInvisibleElements.xml
 
-# Unblocked by StaffData::staffTunings. <staff-details> kept <staff-lines> but dropped every
+# Unblocked by StaffDetailsData::staffTunings. <staff-details> kept <staff-lines> but dropped every
 # <staff-tuning>, so a guitar tab came back with its six lines and no record of what the strings
 # are tuned to.
 musuite/testTablature1.xml
@@ -939,10 +939,16 @@ custom/hammer-on-pull-off.xml
 lysuite/ly21d_Chords_SchubertStabatMater.xml
 lysuite/ly42a_MultiVoice_TwoVoicesOnStaff_Lyrics.xml
 lysuite/ly42b_MultiVoice_MidMeasureClefChange.xml
-# Unblocked by StaffData::staffDetailsTickTimePosition. A <staff-details> partway through a measure
+# Unblocked by StaffDetailsData::tickTimePosition. A <staff-details> partway through a measure
 # was written at the start of the measure; it is now written at its tick.
 lysuite/ly14a_StaffDetails_LineChanges.xml
 lysuite/ly22b_Staff_Notestyles.xml
+# Unblocked by StaffData::staffDetails. A staff can change its staff-details several times in one
+# measure, and each change is written at its own tick: a change and its revert, a change at the
+# barline and a later one, a hidden stretch with print-object and print-spacing, and changes under
+# held notes that mx writes after the staff's last note. Both parts state the same <print>
+# layout, because mx keeps one layout per measure for the whole score (#582).
+synthetic/staff-details.mid-measure.4.0.xml
 # Divisions that differ between parts or within a part. The first changes <divisions> twice
 # within one part; the second declares different <divisions> in different parts. mx writes one
 # value for the whole score with every length converted to it, and the comparison converts the

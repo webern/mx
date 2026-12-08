@@ -61,6 +61,16 @@ static std::string staffDetailsXmlForLineDetail(const std::string &inStaffDetail
 </score-partwise>)";
 }
 
+// The only staff-details change of the first staff of the score's last measure.
+static const StaffDetailsData &lineDetailTestDetails(const ScoreData &inScore)
+{
+    static const StaffDetailsData none;
+    const auto &staves = inScore.parts.back().measures.back().staves;
+    REQUIRE(!staves.empty());
+    REQUIRE(1 == staves.back().staffDetails.size());
+    return staves.empty() || staves.back().staffDetails.empty() ? none : staves.back().staffDetails.front();
+}
+
 static LineDetailData makeLineDetailForTest(int line)
 {
     LineDetailData lineDetail;
@@ -73,8 +83,8 @@ static LineDetailData makeLineDetailForTest(int line)
 TEST(lineDetailsRoundTrip, LineDetail)
 {
     auto score = makeScoreForLineDetail();
-    auto &staff = score.parts.back().measures.back().staves.back();
-    staff.staffLines = 5;
+    auto &details = score.parts.back().measures.back().staves.back().staffDetails.emplace_back();
+    details.staffLines = 5;
 
     auto bottom = makeLineDetailForTest(1);
     bottom.lineType = LineType::dashed;
@@ -87,12 +97,12 @@ TEST(lineDetailsRoundTrip, LineDetail)
     top.color->green = 0;
     top.color->blue = 0;
     top.printObject = Bool::yes;
-    staff.lineDetails = {bottom, middle, top};
+    details.lineDetails = {bottom, middle, top};
 
     const auto outScore = fromXml(toXml(score));
-    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
-    CHECK_EQUAL(5, outStaff.staffLines);
-    CHECK(staff.lineDetails == outStaff.lineDetails);
+    const auto &outDetails = lineDetailTestDetails(outScore);
+    CHECK(outDetails.staffLines == std::optional<int>{5});
+    CHECK(details.lineDetails == outDetails.lineDetails);
 }
 
 T_END;
@@ -103,16 +113,16 @@ TEST(lineDetailEveryLineTypeRoundTrip, LineDetail)
     for (const auto lineType : {LineType::solid, LineType::dashed, LineType::dotted, LineType::wavy})
     {
         auto score = makeScoreForLineDetail();
-        auto &staff = score.parts.back().measures.back().staves.back();
-        staff.staffLines = 1;
+        auto &details = score.parts.back().measures.back().staves.back().staffDetails.emplace_back();
+        details.staffLines = 1;
         auto lineDetail = makeLineDetailForTest(1);
         lineDetail.lineType = lineType;
-        staff.lineDetails = {lineDetail};
+        details.lineDetails = {lineDetail};
 
         const auto outScore = fromXml(toXml(score));
-        const auto &outStaff = outScore.parts.back().measures.back().staves.back();
-        REQUIRE(outStaff.lineDetails.size() == 1);
-        CHECK(lineType == outStaff.lineDetails.front().lineType);
+        const auto &outDetails = lineDetailTestDetails(outScore);
+        REQUIRE(outDetails.lineDetails.size() == 1);
+        CHECK(lineType == outDetails.lineDetails.front().lineType);
     }
 }
 
@@ -124,11 +134,11 @@ TEST(lineDetailReadFromXml, LineDetail)
     const auto score = fromXml(staffDetailsXmlForLineDetail(R"(<staff-lines>2</staff-lines>
           <line-detail line="1" width="1.5" color="#80FF0000" line-type="dotted" print-object="no"/>
           <line-detail line="2"/>)"));
-    const auto &staff = score.parts.back().measures.back().staves.back();
-    CHECK_EQUAL(2, staff.staffLines);
-    REQUIRE(staff.lineDetails.size() == 2);
+    const auto &details = lineDetailTestDetails(score);
+    CHECK(details.staffLines == std::optional<int>{2});
+    REQUIRE(details.lineDetails.size() == 2);
 
-    const auto &first = staff.lineDetails.at(0);
+    const auto &first = details.lineDetails.at(0);
     CHECK_EQUAL(1, first.line);
     REQUIRE(first.width.has_value());
     CHECK_DOUBLES_EQUAL(1.5, *first.width, 0.0001);
@@ -141,7 +151,7 @@ TEST(lineDetailReadFromXml, LineDetail)
     CHECK(LineType::dotted == first.lineType);
     CHECK(Bool::no == first.printObject);
 
-    const auto &second = staff.lineDetails.at(1);
+    const auto &second = details.lineDetails.at(1);
     CHECK_EQUAL(2, second.line);
     CHECK(!second.width.has_value());
     CHECK(!second.color.has_value());
@@ -155,8 +165,8 @@ T_END;
 TEST(lineDetailSerializes, LineDetail)
 {
     auto score = makeScoreForLineDetail();
-    auto &staff = score.parts.back().measures.back().staves.back();
-    staff.staffLines = 3;
+    auto &details = score.parts.back().measures.back().staves.back().staffDetails.emplace_back();
+    details.staffLines = 3;
     auto lineDetail = makeLineDetailForTest(2);
     lineDetail.width = 2.0;
     lineDetail.color = ColorData{};
@@ -165,7 +175,7 @@ TEST(lineDetailSerializes, LineDetail)
     lineDetail.color->blue = 255;
     lineDetail.lineType = LineType::wavy;
     lineDetail.printObject = Bool::no;
-    staff.lineDetails = {lineDetail};
+    details.lineDetails = {lineDetail};
 
     const auto xml = toXml(score);
     const auto staffLinesPos = xml.find("<staff-lines>3</staff-lines>");
@@ -187,15 +197,15 @@ T_END;
 TEST(lineDetailAbsentAndBare, LineDetail)
 {
     const auto plain = fromXml(staffDetailsXmlForLineDetail("<staff-lines>5</staff-lines>"));
-    const auto &plainStaff = plain.parts.back().measures.back().staves.back();
-    CHECK_EQUAL(5, plainStaff.staffLines);
-    CHECK(plainStaff.lineDetails.empty());
+    const auto &plainDetails = lineDetailTestDetails(plain);
+    CHECK(plainDetails.staffLines == std::optional<int>{5});
+    CHECK(plainDetails.lineDetails.empty());
     CHECK(toXml(plain).find("<line-detail") == std::string::npos);
 
     auto score = makeScoreForLineDetail();
-    auto &staff = score.parts.back().measures.back().staves.back();
-    staff.staffLines = 5;
-    staff.lineDetails = {makeLineDetailForTest(4)};
+    auto &details = score.parts.back().measures.back().staves.back().staffDetails.emplace_back();
+    details.staffLines = 5;
+    details.lineDetails = {makeLineDetailForTest(4)};
     const auto xml = toXml(score);
     CHECK(xml.find(R"(<line-detail line="4")") != std::string::npos);
     CHECK(xml.find("width=") == std::string::npos);
@@ -206,10 +216,10 @@ TEST(lineDetailAbsentAndBare, LineDetail)
 
 T_END;
 
-// Two staves that differ only in how one line is drawn are not equal.
+// Two staff-details changes that differ only in how one line is drawn are not equal.
 TEST(lineDetailEquality, LineDetail)
 {
-    StaffData base;
+    StaffDetailsData base;
     base.staffLines = 5;
     base.lineDetails = {makeLineDetailForTest(3)};
 
@@ -233,9 +243,72 @@ TEST(lineDetailEquality, LineDetail)
     otherLine.lineDetails.front().line = 2;
     CHECK(base != otherLine);
 
-    StaffData none;
+    StaffDetailsData none;
     none.staffLines = 5;
     CHECK(base != none);
+}
+
+T_END;
+
+// Line details belong to the line count they are written with. A later <staff-lines> without
+// <line-detail> reads as its own change with no line details: five plain lines again.
+TEST(lineDetailsEndWithLaterStaffLines, LineDetail)
+{
+    const std::string note = R"(
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+        <type>whole</type>
+      </note>)";
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>P1</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+        <staff-details>
+          <staff-lines>5</staff-lines>
+          <line-detail line="1" print-object="no"/>
+          <line-detail line="5" print-object="no"/>
+        </staff-details>
+      </attributes>)" + note +
+                            R"(
+    </measure>
+    <measure number="2">
+      <attributes>
+        <staff-details>
+          <staff-lines>5</staff-lines>
+        </staff-details>
+      </attributes>)" + note +
+                            R"(
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = fromXml(xml);
+    REQUIRE(!score.parts.empty());
+    REQUIRE(score.parts.front().measures.size() == 2);
+    const auto &first = score.parts.front().measures.at(0).staves.front().staffDetails;
+    const auto &second = score.parts.front().measures.at(1).staves.front().staffDetails;
+    REQUIRE(first.size() == 1);
+    CHECK_EQUAL(2, static_cast<int>(first.front().lineDetails.size()));
+    REQUIRE(second.size() == 1);
+    CHECK(second.front().staffLines == std::optional<int>{5});
+    CHECK(second.front().lineDetails.empty());
+
+    const auto written = toXml(score);
+    const auto secondMeasure = written.find("<measure number=\"2\"");
+    REQUIRE(secondMeasure != std::string::npos);
+    CHECK(written.find("<staff-lines>5</staff-lines>", secondMeasure) != std::string::npos);
+    CHECK(written.find("<line-detail", secondMeasure) == std::string::npos);
 }
 
 T_END;

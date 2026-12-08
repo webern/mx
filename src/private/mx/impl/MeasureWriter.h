@@ -230,10 +230,9 @@ class MeasureWriter
     // Writes the <measure-style> elements of the current staff whose tick is at or before
     // inTickTimePosition.
     void writeMeasureStyles(int inTickTimePosition);
-    // Writes the clefs and staff-details of one change of a staff into the pending <attributes>.
-    // inStaff is the staff the change belongs to, and inStaffIndex its index.
-    void writeStaffAttributesChange(const StaffAttributesChange &inChange, const api::StaffData &inStaff,
-                                    int inStaffIndex);
+    // Writes the clefs and staff-details of one change of the staff inStaffIndex into the pending
+    // <attributes>.
+    void writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex);
     void writeSystemInfo();
     void writePageInfo(const api::PageData &inNewPageData);
     void writeMeasureNumbering();

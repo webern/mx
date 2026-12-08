@@ -607,9 +607,13 @@
   <part id="P2">
     <measure number="1" width="262">
       <print>
-        <staff-layout number="2">
-          <staff-distance>65</staff-distance>
-        </staff-layout>
+        <system-layout>
+          <system-margins>
+            <left-margin>94</left-margin>
+            <right-margin>0</right-margin>
+          </system-margins>
+          <top-system-distance>211</top-system-distance>
+        </system-layout>
       </print>
       <attributes>
         <divisions>2</divisions>
@@ -1215,9 +1219,6 @@
           </system-margins>
           <system-distance>121</system-distance>
         </system-layout>
-        <staff-layout number="2">
-          <staff-distance>65</staff-distance>
-        </staff-layout>
       </print>
       <note default-x="60">
         <pitch>

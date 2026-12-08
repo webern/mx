@@ -371,6 +371,12 @@ const Converter::EnumMap<core::ShowFrets, api::ShowFrets> Converter::showFretsMa
     {core::ShowFrets::letters(), api::ShowFrets::letters},
 };
 
+const Converter::EnumMap<core::StaffType, api::StaffType> Converter::staffTypeMap = {
+    {core::StaffType::ossia(), api::StaffType::ossia},     {core::StaffType::editorial(), api::StaffType::editorial},
+    {core::StaffType::cue(), api::StaffType::cue},         {core::StaffType::alternate(), api::StaffType::alternate},
+    {core::StaffType::regular(), api::StaffType::regular},
+};
+
 const Converter::EnumMap<core::LineShape, api::TupletLineShape> Converter::lineShape = {
     {core::LineShape::straight(), api::TupletLineShape::straight},
     {core::LineShape::curved(), api::TupletLineShape::curved},
@@ -1928,6 +1934,16 @@ core::ShowFrets Converter::convert(api::ShowFrets value) const
 api::ShowFrets Converter::convert(core::ShowFrets value) const
 {
     return findApiItem(showFretsMap, api::ShowFrets::unspecified, value);
+}
+
+core::StaffType Converter::convert(api::StaffType value) const
+{
+    return findCoreItem(staffTypeMap, core::StaffType::regular(), value);
+}
+
+api::StaffType Converter::convert(core::StaffType value) const
+{
+    return findApiItem(staffTypeMap, api::StaffType::unspecified, value);
 }
 
 core::LineShape Converter::convert(api::TupletLineShape value) const

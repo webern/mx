@@ -67,6 +67,7 @@
 #include "mx/impl/PositionFunctions.h"
 #include "mx/impl/PrintFunctions.h"
 #include "mx/impl/SoundFunctions.h"
+#include "mx/impl/StaffAttributesFunctions.h"
 #include "mx/impl/TimeReader.h"
 #include "mx/impl/TuningFunctions.h"
 #include "mx/utility/Throw.h"
@@ -1435,13 +1436,76 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
 {
     for (const auto &staffDetails : inMxAttributes.staffDetails())
     {
-        if (!staffDetails.group().has_value() && !staffDetails.staffSize().has_value() &&
-            staffDetails.staffTuning().empty() && !staffDetails.capo().has_value() &&
-            !staffDetails.showFrets().has_value())
+        api::StaffDetailsData entry;
+        if (staffDetails.staffType().has_value())
+        {
+            entry.staffType = myConverter.convert(*staffDetails.staffType());
+        }
+        if (staffDetails.group().has_value())
+        {
+            entry.staffLines = staffDetails.group()->staffLines().value();
+            for (const auto &lineDetail : staffDetails.group()->lineDetail())
+            {
+                api::LineDetailData outLineDetail;
+                outLineDetail.line = lineDetail.line().value();
+                if (lineDetail.width().has_value())
+                {
+                    outLineDetail.width = static_cast<double>(lineDetail.width()->value().value());
+                }
+                if (lineDetail.color().has_value())
+                {
+                    outLineDetail.color = impl::getColor(lineDetail);
+                }
+                if (lineDetail.lineType().has_value())
+                {
+                    outLineDetail.lineType = myConverter.convert(*lineDetail.lineType());
+                }
+                if (lineDetail.printObject().has_value())
+                {
+                    outLineDetail.printObject = myConverter.convert(*lineDetail.printObject());
+                }
+                entry.lineDetails.emplace_back(outLineDetail);
+            }
+        }
+        for (const auto &staffTuning : staffDetails.staffTuning())
+        {
+            api::StaffTuningData outTuning;
+            outTuning.line = staffTuning.line().value();
+            readTuningGroup(staffTuning.tuning(), myConverter, outTuning);
+            entry.staffTunings.emplace_back(outTuning);
+        }
+        if (staffDetails.capo().has_value())
+        {
+            entry.capo = staffDetails.capo()->value();
+        }
+        if (staffDetails.showFrets().has_value())
+        {
+            entry.showFrets = myConverter.convert(*staffDetails.showFrets());
+        }
+        if (staffDetails.staffSize().has_value())
+        {
+            entry.staffSize = staffDetails.staffSize()->value().value().value();
+            if (staffDetails.staffSize()->scaling().has_value())
+            {
+                entry.staffScaling = staffDetails.staffSize()->scaling()->value().value();
+            }
+        }
+        if (staffDetails.printObject().has_value())
+        {
+            entry.printObject = myConverter.convert(*staffDetails.printObject());
+        }
+        if (staffDetails.printSpacing().has_value())
+        {
+            entry.printSpacing = myConverter.convert(*staffDetails.printSpacing());
+        }
+
+        // An element with only a number, or with nothing, does not change the staff.
+        if (isStaffDetailsEmpty(entry))
         {
             continue;
         }
 
+        // Like a clef, a staff-details without a number belongs to the first staff.
         auto staffIndex = 0;
         if (staffDetails.number().has_value())
         {
@@ -1456,89 +1520,32 @@ void MeasureReader::importStaffDetails(const core::Attributes &inMxAttributes) c
             continue;
         }
 
-        auto &staffData = myOutMeasureData.staves.at(static_cast<size_t>(staffIndex));
-
-        // StaffData holds one staff-details position per measure. When the same staff changes again
-        // later in the measure, the later change replaces the earlier one, because the later values
-        // are the ones that carry into the following measures.
         const int tick = std::max(0, myCurrentCursor.tickTimePosition);
-        const bool isAlreadyRead = staffData.staffLines >= 0 || staffData.staffSize >= 0.0 ||
-                                   !staffData.staffTunings.empty() || !staffData.lineDetails.empty() ||
-                                   staffData.capo.has_value() || staffData.showFrets != api::ShowFrets::unspecified;
-        if (isAlreadyRead && staffData.staffDetailsTickTimePosition != tick)
-        {
-            myDiagnostics.report(
-                api::Severity::error, api::DiagnosticCode::droppedData, measureLocation(myCurrentCursor),
-                "staff-details on staff " + std::to_string(staffIndex + 1) + ": the earlier change at tick " +
-                    std::to_string(staffData.staffDetailsTickTimePosition) + " is replaced by the later one at tick " +
-                    std::to_string(tick));
-            staffData.staffLines = api::VALUE_UNSPECIFIED;
-            staffData.lineDetails.clear();
-            staffData.staffTunings.clear();
-            staffData.capo.reset();
-            staffData.showFrets = api::ShowFrets::unspecified;
-            staffData.staffSize = api::DOUBLE_UNSPECIFIED;
-            staffData.staffScaling = api::DOUBLE_UNSPECIFIED;
-        }
-        staffData.staffDetailsTickTimePosition = tick;
+        entry.tickTimePosition = tick;
+        auto &entries = myOutMeasureData.staves.at(static_cast<size_t>(staffIndex)).staffDetails;
 
-        if (staffDetails.group().has_value())
+        // Two elements that meet at one tick are one change. The entries stay in tick order.
+        const auto sameTick =
+            std::find_if(entries.begin(), entries.end(),
+                         [tick](const api::StaffDetailsData &inEntry) { return inEntry.tickTimePosition == tick; });
+        if (sameTick != entries.end())
         {
-            staffData.staffLines = staffDetails.group()->staffLines().value();
-            if (!staffDetails.group()->lineDetail().empty())
+            for (const auto &name : mergeStaffDetails(*sameTick, entry))
             {
-                staffData.lineDetails.clear();
-                for (const auto &lineDetail : staffDetails.group()->lineDetail())
-                {
-                    api::LineDetailData outLineDetail;
-                    outLineDetail.line = lineDetail.line().value();
-                    if (lineDetail.width().has_value())
-                    {
-                        outLineDetail.width = static_cast<double>(lineDetail.width()->value().value());
-                    }
-                    if (lineDetail.color().has_value())
-                    {
-                        outLineDetail.color = impl::getColor(lineDetail);
-                    }
-                    if (lineDetail.lineType().has_value())
-                    {
-                        outLineDetail.lineType = myConverter.convert(*lineDetail.lineType());
-                    }
-                    if (lineDetail.printObject().has_value())
-                    {
-                        outLineDetail.printObject = myConverter.convert(*lineDetail.printObject());
-                    }
-                    staffData.lineDetails.emplace_back(outLineDetail);
-                }
+                auto location = measureLocation(myCurrentCursor);
+                location.staffIndex = staffIndex;
+                location.tickTimePosition = tick;
+                myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
+                                     "two staff-details for staff " + std::to_string(staffIndex + 1) + " at tick " +
+                                         std::to_string(tick) + " both set " + name + "; the later one is kept");
             }
+            continue;
         }
-        if (!staffDetails.staffTuning().empty())
-        {
-            staffData.staffTunings.clear();
-            for (const auto &staffTuning : staffDetails.staffTuning())
-            {
-                api::StaffTuningData outTuning;
-                outTuning.line = staffTuning.line().value();
-                readTuningGroup(staffTuning.tuning(), myConverter, outTuning);
-                staffData.staffTunings.emplace_back(outTuning);
-            }
-        }
-        if (staffDetails.capo().has_value())
-        {
-            staffData.capo = staffDetails.capo()->value();
-        }
-        if (staffDetails.showFrets().has_value())
-        {
-            staffData.showFrets = myConverter.convert(*staffDetails.showFrets());
-        }
-        if (staffDetails.staffSize().has_value())
-        {
-            staffData.staffSize = staffDetails.staffSize()->value().value().value();
-            if (staffDetails.staffSize()->scaling().has_value())
-            {
-                staffData.staffScaling = staffDetails.staffSize()->scaling()->value().value();
-            }
-        }
+
+        const auto position = std::upper_bound(
+            entries.begin(), entries.end(), tick,
+            [](int inTick, const api::StaffDetailsData &inEntry) { return inTick < inEntry.tickTimePosition; });
+        entries.insert(position, std::move(entry));
     }
 }
 

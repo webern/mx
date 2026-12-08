@@ -8,10 +8,9 @@
 #include "mx/api/ClefData.h"
 #include "mx/api/DirectionData.h"
 #include "mx/api/KeyData.h"
-#include "mx/api/LineDetailData.h"
 #include "mx/api/MeasureRepeatData.h"
 #include "mx/api/SlashNotation.h"
-#include "mx/api/StaffTuningData.h"
+#include "mx/api/StaffDetailsData.h"
 #include "mx/api/VoiceData.h"
 
 #include <optional>
@@ -21,66 +20,15 @@ namespace mx
 {
 namespace api
 {
-// Whether a tablature staff shows the fret of each note as a number (0, 1, 2) or as a letter (a, b,
-// c). Lute tablature is the usual home of letters.
-enum class ShowFrets
-{
-    unspecified,
-    numbers,
-    letters
-};
-
 class StaffData
 {
   public:
-    int staffLines = VALUE_UNSPECIFIED;
+    // The changes to how this staff is drawn, in tick order with at most one entry for each tick.
+    // Like a clef, an entry goes in the measure where the change happens and is not repeated in
+    // the measures after it. See StaffDetailsData.
+    std::vector<StaffDetailsData> staffDetails;
 
-    // How individual staff lines are drawn, one entry for each line that differs from the rest, in
-    // the order they are written. MusicXML only allows these alongside a line count, so set
-    // staffLines on the same measure; without it the entries are not written. Like staffLines, set
-    // it on the measure where the change takes effect and leave it empty on the measures after it.
-    std::vector<LineDetailData> lineDetails;
-
-    // What each string of a tablature staff is tuned to, one entry per string, written in this order.
-    // Like staffLines, set it on the measure where the tuning takes effect (usually the first) and
-    // leave it empty on the measures after it.
-    std::vector<StaffTuningData> staffTunings;
-
-    // The fret where a capo is placed on a tablature staff. The staffTunings are still the tuning of
-    // the open strings without the capo. Like staffLines, set it on the measure where the capo is
-    // placed and leave it empty on the measures after it.
-    std::optional<int> capo;
-
-    // Whether the frets of this tablature staff are shown as numbers or letters. MusicXML assumes
-    // numbers when it is not specified. Like staffLines, set it on the measure where it takes effect
-    // and leave it unspecified on the measures after it.
-    ShowFrets showFrets = ShowFrets::unspecified;
-
-    // Specifies the staff space size relative the the global staff space size
-    double staffSize = DOUBLE_UNSPECIFIED;
-
-    // Specifies the scaling of the notation. The MusicXml spec calls out the case
-    // of percussion staves with wider spaced lines as an example where this differs
-    // from staffSize. For example it might be staffSize=150, staffScaling = 100.
-    double staffScaling = DOUBLE_UNSPECIFIED;
-
-    // Where in the measure the changes to the staff settings above, from staffLines to
-    // staffScaling, take effect, in ticks from the start of the measure. 0, the default, puts the
-    // change at the barline. A later tick changes the staff partway through the measure, for
-    // example a staff that drops to zero lines on beat 3; before that tick the staff keeps the
-    // settings it had in the previous measure. These changes all happen together at this one
-    // position.
-    //
-    // This is a simplified subset of what MusicXML allows. A staff can have only one staff-details
-    // change per measure, and all of these settings share this one tick. So a staff that changes
-    // these settings at different points in a measure, or more than once in a measure, cannot be
-    // represented. When reading such a file, the later change wins and the earlier one is reported
-    // as dropped. We chose this because we have not seen exporters or real scores do either: our
-    // test files have three changes partway through a measure, in two files, and none changes twice
-    // in one measure. WARNING: this behavior may change in the future if more comprehensive support
-    // is requested.
-    int staffDetailsTickTimePosition = 0;
-
+    // The clef changes of this staff in this measure, in tick order.
     std::vector<ClefData> clefs;
 
     // for the use case where key signatures
@@ -125,14 +73,7 @@ inline bool voicesAreEqual(const std::map<int, VoiceData> &l, const std::map<int
 }
 
 MXAPI_EQUALS_BEGIN(StaffData)
-MXAPI_EQUALS_MEMBER(staffLines)
-MXAPI_EQUALS_MEMBER(lineDetails)
-MXAPI_EQUALS_MEMBER(staffTunings)
-MXAPI_EQUALS_MEMBER(capo)
-MXAPI_EQUALS_MEMBER(showFrets)
-MXAPI_DOUBLES_EQUALS_MEMBER(staffSize)
-MXAPI_DOUBLES_EQUALS_MEMBER(staffScaling)
-MXAPI_EQUALS_MEMBER(staffDetailsTickTimePosition)
+MXAPI_EQUALS_MEMBER(staffDetails)
 MXAPI_EQUALS_MEMBER(clefs)
 MXAPI_EQUALS_MEMBER(keys)
 MXAPI_EQUALS_MEMBER(directions)
