@@ -470,9 +470,10 @@ void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defau
         return;
     }
 
-    // A source with an explicit number attribute is staff-scoped (a staffDistances map entry);
-    // one with no number applies to staff 1 by schema default and is captured as the plain
-    // unscoped value.
+    // A staff-layout with a number goes into staffDistances. One without a number goes into
+    // staffDistance, apart from the numbered ones, and the writer writes it back without a number.
+    // MusicXML reads a missing number as staff 1; mx does not merge it with a staffDistances[0]
+    // entry.
     for (const auto &staffLayout : inScoreHeaderGroup.defaults()->layout().staffLayout())
     {
         if (!staffLayout.staffDistance().has_value())

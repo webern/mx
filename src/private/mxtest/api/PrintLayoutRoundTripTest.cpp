@@ -486,4 +486,99 @@ TEST(printLayoutRoundTrip, breakAndMeasureNumberingInLaterPart)
     CHECK(mx::core::MeasureNumberingValue::Tag::system == second->measureNumbering()->value().tag());
 }
 
+// A one-staff part whose <print> has two staff-layouts for staff 1.
+const char *printLayoutDuplicateStaffLayoutXml()
+{
+    return R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Flute</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <print>
+        <staff-layout number="1">
+          <staff-distance>70</staff-distance>
+        </staff-layout>
+        <staff-layout number="1">
+          <staff-distance>90</staff-distance>
+        </staff-layout>
+      </print>
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <type>whole</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+}
+
+// Two staff distances for the same staff in one measure keep the last one and report the other as
+// dropped.
+TEST(printLayoutRoundTrip, duplicateStaffLayoutRead)
+{
+    std::istringstream stream{printLayoutDuplicateStaffLayoutXml()};
+    auto document = MusicXml::fromStream(stream);
+    REQUIRE(document.ok());
+
+    Diagnostics diagnostics;
+    const auto score = getScore(document.value(), diagnostics);
+    REQUIRE(score.ok());
+
+    const auto &staves = score.value().parts.front().measures.front().staves;
+    REQUIRE(staves.size() == 1);
+    REQUIRE(staves.at(0).staffDistance.has_value());
+    CHECK_EQUAL(90.0, *staves.at(0).staffDistance);
+
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            CHECK(Severity::error == diagnostic.severity);
+            ++droppedCount;
+        }
+    }
+    CHECK_EQUAL(1, droppedCount);
+}
+
+// A later part with a staff distance and measure numbering in the same measure writes one <print>
+// that holds both.
+TEST(printLayoutRoundTrip, staffDistanceAndMeasureNumberingInLaterPart)
+{
+    auto in = printLayoutTwoPartScore(2);
+    in.parts.at(1).measures.at(1).staves.front().staffDistance = 95.0;
+    in.parts.at(1).measures.at(1).measureNumbering = MeasureNumbering::system;
+
+    auto docResult = fromScore(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+    const auto &score = doc.getCoreDocument().asScorePartwise();
+
+    CHECK(printLayoutFindPrint(score, 0, 1) == nullptr);
+    CHECK_EQUAL(1, printLayoutCountPrints(score, 1, 1));
+    const auto *second = printLayoutFindPrint(score, 1, 1);
+    REQUIRE(second != nullptr);
+    REQUIRE(second->layout().staffLayout().size() == 1);
+    REQUIRE(second->layout().staffLayout().front().staffDistance().has_value());
+    CHECK_EQUAL(95.0, second->layout().staffLayout().front().staffDistance()->value().value());
+    REQUIRE(second->measureNumbering().has_value());
+    CHECK(mx::core::MeasureNumberingValue::Tag::system == second->measureNumbering()->value().tag());
+
+    const auto out = mxtest::roundTrip(in);
+    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{95.0});
+    CHECK(MeasureNumbering::system == out.parts.at(1).measures.at(1).measureNumbering);
+}
+
 #endif
