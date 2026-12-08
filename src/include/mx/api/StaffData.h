@@ -35,7 +35,7 @@ class StaffData
     // The staff above is the staff drawn just above this one in the system, even when it belongs
     // to another part. For the second staff of a piano part, it is the piano's first staff. For
     // the first staff of a part, it is the bottom staff of the part above. The top staff of a system
-    // has no staff above it, so a value there has no effect.
+    // does not have a staff above it, so a value there does not do anything.
     //
     // A value covers the whole system that this measure is in, and only that system. It usually
     // goes in the first measure of the system and is not repeated in the system's other measures.
