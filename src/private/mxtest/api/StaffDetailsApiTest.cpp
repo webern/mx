@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <sstream>
 #include <string>
 
@@ -812,6 +813,121 @@ TEST(clefsAcrossVoicesReadSorted, StaffDetails)
     CHECK(ClefSymbol::f == staff.clefs.at(1).symbol);
     CHECK_EQUAL(3, staff.clefs.at(2).tickTimePosition);
     CHECK(ClefSymbol::c == staff.clefs.at(2).symbol);
+}
+
+T_END;
+
+// A clef change at inTick in the alto clef.
+static ClefData altoClefForClefPlacement(int inTick)
+{
+    ClefData clef;
+    clef.setAlto();
+    clef.tickTimePosition = inTick;
+    clef.location = ClefLocation::midMeasure;
+    return clef;
+}
+
+// A change held under the notes of every voice does not hold back a later change. Voice 1 has half
+// notes at beats 1 and 3, voice 2 a whole note. The clef at beat 2 can only be written after the
+// staff's last note, but the clef at beat 3 still goes before voice 1's note that starts there.
+TEST(heldClefDoesNotHoldBackLaterClefWrite, StaffDetails)
+{
+    auto score = makeScoreForStaffDetails(1);
+    score.ticksPerQuarter = 2;
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.voices[0].notes = {noteForClefPlacement(0, 4), noteForClefPlacement(4, 4)};
+    staff.voices[1].notes = {noteForClefPlacement(0, 8)};
+    staff.clefs = {bassClefForClefPlacement(2), altoClefForClefPlacement(4)};
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(1, notesBeforeForStaffDetails(xml, "<sign>C</sign>"));
+    CHECK_EQUAL(3, notesBeforeForStaffDetails(xml, "<sign>F</sign>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    REQUIRE(outStaff.clefs.size() == 2);
+    CHECK_EQUAL(2, outStaff.clefs.at(0).tickTimePosition);
+    CHECK(outStaff.clefs.at(0).symbol == ClefSymbol::f);
+    CHECK_EQUAL(4, outStaff.clefs.at(1).tickTimePosition);
+    CHECK(outStaff.clefs.at(1).symbol == ClefSymbol::c);
+    REQUIRE(outStaff.voices.size() == 2);
+    CHECK_EQUAL(2, static_cast<int>(outStaff.voices.begin()->second.notes.size()));
+}
+
+T_END;
+
+// A change in a gap of a voice that only a later pass reaches. Voice 1's whole note holds through
+// beat 3, and voice 2 rests between its notes on beats 1 and 4. The clef is written in voice 2's
+// gap, with a <forward> to it and another on to the next note, and voice 2 is not split.
+TEST(clefInGapOfLaterPassWrite, StaffDetails)
+{
+    auto score = makeScoreForStaffDetails(1);
+    score.ticksPerQuarter = 2;
+    auto &staff = score.parts.back().measures.back().staves.back();
+    staff.voices[0].notes = {noteForClefPlacement(0, 8)};
+    staff.voices[1].notes = {noteForClefPlacement(0, 2), noteForClefPlacement(6, 2)};
+    staff.clefs = {bassClefForClefPlacement(4)};
+
+    const auto xml = toXml(score);
+    const auto clefPos = xml.find("<sign>F</sign>");
+    REQUIRE(clefPos != std::string::npos);
+    CHECK_EQUAL(2, notesBeforeForStaffDetails(xml, "<sign>F</sign>"));
+    const auto backupPos = xml.find("<backup>");
+    REQUIRE(backupPos != std::string::npos);
+    const auto forwardPos = xml.find("<forward>", backupPos);
+    CHECK(forwardPos < clefPos);
+    CHECK(xml.find("<forward>", clefPos) != std::string::npos);
+    CHECK_EQUAL(1, countForStaffDetails(xml, "<backup>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outStaff = outScore.parts.back().measures.back().staves.back();
+    REQUIRE(outStaff.clefs.size() == 1);
+    CHECK_EQUAL(4, outStaff.clefs.front().tickTimePosition);
+    REQUIRE(outStaff.voices.size() == 2);
+    const auto &secondVoice = std::next(outStaff.voices.begin())->second;
+    REQUIRE(secondVoice.notes.size() == 2);
+    CHECK_EQUAL(6, secondVoice.notes.back().tickTimePosition);
+}
+
+T_END;
+
+// A clef and a staff-details change at the same tick as a key change and a slash notation start
+// are all written before the note at that tick, and read back at it.
+TEST(changesAtTheTickOfKeyAndMeasureStyleWrite, StaffDetails)
+{
+    auto score = makeScoreForStaffDetails(1);
+    auto &measure = score.parts.back().measures.back();
+    auto &staff = measure.staves.back();
+    KeyData key;
+    key.fifths = 2;
+    key.tickTimePosition = 2;
+    measure.keys.push_back(key);
+    SlashNotationChoice slash{SlashData{}};
+    slash.tickTimePosition = 2;
+    staff.slashNotation.push_back(slash);
+    staff.clefs = {bassClefForClefPlacement(2)};
+    staff.staffDetails = {staffLinesForStaffDetails(2, 1)};
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(2, notesBeforeForStaffDetails(xml, "<fifths>2</fifths>"));
+    CHECK_EQUAL(2, notesBeforeForStaffDetails(xml, "<slash type=\"start\""));
+    CHECK_EQUAL(2, notesBeforeForStaffDetails(xml, "<sign>F</sign>"));
+    CHECK_EQUAL(2, notesBeforeForStaffDetails(xml, "<staff-lines>1</staff-lines>"));
+
+    const auto outScore = fromXml(xml);
+    REQUIRE(!outScore.parts.empty());
+    const auto &outMeasure = outScore.parts.back().measures.back();
+    const auto &outStaff = outMeasure.staves.back();
+    REQUIRE(outStaff.clefs.size() == 1);
+    CHECK_EQUAL(2, outStaff.clefs.front().tickTimePosition);
+    CHECK(outStaff.staffDetails == staff.staffDetails);
+    REQUIRE(outStaff.slashNotation.size() == 1);
+    CHECK_EQUAL(2, outStaff.slashNotation.front().tickTimePosition);
+    const auto isKeyAtTwo = [](const KeyData &inKey) { return inKey.tickTimePosition == 2 && inKey.fifths == 2; };
+    CHECK((std::any_of(outMeasure.keys.cbegin(), outMeasure.keys.cend(), isKeyAtTwo) ||
+           std::any_of(outStaff.keys.cbegin(), outStaff.keys.cend(), isKeyAtTwo)));
 }
 
 T_END;
