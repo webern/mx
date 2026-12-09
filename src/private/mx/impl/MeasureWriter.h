@@ -233,7 +233,9 @@ class MeasureWriter
     // Writes the clefs and staff-details of one change of the staff inStaffIndex into the pending
     // <attributes>.
     void writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex);
-    void writeSystemInfo();
+    // Write the system and page parts of the <print> layout that ScoreWriter::getPartLayout gives
+    // this part's measure.
+    void writeSystemInfo(const api::SystemData &inSystemData);
     void writePageInfo(const api::PageData &inNewPageData);
     void writeMeasureNumbering();
     void writePartNameDisplays();

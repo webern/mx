@@ -157,15 +157,16 @@ void MeasureWriter::writeMeasureGlobals()
         myOutMeasure.setImplicit(converter.convert(myMeasureData.implicit));
     }
 
-    if (myScoreWriter.isSystemInfo(myHistory.getCursor().measureIndex))
+    const auto layout =
+        myScoreWriter.getPartLayout(myHistory.getCursor().measureIndex, myHistory.getCursor().partIndex);
+    if (layout.system.isUsed())
     {
-        writeSystemInfo();
+        writeSystemInfo(layout.system);
     }
 
-    const auto &pageData = myScoreWriter.findPageLayoutData(myHistory.getCursor().measureIndex);
-    if (pageData)
+    if (layout.page.isUsed())
     {
-        writePageInfo(*pageData);
+        writePageInfo(layout.page);
     }
 
     if (myMeasureData.measureNumbering != api::MeasureNumbering::unspecified)
@@ -318,27 +319,19 @@ void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
     }
 }
 
-void MeasureWriter::writeSystemInfo()
+void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
 {
-    auto systemData = myScoreWriter.getSystemData(myHistory.getCursor().measureIndex);
-
-    // early exit if there is nothing to do
-    if (!systemData.isUsed())
-    {
-        return;
-    }
-
     core::Print outPrint{};
     myHistory.log("writePrint");
 
-    if (isSpecified(systemData.newSystem))
+    if (isSpecified(inSystemData.newSystem))
     {
-        outPrint.setNewSystem(systemData.newSystem == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
+        outPrint.setNewSystem(inSystemData.newSystem == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
     }
 
-    if (systemData.layout.isUsed())
+    if (inSystemData.layout.isUsed())
     {
-        const auto &inSystemLayout = systemData.layout;
+        const auto &inSystemLayout = inSystemData.layout;
         auto outSystemLayout = outPrint.layout().systemLayout().value_or(core::SystemLayout{});
         auto outLayoutGroup = outPrint.layout();
         bool needsSystemLayout = false;

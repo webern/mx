@@ -606,15 +606,6 @@
   <!--=========================================================-->
   <part id="P2">
     <measure number="1" width="262">
-      <print>
-        <system-layout>
-          <system-margins>
-            <left-margin>94</left-margin>
-            <right-margin>0</right-margin>
-          </system-margins>
-          <top-system-distance>211</top-system-distance>
-        </system-layout>
-      </print>
       <attributes>
         <divisions>2</divisions>
         <key>
@@ -1211,15 +1202,7 @@
     </measure>
     <!--=======================================================-->
     <measure number="6" width="248">
-      <print new-system="yes">
-        <system-layout>
-          <system-margins>
-            <left-margin>0</left-margin>
-            <right-margin>0</right-margin>
-          </system-margins>
-          <system-distance>121</system-distance>
-        </system-layout>
-      </print>
+      <print new-system="yes"/>
       <note default-x="60">
         <pitch>
           <step>G</step>

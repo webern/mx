@@ -42,9 +42,12 @@ class ScoreWriter
     /// Finds the part in ScoreData and returns it. Throws if out-of-range.
     const api::PartData &getPart(int inPartIndex) const;
 
-    bool isSystemInfo(int measureIndex) const;
-    std::optional<api::PageData> findPageLayoutData(api::MeasureIndex measureIndex) const;
-    api::SystemData getSystemData(int measureIndex) const;
+    /// The <print> layout of one measure of one part. MusicXML treats system and page layout as
+    /// belonging to the whole score, and exporters write it in the top part only. So the top part
+    /// gets the full LayoutData for the measure, and every other part gets the new-system and
+    /// new-page breaks. The staff layout is written in every part, as it was read (per-part staff
+    /// layout is #582).
+    api::LayoutData getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const;
 
     // Get the writers shared spanner resolution state object.
     inline const SpannerResolver &getSpannerResolver() const
