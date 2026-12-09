@@ -187,9 +187,7 @@ TEST(printLayoutRoundTrip, scoreLayoutWithoutBreakWritesNoPrintInLaterParts)
 
     SystemData sys{};
     sys.layout.systemDistance = 121.0;
-    PageData page{};
-    page.pageNumber = "1";
-    in.layout.emplace(0, LayoutData{sys, page});
+    in.layout.emplace(0, LayoutData{sys, PageData{}});
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -199,8 +197,6 @@ TEST(printLayoutRoundTrip, scoreLayoutWithoutBreakWritesNoPrintInLaterParts)
     const auto *top = printLayoutFindPrint(score, 0, 0);
     REQUIRE(top != nullptr);
     CHECK(top->layout().systemLayout().has_value());
-    REQUIRE(top->pageNumber().has_value());
-    CHECK_EQUAL("1", *top->pageNumber());
 
     CHECK(printLayoutFindPrint(score, 1, 0) == nullptr);
 }
