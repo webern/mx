@@ -154,7 +154,7 @@ Adding/removing a `data/` file: bump the pinned count in `CoreRoundtripTest.cpp`
 
 `ApiLoadSmokeTest` proves a file imports without crashing, not that the data is correct. The
 read->write->read gate (`make api-roundtrip` / `roundtrip-baseline.txt`) is the correctness check;
-pin a fixture there to defend a feature.
+add a fixture there to defend a feature.
 
 Normalization that only the api round-trip harness uses, such as accepting another order of
 `<notations>` children, lives in `src/private/mxtest/apiroundtrip/`. The core round-trip does not
