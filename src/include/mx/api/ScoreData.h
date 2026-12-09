@@ -142,9 +142,12 @@ class ScoreData
     /// content is an image rather than text.
     std::vector<PageImageData> pageImageItems;
 
-    /// Specifies the scaling factor (`tenths` and `millimeters`), the default page sizes and margins, and the
-    /// default system spacing and margins. Corresponds to the `<defaults>` MusicXML element. (Note this field
-    /// used to be named `layout` and was renamed to `defaults` in v0.5.0.)
+    /// The layout settings for the whole score: the size of tenths, the page size and margins, the
+    /// system margins, and the spacing between systems and staves. ScoreData::layout can change
+    /// some of these for one system or page. See "How page layout works" in LayoutData.h.
+    ///
+    /// This is MusicXML's `<defaults>` element, which also holds the default fonts and the
+    /// appearance settings.
     DefaultsData defaults;
 
     /// True when the score is written in concert pitch, with every instrument shown at the pitch it
@@ -174,16 +177,14 @@ class ScoreData
     /// durations exist anywhere, and no `<divisions>` is written.
     int ticksPerQuarter;
 
-    /// Specifies page breaks, system breaks, and changes to system and page layout. Global/default page and
-    /// system layout settings should be set in `defaults`. MeasureIndex is the index of the measure in which
-    /// the layout/break is applied. For example, a newPage at MeasureIndex 10 indicates that measure index 10
-    /// will be the first measure on a new page. `layout` corresponds to the `<print>` MusicXML element. (Note:
-    /// prior to v0.5.0 we had `std::set<SystemData> systems`. The `layout` map replaces `systems`.)
+    /// The system breaks, page breaks and one-off layout changes, keyed by the index of the
+    /// measure where each one takes effect. For example, a new page at measure index 10 makes
+    /// that measure the first measure on a new page. A layout change applies only to the system
+    /// or page that its measure is on, and anything it does not set comes from `defaults`. See
+    /// "How page layout works" in LayoutData.h.
     ///
-    /// Following MusicXML convention, system and page breaks apply to every part. Spacing and page settings
-    /// belong to the whole score, so they are written once, in the top part.
-    /// The space between staves belongs to each part and is set on its staves: see
-    /// StaffData::staffDistance.
+    /// A change to the space between staves does not go here. It is set on each part's staves;
+    /// see StaffData::staffDistance.
     std::map<MeasureIndex, LayoutData> layout;
 
     int getNumMeasures() const;

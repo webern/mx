@@ -15,9 +15,9 @@ namespace mx
 {
 namespace api
 {
-/// PageData allows the specification of a new page, or the prevention of a new page, along with the ability
-/// to change the page layout settings. In the score these are stored in a map where the map key is the measure
-/// index of where the PageData takes effect in the score.
+/// One page's entry in ScoreData::layout: a page break, the page number, and changes to the layout
+/// of the page that its measure is on. The changes apply to that page only, and the next page goes
+/// back to DefaultsData::pageLayout. See "How page layout works" in LayoutData.h.
 class PageData
 {
   public:
@@ -27,16 +27,17 @@ class PageData
     {
     }
 
-    /// `yes` will cause a page break at the specified measure index or system index. `no` indicates that a
-    /// page break should be avoided. 'unspecified' means that no page-break attribute will be shown.
+    /// `yes` makes this measure the first measure of a new page. `no` asks the reading program not
+    /// to start a new page here. `unspecified` leaves it to the program.
     Bool newPage;
 
-    /// Optionally change the page layout settings starting with this page (and continuing thereafter). The
-    /// default constructed PageLayoutData will not affect page layout. Page layout information will only be
-    /// written if you set one or more of its optional values.
+    /// Changes to the size and margins of this one page. Anything left unset comes from
+    /// DefaultsData::pageLayout. A default constructed PageLayoutData does not change anything.
     PageLayoutData pageLayoutData;
 
-    /// The displayed page number. std::nullopt indicates the absence of a page-number attribute.
+    /// The page number to show on the new page, for example "iv" or "12". It is used only when
+    /// newPage is `yes`; MusicXML ignores a page number on a measure that does not start a page.
+    /// Absent means the score does not give one, and the reading program numbers the page itself.
     std::optional<std::string> pageNumber;
 
     /// Indicates whether any values have been assigned.

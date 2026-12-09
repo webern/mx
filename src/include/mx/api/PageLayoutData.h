@@ -16,14 +16,19 @@ namespace mx
 {
 namespace api
 {
-/// PageLayoutData allows for the setting of page sizes and margins.
+/// A page size and page margins, in tenths. In DefaultsData::pageLayout it sets them for every
+/// page. In PageData it changes them for one page; anything left unset there comes from the
+/// defaults. See "How page layout works" in LayoutData.h.
 class PageLayoutData
 {
   public:
-    /// Page size, in tenths.
+    /// The width and height of the page, in tenths. Absent means it is not given here.
     std::optional<SizeData> size;
 
-    /// Page margin data (note all members of PageMarginsData are optional).
+    /// The page margins, which can differ for odd and even pages.
+    ///
+    /// In PageData the change covers one page, which is either odd or even. Set odd and even to the
+    /// same margins there; mx then writes them once, for whichever side the page falls on.
     PageMarginsData margins;
 
     PageLayoutData() : size(std::nullopt), margins{}
