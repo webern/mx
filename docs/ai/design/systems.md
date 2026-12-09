@@ -289,7 +289,7 @@ Breaks that differ between parts are read from the top part, as today.
 - The api round trip baseline must stay green. It holds 107 files with forced breaks, 42 with
   `<staff-layout>`, and two keep-together files (`mjbsuite/ezinar.xml`, `recsuite/Saltarello.xml`).
 - A new `data/custom/` fixture with partial keep-together systems, staff distances in lower parts
-  and a numbered first page, pinned in the baseline.
+  and a numbered first page, listed in the baseline.
 
 ## Plan
 
