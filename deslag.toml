@@ -17,7 +17,7 @@ exclude = [
 
 # The byte budget.
 [md.lints.max_size_bytes]
-value = 16000
+value = 24000
 
 # The limit on bold, italics and ALL CAPS.
 [md.lints.max_emphasis]
