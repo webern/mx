@@ -303,6 +303,6 @@ Breaks that differ between parts are read from the top part, as today.
    `StaffData::staffDistance` came after v0.7.5 and has not been released. Only `layout`,
    `LayoutData`, `SystemData` and `PageData` break for v0.7.5 users, and the PR description gives
    the migration.
-2. A follow-up PR adds the `data/custom/` fixture (bumping the pinned count in
-   `CoreRoundtripTest.cpp` and running `make audit`), then runs api round trip discovery and pins
-   the layout files that newly pass.
+2. A follow-up PR adds the `data/custom/` fixture (bumping the expected file count in
+   `CoreRoundtripTest.cpp` and running `make audit`), then runs api round trip discovery and adds
+   the layout files that newly pass to the baseline.
