@@ -26,6 +26,7 @@
 #include "mxtest/apiroundtrip/Divisions.h"
 #include "mxtest/apiroundtrip/MovablePlacement.h"
 #include "mxtest/apiroundtrip/NotationsOrder.h"
+#include "mxtest/apiroundtrip/StaffLayoutNumber.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
 #include "mxtest/import/Normalize.h"
@@ -513,6 +514,10 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     // leading <print> on the expected side to match.
     moveLeadingPrintFirst(expectedDoc.document_element());
 
+    // The api always writes the number of a <staff-layout>. Give the first one in each <defaults>
+    // and <print> the number="1" that a missing number means.
+    mxtest::apiroundtrip::numberFirstStaffLayout(expectedDoc.document_element());
+
     // Canonicalize non-semantic direction spellings (bare-vs-explicit pedal defaults) on both
     // sides so only genuine differences surface. Words direction-type boxing needs no
     // canonicalization: the api models each <direction-type> run as its own wordsRun, so the
@@ -622,6 +627,7 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
     canonicalizeEncodingChildOrder(expectedDoc.document_element());
     collapseEqualPageMargins(expectedDoc.document_element());
     moveLeadingPrintFirst(expectedDoc.document_element());
+    mxtest::apiroundtrip::numberFirstStaffLayout(expectedDoc.document_element());
     canonicalizeDirectionSpellings(expectedDoc);
     narrowOctaveShiftSizes(expectedDoc.document_element());
     if (!expectedDoc.save_file(expectedPath.c_str()))

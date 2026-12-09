@@ -606,6 +606,11 @@
   <!--=========================================================-->
   <part id="P2">
     <measure number="1" width="262">
+      <print>
+        <staff-layout number="2">
+          <staff-distance>65</staff-distance>
+        </staff-layout>
+      </print>
       <attributes>
         <divisions>2</divisions>
         <key>
@@ -1202,7 +1207,11 @@
     </measure>
     <!--=======================================================-->
     <measure number="6" width="248">
-      <print new-system="yes"/>
+      <print new-system="yes">
+        <staff-layout number="2">
+          <staff-distance>65</staff-distance>
+        </staff-layout>
+      </print>
       <note default-x="60">
         <pitch>
           <step>G</step>

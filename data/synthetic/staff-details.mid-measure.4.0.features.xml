@@ -307,6 +307,9 @@
     </feature>
     <feature>
       <name>staff-layout</name>
+      <attributes>
+        <attribute>number</attribute>
+      </attributes>
     </feature>
     <feature>
       <name>staff-lines</name>

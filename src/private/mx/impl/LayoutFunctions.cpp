@@ -32,19 +32,33 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/impl/FontFunctions.h"
 
+#include <cmath>
+#include <limits>
+#include <string>
+
 namespace mx
 {
 namespace impl
 {
 
-static core::Tenths toTenths(double value, const DiagnosticsContext &diagnostics, const char *name)
+core::Tenths toTenths(double value, const DiagnosticsContext &diagnostics, const api::Location &location,
+                      const char *name)
 {
-    const double written = value > 0.0 ? value : 0.0;
-    reportAdjusted(diagnostics, api::Location{}, name, value, written);
-    return core::Tenths{core::Decimal{written}};
+    // MusicXML tenths may be negative, so any finite value is written as given. NaN and infinity
+    // have no decimal spelling and are written as 0.
+    if (std::isfinite(value))
+    {
+        return core::Tenths{core::Decimal{value}};
+    }
+
+    diagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, location,
+                       std::string{name} + " is not a finite number; using 0");
+    return core::Tenths{core::Decimal{0.0}};
 }
 
-static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsData &inPageMargins)
+static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsData &inPageMargins,
+                                                        const DiagnosticsContext &diagnostics,
+                                                        const api::Location &location)
 {
     std::vector<core::PageMargins> out;
     if (!inPageMargins.isUsed())
@@ -60,11 +74,11 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
         m.setType(areEvenOddSame ? core::MarginType::both() : core::MarginType::odd());
         core::AllMarginsGroup allMargins;
         core::LeftRightMarginsGroup lrm;
-        lrm.setLeftMargin(core::Tenths{core::Decimal{inPageMargins.odd->left}});
-        lrm.setRightMargin(core::Tenths{core::Decimal{inPageMargins.odd->right}});
+        lrm.setLeftMargin(toTenths(inPageMargins.odd->left, diagnostics, location, "left-margin"));
+        lrm.setRightMargin(toTenths(inPageMargins.odd->right, diagnostics, location, "right-margin"));
         allMargins.setLeftRightMargins(lrm);
-        allMargins.setTopMargin(core::Tenths{core::Decimal{inPageMargins.odd->top}});
-        allMargins.setBottomMargin(core::Tenths{core::Decimal{inPageMargins.odd->bottom}});
+        allMargins.setTopMargin(toTenths(inPageMargins.odd->top, diagnostics, location, "top-margin"));
+        allMargins.setBottomMargin(toTenths(inPageMargins.odd->bottom, diagnostics, location, "bottom-margin"));
         m.setAllMargins(allMargins);
         out.push_back(std::move(m));
     }
@@ -75,11 +89,11 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
         m.setType(core::MarginType::even());
         core::AllMarginsGroup allMargins;
         core::LeftRightMarginsGroup lrm;
-        lrm.setLeftMargin(core::Tenths{core::Decimal{inPageMargins.even->left}});
-        lrm.setRightMargin(core::Tenths{core::Decimal{inPageMargins.even->right}});
+        lrm.setLeftMargin(toTenths(inPageMargins.even->left, diagnostics, location, "left-margin"));
+        lrm.setRightMargin(toTenths(inPageMargins.even->right, diagnostics, location, "right-margin"));
         allMargins.setLeftRightMargins(lrm);
-        allMargins.setTopMargin(core::Tenths{core::Decimal{inPageMargins.even->top}});
-        allMargins.setBottomMargin(core::Tenths{core::Decimal{inPageMargins.even->bottom}});
+        allMargins.setTopMargin(toTenths(inPageMargins.even->top, diagnostics, location, "top-margin"));
+        allMargins.setBottomMargin(toTenths(inPageMargins.even->bottom, diagnostics, location, "bottom-margin"));
         m.setAllMargins(allMargins);
         out.push_back(std::move(m));
     }
@@ -87,19 +101,20 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
     return out;
 }
 
-static core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout)
+core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout, const DiagnosticsContext &diagnostics,
+                                  const api::Location &location)
 {
     core::PageLayout outPageLayout;
 
     if (inPageLayout.size)
     {
         core::PageLayoutGroup group;
-        group.setPageHeight(core::Tenths{core::Decimal{inPageLayout.size->height}});
-        group.setPageWidth(core::Tenths{core::Decimal{inPageLayout.size->width}});
+        group.setPageHeight(toTenths(inPageLayout.size->height, diagnostics, location, "page-height"));
+        group.setPageWidth(toTenths(inPageLayout.size->width, diagnostics, location, "page-width"));
         outPageLayout.setGroup(group);
     }
 
-    auto marginsVec = createPageMargins(inPageLayout.margins);
+    auto marginsVec = createPageMargins(inPageLayout.margins, diagnostics, location);
     for (auto &m : marginsVec)
     {
         (void)outPageLayout.addPageMargins(std::move(m));
@@ -112,8 +127,9 @@ void addDefaultsData(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup
                      const DiagnosticsContext &diagnostics)
 {
     addScaling(inDefaults, outScoreHeaderGroup, diagnostics);
-    addPageLayout(inDefaults.pageLayout, outScoreHeaderGroup);
+    addPageLayout(inDefaults.pageLayout, outScoreHeaderGroup, diagnostics);
     addSystemMargins(inDefaults, outScoreHeaderGroup, diagnostics);
+    addStaffLayout(inDefaults, outScoreHeaderGroup, diagnostics);
     addAppearance(inDefaults, outScoreHeaderGroup, diagnostics);
     addDefaultsFonts(inDefaults, outScoreHeaderGroup);
 }
@@ -194,7 +210,8 @@ void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &out
     outScoreHeaderGroup.setDefaults(defaults);
 }
 
-void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup)
+void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                   const DiagnosticsContext &diagnostics)
 {
     if (!inPageLayout.isUsed())
     {
@@ -203,7 +220,7 @@ void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGro
 
     auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
     auto layout = defaults.layout();
-    layout.setPageLayout(createPageLayout(inPageLayout));
+    layout.setPageLayout(createPageLayout(inPageLayout, diagnostics, api::Location{}));
     defaults.setLayout(layout);
     outScoreHeaderGroup.setDefaults(defaults);
 }
@@ -219,14 +236,14 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
     if (inDefaults.systemLayout.systemDistance)
     {
         systemLayout.setSystemDistance(
-            toTenths(inDefaults.systemLayout.systemDistance.value(), diagnostics, "system-distance"));
+            toTenths(inDefaults.systemLayout.systemDistance.value(), diagnostics, api::Location{}, "system-distance"));
         needsDefaults = true;
     }
 
     if (inDefaults.systemLayout.topSystemDistance)
     {
-        systemLayout.setTopSystemDistance(
-            toTenths(inDefaults.systemLayout.topSystemDistance.value(), diagnostics, "top-system-distance"));
+        systemLayout.setTopSystemDistance(toTenths(inDefaults.systemLayout.topSystemDistance.value(), diagnostics,
+                                                   api::Location{}, "top-system-distance"));
         needsDefaults = true;
     }
 
@@ -235,30 +252,10 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         const auto &margins = inDefaults.systemLayout.margins.value();
         core::SystemMargins sm;
         core::LeftRightMarginsGroup lrm;
-        lrm.setLeftMargin(toTenths(margins.left, diagnostics, "left-margin"));
-        lrm.setRightMargin(toTenths(margins.right, diagnostics, "right-margin"));
+        lrm.setLeftMargin(toTenths(margins.left, diagnostics, api::Location{}, "left-margin"));
+        lrm.setRightMargin(toTenths(margins.right, diagnostics, api::Location{}, "right-margin"));
         sm.setLeftRightMargins(lrm);
         systemLayout.setSystemMargins(sm);
-        needsDefaults = true;
-    }
-
-    if (inDefaults.systemLayout.staffDistance)
-    {
-        core::StaffLayout staffLayout;
-        staffLayout.setStaffDistance(
-            toTenths(inDefaults.systemLayout.staffDistance.value(), diagnostics, "staff-distance"));
-        layout.addStaffLayout(staffLayout);
-        needsDefaults = true;
-    }
-
-    for (const auto &[staffIndex, staffDistance] : inDefaults.systemLayout.staffDistances)
-    {
-        core::StaffLayout staffLayout;
-        const core::StaffNumber staffNumber{staffIndex + 1};
-        reportAdjusted(diagnostics, api::Location{}, "staff-layout number", staffIndex + 1, staffNumber.value());
-        staffLayout.setNumber(staffNumber);
-        staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, "staff-distance"));
-        layout.addStaffLayout(staffLayout);
         needsDefaults = true;
     }
 
@@ -268,6 +265,39 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         defaults.setLayout(layout);
         outScoreHeaderGroup.setDefaults(defaults);
     }
+}
+
+void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                    const DiagnosticsContext &diagnostics)
+{
+    if (inDefaults.staffDistances.empty())
+    {
+        return;
+    }
+
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto layout = defaults.layout();
+
+    for (const auto &[staffIndex, staffDistance] : inDefaults.staffDistances)
+    {
+        // A key that is not a zero-based staff index has no staff number to write. Clamping it to
+        // staff 1 could write a second staff 1 entry, and the largest int has no staff number.
+        if (staffIndex < 0 || staffIndex == std::numeric_limits<int>::max())
+        {
+            diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                               "staffDistances key " + std::to_string(staffIndex) +
+                                   " is not a staff index; its staff-distance is not written");
+            continue;
+        }
+
+        core::StaffLayout staffLayout;
+        staffLayout.setNumber(core::StaffNumber{staffIndex + 1});
+        staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, api::Location{}, "staff-distance"));
+        layout.addStaffLayout(staffLayout);
+    }
+
+    defaults.setLayout(layout);
+    outScoreHeaderGroup.setDefaults(defaults);
 }
 
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -287,7 +317,7 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
         {
             core::LineWidth lw;
             lw.setType(core::LineWidthType{appearanceData.appearanceSubType});
-            lw.setValue(toTenths(appearanceData.value, diagnostics, "line-width"));
+            lw.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "line-width"));
             appearance.addLineWidth(lw);
         }
         else if (appearanceData.appearanceType == api::AppearanceType::NoteSize)
@@ -303,7 +333,7 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
         {
             core::Distance di;
             di.setType(core::DistanceType{appearanceData.appearanceSubType});
-            di.setValue(toTenths(appearanceData.value, diagnostics, "distance"));
+            di.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "distance"));
             appearance.addDistance(di);
         }
         else if (appearanceData.appearanceType == api::AppearanceType::OtherAppearance)
@@ -326,7 +356,7 @@ api::DefaultsData createDefaults(const core::ScoreHeaderGroup &inScoreHeaderGrou
     addScaling(inScoreHeaderGroup, defaults);
     addPageMargins(inScoreHeaderGroup, defaults);
     addSystemMargins(inScoreHeaderGroup, defaults);
-    addStaffLayout(inScoreHeaderGroup, defaults);
+    addStaffLayout(inScoreHeaderGroup, defaults, diagnostics);
     addAppearance(inScoreHeaderGroup, defaults, diagnostics);
     addDefaultsFonts(inScoreHeaderGroup, defaults);
     return defaults;
@@ -450,31 +480,32 @@ void addSystemMargins(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Def
     }
 }
 
-void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults)
+void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults,
+                    const DiagnosticsContext &diagnostics)
 {
     if (!inScoreHeaderGroup.defaults().has_value())
     {
         return;
     }
 
-    // A source with an explicit number attribute is staff-scoped (a staffDistances map entry);
-    // one with no number applies to staff 1 by schema default and is captured as the plain
-    // unscoped value. Mirrors ScoreReader::scanForSystemInfo's per-measure handling.
+    // A staff-layout without a number applies to staff 1, the same as in a <print>. When two
+    // staff-layouts give a distance for one staff, the last one is kept and the others are reported
+    // as dropped. That includes one without a number and one with number="1".
     for (const auto &staffLayout : inScoreHeaderGroup.defaults()->layout().staffLayout())
     {
         if (!staffLayout.staffDistance().has_value())
         {
             continue;
         }
-        const double distance = staffLayout.staffDistance()->value().value();
-        if (staffLayout.number().has_value())
+        const int staffNumber = staffLayout.number().has_value() ? staffLayout.number()->value() : 1;
+        const int staffIndex = staffNumber - 1;
+        if (outDefaults.staffDistances.count(staffIndex) > 0)
         {
-            outDefaults.systemLayout.staffDistances[staffLayout.number()->value() - 1] = distance;
+            diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                               "defaults have more than one staff-distance for staff " + std::to_string(staffNumber) +
+                                   "; only the last is read");
         }
-        else
-        {
-            outDefaults.systemLayout.staffDistance = distance;
-        }
+        outDefaults.staffDistances[staffIndex] = staffLayout.staffDistance()->value().value();
     }
 }
 

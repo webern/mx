@@ -946,9 +946,7 @@ lysuite/ly22b_Staff_Notestyles.xml
 # Unblocked by StaffData::staffDetails. A staff can change its staff-details several times in one
 # measure, and each change is written at its own tick: a change and its revert, a change at the
 # barline and a later one, a hidden stretch with print-object and print-spacing, and changes under
-# held notes that mx writes after the staff's last note. The piano part's <print> holds only
-# breaks, because mx writes score layout in the top part only. The piano's own <staff-layout> is
-# left out until mx keeps per-part staff layout (#582).
+# held notes that mx writes after the staff's last note.
 synthetic/staff-details.mid-measure.4.0.xml
 
 # A staff-type in staff-details, which mx::api keeps in StaffDetailsData (#520).
@@ -965,6 +963,15 @@ lysuite/ly71e_TabStaves.xml
 # breaks in the other parts, which is how mx writes them.
 foundsuite/PezR44Sco.xml
 ksuite/Bombe.xml
+
+# Unblocked by StaffData::staffDistance. Each part gives its own <staff-layout> in its <print>
+# elements, with values that differ from the top part's, and mx reads and writes each part's own.
+foundsuite/12 Horn Duets.xml
+foundsuite/Adagio and Fugue in C minor, K.546.xml
+foundsuite/An Chloe.xml
+mjbsuite/ezinar.xml
+musuite/A_Walk_through_the_Park.xml
+recsuite/MozaChloSample2.xml
 
 # Files that pass the api round trip.
 cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml

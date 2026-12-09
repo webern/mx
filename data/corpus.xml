@@ -6837,7 +6837,7 @@
     </element>
     <element name="staff-layout" total-files="89" wild-files="88" synthetic-files="1" min-synthetic-version="4.0">
       <attributes>
-        <attribute name="number" wild-files="80" synthetic-files="0"/>
+        <attribute name="number" wild-files="80" synthetic-files="1"/>
       </attributes>
       <wild-files count="88">
         <file>foundsuite/12 Horn Duets.xml</file>
