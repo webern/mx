@@ -32,18 +32,13 @@ every system. See "How page layout works" in `src/include/mx/api/LayoutData.h`.
 
 The settings for one system are split in two places. Its margins are in `ScoreData::layout`, and
 the space between its staves is on `StaffData` in every part, in whichever measure starts the
-system. A user who wants "more room above the cello in the third system" has to find the third
-system's first measure, then the cello part, then its staff in that measure. A reader asking
-"what does system 3 look like?" has to gather the answer from both places.
+system. To add room above the cello in the third system, a user finds that system's first measure,
+then the cello part, then its staff in that measure. `StaffData::staffDistance` also gives a
+measure-level field a system-wide meaning, so it means something different in a system's first
+measure than in its fifth.
 
-`StaffData::staffDistance` also gives a measure-level field a system-wide meaning. Its value covers
-the whole system, so it means something different in a system's first measure than in its fifth,
-and the doctrine's test for neighbor-dependent meaning fails.
-
-The map does not say which measures start systems. Its key is any measure, and an entry means a
-system only when `newSystem` is `yes`. A default-constructed `LayoutData` at measure 8 does not
-write anything, though an author who adds an entry for a system expects one there. A reader
-listing the systems filters the map by a flag.
+The map does not say which measures start systems: an entry means a system only when `newSystem`
+is `yes`, and a reader listing the systems filters the map by that flag.
 
 The event model was the safe choice: it is MusicXML's shape and represents any legal file, and
 #599 and #600 put each piece of a `<print>` in the right part. It hides how real files lay out
@@ -78,8 +73,8 @@ score.systems.resize(4);
 score.systems[0].layout.margins = LeftRight{70.0, 0.0}; // indent the first system
 score.systems[1].firstMeasureIndex = 4;
 score.systems[2].firstMeasureIndex = 8;
-score.systems[2].staffDistances[2][0] = 90.0; // more space above the cello (part 2, staff 0)
-score.systems[2].keepTogether = true;         // measures 8 to 11 stay on this line
+score.systems[2].staffDistances["cello"][0] = 90.0; // the part whose uniqueId is "cello"
+score.systems[2].keepTogether = true; // measures 8 to 11 stay on this line
 score.systems[3].firstMeasureIndex = 12;
 
 score.pages.resize(2);
@@ -88,15 +83,7 @@ score.pages[1].firstMeasureIndex = 8; // a new page with the third system
 score.pages[1].pageNumber = "2";
 ```
 
-To find the system a measure is on, a reader takes the last system that starts at or before it:
-
-```cpp
-const SystemData *system = nullptr;
-for (const auto &candidate : score.systems)
-{
-    if (candidate.firstMeasureIndex <= 17) { system = &candidate; }
-}
-```
+The system a measure is on is the last system that starts at or before it.
 
 A system without a value uses `DefaultsData`, as today. A score without forced breaks leaves line
 breaking to the renderer: `systems` is empty or holds one system at measure 0.
@@ -105,20 +92,18 @@ breaking to the renderer: `systems` is empty or holds one system at measure 0.
 |-----------------------------------|-------------------------------------------------------------------|
 | `SystemData::firstMeasureIndex`   | `new-system="yes"` in every part (not on the first measure)       |
 | `SystemData::layout`              | `<system-layout>` in the top part                                 |
-| `SystemData::staffDistances`      | `<staff-layout>` in the `<print>` of the part that owns each staff |
+| `SystemData::staffDistances`      | `<staff-layout>` in the `<print>` of the part with that ID        |
 | `SystemData::keepTogether`        | `new-system="no"` on the system's other measures, in every part   |
 | `PageData::firstMeasureIndex`     | `new-page="yes"` in every part (not on the first measure)         |
 | `PageData::layout`, `pageNumber`  | `<page-layout>`, `page-number` in the top part                    |
 
 ### One shape for easy use and for fidelity
 
-A switch between an easy mode and a fidelity mode would need two layout shapes in `ScoreData`
-(a choice type), or a read option under which one file reads two ways. Either way the writer and
-every consumer handle both. The corpus says what the switch would buy: a fidelity mode could add
-settings at measures that do not start a system, which the corpus does not contain, and the
-keep-together marks of 14 files. This design has one shape, and keep-together is one field whose
-default is the easy behavior (doctrine principle 7). An author who never touches it writes correct
-MusicXML.
+A switch between an easy mode and a fidelity mode would need two layout shapes in `ScoreData`, or
+a read option under which one file reads two ways, and the writer and every consumer would handle
+both. A fidelity mode could only add settings at measures that do not start a system, which the
+corpus does not contain, and the keep-together marks of 14 files. So there is one shape, and
+keep-together is one field whose default is the easy behavior (doctrine principle 7).
 
 ## Design
 
@@ -130,8 +115,8 @@ class SystemData
 {
   public:
     MeasureIndex firstMeasureIndex = 0;
-    SystemLayoutData layout;                             // overrides DefaultsData::systemLayout
-    std::map<int, std::map<int, double>> staffDistances; // part index, then staff index, in tenths
+    SystemLayoutData layout; // overrides DefaultsData::systemLayout
+    std::map<std::string, std::map<int, double>> staffDistances; // part ID, staff index: tenths
     bool keepTogether = false;
 };
 
@@ -150,7 +135,9 @@ std::vector<PageData> pages;     // in measure order, at most one per measure
 
 `LayoutData`, `LayoutData.h`, `SystemData::newSystem`, `PageData::newPage` and
 `StaffData::staffDistance` are removed. Each inner map of `staffDistances` has the shape of
-`DefaultsData::staffDistances`, for one part. Part indices follow `PartGroupData`.
+`DefaultsData::staffDistances`, for one part. The outer key is `PartData::uniqueId`, the `id` of the
+`<score-part>` and `<part>`, so adding or removing a part does not move spacing to another
+instrument.
 
 A system's measures run from its first measure up to the next system's, or to the end of the
 score. Every element of `systems` is a system start, so an index counts systems.
@@ -174,7 +161,8 @@ in order, so `systems[0]` is at measure 0. Otherwise both vectors stay empty.
 
 1. `<system-layout>` at a system start fills that system's `layout`.
 2. In every part, each `<staff-layout>` with a `<staff-distance>` at a system start sets
-   `staffDistances[p][number - 1]`. `MeasureReader::parsePrint` stops reading staff layout.
+   `staffDistances[id][number - 1]`, where `id` is the part's ID as read, the value the reader puts
+   in `PartData::uniqueId`. `MeasureReader::parsePrint` stops reading staff layout.
 3. A system with more than one measure, whose every measure after the first has
    `new-system="no"`, gets `keepTogether`.
 4. A page begins at measure 0 when it has `<page-layout>` or `page-number` there, and at each
@@ -182,28 +170,29 @@ in order, so `systems[0]` is at measure 0. Otherwise both vectors stay empty.
 
 ### The rest of `<print>`
 
-The other children and attributes of `<print>` stay where they are, and `MeasureWriter` writes them
-into the same single `<print>` per measure as the system fields:
-
-- `measure-numbering`, `part-name-display` and `part-abbreviation-display` stay on `MeasureData`.
-  They belong to one part and remain in effect until changed, rather than covering one system.
-- `measure-layout`, `blank-page` and `system-dividers` are not modeled in `mx::api` today, and this
-  design does not model them. `blank-page` and `system-dividers` would fit on `PageData` and
-  `SystemData` later.
+The rest of `<print>` stays where it is, written into the same `<print>` as the system fields.
+`measure-numbering`, `part-name-display` and `part-abbreviation-display` stay on `MeasureData`:
+they belong to one part and stay in effect until changed. `mx::api` does not model
+`measure-layout`, `blank-page` or `system-dividers` today, and this design keeps it that way.
 
 ### Writing
 
-`ScoreWriter` sorts the systems and the pages by measure, merging duplicates, and precomputes the measures that receive `new-system="no"`. `MeasureWriter` builds
-at most one `<print>` per measure of each part:
+`ScoreWriter` sorts the systems and the pages by measure, merging duplicates, and precomputes the
+measures that receive `new-system="no"`. `MeasureWriter` builds one `<print>` per measure and part:
 
 - Every part: `new-page="yes"` at a page's measure above 0, otherwise `new-system="yes"` at a
   system's first measure above 0; `new-system="no"` on the keep-together measures, which end at
   the next system or page.
 - Top part only: `<system-layout>`, `<page-layout>`, `page-number`.
-- Part `p`: one `<staff-layout number="s + 1">` for each entry of `staffDistances[p]`.
+- Each part: one `<staff-layout number="s + 1">` for each entry of `staffDistances[uniqueId]`.
 
-`ScoreWriter::getPartLayout` becomes a lookup by measure and part index; the existing
-find-or-create `<print>` merging stays.
+`ScoreWriter::getPartLayout` becomes a lookup by measure and part; the existing find-or-create
+`<print>` merging stays.
+
+A key matches the part whose `uniqueId` equals it as the author set it. `PartWriter::writtenToken`
+repairs an empty or invalid ID for the file (an empty one becomes `X`) and reports
+`invalidValue`, but the key still finds its part. When two parts share a key, its values go to the
+first of them; `writeToFile` then renames the second part's ID and reports `duplicateId`.
 
 ### Fallbacks
 
@@ -215,7 +204,9 @@ Each case records a diagnostic (`Diagnostics.h`) and continues:
 | Write: two systems, or two pages, at one measure              | merged; a field set by both takes the later value |
 | Write: `firstMeasureIndex` below 0 or past the last measure   | the system or page is ignored        |
 | Write: a page that is not aligned with a system               | written; it starts an unlisted system |
-| Write: a part index or staff index the score does not have    | that value is ignored                |
+| Write: a part ID no part has, or a staff index the part lacks | that value is ignored                |
+| Write: a part ID that two parts share                         | applied to the first of them         |
+| Read: two parts with one ID                                   | the later value wins for a staff     |
 | Read: only some measures of a system have `new-system="no"`   | `keepTogether` stays `false`         |
 | Read: `new-page="no"`                                         | dropped                              |
 | Read: layout at a measure that does not start a system        | dropped                              |
@@ -246,9 +237,11 @@ Breaks that differ between parts are read from the top part, as today.
   measure 0.
 - A `std::optional<PageData> page` on `SystemData`, which cannot go stale but puts pages inside
   systems.
-- A map keyed by first measure. Ordered and unique by construction, but `operator[]` on a missing
-  key inserts a system break, and there is no "third system" index.
-- The event map with staff distances moved into `LayoutData`: a key is still any measure.
+- A map keyed by first measure: ordered and unique, but `operator[]` on a missing key inserts a
+  system break, and there is no "third system" index.
+- Part indices as the key of `staffDistances`, the weaker pattern of
+  `PartGroupData::firstPartIndex`. Adding or removing a part would move every later part's spacing
+  to another instrument, which the writer cannot detect.
 - A staff index counted down the whole system for `staffDistances`. It does not match
   `DefaultsData::staffDistances` and shifts whenever a part above gains a staff.
 
@@ -256,7 +249,8 @@ Breaks that differ between parts are read from the top part, as today.
 
 - Unit tests for each row of the field table, both directions, including keep-together systems
   whose run ends at the last measure, a first page without a forced break, and an unaligned page.
-- A test per fallback row asserting the diagnostic.
+- A test per fallback row asserting the diagnostic, and staff distances for parts with an empty
+  or invalid ID.
 - The api round trip baseline must stay green. It holds 107 files with forced breaks, 42 with
   `<staff-layout>`, and two keep-together files (`mjbsuite/ezinar.xml`, `recsuite/Saltarello.xml`).
 - A new `data/custom/` fixture with partial keep-together systems, staff distances in lower parts
@@ -271,9 +265,8 @@ Breaks that differ between parts are read from the top part, as today.
    The pieces cannot ship apart: removing `newSystem` without adding `keepTogether` would regress
    two baseline files.
 
-   `StaffData::staffDistance` came after v0.7.5 and has not been released. Only `layout`,
-   `LayoutData`, `SystemData` and `PageData` break for v0.7.5 users, and the PR description gives the
-   migration.
+   `StaffData::staffDistance` is unreleased (after v0.7.5). `layout`, `LayoutData`, `SystemData`
+   and `PageData` break for v0.7.5 users; the PR description gives the migration.
 2. A follow-up PR adds the `data/custom/` fixture (bumping the pinned count in
    `CoreRoundtripTest.cpp` and running `make audit`), then runs api round trip discovery and pins
    the layout files that newly pass.
