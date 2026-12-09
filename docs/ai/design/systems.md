@@ -68,8 +68,8 @@ Every system setting in the corpus is at a system start. Three other facts shape
 Replace the event map with two flat vectors. `ScoreData::systems` lists the systems in measure
 order, and a `SystemData` holds everything that applies to one system: its first measure, margins
 and distances, and the staff distances of every part. `ScoreData::pages` lists the pages, and a
-`PageData` names the system that begins it by index, so a page can only begin where a system
-begins. A user who only cares about systems never touches `pages`.
+`PageData` names its first measure, which should be the first measure of a system. A user who only
+cares about systems never touches `pages`.
 
 ```cpp
 ScoreData score;
@@ -83,8 +83,8 @@ score.systems[2].keepTogether = true;         // measures 8 to 11 stay on this l
 score.systems[3].firstMeasureIndex = 12;
 
 score.pages.resize(2);
-score.pages[0].pageNumber = "1"; // systemIndex 0: the first page
-score.pages[1].systemIndex = 2;  // a new page at the third system
+score.pages[0].pageNumber = "1";      // firstMeasureIndex 0: the first page
+score.pages[1].firstMeasureIndex = 8; // a new page with the third system
 score.pages[1].pageNumber = "2";
 ```
 
@@ -107,7 +107,7 @@ breaking to the renderer: `systems` is empty or holds one system at measure 0.
 | `SystemData::layout`              | `<system-layout>` in the top part                                 |
 | `SystemData::staffDistances`      | `<staff-layout>` in the `<print>` of the part that owns each staff |
 | `SystemData::keepTogether`        | `new-system="no"` on the system's other measures, in every part   |
-| `PageData::systemIndex`           | `new-page="yes"` in every part at that system's first measure     |
+| `PageData::firstMeasureIndex`     | `new-page="yes"` in every part (not on the first measure)         |
 | `PageData::layout`, `pageNumber`  | `<page-layout>`, `page-number` in the top part                    |
 
 ### One shape for easy use and for fidelity
@@ -138,14 +138,14 @@ class SystemData
 class PageData
 {
   public:
-    int systemIndex = 0;                   // the system that begins this page
+    MeasureIndex firstMeasureIndex = 0;    // should be a system's first measure
     PageLayoutData layout;                 // overrides DefaultsData::pageLayout
     std::optional<std::string> pageNumber; // also allowed on the first page
 };
 
 // ScoreData, replacing `layout`
 std::vector<SystemData> systems; // in measure order, at most one per measure
-std::vector<PageData> pages;     // in system order, at most one per system
+std::vector<PageData> pages;     // in measure order, at most one per measure
 ```
 
 `LayoutData`, `LayoutData.h`, `SystemData::newSystem`, `PageData::newPage` and
@@ -156,13 +156,14 @@ A system's measures run from its first measure up to the next system's, or to th
 score. Every element of `systems` is a system start, so an index counts systems.
 
 The vectors follow `StaffData::staffDetails` (#598): order and uniqueness are documented rules,
-and the writer repairs misuse with a diagnostic. Pointing a page at a system index has costs:
+and the writer repairs misuse with a diagnostic.
 
-- Inserting or removing a system before a page's system shifts the index, and the page then
-  begins a different system. The writer cannot detect it. The header comment tells authors to
-  update `pages` when they edit `systems`.
-- Numbering or sizing the first page needs a system at measure 0 for `systemIndex` 0 to name.
-- An index can be out of range.
+A page is aligned when its first measure is 0 or the first measure of a listed system. The header
+comments recommend always aligning pages, and the reader only produces aligned pages. An unaligned
+page at measure `m` is written as asked: `new-page="yes"` at `m`, which also starts a system at
+`m` that `systems` does not list. That system uses the defaults, and the listed system before it
+ends at `m`, so its `keepTogether` stops there. The writer reports a warning that names `m`. Read
+back, the file lists a system at `m`.
 
 ### Reading
 
@@ -177,7 +178,7 @@ in order, so `systems[0]` is at measure 0. Otherwise both vectors stay empty.
 3. A system with more than one measure, whose every measure after the first has
    `new-system="no"`, gets `keepTogether`.
 4. A page begins at measure 0 when it has `<page-layout>` or `page-number` there, and at each
-   `new-page="yes"`. Each page gets the index of the system at its measure.
+   `new-page="yes"`, which is also a system start, so every page read is aligned.
 
 ### The rest of `<print>`
 
@@ -192,13 +193,12 @@ into the same single `<print>` per measure as the system fields:
 
 ### Writing
 
-`ScoreWriter` first resolves each page's `systemIndex` to that system's first measure, using
-`systems` as given. Then it sorts the systems by measure and the pages by resolved measure, merging
-duplicates, and precomputes the measures that receive `new-system="no"`. `MeasureWriter` builds
+`ScoreWriter` sorts the systems and the pages by measure, merging duplicates, and precomputes the measures that receive `new-system="no"`. `MeasureWriter` builds
 at most one `<print>` per measure of each part:
 
 - Every part: `new-page="yes"` at a page's measure above 0, otherwise `new-system="yes"` at a
-  system's first measure above 0; `new-system="no"` on the keep-together measures.
+  system's first measure above 0; `new-system="no"` on the keep-together measures, which end at
+  the next system or page.
 - Top part only: `<system-layout>`, `<page-layout>`, `page-number`.
 - Part `p`: one `<staff-layout number="s + 1">` for each entry of `staffDistances[p]`.
 
@@ -211,10 +211,10 @@ Each case records a diagnostic (`Diagnostics.h`) and continues:
 
 | Case                                                          | Result                               |
 |---------------------------------------------------------------|--------------------------------------|
-| Write: systems out of measure order                           | sorted                               |
-| Write: two systems at one measure, or two pages at one system | merged; a field set by both takes the later value |
-| Write: `firstMeasureIndex` below 0 or past the last measure   | the system and its pages are ignored |
-| Write: `systemIndex` out of range                             | the page is ignored                  |
+| Write: systems or pages out of measure order                  | sorted                               |
+| Write: two systems, or two pages, at one measure              | merged; a field set by both takes the later value |
+| Write: `firstMeasureIndex` below 0 or past the last measure   | the system or page is ignored        |
+| Write: a page that is not aligned with a system               | written; it starts an unlisted system |
 | Write: a part index or staff index the score does not have    | that value is ignored                |
 | Read: only some measures of a system have `new-system="no"`   | `keepTogether` stays `false`         |
 | Read: `new-page="no"`                                         | dropped                              |
@@ -240,10 +240,10 @@ Breaks that differ between parts are read from the top part, as today.
 
 ### Alternatives
 
-- Pages that name a first measure (`PageData::firstMeasureIndex`). It does not shift when systems
-  are edited, and the first page does not need a system. A page at a measure without a system
-  would start one, as any page break does, so a page still cannot begin mid-system. The cost:
-  `systems` would not list every system.
+- Pages that name the system that begins them (`PageData::systemIndex`). An unaligned page cannot
+  be expressed, but inserting or removing an earlier system shifts the index and moves the page to
+  another system, which the writer cannot detect. The first page would also need a system at
+  measure 0.
 - A `std::optional<PageData> page` on `SystemData`, which cannot go stale but puts pages inside
   systems.
 - A map keyed by first measure. Ordered and unique by construction, but `operator[]` on a missing
@@ -255,7 +255,7 @@ Breaks that differ between parts are read from the top part, as today.
 ### Testing
 
 - Unit tests for each row of the field table, both directions, including keep-together systems
-  whose run ends at the last measure and a first page without a forced break.
+  whose run ends at the last measure, a first page without a forced break, and an unaligned page.
 - A test per fallback row asserting the diagnostic.
 - The api round trip baseline must stay green. It holds 107 files with forced breaks, 42 with
   `<staff-layout>`, and two keep-together files (`mjbsuite/ezinar.xml`, `recsuite/Saltarello.xml`).
