@@ -7,7 +7,6 @@
 #include "mx/api/ApiCommon.h"
 #include "mx/api/DefaultsData.h"
 #include "mx/api/EncodingData.h"
-#include "mx/api/LayoutData.h"
 #include "mx/api/PageData.h"
 #include "mx/api/PageImageData.h"
 #include "mx/api/PageTextData.h"
@@ -143,8 +142,9 @@ class ScoreData
     std::vector<PageImageData> pageImageItems;
 
     /// The layout settings for the whole score: the size of tenths, the page size and margins, the
-    /// system margins, and the spacing between systems and staves. ScoreData::layout can change
-    /// some of these for one system or page. See "How page layout works" in LayoutData.h.
+    /// system margins, and the spacing between systems and staves. An entry of `systems` or `pages`
+    /// can change some of these for one system or page. See "How page layout works" in
+    /// SystemData.h.
     ///
     /// This is MusicXML's `<defaults>` element, which also holds the default fonts and the
     /// appearance settings.
@@ -177,15 +177,16 @@ class ScoreData
     /// durations exist anywhere, and no `<divisions>` is written.
     int ticksPerQuarter;
 
-    /// The system breaks, page breaks and one-off layout changes, keyed by the index of the
-    /// measure where each one takes effect. For example, a new page at measure index 10 makes
-    /// that measure the first measure on a new page. A layout change applies only to the system
-    /// or page that its measure is on, and anything it does not set comes from `defaults`. See
-    /// "How page layout works" in LayoutData.h.
-    ///
-    /// A change to the space between staves does not go here. It is set on each part's staves;
-    /// see StaffData::staffDistance.
-    std::map<MeasureIndex, LayoutData> layout;
+    /// The systems of the score, in measure order: where each line of music begins, and the changes
+    /// to the layout of that one line. Empty lets the program that lays out the score decide where
+    /// each line ends. See SystemData, and "How page layout works" in SystemData.h.
+    std::vector<SystemData> systems;
+
+    /// The pages of the score, in measure order: where each page begins, its number, and the
+    /// changes to the layout of that one page. Each page should begin with the first measure of one
+    /// of the systems. Empty lets the program that lays out the score decide where each page ends.
+    /// See PageData.
+    std::vector<PageData> pages;
 
     int getNumMeasures() const;
     int getNumStavesPerSystem() const;
@@ -222,7 +223,8 @@ MXAPI_EQUALS_MEMBER(concertScore)
 MXAPI_EQUALS_MEMBER(parts)
 MXAPI_EQUALS_MEMBER(partGroups)
 MXAPI_EQUALS_MEMBER(ticksPerQuarter)
-MXAPI_EQUALS_MEMBER(layout)
+MXAPI_EQUALS_MEMBER(systems)
+MXAPI_EQUALS_MEMBER(pages)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(ScoreData);
 } // namespace api

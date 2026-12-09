@@ -12,6 +12,7 @@
 #include "mx/impl/Cursor.h"
 #include "mx/impl/DiagnosticsContext.h"
 #include "mx/impl/SpannerResolver.h"
+#include "mx/impl/SystemFunctions.h"
 
 #include <mutex>
 #include <optional>
@@ -42,11 +43,10 @@ class ScoreWriter
     /// Finds the part in ScoreData and returns it. Throws if out-of-range.
     const api::PartData &getPart(int inPartIndex) const;
 
-    /// The <print> layout of one measure of one part. MusicXML treats system and page layout as
-    /// belonging to the whole score, and exporters write it in the top part only. So the top part
-    /// gets the full LayoutData for the measure, and every other part gets only the new-system and
-    /// new-page breaks.
-    api::LayoutData getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const;
+    /// The <print> layout of one measure of one part, from ScoreData::systems and ScoreData::pages.
+    /// Every part gets the breaks and the staff distances of its own staves. Only the top part gets
+    /// the system layout, page layout and page number. See PrintLayouts.
+    PrintLayout getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const;
 
     // Get the writers shared spanner resolution state object.
     inline const SpannerResolver &getSpannerResolver() const
@@ -58,6 +58,7 @@ class ScoreWriter
     api::ScoreData myScoreData;
     DiagnosticsContext myDiagnostics;
     SpannerResolver mySpannerResolver;
+    PrintLayouts myPrintLayouts;
     mutable std::mutex myMutex;
     mutable core::ScorePartwise myOutScorePartwise;
 

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "mx/api/ApiCommon.h"
+#include "mx/api/MeasureData.h"
 #include "mx/api/PageLayoutData.h"
 
 #include <optional>
@@ -15,41 +16,46 @@ namespace mx
 {
 namespace api
 {
-/// One page's entry in ScoreData::layout: a page break, the page number, and changes to the layout
-/// of the page that its measure is on. The changes apply to that page only, and the next page goes
-/// back to DefaultsData::pageLayout. See "How page layout works" in LayoutData.h.
+/// One page of the score: where it begins, its number, and the changes to its layout. The changes
+/// apply to this page only, and the next page goes back to DefaultsData::pageLayout. See "How page
+/// layout works" in SystemData.h.
+///
+/// For example, to start a new page, numbered 2, with the third system:
+///
+/// ```
+/// score.pages.resize(2);
+/// score.pages[0].pageNumber = "1";
+/// score.pages[1].firstMeasureIndex = score.systems[2].firstMeasureIndex;
+/// score.pages[1].pageNumber = "2";
+/// ```
 class PageData
 {
   public:
-    inline explicit PageData(Bool inNewPage = Bool::unspecified, PageLayoutData inPageLayoutData = PageLayoutData{},
-                             std::optional<std::string> inPageNumber = std::nullopt)
-        : newPage{inNewPage}, pageLayoutData{inPageLayoutData}, pageNumber{std::move(inPageNumber)}
-    {
-    }
-
-    /// `yes` makes this measure the first measure of a new page. `no` asks the reading program not
-    /// to start a new page here. `unspecified` leaves it to the program.
-    Bool newPage;
+    /// The index of the measure where this page begins. Measure 0 always begins the first page.
+    ///
+    /// A page should begin at the first measure of a system in ScoreData::systems. A new page
+    /// always begins a new line of music, so a page that begins at another measure also begins a
+    /// system that ScoreData::systems does not list. That system uses the defaults, and the listed
+    /// system before it ends there. mx writes such a page as given and reports it as a diagnostic.
+    ///
+    /// Keep ScoreData::pages in measure order, with at most one page for each measure. mx writes
+    /// them in measure order and joins two pages that begin at the same measure, and reports either
+    /// change as a diagnostic. A page that begins before measure 0 or after the last measure is not
+    /// written.
+    MeasureIndex firstMeasureIndex = 0;
 
     /// Changes to the size and margins of this one page. Anything left unset comes from
     /// DefaultsData::pageLayout. A default constructed PageLayoutData does not change anything.
-    PageLayoutData pageLayoutData;
+    PageLayoutData layout;
 
-    /// The page number to show on the new page, for example "iv" or "12". It is used only when
-    /// newPage is `yes`; MusicXML ignores a page number on a measure that does not start a page.
-    /// Absent means the score does not give one, and the reading program numbers the page itself.
+    /// The page number to show on this page, for example "iv" or "12". Absent means the score does
+    /// not give one, and the program that lays out the score numbers the page itself.
     std::optional<std::string> pageNumber;
-
-    /// Indicates whether any values have been assigned.
-    inline bool isUsed() const
-    {
-        return isSpecified(newPage) || pageLayoutData.isUsed() || pageNumber;
-    }
 };
 
 MXAPI_EQUALS_BEGIN(PageData)
-MXAPI_EQUALS_MEMBER(newPage)
-MXAPI_EQUALS_MEMBER(pageLayoutData)
+MXAPI_EQUALS_MEMBER(firstMeasureIndex)
+MXAPI_EQUALS_MEMBER(layout)
 MXAPI_EQUALS_MEMBER(pageNumber)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(PageData);

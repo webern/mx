@@ -19,7 +19,7 @@ namespace api
 /// The margins of a system and the space above it, in tenths. A system is one line of music across
 /// the page, with all of its staves. In DefaultsData::systemLayout these set the values for every
 /// system. In SystemData they change them for one system; anything left unset there comes from the
-/// defaults. See "How page layout works" in LayoutData.h.
+/// defaults. See "How page layout works" in SystemData.h.
 ///
 /// Each member is optional. Absent means it is not given here.
 class SystemLayoutData

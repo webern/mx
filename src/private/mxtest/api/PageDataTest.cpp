@@ -88,44 +88,46 @@ inline mx::api::ScoreData makeSomeBoringMusic(int inNumMeasures)
 }
 } // namespace pageDataTest
 
+// Returns a system that begins at inFirstMeasureIndex.
+inline SystemData pageDataTestSystem(MeasureIndex inFirstMeasureIndex)
+{
+    SystemData system;
+    system.firstMeasureIndex = inFirstMeasureIndex;
+    return system;
+}
+
 TEST(TestPageData, PageData)
 {
     auto score1 = pageDataTest::makeSomeBoringMusic(33);
-    SystemData sd{Bool::yes};
-    MeasureIndex measureIndex = 1;
-    score1.layout[measureIndex].system = sd;
-    measureIndex = 5;
-    sd = SystemData{Bool::yes};
+    score1.systems.push_back(pageDataTestSystem(0));
+    score1.systems.push_back(pageDataTestSystem(1));
+    auto sd = pageDataTestSystem(5);
     sd.layout.topSystemDistance = 1;
     sd.layout.margins = LeftRight{2, 3};
     sd.layout.systemDistance = 0;
-    score1.layout[measureIndex].system = sd;
-    measureIndex = 10;
-    sd = SystemData{Bool::yes};
+    score1.systems.push_back(sd);
+    sd = pageDataTestSystem(10);
     sd.layout.topSystemDistance = 4;
     sd.layout.margins = LeftRight{5, 6};
-    sd.layout.systemDistance = std::nullopt;
-    score1.layout[measureIndex].system = sd;
-    measureIndex = 20;
-    sd = SystemData{Bool::yes};
-    sd.layout.topSystemDistance = std::nullopt;
+    score1.systems.push_back(sd);
+    sd = pageDataTestSystem(20);
     sd.layout.margins = LeftRight{7, 8};
     sd.layout.systemDistance = 9;
-    score1.layout[measureIndex].system = sd;
-    measureIndex = 30;
-    sd = SystemData{Bool::yes};
+    score1.systems.push_back(sd);
+    sd = pageDataTestSystem(30);
     sd.layout.topSystemDistance = 10;
     sd.layout.margins = LeftRight{11, 12};
     sd.layout.systemDistance = 13;
-    score1.layout[measureIndex].system = sd;
+    score1.systems.push_back(sd);
     PageData pd;
-    pd.pageLayoutData.size = SizeData{1501, 1500};
-    pd.pageLayoutData.margins.even = MarginsData{12.0, 0.0, 0.0, 0.0};
-    pd.pageLayoutData.margins.odd = MarginsData{12.0, 0.0, 0.0, 0.0};
-    score1.layout[6].page = pd;
+    pd.layout.size = SizeData{1501, 1500};
+    pd.layout.margins.even = MarginsData{12.0, 0.0, 0.0, 0.0};
+    pd.layout.margins.odd = MarginsData{12.0, 0.0, 0.0, 0.0};
+    score1.pages.push_back(pd);
     pd = PageData{};
-    pd.newPage = Bool::no;
-    score1.layout[10].page = pd;
+    pd.firstMeasureIndex = 10;
+    pd.pageNumber = "2";
+    score1.pages.push_back(pd);
     auto rId1 = fromScore(score1);
     REQUIRE(rId1.ok());
     std::stringstream xml1;
@@ -157,57 +159,28 @@ TEST(LoadFinaleExport, PageData)
     REQUIRE(rScore.ok());
     const auto score = rScore.value();
 
-    // The loaded file has page and system information as follows:
+    // The loaded file has page and system information as follows. A new page also begins a system.
     // measure number 1  index 0  : page : system
     // measure number 3  index 2  :      : system
-    // measure number 5  index 4  : page :
+    // measure number 5  index 4  : page : system
     // measure number 9  index 8  :      : system
-    // measure number 13 index 12 : page :
-    // measure number 22 index 21 : page :
+    // measure number 13 index 12 : page : system
+    // measure number 22 index 21 : page : system
     // measure number 31 index 30 :      : system
-
-    auto it = score.layout.find(0);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(it->second.page.isUsed());
-    CHECK(it->second.system.isUsed());
-    const auto &pageM0 = it->second.page;
-    const auto &systemM0 = it->second.system;
-
-    it = score.layout.find(2);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(!it->second.page.isUsed());
-    CHECK(it->second.system.isUsed());
-    const auto systemM2 = it->second.system;
-
-    it = score.layout.find(4);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(it->second.page.isUsed());
-    CHECK(!it->second.system.isUsed());
-    const auto &pageM4 = it->second.page;
-
-    it = score.layout.find(8);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(!it->second.page.isUsed());
-    CHECK(it->second.system.isUsed());
-    const auto systemM8 = it->second.system;
-
-    it = score.layout.find(12);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(it->second.page.isUsed());
-    CHECK(!it->second.system.isUsed());
-    const auto &pageM12 = it->second.page;
-
-    it = score.layout.find(21);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(it->second.page.isUsed());
-    CHECK(!it->second.system.isUsed());
-    const auto &pageM21 = it->second.page;
-
-    it = score.layout.find(30);
-    REQUIRE(it != std::cend(score.layout));
-    CHECK(!it->second.page.isUsed());
-    CHECK(it->second.system.isUsed());
-    const auto systemM30 = it->second.system;
+    REQUIRE(score.systems.size() == 7);
+    const std::vector<MeasureIndex> systemStarts{0, 2, 4, 8, 12, 21, 30};
+    for (size_t i = 0; i < systemStarts.size(); ++i)
+    {
+        CHECK_EQUAL(systemStarts[i], score.systems[i].firstMeasureIndex);
+        CHECK(score.systems[i].staffDistances.empty());
+        CHECK(!score.systems[i].keepTogether);
+    }
+    REQUIRE(score.pages.size() == 4);
+    const std::vector<MeasureIndex> pageStarts{0, 4, 12, 21};
+    for (size_t i = 0; i < pageStarts.size(); ++i)
+    {
+        CHECK_EQUAL(pageStarts[i], score.pages[i].firstMeasureIndex);
+    }
 
     // Measure 1 (measure index 0)
     // <print page-number="1">
@@ -224,15 +197,14 @@ TEST(LoadFinaleExport, PageData)
     //   </system-layout>
     //   <measure-numbering>system</measure-numbering>
     // </print>
-    CHECK(pageM0.isUsed());
-    CHECK(Bool::unspecified == pageM0.newPage);
-    CHECK(pageM0.pageLayoutData.isUsed());
-    CHECK_DOUBLES_EQUAL(1545.0, pageM0.pageLayoutData.size.value().height, MX_API_EQUALITY_EPSILON);
-    CHECK_DOUBLES_EQUAL(1194.0, pageM0.pageLayoutData.size.value().width, MX_API_EQUALITY_EPSILON);
-    CHECK(!pageM0.pageLayoutData.margins.isUsed());
+    const auto &pageM0 = score.pages.at(0);
+    const auto &systemM0 = score.systems.at(0);
+    CHECK(pageM0.layout.isUsed());
+    CHECK_DOUBLES_EQUAL(1545.0, pageM0.layout.size.value().height, MX_API_EQUALITY_EPSILON);
+    CHECK_DOUBLES_EQUAL(1194.0, pageM0.layout.size.value().width, MX_API_EQUALITY_EPSILON);
+    CHECK(!pageM0.layout.margins.isUsed());
     CHECK(pageM0.pageNumber);
     CHECK("1" == *pageM0.pageNumber);
-    CHECK(Bool::unspecified == systemM0.newSystem);
     CHECK(systemM0.layout.margins);
     CHECK_DOUBLES_EQUAL(0.0, systemM0.layout.margins.value().right, MX_API_EQUALITY_EPSILON);
     CHECK_DOUBLES_EQUAL(70.0, systemM0.layout.margins.value().left, MX_API_EQUALITY_EPSILON);
@@ -246,7 +218,7 @@ TEST(LoadFinaleExport, PageData)
     //     <system-distance>114</system-distance>
     //   </system-layout>
     // </print>
-    CHECK(Bool::yes == systemM2.newSystem);
+    const auto &systemM2 = score.systems.at(1);
     CHECK(!systemM2.layout.margins);
     CHECK(systemM2.layout.systemDistance);
     CHECK_DOUBLES_EQUAL(114.0, systemM2.layout.systemDistance.value(), MX_API_EQUALITY_EPSILON);
@@ -254,10 +226,9 @@ TEST(LoadFinaleExport, PageData)
 
     // Measure 5 (measure index 4)
     // <print new-page="yes" page-number="2"/>
-    CHECK(pageM4.isUsed());
-    CHECK(Bool::yes == pageM4.newPage);
-    CHECK(!pageM4.pageLayoutData.isUsed());
-    CHECK(!pageM4.pageLayoutData.margins.isUsed());
+    const auto &pageM4 = score.pages.at(1);
+    CHECK(!score.systems.at(2).layout.isUsed());
+    CHECK(!pageM4.layout.isUsed());
     CHECK(pageM4.pageNumber);
     CHECK("2" == *pageM4.pageNumber);
 
@@ -267,7 +238,7 @@ TEST(LoadFinaleExport, PageData)
     //     <system-distance>114</system-distance>
     //   </system-layout>
     // </print>
-    CHECK(Bool::yes == systemM8.newSystem);
+    const auto &systemM8 = score.systems.at(3);
     CHECK(!systemM8.layout.margins);
     CHECK(systemM8.layout.systemDistance);
     CHECK_DOUBLES_EQUAL(114.0, systemM8.layout.systemDistance.value(), MX_API_EQUALITY_EPSILON);
@@ -276,32 +247,37 @@ TEST(LoadFinaleExport, PageData)
     // Measure 13 (measure index 12)
     // <print new-page="yes" page-number="3">
     //   <page-layout>
-    //     <page-height>1545</page-height>
-    //     <page-width>1194</page-width>
+    //     <page-height>1599</page-height>
+    //     <page-width>1203</page-width>
     //   </page-layout>
     // </print>
-    CHECK(Bool::yes == pageM12.newPage);
-    CHECK(pageM12.pageLayoutData.isUsed());
-    CHECK_DOUBLES_EQUAL(1599.0, pageM12.pageLayoutData.size.value().height, MX_API_EQUALITY_EPSILON);
-    CHECK_DOUBLES_EQUAL(1203.0, pageM12.pageLayoutData.size.value().width, MX_API_EQUALITY_EPSILON);
-    CHECK(!pageM12.pageLayoutData.margins.isUsed());
+    const auto &pageM12 = score.pages.at(2);
+    CHECK(pageM12.layout.isUsed());
+    CHECK_DOUBLES_EQUAL(1599.0, pageM12.layout.size.value().height, MX_API_EQUALITY_EPSILON);
+    CHECK_DOUBLES_EQUAL(1203.0, pageM12.layout.size.value().width, MX_API_EQUALITY_EPSILON);
+    CHECK(!pageM12.layout.margins.isUsed());
     CHECK(pageM12.pageNumber);
     CHECK("3" == *pageM12.pageNumber);
 
     // Measure 22 (measure index 21)
     // <print new-page="yes" page-number="4">
     //   <page-layout>
-    //     <page-height>1545</page-height>
-    //     <page-width>1194</page-width>
+    //     <page-height>1775</page-height>
+    //     <page-width>1776</page-width>
     //   </page-layout>
     // </print>
-    CHECK(Bool::yes == pageM21.newPage);
-    CHECK(pageM21.pageLayoutData.isUsed());
-    CHECK_DOUBLES_EQUAL(1775.0, pageM21.pageLayoutData.size.value().height, MX_API_EQUALITY_EPSILON);
-    CHECK_DOUBLES_EQUAL(1776.0, pageM21.pageLayoutData.size.value().width, MX_API_EQUALITY_EPSILON);
-    CHECK(!pageM21.pageLayoutData.margins.isUsed());
+    const auto &pageM21 = score.pages.at(3);
+    CHECK(pageM21.layout.isUsed());
+    CHECK_DOUBLES_EQUAL(1775.0, pageM21.layout.size.value().height, MX_API_EQUALITY_EPSILON);
+    CHECK_DOUBLES_EQUAL(1776.0, pageM21.layout.size.value().width, MX_API_EQUALITY_EPSILON);
+    CHECK(!pageM21.layout.margins.isUsed());
     CHECK(pageM21.pageNumber);
     CHECK("4" == *pageM21.pageNumber);
+
+    // Measure 31 (measure index 30)
+    const auto &systemM30 = score.systems.at(6);
+    CHECK(systemM30.layout.systemDistance);
+    CHECK_DOUBLES_EQUAL(114.0, systemM30.layout.systemDistance.value(), MX_API_EQUALITY_EPSILON);
 }
 
 #endif

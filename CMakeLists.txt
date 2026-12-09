@@ -301,7 +301,9 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.cpp
-        ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.h)
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.h)
 
     find_package(Threads)
     add_executable(mxtest
@@ -338,6 +340,8 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/apiroundtrip/NotationsOrder.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.h
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.cpp
+        ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.h
         ${PRIVATE_DIR}/mxtest/corert/Compare.cpp
         ${PRIVATE_DIR}/mxtest/corert/Compare.h
         ${PRIVATE_DIR}/mxtest/corert/Fixer.cpp

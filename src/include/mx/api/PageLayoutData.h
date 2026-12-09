@@ -18,7 +18,7 @@ namespace api
 {
 /// A page size and page margins, in tenths. In DefaultsData::pageLayout it sets them for every
 /// page. In PageData it changes them for one page; anything left unset there comes from the
-/// defaults. See "How page layout works" in LayoutData.h.
+/// defaults. See "How page layout works" in SystemData.h.
 class PageLayoutData
 {
   public:

@@ -28,23 +28,6 @@ class StaffData
     // the measures after it. See StaffDetailsData.
     std::vector<StaffDetailsData> staffDetails;
 
-    // The space above this staff for one system, in tenths. It is measured from the bottom line of
-    // the staff above to the top line of this staff. Use it when a system needs spacing that differs
-    // from the score's defaults (DefaultsData::staffDistances). See "How page layout works" in
-    // LayoutData.h.
-    //
-    // The staff above is the staff drawn just above this one in the system, even when it belongs
-    // to another part. For the second staff of a piano part, it is the piano's first staff. For
-    // the first staff of a part, it is the bottom staff of the part above. The top staff of a system
-    // does not have a staff above it, so a value there does not do anything.
-    //
-    // A value covers the whole system that this measure is in, and only that system. It usually
-    // goes in the first measure of the system and is not repeated in the system's other measures.
-    // It does not carry over to the next system; a system without a value uses the defaults.
-    //
-    // Absent means this measure does not set the spacing.
-    std::optional<double> staffDistance;
-
     // The clef changes of this staff in this measure, in tick order.
     std::vector<ClefData> clefs;
 
@@ -91,7 +74,6 @@ inline bool voicesAreEqual(const std::map<int, VoiceData> &l, const std::map<int
 
 MXAPI_EQUALS_BEGIN(StaffData)
 MXAPI_EQUALS_MEMBER(staffDetails)
-MXAPI_EQUALS_MEMBER(staffDistance)
 MXAPI_EQUALS_MEMBER(clefs)
 MXAPI_EQUALS_MEMBER(keys)
 MXAPI_EQUALS_MEMBER(directions)

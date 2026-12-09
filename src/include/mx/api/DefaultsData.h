@@ -37,12 +37,12 @@ MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(LyricFontData);
 
 /// The layout settings for the whole score, along with its default fonts. See "How page layout
-/// works" in LayoutData.h for how these fit together.
+/// works" in SystemData.h for how these fit together.
 ///
-/// These values apply everywhere unless something closer changes them. ScoreData::layout can
-/// change the page and system layout for one page or one system. StaffData::staffDistance can
-/// change the space above a staff for one system. When the change ends, the score goes back to
-/// these values.
+/// These values apply everywhere unless something closer changes them. An entry of
+/// ScoreData::pages or ScoreData::systems can change the layout of one page or one system, and
+/// SystemData::staffDistances can change the space above a staff for one system. When the change
+/// ends, the score goes back to these values.
 ///
 /// This is MusicXML's `<defaults>` element.
 class DefaultsData
@@ -63,7 +63,7 @@ class DefaultsData
 
     /// The number of tenths that equal scalingMillimeters millimeters. Usually 40. A tenth is the
     /// same size everywhere in the score, even next to a staff drawn smaller or larger than normal;
-    /// see "How page layout works" in LayoutData.h.
+    /// see "How page layout works" in SystemData.h.
     Double scalingTenths;
 
     inline Double tenthsPerMillimeter() const
@@ -83,8 +83,8 @@ class DefaultsData
     /// them for one system.
     SystemLayoutData systemLayout;
 
-    /// The space above particular staves, for every system, in tenths. StaffData::staffDistance can
-    /// change an entry for one system. See "How page layout works" in LayoutData.h.
+    /// The space above particular staves, for every system, in tenths. SystemData::staffDistances
+    /// can change an entry for one system. See "How page layout works" in SystemData.h.
     ///
     /// The key is a zero-based staff index within a part, and an entry applies to that staff in every
     /// part that has it. Each entry is measured from the bottom line of the staff above to the top

@@ -42,9 +42,11 @@ namespace mx
 namespace impl
 {
 ScoreWriter::ScoreWriter(const api::ScoreData &inScoreData, DiagnosticsContext diagnostics)
-    : myScoreData{inScoreData}, myDiagnostics{diagnostics}, mySpannerResolver{}, myMutex{}, myOutScorePartwise{}
+    : myScoreData{inScoreData}, myDiagnostics{diagnostics}, mySpannerResolver{}, myPrintLayouts{}, myMutex{},
+      myOutScorePartwise{}
 {
     myScoreData.sort();
+    myPrintLayouts = PrintLayouts{myScoreData, myDiagnostics};
 
     // Resolve after sort() so the resolved spanner object addresses are the
     // ones the measure/note writers will visit.
@@ -500,27 +502,9 @@ core::PartGroup ScoreWriter::makePartGroupStop(const api::PartGroupData &apiGrp)
     return mxGrp;
 }
 
-api::LayoutData ScoreWriter::getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const
+PrintLayout ScoreWriter::getPartLayout(api::MeasureIndex inMeasureIndex, int inPartIndex) const
 {
-    const auto iter = myScoreData.layout.find(inMeasureIndex);
-    if (iter == std::cend(myScoreData.layout))
-    {
-        return api::LayoutData{};
-    }
-
-    auto layout = iter->second;
-    if (inPartIndex == 0)
-    {
-        return layout;
-    }
-
-    // System margins and distances, page layout and page number are written in the top part only.
-    layout.system.layout.margins.reset();
-    layout.system.layout.systemDistance.reset();
-    layout.system.layout.topSystemDistance.reset();
-    layout.page.pageLayoutData = api::PageLayoutData{};
-    layout.page.pageNumber.reset();
-    return layout;
+    return myPrintLayouts.find(inMeasureIndex, inPartIndex);
 }
 } // namespace impl
 } // namespace mx

@@ -364,7 +364,8 @@ public:
     std::vector<PartData> parts;
     std::vector<PartGroupData> partGroups;
     int ticksPerQuarter;
-    std::map<MeasureIndex, LayoutData> layout;
+    std::vector<SystemData> systems;
+    std::vector<PageData> pages;
 };
 ```
 

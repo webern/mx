@@ -289,8 +289,8 @@ TEST(partNameDisplayWithNewSystem, NameDisplayData)
     using namespace mxtest::api::instrument_change_test;
     auto score = makeFluteScore();
     SystemData system;
-    system.newSystem = Bool::yes;
-    score.layout[1].system = system;
+    system.firstMeasureIndex = 1;
+    score.systems.push_back(system);
     NameDisplayData name;
     name.text = "Piccolo";
     score.parts.front().measures.at(1).partNameDisplay = name;

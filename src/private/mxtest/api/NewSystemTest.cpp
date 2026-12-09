@@ -54,8 +54,11 @@ TEST(newSystem, doesItWork)
     pd.measures = measures;
     ScoreData s;
     s.parts.push_back(pd);
-    LayoutData systemBreak{true};
-    const auto addSystemBreak = [&](MeasureIndex measureIndex) { s.layout.emplace(measureIndex, systemBreak); };
+    const auto addSystemBreak = [&](MeasureIndex measureIndex) {
+        SystemData system;
+        system.firstMeasureIndex = measureIndex;
+        s.systems.push_back(system);
+    };
     addSystemBreak(0);
     addSystemBreak(3);
     addSystemBreak(7);
@@ -105,7 +108,8 @@ TEST(newSystem, doesItWork)
         }
     };
 
-    checkNewSystem(0, true);
+    // The first measure always begins a system, so it does not need new-system="yes".
+    checkNewSystem(0, false);
     checkNewSystem(3, true);
     checkNewSystem(7, true);
     checkNewSystem(13, true);
