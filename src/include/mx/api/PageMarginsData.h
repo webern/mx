@@ -16,8 +16,10 @@ namespace mx
 namespace api
 {
 
-/// Page margins are specified separately for odd and even pages. If odd and even pages have the same values,
-/// then then a type of "both" will be used in the produced MusicXML. All values are optional.
+/// The margins of a page, in tenths, given separately for odd and even pages so that a printed
+/// book can have a wider inside margin. For the same margins on every page, set odd and even to
+/// the same value; mx then writes them once, for both. Either can be absent. See "How page layout
+/// works" in LayoutData.h.
 class PageMarginsData
 {
   public:

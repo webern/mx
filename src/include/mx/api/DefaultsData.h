@@ -36,73 +36,34 @@ MXAPI_EQUALS_MEMBER(font)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(LyricFontData);
 
-/// Corresponds to the `<defaults>` element which is part of the
-/// `ScoreHeaderGroup`. Sets the global defaults for the score such as
-/// page size, system spacing, and the all-important `<tenths>` and
-/// `<millimeters>` values.
+/// The layout settings for the whole score, along with its default fonts. See "How page layout
+/// works" in LayoutData.h for how these fit together.
+///
+/// These values apply everywhere unless something closer changes them. ScoreData::layout can
+/// change the page and system layout for one page or one system. StaffData::staffDistance can
+/// change the space above a staff for one system. When the change ends, the score goes back to
+/// these values.
+///
+/// This is MusicXML's `<defaults>` element.
 class DefaultsData
 {
   public:
-    /// Sets the standard staff size for the score, in millimeters.
-    /// However, it does not work the way you might expect. The
-    /// millimeters value cannot be specified independently of the
-    /// tenths value (below). The tenths value says, basically, how
-    /// many tenths of a staff space we are specifying for the scaling
-    /// for. The simplest way to understand this is to set tenths to 40,
-    /// by which you are saying the scale you are providing is for 40
-    /// tenths of a staff space, which is the same as 4 staff spaces,
-    /// with is the same as a normal staff. So if you set tenths to 40,
-    /// then millimeters will specify the size of your staff.
+    /// How big a tenth is on paper. Every layout distance in the score is in tenths of a staff
+    /// space, and this pair turns them into real sizes: scalingMillimeters millimeters equal
+    /// scalingTenths tenths.
     ///
-    /// Here's an example, if I create a default document with Finale
-    /// and export it to MusicXML, it writes this:
+    /// The simplest way to read it is to set scalingTenths to 40, the height of a five-line staff.
+    /// Then scalingMillimeters is the height of a staff. For example, Finale writes 7.2319
+    /// millimeters for 40 tenths, which means its staves are 7.2319 mm tall.
     ///
-    ///
-    ///  <defaults>
-    ///    <scaling>
-    ///      <millimeters>7.2319</millimeters>
-    ///      <tenths>40</tenths>
-    ///      ...
-    ///    </scaling>
-    ///  </defaults>
-    ///
-    /// In this example, Finale is saying that the size of the staff is
-    /// 7.2319 millimeters.
-    ///
-    /// Please note: we plan to provide types for specifying tenths and
-    /// millimeters in the future and this field will experience a
-    /// breaking change: https://github.com/webern/mx/issues/99
-    ///
-    /// Here is the documentation from MusicXML:
-    ///
-    /// The millimeters type is a number representing millimeters. This
-    /// is used in the scaling element to provide a default scaling from
-    /// tenths to physical units.
+    /// Set both values or neither. DOUBLE_UNSPECIFIED (the default) means the score does not give
+    /// a scaling. A later version of mx may give tenths and millimeters their own types; see
+    /// https://github.com/webern/mx/issues/99.
     Double scalingMillimeters;
 
-    /// All measurements in the score are in 'tenths', which is one
-    /// tenth of a staff space. In other words, the size of a staff
-    /// space is 10 `tenths`.
-    ///
-    /// Please note: we plan to provide types for specifying tenths and
-    /// millimeters in the future and this field will experience a
-    /// breaking change: https://github.com/webern/mx/issues/99
-    ///
-    /// Here is the documentation from MusicXML:
-    ///
-    /// The tenths type is a number representing tenths of interline
-    /// staff space (positive or negative). Both integer and decimal
-    /// values are allowed, such as 5 for a half space and 2.5 for a
-    /// quarter space. Interline space is measured from the middle of a
-    /// staff line.
-    ///
-    /// Distances in a MusicXML file are measured in tenths of staff
-    /// space. Tenths are then scaled to millimeters within the scaling
-    /// element, used in the defaults element at the start of a score.
-    /// Individual staves can apply a scaling factor to adjust staff
-    /// size. When a MusicXML element or attribute refers to tenths, it
-    /// means the global tenths defined by the scaling element, not the
-    /// local tenths as adjusted by the staff-size element.
+    /// The number of tenths that equal scalingMillimeters millimeters. Usually 40. A tenth is the
+    /// same size everywhere in the score, even next to a staff drawn smaller or larger than normal;
+    /// see "How page layout works" in LayoutData.h.
     Double scalingTenths;
 
     inline Double tenthsPerMillimeter() const
@@ -115,17 +76,26 @@ class DefaultsData
         return tenthsPerMillimeter() * 25.4;
     }
 
-    /// Page layout. Note all members of PageLayoutData are optional.
+    /// The page size and margins for every page. PageData can change them for one page.
     PageLayoutData pageLayout;
 
-    /// System layout. Note all members of SystemLayoutData are optional.
+    /// The system margins and the space above each system, for every system. SystemData can change
+    /// them for one system.
     SystemLayoutData systemLayout;
 
-    /// The score-wide default space above a staff, in tenths: from the bottom line of the staff
-    /// above to the top line of this one. Keyed by zero-based staff index, it applies to that staff
-    /// in every part. Sparse: it holds only the staves that the score gives a default, e.g. key 0
-    /// for the space above each part's top staff, or key 2 for extra room above an organ's pedal
-    /// staff. Any system can override an entry; see StaffData::staffDistance.
+    /// The space above particular staves, for every system, in tenths. StaffData::staffDistance can
+    /// change an entry for one system. See "How page layout works" in LayoutData.h.
+    ///
+    /// The key is a zero-based staff index within a part, and an entry applies to that staff in every
+    /// part that has it. Each entry is measured from the bottom line of the staff above to the top
+    /// line of the keyed staff. Only the staves that the score gives a spacing are here.
+    ///
+    /// Key 0 is the space above the first staff of every part. The staff above it is the last staff
+    /// of the part above, so key 0 is the gap between two instruments. The top part of a system
+    /// does not have a staff above it, so it does not use key 0.
+    ///
+    /// Key 1 and higher are spaces inside a part. For example, key 1 is the space between the first
+    /// and second staves of every part that has two or more, such as a piano.
     std::map<int, double> staffDistances;
 
     std::vector<AppearanceData> appearance;

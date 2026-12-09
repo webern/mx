@@ -14,7 +14,7 @@ namespace mx
 namespace api
 {
 
-/// Left, right, top, bottom. Measurements are in tenths.
+/// The four margins of a page, in tenths, measured in from each edge of the page.
 class MarginsData
 {
   public:
