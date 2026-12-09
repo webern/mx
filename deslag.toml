@@ -55,6 +55,8 @@ load-bearing = 'say it in plain English, such as "important", "fundamental" or "
 byte-identical = 'say "identical", or name the check that shows it'
 knob = "use the correct term for what it is instead, such as argument, parameter, attribute, field or constant"
 knobs = "use the correct term for what they are instead, such as arguments, parameters, attributes, fields or constants"
+pin = "do not use the word 'pin' when you mean specify, list, lock, hold, allow, disallow, block, include, exclude, etc. use a word more expressive and precise about what is being done"
+pins = "do not use the word 'pins' when you mean specifies, lists, locks, holds, allows, disallows, blocks, includes, excludes, etc. use a word more expressive and precise about what is being done"
 
 # The longest a paragraph or list item may be.
 [md.lints.density]
