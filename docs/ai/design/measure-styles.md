@@ -270,4 +270,4 @@ feature. Each one that passes `make api-roundtrip` is pinned in `roundtrip-basel
 
 One pull request adds `MeasureRepeatData`, `SlashNotation.h`, the two `StaffData` fields,
 `MeasureData::multiMeasureRestStaffIndex`, the reader and writer, the unit tests and the round-trip
-pins.
+baseline entries.

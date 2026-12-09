@@ -230,7 +230,7 @@ only.
 
 1. One PR: this doc, `src/private/mxtest/apiroundtrip/Divisions.cpp` and its header, the unit
    tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
-   `mxtest-api-roundtrip`, and pins for the corpus files that pass.
+   `mxtest-api-roundtrip`, and baseline entries for the corpus files that pass.
 2. The #590 fix: mx converts direction and harmony offsets to the score's ticks on read, the
    product test asserts a pass, and the files that then pass are pinned.
 

@@ -239,18 +239,18 @@ words, and `time-only` lists with more than one pass.
 
 ## Plan
 
-Three PRs, each passing `make test-all` and `make fmt-check`, each pinning what it unblocks in
+Three PRs, each passing `make test-all` and `make fmt-check`, each adding what it unblocks to
 `roundtrip-baseline.txt`.
 
 1. Players: `PlayerData.h`, `PartData::players`, read and write `<player>`, and the write cursor's
-   player ids. Pins `synthetic/player.4.0.xml` and `synthetic/player-name.4.0.xml`.
+   player ids. Adds `synthetic/player.4.0.xml` and `synthetic/player-name.4.0.xml` to the baseline.
 2. Note instructions: `ListeningData.h` with `AssessData`, `WaitData`, `OtherListeningData` and
    `ListenData`, the `passes` and `player` helpers, and `NoteData::listen`. Repairs the `assess`,
-   `wait` and `other-listen` fixtures and pins them with `synthetic/listen.4.0.xml`.
+   `wait` and `other-listen` fixtures and adds them to the baseline with `synthetic/listen.4.0.xml`.
 3. Listening changes: `SyncType`, `SyncData`, `ListeningData`, `DirectionData::listening`, the
    standalone `<listening>` read and write, and the `isListening()` skip sites. Repairs the `sync`
    and `other-listening` fixtures, adds `data/custom/score-following.musicxml` (bumping the pinned
-   count in `CoreRoundtripTest.cpp`), and pins them with `synthetic/listening.4.0.xml`.
+   count in `CoreRoundtripTest.cpp`); baseline: these and `synthetic/listening.4.0.xml`.
 
 Each PR adds api tests in `src/private/mxtest/api/ScoreFollowingApiTest.cpp` for authoring, the
 diagnostics above, and the read of each fixture.
