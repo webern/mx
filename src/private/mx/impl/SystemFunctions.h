@@ -77,8 +77,10 @@ class PrintLayouts
 
 // Reads ScoreData::systems and ScoreData::pages from the <print> elements of the parts.
 // inPartwiseParts holds the MusicXML part of each entry of ioScore.parts, in the same order, and
-// ioScore.parts must already be read. The breaks, system layout, page layout and page number come
-// from the top part, and each part gives its own staff distances.
+// ioScore.parts must already be read. The breaks come from the top part, and a lower part whose
+// breaks differ is reported. The system layout, page layout and page number of a measure come from
+// the first part that has them, because a program may leave them out of a hidden top part, and a
+// part that disagrees is reported. Each part gives its own staff distances.
 void readSystemsAndPages(const std::vector<const core::PartwisePart *> &inPartwiseParts, api::ScoreData &ioScore,
                          const DiagnosticsContext &inDiagnostics);
 

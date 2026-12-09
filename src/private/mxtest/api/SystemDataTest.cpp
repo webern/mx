@@ -138,32 +138,49 @@ inline ScoreData read(const std::string &inXml, Diagnostics &ioDiagnostics)
     return score.ok() ? score.value() : ScoreData{};
 }
 
-// A one-part score of three measures whose measures begin with inPrints, one for each measure. An
-// empty string means the measure does not have a <print>.
-inline std::string makeXml(const std::vector<std::string> &inPrints)
+// One part of a score for makePartsXml: its ID, and the <print> each of its measures begins with.
+// An empty string means the measure does not have a <print>.
+struct XmlPart
+{
+    std::string id;
+    std::vector<std::string> prints;
+};
+
+// A score with the given parts, each measure holding one whole note.
+inline std::string makePartsXml(const std::vector<XmlPart> &inParts)
 {
     std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
-<score-partwise version="4.0">
-  <part-list>
-    <score-part id="P1">
-      <part-name>Flute</part-name>
-    </score-part>
-  </part-list>
-  <part id="P1">)";
-    int number = 1;
-    for (const auto &print : inPrints)
+<score-partwise version="4.0"><part-list>)";
+    for (const auto &part : inParts)
     {
-        xml += "<measure number=\"" + std::to_string(number) + "\">" + print;
-        if (number == 1)
-        {
-            xml += "<attributes><divisions>1</divisions></attributes>";
-        }
-        xml += "<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice>"
-               "<type>whole</type></note></measure>";
-        ++number;
+        xml += "<score-part id=\"" + part.id + "\"><part-name>" + part.id + "</part-name></score-part>";
     }
-    xml += "</part></score-partwise>";
+    xml += "</part-list>";
+    for (const auto &part : inParts)
+    {
+        xml += "<part id=\"" + part.id + "\">";
+        int number = 1;
+        for (const auto &print : part.prints)
+        {
+            xml += "<measure number=\"" + std::to_string(number) + "\">" + print;
+            if (number == 1)
+            {
+                xml += "<attributes><divisions>1</divisions></attributes>";
+            }
+            xml += "<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice>"
+                   "<type>whole</type></note></measure>";
+            ++number;
+        }
+        xml += "</part>";
+    }
+    xml += "</score-partwise>";
     return xml;
+}
+
+// A one-part score, part "P1", whose measures begin with inPrints.
+inline std::string makeXml(const std::vector<std::string> &inPrints)
+{
+    return makePartsXml({XmlPart{"P1", inPrints}});
 }
 } // namespace systemDataTest
 
@@ -313,6 +330,7 @@ TEST(duplicateWrite, SystemData)
     CHECK_EQUAL(2, countDiagnostics(diagnostics, DiagnosticCode::valueAdjusted, Severity::warning, "written as one"));
     CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "system-distance"));
     CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "page-number"));
+    CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "keepTogether"));
 
     auto expected = system(1, true);
     expected.layout.systemDistance = 20.0;
@@ -508,6 +526,123 @@ TEST(pageBreakRead, SystemData)
     CHECK(score.systems == (std::vector<SystemData>{system(0), expected}));
     CHECK(score.pages == (std::vector<PageData>{page(1, "2")}));
     CHECK(diagnostics.all().empty());
+}
+
+T_END;
+
+// A staff index is checked against the most staves that any measure of the part has, which is the
+// staff count the part is written with.
+TEST(staffCountOfPartWrite, SystemData)
+{
+    using namespace systemDataTest;
+    auto in = makeScore(2);
+    in.parts.front().measures.at(1).staves.push_back(in.parts.front().measures.at(1).staves.front());
+    auto sys = system(0);
+    sys.staffDistances["P1"][1] = 75.0;
+    in.systems = {sys};
+
+    Diagnostics diagnostics;
+    const auto written = write(in, diagnostics);
+    REQUIRE(written.has_value());
+    CHECK_EQUAL(0, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error));
+    const auto *print = findPrint(*written, 0, 0);
+    REQUIRE(print != nullptr);
+    REQUIRE(print->layout().staffLayout().size() == 1);
+    REQUIRE(print->layout().staffLayout().front().number().has_value());
+    CHECK_EQUAL(2, print->layout().staffLayout().front().number()->value());
+}
+
+T_END;
+
+// new-system="no" on the first measure of a system does not mean anything there, so it is not read.
+TEST(keepTogetherOnFirstMeasureRead, SystemData)
+{
+    using namespace systemDataTest;
+    Diagnostics diagnostics;
+    const auto score = read(makeXml({R"(<print new-system="no"/>)", "", ""}), diagnostics);
+    CHECK(score.systems.empty());
+    CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "first measure"));
+}
+
+T_END;
+
+// A program may leave the system layout and page number out of a hidden top part and write them in
+// the first part that is shown. They are read from the first part that has them.
+TEST(scoreLayoutFromLowerPartRead, SystemData)
+{
+    using namespace systemDataTest;
+    Diagnostics diagnostics;
+    const auto score = read(makePartsXml({XmlPart{"P1", {"", R"(<print new-system="yes"/>)"}},
+                                          XmlPart{"P2",
+                                                  {R"(<print page-number="2"><system-layout><top-system-distance>230)"
+                                                   R"(</top-system-distance></system-layout></print>)",
+                                                   R"(<print new-system="yes"/>)"}}}),
+                            diagnostics);
+    auto first = system(0);
+    first.layout.topSystemDistance = 230.0;
+    CHECK(score.systems == (std::vector<SystemData>{first, system(1)}));
+    CHECK(score.pages == (std::vector<PageData>{page(0, "2")}));
+    CHECK(diagnostics.all().empty());
+}
+
+T_END;
+
+// When two parts give different system layouts for one measure, the first is read and the other
+// is reported.
+TEST(scoreLayoutDisagreesRead, SystemData)
+{
+    using namespace systemDataTest;
+    Diagnostics diagnostics;
+    const auto score = read(makePartsXml({XmlPart{"P1",
+                                                  {R"(<print><system-layout><system-distance>90)"
+                                                   R"(</system-distance></system-layout></print>)"}},
+                                          XmlPart{"P2",
+                                                  {R"(<print><system-layout><system-distance>95)"
+                                                   R"(</system-distance></system-layout></print>)"}}}),
+                            diagnostics);
+    REQUIRE(score.systems.size() == 1);
+    REQUIRE(score.systems.front().layout.systemDistance.has_value());
+    CHECK_DOUBLES_EQUAL(90.0, *score.systems.front().layout.systemDistance, 0.0001);
+    CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "system-layout"));
+}
+
+T_END;
+
+// The breaks come from the top part. A lower part with other breaks is reported.
+TEST(lowerPartBreaksDifferRead, SystemData)
+{
+    using namespace systemDataTest;
+    Diagnostics diagnostics;
+    const auto score = read(makePartsXml({XmlPart{"P1", {"", "", R"(<print new-page="yes"/>)"}},
+                                          XmlPart{"P2", {"", R"(<print new-system="yes"/>)", ""}}}),
+                            diagnostics);
+    CHECK(score.systems == (std::vector<SystemData>{system(0), system(2)}));
+    CHECK(score.pages == (std::vector<PageData>{page(2)}));
+    CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error, "part 2 has a"));
+    CHECK_EQUAL(
+        2, countDiagnostics(diagnostics, DiagnosticCode::valueAdjusted, Severity::warning, "part 2 does not have"));
+}
+
+T_END;
+
+// Two <score-part> elements that share an ID are both read, from the first <part> with that ID. Their
+// staff distances go under one key, and the second value is reported.
+TEST(sharedPartIdRead, SystemData)
+{
+    using namespace systemDataTest;
+    Diagnostics diagnostics;
+    const auto score = read(makePartsXml({XmlPart{"P1",
+                                                  {R"(<print><staff-layout><staff-distance>70)"
+                                                   R"(</staff-distance></staff-layout></print>)"}},
+                                          XmlPart{"P1",
+                                                  {R"(<print><staff-layout><staff-distance>80)"
+                                                   R"(</staff-distance></staff-layout></print>)"}}}),
+                            diagnostics);
+    REQUIRE(score.parts.size() == 2);
+    REQUIRE(score.systems.size() == 1);
+    CHECK(score.systems.front().staffDistances == (std::map<std::string, std::map<int, double>>{{"P1", {{0, 70.0}}}}));
+    CHECK_EQUAL(1, countDiagnostics(diagnostics, DiagnosticCode::droppedData, Severity::error,
+                                    "more than one part has the ID"));
 }
 
 T_END;

@@ -82,13 +82,18 @@ std::vector<std::string> systemFunctionsMergeSystem(api::SystemData &ioEarlier, 
             const auto found = earlierDistances.find(staffIndex);
             if (found != earlierDistances.cend() && found->second != distance)
             {
-                conflicts.emplace_back("the staff distance of staff index " + std::to_string(staffIndex) +
-                                       " of part \"" + partId + "\"");
+                std::string name = "the staff distance of staff index " + std::to_string(staffIndex);
+                name += " of part \"" + partId + "\"";
+                conflicts.push_back(std::move(name));
             }
             earlierDistances[staffIndex] = distance;
         }
     }
-    ioEarlier.keepTogether = ioEarlier.keepTogether || inLater.keepTogether;
+    if (ioEarlier.keepTogether != inLater.keepTogether)
+    {
+        conflicts.emplace_back("keepTogether");
+    }
+    ioEarlier.keepTogether = inLater.keepTogether;
     return conflicts;
 }
 
@@ -127,10 +132,10 @@ std::vector<T> systemFunctionsRepair(std::vector<T> inItems, int inMeasureCount,
         {
             return false;
         }
+        std::string message = "a " + inWhat + " begins at measure index ";
+        message += std::to_string(inItem.firstMeasureIndex) + ", which the score does not have; it is not written";
         inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
-                             systemFunctionsMeasureLocation(-1, inItem.firstMeasureIndex),
-                             "a " + inWhat + " begins at measure index " + std::to_string(inItem.firstMeasureIndex) +
-                                 ", which the score does not have; it is not written");
+                             systemFunctionsMeasureLocation(-1, inItem.firstMeasureIndex), std::move(message));
         return true;
     };
     inItems.erase(std::remove_if(inItems.begin(), inItems.end(), isOutside), inItems.end());
@@ -155,14 +160,13 @@ std::vector<T> systemFunctionsRepair(std::vector<T> inItems, int inMeasureCount,
         }
         const auto measureIndex = item.firstMeasureIndex;
         const auto location = systemFunctionsMeasureLocation(-1, measureIndex);
+        const std::string where = "two " + inWhat + "s at measure index " + std::to_string(measureIndex);
         inDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, location,
-                             "two " + inWhat + "s begin at measure index " + std::to_string(measureIndex) +
-                                 "; they are written as one");
+                             where + " are written as one");
         for (const auto &name : inMerge(merged.back(), item))
         {
-            inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
-                                 "two " + inWhat + "s at measure index " + std::to_string(measureIndex) +
-                                     " both set " + name + "; the later value is written");
+            const std::string message = where + " both set " + name + "; the later value is written";
+            inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location, message);
         }
     }
     return merged;
@@ -211,11 +215,10 @@ PrintLayouts::PrintLayouts(const api::ScoreData &inScore, const DiagnosticsConte
         const auto first = page.firstMeasureIndex;
         if (first > 0 && systemStarts.count(first) == 0)
         {
+            std::string message = "the page at measure index " + std::to_string(first);
+            message += " does not begin with a listed system; it also begins a system, which uses the defaults";
             inDiagnostics.report(api::Severity::warning, api::DiagnosticCode::specConflict,
-                                 systemFunctionsMeasureLocation(-1, first),
-                                 "the page at measure index " + std::to_string(first) +
-                                     " does not begin with a listed system; it also begins a system, which uses the "
-                                     "defaults");
+                                 systemFunctionsMeasureLocation(-1, first), std::move(message));
         }
         auto &layout = myScoreLayouts[first];
         layout.newPage = first > 0;
@@ -244,35 +247,33 @@ PrintLayouts::PrintLayouts(const api::ScoreData &inScore, const DiagnosticsConte
             const auto found = partIndexes.find(partId);
             if (found == partIndexes.cend())
             {
+                std::string message = "the staff distances of the system at measure index " + std::to_string(first);
+                message += " name part \"" + partId + "\", which no part has; they are not written";
                 inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
-                                     systemFunctionsMeasureLocation(-1, first),
-                                     "the staff distances of the system at measure index " + std::to_string(first) +
-                                         " name part \"" + partId + "\", which no part has; they are not written");
+                                     systemFunctionsMeasureLocation(-1, first), std::move(message));
                 continue;
             }
             const int partIndex = found->second;
             if (sharedIds.count(partId) > 0 && reportedSharedIds.insert(partId).second)
             {
+                std::string message = "more than one part has the ID \"" + partId;
+                message += "\"; its staff distances are written in the first of them";
                 inDiagnostics.report(api::Severity::warning, api::DiagnosticCode::duplicateId,
-                                     systemFunctionsMeasureLocation(partIndex, first),
-                                     "more than one part has the ID \"" + partId +
-                                         "\"; its staff distances are written in the first of them");
+                                     systemFunctionsMeasureLocation(partIndex, first), std::move(message));
             }
-            const auto &part = inScore.parts[static_cast<size_t>(partIndex)];
-            const auto staffCount =
-                first < static_cast<int>(part.measures.size())
-                    ? static_cast<int>(part.measures[static_cast<size_t>(first)].staves.size())
-                    : 0;
+            // A part is written with the most staves that any of its measures has.
+            const int staffCount = inScore.parts[static_cast<size_t>(partIndex)].getNumStaves();
             for (const auto &[staffIndex, distance] : distances)
             {
                 if (staffIndex < 0 || staffIndex >= staffCount)
                 {
                     auto location = systemFunctionsMeasureLocation(partIndex, first);
                     location.staffIndex = staffIndex;
+                    std::string message = "part \"" + partId + "\" does not have staff index ";
+                    message += std::to_string(staffIndex) + "; its staff distance in the system at measure index ";
+                    message += std::to_string(first) + " is not written";
                     inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
-                                         "part \"" + partId + "\" does not have staff index " +
-                                             std::to_string(staffIndex) + " at measure index " +
-                                             std::to_string(first) + "; its staff distance is not written");
+                                         std::move(message));
                     continue;
                 }
                 myStaffDistances[{partIndex, first}][staffIndex] = distance;
@@ -364,8 +365,8 @@ api::PageLayoutData systemFunctionsReadPageLayout(const core::PageLayout &inPage
     return out;
 }
 
-// What the <print> elements of one measure of the top part say about systems and pages.
-struct SystemFunctionsTopMeasure
+// What the <print> elements of one measure of one part say about systems and pages.
+struct SystemFunctionsMeasurePrints
 {
     bool newSystem = false;
     bool newPage = false;
@@ -375,12 +376,12 @@ struct SystemFunctionsTopMeasure
     std::optional<std::string> pageNumber;
 };
 
-SystemFunctionsTopMeasure systemFunctionsReadTopMeasure(const core::PartwiseMeasure &inMeasure,
-                                                        api::MeasureIndex inMeasureIndex,
-                                                        const DiagnosticsContext &inDiagnostics)
+SystemFunctionsMeasurePrints systemFunctionsReadMeasurePrints(const core::PartwiseMeasure &inMeasure, int inPartIndex,
+                                                              api::MeasureIndex inMeasureIndex,
+                                                              const DiagnosticsContext &inDiagnostics)
 {
-    SystemFunctionsTopMeasure out;
-    const auto location = systemFunctionsMeasureLocation(0, inMeasureIndex);
+    SystemFunctionsMeasurePrints out;
+    const auto location = systemFunctionsMeasureLocation(inPartIndex, inMeasureIndex);
     for (const auto &mdc : inMeasure.musicData())
     {
         if (!mdc.isPrint())
@@ -460,15 +461,12 @@ void systemFunctionsReadStaffDistances(const core::PartwisePart &inPart, int inP
                                        const DiagnosticsContext &inDiagnostics)
 {
     const auto &partId = inPartData.uniqueId;
+    const int staffCount = inPartData.getNumStaves();
     api::MeasureIndex measureIndex = 0;
     for (const auto &measure : inPart.measure())
     {
         const auto location = systemFunctionsMeasureLocation(inPartIndex, measureIndex);
         const int systemIndex = systemFunctionsFindSystem(ioSystems, measureIndex);
-        const int staffCount =
-            static_cast<size_t>(measureIndex) < inPartData.measures.size()
-                ? static_cast<int>(inPartData.measures[static_cast<size_t>(measureIndex)].staves.size())
-                : 0;
         for (const auto &mdc : measure.musicData())
         {
             if (!mdc.isPrint())
@@ -486,17 +484,19 @@ void systemFunctionsReadStaffDistances(const core::PartwisePart &inPart, int inP
                 const int staffNumber = staffLayout.number().has_value() ? staffLayout.number()->value() : 1;
                 if (systemIndex < 0)
                 {
+                    std::string message = "the staff-distance of staff " + std::to_string(staffNumber);
+                    message += " is in a measure that does not begin a system; it is not read";
                     inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
-                                         "the staff-distance of staff " + std::to_string(staffNumber) +
-                                             " is in a measure that does not begin a system; it is not read");
+                                         std::move(message));
                     continue;
                 }
                 const int staffIndex = staffNumber - 1;
                 if (staffIndex < 0 || staffIndex >= staffCount)
                 {
+                    std::string message = "staff-layout number " + std::to_string(staffNumber);
+                    message += " is above the part's staff count; its staff-distance is not read";
                     inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
-                                         "staff-layout number " + std::to_string(staffNumber) +
-                                             " is above the part's staff count; its staff-distance is not read");
+                                         std::move(message));
                     continue;
                 }
 
@@ -504,13 +504,20 @@ void systemFunctionsReadStaffDistances(const core::PartwisePart &inPart, int inP
                 const auto reader = ioReaders.find(key);
                 if (reader != ioReaders.cend())
                 {
-                    const auto message =
-                        reader->second == inPartIndex
-                            ? "a measure has more than one staff-distance for staff " + std::to_string(staffNumber) +
-                                  "; only the last is read"
-                            : "more than one part has the ID \"" + partId + "\"; the staff-distance of staff " +
-                                  std::to_string(staffNumber) + " is read from the last of them";
-                    inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location, message);
+                    const std::string staffText = std::to_string(staffNumber);
+                    std::string message;
+                    if (reader->second == inPartIndex)
+                    {
+                        message = "a measure has more than one staff-distance for staff " + staffText;
+                        message += "; only the last is read";
+                    }
+                    else
+                    {
+                        message = "more than one part has the ID \"" + partId + "\"; the staff-distance of staff ";
+                        message += staffText + " is read from the last of them";
+                    }
+                    inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
+                                         std::move(message));
                 }
                 ioReaders[key] = inPartIndex;
                 auto &system = ioSystems[static_cast<size_t>(systemIndex)];
@@ -519,6 +526,75 @@ void systemFunctionsReadStaffDistances(const core::PartwisePart &inPart, int inP
         }
         ++measureIndex;
     }
+}
+
+// Reports where a lower part's breaks at one measure differ from the top part's, which are the
+// ones read. The first measure always begins a system and a page, so its breaks are not compared.
+void systemFunctionsCompareBreaks(const SystemFunctionsMeasurePrints &inTop,
+                                  const SystemFunctionsMeasurePrints &inLower, int inPartIndex,
+                                  api::MeasureIndex inMeasureIndex, const DiagnosticsContext &inDiagnostics)
+{
+    if (inMeasureIndex == 0)
+    {
+        return;
+    }
+    const auto location = systemFunctionsMeasureLocation(inPartIndex, inMeasureIndex);
+    const std::string part = "part " + std::to_string(inPartIndex + 1);
+    const auto compare = [&](bool inTopHas, bool inLowerHas, const std::string &inWhat) {
+        if (inLowerHas && !inTopHas)
+        {
+            std::string message = part + " has a " + inWhat;
+            message += " that the top part does not have; the top part's breaks are read";
+            inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location, std::move(message));
+        }
+        else if (inTopHas && !inLowerHas)
+        {
+            std::string message = part + " does not have the " + inWhat;
+            message += " of the top part; the top part's breaks are read";
+            inDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, location,
+                                 std::move(message));
+        }
+    };
+    compare(inTop.newSystem || inTop.newPage, inLower.newSystem || inLower.newPage, "system break");
+    compare(inTop.newPage, inLower.newPage, "page break");
+}
+
+// Takes ioValue from inLower when ioValue is empty, and reports a lower part whose value differs.
+template <typename T>
+void systemFunctionsTakeValue(std::optional<T> &ioValue, const std::optional<T> &inLower, int inPartIndex,
+                              api::MeasureIndex inMeasureIndex, const std::string &inName,
+                              const DiagnosticsContext &inDiagnostics)
+{
+    if (!inLower.has_value())
+    {
+        return;
+    }
+    if (!ioValue.has_value())
+    {
+        ioValue = inLower;
+        return;
+    }
+    if (!(*ioValue == *inLower))
+    {
+        std::string message = "the " + inName + " of part " + std::to_string(inPartIndex + 1);
+        message += " differs from the one in a part above it; the first one is read";
+        inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
+                             systemFunctionsMeasureLocation(inPartIndex, inMeasureIndex), std::move(message));
+    }
+}
+
+// Fills the system layout, page layout and page number of ioScore from a lower part's measure
+// where an upper part does not have them.
+void systemFunctionsTakeScoreLayout(SystemFunctionsMeasurePrints &ioScore, const SystemFunctionsMeasurePrints &inLower,
+                                    int inPartIndex, api::MeasureIndex inMeasureIndex,
+                                    const DiagnosticsContext &inDiagnostics)
+{
+    systemFunctionsTakeValue(ioScore.systemLayout, inLower.systemLayout, inPartIndex, inMeasureIndex, "system-layout",
+                             inDiagnostics);
+    systemFunctionsTakeValue(ioScore.pageLayout, inLower.pageLayout, inPartIndex, inMeasureIndex, "page-layout",
+                             inDiagnostics);
+    systemFunctionsTakeValue(ioScore.pageNumber, inLower.pageNumber, inPartIndex, inMeasureIndex, "page-number",
+                             inDiagnostics);
 }
 
 void readSystemsAndPages(const std::vector<const core::PartwisePart *> &inPartwiseParts, api::ScoreData &ioScore,
@@ -531,16 +607,38 @@ void readSystemsAndPages(const std::vector<const core::PartwisePart *> &inPartwi
         return;
     }
 
-    std::vector<SystemFunctionsTopMeasure> topMeasures;
-    api::MeasureIndex measureIndex = 0;
-    for (const auto &measure : inPartwiseParts.front()->measure())
+    std::vector<std::vector<SystemFunctionsMeasurePrints>> partMeasures;
+    for (size_t p = 0; p < inPartwiseParts.size(); ++p)
     {
-        topMeasures.push_back(systemFunctionsReadTopMeasure(measure, measureIndex, inDiagnostics));
-        ++measureIndex;
+        auto &measures = partMeasures.emplace_back();
+        api::MeasureIndex measureIndex = 0;
+        for (const auto &measure : inPartwiseParts[p]->measure())
+        {
+            measures.push_back(
+                systemFunctionsReadMeasurePrints(measure, static_cast<int>(p), measureIndex, inDiagnostics));
+            ++measureIndex;
+        }
     }
-    if (topMeasures.empty())
+    if (partMeasures.front().empty())
     {
         return;
+    }
+
+    // The breaks come from the top part. The system layout, page layout and page number of a
+    // measure come from the first part that has them, because a program may leave them out of a
+    // hidden top part.
+    auto topMeasures = partMeasures.front();
+    for (size_t p = 1; p < partMeasures.size(); ++p)
+    {
+        const auto partIndex = static_cast<int>(p);
+        const auto measureCount = std::min(partMeasures[p].size(), topMeasures.size());
+        for (size_t m = 0; m < measureCount; ++m)
+        {
+            systemFunctionsCompareBreaks(topMeasures[m], partMeasures[p][m], partIndex, static_cast<int>(m),
+                                         inDiagnostics);
+            systemFunctionsTakeScoreLayout(topMeasures[m], partMeasures[p][m], partIndex, static_cast<int>(m),
+                                           inDiagnostics);
+        }
     }
 
     // Measure 0 begins the first system and the first page. A break there does not change anything.
@@ -607,10 +705,10 @@ void readSystemsAndPages(const std::vector<const core::PartwisePart *> &inPartwi
         }
         else if (keepCount > 0)
         {
+            std::string message = "only some measures of the system at measure index " + std::to_string(first);
+            message += " have new-system=\"no\"; they are not read";
             inDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData,
-                                 systemFunctionsMeasureLocation(0, first),
-                                 "only some measures of the system at measure index " + std::to_string(first) +
-                                     " have new-system=\"no\"; they are not read");
+                                 systemFunctionsMeasureLocation(0, first), std::move(message));
         }
         if (topMeasures[static_cast<size_t>(first)].keepTogether)
         {

@@ -50,6 +50,10 @@ class PageData
 
     /// The page number to show on this page, for example "iv" or "12". Absent means the score does
     /// not give one, and the program that lays out the score numbers the page itself.
+    ///
+    /// On the first page, mx writes the number in the first measure without a page break, as many
+    /// programs do. MusicXML says that a page number is used only where a new page begins, so a
+    /// program that follows it closely may ignore the first page's number.
     std::optional<std::string> pageNumber;
 };
 

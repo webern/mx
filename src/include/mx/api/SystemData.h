@@ -61,10 +61,16 @@ namespace api
 // -----------------
 //
 // ScoreData::systems lists the systems of the score in measure order. Each SystemData names the
-// measure where its system begins, and the system runs up to the next system's first measure, or
-// to the end of the score. When the list begins with a system at measure 0, systems[2] is the third
-// system. To find the system that a measure is on, take the last system that begins at or before
-// it.
+// measure where its system begins, and the system ends at the next listed system at the latest, or
+// at the end of the score. To find the listed system that a measure belongs to, take the last system
+// that begins at or before it.
+//
+// A listed system is a line break that the score asks for, not a promise that its measures fit on
+// one line. The program that lays out the score may still break a long system into several lines.
+// The system's layout and staff distances then apply to the first of those lines only, and the
+// lines after it use the defaults. Set SystemData::keepTogether to ask for one line. When every
+// listed system fits on its line and the list begins at measure 0, systems[2] is the third line of
+// music in the score.
 //
 // ScoreData::pages lists the pages the same way. Each page should begin with the first measure of a
 // listed system, so that a page break is also a line break that the systems list shows.
@@ -96,9 +102,11 @@ namespace api
 // with `new-system="yes"` or `new-page="yes"`, and that `<print>` also holds the layout changes for
 // that system or page.
 //
-// mx writes the breaks into every part. It writes the system layout, the page layout and the page
-// number into the top part only, as MusicXML suggests, and reads them from there. It writes each
-// part's staff distances into the `<print>` of that part, as `<staff-layout>` elements.
+// mx writes the breaks into every part and reads them from the top part. It writes the system
+// layout, the page layout and the page number into the top part only. MusicXML suggests the first
+// part that is shown, and some programs leave them out of a hidden top part, so mx reads each of
+// them from the first part that has it. It writes each part's staff distances into the `<print>`
+// of that part, as `<staff-layout>` elements.
 
 /// One system of the score: a line of music across the page, and the changes to its layout. The
 /// changes apply to this system only, and the next system goes back to the defaults. See "How page
@@ -131,7 +139,9 @@ class SystemData
     /// or less room than DefaultsData::staffDistances gives them.
     ///
     /// The outer key names the part by its ID, PartData::uniqueId, so the spacing stays with its
-    /// instrument when parts are added or removed. The inner map has the same shape as
+    /// instrument when parts are added or removed. For this to work, give every part an ID that no
+    /// other part has. A part ID that several parts share sets the spacing of the first of them only.
+    /// The inner map has the same shape as
     /// DefaultsData::staffDistances, for that one part: a zero-based staff index within the part,
     /// to the space from the bottom line of the staff above to the top line of that staff.
     ///

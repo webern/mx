@@ -44,7 +44,9 @@ inline bool comparesEqual(const std::string &inExpected, const std::string &inAc
 }
 } // namespace systemBreaksCompareTest
 
-// A break on the first measure is removed, and so is the <print> it leaves empty.
+// A break on the first measure is removed, and so is the <print> it leaves empty. MusicXML uses a
+// page-number only with new-page="yes", so the last pair differs in meaning: mx writes the first
+// page's number without the break, as many programs do, and the comparison accepts that.
 TEST(firstMeasureBreak, SystemBreaksCompare)
 {
     using namespace systemBreaksCompareTest;
