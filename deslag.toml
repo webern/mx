@@ -17,7 +17,7 @@ exclude = [
 
 # The byte budget.
 [md.lints.max_size_bytes]
-value = 24000
+value = 16000
 
 # The limit on bold, italics and ALL CAPS.
 [md.lints.max_emphasis]
@@ -84,6 +84,13 @@ heading = "Repository layout"
 max_entries = 30
 max_width = 100
 min_entries = 5
+
+# The systems design needs room for its code samples and alternatives.
+[[md.overrides]]
+globs = ["/docs/ai/design/systems.md"]
+
+[md.overrides.lints.max_size_bytes]
+value = 24000
 
 # mx::api headers and sources. Generated code (src/private/mx/core/generated) is
 # never onboarded.
