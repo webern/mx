@@ -122,15 +122,10 @@ class DefaultsData
     SystemLayoutData systemLayout;
 
     /// The score-wide default space above a staff, in tenths: from the bottom line of the staff
-    /// above to the top line of this one. Any system can override it; see StaffData::staffDistance.
-    /// It holds a staff layout that does not name a staff. MusicXML reads that as staff 1, but mx
-    /// keeps it apart from staffDistances so it is written back unchanged, without a number.
-    OptionalDouble staffDistance;
-
-    /// Score-wide defaults for particular staves, keyed by zero-based staff index, in tenths: the
-    /// space above the keyed staff, in every part. Sparse: it holds only the staves that the score
-    /// gives their own spacing, e.g. extra room above an organ's pedal staff, and is normally
-    /// empty. Any system can override an entry; see StaffData::staffDistance.
+    /// above to the top line of this one. Keyed by zero-based staff index, it applies to that staff
+    /// in every part. Sparse: it holds only the staves that the score gives a default, e.g. key 0
+    /// for the space above each part's top staff, or key 2 for extra room above an organ's pedal
+    /// staff. Any system can override an entry; see StaffData::staffDistance.
     std::map<int, double> staffDistances;
 
     std::vector<AppearanceData> appearance;
@@ -148,7 +143,7 @@ class DefaultsData
 
     DefaultsData()
         : scalingMillimeters{DOUBLE_UNSPECIFIED}, scalingTenths{DOUBLE_UNSPECIFIED}, pageLayout{}, systemLayout{},
-          staffDistance{}, staffDistances{}, appearance{}, musicFont{}, wordFont{}, lyricFonts{}
+          staffDistances{}, appearance{}, musicFont{}, wordFont{}, lyricFonts{}
     {
     }
 };
@@ -156,7 +151,6 @@ class DefaultsData
 MXAPI_EQUALS_BEGIN(DefaultsData)
 MXAPI_EQUALS_MEMBER(pageLayout)
 MXAPI_EQUALS_MEMBER(systemLayout)
-MXAPI_EQUALS_MEMBER(staffDistance)
 MXAPI_EQUALS_MEMBER(staffDistances)
 MXAPI_EQUALS_MEMBER(appearance)
 MXAPI_EQUALS_MEMBER(musicFont)

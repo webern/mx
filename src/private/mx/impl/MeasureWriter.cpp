@@ -4,7 +4,6 @@
 
 #include "mx/impl/MeasureWriter.h"
 #include "mx/core/Decimal.h"
-#include "mx/core/generated/AllMarginsGroup.h"
 #include "mx/core/generated/Backup.h"
 #include "mx/core/generated/BackwardForward.h"
 #include "mx/core/generated/BarStyleColor.h"
@@ -14,14 +13,11 @@
 #include "mx/core/generated/Forward.h"
 #include "mx/core/generated/LayoutGroup.h"
 #include "mx/core/generated/LeftRightMarginsGroup.h"
-#include "mx/core/generated/MarginType.h"
 #include "mx/core/generated/MeasureNumbering.h"
 #include "mx/core/generated/MeasureText.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/PageLayout.h"
-#include "mx/core/generated/PageLayoutGroup.h"
-#include "mx/core/generated/PageMargins.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/PositiveDivisions.h"
 #include "mx/core/generated/Print.h"
@@ -333,6 +329,8 @@ void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
 
     if (inSystemData.layout.isUsed())
     {
+        const auto &diagnostics = myScoreWriter.getDiagnostics();
+        const auto location = measureOnlyLocation(myHistory.getCursor());
         const auto &inSystemLayout = inSystemData.layout;
         auto outSystemLayout = outPrint.layout().systemLayout().value_or(core::SystemLayout{});
         auto outLayoutGroup = outPrint.layout();
@@ -342,8 +340,8 @@ void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
         {
             const auto &inMargins = inSystemLayout.margins.value();
             core::LeftRightMarginsGroup lrm;
-            lrm.setLeftMargin(core::Tenths{core::Decimal{static_cast<double>(inMargins.left)}});
-            lrm.setRightMargin(core::Tenths{core::Decimal{static_cast<double>(inMargins.right)}});
+            lrm.setLeftMargin(toTenths(inMargins.left, diagnostics, location, "left-margin"));
+            lrm.setRightMargin(toTenths(inMargins.right, diagnostics, location, "right-margin"));
             core::SystemMargins sysMargins;
             sysMargins.setLeftRightMargins(lrm);
             outSystemLayout.setSystemMargins(sysMargins);
@@ -353,14 +351,14 @@ void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
         if (inSystemLayout.topSystemDistance)
         {
             outSystemLayout.setTopSystemDistance(
-                core::Tenths{core::Decimal{static_cast<double>(inSystemLayout.topSystemDistance.value())}});
+                toTenths(inSystemLayout.topSystemDistance.value(), diagnostics, location, "top-system-distance"));
             needsSystemLayout = true;
         }
 
         if (inSystemLayout.systemDistance)
         {
             outSystemLayout.setSystemDistance(
-                core::Tenths{core::Decimal{static_cast<double>(inSystemLayout.systemDistance.value())}});
+                toTenths(inSystemLayout.systemDistance.value(), diagnostics, location, "system-distance"));
             needsSystemLayout = true;
         }
 
@@ -405,62 +403,9 @@ void MeasureWriter::writePageInfo(const api::PageData &inPageData)
 
     if (inPageData.pageLayoutData.isUsed())
     {
-        // createPageLayout is static in LayoutFunctions.cpp — replicate inline
-        const auto &inPageLayout = inPageData.pageLayoutData;
         auto outLayoutGroup = outPrint.layout();
-        // We need to build a PageLayout — defer to addPageLayout helper via a
-        // temporary ScoreHeaderGroup, but that's complex. Instead, build inline.
-        // The LayoutFunctions.cpp createPageLayout is static, so we inline it here.
-        // The logic mirrors the function in LayoutFunctions.cpp.
-        core::PageLayout outPageLayout{};
-
-        if (inPageLayout.size)
-        {
-            core::PageLayoutGroup group;
-            group.setPageHeight(core::Tenths{core::Decimal{static_cast<double>(inPageLayout.size->height)}});
-            group.setPageWidth(core::Tenths{core::Decimal{static_cast<double>(inPageLayout.size->width)}});
-            outPageLayout.setGroup(group);
-        }
-
-        // page margins
-        const auto &inPageMargins = inPageLayout.margins;
-        if (inPageMargins.isUsed())
-        {
-            const bool areEvenOddSame = inPageMargins.same();
-
-            if (inPageMargins.odd)
-            {
-                core::PageMargins m;
-                m.setType(areEvenOddSame ? core::MarginType::both() : core::MarginType::odd());
-                core::AllMarginsGroup allMargins;
-                core::LeftRightMarginsGroup lrm;
-                lrm.setLeftMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.odd->left)}});
-                lrm.setRightMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.odd->right)}});
-                allMargins.setLeftRightMargins(lrm);
-                allMargins.setTopMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.odd->top)}});
-                allMargins.setBottomMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.odd->bottom)}});
-                m.setAllMargins(allMargins);
-                (void)outPageLayout.addPageMargins(std::move(m));
-            }
-
-            if (inPageMargins.even && !areEvenOddSame)
-            {
-                core::PageMargins m;
-                m.setType(core::MarginType::even());
-                core::AllMarginsGroup allMargins;
-                core::LeftRightMarginsGroup lrm;
-                lrm.setLeftMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.even->left)}});
-                lrm.setRightMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.even->right)}});
-                allMargins.setLeftRightMargins(lrm);
-                allMargins.setTopMargin(core::Tenths{core::Decimal{static_cast<double>(inPageMargins.even->top)}});
-                allMargins.setBottomMargin(
-                    core::Tenths{core::Decimal{static_cast<double>(inPageMargins.even->bottom)}});
-                m.setAllMargins(allMargins);
-                (void)outPageLayout.addPageMargins(std::move(m));
-            }
-        }
-
-        outLayoutGroup.setPageLayout(outPageLayout);
+        outLayoutGroup.setPageLayout(createPageLayout(inPageData.pageLayoutData, myScoreWriter.getDiagnostics(),
+                                                      measureOnlyLocation(myHistory.getCursor())));
         outPrint.setLayout(outLayoutGroup);
     }
 
@@ -536,7 +481,8 @@ void MeasureWriter::writeStaffLayouts()
 
         core::StaffLayout outStaffLayout{};
         outStaffLayout.setNumber(core::StaffNumber{static_cast<int>(staffIndex) + 1});
-        outStaffLayout.setStaffDistance(core::Tenths{core::Decimal{*staffDistance}});
+        outStaffLayout.setStaffDistance(toTenths(*staffDistance, myScoreWriter.getDiagnostics(),
+                                                 measureOnlyLocation(myHistory.getCursor()), "staff-distance"));
         outLayoutGroup.addStaffLayout(std::move(outStaffLayout));
     }
     outPrint.setLayout(std::move(outLayoutGroup));

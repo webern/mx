@@ -20,6 +20,7 @@
 #include <limits>
 #include <optional>
 #include <sstream>
+#include <string>
 
 using namespace std;
 using namespace mx::api;
@@ -388,12 +389,12 @@ TEST(printLayoutRoundTrip, staffLayoutRead)
     CHECK_EQUAL(1, droppedCount);
 }
 
-// The staff distance in <defaults> is written as a staff-layout without a number, followed by
-// one with a number for each staff that has its own value. They do not need a <system-layout>.
+// Each staff distance in <defaults> is written as a staff-layout with a number, staff 1 included.
+// They do not need a <system-layout>.
 TEST(printLayoutRoundTrip, defaultsStaffDistance)
 {
     auto in = makeScoreWithMeasures(1);
-    in.defaults.staffDistance = 75.0;
+    in.defaults.staffDistances[0] = 75.0;
     in.defaults.staffDistances[1] = 60.0;
 
     auto docResult = fromScore(in);
@@ -406,7 +407,8 @@ TEST(printLayoutRoundTrip, defaultsStaffDistance)
     CHECK(!defaults->layout().systemLayout().has_value());
     const auto staffLayouts = defaults->layout().staffLayout();
     REQUIRE(staffLayouts.size() == 2);
-    CHECK(!staffLayouts[0].number().has_value());
+    REQUIRE(staffLayouts[0].number().has_value());
+    CHECK_EQUAL(1, staffLayouts[0].number()->value());
     REQUIRE(staffLayouts[0].staffDistance().has_value());
     CHECK_EQUAL(75.0, staffLayouts[0].staffDistance()->value().value());
     REQUIRE(staffLayouts[1].number().has_value());
@@ -415,12 +417,7 @@ TEST(printLayoutRoundTrip, defaultsStaffDistance)
     CHECK_EQUAL(60.0, staffLayouts[1].staffDistance()->value().value());
 
     const auto out = mxtest::roundTrip(in);
-    REQUIRE(out.defaults.staffDistance.has_value());
-    CHECK_EQUAL(75.0, *out.defaults.staffDistance);
-    CHECK_EQUAL(1, static_cast<int>(out.defaults.staffDistances.size()));
-    const auto sdIt = out.defaults.staffDistances.find(1);
-    REQUIRE(sdIt != out.defaults.staffDistances.end());
-    CHECK_EQUAL(60.0, sdIt->second);
+    CHECK(in.defaults.staffDistances == out.defaults.staffDistances);
     CHECK(!out.defaults.systemLayout.isUsed());
 }
 
@@ -616,7 +613,7 @@ TEST(printLayoutRoundTrip, invalidDefaultsStaffDistancesKeyWrite)
 TEST(printLayoutRoundTrip, negativeDefaultsDistancesRoundTrip)
 {
     auto in = makeScoreWithMeasures(1);
-    in.defaults.staffDistance = -10.0;
+    in.defaults.staffDistances[0] = -10.0;
     in.defaults.staffDistances[1] = -20.0;
     in.defaults.systemLayout.systemDistance = -30.0;
     in.defaults.systemLayout.topSystemDistance = -40.0;
@@ -626,14 +623,132 @@ TEST(printLayoutRoundTrip, negativeDefaultsDistancesRoundTrip)
     CHECK(diagnostics.all().empty());
 
     const auto out = mxtest::roundTrip(in);
-    REQUIRE(out.defaults.staffDistance.has_value());
-    CHECK_DOUBLES_EQUAL(-10.0, *out.defaults.staffDistance, 0.0001);
-    REQUIRE(out.defaults.staffDistances.size() == 1);
+    REQUIRE(out.defaults.staffDistances.size() == 2);
+    CHECK_DOUBLES_EQUAL(-10.0, out.defaults.staffDistances.at(0), 0.0001);
     CHECK_DOUBLES_EQUAL(-20.0, out.defaults.staffDistances.at(1), 0.0001);
     REQUIRE(out.defaults.systemLayout.systemDistance.has_value());
     CHECK_DOUBLES_EQUAL(-30.0, *out.defaults.systemLayout.systemDistance, 0.0001);
     REQUIRE(out.defaults.systemLayout.topSystemDistance.has_value());
     CHECK_DOUBLES_EQUAL(-40.0, *out.defaults.systemLayout.topSystemDistance, 0.0001);
+}
+
+// A score whose <defaults> has a staff-layout without a number, one with number="1" and two with
+// number="2".
+const char *printLayoutDefaultsStaffLayoutXml()
+{
+    return R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <defaults>
+    <staff-layout>
+      <staff-distance>65</staff-distance>
+    </staff-layout>
+    <staff-layout number="1">
+      <staff-distance>70</staff-distance>
+    </staff-layout>
+    <staff-layout number="2">
+      <staff-distance>80</staff-distance>
+    </staff-layout>
+    <staff-layout number="2">
+      <staff-distance>90</staff-distance>
+    </staff-layout>
+  </defaults>
+  <part-list>
+    <score-part id="P1">
+      <part-name>Flute</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>5</octave>
+        </pitch>
+        <duration>4</duration>
+        <voice>1</voice>
+        <type>whole</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+}
+
+// A defaults staff-layout without a number applies to staff 1, the same as one with number="1".
+// When two give a distance for one staff, the last one is kept and the others are reported as
+// dropped, the same as in a <print>.
+TEST(printLayoutRoundTrip, defaultsStaffLayoutRead)
+{
+    std::istringstream stream{printLayoutDefaultsStaffLayoutXml()};
+    auto document = MusicXml::fromStream(stream);
+    REQUIRE(document.ok());
+
+    Diagnostics diagnostics;
+    const auto score = getScore(document.value(), diagnostics);
+    REQUIRE(score.ok());
+
+    const auto &staffDistances = score.value().defaults.staffDistances;
+    REQUIRE(staffDistances.size() == 2);
+    CHECK_DOUBLES_EQUAL(70.0, staffDistances.at(0), 0.0001);
+    CHECK_DOUBLES_EQUAL(90.0, staffDistances.at(1), 0.0001);
+
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            CHECK(Severity::error == diagnostic.severity);
+            ++droppedCount;
+        }
+    }
+    CHECK_EQUAL(2, droppedCount);
+}
+
+// NaN and infinity have no decimal spelling, so a layout distance that is not finite is written as
+// 0 and reported as adjusted, in <defaults> and in a measure's <print> alike.
+TEST(printLayoutRoundTrip, nonFiniteLayoutDistancesWrite)
+{
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+
+    auto in = makeScoreWithMeasures(2);
+    in.defaults.staffDistances[0] = nan;
+    in.defaults.pageLayout.size = SizeData{inf, 1700.0};
+    auto &firstStaff = in.parts.front().measures.at(1).staves.front();
+    firstStaff.staffDistance = -inf;
+    LayoutData layout;
+    layout.system.layout.systemDistance = nan;
+    layout.system.layout.margins = LeftRight{inf, 0.0};
+    layout.page.pageLayoutData.margins.odd = MarginsData{nan, 0.0, 0.0, 0.0};
+    in.layout[1] = layout;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(in, diagnostics);
+    REQUIRE(docResult.ok());
+
+    int adjustedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::valueAdjusted)
+        {
+            CHECK(Severity::warning == diagnostic.severity);
+            ++adjustedCount;
+        }
+    }
+    CHECK_EQUAL(6, adjustedCount);
+
+    std::ostringstream xml;
+    REQUIRE(std::move(docResult).value().writeToStream(xml).ok());
+    CHECK(xml.str().find("nan<") == std::string::npos);
+    CHECK(xml.str().find("inf<") == std::string::npos);
+
+    const auto out = mxtest::roundTrip(in);
+    CHECK_DOUBLES_EQUAL(0.0, out.defaults.staffDistances.at(0), 0.0001);
+    REQUIRE(out.parts.front().measures.at(1).staves.front().staffDistance.has_value());
+    CHECK_DOUBLES_EQUAL(0.0, *out.parts.front().measures.at(1).staves.front().staffDistance, 0.0001);
 }
 
 #endif

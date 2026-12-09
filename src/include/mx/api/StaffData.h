@@ -30,7 +30,7 @@ class StaffData
 
     // The space above this staff for one system, in tenths. It is measured from the bottom line of
     // the staff above to the top line of this staff. Use it when a system needs spacing that differs
-    // from the score's defaults (DefaultsData::staffDistance and DefaultsData::staffDistances).
+    // from the score's defaults (DefaultsData::staffDistances).
     //
     // The staff above is the staff drawn just above this one in the system, even when it belongs
     // to another part. For the second staff of a piano part, it is the piano's first staff. For
