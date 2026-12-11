@@ -190,4 +190,134 @@ TEST(bezierOffsetIsInScoreTicks, Slurs)
 
 T_END
 
+// A bezier-offset2 is a double, and converting it to ticks can leave it a tiny bit off the number
+// that is written: 0.1 at 2 divisions in a score at 6 is 0.1 * 3, which is not exactly 0.3.
+TEST(bezierOffset2EqualAfterRoundTrip, Slurs)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note>
+        <pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type>
+        <notations><slur type="continue" number="1" bezier-offset2="0.1"/></notations>
+      </note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>3</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>12</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto continuationOf = [](const ScoreData &score) {
+        const auto &notes = score.parts.front().measures.front().staves.front().voices.at(0).notes;
+        return notes.at(0).noteAttachmentData.curveContinuations.at(0);
+    };
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(6, score.ticksPerQuarter);
+    const auto read = continuationOf(score);
+    CHECK(read.isBezierOffset2Specified);
+    CHECK_DOUBLES_EQUAL(0.3, read.bezierOffset2, 1e-9);
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("bezier-offset2=\"0.3\"") != std::string::npos);
+    CHECK(read == continuationOf(mxtest::fromXml(written)));
+
+    auto different = read;
+    different.bezierOffset2 = 0.31;
+    CHECK(read != different);
+}
+
+T_END
+
+// A part that changes <divisions> converts each bezier offset by the divisions in effect where it
+// stands. The first part starts at 1 division and changes to 2 in measure 2, then back to 1 in the
+// middle of measure 3; the second part is at 2, so the score has 2 ticks per quarter. One slur
+// crosses each change.
+TEST(bezierOffsetFollowsDivisionsChange, Slurs)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      <note>
+        <pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type>
+        <notations><slur type="start" number="1" bezier-offset="1"/></notations>
+      </note>
+    </measure>
+    <measure number="2">
+      <attributes><divisions>2</divisions></attributes>
+      <note>
+        <pitch><step>D</step><octave>4</octave></pitch><duration>8</duration><type>whole</type>
+        <notations><slur type="stop" number="1" bezier-offset="1"/></notations>
+      </note>
+    </measure>
+    <measure number="3">
+      <note>
+        <pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><type>half</type>
+        <notations><slur type="start" number="1" bezier-offset="1"/></notations>
+      </note>
+      <attributes><divisions>1</divisions></attributes>
+      <note>
+        <pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><type>half</type>
+        <notations><slur type="stop" number="1" bezier-offset="1"/></notations>
+      </note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="2">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+    <measure number="3">
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(2, score.ticksPerQuarter);
+    const auto &measures = score.parts.front().measures;
+    REQUIRE(measures.size() == 3);
+    const auto attachmentsOf = [&measures](std::size_t measureIndex, std::size_t noteIndex) {
+        const auto &notes = measures.at(measureIndex).staves.front().voices.at(0).notes;
+        return notes.at(noteIndex).noteAttachmentData;
+    };
+
+    const auto firstStarts = attachmentsOf(0, 0).curveStarts;
+    REQUIRE(firstStarts.size() == 1);
+    CHECK_EQUAL(2, firstStarts.front().curvePoints.bezierOffset);
+
+    const auto firstStops = attachmentsOf(1, 0).curveStops;
+    REQUIRE(firstStops.size() == 1);
+    CHECK_EQUAL(1, firstStops.front().curvePoints.bezierOffset);
+
+    const auto secondStarts = attachmentsOf(2, 0).curveStarts;
+    REQUIRE(secondStarts.size() == 1);
+    CHECK_EQUAL(1, secondStarts.front().curvePoints.bezierOffset);
+
+    const auto secondStops = attachmentsOf(2, 1).curveStops;
+    REQUIRE(secondStops.size() == 1);
+    CHECK_EQUAL(2, secondStops.front().curvePoints.bezierOffset);
+}
+
+T_END
+
 #endif
