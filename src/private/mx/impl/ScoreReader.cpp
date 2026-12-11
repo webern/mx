@@ -3,31 +3,21 @@
 // Distributed under the MIT License
 
 #include "mx/impl/ScoreReader.h"
-#include "mx/core/generated/AllMarginsGroup.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Identification.h"
-#include "mx/core/generated/LayoutGroup.h"
-#include "mx/core/generated/MarginType.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/MiscellaneousField.h"
 #include "mx/core/generated/MusicDataChoice.h"
-#include "mx/core/generated/PageLayout.h"
-#include "mx/core/generated/PageLayoutGroup.h"
-#include "mx/core/generated/PageMargins.h"
 #include "mx/core/generated/PartGroup.h"
 #include "mx/core/generated/PartList.h"
 #include "mx/core/generated/PartListChoice.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/PartwisePart.h"
-#include "mx/core/generated/Print.h"
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
-#include "mx/core/generated/SystemLayout.h"
-#include "mx/core/generated/SystemMargins.h"
 #include "mx/core/generated/TypedText.h"
 #include "mx/core/generated/Work.h"
-#include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/EditorialFunctions.h"
 #include "mx/impl/EncodingFunctions.h"
@@ -37,6 +27,7 @@
 #include "mx/impl/PartReader.h"
 #include "mx/impl/PositionFunctions.h"
 #include "mx/impl/PrintFunctions.h"
+#include "mx/impl/SystemFunctions.h"
 #include "mx/impl/TimeReader.h"
 #include "mx/utility/StringToInt.h"
 #include "mx/utility/Throw.h"
@@ -318,10 +309,12 @@ api::ScoreData ScoreReader::getScoreData() const
 
     auto partMap = reconcileParts(myScorePartwise);
     int divisionsValue = -1;
+    std::vector<const core::PartwisePart *> partwiseParts;
     for (const auto &reconciledPart : partMap)
     {
         const auto &scorePart = *reconciledPart.first;
         const auto &partwisePart = *reconciledPart.second;
+        partwiseParts.push_back(&partwisePart);
         const auto ticksPerQuarter = myOutScoreData.ticksPerQuarter;
         const auto partIndex = static_cast<int>(myOutScoreData.parts.size());
         PartReader reader{scorePart, partwisePart, ticksPerQuarter, partIndex, divisionsValue, myDiagnostics};
@@ -330,8 +323,7 @@ api::ScoreData ScoreReader::getScoreData() const
         divisionsValue = cursorReturn.ticksPerQuarter;
     }
 
-    scanForSystemInfo();
-    scanForPageInfo();
+    readSystemsAndPages(partwiseParts, myOutScoreData, myDiagnostics);
 
     api::ScoreData temp{std::move(myOutScoreData)};
     myOutScoreData = api::ScoreData{};
@@ -505,168 +497,6 @@ int ScoreReader::parsePartGroupNumber(const core::PartGroup &inPartGroup) const
     }
 
     return num;
-}
-
-void ScoreReader::scanForSystemInfo() const
-{
-    // scan only the top part looking for system layout information
-    if (myScorePartwise.part().empty())
-    {
-        return;
-    }
-
-    const auto &topPart = myScorePartwise.part().front();
-
-    int measureIndex = 0;
-    for (const auto &m : topPart.measure())
-    {
-        for (const auto &mdc : m.musicData())
-        {
-            if (!mdc.isPrint())
-            {
-                continue;
-            }
-            const auto &print = mdc.asPrint();
-            auto systemData = api::SystemData{};
-            if (print.newSystem().has_value())
-            {
-                const auto newSystem = print.newSystem()->tag() == core::YesNo::Tag::yes;
-                systemData.newSystem = api::fromBool(newSystem);
-            }
-            const auto &layoutGroup = print.layout();
-            if (layoutGroup.systemLayout().has_value())
-            {
-                const auto &systemLayout = *layoutGroup.systemLayout();
-                if (systemLayout.systemMargins().has_value())
-                {
-                    const auto &margins = systemLayout.systemMargins()->leftRightMargins();
-                    systemData.layout.margins =
-                        api::LeftRight{margins.leftMargin().value().value(), margins.rightMargin().value().value()};
-                }
-
-                if (systemLayout.systemDistance().has_value())
-                {
-                    systemData.layout.systemDistance = systemLayout.systemDistance()->value().value();
-                }
-
-                if (systemLayout.topSystemDistance().has_value())
-                {
-                    systemData.layout.topSystemDistance = systemLayout.topSystemDistance()->value().value();
-                }
-            }
-
-            if (systemData.isUsed())
-            {
-                auto &layout = myOutScoreData.layout[measureIndex];
-                if (layout.system.isUsed())
-                {
-                    api::Location location;
-                    location.partIndex = 0;
-                    location.measureIndex = measureIndex;
-                    myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
-                                         "a measure has more than one print with system layout; only the last is read");
-                }
-                layout.system = systemData;
-            }
-        }
-        ++measureIndex;
-    }
-}
-
-void ScoreReader::scanForPageInfo() const
-{
-    if (myScorePartwise.part().empty())
-    {
-        return;
-    }
-
-    // scan only the top part looking for system layout information
-    const auto &topPart = myScorePartwise.part().front();
-
-    int measureIndex = 0;
-    for (const auto &m : topPart.measure())
-    {
-        for (const auto &mdc : m.musicData())
-        {
-            if (!mdc.isPrint())
-            {
-                continue;
-            }
-            const auto &print = mdc.asPrint();
-            api::PageData outPageData{};
-            if (print.newPage().has_value())
-            {
-                outPageData.newPage = print.newPage()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
-            }
-            else
-            {
-                outPageData.newPage = api::Bool::unspecified;
-            }
-            if (print.pageNumber().has_value())
-            {
-                outPageData.pageNumber = *print.pageNumber();
-            }
-            const auto &layoutGroup = print.layout();
-            if (layoutGroup.pageLayout().has_value())
-            {
-                const auto &pageLayout = *layoutGroup.pageLayout();
-                if (pageLayout.group().has_value())
-                {
-                    outPageData.pageLayoutData.size =
-                        api::SizeData{static_cast<double>(pageLayout.group()->pageHeight().value().value()),
-                                      static_cast<double>(pageLayout.group()->pageWidth().value().value())};
-                }
-                for (const auto &pageMargins : pageLayout.pageMargins())
-                {
-                    // Warning - this implementation may not be exactly correct.
-                    // musicxml.xsd says: "Page margins are specified either for both even and odd pages, or via
-                    // separate odd and even page number values. The type attribute is not needed when used as part
-                    // of a print element. If omitted when the page-margins type is used in the defaults element,
-                    // "both" is the default value."
-                    // This might mean that a print element can only affect the page layout of even pages (by
-                    // appearing on an even page) or odd pages (by appearing on an odd page). I'm not sure, either
-                    // way it seems doubtful that notation applications will agree.
-                    auto t = core::MarginType::both();
-                    if (pageMargins.type().has_value())
-                    {
-                        t = *pageMargins.type();
-                    }
-                    const auto &allMargins = pageMargins.allMargins();
-                    const double left = allMargins.leftRightMargins().leftMargin().value().value();
-                    const double right = allMargins.leftRightMargins().rightMargin().value().value();
-                    const double top = allMargins.topMargin().value().value();
-                    const double bottom = allMargins.bottomMargin().value().value();
-                    const api::MarginsData margins{left, right, top, bottom};
-                    const bool writeOdd =
-                        t.tag() == core::MarginType::Tag::both || t.tag() == core::MarginType::Tag::odd;
-                    const bool writeEven =
-                        t.tag() == core::MarginType::Tag::both || t.tag() == core::MarginType::Tag::even;
-                    if (writeOdd)
-                    {
-                        outPageData.pageLayoutData.margins.odd = margins;
-                    }
-                    if (writeEven)
-                    {
-                        outPageData.pageLayoutData.margins.even = margins;
-                    }
-                } // for each PageMargins element
-            } // if hasPageLayout
-            if (outPageData.isUsed())
-            {
-                auto &layout = myOutScoreData.layout[measureIndex];
-                if (layout.page.isUsed())
-                {
-                    api::Location location;
-                    location.partIndex = 0;
-                    location.measureIndex = measureIndex;
-                    myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
-                                         "a measure has more than one print with page layout; only the last is read");
-                }
-                layout.page = outPageData;
-            }
-        } // for each mdc
-        ++measureIndex;
-    } // for each measure
 }
 
 int ScoreReader::findMaxDivisionsPerQuarter() const

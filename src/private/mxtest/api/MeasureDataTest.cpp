@@ -812,8 +812,8 @@ TEST(printPrecedesLeftBarline, MeasureData)
     measure.staves.back().voices[0].notes.emplace_back();
 
     SystemData system{};
-    system.newSystem = Bool::yes;
-    score.layout.emplace(0, LayoutData{system, PageData{}});
+    system.layout.systemDistance = 100.0;
+    score.systems.push_back(system);
 
     const auto xml = mxtest::toXml(score);
     const auto printPos = xml.find("<print");
@@ -826,7 +826,7 @@ TEST(printPrecedesLeftBarline, MeasureData)
     CHECK(printPos < barlinePos);
     CHECK(barlinePos < attributesPos);
     CHECK(xml.find("<measure-numbering>system</measure-numbering>") != std::string::npos);
-    CHECK(xml.find("new-system=\"yes\"") != std::string::npos);
+    CHECK(xml.find("<system-distance>100</system-distance>") != std::string::npos);
 }
 
 T_END;

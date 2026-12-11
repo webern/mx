@@ -121,6 +121,11 @@ struct InstrumentData
 class PartData
 {
   public:
+    // The part's ID, which MusicXML writes as the id of its <score-part> and <part>. Other parts of
+    // the score name this part by it, such as SystemData::staffDistances, so give every part an ID
+    // that no other part has, for example "P1", "P2" and so on. An ID must start with a letter or an
+    // underscore and must not have spaces. When it is empty or not valid, mx writes a valid ID in its
+    // place and reports it as a diagnostic. When the file is read back, the part has the written ID.
     std::string uniqueId;
 
     // ---------------------------------------------------------------------

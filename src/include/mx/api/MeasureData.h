@@ -25,7 +25,7 @@ namespace mx
 {
 namespace api
 {
-// This typedef helps readability in a few places such as the layout map in ScoreData.
+// The zero-based index of a measure in its part, which is the same in every part.
 using MeasureIndex = int;
 
 class MeasureData

@@ -18,6 +18,7 @@
 #include "mxtest/api/RoundTrip.h"
 
 #include <limits>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -25,8 +26,7 @@
 using namespace std;
 using namespace mx::api;
 
-namespace
-{
+// A one-part score of numMeasures measures, each with one whole note, in part "P1".
 ScoreData makeScoreWithMeasures(int numMeasures)
 {
     std::vector<MeasureData> measures;
@@ -58,31 +58,40 @@ ScoreData makeScoreWithMeasures(int numMeasures)
     return s;
 }
 
-} // namespace
+// A system that begins at inFirstMeasureIndex.
+SystemData printLayoutSystem(MeasureIndex inFirstMeasureIndex)
+{
+    SystemData system;
+    system.firstMeasureIndex = inFirstMeasureIndex;
+    return system;
+}
 
-// A staff distance on one staff survives a round trip next to the score's system layout.
-TEST(printLayoutRoundTrip, perMeasureStaffDistance)
+// A page that begins at inFirstMeasureIndex.
+PageData printLayoutPage(MeasureIndex inFirstMeasureIndex)
+{
+    PageData page;
+    page.firstMeasureIndex = inFirstMeasureIndex;
+    return page;
+}
+
+// A system's staff distance survives a round trip next to its system layout.
+TEST(printLayoutRoundTrip, systemStaffDistance)
 {
     auto in = makeScoreWithMeasures(4);
-    in.parts.front().measures.at(2).staves.front().staffDistance = 87.5;
-
-    SystemData sys{};
-    sys.newSystem = Bool::yes;
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(2);
     sys.layout.systemDistance = 120.0;
-    in.layout.emplace(2, LayoutData{sys, PageData{}});
+    sys.staffDistances["P1"][0] = 87.5;
+    in.systems.push_back(sys);
 
     const auto out = mxtest::roundTrip(in);
 
-    const auto it = out.layout.find(2);
-    REQUIRE(it != out.layout.end());
-    const auto &sysOut = it->second.system;
-    CHECK(Bool::yes == sysOut.newSystem);
+    REQUIRE(out.systems.size() == 2);
+    const auto &sysOut = out.systems.at(1);
+    CHECK_EQUAL(2, sysOut.firstMeasureIndex);
     REQUIRE(static_cast<bool>(sysOut.layout.systemDistance));
     CHECK_EQUAL(120.0, sysOut.layout.systemDistance.value());
-
-    const auto &staffOut = out.parts.front().measures.at(2).staves.front();
-    REQUIRE(staffOut.staffDistance.has_value());
-    CHECK_EQUAL(87.5, *staffOut.staffDistance);
+    CHECK(in.systems == out.systems);
 }
 
 // Adds a second part, a copy of the first, to a score made by makeScoreWithMeasures.
@@ -112,21 +121,21 @@ const mx::core::Print *printLayoutFindPrint(const mx::core::ScorePartwise &inSco
 }
 
 // System and page layout belong to the whole score and are written in the top part only. The
-// system and page breaks are written in every part.
+// page break is written in every part, and a new page does not need new-system="yes".
 TEST(printLayoutRoundTrip, scoreLayoutInTopPartOnly)
 {
     auto in = printLayoutTwoPartScore(2);
 
-    SystemData sys{};
-    sys.newSystem = Bool::yes;
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(1);
     sys.layout.margins = LeftRight{10.0, 20.0};
     sys.layout.systemDistance = 114.0;
     sys.layout.topSystemDistance = 70.0;
-    PageData page{};
-    page.newPage = Bool::yes;
+    in.systems.push_back(sys);
+    auto page = printLayoutPage(1);
     page.pageNumber = "2";
-    page.pageLayoutData.size = SizeData{1500.0, 1200.0};
-    in.layout.emplace(1, LayoutData{sys, page});
+    page.layout.size = SizeData{1500.0, 1200.0};
+    in.pages.push_back(page);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -135,8 +144,7 @@ TEST(printLayoutRoundTrip, scoreLayoutInTopPartOnly)
 
     const auto *top = printLayoutFindPrint(score, 0, 1);
     REQUIRE(top != nullptr);
-    REQUIRE(top->newSystem().has_value());
-    CHECK(mx::core::YesNo::Tag::yes == top->newSystem()->tag());
+    CHECK(!top->newSystem().has_value());
     REQUIRE(top->newPage().has_value());
     CHECK(mx::core::YesNo::Tag::yes == top->newPage()->tag());
     REQUIRE(top->pageNumber().has_value());
@@ -146,8 +154,7 @@ TEST(printLayoutRoundTrip, scoreLayoutInTopPartOnly)
 
     const auto *second = printLayoutFindPrint(score, 1, 1);
     REQUIRE(second != nullptr);
-    REQUIRE(second->newSystem().has_value());
-    CHECK(mx::core::YesNo::Tag::yes == second->newSystem()->tag());
+    CHECK(!second->newSystem().has_value());
     REQUIRE(second->newPage().has_value());
     CHECK(mx::core::YesNo::Tag::yes == second->newPage()->tag());
     CHECK(!second->pageNumber().has_value());
@@ -155,19 +162,18 @@ TEST(printLayoutRoundTrip, scoreLayoutInTopPartOnly)
     CHECK(!second->layout().pageLayout().has_value());
 
     const auto out = mxtest::roundTrip(in);
-    const auto it = out.layout.find(1);
-    REQUIRE(it != out.layout.end());
-    CHECK(in.layout.at(1) == it->second);
+    CHECK(in.systems == out.systems);
+    CHECK(in.pages == out.pages);
 }
 
-// A measure whose layout has no break writes a <print> in the top part and none in the others.
+// The first system's layout writes a <print> in the top part and none in the others.
 TEST(printLayoutRoundTrip, scoreLayoutWithoutBreakWritesNoPrintInLaterParts)
 {
     auto in = printLayoutTwoPartScore(1);
 
-    SystemData sys{};
+    auto sys = printLayoutSystem(0);
     sys.layout.systemDistance = 121.0;
-    in.layout.emplace(0, LayoutData{sys, PageData{}});
+    in.systems.push_back(sys);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -210,7 +216,9 @@ TEST(printLayoutRoundTrip, staffScopedStaffDistance)
 {
     auto in = makeScoreWithMeasures(1);
     printLayoutAddSecondStaff(in);
-    in.parts.front().measures.front().staves.at(1).staffDistance = 65.0;
+    auto sys = printLayoutSystem(0);
+    sys.staffDistances["P1"][1] = 65.0;
+    in.systems.push_back(sys);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -225,45 +233,47 @@ TEST(printLayoutRoundTrip, staffScopedStaffDistance)
     CHECK_EQUAL(2, staffLayout.number()->value());
 
     const auto out = mxtest::roundTrip(in);
-    const auto &staves = out.parts.front().measures.front().staves;
-    REQUIRE(staves.size() == 2);
-    CHECK(!staves.at(0).staffDistance.has_value());
-    REQUIRE(staves.at(1).staffDistance.has_value());
-    CHECK_EQUAL(65.0, *staves.at(1).staffDistance);
-    CHECK(out.layout.empty());
+    REQUIRE(out.systems.size() == 1);
+    const auto &distances = out.systems.front().staffDistances;
+    REQUIRE(distances.size() == 1);
+    REQUIRE(distances.count("P1") == 1);
+    CHECK(distances.at("P1") == (std::map<int, double>{{1, 65.0}}));
+    CHECK(out.pages.empty());
 }
 
-// Each part writes and reads its own staff distances. A part with a staff distance and nothing
-// else in a measure writes a <print> that holds only the staff layout.
+// Each part writes and reads its own staff distances, in the <print> where its system begins.
 TEST(printLayoutRoundTrip, staffDistanceInEachPart)
 {
     auto in = printLayoutTwoPartScore(2);
-    in.parts.at(0).measures.at(0).staves.front().staffDistance = 80.0;
-    in.parts.at(1).measures.at(0).staves.front().staffDistance = 90.0;
-    in.parts.at(1).measures.at(1).staves.front().staffDistance = 100.0;
+    auto first = printLayoutSystem(0);
+    first.staffDistances["P1"][0] = 80.0;
+    first.staffDistances["P2"][0] = 90.0;
+    in.systems.push_back(first);
+    auto second = printLayoutSystem(1);
+    second.staffDistances["P2"][0] = 100.0;
+    in.systems.push_back(second);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
     const auto doc = std::move(docResult).value();
     const auto &score = doc.getCoreDocument().asScorePartwise();
 
-    CHECK(printLayoutFindPrint(score, 0, 1) == nullptr);
-    const auto *second = printLayoutFindPrint(score, 1, 1);
-    REQUIRE(second != nullptr);
-    CHECK(!second->newSystem().has_value());
-    CHECK(!second->newPage().has_value());
-    CHECK(!second->layout().systemLayout().has_value());
-    REQUIRE(second->layout().staffLayout().size() == 1);
-    REQUIRE(second->layout().staffLayout().front().staffDistance().has_value());
-    CHECK_EQUAL(100.0, second->layout().staffLayout().front().staffDistance()->value().value());
+    const auto *top = printLayoutFindPrint(score, 0, 1);
+    REQUIRE(top != nullptr);
+    CHECK(top->layout().staffLayout().empty());
+    const auto *lower = printLayoutFindPrint(score, 1, 1);
+    REQUIRE(lower != nullptr);
+    REQUIRE(lower->newSystem().has_value());
+    CHECK(mx::core::YesNo::Tag::yes == lower->newSystem()->tag());
+    CHECK(!lower->newPage().has_value());
+    CHECK(!lower->layout().systemLayout().has_value());
+    REQUIRE(lower->layout().staffLayout().size() == 1);
+    REQUIRE(lower->layout().staffLayout().front().staffDistance().has_value());
+    CHECK_EQUAL(100.0, lower->layout().staffLayout().front().staffDistance()->value().value());
 
     const auto out = mxtest::roundTrip(in);
-    CHECK(out.layout.empty());
-    REQUIRE(out.parts.size() == 2);
-    CHECK(out.parts.at(0).measures.at(0).staves.front().staffDistance == std::optional<double>{80.0});
-    CHECK(!out.parts.at(0).measures.at(1).staves.front().staffDistance.has_value());
-    CHECK(out.parts.at(1).measures.at(0).staves.front().staffDistance == std::optional<double>{90.0});
-    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{100.0});
+    CHECK(out.pages.empty());
+    CHECK(in.systems == out.systems);
 }
 
 // A later part's staff layout shares one <print> with the page break, and the later part does
@@ -271,14 +281,14 @@ TEST(printLayoutRoundTrip, staffDistanceInEachPart)
 TEST(printLayoutRoundTrip, staffDistanceSharesPrintWithBreak)
 {
     auto in = printLayoutTwoPartScore(2);
-    in.parts.at(1).measures.at(1).staves.front().staffDistance = 107.0;
-
-    SystemData sys{};
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(1);
     sys.layout.systemDistance = 114.0;
-    PageData page{};
-    page.newPage = Bool::yes;
+    sys.staffDistances["P2"][0] = 107.0;
+    in.systems.push_back(sys);
+    auto page = printLayoutPage(1);
     page.pageNumber = "2";
-    in.layout.emplace(1, LayoutData{sys, page});
+    in.pages.push_back(page);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -301,9 +311,8 @@ TEST(printLayoutRoundTrip, staffDistanceSharesPrintWithBreak)
     CHECK_EQUAL(107.0, second->layout().staffLayout().front().staffDistance()->value().value());
 
     const auto out = mxtest::roundTrip(in);
-    CHECK(in.layout == out.layout);
-    CHECK(!out.parts.at(0).measures.at(1).staves.front().staffDistance.has_value());
-    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{107.0});
+    CHECK(in.systems == out.systems);
+    CHECK(in.pages == out.pages);
 }
 
 // A two-staff part whose <print> has a staff-layout without a number, which applies to staff 1,
@@ -370,12 +379,12 @@ TEST(printLayoutRoundTrip, staffLayoutRead)
     const auto score = getScore(document.value(), diagnostics);
     REQUIRE(score.ok());
 
-    const auto &staves = score.value().parts.front().measures.front().staves;
-    REQUIRE(staves.size() == 2);
-    REQUIRE(staves.at(0).staffDistance.has_value());
-    CHECK_EQUAL(70.0, *staves.at(0).staffDistance);
-    CHECK(!staves.at(1).staffDistance.has_value());
-    CHECK(score.value().layout.empty());
+    const auto &systems = score.value().systems;
+    REQUIRE(systems.size() == 1);
+    CHECK_EQUAL(0, systems.front().firstMeasureIndex);
+    REQUIRE(systems.front().staffDistances.count("P1") == 1);
+    CHECK(systems.front().staffDistances.at("P1") == (std::map<int, double>{{0, 70.0}}));
+    CHECK(score.value().pages.empty());
 
     int droppedCount = 0;
     for (const auto &diagnostic : diagnostics.all())
@@ -421,17 +430,17 @@ TEST(printLayoutRoundTrip, defaultsStaffDistance)
     CHECK(!out.defaults.systemLayout.isUsed());
 }
 
-// A page break without a system break gives a later part a <print new-page="yes"> without the page
-// number or page layout.
+// A page break gives a later part a <print new-page="yes"> without the page number or page layout.
 TEST(printLayoutRoundTrip, pageBreakOnlyInLaterPart)
 {
     auto in = printLayoutTwoPartScore(2);
 
-    PageData page{};
-    page.newPage = Bool::yes;
+    in.systems.push_back(printLayoutSystem(0));
+    in.systems.push_back(printLayoutSystem(1));
+    auto page = printLayoutPage(1);
     page.pageNumber = "2";
-    page.pageLayoutData.size = SizeData{1500.0, 1200.0};
-    in.layout.emplace(1, LayoutData{SystemData{}, page});
+    page.layout.size = SizeData{1500.0, 1200.0};
+    in.pages.push_back(page);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -455,10 +464,10 @@ TEST(printLayoutRoundTrip, breakAndMeasureNumberingInLaterPart)
     auto in = printLayoutTwoPartScore(2);
     in.parts.at(1).measures.at(1).measureNumbering = MeasureNumbering::system;
 
-    SystemData sys{};
-    sys.newSystem = Bool::yes;
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(1);
     sys.layout.systemDistance = 114.0;
-    in.layout.emplace(1, LayoutData{sys, PageData{}});
+    in.systems.push_back(sys);
 
     auto docResult = fromScore(in);
     REQUIRE(docResult.ok());
@@ -534,10 +543,10 @@ TEST(printLayoutRoundTrip, duplicateStaffLayoutRead)
     const auto score = getScore(document.value(), diagnostics);
     REQUIRE(score.ok());
 
-    const auto &staves = score.value().parts.front().measures.front().staves;
-    REQUIRE(staves.size() == 1);
-    REQUIRE(staves.at(0).staffDistance.has_value());
-    CHECK_EQUAL(90.0, *staves.at(0).staffDistance);
+    const auto &systems = score.value().systems;
+    REQUIRE(systems.size() == 1);
+    REQUIRE(systems.front().staffDistances.count("P1") == 1);
+    CHECK(systems.front().staffDistances.at("P1") == (std::map<int, double>{{0, 90.0}}));
 
     int droppedCount = 0;
     for (const auto &diagnostic : diagnostics.all())
@@ -556,7 +565,10 @@ TEST(printLayoutRoundTrip, duplicateStaffLayoutRead)
 TEST(printLayoutRoundTrip, staffDistanceAndMeasureNumberingInLaterPart)
 {
     auto in = printLayoutTwoPartScore(2);
-    in.parts.at(1).measures.at(1).staves.front().staffDistance = 95.0;
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(1);
+    sys.staffDistances["P2"][0] = 95.0;
+    in.systems.push_back(sys);
     in.parts.at(1).measures.at(1).measureNumbering = MeasureNumbering::system;
 
     auto docResult = fromScore(in);
@@ -564,7 +576,6 @@ TEST(printLayoutRoundTrip, staffDistanceAndMeasureNumberingInLaterPart)
     const auto doc = std::move(docResult).value();
     const auto &score = doc.getCoreDocument().asScorePartwise();
 
-    CHECK(printLayoutFindPrint(score, 0, 1) == nullptr);
     CHECK_EQUAL(1, printLayoutCountPrints(score, 1, 1));
     const auto *second = printLayoutFindPrint(score, 1, 1);
     REQUIRE(second != nullptr);
@@ -575,7 +586,7 @@ TEST(printLayoutRoundTrip, staffDistanceAndMeasureNumberingInLaterPart)
     CHECK(mx::core::MeasureNumberingValue::Tag::system == second->measureNumbering()->value().tag());
 
     const auto out = mxtest::roundTrip(in);
-    CHECK(out.parts.at(1).measures.at(1).staves.front().staffDistance == std::optional<double>{95.0});
+    CHECK(in.systems == out.systems);
     CHECK(MeasureNumbering::system == out.parts.at(1).measures.at(1).measureNumbering);
 }
 
@@ -717,13 +728,15 @@ TEST(printLayoutRoundTrip, nonFiniteLayoutDistancesWrite)
     auto in = makeScoreWithMeasures(2);
     in.defaults.staffDistances[0] = nan;
     in.defaults.pageLayout.size = SizeData{inf, 1700.0};
-    auto &firstStaff = in.parts.front().measures.at(1).staves.front();
-    firstStaff.staffDistance = -inf;
-    LayoutData layout;
-    layout.system.layout.systemDistance = nan;
-    layout.system.layout.margins = LeftRight{inf, 0.0};
-    layout.page.pageLayoutData.margins.odd = MarginsData{nan, 0.0, 0.0, 0.0};
-    in.layout[1] = layout;
+    in.systems.push_back(printLayoutSystem(0));
+    auto sys = printLayoutSystem(1);
+    sys.staffDistances["P1"][0] = -inf;
+    sys.layout.systemDistance = nan;
+    sys.layout.margins = LeftRight{inf, 0.0};
+    in.systems.push_back(sys);
+    auto page = printLayoutPage(1);
+    page.layout.margins.odd = MarginsData{nan, 0.0, 0.0, 0.0};
+    in.pages.push_back(page);
 
     Diagnostics diagnostics;
     auto docResult = fromScore(in, diagnostics);
@@ -747,8 +760,8 @@ TEST(printLayoutRoundTrip, nonFiniteLayoutDistancesWrite)
 
     const auto out = mxtest::roundTrip(in);
     CHECK_DOUBLES_EQUAL(0.0, out.defaults.staffDistances.at(0), 0.0001);
-    REQUIRE(out.parts.front().measures.at(1).staves.front().staffDistance.has_value());
-    CHECK_DOUBLES_EQUAL(0.0, *out.parts.front().measures.at(1).staves.front().staffDistance, 0.0001);
+    REQUIRE(out.systems.size() == 2);
+    CHECK_DOUBLES_EQUAL(0.0, out.systems.at(1).staffDistances.at("P1").at(0), 0.0001);
 }
 
 #endif

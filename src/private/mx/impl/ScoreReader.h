@@ -50,8 +50,6 @@ class ScoreReader
     api::PartGroupData popGroupFromStack(int groupNumber) const;
     api::PartGroupData popMostRecentGroupFromStack() const;
     int parsePartGroupNumber(const core::PartGroup &inPartGroup) const;
-    void scanForSystemInfo() const;
-    void scanForPageInfo() const;
     int findMaxDivisionsPerQuarter() const;
 };
 } // namespace impl

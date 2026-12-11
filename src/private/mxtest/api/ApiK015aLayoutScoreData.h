@@ -34,10 +34,9 @@ inline mx::api::ScoreData apiK015aLayoutScoreData()
     score.defaults.systemLayout.systemDistance = 121;
 
     SystemData system;
-    MeasureIndex measureIndex = 0;
     system.layout.margins = LeftRight{0, 515};
     system.layout.topSystemDistance = 211;
-    score.layout[measureIndex].system = system;
+    score.systems.push_back(system);
 
     /*
      <print page-number="1">

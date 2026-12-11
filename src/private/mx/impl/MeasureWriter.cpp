@@ -153,19 +153,7 @@ void MeasureWriter::writeMeasureGlobals()
         myOutMeasure.setImplicit(converter.convert(myMeasureData.implicit));
     }
 
-    const auto layout =
-        myScoreWriter.getPartLayout(myHistory.getCursor().measureIndex, myHistory.getCursor().partIndex);
-    if (layout.system.isUsed())
-    {
-        writeSystemInfo(layout.system);
-    }
-
-    if (layout.page.isUsed())
-    {
-        writePageInfo(layout.page);
-    }
-
-    writeStaffLayouts();
+    writePrintLayout();
 
     if (myMeasureData.measureNumbering != api::MeasureNumbering::unspecified)
     {
@@ -317,25 +305,48 @@ void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
     }
 }
 
-void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
+void MeasureWriter::writePrintLayout()
 {
-    core::Print outPrint{};
-    myHistory.log("writePrint");
-
-    if (isSpecified(inSystemData.newSystem))
+    const auto &cursor = myHistory.getCursor();
+    const auto layout = myScoreWriter.getPartLayout(cursor.measureIndex, cursor.partIndex);
+    if (layout.isEmpty())
     {
-        outPrint.setNewSystem(inSystemData.newSystem == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
+        return;
     }
 
-    if (inSystemData.layout.isUsed())
-    {
-        const auto &diagnostics = myScoreWriter.getDiagnostics();
-        const auto location = measureOnlyLocation(myHistory.getCursor());
-        const auto &inSystemLayout = inSystemData.layout;
-        auto outSystemLayout = outPrint.layout().systemLayout().value_or(core::SystemLayout{});
-        auto outLayoutGroup = outPrint.layout();
-        bool needsSystemLayout = false;
+    myHistory.log("writePrint");
+    const auto &diagnostics = myScoreWriter.getDiagnostics();
+    const auto location = measureOnlyLocation(cursor);
+    core::Print outPrint{};
 
+    if (layout.newPage)
+    {
+        outPrint.setNewPage(core::YesNo::yes());
+    }
+    else if (layout.newSystem)
+    {
+        outPrint.setNewSystem(core::YesNo::yes());
+    }
+    else if (layout.keepTogether)
+    {
+        outPrint.setNewSystem(core::YesNo::no());
+    }
+
+    if (layout.pageNumber)
+    {
+        outPrint.setPageNumber(*layout.pageNumber);
+    }
+
+    auto outLayoutGroup = outPrint.layout();
+    if (layout.pageLayout.isUsed())
+    {
+        outLayoutGroup.setPageLayout(createPageLayout(layout.pageLayout, diagnostics, location));
+    }
+
+    const auto &inSystemLayout = layout.systemLayout;
+    if (inSystemLayout.isUsed())
+    {
+        core::SystemLayout outSystemLayout{};
         if (inSystemLayout.margins)
         {
             const auto &inMargins = inSystemLayout.margins.value();
@@ -345,170 +356,37 @@ void MeasureWriter::writeSystemInfo(const api::SystemData &inSystemData)
             core::SystemMargins sysMargins;
             sysMargins.setLeftRightMargins(lrm);
             outSystemLayout.setSystemMargins(sysMargins);
-            needsSystemLayout = true;
         }
-
         if (inSystemLayout.topSystemDistance)
         {
             outSystemLayout.setTopSystemDistance(
                 toTenths(inSystemLayout.topSystemDistance.value(), diagnostics, location, "top-system-distance"));
-            needsSystemLayout = true;
         }
-
         if (inSystemLayout.systemDistance)
         {
             outSystemLayout.setSystemDistance(
                 toTenths(inSystemLayout.systemDistance.value(), diagnostics, location, "system-distance"));
-            needsSystemLayout = true;
         }
-
-        if (needsSystemLayout)
-        {
-            outLayoutGroup.setSystemLayout(outSystemLayout);
-            outPrint.setLayout(outLayoutGroup);
-        }
+        outLayoutGroup.setSystemLayout(outSystemLayout);
     }
 
-    myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
-}
-
-void MeasureWriter::writePageInfo(const api::PageData &inPageData)
-{
-    // since a print object may have been added by writeSystemInfo, we don't want to add another one. we will
-    // search for a print object and use it if we find it, otherwise we will add a new one.
-    // In the new value-based API we have to find the index of an existing print MusicDataChoice.
-    const auto existingData = myOutMeasure.musicData();
-    int printIndex = -1;
-    int idx = 0;
-    for (const auto &mdc : existingData)
+    for (const auto &[staffIndex, staffDistance] : layout.staffDistances)
     {
-        if (mdc.isPrint())
-        {
-            printIndex = idx;
-            break;
-        }
-        ++idx;
-    }
-
-    core::Print outPrint{};
-    if (printIndex >= 0)
-    {
-        outPrint = existingData[printIndex].asPrint();
-    }
-
-    if (isSpecified(inPageData.newPage))
-    {
-        outPrint.setNewPage(inPageData.newPage == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
-    }
-
-    if (inPageData.pageLayoutData.isUsed())
-    {
-        auto outLayoutGroup = outPrint.layout();
-        outLayoutGroup.setPageLayout(createPageLayout(inPageData.pageLayoutData, myScoreWriter.getDiagnostics(),
-                                                      measureOnlyLocation(myHistory.getCursor())));
-        outPrint.setLayout(outLayoutGroup);
-    }
-
-    if (inPageData.pageNumber)
-    {
-        outPrint.setPageNumber(*inPageData.pageNumber);
-    }
-
-    if (printIndex >= 0)
-    {
-        // Replace the existing print entry. We need to rebuild musicData.
-        std::vector<core::MusicDataChoice> newData;
-        newData.reserve(existingData.size());
-        int i = 0;
-        for (const auto &mdc : existingData)
-        {
-            if (i == printIndex)
-            {
-                newData.push_back(core::MusicDataChoice::print(outPrint));
-            }
-            else
-            {
-                newData.push_back(mdc);
-            }
-            ++i;
-        }
-        myOutMeasure.setMusicData(std::move(newData));
-    }
-    else
-    {
-        myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
-    }
-}
-
-void MeasureWriter::writeStaffLayouts()
-{
-    const auto &staves = myMeasureData.staves;
-    const auto hasStaffDistance = [](const api::StaffData &staff) { return staff.staffDistance.has_value(); };
-    if (std::none_of(staves.cbegin(), staves.cend(), hasStaffDistance))
-    {
-        return;
-    }
-
-    // Same find-or-create <print> merge pattern as writePageInfo(): the staff layout shares the
-    // <print> element with any system or page layout already written for this measure.
-    const auto existingData = myOutMeasure.musicData();
-    int printIndex = -1;
-    int idx = 0;
-    for (const auto &mdc : existingData)
-    {
-        if (mdc.isPrint())
-        {
-            printIndex = idx;
-            break;
-        }
-        ++idx;
-    }
-
-    core::Print outPrint{};
-    if (printIndex >= 0)
-    {
-        outPrint = existingData[printIndex].asPrint();
-    }
-
-    auto outLayoutGroup = outPrint.layout();
-    for (size_t staffIndex = 0; staffIndex < staves.size(); ++staffIndex)
-    {
-        const auto &staffDistance = staves[staffIndex].staffDistance;
-        if (!staffDistance.has_value())
-        {
-            continue;
-        }
-
         core::StaffLayout outStaffLayout{};
-        outStaffLayout.setNumber(core::StaffNumber{static_cast<int>(staffIndex) + 1});
-        outStaffLayout.setStaffDistance(toTenths(*staffDistance, myScoreWriter.getDiagnostics(),
-                                                 measureOnlyLocation(myHistory.getCursor()), "staff-distance"));
+        outStaffLayout.setNumber(core::StaffNumber{staffIndex + 1});
+        outStaffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, location, "staff-distance"));
         outLayoutGroup.addStaffLayout(std::move(outStaffLayout));
     }
     outPrint.setLayout(std::move(outLayoutGroup));
 
-    if (printIndex >= 0)
-    {
-        std::vector<core::MusicDataChoice> newData;
-        newData.reserve(existingData.size());
-        int i = 0;
-        for (const auto &mdc : existingData)
-        {
-            newData.push_back(i == printIndex ? core::MusicDataChoice::print(outPrint) : mdc);
-            ++i;
-        }
-        myOutMeasure.setMusicData(std::move(newData));
-    }
-    else
-    {
-        myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
-    }
+    // The layout is the first part of the <print> to be written, so the measure does not have one yet.
+    myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
 }
 
 void MeasureWriter::writeMeasureNumbering()
 {
-    // Same find-or-create <print> merge pattern as writePageInfo(): measure-numbering shares
-    // the <print> element with any system/page layout already written for this measure.
+    // Find or create the <print>: measure-numbering shares the <print> element with any system or
+    // page layout already written for this measure.
     const auto existingData = myOutMeasure.musicData();
     int printIndex = -1;
     int idx = 0;

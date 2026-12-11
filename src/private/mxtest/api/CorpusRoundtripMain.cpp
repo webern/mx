@@ -27,6 +27,7 @@
 #include "mxtest/apiroundtrip/MovablePlacement.h"
 #include "mxtest/apiroundtrip/NotationsOrder.h"
 #include "mxtest/apiroundtrip/StaffLayoutNumber.h"
+#include "mxtest/apiroundtrip/SystemBreaks.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
 #include "mxtest/import/Normalize.h"
@@ -510,6 +511,10 @@ RoundtripResult runRoundtrip(const std::string &absolutePath)
     // (#277); pre-collapse the expected side to match.
     collapseEqualPageMargins(expectedDoc.document_element());
 
+    // The api does not write a break on the first measure, and writes a page break without a
+    // system break. Remove those attributes on the expected side, with any <print> left empty.
+    mxtest::apiroundtrip::normalizeSystemBreaks(expectedDoc.document_element());
+
     // The api writes a measure's <print> before its left barline and <attributes> (#476); move a
     // leading <print> on the expected side to match.
     moveLeadingPrintFirst(expectedDoc.document_element());
@@ -626,6 +631,7 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
     mxtest::apiroundtrip::normalizeDivisions(expectedDoc.document_element());
     canonicalizeEncodingChildOrder(expectedDoc.document_element());
     collapseEqualPageMargins(expectedDoc.document_element());
+    mxtest::apiroundtrip::normalizeSystemBreaks(expectedDoc.document_element());
     moveLeadingPrintFirst(expectedDoc.document_element());
     mxtest::apiroundtrip::numberFirstStaffLayout(expectedDoc.document_element());
     canonicalizeDirectionSpellings(expectedDoc);

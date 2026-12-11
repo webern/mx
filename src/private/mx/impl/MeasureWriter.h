@@ -6,8 +6,6 @@
 
 #include "mx/api/BarlineData.h"
 #include "mx/api/MeasureData.h"
-#include "mx/api/PageData.h"
-#include "mx/api/SystemData.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MeasureCursor.h"
@@ -233,13 +231,9 @@ class MeasureWriter
     // Writes the clefs and staff-details of one change of the staff inStaffIndex into the pending
     // <attributes>.
     void writeStaffAttributesChange(const StaffAttributesChange &inChange, int inStaffIndex);
-    // Write the system and page parts of the <print> layout that ScoreWriter::getPartLayout gives
-    // this part's measure.
-    void writeSystemInfo(const api::SystemData &inSystemData);
-    void writePageInfo(const api::PageData &inNewPageData);
-    // Write the staff-layout elements of the staves that have a staffDistance into the measure's
-    // <print>, adding a <print> if the measure does not have one.
-    void writeStaffLayouts();
+    // Write the <print> layout that ScoreWriter::getPartLayout gives this part's measure: the
+    // breaks, and the system, page and staff layout. It is the first part of the <print> written.
+    void writePrintLayout();
     void writeMeasureNumbering();
     void writePartNameDisplays();
     void writeStaves();
