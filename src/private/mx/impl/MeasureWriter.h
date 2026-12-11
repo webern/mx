@@ -220,6 +220,10 @@ class MeasureWriter
     // How many <backup> elements the measure has so far.
     int myBackupCount = 0;
 
+    // The directions of the current staff that wait for the staff's last note, in the order they are
+    // to be written; see writeDirection.
+    std::vector<const api::DirectionData *> myHeldDirections;
+
     // The clef and staff-details changes of each staff, one list per staff, in tick order.
     std::vector<std::vector<StaffAttributesChange>> myStaffAttributesChanges;
 
@@ -265,15 +269,30 @@ class MeasureWriter
     bool isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd, VoicePassIter inLaterPass,
                                      VoicePassIter inPassesEnd) const;
 
-    // Writes a direction, after moving the write position to it when moveToDirection allows.
+    // Writes a direction, after moving the write position to it when moveToDirection allows. A
+    // direction that cannot be written here at its own time is held until writeHeldDirections.
     // inNextNoteTick is the tick of the voice's next note still to be written, or nullopt when no
     // note of the voice follows.
     void writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
 
-    // Moves the write position to a direction's tick when the direction has its own <offset> and
-    // the move does not fall between two notes of one voice. Middle barlines passed on the way are
-    // written at their own ticks.
-    void moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
+    // Writes the staff's held directions, each at its own tick. Called after the staff's last note,
+    // where a <backup> does not split a voice.
+    void writeHeldDirections();
+
+    // Adds a direction's elements to the measure at the write position.
+    void addDirection(const api::DirectionData &inDirectionData);
+
+    // Whether a direction starts or stops a line, such as a hairpin or a pedal line.
+    static bool isLineEndpoint(const api::DirectionData &inDirectionData);
+
+    // Moves the write position to a direction's tick when the direction has its own <offset>.
+    // Returns false, without moving, when the move would fall between two notes of one voice. Middle
+    // barlines passed on the way are written at their own ticks.
+    bool moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
+
+    // Moves the write position to inTick with a <backup> or <forward>. Middle barlines passed on the
+    // way are written at their own ticks.
+    void moveTo(int inTick);
 
     // Moves the write position forward to inTick with <forward> elements. Middle barlines passed on
     // the way are written at their own ticks.

@@ -777,23 +777,11 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         {
             continue;
         }
-        const int tick = changes.at(changeIndex).tickTimePosition;
-        if (tick != cursor().tickTimePosition)
-        {
-            writeMidMeasureBarlines();
-            myPropertiesWriter->flushBuffer();
-            if (tick < cursor().tickTimePosition)
-            {
-                backup(cursor().tickTimePosition - tick);
-            }
-            else
-            {
-                moveForwardTo(tick);
-            }
-        }
+        moveTo(changes.at(changeIndex).tickTimePosition);
         writeStaffAttributesChange(changes.at(changeIndex), staffIndex);
     }
     myPropertiesWriter->flushBuffer();
+    writeHeldDirections();
 
 } // func writeVoices
 
@@ -1112,7 +1100,7 @@ void MeasureWriter::writeDirections(dIter &directionIter, const dIter &direction
     }
 }
 
-void MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick)
+bool MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick)
 {
     // A direction with its own <offset> is placed by the write position alone: the <offset> only
     // nudges where it is drawn. So the write position must stand at the direction's tick, or a reader
@@ -1125,19 +1113,30 @@ void MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, s
     // follows, because a reader starts a new voice at every <backup>.
     if (!inDirectionData.offset.has_value())
     {
-        return;
-    }
-
-    if (inNextNoteTick.has_value() && *inNextNoteTick < 0)
-    {
-        return;
+        return true;
     }
 
     const int directionTick = std::max(0, inDirectionData.tickTimePosition);
     const int gap = directionTick - cursor().tickTimePosition;
-    const bool isForward = gap > 0 && (!inNextNoteTick.has_value() || directionTick <= *inNextNoteTick);
-    const bool isBackup = gap < 0 && !inNextNoteTick.has_value();
-    if (!isForward && !isBackup)
+    if (gap == 0)
+    {
+        return true;
+    }
+
+    // A next note with a negative tick is written wherever the write position stands, so a <forward>
+    // would move the note too.
+    if (inNextNoteTick.has_value() && (gap < 0 || directionTick > *inNextNoteTick))
+    {
+        return false;
+    }
+
+    moveTo(directionTick);
+    return true;
+}
+
+void MeasureWriter::moveTo(int inTick)
+{
+    if (inTick == cursor().tickTimePosition)
     {
         return;
     }
@@ -1149,13 +1148,13 @@ void MeasureWriter::moveToDirection(const api::DirectionData &inDirectionData, s
         myPropertiesWriter->flushBuffer();
     }
 
-    if (isBackup)
+    if (inTick < cursor().tickTimePosition)
     {
-        backup(-gap);
+        backup(cursor().tickTimePosition - inTick);
         return;
     }
 
-    moveForwardTo(directionTick);
+    moveForwardTo(inTick);
 }
 
 void MeasureWriter::moveForwardTo(int inTick)
@@ -1184,8 +1183,43 @@ void MeasureWriter::moveForwardTo(int inTick)
 
 void MeasureWriter::writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick)
 {
-    moveToDirection(inDirectionData, inNextNoteTick);
+    // SpannerResolver numbers lines as if a staff's directions are written in order, so a direction
+    // that starts or stops a line does not go ahead of one that is already held.
+    const bool isBehindHeldLine = isLineEndpoint(inDirectionData) &&
+                                  std::any_of(myHeldDirections.cbegin(), myHeldDirections.cend(),
+                                              [](const api::DirectionData *held) { return isLineEndpoint(*held); });
+    if (isBehindHeldLine || !moveToDirection(inDirectionData, inNextNoteTick))
+    {
+        myHeldDirections.push_back(&inDirectionData);
+        return;
+    }
 
+    addDirection(inDirectionData);
+}
+
+void MeasureWriter::writeHeldDirections()
+{
+    for (const auto *direction : myHeldDirections)
+    {
+        moveTo(std::max(0, direction->tickTimePosition));
+        addDirection(*direction);
+    }
+
+    myHeldDirections.clear();
+}
+
+bool MeasureWriter::isLineEndpoint(const api::DirectionData &inDirectionData)
+{
+    const auto &types = inDirectionData.directionTypes;
+    return std::any_of(types.cbegin(), types.cend(), [](const api::DirectionChoice &type) {
+        return type.isWedgeStart() || type.isWedgeStop() || type.isOttavaStart() || type.isOttavaStop() ||
+               type.isBracketStart() || type.isBracketStop() || type.isDashesStart() || type.isDashesStop() ||
+               type.isPedal() || (type.isMark() && api::isMarkPedal(type.mark().markType));
+    });
+}
+
+void MeasureWriter::addDirection(const api::DirectionData &inDirectionData)
+{
     if (myPropertiesWriter)
     {
         myPropertiesWriter->flushBuffer();

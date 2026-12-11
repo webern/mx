@@ -961,6 +961,146 @@ TEST(MiddleBarlineBeforeDirectionThatCouldWait, DirectionData)
 
 T_END;
 
+// One staff with one voice of four quarter notes. inDirections are added to the staff.
+inline ScoreData directionDataTestFourQuarters(std::vector<DirectionData> inDirections)
+{
+    ScoreData score;
+    score.ticksPerQuarter = 10;
+    score.parts.emplace_back();
+    auto &measure = score.parts.back().measures.emplace_back();
+    auto &staff = measure.staves.emplace_back();
+    for (int tick = 0; tick < 40; tick += 10)
+    {
+        staff.voices[0].notes.push_back(directionDataTestNote(tick, 10, DurationName::quarter));
+    }
+    staff.directions = std::move(inDirections);
+    return score;
+}
+
+// The direction is in the middle of the first note, and the second note's start is already past it.
+TEST(OffsetDirectionInsideFirstNoteKeepsTick, DirectionData)
+{
+    const auto score = directionDataTestFourQuarters({directionDataTestOffsetForte(5, 3)});
+    const auto rscore = mxtest::roundTrip(score);
+    CHECK(rscore.parts.front().measures == score.parts.front().measures);
+}
+
+T_END;
+
+// The direction is in the middle of the second note, where a <forward> before that note would split
+// the voice.
+TEST(OffsetDirectionInsideLaterNoteKeepsTick, DirectionData)
+{
+    for (const auto sound : {Bool::unspecified, Bool::yes, Bool::no})
+    {
+        auto direction = directionDataTestOffsetForte(15, -3);
+        direction.offsetSound = sound;
+        const auto score = directionDataTestFourQuarters({direction});
+        const auto rscore = mxtest::roundTrip(score);
+        CHECK(rscore.parts.front().measures == score.parts.front().measures);
+    }
+}
+
+T_END;
+
+// The first staff leaves the write position at the end of the measure, past the direction in the
+// middle of the second staff's only note. The third staff still starts where it should.
+TEST(OffsetDirectionInsideOnlyNoteOfMiddleStaffKeepsTick, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({});
+    auto &staves = score.parts.front().measures.front().staves;
+    staves.resize(3);
+    staves.at(1).voices[0].notes.push_back(directionDataTestNote(0, 40, DurationName::whole));
+    staves.at(1).directions.push_back(directionDataTestOffsetForte(15, 3));
+    staves.at(2).voices[0].notes.push_back(directionDataTestNote(20, 20, DurationName::half));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaves = rscore.parts.front().measures.front().staves;
+    REQUIRE(rstaves.size() == 3);
+    CHECK(rstaves.at(1).directions == staves.at(1).directions);
+    for (std::size_t i = 0; i < staves.size(); ++i)
+    {
+        REQUIRE(rstaves.at(i).voices.size() == 1);
+        const auto &notes = staves.at(i).voices.cbegin()->second.notes;
+        const auto &rnotes = rstaves.at(i).voices.cbegin()->second.notes;
+        REQUIRE(rnotes.size() == notes.size());
+        for (std::size_t n = 0; n < notes.size(); ++n)
+        {
+            CHECK_EQUAL(notes.at(n).tickTimePosition, rnotes.at(n).tickTimePosition);
+        }
+    }
+}
+
+T_END;
+
+// A note with a negative tick is written where the write position stands, which here is the end of
+// the first staff. The direction still goes to its own tick.
+TEST(OffsetDirectionBeforeNoteWithNegativeTickKeepsTick, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({});
+    auto &staves = score.parts.front().measures.front().staves;
+    staves.resize(2);
+    staves.at(1).voices[0].notes.push_back(directionDataTestNote(-1, 10, DurationName::quarter));
+    staves.at(1).directions.push_back(directionDataTestOffsetForte(15, 3));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaves = rscore.parts.front().measures.front().staves;
+    REQUIRE(rstaves.size() == 2);
+    CHECK(rstaves.at(1).directions == staves.at(1).directions);
+}
+
+T_END;
+
+// The direction is in the middle of a note of both voices. Both voices keep their notes.
+TEST(OffsetDirectionInsideNotesOfTwoVoicesKeepsTick, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({directionDataTestOffsetForte(15, 3)});
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    voices[1].notes.push_back(directionDataTestNote(0, 20, DurationName::half));
+    voices[1].notes.push_back(directionDataTestNote(20, 20, DurationName::half));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    CHECK(rstaff.directions == score.parts.front().measures.front().staves.front().directions);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// A hairpin ends in the middle of a note, with an offset, and another begins on the next note. The
+// stop is still written before the next start, so a reader does not pair it with the wrong hairpin.
+TEST(OffsetWedgeStopInsideNoteStaysBeforeNextStart, DirectionData)
+{
+    const auto makeDirection = [](int inTick, const DirectionChoice &inChoice) {
+        DirectionData direction{};
+        direction.tickTimePosition = inTick;
+        direction.directionTypes.push_back(inChoice);
+        return direction;
+    };
+    WedgeStart start{};
+    start.wedgeType = WedgeType::crescendo;
+    auto firstStop = makeDirection(15, DirectionChoice{WedgeStop{}});
+    firstStop.offset = 2;
+    const auto score = directionDataTestFourQuarters({makeDirection(0, DirectionChoice{start}), firstStop,
+                                                      makeDirection(20, DirectionChoice{start}),
+                                                      makeDirection(40, DirectionChoice{WedgeStop{}})});
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rdirections = rscore.parts.front().measures.front().staves.front().directions;
+    REQUIRE(rdirections.size() == 4);
+    CHECK(rdirections.at(0).directionTypes.front().isWedgeStart());
+    CHECK(rdirections.at(1).directionTypes.front().isWedgeStop());
+    CHECK(rdirections.at(2).directionTypes.front().isWedgeStart());
+    CHECK(rdirections.at(3).directionTypes.front().isWedgeStop());
+    CHECK_EQUAL(15, rdirections.at(1).tickTimePosition);
+    CHECK_EQUAL(20, rdirections.at(2).tickTimePosition);
+    CHECK_EQUAL(40, rdirections.at(3).tickTimePosition);
+    CHECK(rdirections.at(1).offset == std::optional<int>{2});
+    CHECK(!rdirections.at(2).offset.has_value());
+}
+
+T_END;
+
 // An offset that sounds moves the direction in time, one that does not only moves where it is drawn.
 // Both are written with their sound attribute and read back the same, as is one that says neither.
 TEST(OffsetSoundRoundTrips, DirectionData)
