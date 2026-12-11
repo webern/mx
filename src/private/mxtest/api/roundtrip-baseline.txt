@@ -983,6 +983,7 @@ cuthbertsuite/43g-MultiStaff-PartSymbol.musicxml
 foundsuite/Deutscher Tanz D.820.1.xml
 ksuite/k009a_Slurs.xml
 ksuite/k012a_Tempo_Markings.xml
+ksuite/k013a_OrchestralScoreFinale.xml
 ksuite/temp.xml
 lysuite/ly41e_StaffGroups_InstrumentNames_Linebroken.xml
 synthetic/arrow-style.3.0.xml
@@ -991,4 +992,3 @@ synthetic/bass.4.0.xml
 synthetic/circular-arrow.3.0.xml
 synthetic/group-symbol.3.0.xml
 synthetic/per-minute.3.0.xml
-ksuite/k013a_OrchestralScoreFinale.xml
