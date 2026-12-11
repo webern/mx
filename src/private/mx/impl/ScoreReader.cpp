@@ -353,19 +353,29 @@ void ScoreReader::startPartGroup(int partIndex, const core::PartGroup &inPartGro
         grpData.name = inPartGroup.groupName()->value();
     }
 
-    if (inPartGroup.groupNameDisplay().has_value())
-    {
-        grpData.displayName = extractDisplayText(*inPartGroup.groupNameDisplay());
-    }
-
     if (inPartGroup.groupAbbreviation().has_value())
     {
         grpData.abbreviation = inPartGroup.groupAbbreviation()->value();
     }
 
+    // A display element is the modern home of a name's formatting. Without one, the formatting
+    // that MusicXML 2.0 deprecated on <group-name> moves into displayName.
+    if (inPartGroup.groupNameDisplay().has_value())
+    {
+        grpData.displayName = readNameDisplayData(*inPartGroup.groupNameDisplay());
+    }
+    else if (inPartGroup.groupName().has_value())
+    {
+        grpData.displayName = readDeprecatedNameFormatting(*inPartGroup.groupName());
+    }
+
     if (inPartGroup.groupAbbreviationDisplay().has_value())
     {
-        grpData.displayAbbreviation = extractDisplayText(*inPartGroup.groupAbbreviationDisplay());
+        grpData.displayAbbreviation = readNameDisplayData(*inPartGroup.groupAbbreviationDisplay());
+    }
+    else if (inPartGroup.groupAbbreviation().has_value())
+    {
+        grpData.displayAbbreviation = readDeprecatedNameFormatting(*inPartGroup.groupAbbreviation());
     }
 
     if (inPartGroup.groupSymbol().has_value())

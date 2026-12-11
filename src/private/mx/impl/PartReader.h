@@ -37,11 +37,6 @@ class PartReader
     impl::MeasureCursor getCursor() const;
 
   private:
-    static bool nameHasDeprecatedFormatting(const core::PartName &name);
-    static void readNameDisplay(const core::PartName &nameElement, const std::optional<core::NameDisplay> &display,
-                                std::string &outText, api::PrintData &outPrintData, api::PositionData &outPositionData,
-                                std::vector<api::NameDisplaySegment> &outContinuations);
-
     const core::PartwisePart &myPartwisePart;
     const core::ScorePart &myScorePart;
     int myNumStaves;

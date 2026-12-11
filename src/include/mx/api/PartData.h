@@ -128,81 +128,25 @@ class PartData
     // place and reports it as a diagnostic. When the file is read back, the part has the written ID.
     std::string uniqueId;
 
-    // ---------------------------------------------------------------------
-    // Part name / abbreviation, and the MusicXML "two places" problem
-    // ---------------------------------------------------------------------
-    //
-    // MusicXML can express how a part is named in two overlapping ways, and
-    // that overlap is a perennial source of confusion. mx::api deliberately
-    // collapses it into a single, simpler model. The reasoning:
-    //
-    //   1. <part-name> (and <part-abbreviation>) carry the canonical, plain-
-    //      text name. <part-name> is REQUIRED by the schema, so mx always
-    //      writes it (even when empty). Its *formatting* attributes -- font,
-    //      color, justify and the print-style position attributes -- were
-    //      deprecated in MusicXML 2.0 in favor of the *-display elements.
-    //
-    //   2. <part-name-display> (and <part-abbreviation-display>) are the
-    //      modern, non-deprecated home for a formatted rendering of the name.
-    //
-    // So the same *formatting* has two possible homes. mx::api keeps exactly
-    // one -- the display* fields below -- and follows these rules:
-    //
-    //   * On read, formatting is taken from wherever it lives. Formatting
-    //     found on the deprecated <part-name> attributes is migrated into the
-    //     display* model. If a *-display element is also present it WINS over
-    //     the deprecated attributes (the non-deprecated location is canonical).
-    //   * On write, formatting is emitted ONLY to the non-deprecated *-display
-    //     elements. mx never writes the deprecated formatting attributes back
-    //     onto <part-name>. A document that used the deprecated attributes is
-    //     therefore normalized to the modern form; by design this does not
-    //     round-trip byte-for-byte.
-    //
-    // This is purely about *formatting*. The two name strings are not pure
-    // duplicates: <part-name> is the canonical text, while <part-name-display>
-    // may hold a different, richer rendering (e.g. with accidental glyphs).
-    // That is why both `name` and `displayName` are retained.
-
-    // The canonical part name: the text of the required <part-name> element.
-    // May be empty; see effectiveName() for the "fall back to the display
-    // name when this is empty" convenience.
+    // The part's name, the text of <part-name>, which MusicXML requires. It can be empty, and it
+    // can differ from the displayed name; see effectiveName().
     std::string name;
-
-    // The canonical part abbreviation: the text of <part-abbreviation>. The
-    // element is optional, so this is only written when non-empty.
     std::string abbreviation;
 
-    // Visibility of <part-name> / <part-abbreviation> via the print-object
-    // attribute. print-object is NOT part of the 2.0 formatting deprecation:
-    // it is an independent property controlling whether the name is rendered,
-    // and mx round-trips it faithfully:
-    //   unspecified -> no print-object attribute is written (defaults to shown)
-    //   yes / no    -> print-object="yes" / "no" is written verbatim
-    // (Historically mx force-wrote print-object="no" on every part, silently
-    // hiding otherwise-visible names. That conflated print-object with the
-    // formatting deprecation; it was incorrect and has been removed.)
+    // Whether the name is printed: the print-object attribute of <part-name>. no hides it. This is
+    // separate from displayName->printObject, which says whether the displayed name is drawn at
+    // the start of each system.
     Bool namePrintObject = Bool::unspecified;
+
+    // Whether the abbreviation is printed: the print-object attribute of <part-abbreviation>. It is
+    // separate from displayAbbreviation->printObject in the same way.
     Bool abbreviationPrintObject = Bool::unspecified;
 
-    // The displayed name, or its first piece of text when the name has more than one piece; see
-    // displayNameContinuations. displayNamePrintData and displayNamePositionData format this piece.
-    std::string displayName;
-    PrintData displayNamePrintData;
-    PositionData displayNamePositionData;
-
-    // The pieces of the displayed name that follow displayName, in order, such as the flat of
-    // "Clarinet in Bb". Empty for a name that is one piece of text, which is the usual case.
-    std::vector<NameDisplaySegment> displayNameContinuations;
-
-    // The displayed abbreviation, or its first piece of text when the abbreviation has more than
-    // one piece; see displayAbbreviationContinuations.
-    std::string displayAbbreviation;
-    PrintData displayAbbreviationPrintData;
-    PositionData displayAbbreviationPositionData;
-
-    // The pieces of the displayed abbreviation that follow displayAbbreviation, in order, such as
-    // the flat and the " Cl." of "Bb Cl.".
-    std::vector<NameDisplaySegment> displayAbbreviationContinuations;
+    // The part's name and abbreviation as they are drawn at the left of the system, such as
+    // "Clarinet in B-flat" with a flat sign. mx writes name formatting only here, never as
+    // attributes of <part-name>, which MusicXML deprecated.
+    std::optional<NameDisplayData> displayName;
+    std::optional<NameDisplayData> displayAbbreviation;
 
     // Names of this <score-part>'s repeatable <group> elements. MusicXML documentation:
     // "The group element allows the use of different versions of the part for different
@@ -240,31 +184,25 @@ class PartData
 
     std::vector<MeasureData> measures;
 
-    // The displayed name as plain text, with any accidental signs written as letters, such as
-    // "Clarinet in Bb". See toPlainText in NameDisplayData.h.
-    inline std::string displayNameText() const
-    {
-        return toPlainText(displayName, displayNameContinuations);
-    }
-
-    // The displayed abbreviation as plain text, such as "Bb Cl.".
-    inline std::string displayAbbreviationText() const
-    {
-        return toPlainText(displayAbbreviation, displayAbbreviationContinuations);
-    }
-
-    // MusicXML requires <part-name>, but real files often leave it empty and place the
-    // human-readable name only in <part-name-display>. These return the name to show: `name` when
-    // it is not empty, otherwise the displayed name as plain text (and likewise for the
-    // abbreviation).
+    // The name to show for this part: name when it is not empty, otherwise the displayed name as
+    // plain text, otherwise an empty string. effectiveAbbreviation() does the same for the
+    // abbreviation.
     inline std::string effectiveName() const
     {
-        return !name.empty() ? name : displayNameText();
+        if (!name.empty() || !displayName.has_value())
+        {
+            return name;
+        }
+        return displayName->plainText();
     }
 
     inline std::string effectiveAbbreviation() const
     {
-        return !abbreviation.empty() ? abbreviation : displayAbbreviationText();
+        if (!abbreviation.empty() || !displayAbbreviation.has_value())
+        {
+            return abbreviation;
+        }
+        return displayAbbreviation->plainText();
     }
 
     inline int getNumStaves() const
@@ -344,13 +282,7 @@ MXAPI_EQUALS_MEMBER(abbreviation)
 MXAPI_EQUALS_MEMBER(namePrintObject)
 MXAPI_EQUALS_MEMBER(abbreviationPrintObject)
 MXAPI_EQUALS_MEMBER(displayName)
-MXAPI_EQUALS_MEMBER(displayNamePrintData)
-MXAPI_EQUALS_MEMBER(displayNamePositionData)
-MXAPI_EQUALS_MEMBER(displayNameContinuations)
 MXAPI_EQUALS_MEMBER(displayAbbreviation)
-MXAPI_EQUALS_MEMBER(displayAbbreviationPrintData)
-MXAPI_EQUALS_MEMBER(displayAbbreviationPositionData)
-MXAPI_EQUALS_MEMBER(displayAbbreviationContinuations)
 MXAPI_EQUALS_MEMBER(groups)
 MXAPI_EQUALS_MEMBER(instrumentData)
 MXAPI_EQUALS_MEMBER(additionalInstruments)

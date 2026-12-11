@@ -5,205 +5,148 @@
 #include "mx/impl/NameDisplayFunctions.h"
 
 #include "mx/core/generated/AccidentalText.h"
-#include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/FormattedText.h"
+#include "mx/core/generated/GroupName.h"
 #include "mx/core/generated/NameDisplay.h"
 #include "mx/core/generated/NameDisplayChoice.h"
+#include "mx/core/generated/PartName.h"
 #include "mx/core/generated/SmuflAccidentalGlyphName.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
+#include "mx/impl/FontFunctions.h"
 #include "mx/impl/PositionFunctions.h"
 #include "mx/impl/PrintFunctions.h"
-
-#include <sstream>
 
 namespace mx
 {
 namespace impl
 {
-std::string extractDisplayText(const core::NameDisplay &nameDisplay)
+// Reads the formatting that display-text and accidental-text share into a segment.
+template <typename RUN> void readNameDisplaySegmentFormatting(const RUN &run, api::NameDisplaySegment &outSegment)
 {
-    std::stringstream ss;
-    for (const auto &c : nameDisplay.choice())
+    outSegment.fontData = getFontData(run);
+    if (run.color().has_value())
     {
-        if (c.isDisplayText())
-        {
-            ss << c.asDisplayText().value();
-        }
-        else if (c.isAccidentalText())
-        {
-            if (c.asAccidentalText().value().tag() == core::AccidentalValue::Tag::flat)
-            {
-                ss << "b"; // TODO - support accidental text correctly
-            }
-            else if (c.asAccidentalText().value().tag() == core::AccidentalValue::Tag::sharp)
-            {
-                ss << "#";
-            }
-        }
+        outSegment.color = getColor(run);
     }
-    return ss.str();
+    outSegment.positionData = getPositionData(run);
 }
 
-std::string extractDisplayHeadText(const core::NameDisplay &nameDisplay)
+// Writes a segment's formatting onto a display-text or accidental-text.
+template <typename RUN> void writeNameDisplaySegmentFormatting(const api::NameDisplaySegment &segment, RUN &outRun)
 {
-    const auto &runs = nameDisplay.choice();
-    if (runs.empty() || !runs.front().isDisplayText())
+    setAttributesFromFontData(segment.fontData, outRun);
+    if (segment.color.has_value())
     {
-        return std::string{};
+        setAttributesFromColorData(*segment.color, outRun);
     }
-    return runs.front().asDisplayText().value();
-}
-
-void extractDisplayFormatting(const core::NameDisplay &nameDisplay, api::PrintData &outPrintData,
-                              api::PositionData &outPositionData)
-{
-    const auto &runs = nameDisplay.choice();
-    if (runs.empty() || !runs.front().isDisplayText())
-    {
-        return;
-    }
-    const auto &ft = runs.front().asDisplayText();
-    outPrintData = getPrintData(ft);
-    outPositionData = getPositionData(ft);
-}
-
-std::vector<api::NameDisplaySegment> extractDisplayContinuations(const core::NameDisplay &nameDisplay)
-{
-    std::vector<api::NameDisplaySegment> out;
-    const auto &runs = nameDisplay.choice();
-    const bool hasHead = !runs.empty() && runs.front().isDisplayText();
-    for (size_t i = hasHead ? 1 : 0; i < runs.size(); ++i)
-    {
-        const auto &run = runs[i];
-        if (run.isDisplayText())
-        {
-            const auto &ft = run.asDisplayText();
-            api::NameDisplaySegment segment{ft.value()};
-            segment.printData = getPrintData(ft);
-            segment.positionData = getPositionData(ft);
-            out.push_back(std::move(segment));
-        }
-        else if (run.isAccidentalText())
-        {
-            const auto &at = run.asAccidentalText();
-            Converter converter;
-            api::NameDisplaySegment segment{converter.convert(at.value())};
-            if (at.smufl().has_value())
-            {
-                segment.smufl = at.smufl()->toString();
-            }
-            segment.printData = getPrintData(at);
-            segment.positionData = getPositionData(at);
-            out.push_back(std::move(segment));
-        }
-    }
-    return out;
-}
-
-core::NameDisplay makeNameDisplay(const std::string &text)
-{
-    return makeNameDisplay(text, api::PrintData{}, api::PositionData{});
-}
-
-core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
-                                  const api::PositionData &positionData)
-{
-    core::NameDisplay nameDisplay{};
-    core::FormattedText ft{};
-    ft.setValue(text);
-    // Emit font/color and the print-style position attributes onto the
-    // <display-text> run -- the modern, non-deprecated home for this
-    // formatting. (print-object is not a <display-text> attribute, so the
-    // PrintData::printObject field is intentionally not applied here.)
-    setAttributesFromPrintData(printData, ft);
-    setAttributesFromPositionData(positionData, ft);
-    nameDisplay.addChoice(core::NameDisplayChoice::displayText(ft));
-    return nameDisplay;
-}
-
-core::NameDisplay makeNameDisplay(const std::string &text, const api::PrintData &printData,
-                                  const api::PositionData &positionData,
-                                  const std::vector<api::NameDisplaySegment> &continuations,
-                                  const DiagnosticsContext &diagnostics, const api::Location &location)
-{
-    core::NameDisplay nameDisplay{};
-    const bool isHeadFormatted = printData != api::PrintData{} || positionData != api::PositionData{};
-    if (!text.empty() || isHeadFormatted || continuations.empty())
-    {
-        nameDisplay = makeNameDisplay(text, printData, positionData);
-    }
-
-    for (const auto &segment : continuations)
-    {
-        if (segment.isAccidental())
-        {
-            // Accidental::none is no sign at all, so it does not write a run.
-            if (segment.accidental() == api::Accidental::none)
-            {
-                continue;
-            }
-            Converter converter;
-            core::AccidentalText at{};
-            at.setValue(converter.convert(segment.accidental()));
-            // An empty glyph name names no glyph, so it is treated the same as no smufl.
-            if (segment.smufl.has_value() && !segment.smufl->empty())
-            {
-                // The strict parse: the lenient one would repair a wrong name into some other glyph.
-                core::SmuflAccidentalGlyphName glyph;
-                if (core::SmuflAccidentalGlyphName::tryParse(*segment.smufl, glyph))
-                {
-                    at.setSmufl(glyph);
-                }
-                else
-                {
-                    diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
-                                       "name accidental smufl \"" + *segment.smufl +
-                                           "\" is not a SMuFL accidental glyph name and is not written");
-                }
-            }
-            setAttributesFromPrintData(segment.printData, at);
-            setAttributesFromPositionData(segment.positionData, at);
-            nameDisplay.addChoice(core::NameDisplayChoice::accidentalText(at));
-        }
-        else
-        {
-            core::FormattedText ft{};
-            ft.setValue(segment.text());
-            setAttributesFromPrintData(segment.printData, ft);
-            setAttributesFromPositionData(segment.positionData, ft);
-            nameDisplay.addChoice(core::NameDisplayChoice::displayText(ft));
-        }
-    }
-    return nameDisplay;
+    setAttributesFromPositionData(segment.positionData, outRun);
 }
 
 api::NameDisplayData readNameDisplayData(const core::NameDisplay &nameDisplay)
 {
     api::NameDisplayData out{};
-    out.text = extractDisplayHeadText(nameDisplay);
-    extractDisplayFormatting(nameDisplay, out.printData, out.positionData);
-    out.continuations = extractDisplayContinuations(nameDisplay);
+    for (const auto &run : nameDisplay.choice())
+    {
+        if (run.isDisplayText())
+        {
+            const auto &ft = run.asDisplayText();
+            api::NameDisplaySegment segment{ft.value()};
+            readNameDisplaySegmentFormatting(ft, segment);
+            out.segments.push_back(std::move(segment));
+        }
+        else if (run.isAccidentalText())
+        {
+            const auto &at = run.asAccidentalText();
+            Converter converter;
+            api::AccidentalTextData accidentalText;
+            accidentalText.accidental = converter.convert(at.value());
+            if (at.smufl().has_value())
+            {
+                accidentalText.smufl = at.smufl()->toString();
+            }
+            api::NameDisplaySegment segment{std::move(accidentalText)};
+            readNameDisplaySegmentFormatting(at, segment);
+            out.segments.push_back(std::move(segment));
+        }
+    }
     if (nameDisplay.printObject().has_value())
     {
-        out.printData.printObject =
-            nameDisplay.printObject()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
+        out.printObject = nameDisplay.printObject()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
     }
     return out;
 }
 
+template <typename NAME_ELEMENT>
+std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const NAME_ELEMENT &nameElement)
+{
+    const bool hasFormatting = nameElement.fontFamily().has_value() || nameElement.fontStyle().has_value() ||
+                               nameElement.fontSize().has_value() || nameElement.fontWeight().has_value() ||
+                               nameElement.color().has_value() || nameElement.defaultX().has_value() ||
+                               nameElement.defaultY().has_value() || nameElement.relativeX().has_value() ||
+                               nameElement.relativeY().has_value() || nameElement.justify().has_value();
+    if (!hasFormatting)
+    {
+        return std::nullopt;
+    }
+    // justify has no place on a segment, so it is not kept.
+    api::NameDisplaySegment segment{nameElement.value()};
+    readNameDisplaySegmentFormatting(nameElement, segment);
+    api::NameDisplayData out;
+    out.segments.push_back(std::move(segment));
+    return out;
+}
+
+template std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const core::PartName &);
+template std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const core::GroupName &);
+
 core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, const DiagnosticsContext &diagnostics,
                                   const api::Location &location)
 {
-    // print-object belongs to the <part-name-display> element, not to the head run.
-    auto headPrintData = nameDisplayData.printData;
-    headPrintData.printObject = api::Bool::unspecified;
-    auto nameDisplay = makeNameDisplay(nameDisplayData.text, headPrintData, nameDisplayData.positionData,
-                                       nameDisplayData.continuations, diagnostics, location);
-    if (nameDisplayData.printData.printObject != api::Bool::unspecified)
+    core::NameDisplay nameDisplay{};
+    for (const auto &segment : nameDisplayData.segments)
     {
-        nameDisplay.setPrintObject(nameDisplayData.printData.printObject == api::Bool::yes ? core::YesNo::yes()
-                                                                                           : core::YesNo::no());
+        if (segment.isText())
+        {
+            core::FormattedText ft{};
+            ft.setValue(segment.text());
+            writeNameDisplaySegmentFormatting(segment, ft);
+            nameDisplay.addChoice(core::NameDisplayChoice::displayText(ft));
+            continue;
+        }
+
+        const auto accidentalText = segment.accidentalText();
+        // Accidental::none is no sign at all, so it does not write a run.
+        if (accidentalText.accidental == api::Accidental::none)
+        {
+            continue;
+        }
+        Converter converter;
+        core::AccidentalText at{};
+        at.setValue(converter.convert(accidentalText.accidental));
+        // An empty glyph name does not name a glyph, so it is treated the same as no smufl.
+        if (accidentalText.smufl.has_value() && !accidentalText.smufl->empty())
+        {
+            // The strict parse: the lenient one would repair a wrong name into some other glyph.
+            core::SmuflAccidentalGlyphName glyph;
+            if (core::SmuflAccidentalGlyphName::tryParse(*accidentalText.smufl, glyph))
+            {
+                at.setSmufl(glyph);
+            }
+            else
+            {
+                diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
+                                   "name accidental smufl \"" + *accidentalText.smufl +
+                                       "\" is not a SMuFL accidental glyph name and is not written");
+            }
+        }
+        writeNameDisplaySegmentFormatting(segment, at);
+        nameDisplay.addChoice(core::NameDisplayChoice::accidentalText(at));
+    }
+    if (nameDisplayData.printObject != api::Bool::unspecified)
+    {
+        nameDisplay.setPrintObject(nameDisplayData.printObject == api::Bool::yes ? core::YesNo::yes()
+                                                                                 : core::YesNo::no());
     }
     return nameDisplay;
 }

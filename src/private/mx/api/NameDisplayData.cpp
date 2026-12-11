@@ -10,17 +10,26 @@ namespace mx
 {
 namespace api
 {
-NameDisplaySegment::NameDisplaySegment() : smufl{}, printData{}, positionData{}, myValue{std::string{}}
+NameDisplaySegment::NameDisplaySegment() : fontData{}, color{}, positionData{}, myValue{std::string{}}
 {
 }
 
-NameDisplaySegment::NameDisplaySegment(std::string text)
-    : smufl{}, printData{}, positionData{}, myValue{std::move(text)}
+NameDisplaySegment::NameDisplaySegment(std::string text) : fontData{}, color{}, positionData{}, myValue{std::move(text)}
+{
+}
+
+NameDisplaySegment::NameDisplaySegment(const char *text)
+    : fontData{}, color{}, positionData{}, myValue{text != nullptr ? std::string{text} : std::string{}}
+{
+}
+
+NameDisplaySegment::NameDisplaySegment(AccidentalTextData accidentalText)
+    : fontData{}, color{}, positionData{}, myValue{std::move(accidentalText)}
 {
 }
 
 NameDisplaySegment::NameDisplaySegment(Accidental accidental)
-    : smufl{}, printData{}, positionData{}, myValue{accidental}
+    : NameDisplaySegment{AccidentalTextData{accidental, std::nullopt}}
 {
 }
 
@@ -36,10 +45,10 @@ bool NameDisplaySegment::isText() const
 
 bool NameDisplaySegment::isAccidental() const
 {
-    return std::holds_alternative<Accidental>(myValue);
+    return std::holds_alternative<AccidentalTextData>(myValue);
 }
 
-const std::string NameDisplaySegment::text() const
+std::string NameDisplaySegment::text() const
 {
     if (const auto *value = std::get_if<std::string>(&myValue))
     {
@@ -48,19 +57,37 @@ const std::string NameDisplaySegment::text() const
     return std::string{};
 }
 
-Accidental NameDisplaySegment::accidental() const
+AccidentalTextData NameDisplaySegment::accidentalText() const
 {
-    if (const auto *value = std::get_if<Accidental>(&myValue))
+    if (const auto *value = std::get_if<AccidentalTextData>(&myValue))
     {
         return *value;
     }
-    return Accidental::none;
+    return AccidentalTextData{};
 }
 
 bool NameDisplaySegment::operator==(const NameDisplaySegment &other) const
 {
-    return myValue == other.myValue && smufl == other.smufl && printData == other.printData &&
+    return myValue == other.myValue && fontData == other.fontData && color == other.color &&
            positionData == other.positionData;
+}
+
+NameDisplayData::NameDisplayData(std::string text) : segments{NameDisplaySegment{std::move(text)}}
+{
+}
+
+NameDisplayData::NameDisplayData(const char *text) : segments{NameDisplaySegment{text}}
+{
+}
+
+std::string NameDisplayData::plainText() const
+{
+    std::string out;
+    for (const auto &segment : segments)
+    {
+        out += segment.isAccidental() ? toPlainText(segment.accidentalText().accidental) : segment.text();
+    }
+    return out;
 }
 
 std::string toPlainText(Accidental accidental)
@@ -90,16 +117,6 @@ std::string toPlainText(Accidental accidental)
     default:
         return std::string{};
     }
-}
-
-std::string toPlainText(const std::string &text, const std::vector<NameDisplaySegment> &continuations)
-{
-    std::string out = text;
-    for (const auto &segment : continuations)
-    {
-        out += segment.isAccidental() ? toPlainText(segment.accidental()) : segment.text();
-    }
-    return out;
 }
 } // namespace api
 } // namespace mx

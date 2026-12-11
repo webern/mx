@@ -8,6 +8,7 @@
 #include "mx/api/ColorData.h"
 #include "mx/api/FootnoteData.h"
 #include "mx/api/LevelData.h"
+#include "mx/api/NameDisplayData.h"
 #include "mx/api/PositionData.h"
 
 #include <optional>
@@ -60,9 +61,14 @@ class PartGroupData
     int firstPartIndex;
     int lastPartIndex;
     std::string name;
-    std::string displayName;
     std::string abbreviation;
-    std::string displayAbbreviation;
+
+    // The group's name and abbreviation as they are drawn at the left of the system, such as
+    // "Clarinets in B-flat" with a flat sign. When absent, a program draws name and abbreviation as
+    // plain text.
+    std::optional<NameDisplayData> displayName;
+    std::optional<NameDisplayData> displayAbbreviation;
+
     BracketType bracketType;
     // Where the bracket or brace is drawn, in tenths of a staff space. defaultX moves it left or
     // right of the start of the system, so a negative value pulls it out into the left margin.
@@ -103,8 +109,8 @@ MXAPI_EQUALS_BEGIN(PartGroupData)
 MXAPI_EQUALS_MEMBER(firstPartIndex)
 MXAPI_EQUALS_MEMBER(lastPartIndex)
 MXAPI_EQUALS_MEMBER(name)
-MXAPI_EQUALS_MEMBER(displayName)
 MXAPI_EQUALS_MEMBER(abbreviation)
+MXAPI_EQUALS_MEMBER(displayName)
 MXAPI_EQUALS_MEMBER(displayAbbreviation)
 MXAPI_EQUALS_MEMBER(bracketType)
 MXAPI_EQUALS_MEMBER(bracketPositionData)

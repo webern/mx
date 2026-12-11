@@ -177,19 +177,16 @@ core::ScorePart PartWriter::getScorePart() const
         scorePart.setPartAbbreviation(abbrev);
     }
 
-    if (!myPartData.displayName.empty() || !myPartData.displayNameContinuations.empty())
+    if (myPartData.displayName.has_value())
     {
         scorePart.setPartNameDisplay(
-            makeNameDisplay(myPartData.displayName, myPartData.displayNamePrintData, myPartData.displayNamePositionData,
-                            myPartData.displayNameContinuations, diagnostics(), partLocation(myPartIndex)));
+            makeNameDisplay(*myPartData.displayName, diagnostics(), partLocation(myPartIndex)));
     }
 
-    if (!myPartData.displayAbbreviation.empty() || !myPartData.displayAbbreviationContinuations.empty())
+    if (myPartData.displayAbbreviation.has_value())
     {
         scorePart.setPartAbbreviationDisplay(
-            makeNameDisplay(myPartData.displayAbbreviation, myPartData.displayAbbreviationPrintData,
-                            myPartData.displayAbbreviationPositionData, myPartData.displayAbbreviationContinuations,
-                            diagnostics(), partLocation(myPartIndex)));
+            makeNameDisplay(*myPartData.displayAbbreviation, diagnostics(), partLocation(myPartIndex)));
     }
 
     for (const auto &group : myPartData.groups)
