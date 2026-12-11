@@ -354,11 +354,11 @@ void NoteFunctions::parseNotations() const
                 {
                     break;
                 }
-                parseCurve(tied, myOutNoteData);
+                parseCurve(tied, myOutNoteData, myCursor, myDiagnostics);
                 break;
             }
             case core::NotationsChoice::Kind::slur: {
-                parseCurve(notationsChoice.asSlur(), myOutNoteData);
+                parseCurve(notationsChoice.asSlur(), myOutNoteData, myCursor, myDiagnostics);
                 break;
             }
             case core::NotationsChoice::Kind::tuplet: {

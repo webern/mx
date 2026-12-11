@@ -242,6 +242,35 @@ TEST(inexactNegativeOffsetConversionIsReported, ReadDiagnostics)
 
 T_END
 
+TEST(inexactBezierOffsetConversionIsReported, ReadDiagnostics)
+{
+    // The parts' divisions are 2 and 3, so the score has 6 ticks per quarter and a bezier-offset of
+    // 0.25 in the first part is 0.75 ticks. A bezier-offset2 is not rounded, so it is not reported.
+    const auto read = readDiagnostics(readDiagnosticsScore(
+        readDiagnosticsScorePart("P1") + readDiagnosticsScorePart("P2"),
+        readDiagnosticsPart("P1", "<attributes><divisions>2</divisions></attributes>"
+                                  "<note><pitch><step>C</step><octave>4</octave></pitch>"
+                                  "<duration>2</duration><type>quarter</type><notations>"
+                                  "<slur type=\"continue\" number=\"1\" "
+                                  "bezier-offset=\"0.25\" bezier-offset2=\"0.25\"/>"
+                                  "</notations></note>") +
+            readDiagnosticsPart("P2", "<attributes><divisions>3</divisions></attributes>" + readDiagnosticsRest())));
+    REQUIRE(read.ok);
+    CHECK_EQUAL(6, read.score.ticksPerQuarter);
+    const auto &notes = read.score.parts.front().measures.front().staves.front().voices.at(0).notes;
+    REQUIRE(notes.size() == 1);
+    const auto &curves = notes.front().noteAttachmentData.curveContinuations;
+    REQUIRE(curves.size() == 1);
+    CHECK_EQUAL(1, curves.front().curvePoints.bezierOffset);
+    CHECK_DOUBLES_EQUAL(0.75, curves.front().bezierOffset2, 1e-9);
+    REQUIRE(read.diagnostics.all().size() == 1);
+    readDiagnosticsCheck(read.diagnostics.all()[0], DiagnosticCode::valueAdjusted,
+                         "bezier-offset 0.25 is 0.75 ticks; using 1");
+    CHECK_EQUAL(0, read.diagnostics.all()[0].location.staffIndex);
+}
+
+T_END
+
 TEST(overflowingDivisionsUseTheLargest, ReadDiagnostics)
 {
     const auto part = [](const std::string &id, const std::string &divisions) {

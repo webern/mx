@@ -98,4 +98,96 @@ TEST(startStop, Slurs)
 
 T_END
 
+// A part at 2 divisions and a part at 3 give the score 6 ticks per quarter, so a bezier offset in
+// the first part reads as three times as many ticks, and is written that way.
+TEST(bezierOffsetIsInScoreTicks, Slurs)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>P1</part-name></score-part>
+    <score-part id="P2"><part-name>P2</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>2</divisions></attributes>
+      <note>
+        <pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type>
+        <notations><slur type="start" number="1" bezier-offset="1"/></notations>
+      </note>
+      <note>
+        <pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><type>quarter</type>
+        <notations><slur type="continue" number="1" bezier-offset="-1" bezier-offset2="0.75"/></notations>
+      </note>
+      <note>
+        <pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><tie type="start"/><type>quarter</type>
+        <notations>
+          <tied type="start" bezier-offset="3"/>
+          <slur type="stop" number="1" bezier-offset="-2"/>
+        </notations>
+      </note>
+      <note>
+        <pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><tie type="stop"/><type>quarter</type>
+        <notations><tied type="stop" bezier-offset="-4"/></notations>
+      </note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes><divisions>3</divisions></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>12</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = mxtest::fromXml(xml);
+    CHECK_EQUAL(6, score.ticksPerQuarter);
+    const auto &notes = score.parts.front().measures.front().staves.front().voices.at(0).notes;
+    REQUIRE(notes.size() == 4);
+
+    const auto &slurStarts = notes.at(0).noteAttachmentData.curveStarts;
+    REQUIRE(slurStarts.size() == 1);
+    CHECK(CurveType::slur == slurStarts.front().curveType);
+    CHECK(slurStarts.front().curvePoints.isBezierOffsetSpecified);
+    CHECK_EQUAL(3, slurStarts.front().curvePoints.bezierOffset);
+
+    const auto &slurContinues = notes.at(1).noteAttachmentData.curveContinuations;
+    REQUIRE(slurContinues.size() == 1);
+    CHECK(slurContinues.front().curvePoints.isBezierOffsetSpecified);
+    CHECK_EQUAL(-3, slurContinues.front().curvePoints.bezierOffset);
+    CHECK(slurContinues.front().isBezierOffset2Specified);
+    CHECK_DOUBLES_EQUAL(2.25, slurContinues.front().bezierOffset2, 1e-9);
+
+    const auto &slurStops = notes.at(2).noteAttachmentData.curveStops;
+    REQUIRE(slurStops.size() == 1);
+    CHECK(slurStops.front().curvePoints.isBezierOffsetSpecified);
+    CHECK_EQUAL(-6, slurStops.front().curvePoints.bezierOffset);
+
+    const auto &tieStarts = notes.at(2).noteAttachmentData.curveStarts;
+    REQUIRE(tieStarts.size() == 1);
+    CHECK(CurveType::tie == tieStarts.front().curveType);
+    CHECK(tieStarts.front().curvePoints.isBezierOffsetSpecified);
+    CHECK_EQUAL(9, tieStarts.front().curvePoints.bezierOffset);
+
+    const auto &tieStops = notes.at(3).noteAttachmentData.curveStops;
+    REQUIRE(tieStops.size() == 1);
+    CHECK(CurveType::tie == tieStops.front().curveType);
+    CHECK(tieStops.front().curvePoints.isBezierOffsetSpecified);
+    CHECK_EQUAL(-12, tieStops.front().curvePoints.bezierOffset);
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<divisions>6</divisions>") != std::string::npos);
+    for (const auto *const attribute : {"bezier-offset=\"3\"", "bezier-offset=\"-3\"", "bezier-offset2=\"2.25\"",
+                                        "bezier-offset=\"-6\"", "bezier-offset=\"9\"", "bezier-offset=\"-12\""})
+    {
+        INFO(attribute);
+        CHECK(written.find(attribute) != std::string::npos);
+    }
+
+    const auto reread = mxtest::fromXml(written);
+    CHECK(reread.parts.front().measures.front().staves.front().voices.at(0).notes == notes);
+}
+
+T_END
+
 #endif
