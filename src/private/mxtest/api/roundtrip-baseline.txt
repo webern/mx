@@ -997,3 +997,8 @@ synthetic/per-minute.3.0.xml
 # attribute of a part group's displayed name and abbreviation.
 synthetic/group-abbreviation-display.3.0.xml
 synthetic/group-name-display.3.0.xml
+
+# Unblocked by PartData::displayName and displayAbbreviation, which keep the print-object attribute
+# of a part's displayed name and abbreviation.
+synthetic/part-abbreviation-display.3.0.xml
+synthetic/part-name-display.3.0.xml

@@ -36,41 +36,6 @@ namespace mx
 {
 namespace impl
 {
-// True when a <part-name>/<part-abbreviation> carries any of the formatting
-// attributes that MusicXML 2.0 deprecated in favor of the *-display elements.
-bool PartReader::nameHasDeprecatedFormatting(const core::PartName &name)
-{
-    return name.fontFamily().has_value() || name.fontStyle().has_value() || name.fontSize().has_value() ||
-           name.fontWeight().has_value() || name.color().has_value() || name.defaultX().has_value() ||
-           name.defaultY().has_value() || name.relativeX().has_value() || name.relativeY().has_value() ||
-           name.justify().has_value();
-}
-
-// Reads a name/abbreviation's display text and formatting into the api's single
-// display model, following the deprecation rules documented in api/PartData.h:
-// a present *-display element is canonical and wins; otherwise any deprecated
-// formatting on the name element itself is migrated into the display model so it
-// is re-emitted at the modern location.
-void PartReader::readNameDisplay(const core::PartName &nameElement, const std::optional<core::NameDisplay> &display,
-                                 std::string &outText, api::PrintData &outPrintData, api::PositionData &outPositionData,
-                                 std::vector<api::NameDisplaySegment> &outContinuations)
-{
-    if (display.has_value())
-    {
-        outText = extractDisplayHeadText(*display);
-        extractDisplayFormatting(*display, outPrintData, outPositionData);
-        outContinuations = extractDisplayContinuations(*display);
-    }
-    else if (nameHasDeprecatedFormatting(nameElement))
-    {
-        outText = nameElement.value();
-        outPrintData = getPrintData(nameElement);
-        // print-object belongs to the name element, not the display run.
-        outPrintData.printObject = api::Bool::unspecified;
-        outPositionData = getPositionData(nameElement);
-    }
-}
-
 PartReader::PartReader(const core::ScorePart &inScorePart, const core::PartwisePart &inPartwisePartRef,
                        int globalTicksPerMeasure, int partIndex, int inDivisionsValue, DiagnosticsContext diagnostics)
     : myPartwisePart{inPartwisePartRef}, myScorePart{inScorePart}, myNumStaves{-1}, myIsStavesElementPresent{false},
@@ -225,26 +190,27 @@ void PartReader::parseScorePart() const
     const auto &corePartName = myScorePart.partName();
     myOutPartData.name = corePartName.value();
     myOutPartData.namePrintObject = getPrintObject(corePartName);
-    readNameDisplay(corePartName, myScorePart.partNameDisplay(), myOutPartData.displayName,
-                    myOutPartData.displayNamePrintData, myOutPartData.displayNamePositionData,
-                    myOutPartData.displayNameContinuations);
+
+    // A display element is the modern home of a name's formatting. Without one, the formatting
+    // that MusicXML 2.0 deprecated on <part-name> moves into displayName.
+    myOutPartData.displayName = myScorePart.partNameDisplay().has_value()
+                                    ? readNameDisplayData(*myScorePart.partNameDisplay())
+                                    : readDeprecatedNameFormatting(corePartName);
 
     if (myScorePart.partAbbreviation().has_value())
     {
         const auto &coreAbbreviation = *myScorePart.partAbbreviation();
         myOutPartData.abbreviation = coreAbbreviation.value();
         myOutPartData.abbreviationPrintObject = getPrintObject(coreAbbreviation);
-        readNameDisplay(coreAbbreviation, myScorePart.partAbbreviationDisplay(), myOutPartData.displayAbbreviation,
-                        myOutPartData.displayAbbreviationPrintData, myOutPartData.displayAbbreviationPositionData,
-                        myOutPartData.displayAbbreviationContinuations);
     }
-    else if (myScorePart.partAbbreviationDisplay().has_value())
+
+    if (myScorePart.partAbbreviationDisplay().has_value())
     {
-        myOutPartData.displayAbbreviation = extractDisplayHeadText(*myScorePart.partAbbreviationDisplay());
-        extractDisplayFormatting(*myScorePart.partAbbreviationDisplay(), myOutPartData.displayAbbreviationPrintData,
-                                 myOutPartData.displayAbbreviationPositionData);
-        myOutPartData.displayAbbreviationContinuations =
-            extractDisplayContinuations(*myScorePart.partAbbreviationDisplay());
+        myOutPartData.displayAbbreviation = readNameDisplayData(*myScorePart.partAbbreviationDisplay());
+    }
+    else if (myScorePart.partAbbreviation().has_value())
+    {
+        myOutPartData.displayAbbreviation = readDeprecatedNameFormatting(*myScorePart.partAbbreviation());
     }
 
     for (const auto &group : myScorePart.group())
