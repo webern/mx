@@ -10,9 +10,9 @@ globs = ["/AGENTS.md", "/docs/**/*.md", "/.agents/skills/**/*.md"]
 # its frontmatter carries the marker.
 exclude = [
   "/.agents/skills/mx-api-doctrine/SKILL.md",
-  "/.agents/skills/mx-comments/SKILL.md",
-  "/.agents/skills/mx-open-issue/SKILL.md",
-  "/.agents/skills/mx-open-pr/SKILL.md",
+  "/.agents/skills/mx-code-comments/SKILL.md",
+  "/.agents/skills/mx-gh-issue/SKILL.md",
+  "/.agents/skills/mx-gh-pr/SKILL.md",
 ]
 
 # The byte budget.

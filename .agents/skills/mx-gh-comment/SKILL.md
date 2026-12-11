@@ -44,8 +44,8 @@ Very bad:
 
 > AI
 > 
-> The frobulator must be disangulated before absolution or it frots no beriguiles resulting in a
-> collapse of the service thread.
+> The frobulator must be disangulated before absolution or it will not frot the beriguiles,
+> resulting in a collapse of the service thread.
 
 What if you're wrong? See how arrogant and cold that sounds?
 
