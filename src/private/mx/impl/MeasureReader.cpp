@@ -231,6 +231,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     myCrossStaffHomes.clear();
     myPreviousNoteBucketStaffIndex = -1;
     myVoiceGroups.clear();
+    myDirectionsAwaitingNote.clear();
     myNextVoiceBucket = 0;
     myMeasureStyleEvents.clear();
     scanForCrossStaffBeamGroups();
@@ -561,6 +562,7 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
     MX_ASSERT(static_cast<size_t>(bucketStaffIndex) < myOutMeasureData.staves.size());
     myPreviousNoteBucketStaffIndex = bucketStaffIndex;
     const int voiceBucket = findVoiceBucket(bucketStaffIndex, noteReader.getIsChord(), noteReader.getVoiceLabel());
+    resolveDirectionLayoutVoices(bucketStaffIndex, voiceBucket);
     insertNoteData(std::move(noteData), bucketStaffIndex, voiceBucket, noteReader.getVoiceLabel());
 }
 
@@ -890,6 +892,7 @@ void MeasureReader::parseDirection(const core::Direction &inDirection) const
     MX_ASSERT(staffIndex < myOutMeasureData.staves.size());
     auto &staff = myOutMeasureData.staves.at(staffIndex);
     staff.directions.emplace_back(std::move(directionData));
+    recordDirectionLayoutVoice(static_cast<int>(staffIndex));
 }
 
 std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Attributes &inMxAttributes) const
@@ -1192,6 +1195,7 @@ void MeasureReader::parseHarmony(const core::Harmony &inHarmony) const
     MX_ASSERT(staffIndex < myOutMeasureData.staves.size());
     auto &staff = myOutMeasureData.staves.at(staffIndex);
     staff.directions.emplace_back(std::move(directionData));
+    recordDirectionLayoutVoice(static_cast<int>(staffIndex));
 }
 
 void MeasureReader::parseFiguredBass(const core::FiguredBass &inMxFiguredBass, const core::Note *nextNotePtr) const
@@ -1711,25 +1715,96 @@ void MeasureReader::dropRedundantVoiceLabels() const
 void MeasureReader::takeUserRequestedVoiceNumbers(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
+    std::map<int, int> newKeys;
     for (const auto &voicePair : staff.voices)
     {
         const int userRequestedVoiceNumber = getUserRequestedVoiceNumber(voicePair.second);
         MX_ASSERT(userRequestedVoiceNumber >= 1);
         newVoiceData[userRequestedVoiceNumber - 1] = std::move(voicePair.second);
+        newKeys[voicePair.first] = userRequestedVoiceNumber - 1;
     }
     staff.voices = std::move(newVoiceData);
+    renumberDirectionLayoutVoices(staff, newKeys);
 }
 
 void MeasureReader::collapseVoicesAutomatically(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
+    std::map<int, int> newKeys;
     int newVoiceIndex = 0;
     for (auto &voicePair : staff.voices)
     {
         newVoiceData[newVoiceIndex] = std::move(voicePair.second);
+        newKeys[voicePair.first] = newVoiceIndex;
         ++newVoiceIndex;
     }
     staff.voices = std::move(newVoiceData);
+    renumberDirectionLayoutVoices(staff, newKeys);
+}
+
+void MeasureReader::recordDirectionLayoutVoice(int inStaffIndex) const
+{
+    // A direction usually stands before the note it goes with, so the next note of its staff names
+    // the voice. A direction after a voice's last note, just before a <backup>, takes the voice of
+    // the note before it instead.
+    auto &directions = myOutMeasureData.staves.at(static_cast<std::size_t>(inStaffIndex)).directions;
+    const auto groups = myVoiceGroups.find(inStaffIndex);
+    if (groups != myVoiceGroups.cend() && groups->second.run == myCurrentCursor.voiceIndex &&
+        groups->second.previousNoteBucket >= 0)
+    {
+        directions.back().layoutVoice = groups->second.previousNoteBucket;
+    }
+
+    myDirectionsAwaitingNote.push_back(
+        DirectionAwaitingNote{inStaffIndex, directions.size() - 1, myCurrentCursor.voiceIndex});
+}
+
+void MeasureReader::resolveDirectionLayoutVoices(int inStaffIndex, int inVoiceBucket) const
+{
+    auto &awaiting = myDirectionsAwaitingNote;
+    for (auto iter = awaiting.begin(); iter != awaiting.end();)
+    {
+        if (iter->run != myCurrentCursor.voiceIndex)
+        {
+            iter = awaiting.erase(iter);
+            continue;
+        }
+
+        if (iter->staffIndex != inStaffIndex)
+        {
+            ++iter;
+            continue;
+        }
+
+        myOutMeasureData.staves.at(static_cast<std::size_t>(inStaffIndex))
+            .directions.at(iter->directionIndex)
+            .layoutVoice = inVoiceBucket;
+        iter = awaiting.erase(iter);
+    }
+}
+
+void MeasureReader::renumberDirectionLayoutVoices(api::StaffData &inStaff, const std::map<int, int> &inNewKeys)
+{
+    // The writer puts a direction among the notes of the staff's first voice when nothing says
+    // otherwise, so that voice is left unsaid.
+    for (auto &direction : inStaff.directions)
+    {
+        if (!direction.layoutVoice.has_value())
+        {
+            continue;
+        }
+
+        const auto newKey = inNewKeys.find(*direction.layoutVoice);
+        const bool isFirstVoice =
+            newKey != inNewKeys.cend() && !inStaff.voices.empty() && newKey->second == inStaff.voices.cbegin()->first;
+        if (newKey == inNewKeys.cend() || isFirstVoice)
+        {
+            direction.layoutVoice.reset();
+            continue;
+        }
+
+        direction.layoutVoice = newKey->second;
+    }
 }
 
 bool MeasureReader::isUserRequestedVoiceNumberConsistent(const api::VoiceData &voiceData) const

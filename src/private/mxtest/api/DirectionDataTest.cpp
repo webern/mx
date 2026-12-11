@@ -1260,6 +1260,30 @@ TEST(LinesHeldBehindOffsetWedgeStopAreWrittenInLaterVoice, DirectionData)
 
 T_END;
 
+// The second voice ends before the direction and the third voice ends at it. The direction waits
+// for the third voice, so the second voice does not need a <forward> to reach it.
+TEST(OffsetDirectionWaitsForLaterVoiceThatEndsAtIt, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({directionDataTestOffsetForte(25, 2)});
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    voices[1].notes.push_back(directionDataTestNote(0, 10, DurationName::quarter));
+    voices[2].notes.push_back(directionDataTestNote(0, 20, DurationName::half));
+    voices[2].notes.push_back(directionDataTestNote(20, 5, DurationName::eighth));
+
+    const auto xml = mxtest::toXml(score);
+    const auto direction = xml.find("<direction");
+    REQUIRE(direction != std::string::npos);
+    CHECK(xml.rfind("<note") < direction);
+    CHECK_EQUAL(0, directionDataTestCount(xml, "<forward>"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    CHECK(rstaff.directions == score.parts.front().measures.front().staves.front().directions);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
 // The second voice has a chord at the direction's tick. The direction goes before the chord, not
 // between its notes.
 TEST(OffsetDirectionInLaterVoiceDoesNotSplitChord, DirectionData)
@@ -1280,7 +1304,10 @@ TEST(OffsetDirectionInLaterVoiceDoesNotSplitChord, DirectionData)
     const auto xml = mxtest::toXml(score);
     const auto direction = xml.find("<direction");
     REQUIRE(direction != std::string::npos);
-    CHECK_EQUAL(1, directionDataTestCount(xml.substr(direction), "<chord"));
+    const auto noteAfter = xml.find("<note", direction);
+    REQUIRE(noteAfter != std::string::npos);
+    const auto noteAfterEnd = xml.find("</note>", noteAfter);
+    CHECK(xml.substr(noteAfter, noteAfterEnd - noteAfter).find("<chord") == std::string::npos);
 
     const auto rscore = mxtest::roundTrip(score);
     const auto &rstaff = rscore.parts.front().measures.front().staves.front();
@@ -1291,6 +1318,85 @@ TEST(OffsetDirectionInLaterVoiceDoesNotSplitChord, DirectionData)
     REQUIRE(rnotes.size() == 5);
     CHECK(rnotes.at(2).isChord);
     CHECK(rnotes.at(3).isChord);
+}
+
+T_END;
+
+// One staff: four quarter notes in voice 1, then two half notes in voice 2 with a forte between
+// them. A second forte stands before voice 1's first note.
+constexpr const char *const directionDataTestLayoutVoiceXml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      <direction><direction-type><dynamics><p/></dynamics></direction-type></direction>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <backup><duration>4</duration></backup>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>
+      <direction><direction-type><dynamics><f/></dynamics></direction-type></direction>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+
+// A direction among voice 2's notes is read with that voice as its layout voice. One among the first
+// voice's notes is not given one.
+TEST(LayoutVoiceIsReadFromTheNotesAroundTheDirection, DirectionData)
+{
+    const auto score = mxtest::fromXml(directionDataTestLayoutVoiceXml);
+    const auto &staff = score.parts.at(0).measures.at(0).staves.at(0);
+    REQUIRE(staff.voices.size() == 2);
+    REQUIRE(staff.directions.size() == 2);
+    CHECK(!staff.directions.at(0).layoutVoice.has_value());
+    CHECK_EQUAL(2, staff.directions.at(1).tickTimePosition);
+    REQUIRE(staff.directions.at(1).layoutVoice.has_value());
+    CHECK_EQUAL(std::next(staff.voices.cbegin())->first, *staff.directions.at(1).layoutVoice);
+}
+
+T_END;
+
+// The forte is at the start of voice 1's third note, so without its layout voice it would be written
+// there. It is written among voice 2's notes, where the file has it.
+TEST(LayoutVoiceKeepsDirectionAmongItsVoice, DirectionData)
+{
+    const auto score = mxtest::fromXml(directionDataTestLayoutVoiceXml);
+    const auto xml = mxtest::toXml(score);
+    const auto backup = xml.find("<backup>");
+    const auto forte = xml.find("<f />");
+    REQUIRE(backup != std::string::npos);
+    REQUIRE(forte != std::string::npos);
+    CHECK(backup < forte);
+    CHECK_EQUAL(1, directionDataTestCount(xml, "<backup>"));
+    CHECK_EQUAL(0, directionDataTestCount(xml, "<forward>"));
+
+    const auto rscore = mxtest::fromXml(xml);
+    CHECK(rscore.parts.at(0).measures.at(0).staves == score.parts.at(0).measures.at(0).staves);
+}
+
+T_END;
+
+// The layout voice has a note that holds through the direction's tick, so the writer chooses where
+// the direction goes, as it does without a layout voice.
+TEST(LayoutVoiceThatCannotReachTheTickIsIgnored, DirectionData)
+{
+    auto direction = directionDataTestOffsetForte(20, 0);
+    direction.offset.reset();
+    direction.layoutVoice = 1;
+    auto score = directionDataTestFourQuarters({direction});
+    score.parts.front().measures.front().staves.front().voices[1].notes.push_back(
+        directionDataTestNote(0, 40, DurationName::whole));
+
+    const auto xml = mxtest::toXml(score);
+    const auto backup = xml.find("<backup>");
+    const auto forte = xml.find("<direction");
+    REQUIRE(forte != std::string::npos);
+    CHECK(forte < backup);
+    CHECK_EQUAL(1, directionDataTestCount(xml, "<backup>"));
 }
 
 T_END;

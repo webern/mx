@@ -76,6 +76,13 @@ struct DirectionData
     // a voice value of VALUE_UNSPECIFIED means unspecified
     int voice;
 
+    // You can safely ignore this; it does not change the music. MusicXML writes a staff's voices one
+    // after another, so a direction has to stand among the notes of one of them. This is that voice,
+    // as a key of StaffData::voices, so that a file keeps its layout when mx writes it again. Leave it
+    // absent when authoring. When it is absent, or that voice has a note that holds through
+    // tickTimePosition, mx chooses where the direction goes.
+    std::optional<int> layoutVoice;
+
     // Direction elements are placed inside the StaffData object in mx api.  This would mean that
     // they are always assigned to a staff, however MusicXML makes the staff element optional.
     // in the case that we want a direction element to have no <staff> element then me must place
@@ -121,8 +128,8 @@ struct DirectionData
     DirectionData()
         : tickTimePosition{0}, placement{Placement::unspecified}, systemRelation{SystemRelation::unspecified},
           directive{Bool::unspecified}, offset{}, offsetSound{Bool::unspecified}, voice{VALUE_UNSPECIFIED},
-          isStaffValueSpecified{true}, isSoundDataSpecified{false}, soundData{}, directionTypes{}, chords{},
-          figuredBasses{}, level{}, footnote{}, id{}
+          layoutVoice{}, isStaffValueSpecified{true}, isSoundDataSpecified{false}, soundData{}, directionTypes{},
+          chords{}, figuredBasses{}, level{}, footnote{}, id{}
     {
     }
 };
@@ -141,6 +148,7 @@ MXAPI_EQUALS_MEMBER(directive)
 MXAPI_EQUALS_MEMBER(offset)
 MXAPI_EQUALS_MEMBER(offsetSound)
 MXAPI_EQUALS_MEMBER(voice)
+MXAPI_EQUALS_MEMBER(layoutVoice)
 MXAPI_EQUALS_MEMBER(isStaffValueSpecified)
 MXAPI_EQUALS_MEMBER(isSoundDataSpecified)
 MXAPI_EQUALS_MEMBER(soundData)

@@ -104,6 +104,18 @@ class MeasureReader
     // keyed by staff bucket
     mutable std::map<int, StaffVoiceGroups> myVoiceGroups;
 
+    // A direction that stands before a note of its staff takes that note's voice as its layout voice
+    // (DirectionData::layoutVoice), as long as no <backup> comes between them. run is the cursor's
+    // backup count when the direction was read.
+    struct DirectionAwaitingNote
+    {
+        int staffIndex = 0;
+        std::size_t directionIndex = 0;
+        int run = 0;
+    };
+
+    mutable std::vector<DirectionAwaitingNote> myDirectionsAwaitingNote;
+
     // The measure repeat, beat repeat and slash events of the measure, applied once its voices are
     // final.
     mutable std::vector<MeasureStyleEvent> myMeasureStyleEvents;
@@ -157,6 +169,17 @@ class MeasureReader
     void insertNoteData(api::NoteData &&noteData, int staff, int voice, const std::string &voiceLabel) const;
     void insertClef(api::ClefData &&clefData, int staff) const;
     void consolidateVoicesForAllStaves() const;
+
+    // Gives the staff's last direction the voice of the notes it stands among; see
+    // DirectionData::layoutVoice. Until consolidateVoicesForAllStaves, the voice is a voice bucket.
+    void recordDirectionLayoutVoice(int inStaffIndex) const;
+
+    // Gives the directions waiting for a note of inStaffIndex the note's voice bucket.
+    void resolveDirectionLayoutVoices(int inStaffIndex, int inVoiceBucket) const;
+
+    // Turns the layout voices of a staff's directions from voice buckets into keys of
+    // StaffData::voices. inNewKeys maps each bucket to its key.
+    static void renumberDirectionLayoutVoices(api::StaffData &inStaff, const std::map<int, int> &inNewKeys);
     void dropRedundantVoiceLabels() const;
     void takeUserRequestedVoiceNumbers(api::StaffData &staff) const;
     void collapseVoicesAutomatically(api::StaffData &staff) const;

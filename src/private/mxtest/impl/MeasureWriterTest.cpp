@@ -801,6 +801,86 @@ TEST(middleBarlineNotReachedIsWrittenOnceAtEnd, MeasureWriter)
 
 T_END
 
+TEST(directionInsideFirstChordGoesBeforeNextNote, MeasureWriter)
+{
+    // The measure starts with a chord and the direction is in the middle of it. It is not written
+    // between the chord's notes.
+    mxtest::TestItems t = mxtest::setupTestItems(mxtest::oneStaffParameters());
+    mxtest::addQuarterNote(*t.measureData, 0, 0);
+    mxtest::addQuarterNote(*t.measureData, 0, 0);
+    mxtest::addQuarterNote(*t.measureData, 0, 4);
+    auto &notes = t.measureData->staves.at(0).voices.at(0).notes;
+    notes.at(0).isChord = true;
+    notes.at(1).isChord = true;
+    t.measureData->staves.at(0).directions.emplace_back(mxtest::makeDynamicDirection(2));
+
+    const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
+    CHECK_EQUAL(std::string{"ANNDN"}, mxtest::musicDataOrder(partwiseMeasure));
+}
+
+T_END
+
+TEST(directionDuringGraceNoteTimeGoesBeforeGraceNote, MeasureWriter)
+{
+    // The direction falls during the note that a grace note ornaments. It is written before the
+    // grace note, not between the grace note and its note.
+    mxtest::TestItems t = mxtest::setupTestItems(mxtest::oneStaffParameters());
+    mxtest::addQuarterNote(*t.measureData, 0, 0);
+    mxtest::addQuarterNote(*t.measureData, 0, 4);
+    mxtest::addQuarterNote(*t.measureData, 0, 4);
+    mxtest::addQuarterNote(*t.measureData, 0, 8);
+    auto &grace = t.measureData->staves.at(0).voices.at(0).notes.at(1);
+    grace.isGrace = true;
+    grace.durationData.durationTimeTicks = 0;
+    t.measureData->staves.at(0).directions.emplace_back(mxtest::makeDynamicDirection(6));
+
+    const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
+    CHECK_EQUAL(std::string{"ANDNNN"}, mxtest::musicDataOrder(partwiseMeasure));
+}
+
+T_END
+
+TEST(middleBarlineInsideNoteIsWrittenAtItsTick, MeasureWriter)
+{
+    // The barline is in the middle of the first voice's second note and of the second voice's only
+    // note, so no note starts there. It is written after everything else, with a <backup> to its
+    // tick and a <forward> back to the end.
+    mxtest::TestItems t = mxtest::setupTestItems(mxtest::oneStaffParameters());
+    mxtest::addQuarterNote(*t.measureData, 0, 0);
+    mxtest::addQuarterNote(*t.measureData, 0, 4);
+    mxtest::addQuarterNote(*t.measureData, 1, 0);
+    t.measureData->staves.at(0).voices.at(1).notes.at(0).durationData.durationTimeTicks = 8;
+    t.measureData->barlines.emplace_back(
+        mxtest::makeBarline(api::HorizontalAlignment::center, 6, api::BarlineType::dotted));
+
+    const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
+    REQUIRE(std::string{"ANNKNKBF"} == mxtest::musicDataOrder(partwiseMeasure));
+    const auto &backup = partwiseMeasure.musicData()[5].asBackup();
+    CHECK_EQUAL(2, static_cast<int>(backup.duration().value().value()));
+}
+
+T_END
+
+TEST(middleBarlineInsideNoteReachedByLaterVoice, MeasureWriter)
+{
+    // The barline is in the middle of the first voice's note, and the second voice has a note that
+    // starts there. It is written before that note.
+    mxtest::TestItems t = mxtest::setupTestItems(mxtest::oneStaffParameters());
+    mxtest::addQuarterNote(*t.measureData, 0, 0);
+    mxtest::addQuarterNote(*t.measureData, 1, 0);
+    mxtest::addQuarterNote(*t.measureData, 1, 2);
+    auto &first = t.measureData->staves.at(0).voices.at(1).notes;
+    first.at(0).durationData.durationTimeTicks = 2;
+    first.at(1).durationData.durationTimeTicks = 2;
+    t.measureData->barlines.emplace_back(
+        mxtest::makeBarline(api::HorizontalAlignment::center, 2, api::BarlineType::dotted));
+
+    const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
+    CHECK_EQUAL(std::string{"ANKNBN"}, mxtest::musicDataOrder(partwiseMeasure));
+}
+
+T_END
+
 TEST(unspecifiedLocationBarlineStaysLast, MeasureWriter)
 {
     // Without a location the writer does not guess "middle" from the tick. The barline goes at

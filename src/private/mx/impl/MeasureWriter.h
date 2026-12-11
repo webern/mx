@@ -14,6 +14,7 @@
 #include "mx/impl/StaffAttributesFunctions.h"
 #include "mx/impl/VoicePass.h"
 
+#include <functional>
 #include <list>
 #include <optional>
 #include <sstream>
@@ -204,6 +205,11 @@ class MeasureWriter
     const Converter myConverter;
     std::vector<api::BarlineData>::const_iterator myBarlinesIter;
     std::vector<api::BarlineData>::const_iterator myBarlinesEnd;
+
+    // Middle barlines that the write position passed without stopping at their ticks, because a
+    // note holds through them, in tick order. A later pass that stops at one writes it there;
+    // writePassedMiddleBarlines writes the rest at the end of the measure.
+    std::vector<const api::BarlineData *> myPassedMiddleBarlines;
     std::vector<api::KeyData>::const_iterator myMeasureKeysIter;
     const std::vector<api::KeyData>::const_iterator myMeasureKeysEnd;
     std::vector<api::TransposeData>::const_iterator myMeasureTransposeIter;
@@ -220,9 +226,23 @@ class MeasureWriter
     // How many <backup> elements the measure has so far.
     int myBackupCount = 0;
 
-    // The directions of the current staff that wait for the staff's last note, in the order they are
-    // to be written; see writeDirection.
-    std::vector<const api::DirectionData *> myHeldDirections;
+    // The directions of the current staff that could not be written at their own ticks where they
+    // came up, in the staff's order. A later pass or the end of the staff writes them; see
+    // writeDirection.
+    // layoutPass is the pass that the direction waits for because its layout voice is there (see
+    // DirectionData::layoutVoice), or -1 when any pass may write it.
+    struct HeldDirection
+    {
+        const api::DirectionData *direction = nullptr;
+        int layoutPass = -1;
+    };
+
+    std::vector<HeldDirection> myHeldDirections;
+
+    // The current staff's voice passes and the index of the one being written. The index is past the
+    // last pass once the staff's notes are written.
+    const std::vector<VoicePass> *myVoicePasses = nullptr;
+    int myPassIndex = 0;
 
     // The clef and staff-details changes of each staff, one list per staff, in tick order.
     std::vector<std::vector<StaffAttributesChange>> myStaffAttributesChanges;
@@ -248,7 +268,13 @@ class MeasureWriter
     bool isAdvanceNeeded(const api::NoteData &currentNote, const NoteIter &inIter, const NoteIter &inEnd);
     void advanceCursorIfNeeded(const api::NoteData &currentNote, const NoteIter &inIter, const NoteIter &inEnd);
     void writeBarlines(int tickTimePosition);
+    // Writes the middle barlines at the write position. One that the write position has already
+    // passed is kept, for a later pass that stops at its tick or for writePassedMiddleBarlines.
     void writeMidMeasureBarlines();
+
+    // Writes the middle barlines that the write position passed, each at its own tick, after
+    // everything else in the measure. No note follows, so a <backup> there does not split a voice.
+    void writePassedMiddleBarlines();
     void writeBarline(const api::BarlineData &barline);
     using dirs = std::vector<api::DirectionData>;
     using dIter = dirs::const_iterator;
@@ -271,7 +297,8 @@ class MeasureWriter
 
     // Writes a direction, after moving the write position to it when moveToDirection allows. A
     // direction that cannot be written here at its own time is held until a later pass reaches it
-    // (writeReachableHeldDirections) or the staff ends (writeHeldDirections).
+    // (writeHeldDirectionsBeforeNote, writeHeldDirectionsAfterPass) or the staff ends
+    // (writeHeldDirections).
     // inNextNoteTick is the tick of the voice's next note still to be written, or nullopt when no
     // note of the voice follows.
     void writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
@@ -281,10 +308,27 @@ class MeasureWriter
     // staff's notes end, or later.
     void writeHeldDirections(int inStaffEndTick);
 
-    // Writes the held directions that the write position can reach without splitting a voice, each
-    // at its own tick. inNoteTick is the tick of the note about to be written, or nullopt after a
-    // pass's last note.
-    void writeReachableHeldDirections(std::optional<int> inNoteTick);
+    // Writes the held directions that can go before a note at inNoteTick without splitting a voice,
+    // each at its own tick.
+    void writeHeldDirectionsBeforeNote(int inNoteTick);
+
+    // Writes the held directions that can go after a pass's last note and that no later pass, from
+    // inLaterPass to inPassesEnd, can write among its own notes or after them.
+    void writeHeldDirectionsAfterPass(VoicePassIter inLaterPass, VoicePassIter inPassesEnd);
+
+    // Writes the held directions whose ticks inIsReachable accepts, given the write position at the
+    // time, in tick order. Line endpoints keep the staff's order.
+    void writeHeldDirectionsWhere(const std::function<bool(const HeldDirection &)> &inIsReachable);
+
+    // The tick a held direction is written at.
+    static int heldTick(const HeldDirection &inHeld);
+
+    // The index of the pass that writes the direction's layout voice, when that pass can write the
+    // direction at its tick; otherwise -1.
+    int findLayoutPass(const api::DirectionData &inDirectionData) const;
+
+    // Whether no note of inPass holds through inTick, so the pass could write a direction there.
+    static bool isTickOutsideNotes(const VoicePass &inPass, int inTick);
 
     // Adds a direction's elements to the measure at the write position.
     void addDirection(const api::DirectionData &inDirectionData);
