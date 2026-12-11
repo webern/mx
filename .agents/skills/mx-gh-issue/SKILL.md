@@ -1,5 +1,5 @@
 ---
-name: mx-open-issue
+name: mx-gh-issue
 description: >
   Use this skill when the user says open an issue, create an issue, file a new issue, or report a bug.
 argument-hint: "<prompt>"
@@ -7,7 +7,7 @@ disable-model-invocation: false
 user-invocable: true
 llm-edit: false
 ---
-# /mx-open-issue
+# /mx-gh-issue
 
 Use `<prompt>` to understand what the issue is about.
 
@@ -40,4 +40,8 @@ written (and add the `ai` label):
 > Written on behalf of the user by AI...
 
 {{issue-body}}
+
+`mx issue skill: version 2`
 ```
+
+Write so a human can understand you. Define terms, avoid jargon.

@@ -1,5 +1,5 @@
 ---
-name: mx-comments
+name: mx-code-comments
 description: >
   You must read and use this skill when writing comments in the code and when documenting this
   library.
@@ -8,7 +8,7 @@ disable-model-invocation: false
 user-invocable: true
 llm-edit: false
 ---
-# /mx-comments
+# /mx-code-comments
 
 Code comments are meant to help a developer or coding agent who is unfamiliar with this codebase
 understand how it works.
