@@ -72,9 +72,9 @@ TEST(partGroupRoundTrip, fullFidelity)
     CHECK_EQUAL(1, got.lastPartIndex);
     CHECK_EQUAL(1, got.number);
     CHECK_EQUAL("Violins", got.name);
-    CHECK_EQUAL("Violins (display)", got.displayName);      // red before #219 fix (dropped)
-    CHECK_EQUAL("Vlns", got.abbreviation);                  // red before #219 fix (dropped)
-    CHECK_EQUAL("Vlns (display)", got.displayAbbreviation); // red before #219 fix (dropped)
+    CHECK(got.displayName == NameDisplayData{"Violins (display)"});      // red before #219 fix (dropped)
+    CHECK_EQUAL("Vlns", got.abbreviation);                               // red before #219 fix (dropped)
+    CHECK(got.displayAbbreviation == NameDisplayData{"Vlns (display)"}); // red before #219 fix (dropped)
     CHECK(BracketType::bracket == got.bracketType);
     CHECK(GroupBarline::no == got.groupBarline); // red before #219 fix (fabricated yes)
 }
@@ -277,6 +277,265 @@ TEST(partGroupRoundTrip, bracketPositionAndColorEquality)
     PartGroupData withColor;
     withColor.bracketColor = ColorData{};
     CHECK(base != withColor);
+}
+
+// A clarinet group whose displayed name and abbreviation print a flat sign, with formatting.
+TEST(partGroupRoundTrip, displayNameSegments)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    NameDisplayData name;
+    name.segments.emplace_back("Clarinets in B");
+    name.segments.back().fontData.weight = FontWeight::bold;
+    name.segments.back().positionData.isDefaultXSpecified = true;
+    name.segments.back().positionData.defaultX = -10.0;
+    name.segments.emplace_back(AccidentalTextData{Accidental::flat, "accidentalFlatSmall"});
+    name.segments.back().fontData.sizeType = FontSizeType::point;
+    name.segments.back().fontData.sizePoint = 11.0;
+    grp.displayName = name;
+    NameDisplayData abbreviation;
+    abbreviation.segments.emplace_back("B");
+    abbreviation.segments.back().fontData.style = FontStyle::italic;
+    abbreviation.segments.emplace_back(Accidental::doubleSharp);
+    abbreviation.segments.emplace_back(" Cls.");
+    grp.displayAbbreviation = abbreviation;
+    in.partGroups.push_back(grp);
+
+    const auto xml = mxtest::toXml(in);
+    CHECK(xml.find(R"(<display-text default-x="-10" font-weight="bold">Clarinets in B</display-text>)") !=
+          std::string::npos);
+    CHECK(xml.find(R"(smufl="accidentalFlatSmall")") != std::string::npos);
+    CHECK(xml.find(R"(font-size="11")") != std::string::npos);
+    CHECK(xml.find(">flat</accidental-text>") != std::string::npos);
+    CHECK(xml.find(R"(<display-text font-style="italic">B</display-text>)") != std::string::npos);
+    CHECK(xml.find("<accidental-text>double-sharp</accidental-text>") != std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.partGroups.size() == 1);
+    CHECK(grp == out.partGroups.at(0));
+    REQUIRE(out.partGroups.at(0).displayName.has_value());
+    REQUIRE(out.partGroups.at(0).displayAbbreviation.has_value());
+    CHECK_EQUAL("Clarinets in Bb", out.partGroups.at(0).displayName->plainText());
+    CHECK_EQUAL("Bx Cls.", out.partGroups.at(0).displayAbbreviation->plainText());
+}
+
+// A name that starts with an accidental is written without a text segment before it.
+TEST(partGroupRoundTrip, displayNameStartingWithAccidental)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    NameDisplayData name;
+    name.segments.emplace_back(Accidental::flat);
+    grp.displayName = name;
+    NameDisplayData abbreviation;
+    abbreviation.segments.emplace_back(Accidental::sharp);
+    grp.displayAbbreviation = abbreviation;
+    in.partGroups.push_back(grp);
+
+    const auto xml = mxtest::toXml(in);
+    CHECK(xml.find("<display-text") == std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.partGroups.size() == 1);
+    CHECK(grp == out.partGroups.at(0));
+    CHECK(out.partGroups.at(0).displayName->segments.at(0).isAccidental());
+}
+
+TEST(partGroupRoundTrip, displayNamePrintObject)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    NameDisplayData name{"Violins"};
+    name.printObject = Bool::no;
+    grp.displayName = name;
+    NameDisplayData abbreviation{"Vlns."};
+    abbreviation.printObject = Bool::yes;
+    grp.displayAbbreviation = abbreviation;
+    in.partGroups.push_back(grp);
+
+    const auto xml = mxtest::toXml(in);
+    CHECK(xml.find(R"(<group-name-display print-object="no">)") != std::string::npos);
+    CHECK(xml.find(R"(<group-abbreviation-display print-object="yes">)") != std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.partGroups.size() == 1);
+    CHECK(grp == out.partGroups.at(0));
+}
+
+// <group-name-display print-object="no" /> hides the group's name without replacing it.
+TEST(partGroupRoundTrip, hiddenNameWithoutSegments)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    grp.name = "Violins";
+    NameDisplayData hidden;
+    hidden.printObject = Bool::no;
+    grp.displayName = hidden;
+    grp.displayAbbreviation = hidden;
+    in.partGroups.push_back(grp);
+
+    const auto xml = mxtest::toXml(in);
+    CHECK(xml.find(R"(<group-name-display print-object="no" />)") != std::string::npos);
+    CHECK(xml.find(R"(<group-abbreviation-display print-object="no" />)") != std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.partGroups.size() == 1);
+    CHECK(grp == out.partGroups.at(0));
+    REQUIRE(out.partGroups.at(0).displayName.has_value());
+    CHECK(out.partGroups.at(0).displayName->segments.empty());
+}
+
+TEST(partGroupRoundTrip, absentDisplayNameIsNotWritten)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    grp.name = "Violins";
+    in.partGroups.push_back(grp);
+
+    const auto xml = mxtest::toXml(in);
+    CHECK(xml.find("<group-name-display") == std::string::npos);
+    CHECK(xml.find("<group-abbreviation-display") == std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.partGroups.size() == 1);
+    CHECK(!out.partGroups.at(0).displayName.has_value());
+    CHECK(!out.partGroups.at(0).displayAbbreviation.has_value());
+}
+
+// MusicXML 2.0 deprecated the formatting attributes of <group-name>. Reading moves them into
+// displayName, and writing puts them in <group-name-display>.
+TEST(partGroupRoundTrip, deprecatedGroupNameFormatting)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <part-group type="start" number="1">
+      <group-name font-weight="bold" default-x="-20">Strings</group-name>
+      <group-abbreviation>Str.</group-abbreviation>
+      <group-symbol>bracket</group-symbol>
+    </part-group>
+    <score-part id="P1">
+      <part-name>Violin</part-name>
+    </score-part>
+    <part-group type="stop" number="1"/>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <note>
+        <rest measure="yes"/>
+        <duration>4</duration>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+    const auto score = mxtest::fromXml(xml);
+    REQUIRE(score.partGroups.size() == 1);
+    const auto &grp = score.partGroups.at(0);
+    CHECK_EQUAL("Strings", grp.name);
+    REQUIRE(grp.displayName.has_value());
+    REQUIRE(grp.displayName->segments.size() == 1);
+    CHECK_EQUAL("Strings", grp.displayName->segments.at(0).text());
+    CHECK(grp.displayName->segments.at(0).fontData.weight == FontWeight::bold);
+    CHECK(grp.displayName->segments.at(0).positionData.isDefaultXSpecified);
+    CHECK(!grp.displayAbbreviation.has_value());
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<group-name>Strings</group-name>") != std::string::npos);
+    CHECK(written.find(R"(<display-text default-x="-20" font-weight="bold">Strings</display-text>)") !=
+          std::string::npos);
+    CHECK(written.find("<group-abbreviation-display") == std::string::npos);
+}
+
+// The same for <group-abbreviation>: its deprecated formatting moves into displayAbbreviation.
+TEST(partGroupRoundTrip, deprecatedGroupAbbreviationFormatting)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list>
+    <part-group type="start" number="1">
+      <group-name>Strings</group-name>
+      <group-abbreviation font-style="italic" color="#00FF00">Str.</group-abbreviation>
+      <group-symbol>bracket</group-symbol>
+    </part-group>
+    <score-part id="P1">
+      <part-name>Violin</part-name>
+    </score-part>
+    <part-group type="stop" number="1"/>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <note>
+        <rest measure="yes"/>
+        <duration>4</duration>
+      </note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+    const auto score = mxtest::fromXml(xml);
+    REQUIRE(score.partGroups.size() == 1);
+    const auto &grp = score.partGroups.at(0);
+    CHECK_EQUAL("Str.", grp.abbreviation);
+    CHECK(!grp.displayName.has_value());
+    REQUIRE(grp.displayAbbreviation.has_value());
+    REQUIRE(grp.displayAbbreviation->segments.size() == 1);
+    const auto &segment = grp.displayAbbreviation->segments.at(0);
+    CHECK_EQUAL("Str.", segment.text());
+    CHECK(segment.fontData.style == FontStyle::italic);
+    REQUIRE(segment.color.has_value());
+    CHECK_EQUAL(255, static_cast<int>(segment.color->green));
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<group-abbreviation>Str.</group-abbreviation>") != std::string::npos);
+    CHECK(written.find(R"(<display-text font-style="italic" color="#00FF00">Str.</display-text>)") !=
+          std::string::npos);
+    CHECK(written.find("<group-name-display") == std::string::npos);
+}
+
+TEST(partGroupRoundTrip, displayNameInvalidSmuflIsReported)
+{
+    auto in = makeTwoPartScore();
+    auto grp = makeBracketGroup();
+    grp.firstPartIndex = 1;
+    NameDisplayData name;
+    name.segments.emplace_back(AccidentalTextData{Accidental::flat, "notAGlyph"});
+    grp.displayName = name;
+    in.partGroups.push_back(grp);
+
+    Diagnostics diagnostics;
+    REQUIRE(fromScore(in, diagnostics).ok());
+    bool isReported = false;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        isReported = isReported ||
+                     (diagnostic.code == DiagnosticCode::droppedData &&
+                      diagnostic.message.find("notAGlyph") != std::string::npos && diagnostic.location.partIndex == 1);
+    }
+    CHECK(isReported);
+}
+
+TEST(partGroupRoundTrip, displayNameEquality)
+{
+    const PartGroupData base;
+    auto changed = base;
+    changed.displayName = "Strings";
+    CHECK(base != changed);
+    changed = base;
+    changed.displayName = NameDisplayData{};
+    CHECK(base != changed);
+    changed = base;
+    changed.displayAbbreviation = "Str.";
+    CHECK(base != changed);
+    changed = base;
+    changed.displayAbbreviation = NameDisplayData{};
+    CHECK(base != changed);
 }
 
 #endif

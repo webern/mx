@@ -152,32 +152,36 @@ std::optional<InstrumentChangeData> findInstrumentChange(const ScoreData &score,
 
 using namespace mxtest::api::part_name_display_test;
 
-TEST(readsTextAndAccidentalPieces, PartNameDisplay)
+TEST(readsTextAndAccidentalSegments, PartNameDisplay)
 {
     const auto score = mxtest::fromXml(clarinetXml());
     REQUIRE(score.parts.size() == 1);
     const auto &part = score.parts.front();
 
-    CHECK_EQUAL("Clarinet in B", part.displayName);
-    REQUIRE(part.displayNameContinuations.size() == 1);
-    CHECK(part.displayNameContinuations.at(0).isAccidental());
-    CHECK(part.displayNameContinuations.at(0).accidental() == Accidental::flat);
+    REQUIRE(part.displayName.has_value());
+    REQUIRE(part.displayName->segments.size() == 2);
+    CHECK(part.displayName->segments.at(0).isText());
+    CHECK_EQUAL("Clarinet in B", part.displayName->segments.at(0).text());
+    CHECK(part.displayName->segments.at(1).isAccidental());
+    CHECK(part.displayName->segments.at(1).accidentalText().accidental == Accidental::flat);
+    CHECK(part.displayName->printObject == Bool::unspecified);
 
-    CHECK_EQUAL("B", part.displayAbbreviation);
-    REQUIRE(part.displayAbbreviationContinuations.size() == 2);
-    const auto &flat = part.displayAbbreviationContinuations.at(0);
+    REQUIRE(part.displayAbbreviation.has_value());
+    REQUIRE(part.displayAbbreviation->segments.size() == 3);
+    CHECK_EQUAL("B", part.displayAbbreviation->segments.at(0).text());
+    const auto &flat = part.displayAbbreviation->segments.at(1);
     CHECK(flat.isAccidental());
-    CHECK(flat.accidental() == Accidental::flat);
-    CHECK(flat.printData.fontData.sizeType == FontSizeType::point);
-    CHECK_DOUBLES_EQUAL(11.0, flat.printData.fontData.sizePoint, 0.0001);
-    const auto &rest = part.displayAbbreviationContinuations.at(1);
+    CHECK(flat.accidentalText().accidental == Accidental::flat);
+    CHECK(flat.fontData.sizeType == FontSizeType::point);
+    CHECK_DOUBLES_EQUAL(11.0, flat.fontData.sizePoint, 0.0001);
+    const auto &rest = part.displayAbbreviation->segments.at(2);
     CHECK(rest.isText());
     CHECK_EQUAL(" Cl.", rest.text());
 }
 
 T_END;
 
-TEST(writesTextAndAccidentalPieces, PartNameDisplay)
+TEST(writesTextAndAccidentalSegments, PartNameDisplay)
 {
     const auto xml = mxtest::toXml(mxtest::fromXml(clarinetXml()));
     CHECK(xml.find("<display-text>Clarinet in B</display-text>") != std::string::npos);
@@ -188,14 +192,13 @@ TEST(writesTextAndAccidentalPieces, PartNameDisplay)
 
 T_END;
 
-TEST(roundTripsTextAndAccidentalPieces, PartNameDisplay)
+TEST(roundTripsTextAndAccidentalSegments, PartNameDisplay)
 {
     const auto first = mxtest::fromXml(clarinetXml());
     const auto second = mxtest::fromXml(mxtest::toXml(first));
     REQUIRE(second.parts.size() == 1);
-    CHECK(first.parts.front().displayNameContinuations == second.parts.front().displayNameContinuations);
-    CHECK(first.parts.front().displayAbbreviationContinuations ==
-          second.parts.front().displayAbbreviationContinuations);
+    CHECK(first.parts.front().displayName == second.parts.front().displayName);
+    CHECK(first.parts.front().displayAbbreviation == second.parts.front().displayAbbreviation);
 }
 
 T_END;
@@ -204,11 +207,12 @@ TEST(authoredNameStartingWithAccidental, PartNameDisplay)
 {
     auto score = makeScore();
     auto &part = score.parts.front();
-    part.displayNameContinuations.emplace_back(Accidental::flat);
-    part.displayNameContinuations.emplace_back(std::string{" Clarinet"});
+    NameDisplayData name;
+    name.segments.emplace_back(Accidental::flat);
+    name.segments.emplace_back(" Clarinet");
+    part.displayName = name;
     const auto xml = mxtest::toXml(score);
 
-    // The name starts with the flat, so the empty head text is not written.
     CHECK(xml.find("<display-text></display-text>") == std::string::npos);
     CHECK(xml.find("<display-text/>") == std::string::npos);
     const auto flatPosition = xml.find("<accidental-text>flat</accidental-text>");
@@ -218,24 +222,339 @@ TEST(authoredNameStartingWithAccidental, PartNameDisplay)
     CHECK(flatPosition < textPosition);
 
     const auto readBack = mxtest::fromXml(xml);
-    CHECK_EQUAL("", readBack.parts.front().displayName);
-    CHECK(readBack.parts.front().displayNameContinuations == part.displayNameContinuations);
+    REQUIRE(readBack.parts.front().displayName.has_value());
+    CHECK(readBack.parts.front().displayName->segments.at(0).isAccidental());
+    CHECK(readBack.parts.front().displayName == part.displayName);
+}
+
+T_END;
+
+TEST(readsNameStartingWithAccidental, PartNameDisplay)
+{
+    auto xml = clarinetXml();
+    const std::string from = "<display-text>B</display-text>";
+    xml.replace(xml.find(from), from.size(), "");
+    const auto score = mxtest::fromXml(xml);
+    REQUIRE(score.parts.size() == 1);
+    const auto &abbreviation = score.parts.front().displayAbbreviation;
+    REQUIRE(abbreviation.has_value());
+    REQUIRE(abbreviation->segments.size() == 2);
+    CHECK(abbreviation->segments.at(0).isAccidental());
+    CHECK(abbreviation->segments.at(0).accidentalText().accidental == Accidental::flat);
+    CHECK_EQUAL("b Cl.", abbreviation->plainText());
+}
+
+T_END;
+
+TEST(hiddenNameWithoutSegments, PartNameDisplay)
+{
+    auto score = makeScore();
+    NameDisplayData hidden;
+    hidden.printObject = Bool::no;
+    score.parts.front().displayName = hidden;
+    score.parts.front().displayAbbreviation = NameDisplayData{};
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<part-name-display print-object=\"no\" />") != std::string::npos);
+    CHECK(xml.find("<part-abbreviation-display />") != std::string::npos);
+
+    const auto readBack = mxtest::fromXml(xml);
+    REQUIRE(readBack.parts.size() == 1);
+    CHECK(readBack.parts.front().displayName == score.parts.front().displayName);
+    CHECK(readBack.parts.front().displayAbbreviation == score.parts.front().displayAbbreviation);
+}
+
+T_END;
+
+TEST(absentNameIsNotWritten, PartNameDisplay)
+{
+    const auto score = makeScore();
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<part-name-display") == std::string::npos);
+    CHECK(xml.find("<part-abbreviation-display") == std::string::npos);
+    const auto readBack = mxtest::fromXml(xml);
+    CHECK(!readBack.parts.front().displayName.has_value());
+    CHECK(!readBack.parts.front().displayAbbreviation.has_value());
+}
+
+T_END;
+
+TEST(plainStringAssignment, PartNameDisplay)
+{
+    auto score = makeScore();
+    score.parts.front().displayName = "Flute";
+    REQUIRE(score.parts.front().displayName.has_value());
+    REQUIRE(score.parts.front().displayName->segments.size() == 1);
+    CHECK_EQUAL("Flute", score.parts.front().displayName->segments.at(0).text());
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<part-name-display>") != std::string::npos);
+    CHECK(xml.find("<display-text>Flute</display-text>") != std::string::npos);
+}
+
+T_END;
+
+// An empty string is still a displayed name: one empty text segment. It writes a display
+// element with an empty <display-text>. Leave displayName absent to write no display element.
+TEST(emptyStringWritesEmptyDisplayText, PartNameDisplay)
+{
+    auto score = makeScore();
+    score.parts.front().displayName = std::string{};
+    score.parts.front().displayAbbreviation = static_cast<const char *>(nullptr);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<part-name-display>\n        <display-text />\n      </part-name-display>") != std::string::npos);
+    CHECK(xml.find("<part-abbreviation-display>\n        <display-text />\n      </part-abbreviation-display>") !=
+          std::string::npos);
+
+    const auto readBack = mxtest::fromXml(xml);
+    REQUIRE(readBack.parts.size() == 1);
+    const NameDisplayData empty{std::string{}};
+    CHECK(readBack.parts.front().displayName == empty);
+    CHECK(readBack.parts.front().displayAbbreviation == empty);
+}
+
+T_END;
+
+TEST(nullTextIsEmpty, NameDisplayData)
+{
+    const NameDisplayData name{static_cast<const char *>(nullptr)};
+    REQUIRE(name.segments.size() == 1);
+    CHECK(name.segments.at(0).isText());
+    CHECK_EQUAL("", name.segments.at(0).text());
+
+    const NameDisplaySegment segment{static_cast<const char *>(nullptr)};
+    CHECK(segment.isText());
+    CHECK_EQUAL("", segment.text());
 }
 
 T_END;
 
 TEST(segmentWrongKindAccess, PartNameDisplay)
 {
-    const NameDisplaySegment text{std::string{"in B"}};
+    const NameDisplaySegment text{"in B"};
     CHECK(text.kind() == NameDisplaySegment::Kind::text);
-    CHECK(text.accidental() == Accidental::none);
+    CHECK(text.accidentalText() == AccidentalTextData{});
 
     const NameDisplaySegment sign{Accidental::sharp};
     CHECK(sign.kind() == NameDisplaySegment::Kind::accidental);
+    CHECK(sign.accidentalText().accidental == Accidental::sharp);
+    CHECK(!sign.accidentalText().smufl.has_value());
     CHECK_EQUAL("", sign.text());
 
     CHECK(NameDisplaySegment{}.isText());
     CHECK(text != sign);
+    CHECK(NameDisplaySegment{Accidental::flat} == NameDisplaySegment{AccidentalTextData{Accidental::flat, {}}});
+}
+
+T_END;
+
+TEST(segmentEquality, NameDisplayData)
+{
+    const NameDisplaySegment base{"Clarinet"};
+    auto changed = base;
+    changed.fontData.weight = FontWeight::bold;
+    CHECK(base != changed);
+    changed = base;
+    changed.color = ColorData{};
+    CHECK(base != changed);
+    changed = base;
+    changed.positionData.isDefaultXSpecified = true;
+    CHECK(base != changed);
+    CHECK(base != NameDisplaySegment{"Oboe"});
+
+    AccidentalTextData flat{Accidental::flat, {}};
+    auto smuflFlat = flat;
+    smuflFlat.smufl = "accidentalFlatSmall";
+    CHECK(flat != smuflFlat);
+    CHECK(flat != AccidentalTextData{Accidental::sharp, {}});
+    CHECK(NameDisplaySegment{flat} != NameDisplaySegment{smuflFlat});
+}
+
+T_END;
+
+TEST(midScoreNameChangeKeepsSegments, PartNameDisplay)
+{
+    const auto first = mxtest::fromXml(midScoreXml());
+    REQUIRE(first.parts.size() == 1);
+    REQUIRE(first.parts.front().measures.size() == 2);
+    const auto &display = first.parts.front().measures.at(1).partNameDisplay;
+    REQUIRE(display.has_value());
+    REQUIRE(display->segments.size() == 2);
+    CHECK_EQUAL("Clarinet in E", display->segments.at(0).text());
+    const auto flat = display->segments.at(1).accidentalText();
+    CHECK(flat.accidental == Accidental::flat);
+    REQUIRE(flat.smufl.has_value());
+    CHECK_EQUAL("accidentalFlatSmall", *flat.smufl);
+
+    const auto xml = mxtest::toXml(first);
+    CHECK(xml.find("<accidental-text smufl=\"accidentalFlatSmall\">flat</accidental-text>") != std::string::npos);
+    const auto second = mxtest::fromXml(xml);
+    REQUIRE(second.parts.size() == 1);
+    CHECK(second.parts.front().measures.at(1).partNameDisplay == display);
+}
+
+T_END;
+
+TEST(textFormattingRoundTrips, PartNameDisplay)
+{
+    const auto first = mxtest::fromXml(midScoreXml());
+    const auto second = mxtest::fromXml(mxtest::toXml(first));
+    REQUIRE(second.parts.size() == 1);
+    const auto &name = second.parts.front().displayName;
+    REQUIRE(name.has_value());
+    REQUIRE(name->segments.size() == 1);
+    CHECK_EQUAL("Clarinet", name->segments.at(0).text());
+    CHECK(name->segments.at(0).fontData.weight == FontWeight::bold);
+}
+
+T_END;
+
+TEST(deprecatedPartNameFormatting, PartNameDisplay)
+{
+    auto xml = midScoreXml();
+    const std::string display = R"(<part-name-display>
+        <display-text font-weight="bold">Clarinet</display-text>
+      </part-name-display>)";
+    xml.replace(xml.find(display), display.size(), "");
+    const std::string name = "<part-name>Clarinet</part-name>";
+    xml.replace(xml.find(name), name.size(), R"(<part-name font-style="italic" color="#FF0000">Clarinet</part-name>)");
+
+    const auto score = mxtest::fromXml(xml);
+    REQUIRE(score.parts.size() == 1);
+    const auto &displayName = score.parts.front().displayName;
+    REQUIRE(displayName.has_value());
+    REQUIRE(displayName->segments.size() == 1);
+    CHECK_EQUAL("Clarinet", displayName->segments.at(0).text());
+    CHECK(displayName->segments.at(0).fontData.style == FontStyle::italic);
+    REQUIRE(displayName->segments.at(0).color.has_value());
+    CHECK_EQUAL(255, static_cast<int>(displayName->segments.at(0).color->red));
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<part-name>Clarinet</part-name>") != std::string::npos);
+    CHECK(written.find(R"(<display-text font-style="italic" color="#FF0000">Clarinet</display-text>)") !=
+          std::string::npos);
+}
+
+T_END;
+
+// MusicXML 2.0 deprecated the formatting attributes of <part-abbreviation>. Reading moves them
+// into displayAbbreviation, and writing puts them in <part-abbreviation-display>.
+TEST(deprecatedPartAbbreviationFormatting, PartNameDisplay)
+{
+    auto xml = midScoreXml();
+    const std::string display = "</part-name-display>";
+    xml.replace(xml.find(display), display.size(),
+                display + R"(<part-abbreviation font-weight="bold" default-x="-5">Cl.</part-abbreviation>)");
+
+    const auto score = mxtest::fromXml(xml);
+    REQUIRE(score.parts.size() == 1);
+    const auto &part = score.parts.front();
+    CHECK_EQUAL("Cl.", part.abbreviation);
+    REQUIRE(part.displayAbbreviation.has_value());
+    REQUIRE(part.displayAbbreviation->segments.size() == 1);
+    const auto &segment = part.displayAbbreviation->segments.at(0);
+    CHECK_EQUAL("Cl.", segment.text());
+    CHECK(segment.fontData.weight == FontWeight::bold);
+    CHECK(segment.positionData.isDefaultXSpecified);
+    CHECK_DOUBLES_EQUAL(-5.0, segment.positionData.defaultX, 0.0001);
+
+    const auto written = mxtest::toXml(score);
+    CHECK(written.find("<part-abbreviation>Cl.</part-abbreviation>") != std::string::npos);
+    CHECK(written.find(R"(<display-text default-x="-5" font-weight="bold">Cl.</display-text>)") != std::string::npos);
+}
+
+T_END;
+
+TEST(plainText, PartNameDisplay)
+{
+    const auto score = mxtest::fromXml(clarinetXml());
+    REQUIRE(score.parts.size() == 1);
+    const auto &part = score.parts.front();
+    REQUIRE(part.displayName.has_value());
+    REQUIRE(part.displayAbbreviation.has_value());
+    CHECK_EQUAL("Clarinet in Bb", part.displayName->plainText());
+    CHECK_EQUAL("Bb Cl.", part.displayAbbreviation->plainText());
+
+    auto unnamed = part;
+    unnamed.name.clear();
+    unnamed.abbreviation.clear();
+    CHECK_EQUAL("Clarinet in Bb", unnamed.effectiveName());
+    CHECK_EQUAL("Bb Cl.", unnamed.effectiveAbbreviation());
+
+    unnamed.displayName.reset();
+    unnamed.displayAbbreviation.reset();
+    CHECK_EQUAL("", unnamed.effectiveName());
+    CHECK_EQUAL("", unnamed.effectiveAbbreviation());
+}
+
+T_END;
+
+TEST(plainTextSpellings, NameDisplayData)
+{
+    CHECK_EQUAL("#", toPlainText(Accidental::sharp));
+    CHECK_EQUAL("n", toPlainText(Accidental::natural));
+    CHECK_EQUAL("b", toPlainText(Accidental::flat));
+    CHECK_EQUAL("x", toPlainText(Accidental::doubleSharp));
+    CHECK_EQUAL("##", toPlainText(Accidental::sharpSharp));
+    CHECK_EQUAL("bb", toPlainText(Accidental::flatFlat));
+    CHECK_EQUAL("n#", toPlainText(Accidental::naturalSharp));
+    CHECK_EQUAL("nb", toPlainText(Accidental::naturalFlat));
+    CHECK_EQUAL("#x", toPlainText(Accidental::tripleSharp));
+    CHECK_EQUAL("bbb", toPlainText(Accidental::tripleFlat));
+    CHECK_EQUAL("", toPlainText(Accidental::none));
+    CHECK_EQUAL("", toPlainText(Accidental::sori));
+    CHECK_EQUAL("", toPlainText(Accidental::other));
+
+    NameDisplayData name;
+    name.segments.emplace_back("E");
+    name.segments.emplace_back(Accidental::flatFlat);
+    name.segments.emplace_back(Accidental::quarterFlat);
+    name.segments.emplace_back(" Horn");
+    CHECK_EQUAL("Ebb Horn", name.plainText());
+}
+
+T_END;
+
+TEST(nameDisplayDataEquality, NameDisplayData)
+{
+    const NameDisplayData base{"Clarinet"};
+    auto changed = base;
+    changed.printObject = Bool::no;
+    CHECK(base != changed);
+    changed = base;
+    changed.segments.emplace_back(Accidental::flat);
+    CHECK(base != changed);
+    CHECK(base == NameDisplayData{std::string{"Clarinet"}});
+}
+
+T_END;
+
+TEST(partNameEquality, PartNameDisplay)
+{
+    const PartData base;
+    auto changed = base;
+    changed.displayName = "Flute";
+    CHECK(base != changed);
+    changed = base;
+    changed.displayAbbreviation = "Fl.";
+    CHECK(base != changed);
+    changed = base;
+    changed.displayName = NameDisplayData{};
+    CHECK(base != changed);
+}
+
+T_END;
+
+TEST(noneSegmentIsNotWritten, PartNameDisplay)
+{
+    auto score = makeScore();
+    NameDisplayData name{"Clarinet"};
+    name.segments.emplace_back(Accidental::none);
+    score.parts.front().displayName = name;
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<accidental-text") == std::string::npos);
+    CHECK(xml.find("<display-text>Clarinet</display-text>") != std::string::npos);
 }
 
 T_END;
@@ -279,87 +598,12 @@ TEST(namedVirtualInstrumentIsNotEmpty, VirtualInstrument)
 
 T_END;
 
-TEST(midScoreNameChangeKeepsPieces, PartNameDisplay)
-{
-    const auto first = mxtest::fromXml(midScoreXml());
-    REQUIRE(first.parts.size() == 1);
-    REQUIRE(first.parts.front().measures.size() == 2);
-    const auto &display = first.parts.front().measures.at(1).partNameDisplay;
-    REQUIRE(display.has_value());
-    CHECK_EQUAL("Clarinet in E", display->text);
-    REQUIRE(display->continuations.size() == 1);
-    CHECK(display->continuations.at(0).accidental() == Accidental::flat);
-    REQUIRE(display->continuations.at(0).smufl.has_value());
-    CHECK_EQUAL("accidentalFlatSmall", *display->continuations.at(0).smufl);
-
-    const auto xml = mxtest::toXml(first);
-    CHECK(xml.find("<accidental-text smufl=\"accidentalFlatSmall\">flat</accidental-text>") != std::string::npos);
-    const auto second = mxtest::fromXml(xml);
-    REQUIRE(second.parts.size() == 1);
-    CHECK(second.parts.front().measures.at(1).partNameDisplay == display);
-}
-
-T_END;
-
-TEST(headTextAndFormattingRoundTrip, PartNameDisplay)
-{
-    const auto first = mxtest::fromXml(midScoreXml());
-    const auto second = mxtest::fromXml(mxtest::toXml(first));
-    REQUIRE(second.parts.size() == 1);
-    const auto &part = second.parts.front();
-    CHECK_EQUAL("Clarinet", part.displayName);
-    CHECK(part.displayNamePrintData.fontData.weight == FontWeight::bold);
-    CHECK(part.displayNameContinuations.empty());
-
-    const auto clarinet = mxtest::fromXml(mxtest::toXml(mxtest::fromXml(clarinetXml())));
-    REQUIRE(clarinet.parts.size() == 1);
-    CHECK_EQUAL("Clarinet in B", clarinet.parts.front().displayName);
-    CHECK_EQUAL("B", clarinet.parts.front().displayAbbreviation);
-}
-
-T_END;
-
-TEST(formattedEmptyHeadIsKept, PartNameDisplay)
-{
-    auto score = makeScore();
-    auto &part = score.parts.front();
-    part.displayNamePrintData.fontData.weight = FontWeight::bold;
-    part.displayNameContinuations.emplace_back(Accidental::flat);
-    const auto readBack = mxtest::fromXml(mxtest::toXml(score));
-    REQUIRE(readBack.parts.size() == 1);
-    CHECK(readBack.parts.front().displayNamePrintData.fontData.weight == FontWeight::bold);
-    CHECK(readBack.parts.front().displayNameContinuations == part.displayNameContinuations);
-}
-
-T_END;
-
-TEST(plainText, PartNameDisplay)
-{
-    const auto score = mxtest::fromXml(clarinetXml());
-    REQUIRE(score.parts.size() == 1);
-    const auto &part = score.parts.front();
-    CHECK_EQUAL("Clarinet in Bb", part.displayNameText());
-    CHECK_EQUAL("Bb Cl.", part.displayAbbreviationText());
-
-    auto unnamed = part;
-    unnamed.name.clear();
-    unnamed.abbreviation.clear();
-    CHECK_EQUAL("Clarinet in Bb", unnamed.effectiveName());
-    CHECK_EQUAL("Bb Cl.", unnamed.effectiveAbbreviation());
-
-    CHECK_EQUAL("#", toPlainText(Accidental::sharp));
-    CHECK_EQUAL("", toPlainText(Accidental::sori));
-}
-
-T_END;
-
 TEST(invalidSmuflIsReported, PartNameDisplay)
 {
     auto score = makeScore();
-    NameDisplaySegment flat{Accidental::flat};
-    flat.smufl = "notAGlyph";
-    score.parts.front().displayNameContinuations.push_back(flat);
-    score.parts.front().displayName = "Clarinet in B";
+    NameDisplayData name{"Clarinet in B"};
+    name.segments.emplace_back(AccidentalTextData{Accidental::flat, "notAGlyph"});
+    score.parts.front().displayName = name;
     Diagnostics diagnostics;
     auto document = fromScore(score, diagnostics);
     REQUIRE(document.ok());
@@ -370,6 +614,8 @@ TEST(invalidSmuflIsReported, PartNameDisplay)
                                     diagnostic.message.find("notAGlyph") != std::string::npos);
     }
     CHECK(isReported);
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<accidental-text>flat</accidental-text>") != std::string::npos);
 }
 
 T_END;

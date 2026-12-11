@@ -256,12 +256,10 @@ TEST(partNameDisplayRoundTrip, NameDisplayData)
     using namespace mxtest::api::instrument_change_test;
     auto score = makeFluteScore();
     auto &measure = score.parts.front().measures.at(1);
-    NameDisplayData name;
-    name.text = "Piccolo";
+    const NameDisplayData name{"Piccolo"};
     measure.partNameDisplay = name;
-    NameDisplayData abbreviation;
-    abbreviation.text = "Picc.";
-    abbreviation.printData.printObject = Bool::no;
+    NameDisplayData abbreviation{"Picc."};
+    abbreviation.printObject = Bool::no;
     measure.partAbbreviationDisplay = abbreviation;
     measure.measureNumbering = MeasureNumbering::system;
 
@@ -291,8 +289,7 @@ TEST(partNameDisplayWithNewSystem, NameDisplayData)
     SystemData system;
     system.firstMeasureIndex = 1;
     score.systems.push_back(system);
-    NameDisplayData name;
-    name.text = "Piccolo";
+    const NameDisplayData name{"Piccolo"};
     score.parts.front().measures.at(1).partNameDisplay = name;
 
     const auto xml = mxtest::toXml(score);
@@ -308,13 +305,31 @@ TEST(partNameDisplayWithNewSystem, NameDisplayData)
 
 T_END;
 
+// A name change that only hides the name: <part-name-display print-object="no"/> in <print>.
+TEST(hiddenPartNameDisplay, NameDisplayData)
+{
+    using namespace mxtest::api::instrument_change_test;
+    auto score = makeFluteScore();
+    NameDisplayData hidden;
+    hidden.printObject = Bool::no;
+    score.parts.front().measures.at(1).partNameDisplay = hidden;
+
+    const auto xml = mxtest::toXml(score);
+    CHECK(xml.find("<part-name-display print-object=\"no\" />") != std::string::npos);
+
+    const auto out = mxtest::fromXml(xml);
+    REQUIRE(out.parts.front().measures.at(1).partNameDisplay.has_value());
+    CHECK(hidden == *out.parts.front().measures.at(1).partNameDisplay);
+}
+
+T_END;
+
 TEST(nameDisplayEquality, NameDisplayData)
 {
-    NameDisplayData a;
-    a.text = "Piccolo";
+    const NameDisplayData a{"Piccolo"};
     auto b = a;
     CHECK(a == b);
-    b.printData.printObject = Bool::no;
+    b.printObject = Bool::no;
     CHECK(a != b);
 
     MeasureData m1;
