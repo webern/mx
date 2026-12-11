@@ -973,6 +973,15 @@ mjbsuite/ezinar.xml
 musuite/A_Walk_through_the_Park.xml
 recsuite/MozaChloSample2.xml
 
+# Unblocked by writing each direction in the pass of its staff that has a note starting or ending at
+# its tick, before the first note at that tick, as the source files have them.
+musetrainer/Chopin_-_Nocturne_Op_9_No_2_E_Flat_Major.xml
+musetrainer/Chopin_-_Nocturne_Op._9_No._1.xml
+musetrainer/Sonate_No._8_Pathetique_2nd_Movement.xml
+musetrainer/The_Entertainer_-_Scott_Joplin.xml
+musuite/testWedge2.xml
+musuite/testWedge2_ref.xml
+
 # Files that pass the api round trip.
 cuthbertsuite/01g-Pitches-AllArrowAccidentals.musicxml
 cuthbertsuite/01h-Pitches-TurkishPersian.musicxml

@@ -288,13 +288,17 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
 
     myCurrentCursor.isFirstMeasureInPart = false;
 
-    // A file can write a later clef in one voice's stream and an earlier one after a <backup> into
-    // another voice, so the clefs are put in tick order here. Two clefs at one tick keep the order
+    // A file can write a later clef or direction in one voice's stream and an earlier one after a
+    // <backup> into another voice, so they are put in tick order here. Two at one tick keep the order
     // they were written in.
     for (auto &staff : myOutMeasureData.staves)
     {
         std::stable_sort(staff.clefs.begin(), staff.clefs.end(),
                          [](const api::ClefData &inLeft, const api::ClefData &inRight) {
+                             return inLeft.tickTimePosition < inRight.tickTimePosition;
+                         });
+        std::stable_sort(staff.directions.begin(), staff.directions.end(),
+                         [](const api::DirectionData &inLeft, const api::DirectionData &inRight) {
                              return inLeft.tickTimePosition < inRight.tickTimePosition;
                          });
     }

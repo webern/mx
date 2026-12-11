@@ -194,7 +194,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
     {
         // An explicit <offset>, measured from the direction's anchor (tickTimePosition), with the
         // sound attribute offsetSound asks for. MeasureWriter moves the cursor to the anchor
-        // before this whenever it can do so without splitting a voice.
+        // before this.
         offset = *myDirectionData.offset;
         if (myDirectionData.offsetSound != api::Bool::unspecified)
         {

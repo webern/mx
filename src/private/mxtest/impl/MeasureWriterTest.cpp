@@ -794,8 +794,10 @@ TEST(middleBarlineNotReachedIsWrittenOnceAtEnd, MeasureWriter)
         t.measureData->barlines.emplace_back(
             mxtest::makeBarline(api::HorizontalAlignment::center, 8, api::BarlineType::dotted));
 
+        // The measure has no notes, so the barline is reached with a <forward> and the measure
+        // returns to where it ended.
         const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
-        CHECK_EQUAL(std::string{"AB"}, mxtest::musicDataOrder(partwiseMeasure));
+        CHECK_EQUAL(std::string{"AFBK"}, mxtest::musicDataOrder(partwiseMeasure));
     }
 }
 
@@ -843,7 +845,7 @@ T_END
 
 TEST(leadingDirectionFollowsBackupSingleNoteStaff, MeasureWriter)
 {
-    // The second staff has a single note, which takes a different path through writeDirections.
+    // The second staff has a single note, which is both the first and the last note of its pass.
     mxtest::TestParameters params = mxtest::oneStaffParameters();
     params.numStaves = 2;
     mxtest::TestItems t = mxtest::setupTestItems(params);
@@ -893,10 +895,10 @@ TEST(leadingDirectionBeforeLaterFirstNote, MeasureWriter)
 
 T_END
 
-TEST(directionAtPreviousStaffEndStaysBeforeBackup, MeasureWriter)
+TEST(directionAfterLastNoteOfStaffFollowsForward, MeasureWriter)
 {
-    // A direction at the tick where the first staff ended may belong to the end of that staff, so
-    // it is written there, ahead of the <backup>, with no <offset>.
+    // The direction is on the second staff, after its only note. It is written in that staff's
+    // stream, reached with a <forward>, with no <offset>.
     mxtest::TestParameters params = mxtest::oneStaffParameters();
     params.numStaves = 2;
     mxtest::TestItems t = mxtest::setupTestItems(params);
@@ -906,8 +908,8 @@ TEST(directionAtPreviousStaffEndStaysBeforeBackup, MeasureWriter)
     t.measureData->staves.at(1).directions.emplace_back(mxtest::makeDynamicDirection(8));
 
     const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
-    REQUIRE(std::string{"ANNDKN"} == mxtest::musicDataOrder(partwiseMeasure));
-    CHECK(!partwiseMeasure.musicData()[3].asDirection().offset().has_value());
+    REQUIRE(std::string{"ANNKNFD"} == mxtest::musicDataOrder(partwiseMeasure));
+    CHECK(!partwiseMeasure.musicData()[6].asDirection().offset().has_value());
 }
 
 T_END
