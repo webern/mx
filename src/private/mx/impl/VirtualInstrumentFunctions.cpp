@@ -77,8 +77,9 @@ core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::Instrumen
 
     if (inData.soloOrEnsemble == api::SoloOrEnsemble::ensemble)
     {
-        outGroup.setChoice(
-            core::VirtualInstrumentDataGroupChoice::ensemble(core::PositiveIntegerOrEmpty::positiveInteger(0)));
+        // The api does not keep the number of players in the section, so the ensemble is written
+        // as an empty <ensemble/>, which means the size is not stated.
+        outGroup.setChoice(core::VirtualInstrumentDataGroupChoice::ensemble(core::PositiveIntegerOrEmpty::empty()));
     }
     else if (inData.soloOrEnsemble == api::SoloOrEnsemble::solo)
     {
