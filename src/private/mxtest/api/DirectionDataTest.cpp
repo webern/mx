@@ -1176,6 +1176,125 @@ TEST(OffsetDirectionInsideNoteKeepsMeasureEnd, DirectionData)
 
 T_END;
 
+// Four quarter notes in the first voice and eight eighth notes in the second. inDirections are added
+// to the staff.
+inline ScoreData directionDataTestQuartersOverEighths(std::vector<DirectionData> inDirections)
+{
+    auto score = directionDataTestFourQuarters(std::move(inDirections));
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    for (int tick = 0; tick < 40; tick += 5)
+    {
+        voices[1].notes.push_back(directionDataTestNote(tick, 5, DurationName::eighth));
+    }
+    return score;
+}
+
+inline std::size_t directionDataTestCount(const std::string &inText, const std::string &inPart)
+{
+    std::size_t count = 0;
+    for (auto pos = inText.find(inPart); pos != std::string::npos; pos = inText.find(inPart, pos + 1))
+    {
+        ++count;
+    }
+    return count;
+}
+
+// The direction is in the middle of a note of the first voice and on a note of the second. It is
+// written among the second voice's notes, before the note at its tick, so the measure needs only the
+// one <backup> into the second voice.
+TEST(OffsetDirectionInLaterVoiceIsWrittenAmongItsNotes, DirectionData)
+{
+    const auto score = directionDataTestQuartersOverEighths({directionDataTestOffsetForte(25, 2)});
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, directionDataTestCount(xml, "<backup>"));
+    const auto backup = xml.find("<backup>");
+    const auto direction = xml.find("<direction");
+    REQUIRE(direction != std::string::npos);
+    CHECK(backup < direction);
+    CHECK_EQUAL(5, directionDataTestCount(xml.substr(backup, direction - backup), "<note"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    CHECK(rstaff.directions == score.parts.front().measures.front().staves.front().directions);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// A hairpin stop in the middle of a note of the first voice is held, and the hairpin start and stop
+// after it are held behind it. The second voice reaches all three, so they are written among its
+// notes at their own ticks, not after its last note.
+TEST(LinesHeldBehindOffsetWedgeStopAreWrittenInLaterVoice, DirectionData)
+{
+    const auto makeDirection = [](int inTick, const DirectionChoice &inChoice) {
+        DirectionData direction{};
+        direction.tickTimePosition = inTick;
+        direction.directionTypes.push_back(inChoice);
+        return direction;
+    };
+    WedgeStart start{};
+    start.wedgeType = WedgeType::crescendo;
+    auto firstStop = makeDirection(15, DirectionChoice{WedgeStop{}});
+    firstStop.offset = 2;
+    const std::vector<DirectionData> directions{makeDirection(0, DirectionChoice{start}), firstStop,
+                                                makeDirection(30, DirectionChoice{start}),
+                                                makeDirection(40, DirectionChoice{WedgeStop{}})};
+    const auto score = directionDataTestQuartersOverEighths(directions);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(1, directionDataTestCount(xml, "<backup>"));
+    CHECK_EQUAL(0, directionDataTestCount(xml, "<forward>"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rdirections = rscore.parts.front().measures.front().staves.front().directions;
+    REQUIRE(rdirections.size() == directions.size());
+    for (std::size_t i = 0; i < directions.size(); ++i)
+    {
+        CHECK_EQUAL(directions.at(i).tickTimePosition, rdirections.at(i).tickTimePosition);
+        CHECK(directions.at(i).offset == rdirections.at(i).offset);
+        REQUIRE(rdirections.at(i).directionTypes.size() == 1);
+        CHECK(directions.at(i).directionTypes.front().kind() == rdirections.at(i).directionTypes.front().kind());
+    }
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// The second voice has a chord at the direction's tick. The direction goes before the chord, not
+// between its notes.
+TEST(OffsetDirectionInLaterVoiceDoesNotSplitChord, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({directionDataTestOffsetForte(25, 2)});
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    voices[1].notes.push_back(directionDataTestNote(0, 20, DurationName::half));
+    voices[1].notes.push_back(directionDataTestNote(20, 5, DurationName::eighth));
+    for (const auto step : {Step::c, Step::e})
+    {
+        auto note = directionDataTestNote(25, 5, DurationName::eighth);
+        note.pitchData.step = step;
+        note.isChord = true;
+        voices[1].notes.push_back(note);
+    }
+    voices[1].notes.push_back(directionDataTestNote(30, 10, DurationName::quarter));
+
+    const auto xml = mxtest::toXml(score);
+    const auto direction = xml.find("<direction");
+    REQUIRE(direction != std::string::npos);
+    CHECK_EQUAL(1, directionDataTestCount(xml.substr(direction), "<chord"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaff = rscore.parts.front().measures.front().staves.front();
+    CHECK(rstaff.directions == score.parts.front().measures.front().staves.front().directions);
+    CHECK(directionDataTestSameNoteTimes(score, rscore));
+    REQUIRE(rstaff.voices.count(1) == 1);
+    const auto &rnotes = rstaff.voices.at(1).notes;
+    REQUIRE(rnotes.size() == 5);
+    CHECK(rnotes.at(2).isChord);
+    CHECK(rnotes.at(3).isChord);
+}
+
+T_END;
+
 // An offset that sounds moves the direction in time, one that does not only moves where it is drawn.
 // Both are written with their sound attribute and read back the same, as is one that says neither.
 TEST(OffsetSoundRoundTrips, DirectionData)

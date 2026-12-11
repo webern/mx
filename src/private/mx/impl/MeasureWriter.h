@@ -270,7 +270,8 @@ class MeasureWriter
                                      VoicePassIter inPassesEnd) const;
 
     // Writes a direction, after moving the write position to it when moveToDirection allows. A
-    // direction that cannot be written here at its own time is held until writeHeldDirections.
+    // direction that cannot be written here at its own time is held until a later pass reaches it
+    // (writeReachableHeldDirections) or the staff ends (writeHeldDirections).
     // inNextNoteTick is the tick of the voice's next note still to be written, or nullopt when no
     // note of the voice follows.
     void writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
@@ -279,6 +280,11 @@ class MeasureWriter
     // where a <backup> does not split a voice. The write position ends up at inStaffEndTick, where the
     // staff's notes end, or later.
     void writeHeldDirections(int inStaffEndTick);
+
+    // Writes the held directions that the write position can reach without splitting a voice, each
+    // at its own tick. inNoteTick is the tick of the note about to be written, or nullopt after a
+    // pass's last note.
+    void writeReachableHeldDirections(std::optional<int> inNoteTick);
 
     // Adds a direction's elements to the measure at the write position.
     void addDirection(const api::DirectionData &inDirectionData);

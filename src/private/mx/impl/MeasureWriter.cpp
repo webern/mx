@@ -576,6 +576,13 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         auto noteIter = notes.cbegin();
         auto noteEnd = notes.cend();
 
+        // Held directions come before the staff's other directions, so they get the first chance at
+        // the <backup> into this pass.
+        if (noteIter != noteEnd && noteIter->tickTimePosition >= 0)
+        {
+            writeReachableHeldDirections(noteIter->tickTimePosition);
+        }
+
         // A waiting direction comes after this pass's first note, so there is nothing to write before
         // it. Here writeDirections would measure from where the previous pass ended, not from this
         // pass's first note, and could write the waiting direction too soon.
@@ -623,6 +630,15 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                     myPropertiesWriter->flushBuffer();
                     isChangeWritten.at(changeIndex) = true;
                 }
+            }
+
+            // Held directions are not written between the notes of a chord, or between a grace note
+            // and the note it ornaments.
+            const bool isFirstAtTick =
+                noteIter == notes.cbegin() || std::prev(noteIter)->tickTimePosition != apiNote.tickTimePosition;
+            if (apiNote.tickTimePosition >= 0 && isFirstAtTick)
+            {
+                writeReachableHeldDirections(apiNote.tickTimePosition);
             }
 
             writeForwardOrBackupIfNeeded(apiNote);
@@ -714,6 +730,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
         } // foreach note
 
+        writeReachableHeldDirections(std::nullopt);
         isDirectionWaiting =
             isNextDirectionForLaterPass(directionIter, directionEnd, std::next(passIter), passes.cend());
         if (!isDirectionWaiting)
@@ -1219,6 +1236,37 @@ void MeasureWriter::writeHeldDirections(int inStaffEndTick)
     if (cursor().tickTimePosition < inStaffEndTick)
     {
         moveTo(inStaffEndTick);
+    }
+}
+
+void MeasureWriter::writeReachableHeldDirections(std::optional<int> inNoteTick)
+{
+    // A held direction is written in the first later pass that gets to its tick between two notes, so
+    // it stands among the notes of the voice that reaches it, where a file usually has it. The write
+    // position may move forward into the gap before the next note, or past a pass's last note. When
+    // the next note needs a <backup> anyway, the <backup> can stop at the direction first.
+    //
+    // A line endpoint waits while an earlier one is still held, for the reason given in
+    // writeDirection. Other directions may go ahead of an earlier one that is still held.
+    bool isLineStillHeld = false;
+    for (auto iter = myHeldDirections.begin(); iter != myHeldDirections.end();)
+    {
+        const auto &direction = **iter;
+        const int tick = std::max(0, direction.tickTimePosition);
+        const bool isLine = isLineEndpoint(direction);
+        const bool isBackupNeeded = inNoteTick.has_value() && *inNoteTick < cursor().tickTimePosition;
+        const bool isBeforeNote = !inNoteTick.has_value() || tick <= *inNoteTick;
+        const bool isReachable = isBeforeNote && (isBackupNeeded || tick >= cursor().tickTimePosition);
+        if (!isReachable || (isLine && isLineStillHeld))
+        {
+            isLineStillHeld = isLineStillHeld || isLine;
+            ++iter;
+            continue;
+        }
+
+        moveTo(tick);
+        addDirection(direction);
+        iter = myHeldDirections.erase(iter);
     }
 }
 
