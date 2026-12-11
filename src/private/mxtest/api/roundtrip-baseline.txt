@@ -992,3 +992,8 @@ synthetic/bass.4.0.xml
 synthetic/circular-arrow.3.0.xml
 synthetic/group-symbol.3.0.xml
 synthetic/per-minute.3.0.xml
+
+# Unblocked by PartGroupData::displayName and displayAbbreviation, which keep the print-object
+# attribute of a part group's displayed name and abbreviation.
+synthetic/group-abbreviation-display.3.0.xml
+synthetic/group-name-display.3.0.xml

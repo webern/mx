@@ -431,9 +431,10 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
         mxGrp.setGroupName(groupName);
     }
 
-    if (apiGrp.displayName.size() > 0)
+    if (apiGrp.displayName.has_value())
     {
-        mxGrp.setGroupNameDisplay(makeNameDisplay(apiGrp.displayName));
+        mxGrp.setGroupNameDisplay(
+            makeNameDisplay(*apiGrp.displayName, myDiagnostics, partLocation(apiGrp.firstPartIndex)));
     }
 
     if (apiGrp.abbreviation.size() > 0)
@@ -443,9 +444,10 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
         mxGrp.setGroupAbbreviation(groupAbbreviation);
     }
 
-    if (apiGrp.displayAbbreviation.size() > 0)
+    if (apiGrp.displayAbbreviation.has_value())
     {
-        mxGrp.setGroupAbbreviationDisplay(makeNameDisplay(apiGrp.displayAbbreviation));
+        mxGrp.setGroupAbbreviationDisplay(
+            makeNameDisplay(*apiGrp.displayAbbreviation, myDiagnostics, partLocation(apiGrp.firstPartIndex)));
     }
 
     Converter converter;
