@@ -1101,6 +1101,81 @@ TEST(OffsetWedgeStopInsideNoteStaysBeforeNextStart, DirectionData)
 
 T_END;
 
+// Octave shifts, pedal lines and pedal marks keep their order the way hairpins do.
+TEST(OffsetLineStopInsideNoteStaysBeforeNextStart, DirectionData)
+{
+    OttavaStart ottavaStart{};
+    ottavaStart.ottavaType = OttavaType::o8va;
+    const std::vector<std::pair<DirectionChoice, DirectionChoice>> lines{
+        {DirectionChoice{ottavaStart}, DirectionChoice{OttavaStop{}}},
+        {DirectionChoice{PedalLineData{PedalLineKind::start}}, DirectionChoice{PedalLineData{PedalLineKind::stop}}},
+        {DirectionChoice{MarkData{MarkType::pedal}}, DirectionChoice{MarkData{MarkType::damp}}},
+    };
+
+    for (const auto &[start, stop] : lines)
+    {
+        std::vector<DirectionData> directions(4);
+        directions.at(0).directionTypes.push_back(start);
+        directions.at(1).tickTimePosition = 15;
+        directions.at(1).offset = 2;
+        directions.at(1).directionTypes.push_back(stop);
+        directions.at(2).tickTimePosition = 20;
+        directions.at(2).directionTypes.push_back(start);
+        directions.at(3).tickTimePosition = 40;
+        directions.at(3).directionTypes.push_back(stop);
+
+        const auto rscore = mxtest::roundTrip(directionDataTestFourQuarters(directions));
+        const auto &rdirections = rscore.parts.front().measures.front().staves.front().directions;
+        REQUIRE(rdirections.size() == directions.size());
+        for (std::size_t i = 0; i < directions.size(); ++i)
+        {
+            CHECK_EQUAL(directions.at(i).tickTimePosition, rdirections.at(i).tickTimePosition);
+            CHECK(directions.at(i).offset == rdirections.at(i).offset);
+            REQUIRE(rdirections.at(i).directionTypes.size() == 1);
+            CHECK(directions.at(i).directionTypes.front().kind() == rdirections.at(i).directionTypes.front().kind());
+        }
+    }
+}
+
+T_END;
+
+// The first staff's direction is written after its notes, with a <backup> into the middle of them.
+// The second staff's direction, which does not have an offset, is not affected.
+TEST(OffsetDirectionInsideNoteDoesNotMoveNextStaffsDirection, DirectionData)
+{
+    auto score = directionDataTestFourQuarters({directionDataTestOffsetForte(15, 3)});
+    auto &staves = score.parts.front().measures.front().staves;
+    staves.resize(2);
+    staves.at(1).voices[0].notes.push_back(directionDataTestNote(20, 20, DurationName::half));
+    auto direction = directionDataTestOffsetForte(20, 0);
+    direction.offset.reset();
+    staves.at(1).directions.push_back(direction);
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rstaves = rscore.parts.front().measures.front().staves;
+    REQUIRE(rstaves.size() == 2);
+    CHECK(rstaves.at(0).directions == staves.at(0).directions);
+    CHECK(rstaves.at(1).directions == staves.at(1).directions);
+    REQUIRE(rstaves.at(1).voices.size() == 1);
+    REQUIRE(rstaves.at(1).voices.cbegin()->second.notes.size() == 1);
+    CHECK_EQUAL(20, rstaves.at(1).voices.cbegin()->second.notes.front().tickTimePosition);
+}
+
+T_END;
+
+// A measure whose last direction is written with a <backup> still ends where its notes end.
+TEST(OffsetDirectionInsideNoteKeepsMeasureEnd, DirectionData)
+{
+    const auto xml = mxtest::toXml(directionDataTestFourQuarters({directionDataTestOffsetForte(15, 3)}));
+    const auto direction = xml.find("<direction");
+    REQUIRE(direction != std::string::npos);
+    const auto forward = xml.find("<forward>", direction);
+    REQUIRE(forward != std::string::npos);
+    CHECK(xml.find("<duration>25</duration>", forward) != std::string::npos);
+}
+
+T_END;
+
 // An offset that sounds moves the direction in time, one that does not only moves where it is drawn.
 // Both are written with their sound attribute and read back the same, as is one that says neither.
 TEST(OffsetSoundRoundTrips, DirectionData)

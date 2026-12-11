@@ -276,8 +276,9 @@ class MeasureWriter
     void writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
 
     // Writes the staff's held directions, each at its own tick. Called after the staff's last note,
-    // where a <backup> does not split a voice.
-    void writeHeldDirections();
+    // where a <backup> does not split a voice. The write position ends up at inStaffEndTick, where the
+    // staff's notes end, or later.
+    void writeHeldDirections(int inStaffEndTick);
 
     // Adds a direction's elements to the measure at the write position.
     void addDirection(const api::DirectionData &inDirectionData);

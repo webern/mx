@@ -766,6 +766,8 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         writeMeasureStyles(std::numeric_limits<int>::max());
     }
 
+    const int staffEndTick = cursor().tickTimePosition;
+
     // The tail: changes that no pass could write at a note start or in a gap, because a note of
     // every pass holds through their ticks. They are written after the staff's last note, with a
     // <backup> or <forward> to each tick. A <backup> here does not split a voice, because no note of
@@ -781,7 +783,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         writeStaffAttributesChange(changes.at(changeIndex), staffIndex);
     }
     myPropertiesWriter->flushBuffer();
-    writeHeldDirections();
+    writeHeldDirections(staffEndTick);
 
 } // func writeVoices
 
@@ -1197,8 +1199,13 @@ void MeasureWriter::writeDirection(const api::DirectionData &inDirectionData, st
     addDirection(inDirectionData);
 }
 
-void MeasureWriter::writeHeldDirections()
+void MeasureWriter::writeHeldDirections(int inStaffEndTick)
 {
+    if (myHeldDirections.empty())
+    {
+        return;
+    }
+
     for (const auto *direction : myHeldDirections)
     {
         moveTo(std::max(0, direction->tickTimePosition));
@@ -1206,10 +1213,19 @@ void MeasureWriter::writeHeldDirections()
     }
 
     myHeldDirections.clear();
+
+    // The next staff expects to start where this one ended, and the measure should not end partway
+    // through.
+    if (cursor().tickTimePosition < inStaffEndTick)
+    {
+        moveTo(inStaffEndTick);
+    }
 }
 
 bool MeasureWriter::isLineEndpoint(const api::DirectionData &inDirectionData)
 {
+    // SpannerResolver::addDirection lists the same kinds of line; a kind added there belongs here
+    // too. Pedal marks are only here, because they do not get their numbers from SpannerResolver.
     const auto &types = inDirectionData.directionTypes;
     return std::any_of(types.cbegin(), types.cend(), [](const api::DirectionChoice &type) {
         return type.isWedgeStart() || type.isWedgeStop() || type.isOttavaStart() || type.isOttavaStop() ||
