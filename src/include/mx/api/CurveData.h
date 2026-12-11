@@ -75,6 +75,8 @@ struct CurvePoints
     bool isBezierYSpecified;
     double bezierY;
 
+    // The horizontal position of the bezier point, as a length of musical time in the score's ticks
+    // (ScoreData::ticksPerQuarter).
     bool isBezierOffsetSpecified;
     int bezierOffset;
 
@@ -124,6 +126,9 @@ struct CurveContinue
     double bezierX2;
     bool isBezierY2Specified;
     double bezierY2;
+
+    // The horizontal position of the outgoing bezier point, as a length of musical time in the
+    // score's ticks (ScoreData::ticksPerQuarter). It can be a fraction of a tick.
     bool isBezierOffset2Specified;
     double bezierOffset2;
 
@@ -186,7 +191,7 @@ MXAPI_EQUALS_MEMBER(bezierX2)
 MXAPI_EQUALS_MEMBER(isBezierY2Specified)
 MXAPI_EQUALS_MEMBER(bezierY2)
 MXAPI_EQUALS_MEMBER(isBezierOffset2Specified)
-MXAPI_EQUALS_MEMBER(bezierOffset2)
+MXAPI_DOUBLES_EQUALS_MEMBER(bezierOffset2)
 MXAPI_EQUALS_MEMBER(id)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(CurveContinue);

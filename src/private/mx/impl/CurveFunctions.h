@@ -8,15 +8,19 @@
 #include "mx/api/NoteData.h"
 #include "mx/core/generated/Slur.h"
 #include "mx/core/generated/Tied.h"
+#include "mx/impl/DiagnosticsContext.h"
 #include "mx/impl/IdFunctions.h"
 #include "mx/impl/LineFunctions.h"
+#include "mx/impl/MeasureCursor.h"
 #include "mx/impl/PositionFunctions.h"
 #include "mx/impl/PrintFunctions.h"
 #include "mx/impl/SpannerFunctions.h"
 
 #include <cmath>
 #include <optional>
+#include <string>
 #include <type_traits>
+#include <utility>
 
 namespace mx
 {
@@ -33,7 +37,25 @@ template <typename SLUR_OR_TIE_ELEMENT_TYPE> constexpr api::CurveType curveTypeO
                                                                               : api::CurveType::tie;
 }
 
-template <typename ATTRIBUTES_TYPE> api::CurvePoints parseCurvePoints(const ATTRIBUTES_TYPE &inAttributes)
+// Converts a bezier-offset from the part's divisions to the score's ticks, reporting any rounding.
+inline int convertBezierOffset(double divisions, const MeasureCursor &cursor, const DiagnosticsContext &diagnostics)
+{
+    const double exactTicks = cursor.convertDurationToExactGlobalTicks(divisions);
+    const int ticks = cursor.convertDurationToGlobalTickScale(divisions);
+    if (std::abs(exactTicks - static_cast<double>(ticks)) > 1e-6)
+    {
+        auto location = measureLocation(cursor);
+        location.staffIndex = cursor.staffIndex;
+        diagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, std::move(location),
+                           "bezier-offset " + core::formatDouble(divisions) + " is " + core::formatDouble(exactTicks) +
+                               " ticks; using " + std::to_string(ticks));
+    }
+    return ticks;
+}
+
+template <typename ATTRIBUTES_TYPE>
+api::CurvePoints parseCurvePoints(const ATTRIBUTES_TYPE &inAttributes, const MeasureCursor &cursor,
+                                  const DiagnosticsContext &diagnostics = {})
 {
     api::CurvePoints p;
     p.positionData = impl::getPositionData(inAttributes);
@@ -53,7 +75,7 @@ template <typename ATTRIBUTES_TYPE> api::CurvePoints parseCurvePoints(const ATTR
     if (inAttributes.bezierOffset().has_value())
     {
         p.isBezierOffsetSpecified = true;
-        p.bezierOffset = static_cast<int>(std::ceil(inAttributes.bezierOffset()->value().value() - 0.5));
+        p.bezierOffset = convertBezierOffset(inAttributes.bezierOffset()->value().value(), cursor, diagnostics);
     }
 
     return p;
@@ -81,7 +103,8 @@ void writeAttributesFromCurvePoints(const api::CurvePoints &curvePoints, ATTRIBU
 }
 
 template <typename SLUR_OR_TIE_ELEMENT_TYPE>
-api::CurveStart parseCurveStart(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie)
+api::CurveStart parseCurveStart(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie, const MeasureCursor &cursor,
+                                const DiagnosticsContext &diagnostics = {})
 {
     const auto &inAttributes = inSlurOrTie;
     const auto curveType = curveTypeOf<SLUR_OR_TIE_ELEMENT_TYPE>();
@@ -92,7 +115,7 @@ api::CurveStart parseCurveStart(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie)
         c.number = api::SpannerNumber(impl::checkNumber(&inAttributes));
     }
 
-    c.curvePoints = parseCurvePoints(inAttributes);
+    c.curvePoints = parseCurvePoints(inAttributes, cursor, diagnostics);
     c.lineData = impl::getLineData(inAttributes);
     c.isColorSpecified = checkHasColor(&inAttributes);
 
@@ -112,7 +135,8 @@ api::CurveStart parseCurveStart(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie)
 }
 
 template <typename SLUR_OR_TIE_ELEMENT_TYPE>
-api::CurveContinue parseCurveContinue(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie)
+api::CurveContinue parseCurveContinue(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie, const MeasureCursor &cursor,
+                                      const DiagnosticsContext &diagnostics = {})
 {
     const auto &inAttributes = inSlurOrTie;
     const auto curveType = curveTypeOf<SLUR_OR_TIE_ELEMENT_TYPE>();
@@ -138,15 +162,18 @@ api::CurveContinue parseCurveContinue(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTi
     if (inAttributes.bezierOffset2().has_value())
     {
         c.isBezierOffset2Specified = true;
-        c.bezierOffset2 = inAttributes.bezierOffset2()->value().value();
+        // This field is a double, so unlike bezierOffset it keeps a fraction of a tick.
+        c.bezierOffset2 = cursor.convertDurationToExactGlobalTicks(inAttributes.bezierOffset2()->value().value());
     }
 
-    c.curvePoints = parseCurvePoints(inAttributes);
+    c.curvePoints = parseCurvePoints(inAttributes, cursor, diagnostics);
     c.id = getId(inAttributes);
     return c;
 }
 
-template <typename SLUR_OR_TIE_ELEMENT_TYPE> api::CurveStop parseCurveStop(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie)
+template <typename SLUR_OR_TIE_ELEMENT_TYPE>
+api::CurveStop parseCurveStop(const SLUR_OR_TIE_ELEMENT_TYPE &inSlurOrTie, const MeasureCursor &cursor,
+                              const DiagnosticsContext &diagnostics = {})
 {
     const auto &inAttributes = inSlurOrTie;
     const auto curveType = curveTypeOf<SLUR_OR_TIE_ELEMENT_TYPE>();
@@ -157,7 +184,7 @@ template <typename SLUR_OR_TIE_ELEMENT_TYPE> api::CurveStop parseCurveStop(const
         c.number = api::SpannerNumber(impl::checkNumber(&inAttributes));
     }
 
-    c.curvePoints = parseCurvePoints(inAttributes);
+    c.curvePoints = parseCurvePoints(inAttributes, cursor, diagnostics);
     c.id = getId(inAttributes);
     return c;
 }
@@ -393,7 +420,8 @@ inline api::PartialTie parsePartialTie(const core::Tied &inTied)
 // populates the outNoteData.curveStart, cureContinuations
 // or curveStop vector with the result
 template <typename SLUR_OR_TIE_ELEMENT_TYPE>
-void parseCurve(const SLUR_OR_TIE_ELEMENT_TYPE &slurOrTie, api::NoteData &outNoteData)
+void parseCurve(const SLUR_OR_TIE_ELEMENT_TYPE &slurOrTie, api::NoteData &outNoteData, const MeasureCursor &cursor,
+                const DiagnosticsContext &diagnostics = {})
 {
     // Slur's type is StartStopContinue; Tied's is TiedType, which also has a
     // let-ring alternative. A let-ring value only occurs on <tied>, so the
@@ -414,15 +442,16 @@ void parseCurve(const SLUR_OR_TIE_ELEMENT_TYPE &slurOrTie, api::NoteData &outNot
 
     if (CurveTypeAttribute::start() == outputType)
     {
-        outNoteData.noteAttachmentData.curveStarts.emplace_back(parseCurveStart(slurOrTie));
+        outNoteData.noteAttachmentData.curveStarts.emplace_back(parseCurveStart(slurOrTie, cursor, diagnostics));
     }
     else if (CurveTypeAttribute::continue_() == outputType)
     {
-        outNoteData.noteAttachmentData.curveContinuations.emplace_back(parseCurveContinue(slurOrTie));
+        outNoteData.noteAttachmentData.curveContinuations.emplace_back(
+            parseCurveContinue(slurOrTie, cursor, diagnostics));
     }
     else if (CurveTypeAttribute::stop() == outputType)
     {
-        outNoteData.noteAttachmentData.curveStops.emplace_back(parseCurveStop(slurOrTie));
+        outNoteData.noteAttachmentData.curveStops.emplace_back(parseCurveStop(slurOrTie, cursor, diagnostics));
     }
 }
 } // namespace impl

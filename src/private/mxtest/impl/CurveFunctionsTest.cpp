@@ -131,7 +131,7 @@ TEST(parseCurveStart_curveType, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(api::CurveType::tie == c.curveType);
 }
 
@@ -142,7 +142,7 @@ TEST(parseCurveStart_number, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(api::SpannerNumber(2) == c.number);
 }
 
@@ -153,7 +153,7 @@ TEST(parseCurveStart_curvePoints_bx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierXSpecified);
     CHECK_DOUBLES_EQUAL(13.0, c.curvePoints.bezierX, 0.01);
 }
@@ -165,7 +165,7 @@ TEST(parseCurveStart_curvePoints_by, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierYSpecified);
     CHECK_DOUBLES_EQUAL(14.0, c.curvePoints.bezierY, 0.01);
 }
@@ -177,7 +177,7 @@ TEST(parseCurveStart_curvePoints_bo, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierOffsetSpecified);
     CHECK_EQUAL(1, c.curvePoints.bezierOffset);
 }
@@ -189,7 +189,7 @@ TEST(parseCurveStart_curvePoints_positionData_x, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultXSpecified);
     CHECK_DOUBLES_EQUAL(3.0, c.curvePoints.positionData.defaultX, 0.01);
 }
@@ -201,7 +201,7 @@ TEST(parseCurveStart_curvePoints_positionData_y, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultYSpecified);
     CHECK_DOUBLES_EQUAL(4.0, c.curvePoints.positionData.defaultY, 0.01);
 }
@@ -213,7 +213,7 @@ TEST(parseCurveStart_curvePoints_positionData_rx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeXSpecified);
     CHECK_DOUBLES_EQUAL(5.0, c.curvePoints.positionData.relativeX, 0.01);
 }
@@ -225,7 +225,7 @@ TEST(parseCurveStart_curvePoints_positionData_ry, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeYSpecified);
     CHECK_DOUBLES_EQUAL(6.0, c.curvePoints.positionData.relativeY, 0.01);
 }
@@ -237,7 +237,7 @@ TEST(parseCurveStart_lineData_dashLength, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     const auto &l = c.lineData;
     CHECK(l.isDashLengthSpecified);
     CHECK_DOUBLES_EQUAL(11.0, l.dashLength, 0.01);
@@ -250,7 +250,7 @@ TEST(parseCurveStart_lineData_spaceLength, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     const auto &l = c.lineData;
     CHECK(l.isSpaceLengthSpecified);
     CHECK_DOUBLES_EQUAL(12.0, l.spaceLength, 0.01);
@@ -263,7 +263,7 @@ TEST(parseCurveStart_lineData_lineType, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     const auto &l = c.lineData;
     CHECK(api::LineType::wavy == l.lineType);
 }
@@ -275,7 +275,7 @@ TEST(parseCurveStart_color, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     const auto &color = c.colorData;
     CHECK(c.isColorSpecified);
     CHECK_EQUAL(8, static_cast<int>(color.red));
@@ -292,7 +292,7 @@ TEST(parseCurveStart_orientation, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStart(e);
+    auto c = impl::parseCurveStart(e, MeasureCursor{1, 1});
     CHECK(api::CurveOrientation::overhand == c.curveOrientation);
 }
 
@@ -305,7 +305,7 @@ TEST(parseCurveContinue_curveType, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(api::CurveType::tie == c.curveType);
 }
 
@@ -316,7 +316,7 @@ TEST(parseCurveContinue_number, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(api::SpannerNumber(2) == c.number);
 }
 
@@ -327,7 +327,7 @@ TEST(parseCurveContinue_curvePoints_bx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierXSpecified);
     CHECK_DOUBLES_EQUAL(13.0, c.curvePoints.bezierX, 0.01);
 }
@@ -339,7 +339,7 @@ TEST(parseCurveContinue_curvePoints_by, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierYSpecified);
     CHECK_DOUBLES_EQUAL(14.0, c.curvePoints.bezierY, 0.01);
 }
@@ -351,7 +351,7 @@ TEST(parseCurveContinue_curvePoints_bo, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierOffsetSpecified);
     CHECK_EQUAL(1, c.curvePoints.bezierOffset);
 }
@@ -363,7 +363,7 @@ TEST(parseCurveContinue_curvePoints_bo2, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.isBezierOffset2Specified);
     CHECK_DOUBLES_EQUAL(2.0, c.bezierOffset2, 0.01);
 }
@@ -375,7 +375,7 @@ TEST(parseCurveContinue_bx2, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.isBezierX2Specified);
     CHECK_DOUBLES_EQUAL(15.0, c.bezierX2, 0.01);
 }
@@ -387,7 +387,7 @@ TEST(parseCurveContinue_by2, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.isBezierY2Specified);
     CHECK_DOUBLES_EQUAL(16.0, c.bezierY2, 0.01);
 }
@@ -399,7 +399,7 @@ TEST(parseCurveContinue_curvePoints_positionData_x, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultXSpecified);
     CHECK_DOUBLES_EQUAL(3.0, c.curvePoints.positionData.defaultX, 0.01);
 }
@@ -411,7 +411,7 @@ TEST(parseCurveContinue_curvePoints_positionData_y, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultYSpecified);
     CHECK_DOUBLES_EQUAL(4.0, c.curvePoints.positionData.defaultY, 0.01);
 }
@@ -423,7 +423,7 @@ TEST(parseCurveContinue_curvePoints_positionData_rx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeXSpecified);
     CHECK_DOUBLES_EQUAL(5.0, c.curvePoints.positionData.relativeX, 0.01);
 }
@@ -435,7 +435,7 @@ TEST(parseCurveContinue_curvePoints_positionData_ry, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveContinue(e);
+    auto c = impl::parseCurveContinue(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeYSpecified);
     CHECK_DOUBLES_EQUAL(6.0, c.curvePoints.positionData.relativeY, 0.01);
 }
@@ -449,7 +449,7 @@ TEST(parseCurveStop_curveType, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(api::CurveType::tie == c.curveType);
 }
 
@@ -460,7 +460,7 @@ TEST(parseCurveStop_number, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(api::SpannerNumber(2) == c.number);
 }
 
@@ -471,7 +471,7 @@ TEST(parseCurveStop_curvePoints_bx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierXSpecified);
     CHECK_DOUBLES_EQUAL(13.0, c.curvePoints.bezierX, 0.01);
 }
@@ -483,7 +483,7 @@ TEST(parseCurveStop_curvePoints_by, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierYSpecified);
     CHECK_DOUBLES_EQUAL(14.0, c.curvePoints.bezierY, 0.01);
 }
@@ -495,7 +495,7 @@ TEST(parseCurveStop_curvePoints_bo, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.isBezierOffsetSpecified);
     CHECK_EQUAL(1, c.curvePoints.bezierOffset);
 }
@@ -507,7 +507,7 @@ TEST(parseCurveStop_curvePoints_positionData_x, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultXSpecified);
     CHECK_DOUBLES_EQUAL(3.0, c.curvePoints.positionData.defaultX, 0.01);
 }
@@ -519,7 +519,7 @@ TEST(parseCurveStop_curvePoints_positionData_y, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isDefaultYSpecified);
     CHECK_DOUBLES_EQUAL(4.0, c.curvePoints.positionData.defaultY, 0.01);
 }
@@ -531,7 +531,7 @@ TEST(parseCurveStop_curvePoints_positionData_rx, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeXSpecified);
     CHECK_DOUBLES_EQUAL(5.0, c.curvePoints.positionData.relativeX, 0.01);
 }
@@ -543,7 +543,7 @@ TEST(parseCurveStop_curvePoints_positionData_ry, CurveFunctions)
     using namespace mx::impl;
     using namespace mx;
     auto e = seed<core::Tied>();
-    auto c = impl::parseCurveStop(e);
+    auto c = impl::parseCurveStop(e, MeasureCursor{1, 1});
     CHECK(c.curvePoints.positionData.isRelativeYSpecified);
     CHECK_DOUBLES_EQUAL(6.0, c.curvePoints.positionData.relativeY, 0.01);
 }
@@ -1148,7 +1148,7 @@ TEST(parseCurve_letRing_routesToTieLetRing, CurveFunctions)
     auto e = seed<core::Tied>();
     e.setType(core::TiedType::letRing());
     api::NoteData nd;
-    impl::parseCurve(e, nd);
+    impl::parseCurve(e, nd, MeasureCursor{1, 1});
     CHECK(nd.tieLetRing.has_value());
     CHECK_EQUAL(0, static_cast<int>(nd.noteAttachmentData.curveStarts.size()));
     CHECK_EQUAL(0, static_cast<int>(nd.noteAttachmentData.curveStops.size()));
@@ -1165,7 +1165,7 @@ TEST(parseCurve_start_doesNotSetTieLetRing, CurveFunctions)
     using namespace mx;
     auto e = seed<core::Tied>(); // TiedType defaults to start
     api::NoteData nd;
-    impl::parseCurve(e, nd);
+    impl::parseCurve(e, nd, MeasureCursor{1, 1});
     CHECK(!nd.tieLetRing.has_value());
     CHECK_EQUAL(1, static_cast<int>(nd.noteAttachmentData.curveStarts.size()));
 }
