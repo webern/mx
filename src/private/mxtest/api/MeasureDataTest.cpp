@@ -821,10 +821,28 @@ TEST(multiMeasureRestEquality, MeasureData)
     b = a;
     b.measures = 2;
     CHECK(a != b);
+    b = a;
+    b.id = Id{"mr1"};
+    CHECK(a != b);
 
     MeasureData withRest;
     withRest.multiMeasureRest = a;
     CHECK(withRest != MeasureData{});
+}
+
+T_END;
+
+TEST(printIdEquality, MeasureData)
+{
+    MeasureData a;
+    MeasureData b;
+    CHECK(a == b);
+    b.printId = Id{"pr1"};
+    CHECK(a != b);
+    a.printId = Id{"pr2"};
+    CHECK(a != b);
+    a.printId = Id{"pr1"};
+    CHECK(a == b);
 }
 
 T_END;

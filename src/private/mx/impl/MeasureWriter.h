@@ -14,6 +14,7 @@
 #include "mx/impl/StaffAttributesFunctions.h"
 #include "mx/impl/VoicePass.h"
 
+#include <functional>
 #include <list>
 #include <optional>
 #include <sstream>
@@ -237,8 +238,13 @@ class MeasureWriter
     // Write the <print> layout that ScoreWriter::getPartLayout gives this part's measure: the
     // breaks, and the system, page and staff layout. It is the first part of the <print> written.
     void writePrintLayout();
+    // Apply inEdit to the measure's one <print>, adding the <print> if the measure does not have
+    // one yet. Each part of the <print> that is written after the layout goes through here, so they
+    // all end up in the same element.
+    void editPrint(const std::function<void(core::Print &)> &inEdit);
     void writeMeasureNumbering();
     void writePartNameDisplays();
+    void writePrintId();
     void writeStaves();
     void writeVoices(const api::StaffData &inStaff);
     void writeForwardOrBackupIfNeeded(const api::NoteData &currentNote);
