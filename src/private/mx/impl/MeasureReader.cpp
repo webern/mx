@@ -1279,7 +1279,8 @@ void MeasureReader::parsePrint(const core::Print &inMxPrint) const
     // The breaks and the system, page and staff layout of a <print> describe a system or a page, and
     // ScoreReader reads them into ScoreData::systems and ScoreData::pages. The measure numbering, the
     // part name displays and the id belong to this part, and are read here. MeasureData holds one
-    // print id, so the id of a later <print> in the same measure is not read.
+    // print id, so a later <print> in the same measure replaces the id of an earlier one, as it
+    // replaces its measure numbering.
     const auto printId = getId(inMxPrint);
     if (printId.has_value())
     {
@@ -1287,13 +1288,10 @@ void MeasureReader::parsePrint(const core::Print &inMxPrint) const
         {
             myDiagnostics.report(
                 api::Severity::error, api::DiagnosticCode::droppedData, measureLocation(myCurrentCursor),
-                "print id \"" + printId->value() + "\" is not read; the measure already has print id \"" +
-                    myOutMeasureData.printId->value() + "\"");
+                "print id \"" + myOutMeasureData.printId->value() +
+                    "\" is not kept; a later print in the measure has id \"" + printId->value() + "\"");
         }
-        else
-        {
-            myOutMeasureData.printId = printId;
-        }
+        myOutMeasureData.printId = printId;
     }
 
     if (inMxPrint.measureNumbering().has_value())

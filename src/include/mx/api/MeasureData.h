@@ -91,9 +91,8 @@ class MeasureData
     std::optional<NameDisplayData> partAbbreviationDisplay;
 
     // The id attribute of this part's <print> element in this measure (see Id.h). The <print> holds
-    // the part's layout and display settings for the measure, such as breaks, measure numbering and
-    // the part name display. Setting printId writes a <print> for this part even when it has
-    // nothing else in it.
+    // the part's layout and display settings for the measure. Setting printId writes a <print> for
+    // this part even when it has nothing else in it.
     std::optional<Id> printId;
 
     // The multi-measure rest that starts at this measure, if one does. See MultiMeasureRestData.

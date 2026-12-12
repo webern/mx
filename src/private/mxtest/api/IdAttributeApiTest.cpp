@@ -598,7 +598,7 @@ TEST(multiMeasureRestId, IdAttribute)
 T_END;
 
 // A measure holds one print id. A second <print> id in the same measure is reported and not read.
-TEST(secondPrintIdIsDropped, IdAttribute)
+TEST(earlierPrintIdIsDropped, IdAttribute)
 {
     const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
@@ -634,7 +634,7 @@ TEST(secondPrintIdIsDropped, IdAttribute)
     const auto scoreResult = getScore(std::move(docResult).value(), diagnostics);
     REQUIRE(scoreResult.ok());
     const auto &measure = scoreResult.value().parts.front().measures.front();
-    CHECK_EQUAL("pr1", idAttributeText(measure.printId));
+    CHECK_EQUAL("pr2", idAttributeText(measure.printId));
 
     int droppedCount = 0;
     for (const auto &diagnostic : diagnostics.all())
@@ -642,7 +642,7 @@ TEST(secondPrintIdIsDropped, IdAttribute)
         if (diagnostic.code == DiagnosticCode::droppedData)
         {
             ++droppedCount;
-            CHECK(diagnostic.message.find("\"pr2\"") != std::string::npos);
+            CHECK(diagnostic.message.find("\"pr1\"") != std::string::npos);
         }
     }
     CHECK_EQUAL(1, droppedCount);
