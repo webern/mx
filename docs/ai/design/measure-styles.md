@@ -18,9 +18,9 @@ The music itself is still written out in every measure. A measure drawn as `%` s
 notes it repeats; the measure style only says how to display them. An optional `number` attribute
 limits the style to one staff of the part; without it, the style applies to every staff.
 
-`mx::api` reads and writes `<multiple-rest>` through `MeasureData::multiMeasureRest` (the count)
-and `MeasureData::multiMeasureRestUseSymbols` (#370). The reader skips the other three children,
-and it drops the `number` attribute.
+`mx::api` reads and writes `<multiple-rest>` through `MeasureData::multiMeasureRest`, a
+`std::optional<MultiMeasureRestData>` holding the count and `use-symbols` (#370, #579). The reader
+skips the other three children.
 
 ### Glossary
 
@@ -110,8 +110,8 @@ numberless `<measure-style>` onto every staff. The writer writes one numberless 
 staff of the part has the same style changes at the same ticks, and one numbered element per staff
 otherwise.
 
-`multiMeasureRest` and `multiMeasureRestUseSymbols` stay as they are. A new
-`MeasureData::multiMeasureRestStaffIndex` carries the `number` attribute, following the precedent
+The multiple rest stays on `MeasureData`, as `std::optional<MultiMeasureRestData>
+multiMeasureRest` (#579). Its `staffIndex` carries the `number` attribute, following the precedent
 of `measureNumberingStaffIndex`.
 
 ## Design
@@ -219,8 +219,8 @@ first staff's pass. Otherwise every change gets `number`. A one-staff part never
 
 `PartWriter` hands each `MeasureWriter` the previous measure, and
 `impl/MeasureStyleFunctions.cpp` turns the pair into the list of `core::MeasureStyle` elements to
-write. `PropertiesWriter` gains `writeMeasureStyle`, which the multiple rest also uses, and a
-staff-number argument on `writeMultipleRest`.
+write. `PropertiesWriter` gains `writeMeasureStyle`, which the multiple rest also uses.
+`writeMultipleRest` takes the `MultiMeasureRestData`, including its `staffIndex`.
 
 Invalid values have defined results. `measures` or `slashes` below 1 is written as 1, the
 positive-integer minimum, with a diagnostic. A negative `beatDots` is written as no dots. A
@@ -241,8 +241,7 @@ slashes. The formatting belongs to one style, so it lives next to it, as `FontDa
 
 - `MeasureRepeatData::fontData` and `MeasureRepeatData::color`.
 - `SlashNotationChoice::fontData` and `SlashNotationChoice::color`, shared by both kinds.
-- `MeasureData::multiMeasureRestFontData` and `MeasureData::multiMeasureRestColor`, beside the
-  other multiple-rest fields.
+- `MultiMeasureRestData::fontData` and `MultiMeasureRestData::color`.
 
 The formatting is part of the style, so it takes part in the run comparison: a measure repeat
 whose color changes from one measure to the next is a stop and a new start. The reader takes the
@@ -269,5 +268,5 @@ feature. Each one that passes `make api-roundtrip` is pinned in `roundtrip-basel
 ## Plan
 
 One pull request adds `MeasureRepeatData`, `SlashNotation.h`, the two `StaffData` fields,
-`MeasureData::multiMeasureRestStaffIndex`, the reader and writer, the unit tests and the round-trip
+the multiple rest's staff index, the reader and writer, the unit tests and the round-trip
 baseline entries.

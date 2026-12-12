@@ -90,22 +90,30 @@ void PropertiesWriter::writeDivisions(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex,
-                                         const api::FontData &fontData, const std::optional<api::ColorData> &color)
+void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest, int staffCount)
 {
     core::MultipleRest multipleRest{};
-    multipleRest.setValue(core::PositiveInteger{measureCount});
-    if (useSymbols != api::Bool::unspecified)
+    multipleRest.setValue(measureStylePositive(inRest.measures, "multiple rest measures", myDiagnostics, myLocation));
+    if (inRest.useSymbols != api::Bool::unspecified)
     {
-        multipleRest.setUseSymbols(useSymbols == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
+        multipleRest.setUseSymbols(inRest.useSymbols == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
     }
 
     core::MeasureStyle measureStyle{};
-    if (staffIndex.has_value() && *staffIndex >= 0)
+    if (inRest.staffIndex.has_value())
     {
-        measureStyle.setNumber(core::StaffNumber{*staffIndex + 1});
+        if (*inRest.staffIndex >= 0 && *inRest.staffIndex < staffCount)
+        {
+            measureStyle.setNumber(core::StaffNumber{*inRest.staffIndex + 1});
+        }
+        else
+        {
+            myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, myLocation,
+                                 "multiple rest staff index " + std::to_string(*inRest.staffIndex) +
+                                     " is not a staff of the part; applying it to all staves");
+        }
     }
-    writeMeasureStyleFormatting(fontData, color, measureStyle);
+    writeMeasureStyleFormatting(inRest.fontData, inRest.color, measureStyle);
     measureStyle.setChoice(core::MeasureStyleChoice::multipleRest(std::move(multipleRest)));
     writeMeasureStyle(std::move(measureStyle));
 }

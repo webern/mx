@@ -6,11 +6,10 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/BarlineData.h"
-#include "mx/api/ColorData.h"
-#include "mx/api/FontData.h"
 #include "mx/api/ForPartData.h"
 #include "mx/api/Id.h"
 #include "mx/api/KeyData.h"
+#include "mx/api/MultiMeasureRestData.h"
 #include "mx/api/NameDisplayData.h"
 #include "mx/api/PartSymbolData.h"
 #include "mx/api/StaffData.h"
@@ -91,25 +90,8 @@ class MeasureData
     std::optional<NameDisplayData> partNameDisplay;
     std::optional<NameDisplayData> partAbbreviationDisplay;
 
-    // a number greater than zero indicates that this measure is the beginning of a mult-measure
-    // rest that will last for the indicated number of measures. following measures will be affected
-    // by this.
-    int multiMeasureRest;
-
-    // When yes, use 1-, 2-, and 4-measure rest symbols instead of a single multimeasure-rest shape.
-    // Meaningful only when multiMeasureRest is greater than zero.
-    Bool multiMeasureRestUseSymbols;
-
-    // Which staff of the part the multi-measure rest is drawn on, zero-based from the top staff.
-    // Meaningful only when multiMeasureRest is greater than zero. Absent means every staff, which
-    // is the usual case.
-    std::optional<int> multiMeasureRestStaffIndex;
-
-    // The font and color of the multi-measure rest and of the measure count drawn above it.
-    // Meaningful only when multiMeasureRest is greater than zero. Leave them at their defaults to
-    // let the notation program choose. Only the font family, style, size and weight are used.
-    FontData multiMeasureRestFontData;
-    std::optional<ColorData> multiMeasureRestColor;
+    // The multi-measure rest that starts at this measure, if one does. See MultiMeasureRestData.
+    std::optional<MultiMeasureRestData> multiMeasureRest;
 
     // The implicit attribute is set to "yes" for measures where the measure number should never
     // appear, such as pickup measures and the last half of mid-measure repeats. The value is "no"
@@ -145,9 +127,8 @@ class MeasureData
     MeasureData()
         : staves{}, timeSignature{}, number{}, measureNumbering{MeasureNumbering::unspecified},
           measureNumberingMultipleRestAlways{Bool::unspecified}, measureNumberingMultipleRestRange{Bool::unspecified},
-          measureNumberingSystemRelation{SystemRelation::unspecified}, multiMeasureRest{VALUE_UNSPECIFIED},
-          multiMeasureRestUseSymbols{Bool::unspecified}, implicit{Bool::unspecified}, nonControlling{Bool::unspecified},
-          width{DOUBLE_UNSPECIFIED}
+          measureNumberingSystemRelation{SystemRelation::unspecified}, multiMeasureRest{}, implicit{Bool::unspecified},
+          nonControlling{Bool::unspecified}, width{DOUBLE_UNSPECIFIED}
     {
     }
 };
@@ -166,10 +147,6 @@ MXAPI_EQUALS_MEMBER(measureNumberingStaffIndex)
 MXAPI_EQUALS_MEMBER(partNameDisplay)
 MXAPI_EQUALS_MEMBER(partAbbreviationDisplay)
 MXAPI_EQUALS_MEMBER(multiMeasureRest)
-MXAPI_EQUALS_MEMBER(multiMeasureRestUseSymbols)
-MXAPI_EQUALS_MEMBER(multiMeasureRestStaffIndex)
-MXAPI_EQUALS_MEMBER(multiMeasureRestFontData)
-MXAPI_EQUALS_MEMBER(multiMeasureRestColor)
 MXAPI_EQUALS_MEMBER(implicit)
 MXAPI_EQUALS_MEMBER(nonControlling)
 MXAPI_EQUALS_MEMBER(width)

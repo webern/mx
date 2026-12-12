@@ -434,17 +434,19 @@ TEST(multiMeasureRestStaffIndexRoundTrip, MeasureStyle)
     using namespace mxtest::api::measure_style_test;
     auto score = makeMeasureStyleScore(1, 2);
     auto &measure = score.parts.front().measures.front();
-    measure.multiMeasureRest = 3;
-    measure.multiMeasureRestStaffIndex = 1;
+    MultiMeasureRestData rest{3};
+    rest.staffIndex = 1;
+    measure.multiMeasureRest = rest;
 
     const auto xml = mxtest::toXml(score);
     CHECK(xml.find("<measure-style number=\"2\">") != std::string::npos);
 
     const auto out = mxtest::fromXml(xml);
-    const auto &outMeasure = out.parts.front().measures.front();
-    CHECK_EQUAL(3, outMeasure.multiMeasureRest);
-    REQUIRE(outMeasure.multiMeasureRestStaffIndex.has_value());
-    CHECK_EQUAL(1, *outMeasure.multiMeasureRestStaffIndex);
+    const auto &outRest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL(3, outRest->measures);
+    REQUIRE(outRest->staffIndex.has_value());
+    CHECK_EQUAL(1, *outRest->staffIndex);
 }
 
 T_END;
@@ -461,10 +463,11 @@ TEST(secondMultipleRestForAnotherStaffIsReported, MeasureStyle)
     Diagnostics diagnostics;
     const auto scoreResult = getScore(std::move(docResult).value(), diagnostics);
     REQUIRE(scoreResult.ok());
-    const auto &measure = scoreResult.value().parts.front().measures.front();
-    CHECK_EQUAL(3, measure.multiMeasureRest);
-    REQUIRE(measure.multiMeasureRestStaffIndex.has_value());
-    CHECK_EQUAL(1, *measure.multiMeasureRestStaffIndex);
+    const auto &rest = scoreResult.value().parts.front().measures.front().multiMeasureRest;
+    REQUIRE(rest.has_value());
+    CHECK_EQUAL(3, rest->measures);
+    REQUIRE(rest->staffIndex.has_value());
+    CHECK_EQUAL(1, *rest->staffIndex);
     CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::droppedData));
 }
 
@@ -608,19 +611,21 @@ TEST(multiMeasureRestFontAndColorRoundTrip, MeasureStyle)
     using namespace mxtest::api::measure_style_test;
     auto score = makeMeasureStyleScore(1, 1);
     auto &measure = score.parts.front().measures.front();
-    measure.multiMeasureRest = 4;
-    measure.multiMeasureRestFontData = makeMeasureStyleFont("Times New Roman");
-    measure.multiMeasureRestColor = makeMeasureStyleColor(16, 32, 48);
+    MultiMeasureRestData rest{4};
+    rest.fontData = makeMeasureStyleFont("Times New Roman");
+    rest.color = makeMeasureStyleColor(16, 32, 48);
+    measure.multiMeasureRest = rest;
 
     const auto xml = mxtest::toXml(score);
     CHECK_EQUAL(1, countMeasureStyleText(xml, "font-family=\"Times New Roman\""));
     CHECK_EQUAL(1, countMeasureStyleText(xml, "color=\"#102030\""));
 
     const auto out = mxtest::fromXml(xml);
-    const auto &outMeasure = out.parts.front().measures.front();
-    CHECK_EQUAL(4, outMeasure.multiMeasureRest);
-    CHECK(outMeasure.multiMeasureRestFontData == measure.multiMeasureRestFontData);
-    CHECK(outMeasure.multiMeasureRestColor == measure.multiMeasureRestColor);
+    const auto &outRest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL(4, outRest->measures);
+    CHECK(outRest->fontData == rest.fontData);
+    CHECK(outRest->color == rest.color);
 }
 
 T_END;
@@ -632,22 +637,116 @@ TEST(multiMeasureRestFormattingIsReadFromXml, MeasureStyle)
                                           "font-size=\"1\" font-weight=\"normal\" color=\"#FF000000\">"
                                           "<multiple-rest>1</multiple-rest></measure-style>"});
     const auto out = mxtest::fromXml(xml);
-    const auto &measure = out.parts.front().measures.front();
-    CHECK_EQUAL(1, measure.multiMeasureRest);
-    REQUIRE(measure.multiMeasureRestStaffIndex.has_value());
-    CHECK_EQUAL(0, *measure.multiMeasureRestStaffIndex);
-    CHECK(measure.multiMeasureRestFontData.fontFamily == std::vector<std::string>{"x"});
-    CHECK(measure.multiMeasureRestFontData.style == FontStyle::normal);
-    CHECK(measure.multiMeasureRestFontData.weight == FontWeight::normal);
-    CHECK(measure.multiMeasureRestFontData.sizeType == FontSizeType::point);
-    CHECK_DOUBLES_EQUAL(1.0, measure.multiMeasureRestFontData.sizePoint, 0.0001);
-    REQUIRE(measure.multiMeasureRestColor.has_value());
-    CHECK(measure.multiMeasureRestColor->isAlphaSpecified);
-    CHECK_EQUAL(255, static_cast<int>(measure.multiMeasureRestColor->alpha));
-    CHECK_EQUAL(0, static_cast<int>(measure.multiMeasureRestColor->red));
+    const auto &rest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(rest.has_value());
+    CHECK_EQUAL(1, rest->measures);
+    REQUIRE(rest->staffIndex.has_value());
+    CHECK_EQUAL(0, *rest->staffIndex);
+    CHECK(rest->fontData.fontFamily == std::vector<std::string>{"x"});
+    CHECK(rest->fontData.style == FontStyle::normal);
+    CHECK(rest->fontData.weight == FontWeight::normal);
+    CHECK(rest->fontData.sizeType == FontSizeType::point);
+    CHECK_DOUBLES_EQUAL(1.0, rest->fontData.sizePoint, 0.0001);
+    REQUIRE(rest->color.has_value());
+    CHECK(rest->color->isAlphaSpecified);
+    CHECK_EQUAL(255, static_cast<int>(rest->color->alpha));
+    CHECK_EQUAL(0, static_cast<int>(rest->color->red));
 
     const auto rewritten = mxtest::toXml(out);
     CHECK_EQUAL(1, countMeasureStyleText(rewritten, "color=\"#FF000000\""));
+}
+
+T_END;
+
+TEST(multiMeasureRestBelowOneIsWrittenAsOne, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 1);
+    MultiMeasureRestData rest{0};
+    rest.color = makeMeasureStyleColor(16, 32, 48);
+    score.parts.front().measures.front().multiMeasureRest = rest;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    std::stringstream ss;
+    REQUIRE(std::move(docResult).value().writeToStream(ss).ok());
+    CHECK_EQUAL(1, countMeasureStyleText(ss.str(), "<measure-style color=\"#102030\">"));
+    CHECK_EQUAL(1, countMeasureStyleText(ss.str(), "<multiple-rest>1</multiple-rest>"));
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::valueAdjusted));
+}
+
+T_END;
+
+TEST(multiMeasureRestNegativeStaffIndexIsWrittenForEveryStaff, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 2);
+    MultiMeasureRestData rest{2};
+    rest.staffIndex = -1;
+    score.parts.front().measures.front().multiMeasureRest = rest;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    std::stringstream ss;
+    REQUIRE(std::move(docResult).value().writeToStream(ss).ok());
+    CHECK_EQUAL(1, countMeasureStyleText(ss.str(), "<measure-style>"));
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::valueAdjusted));
+
+    const auto out = mxtest::fromXml(ss.str());
+    const auto &outRest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK(!outRest->staffIndex.has_value());
+}
+
+T_END;
+
+TEST(multiMeasureRestStaffIndexPastTheLastStaffIsWrittenForEveryStaff, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 1);
+    MultiMeasureRestData rest{2};
+    rest.staffIndex = 5;
+    score.parts.front().measures.front().multiMeasureRest = rest;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    std::stringstream ss;
+    REQUIRE(std::move(docResult).value().writeToStream(ss).ok());
+    CHECK_EQUAL(1, countMeasureStyleText(ss.str(), "<measure-style>"));
+    CHECK_EQUAL(0, countMeasureStyleText(ss.str(), "<measure-style number="));
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::valueAdjusted));
+
+    const auto out = mxtest::fromXml(ss.str());
+    const auto &outRest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL(2, outRest->measures);
+    CHECK(!outRest->staffIndex.has_value());
+}
+
+T_END;
+
+TEST(multiMeasureRestCountOfZeroIsReadAsOneWithItsFormatting, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    const auto xml = makeMeasureStyleXml({"<measure-style font-family=\"x\" color=\"#102030\">"
+                                          "<multiple-rest use-symbols=\"yes\">0</multiple-rest></measure-style>"});
+    std::istringstream iss{xml};
+    Diagnostics diagnostics;
+    auto docResult = MusicXml::fromStream(iss, diagnostics);
+    REQUIRE(docResult.ok());
+    const auto scoreResult = getScore(std::move(docResult).value(), diagnostics);
+    REQUIRE(scoreResult.ok());
+    const auto &rest = scoreResult.value().parts.front().measures.front().multiMeasureRest;
+    REQUIRE(rest.has_value());
+    CHECK_EQUAL(1, rest->measures);
+    CHECK(Bool::yes == rest->useSymbols);
+    CHECK(!rest->staffIndex.has_value());
+    CHECK(rest->fontData.fontFamily == std::vector<std::string>{"x"});
+    CHECK(rest->color == makeMeasureStyleColor(16, 32, 48));
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::valueAdjusted));
 }
 
 T_END;

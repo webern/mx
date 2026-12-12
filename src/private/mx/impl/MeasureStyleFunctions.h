@@ -9,6 +9,7 @@
 #include "mx/api/MeasureData.h"
 #include "mx/core/generated/MeasureStyle.h"
 #include "mx/core/generated/MeasureStyleChoice.h"
+#include "mx/core/generated/PositiveInteger.h"
 #include "mx/impl/DiagnosticsContext.h"
 
 #include <optional>
@@ -36,6 +37,11 @@ struct MeasureStyleFormatting
 MeasureStyleFormatting readMeasureStyleFormatting(const core::MeasureStyle &measureStyle);
 void writeMeasureStyleFormatting(const api::FontData &fontData, const std::optional<api::ColorData> &color,
                                  core::MeasureStyle &outMeasureStyle);
+
+// A positive count for a measure-style value or attribute, such as the measures of a multiple rest.
+// A value below 1 becomes 1 and is reported as a warning, which names the value with what.
+core::PositiveInteger measureStylePositive(int value, const char *what, const DiagnosticsContext &diagnostics,
+                                           const api::Location &location);
 
 // One <measure-style> event other than a multiple rest, at the tick where the reader found it.
 struct MeasureStyleEvent

@@ -762,8 +762,9 @@ TEST(multiMeasureRestRoundTrip, MeasureData)
     auto &part = score.parts.back();
     part.measures.emplace_back();
     auto &measure = part.measures.back();
-    measure.multiMeasureRest = 4;
-    measure.multiMeasureRestUseSymbols = Bool::yes;
+    MultiMeasureRestData rest{4};
+    rest.useSymbols = Bool::yes;
+    measure.multiMeasureRest = rest;
     measure.staves.emplace_back();
     measure.staves.back().voices[0].notes.emplace_back();
 
@@ -772,26 +773,58 @@ TEST(multiMeasureRestRoundTrip, MeasureData)
     CHECK(xml.find("<multiple-rest use-symbols=\"yes\">4</multiple-rest>") != std::string::npos);
 
     const auto outScore = mxtest::fromXml(xml);
-    CHECK_EQUAL(4, outScore.parts.front().measures.front().multiMeasureRest);
-    CHECK(Bool::yes == outScore.parts.front().measures.front().multiMeasureRestUseSymbols);
+    const auto &outRest = outScore.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL(4, outRest->measures);
+    CHECK(Bool::yes == outRest->useSymbols);
+    CHECK(outRest == measure.multiMeasureRest);
 }
 
 T_END;
 
-TEST(nonPositiveMultiMeasureRestOmitsElement, MeasureData)
+TEST(absentMultiMeasureRestOmitsElement, MeasureData)
 {
     ScoreData score;
     score.parts.emplace_back();
     auto &part = score.parts.back();
     part.measures.emplace_back();
     auto &measure = part.measures.back();
-    measure.multiMeasureRest = 0;
-    measure.multiMeasureRestUseSymbols = Bool::yes;
     measure.staves.emplace_back();
     measure.staves.back().voices[0].notes.emplace_back();
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find("<multiple-rest>") == std::string::npos);
+    CHECK(xml.find("<measure-style") == std::string::npos);
+
+    const auto outScore = mxtest::fromXml(xml);
+    CHECK(!outScore.parts.front().measures.front().multiMeasureRest.has_value());
+}
+
+T_END;
+
+TEST(multiMeasureRestEquality, MeasureData)
+{
+    MultiMeasureRestData a;
+    MultiMeasureRestData b;
+    CHECK(a == b);
+    CHECK_EQUAL(1, a.measures);
+    b.useSymbols = Bool::no;
+    CHECK(a != b);
+    b = a;
+    b.staffIndex = 0;
+    CHECK(a != b);
+    b = a;
+    b.fontData.fontFamily.push_back("Bravura");
+    CHECK(a != b);
+    b = a;
+    b.color = ColorData{};
+    CHECK(a != b);
+    b = a;
+    b.measures = 2;
+    CHECK(a != b);
+
+    MeasureData withRest;
+    withRest.multiMeasureRest = a;
+    CHECK(withRest != MeasureData{});
 }
 
 T_END;
