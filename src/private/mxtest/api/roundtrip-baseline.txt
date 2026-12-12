@@ -761,8 +761,8 @@ synthetic/octave-shift.3.1.xml
 # its only divergence.
 synthetic/credit-image.3.0.xml
 
-# Unblocked by the id of <credit> (#407). PageTextData and PageImageData had no id, so the
-# credit's id attribute was lost.
+# Unblocked by the id of <credit> (#407). The file's one credit holds an image, and
+# PageImageData had no id, so the credit's id attribute was lost.
 synthetic/credit.3.1.xml
 
 # Unblocked by tuplet portion fidelity. A <tuplet> may state its ratio in
