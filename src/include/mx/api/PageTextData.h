@@ -6,8 +6,10 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/FontData.h"
+#include "mx/api/Id.h"
 #include "mx/api/PositionData.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -73,6 +75,9 @@ class PageTextData
     // that is one stretch of text, which is the usual case. The fields above describe the first
     // stretch; each continuation has its own font, position, justify and enclosure.
     std::vector<PageTextSegment> continuations;
+
+    // The <credit> element's id attribute (see Id.h), naming the whole credit.
+    std::optional<Id> id;
 };
 
 MXAPI_EQUALS_BEGIN(PageTextData)
@@ -89,6 +94,7 @@ if (!areVectorsEqual(lhs.creditTypes, rhs.creditTypes))
 MXAPI_EQUALS_MEMBER(justify)
 MXAPI_EQUALS_MEMBER(enclosure)
 MXAPI_EQUALS_MEMBER(continuations)
+MXAPI_EQUALS_MEMBER(id)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(PageTextData);
 } // namespace api
