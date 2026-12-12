@@ -170,6 +170,11 @@ void MeasureWriter::writeMeasureGlobals()
         writePartNameDisplays();
     }
 
+    if (myMeasureData.printId.has_value())
+    {
+        writePrintId();
+    }
+
     // MusicXML puts the <print> first in a measure, then a left barline, then <attributes>. The
     // <print> was just added above and the <attributes> are buffered until later, so the left
     // barlines go here.
@@ -385,29 +390,27 @@ void MeasureWriter::writePrintLayout()
     myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
 }
 
+void MeasureWriter::editPrint(const std::function<void(core::Print &)> &inEdit)
+{
+    const auto existingData = myOutMeasure.musicData();
+    std::vector<core::MusicDataChoice> newData{existingData.begin(), existingData.end()};
+    const auto found = std::find_if(newData.begin(), newData.end(), [](const auto &mdc) { return mdc.isPrint(); });
+    if (found == newData.end())
+    {
+        core::Print outPrint{};
+        inEdit(outPrint);
+        myOutMeasure.addMusicData(core::MusicDataChoice::print(std::move(outPrint)));
+        return;
+    }
+
+    auto outPrint = found->asPrint();
+    inEdit(outPrint);
+    *found = core::MusicDataChoice::print(std::move(outPrint));
+    myOutMeasure.setMusicData(std::move(newData));
+}
+
 void MeasureWriter::writeMeasureNumbering()
 {
-    // Find or create the <print>: measure-numbering shares the <print> element with any system or
-    // page layout already written for this measure.
-    const auto existingData = myOutMeasure.musicData();
-    int printIndex = -1;
-    int idx = 0;
-    for (const auto &mdc : existingData)
-    {
-        if (mdc.isPrint())
-        {
-            printIndex = idx;
-            break;
-        }
-        ++idx;
-    }
-
-    core::Print outPrint{};
-    if (printIndex >= 0)
-    {
-        outPrint = existingData[printIndex].asPrint();
-    }
-
     core::MeasureNumbering outMeasureNumbering{};
     outMeasureNumbering.setValue(myConverter.convertMeasureNumbering(myMeasureData.measureNumbering));
 
@@ -436,77 +439,32 @@ void MeasureWriter::writeMeasureNumbering()
         outMeasureNumbering.setStaff(staffNumber);
     }
 
-    outPrint.setMeasureNumbering(std::move(outMeasureNumbering));
-
-    if (printIndex >= 0)
-    {
-        std::vector<core::MusicDataChoice> newData;
-        newData.reserve(existingData.size());
-        int i = 0;
-        for (const auto &mdc : existingData)
-        {
-            newData.push_back(i == printIndex ? core::MusicDataChoice::print(outPrint) : mdc);
-            ++i;
-        }
-        myOutMeasure.setMusicData(std::move(newData));
-    }
-    else
-    {
-        myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
-    }
+    editPrint([&](core::Print &outPrint) { outPrint.setMeasureNumbering(std::move(outMeasureNumbering)); });
 }
 
 void MeasureWriter::writePartNameDisplays()
 {
-    // Same find-or-create <print> merge pattern as writeMeasureNumbering().
-    const auto existingData = myOutMeasure.musicData();
-    int printIndex = -1;
-    int idx = 0;
-    for (const auto &mdc : existingData)
-    {
-        if (mdc.isPrint())
+    const auto &diagnostics = myScoreWriter.getDiagnostics();
+    const auto location = measureOnlyLocation(myHistory.getCursor());
+    editPrint([&](core::Print &outPrint) {
+        if (myMeasureData.partNameDisplay.has_value())
         {
-            printIndex = idx;
-            break;
+            outPrint.setPartNameDisplay(makeNameDisplay(*myMeasureData.partNameDisplay, diagnostics, location));
         }
-        ++idx;
-    }
 
-    core::Print outPrint{};
-    if (printIndex >= 0)
-    {
-        outPrint = existingData[printIndex].asPrint();
-    }
-
-    if (myMeasureData.partNameDisplay.has_value())
-    {
-        outPrint.setPartNameDisplay(makeNameDisplay(*myMeasureData.partNameDisplay, myScoreWriter.getDiagnostics(),
-                                                    measureOnlyLocation(myHistory.getCursor())));
-    }
-
-    if (myMeasureData.partAbbreviationDisplay.has_value())
-    {
-        outPrint.setPartAbbreviationDisplay(makeNameDisplay(*myMeasureData.partAbbreviationDisplay,
-                                                            myScoreWriter.getDiagnostics(),
-                                                            measureOnlyLocation(myHistory.getCursor())));
-    }
-
-    if (printIndex >= 0)
-    {
-        std::vector<core::MusicDataChoice> newData;
-        newData.reserve(existingData.size());
-        int i = 0;
-        for (const auto &mdc : existingData)
+        if (myMeasureData.partAbbreviationDisplay.has_value())
         {
-            newData.push_back(i == printIndex ? core::MusicDataChoice::print(outPrint) : mdc);
-            ++i;
+            outPrint.setPartAbbreviationDisplay(
+                makeNameDisplay(*myMeasureData.partAbbreviationDisplay, diagnostics, location));
         }
-        myOutMeasure.setMusicData(std::move(newData));
-    }
-    else
-    {
-        myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
-    }
+    });
+}
+
+void MeasureWriter::writePrintId()
+{
+    const auto &diagnostics = myScoreWriter.getDiagnostics();
+    const auto location = measureOnlyLocation(myHistory.getCursor());
+    editPrint([&](core::Print &outPrint) { impl::setId(myMeasureData.printId, outPrint, diagnostics, location); });
 }
 
 void MeasureWriter::writeStaves()

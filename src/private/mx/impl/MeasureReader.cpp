@@ -995,6 +995,7 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         restData.staffIndex = restStaffIndex;
         restData.fontData = std::move(restFormatting.fontData);
         restData.color = std::move(restFormatting.color);
+        restData.id = getId(measureStyle);
         if (mr.useSymbols().has_value())
         {
             restData.useSymbols = mr.useSymbols()->tag() == core::YesNo::Tag::yes ? api::Bool::yes : api::Bool::no;
@@ -1276,8 +1277,25 @@ void MeasureReader::parseFiguredBass(const core::FiguredBass &inMxFiguredBass, c
 void MeasureReader::parsePrint(const core::Print &inMxPrint) const
 {
     // The breaks and the system, page and staff layout of a <print> describe a system or a page, and
-    // ScoreReader reads them into ScoreData::systems and ScoreData::pages. The measure numbering and
-    // part name displays belong to this part, and are read here.
+    // ScoreReader reads them into ScoreData::systems and ScoreData::pages. The measure numbering, the
+    // part name displays and the id belong to this part, and are read here. MeasureData holds one
+    // print id, so the id of a later <print> in the same measure is not read.
+    const auto printId = getId(inMxPrint);
+    if (printId.has_value())
+    {
+        if (myOutMeasureData.printId.has_value())
+        {
+            myDiagnostics.report(
+                api::Severity::error, api::DiagnosticCode::droppedData, measureLocation(myCurrentCursor),
+                "print id \"" + printId->value() + "\" is not read; the measure already has print id \"" +
+                    myOutMeasureData.printId->value() + "\"");
+        }
+        else
+        {
+            myOutMeasureData.printId = printId;
+        }
+    }
+
     if (inMxPrint.measureNumbering().has_value())
     {
         const auto &measureNumbering = *inMxPrint.measureNumbering();

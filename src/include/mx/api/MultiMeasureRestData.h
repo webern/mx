@@ -7,6 +7,7 @@
 #include "mx/api/ApiCommon.h"
 #include "mx/api/ColorData.h"
 #include "mx/api/FontData.h"
+#include "mx/api/Id.h"
 
 #include <optional>
 
@@ -40,6 +41,9 @@ class MultiMeasureRestData
     // to let the notation program choose. Only the font family, style, size and weight are used.
     FontData fontData;
     std::optional<ColorData> color;
+
+    // The id attribute of the <measure-style> element that holds the rest (see Id.h).
+    std::optional<Id> id;
 };
 
 MXAPI_EQUALS_BEGIN(MultiMeasureRestData)
@@ -48,6 +52,7 @@ MXAPI_EQUALS_MEMBER(useSymbols)
 MXAPI_EQUALS_MEMBER(staffIndex)
 MXAPI_EQUALS_MEMBER(fontData)
 MXAPI_EQUALS_MEMBER(color)
+MXAPI_EQUALS_MEMBER(id)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(MultiMeasureRestData);
 

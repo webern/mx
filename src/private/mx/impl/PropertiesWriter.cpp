@@ -114,6 +114,7 @@ void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest
         }
     }
     writeMeasureStyleFormatting(inRest.fontData, inRest.color, measureStyle);
+    impl::setId(inRest.id, measureStyle, myDiagnostics, myLocation);
     measureStyle.setChoice(core::MeasureStyleChoice::multipleRest(std::move(multipleRest)));
     writeMeasureStyle(std::move(measureStyle));
 }

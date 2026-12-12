@@ -12,7 +12,10 @@
 #include "mxtest/api/TestHelpers.h"
 
 #include <map>
+#include <sstream>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 using namespace std;
 using namespace mx::api;
@@ -449,6 +452,200 @@ TEST(idsAreReadFromSourceXml, IdAttribute)
     const auto &notes = measure.staves.front().voices.at(0).notes;
     REQUIRE(notes.size() == 1);
     CHECK_EQUAL("n1", idAttributeText(notes.front().id));
+}
+
+T_END;
+
+// The text between each <measure and the next, in file order: every measure of every part.
+static std::vector<std::string> idAttributeMeasureTexts(const std::string &xml)
+{
+    std::vector<std::string> measures;
+    auto pos = xml.find("<measure ");
+    while (pos != std::string::npos)
+    {
+        const auto next = xml.find("<measure ", pos + 1);
+        measures.push_back(xml.substr(pos, next == std::string::npos ? std::string::npos : next - pos));
+        pos = next;
+    }
+    return measures;
+}
+
+static int idAttributeCount(const std::string &text, const std::string &what)
+{
+    int count = 0;
+    for (auto pos = text.find(what); pos != std::string::npos; pos = text.find(what, pos + 1))
+    {
+        ++count;
+    }
+    return count;
+}
+
+// A print id is enough on its own to write a <print>.
+TEST(printIdAlone, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    idAttributeMeasure(score).printId = "pr1";
+
+    const auto xml = toXml(score);
+    CHECK(xml.find("<print id=\"pr1\"") != std::string::npos);
+
+    const auto out = roundTrip(score);
+    CHECK_EQUAL("pr1", idAttributeText(idAttributeMeasure(out).printId));
+}
+
+T_END;
+
+// Each part writes its own <print>, so each part keeps its own print id. The id shares the one
+// <print> of the measure with the system break and the measure numbering.
+TEST(printIdPerPart, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    {
+        auto &measure = idAttributeMeasure(score);
+        measure.measureNumbering = MeasureNumbering::system;
+        score.parts.back().measures.push_back(measure);
+    }
+    score.parts.push_back(score.parts.back());
+    score.parts.back().name = "P2";
+    score.parts.back().uniqueId = "P2";
+
+    for (size_t partIndex = 0; partIndex < score.parts.size(); ++partIndex)
+    {
+        auto &measures = score.parts.at(partIndex).measures;
+        for (size_t measureIndex = 0; measureIndex < measures.size(); ++measureIndex)
+        {
+            measures.at(measureIndex).printId =
+                "p" + std::to_string(partIndex + 1) + "m" + std::to_string(measureIndex + 1);
+        }
+    }
+
+    SystemData system;
+    system.firstMeasureIndex = 1;
+    score.systems.push_back(system);
+
+    const auto xml = toXml(score);
+    const auto measureTexts = idAttributeMeasureTexts(xml);
+    REQUIRE(measureTexts.size() == 4);
+    for (const auto &measureText : measureTexts)
+    {
+        CHECK_EQUAL(1, idAttributeCount(measureText, "<print"));
+        CHECK_EQUAL(1, idAttributeCount(measureText, "<measure-numbering"));
+    }
+    CHECK_EQUAL(2, idAttributeCount(xml, "new-system=\"yes\""));
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.parts.size() == 2);
+    for (size_t partIndex = 0; partIndex < out.parts.size(); ++partIndex)
+    {
+        const auto &measures = out.parts.at(partIndex).measures;
+        REQUIRE(measures.size() == 2);
+        for (size_t measureIndex = 0; measureIndex < measures.size(); ++measureIndex)
+        {
+            const auto expected = "p" + std::to_string(partIndex + 1) + "m" + std::to_string(measureIndex + 1);
+            CHECK_EQUAL(expected, idAttributeText(measures.at(measureIndex).printId));
+        }
+    }
+    REQUIRE(!out.systems.empty());
+    CHECK_EQUAL(1, out.systems.back().firstMeasureIndex);
+}
+
+T_END;
+
+// A print id that breaks the XML name rules is scrubbed and reported when it is written.
+TEST(invalidPrintIdIsReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    idAttributeMeasure(score).printId = "1bad";
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    int invalidCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::invalidValue)
+        {
+            ++invalidCount;
+            CHECK(diagnostic.message.find("\"1bad\"") != std::string::npos);
+        }
+    }
+    CHECK_EQUAL(1, invalidCount);
+
+    const auto out = roundTrip(score);
+    CHECK_EQUAL("bad", idAttributeText(idAttributeMeasure(out).printId));
+}
+
+T_END;
+
+// The id of a multi-measure rest is the id of its <measure-style>.
+TEST(multiMeasureRestId, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    MultiMeasureRestData rest{3};
+    rest.id = "mr1";
+    idAttributeMeasure(score).multiMeasureRest = rest;
+
+    const auto xml = toXml(score);
+    CHECK(xml.find("<measure-style id=\"mr1\"") != std::string::npos);
+
+    const auto out = roundTrip(score);
+    const auto &outRest = idAttributeMeasure(out).multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL("mr1", idAttributeText(outRest->id));
+    CHECK(outRest == rest);
+}
+
+T_END;
+
+// A measure holds one print id. A second <print> id in the same measure is reported and not read.
+TEST(secondPrintIdIsDropped, IdAttribute)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Music</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <print id="pr1"/>
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <print id="pr2"/>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+        <type>whole</type>
+      </note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    std::istringstream iss{xml};
+    auto docResult = MusicXml::fromStream(iss);
+    REQUIRE(docResult.ok());
+    Diagnostics diagnostics;
+    const auto scoreResult = getScore(std::move(docResult).value(), diagnostics);
+    REQUIRE(scoreResult.ok());
+    const auto &measure = scoreResult.value().parts.front().measures.front();
+    CHECK_EQUAL("pr1", idAttributeText(measure.printId));
+
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            ++droppedCount;
+            CHECK(diagnostic.message.find("\"pr2\"") != std::string::npos);
+        }
+    }
+    CHECK_EQUAL(1, droppedCount);
 }
 
 T_END;
