@@ -118,11 +118,15 @@ struct DirectionData
     // The <direction> element's id attribute (see Id.h).
     std::optional<Id> id;
 
+    // The id attribute of the <harmony> element that holds the chords (see Id.h). It is used only
+    // when chords is not empty.
+    std::optional<Id> harmonyId;
+
     DirectionData()
         : tickTimePosition{0}, placement{Placement::unspecified}, systemRelation{SystemRelation::unspecified},
           directive{Bool::unspecified}, offset{}, offsetSound{Bool::unspecified}, voice{VALUE_UNSPECIFIED},
           isStaffValueSpecified{true}, isSoundDataSpecified{false}, soundData{}, directionTypes{}, chords{},
-          figuredBasses{}, level{}, footnote{}, id{}
+          figuredBasses{}, level{}, footnote{}, id{}, harmonyId{}
     {
     }
 };
@@ -150,6 +154,7 @@ MXAPI_EQUALS_MEMBER(figuredBasses)
 MXAPI_EQUALS_MEMBER(level)
 MXAPI_EQUALS_MEMBER(footnote)
 MXAPI_EQUALS_MEMBER(id)
+MXAPI_EQUALS_MEMBER(harmonyId)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(DirectionData);
 } // namespace api

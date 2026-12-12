@@ -1445,11 +1445,18 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
 {
     if (myDirectionData.chords.empty())
     {
+        if (myDirectionData.harmonyId.has_value())
+        {
+            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+                                 "harmony id \"" + myDirectionData.harmonyId->value() +
+                                     "\" is not written; the direction does not have any chords");
+        }
         return std::vector<core::MusicDataChoice>{};
     }
 
     std::vector<core::MusicDataChoice> output;
     core::Harmony harmony{};
+    setId(myDirectionData.harmonyId, harmony, myDiagnostics, cursorLocation(myCursor));
 
     if (inOffset != 0)
     {
@@ -1795,6 +1802,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         if (chordIter->hasFrameData)
         {
             core::Frame frame{};
+            setId(chordIter->frameData.id, frame, myDiagnostics, cursorLocation(myCursor));
             frame.setFrameStrings(core::PositiveInteger{chordIter->frameData.stringCount});
             frame.setFrameFrets(core::PositiveInteger{chordIter->frameData.fretCount});
             reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame string count",

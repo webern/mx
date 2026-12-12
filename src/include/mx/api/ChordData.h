@@ -7,6 +7,7 @@
 #include "mx/api/ApiCommon.h"
 #include "mx/api/FontData.h"
 #include "mx/api/FootnoteData.h"
+#include "mx/api/Id.h"
 #include "mx/api/LevelData.h"
 #include "mx/api/MiscData.h"
 #include "mx/api/PitchData.h"
@@ -223,6 +224,9 @@ class FrameData
     std::optional<std::string> firstFretText;
     FirstFretLocation firstFretLocation;
     std::vector<FrameNoteData> notes;
+
+    // The id attribute of the <frame> element (see Id.h).
+    std::optional<Id> id;
 };
 
 MXAPI_EQUALS_BEGIN(FrameData)
@@ -234,6 +238,7 @@ MXAPI_EQUALS_MEMBER(isFirstFretSpecified)
 MXAPI_EQUALS_MEMBER(firstFretText)
 MXAPI_EQUALS_MEMBER(firstFretLocation)
 MXAPI_EQUALS_MEMBER(notes)
+MXAPI_EQUALS_MEMBER(id)
 MXAPI_EQUALS_END;
 MXAPI_NOT_EQUALS_AND_VECTORS(FrameData);
 
