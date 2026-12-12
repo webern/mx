@@ -137,7 +137,7 @@ EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(mx::xml::Node el, const Parse
     for (mx::xml::Attribute a : el.attributes())
     {
         const std::string_view aname{a.name()};
-        if (isNamespaceDecl(aname))
+        if (isNonSchemaAttribute(aname))
         {
             continue;
         }

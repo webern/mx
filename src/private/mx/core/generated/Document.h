@@ -21,15 +21,16 @@ namespace mx::core
 
 class ParseContext;
 
-/// A namespace declaration preserved verbatim from the parsed root element
-/// (xmlns, xmlns:xlink, ...): document plumbing, not schema data, but
-/// round-trip parity requires writing it back.
-struct RootNamespace
+/// An attribute of the root element that the MusicXML schema does not
+/// describe, kept verbatim so that it can be written back: a namespace
+/// declaration (xmlns:xlink, ...) or an XML Schema instance attribute
+/// (xsi:noNamespaceSchemaLocation, ...).
+struct RootAttribute
 {
     std::string name;
     std::string value;
 
-    bool operator==(const RootNamespace &) const = default;
+    bool operator==(const RootAttribute &) const = default;
 };
 
 /// A MusicXML document: exactly one root by construction.
@@ -83,21 +84,21 @@ class Document final
         m_root = std::move(value);
     }
 
-    const std::vector<RootNamespace> &rootNamespaces() const noexcept
+    const std::vector<RootAttribute> &rootAttributes() const noexcept
     {
-        return m_rootNamespaces;
+        return m_rootAttributes;
     }
 
-    void setRootNamespaces(std::vector<RootNamespace> value)
+    void setRootAttributes(std::vector<RootAttribute> value)
     {
-        m_rootNamespaces = std::move(value);
+        m_rootAttributes = std::move(value);
     }
 
     bool operator==(const Document &other) const = default;
 
   private:
     Root m_root;
-    std::vector<RootNamespace> m_rootNamespaces;
+    std::vector<RootAttribute> m_rootAttributes;
 };
 
 /// The parse error boundary: strict on names and structure,

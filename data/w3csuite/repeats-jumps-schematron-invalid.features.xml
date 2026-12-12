@@ -215,6 +215,7 @@
     <feature>
       <name>score-partwise</name>
       <attributes>
+        <attribute>noNamespaceSchemaLocation</attribute>
         <attribute>version</attribute>
       </attributes>
     </feature>

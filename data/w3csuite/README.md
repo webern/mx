@@ -39,10 +39,7 @@ The file was renamed because a `.invalid` infix reads like `mx`'s own invalid-fi
 repeats and jumps (a `dalsegno` with no matching `segno`), not the schema; it is schema-valid
 MusicXML 4.0.
 
-Two edits were made, both on the root element:
-
-- `version="4.1"` became `version="4.0"`. The file uses no 4.1 construct, and `corert` skips a
-  document that declares a version newer than the one `mx` supports.
-- The `xsi:noNamespaceSchemaLocation` attribute was removed. XML Schema allows it on any element,
-  but `mx::core` rejects it as an unknown attribute (#580). The `xmlns:xsi` declaration stays.
-  Restoring the attribute is the regression test for that fix.
+One edit was made, on the root element: `version="4.1"` became `version="4.0"`. The file uses no
+4.1 construct, and `corert` skips a document that declares a version newer than the one `mx`
+supports. The root's `xsi:noNamespaceSchemaLocation` attribute is kept; it guards #580, where
+`mx::core` rejected it as an unknown attribute.

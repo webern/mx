@@ -2108,6 +2108,7 @@
     <element name="score-partwise" total-files="851" wild-files="456" synthetic-files="395" min-synthetic-version="3.0">
       <attributes>
         <attribute name="version" wild-files="181" synthetic-files="395"/>
+        <attribute name="noNamespaceSchemaLocation" wild-files="1" synthetic-files="0"/>
       </attributes>
       <wild-files count="456">
         <file>custom/hammer-on-pull-off.xml</file>

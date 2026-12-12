@@ -30,12 +30,12 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
                          "document declares MusicXML " + std::string{declared} + "; this model supports up to " +
                              std::string{SupportedMusicXMLVersion}};
         }
-        std::vector<RootNamespace> namespaces;
+        std::vector<RootAttribute> rootAttributes;
         for (mx::xml::Attribute a : root.attributes())
         {
-            if (isNamespaceDecl(a.name()))
+            if (isNonSchemaAttribute(a.name()))
             {
-                namespaces.push_back(RootNamespace{a.name(), a.value()});
+                rootAttributes.push_back(RootAttribute{a.name(), a.value()});
             }
         }
         const std::string_view tag = root.name();
@@ -52,7 +52,7 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
         {
             return Error{ErrorCode::invalidDocument, "/", std::string{"unknown root element <"} + root.name() + ">"};
         }
-        d.setRootNamespaces(std::move(namespaces));
+        d.setRootAttributes(std::move(rootAttributes));
         return d;
     }
     catch (const ParseError &e)
@@ -80,13 +80,13 @@ void serialize(const Document &d, mx::xml::Document &out)
         serializeScoreTimewise(d.asScoreTimewise(), out.root(), "score-timewise");
     }
     mx::xml::Node root = out.documentElement();
-    for (const auto &ns : d.rootNamespaces())
+    for (const auto &a : d.rootAttributes())
     {
-        // Only actual namespace declarations are written back: anything
-        // else in the list would be an unknown attribute on the root.
-        if (isNamespaceDecl(ns.name))
+        // Only non-schema attributes are written back: anything else in the
+        // list would be an unknown attribute on the root.
+        if (isNonSchemaAttribute(a.name))
         {
-            setAttribute(root, ns.name.c_str(), ns.value);
+            setAttribute(root, a.name.c_str(), a.value);
         }
     }
 }

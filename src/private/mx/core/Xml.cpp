@@ -67,6 +67,16 @@ bool isNamespaceDecl(std::string_view attribute_name)
     return attribute_name.size() > 6 && attribute_name.substr(0, 6) == "xmlns:";
 }
 
+bool isSchemaInstanceAttribute(std::string_view attribute_name)
+{
+    return attribute_name.size() > 4 && attribute_name.substr(0, 4) == "xsi:";
+}
+
+bool isNonSchemaAttribute(std::string_view attribute_name)
+{
+    return isNamespaceDecl(attribute_name) || isSchemaInstanceAttribute(attribute_name);
+}
+
 // XML 1.0 forbids the C0 control characters other than tab/LF/CR; an XML
 // writer would escape them as character references that are THEMSELVES
 // illegal (&#01;), producing a non-well-formed document. Every generated

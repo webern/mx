@@ -127,7 +127,7 @@ EmptyPlacementSmufl parseEmptyPlacementSmufl(mx::xml::Node el, const ParseContex
     for (mx::xml::Attribute a : el.attributes())
     {
         const std::string_view aname{a.name()};
-        if (isNamespaceDecl(aname))
+        if (isNonSchemaAttribute(aname))
         {
             continue;
         }
