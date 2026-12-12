@@ -1023,6 +1023,127 @@ TEST(scrubbedIdRoundTrips, IdAttribute)
 
 T_END;
 
+// Each beam keeps its own id. A beam without an id stays without one.
+TEST(beamIds, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    auto &note = idAttributeNote(score);
+    note.durationData.durationName = DurationName::eighth;
+    note.durationData.durationTimeTicks = 2;
+
+    BeamData eighthBeam{Beam::begin};
+    eighthBeam.id = "b1";
+    note.beams.push_back(eighthBeam);
+    note.beams.push_back(Beam::forwardBroken);
+
+    const auto xml = toXml(score);
+    CHECK(xml.find("id=\"b1\">begin</beam>") != std::string::npos);
+
+    const auto out = roundTrip(score);
+    const auto &onote = idAttributeNote(out);
+    REQUIRE(onote.beams.size() == 2);
+    CHECK(Beam::begin == onote.beams.at(0).value);
+    CHECK_EQUAL("b1", idAttributeText(onote.beams.at(0).id));
+    CHECK(Beam::forwardBroken == onote.beams.at(1).value);
+    CHECK(!onote.beams.at(1).id.has_value());
+    CHECK(onote.beams == note.beams);
+}
+
+T_END;
+
+// Beams listed out of order in the file are sorted by number, and each id stays with its beam.
+TEST(beamIdsFollowTheBeamNumber, IdAttribute)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>Music</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>4</divisions>
+      </attributes>
+      <note>
+        <pitch>
+          <step>C</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>1</duration>
+        <type>16th</type>
+        <beam number="2" id="sixteenth">forward hook</beam>
+        <beam number="1" id="eighth">begin</beam>
+      </note>
+    </measure>
+  </part>
+</score-partwise>)";
+
+    const auto score = fromXml(xml);
+    REQUIRE(score.parts.size() == 1);
+    const auto &notes = score.parts.front().measures.front().staves.front().voices.at(0).notes;
+    REQUIRE(notes.size() == 1);
+    const auto &beams = notes.front().beams;
+    REQUIRE(beams.size() == 2);
+    CHECK(Beam::begin == beams.at(0).value);
+    CHECK_EQUAL("eighth", idAttributeText(beams.at(0).id));
+    CHECK(Beam::forwardBroken == beams.at(1).value);
+    CHECK_EQUAL("sixteenth", idAttributeText(beams.at(1).id));
+}
+
+T_END;
+
+// A beam id that breaks the XML name rules is scrubbed and reported when it is written.
+TEST(invalidBeamIdIsReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    auto &note = idAttributeNote(score);
+    note.durationData.durationName = DurationName::eighth;
+    note.durationData.durationTimeTicks = 2;
+    BeamData beam{Beam::begin};
+    beam.id = "1bad";
+    note.beams.push_back(beam);
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    int invalidCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::invalidValue)
+        {
+            ++invalidCount;
+            CHECK(diagnostic.message.find("\"1bad\"") != std::string::npos);
+        }
+    }
+    CHECK_EQUAL(1, invalidCount);
+
+    const auto out = roundTrip(score);
+    const auto &onote = idAttributeNote(out);
+    REQUIRE(onote.beams.size() == 1);
+    CHECK_EQUAL("bad", idAttributeText(onote.beams.front().id));
+}
+
+T_END;
+
+// Two notes whose beams differ only in id are not equal.
+TEST(beamIdTakesPartInEquality, IdAttribute)
+{
+    NoteData first;
+    first.beams.push_back(Beam::begin);
+    NoteData second = first;
+    CHECK(first == second);
+
+    second.beams.front().id = "b1";
+    CHECK(first != second);
+    CHECK(first.beams.front() != second.beams.front());
+    CHECK(first.beams.front().value == second.beams.front().value);
+}
+
+T_END;
+
 // Id behaves like any other value: copy it, assign it, compare it, sort it, hash it.
 TEST(idBehavesLikeAValue, IdAttribute)
 {

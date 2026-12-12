@@ -185,12 +185,13 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
     {
         core::Beam mxBeam;
         mxBeam.setNumber(core::BeamLevel{beamIndex + 1});
-        if (beam == api::Beam::unspecified)
+        if (beam.value == api::Beam::unspecified)
         {
             myScoreWriter.getDiagnostics().report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
                                                   cursorLocation(myCursor), "beam type is unspecified; using begin");
         }
-        mxBeam.setValue(myConverter.convert(beam));
+        mxBeam.setValue(myConverter.convert(beam.value));
+        impl::setId(beam.id, mxBeam, myScoreWriter.getDiagnostics(), cursorLocation(myCursor));
         const auto added = myOutNote.addBeam(std::move(mxBeam));
         if (!added)
         {

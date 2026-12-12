@@ -151,9 +151,11 @@ api::NoteData NoteFunctions::parseNote() const
     myOutNoteData.durationData.durationTimeTicks = myCursor.convertDurationToGlobalTickScale(reader.getDurationValue());
     myOutNoteData.tickTimePosition = myCursor.tickTimePosition;
 
-    for (const auto &coreBeamVal : reader.getBeams())
+    for (const auto &coreBeam : reader.getBeams())
     {
-        myOutNoteData.beams.push_back(converter.convert(coreBeamVal));
+        api::BeamData beam{converter.convert(coreBeam.value())};
+        beam.id = getId(coreBeam);
+        myOutNoteData.beams.push_back(std::move(beam));
     }
 
     myOutNoteData.durationData.timeModificationActualNotes = reader.getTimeModificationActualNotes();

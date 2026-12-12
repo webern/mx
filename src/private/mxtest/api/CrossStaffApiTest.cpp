@@ -442,9 +442,9 @@ inline void checkOtherVoiceInBeamGroup(const ScoreData &inScore, int inOtherVoic
     REQUIRE(groupNotes.at(1).crossStaffIndex.has_value());
     CHECK_EQUAL(1, *groupNotes.at(1).crossStaffIndex);
     CHECK(!groupNotes.at(2).crossStaffIndex.has_value());
-    CHECK(groupNotes.at(0).beams == std::vector<Beam>{Beam::begin});
-    CHECK(groupNotes.at(1).beams == std::vector<Beam>{Beam::extend});
-    CHECK(groupNotes.at(2).beams == std::vector<Beam>{Beam::end});
+    CHECK(groupNotes.at(0).beams == std::vector<BeamData>{Beam::begin});
+    CHECK(groupNotes.at(1).beams == std::vector<BeamData>{Beam::extend});
+    CHECK(groupNotes.at(2).beams == std::vector<BeamData>{Beam::end});
 
     REQUIRE(otherNotes.size() == 1);
     CHECK(otherNotes.at(0).pitchData.step == Step::g);
@@ -506,9 +506,9 @@ TEST(readCrossStaffBeamGroupOverForwardRest, CrossStaff)
         REQUIRE(notes.at(1).crossStaffIndex.has_value());
         CHECK_EQUAL(1, *notes.at(1).crossStaffIndex);
         CHECK(!notes.at(2).crossStaffIndex.has_value());
-        CHECK(notes.at(0).beams == std::vector<Beam>{Beam::begin});
-        CHECK(notes.at(1).beams == std::vector<Beam>{Beam::extend});
-        CHECK(notes.at(2).beams == std::vector<Beam>{Beam::end});
+        CHECK(notes.at(0).beams == std::vector<BeamData>{Beam::begin});
+        CHECK(notes.at(1).beams == std::vector<BeamData>{Beam::extend});
+        CHECK(notes.at(2).beams == std::vector<BeamData>{Beam::end});
     };
 
     const auto score = mxtest::fromXml(xml);
