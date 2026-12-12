@@ -702,6 +702,32 @@ TEST(multiMeasureRestNegativeStaffIndexIsWrittenForEveryStaff, MeasureStyle)
 
 T_END;
 
+TEST(multiMeasureRestStaffIndexPastTheLastStaffIsWrittenForEveryStaff, MeasureStyle)
+{
+    using namespace mxtest::api::measure_style_test;
+    auto score = makeMeasureStyleScore(1, 1);
+    MultiMeasureRestData rest{2};
+    rest.staffIndex = 5;
+    score.parts.front().measures.front().multiMeasureRest = rest;
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    std::stringstream ss;
+    REQUIRE(std::move(docResult).value().writeToStream(ss).ok());
+    CHECK_EQUAL(1, countMeasureStyleText(ss.str(), "<measure-style>"));
+    CHECK_EQUAL(0, countMeasureStyleText(ss.str(), "<measure-style number="));
+    CHECK_EQUAL(1, countMeasureStyleDiagnostics(diagnostics, DiagnosticCode::valueAdjusted));
+
+    const auto out = mxtest::fromXml(ss.str());
+    const auto &outRest = out.parts.front().measures.front().multiMeasureRest;
+    REQUIRE(outRest.has_value());
+    CHECK_EQUAL(2, outRest->measures);
+    CHECK(!outRest->staffIndex.has_value());
+}
+
+T_END;
+
 TEST(multiMeasureRestCountOfZeroIsReadAsOneWithItsFormatting, MeasureStyle)
 {
     using namespace mxtest::api::measure_style_test;

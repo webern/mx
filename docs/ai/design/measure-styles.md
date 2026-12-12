@@ -18,9 +18,9 @@ The music itself is still written out in every measure. A measure drawn as `%` s
 notes it repeats; the measure style only says how to display them. An optional `number` attribute
 limits the style to one staff of the part; without it, the style applies to every staff.
 
-`mx::api` reads and writes `<multiple-rest>` through `MeasureData::multiMeasureRest` (the count)
-and `MeasureData::multiMeasureRestUseSymbols` (#370). The reader skips the other three children,
-and it drops the `number` attribute.
+`mx::api` reads and writes `<multiple-rest>` through `MeasureData::multiMeasureRest`, a
+`std::optional<MultiMeasureRestData>` holding the count and `use-symbols` (#370, #579). The reader
+skips the other three children.
 
 ### Glossary
 
@@ -219,8 +219,8 @@ first staff's pass. Otherwise every change gets `number`. A one-staff part never
 
 `PartWriter` hands each `MeasureWriter` the previous measure, and
 `impl/MeasureStyleFunctions.cpp` turns the pair into the list of `core::MeasureStyle` elements to
-write. `PropertiesWriter` gains `writeMeasureStyle`, which the multiple rest also uses, and a
-staff-number argument on `writeMultipleRest`.
+write. `PropertiesWriter` gains `writeMeasureStyle`, which the multiple rest also uses.
+`writeMultipleRest` takes the `MultiMeasureRestData`, including its `staffIndex`.
 
 Invalid values have defined results. `measures` or `slashes` below 1 is written as 1, the
 positive-integer minimum, with a diagnostic. A negative `beatDots` is written as no dots. A

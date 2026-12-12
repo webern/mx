@@ -90,7 +90,7 @@ void PropertiesWriter::writeDivisions(int value)
     myHasContent = true;
 }
 
-void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest)
+void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest, int staffCount)
 {
     core::MultipleRest multipleRest{};
     multipleRest.setValue(measureStylePositive(inRest.measures, "multiple rest measures", myDiagnostics, myLocation));
@@ -102,7 +102,7 @@ void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest
     core::MeasureStyle measureStyle{};
     if (inRest.staffIndex.has_value())
     {
-        if (*inRest.staffIndex >= 0)
+        if (*inRest.staffIndex >= 0 && *inRest.staffIndex < staffCount)
         {
             measureStyle.setNumber(core::StaffNumber{*inRest.staffIndex + 1});
         }
@@ -110,7 +110,7 @@ void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest
         {
             myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, myLocation,
                                  "multiple rest staff index " + std::to_string(*inRest.staffIndex) +
-                                     " is below 0; applying it to all staves");
+                                     " is not a staff of the part; applying it to all staves");
         }
     }
     writeMeasureStyleFormatting(inRest.fontData, inRest.color, measureStyle);

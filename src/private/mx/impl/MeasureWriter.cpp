@@ -200,7 +200,7 @@ void MeasureWriter::writeMeasureGlobals()
 
     if (myMeasureData.multiMeasureRest.has_value())
     {
-        myPropertiesWriter->writeMultipleRest(*myMeasureData.multiMeasureRest);
+        myPropertiesWriter->writeMultipleRest(*myMeasureData.multiMeasureRest, myHistory.getCursor().getNumStaves());
     }
 
     // The measure styles that change at the opening barline, on every staff. The ones that change

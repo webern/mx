@@ -32,7 +32,8 @@ class MultiMeasureRestData
     Bool useSymbols = Bool::unspecified;
 
     // Which staff of the part the rest is drawn on, zero-based from the top staff. Leave it absent
-    // for every staff, which is the usual case.
+    // for every staff, which is the usual case. An index that is not a staff of the part is written
+    // as every staff.
     std::optional<int> staffIndex;
 
     // The font and color of the rest and of the count drawn above it. Leave them at their defaults

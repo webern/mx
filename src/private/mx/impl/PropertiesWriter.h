@@ -70,7 +70,9 @@ class PropertiesWriter
     // <transpose> and <for-part> cannot share an <attributes> element, so writing one while the
     // buffer holds the other flushes the buffer first.
     void writeForPart(const api::ForPartData &inForPartData);
-    void writeMultipleRest(const api::MultiMeasureRestData &inRest);
+    // staffCount is the number of staves in the part. A staff index outside it is not written, so
+    // the rest applies to every staff.
+    void writeMultipleRest(const api::MultiMeasureRestData &inRest, int staffCount);
     void writeMeasureStyle(core::MeasureStyle measureStyle);
 
   private:
