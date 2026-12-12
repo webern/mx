@@ -176,7 +176,7 @@ class NoteReader
         return myNumDots;
     }
 
-    inline const std::vector<core::BeamValue> &getBeams() const
+    inline const std::vector<core::Beam> &getBeams() const
     {
         return myBeams;
     }
@@ -324,7 +324,7 @@ class NoteReader
     core::NoteTypeValue myDurationType;
     bool myIsDurationTypeSpecified;
     int myNumDots;
-    std::vector<core::BeamValue> myBeams;
+    std::vector<core::Beam> myBeams;
     int myTimeModificationActualNotes;
     int myTimeModificationNormalNotes;
     core::NoteTypeValue myTimeModificationNormalType;

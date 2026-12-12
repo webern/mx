@@ -15,7 +15,7 @@
 //      mx::api does not do this for you because measure length is not stored
 //      directly (it is implied by whichever voice/staff extends furthest).
 //
-//   3. That NoteData::beams (the Beam enum: begin/continue/end/...) is
+//   3. That NoteData::beams (each BeamData's value: begin/continue/end/...) is
 //      MusicXML's beaming notation -- the lines joining eighth notes and
 //      shorter -- and has nothing to do with "how many staves/hands a part
 //      has." That confusion is what prompted this example (see issue #129).
@@ -126,22 +126,22 @@ std::string stepToString(mx::api::Step step)
     }
 }
 
-std::string beamsToString(const std::vector<mx::api::Beam> &beams)
+std::string beamsToString(const std::vector<mx::api::BeamData> &beams)
 {
-    // Real notes usually carry one Beam value per beam level (1 for an
+    // Real notes usually carry one BeamData per beam level (1 for an
     // eighth note, 2 for a 16th, etc). An empty vector means "not beamed."
     if (beams.empty())
     {
         return "none";
     }
     std::string result;
-    for (const auto beam : beams)
+    for (const auto &beam : beams)
     {
         if (!result.empty())
         {
             result += "+";
         }
-        switch (beam)
+        switch (beam.value)
         {
         case mx::api::Beam::begin:
             result += "begin";

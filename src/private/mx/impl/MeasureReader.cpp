@@ -802,7 +802,8 @@ void MeasureReader::scanForCrossStaffBeamGroups() const
         }
 
         const auto &coreBeams = reader.getBeams();
-        const auto beamOne = coreBeams.empty() ? api::Beam::unspecified : myConverter.convert(coreBeams.front());
+        const auto beamOne =
+            coreBeams.empty() ? api::Beam::unspecified : myConverter.convert(coreBeams.front().value());
 
         if (beamOne == api::Beam::begin)
         {

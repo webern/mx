@@ -394,7 +394,7 @@ void NoteReader::setNumDots()
 void NoteReader::setBeams()
 {
     const auto mxBeamSet = myNote.beam();
-    std::map<int, core::BeamValue> mapOfBeams;
+    std::map<int, core::Beam> mapOfBeams;
     int calculatedBeamIndex = 0;
 
     for (const auto &mxBeam : mxBeamSet)
@@ -414,7 +414,7 @@ void NoteReader::setBeams()
             }
         }
 
-        mapOfBeams[useThisBeamIndex] = mxBeam.value();
+        mapOfBeams.insert_or_assign(useThisBeamIndex, mxBeam);
         ++calculatedBeamIndex;
     }
 

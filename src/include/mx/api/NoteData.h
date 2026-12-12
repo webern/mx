@@ -66,6 +66,32 @@ enum class Beam
     backwardBroken
 };
 
+// One beam through this note's stem. A note's beams are listed with the eighth-note beam first,
+// then the sixteenth-note beam, and so on. value says whether the beam begins, continues, ends, or
+// hooks here.
+struct BeamData
+{
+    Beam value;
+
+    // The <beam> element's id attribute (see Id.h).
+    std::optional<Id> id;
+
+    BeamData() : value{Beam::unspecified}, id{}
+    {
+    }
+
+    // A beam with only a value, so that note.beams.push_back(Beam::begin) works.
+    BeamData(Beam inValue) : value{inValue}, id{}
+    {
+    }
+};
+
+MXAPI_EQUALS_BEGIN(BeamData)
+MXAPI_EQUALS_MEMBER(value)
+MXAPI_EQUALS_MEMBER(id)
+MXAPI_EQUALS_END;
+MXAPI_NOT_EQUALS_AND_VECTORS(BeamData);
+
 enum class Stem
 {
     unspecified,
@@ -302,7 +328,9 @@ class NoteData
     int tickTimePosition;
     DurationData durationData;
 
-    std::vector<Beam> beams;
+    // The beams through this note's stem, the eighth-note beam first (see BeamData). A note with
+    // two entries is beamed as a sixteenth. Leave it empty for a note without beams.
+    std::vector<BeamData> beams;
     PositionData positionData;
     PrintData printData;
 
