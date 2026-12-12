@@ -151,9 +151,12 @@ TEST(Save, ChordDataSaveTest)
 
     // Measure 3
     REQUIRE(partwiseMeasures.size() >= 4);
+    // The measure has no notes, so a <forward> reaches the chord symbol's tick.
     const auto &m3 = partwiseMeasures[3];
-    CHECK_EQUAL(1, m3.musicData().size());
-    REQUIRE(!m3.musicData().empty());
+    CHECK_EQUAL(2, m3.musicData().size());
+    REQUIRE(m3.musicData().size() >= 2);
+    REQUIRE(m3.musicData().front().isForward());
+    CHECK_DOUBLES_EQUAL(109.0, m3.musicData().front().asForward().duration().value().value(), 0.01);
     const auto &mdc3 = m3.musicData().back();
     CHECK(mdc3.isHarmony());
     const auto &harmony3 = mdc3.asHarmony();
@@ -181,10 +184,8 @@ TEST(Save, ChordDataSaveTest)
     CHECK(!hasBassAlter3);
     CHECK_DOUBLES_EQUAL(0.0, bassAlter3, 0.01);
 
-    // Harmony3 has offset
-    CHECK(harmony3.offset().has_value());
-    const double offsetValue = harmony3.offset()->value().value().value();
-    CHECK_DOUBLES_EQUAL(109.0, offsetValue, 0.01);
+    // Harmony3 stands at its tick, so it does not need an offset
+    CHECK(!harmony3.offset().has_value());
 }
 
 TEST(Load1, ChordDataSaveTest)

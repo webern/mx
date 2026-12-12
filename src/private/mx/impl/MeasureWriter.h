@@ -220,6 +220,9 @@ class MeasureWriter
     // How many <backup> elements the measure has so far.
     int myBackupCount = 0;
 
+    // Which of the measure's barlines are written, by index in MeasureData::barlines.
+    std::vector<bool> myIsBarlineWritten;
+
     // The clef and staff-details changes of each staff, one list per staff, in tick order.
     std::vector<std::vector<StaffAttributesChange>> myStaffAttributesChanges;
 
@@ -246,34 +249,33 @@ class MeasureWriter
     void writeBarlines(int tickTimePosition);
     void writeMidMeasureBarlines();
     void writeBarline(const api::BarlineData &barline);
-    using dirs = std::vector<api::DirectionData>;
-    using dIter = dirs::const_iterator;
     // Writes a <backup> to the start of the measure and a <forward> to where a pass starts, for a pass
-    // that names a voice already written on the staff since the last <backup>.
-    void backupForRepeatedVoiceName(const std::vector<api::NoteData> &inNotes, const dIter &directionIter,
-                                    const dIter &directionEnd);
-    void backupToLeadingDirection(const dIter &directionIter, const dIter &directionEnd, const NoteIter &firstNote,
-                                  const NoteIter &notesEnd);
-    void writeDirections(dIter &directionIter, const dIter &directionEnd, const NoteIter &inNoteIter,
-                         const NoteIter &inNotesBegin, const NoteIter &inNoteEnd);
+    // that names a voice already written on the staff since the last <backup>. inFirstDirectionTick is
+    // the tick of the pass's first direction, if it has one.
+    void backupForRepeatedVoiceName(const std::vector<api::NoteData> &inNotes, std::optional<int> inFirstDirectionTick);
 
-    using VoicePassIter = std::vector<VoicePass>::const_iterator;
+    // A direction and the tick at which the write position stands when it is written; see
+    // DirectionSlot.
+    struct SlottedDirection
+    {
+        int tick = 0;
+        const api::DirectionData *direction = nullptr;
+    };
 
-    // Whether the staff's next direction waits for a later pass of the staff, instead of being
-    // written at the end of the pass that just finished. It waits when the first later pass that
-    // reaches its tick ends exactly there. inLaterPass is the pass after the one that just finished.
-    bool isNextDirectionForLaterPass(const dIter &directionIter, const dIter &directionEnd, VoicePassIter inLaterPass,
-                                     VoicePassIter inPassesEnd) const;
+    // Writes the directions that no pass writes, each at its own tick, after the staff's last note,
+    // where a <backup> does not split a voice. The write position ends up at inStaffEndTick, where the
+    // staff's notes end, or later.
+    void writeDirectionsAtStaffEnd(const std::vector<SlottedDirection> &inDirections, int inStaffEndTick);
 
-    // Writes a direction, after moving the write position to it when moveToDirection allows.
-    // inNextNoteTick is the tick of the voice's next note still to be written, or nullopt when no
-    // note of the voice follows.
-    void writeDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
+    // Adds a direction's elements to the measure at the write position, which is at its slot's tick.
+    void addDirection(const SlottedDirection &inDirection);
 
-    // Moves the write position to a direction's tick when the direction has its own <offset> and
-    // the move does not fall between two notes of one voice. Middle barlines passed on the way are
-    // written at their own ticks.
-    void moveToDirection(const api::DirectionData &inDirectionData, std::optional<int> inNextNoteTick);
+    // Writes the middle barlines that no pass reached, each at its own tick, after the last staff.
+    void writeUnreachedMiddleBarlines();
+
+    // Moves the write position to inTick with a <backup> or <forward>. Middle barlines passed on the
+    // way are written at their own ticks.
+    void moveTo(int inTick);
 
     // Moves the write position forward to inTick with <forward> elements. Middle barlines passed on
     // the way are written at their own ticks.
