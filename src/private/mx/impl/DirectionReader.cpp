@@ -166,6 +166,7 @@ mx::api::DirectionData DirectionReader::initializeData()
     else if (myHarmony)
     {
         result.isStaffValueSpecified = myHarmony->staff().has_value();
+        result.harmonyId = getId(*myHarmony);
     }
 
     return result;
@@ -1519,6 +1520,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     {
         chord.hasFrameData = true;
         const auto &frame = *inHarmony.frame();
+        chord.frameData.id = getId(frame);
         chord.frameData.stringCount = frame.frameStrings().value();
         chord.frameData.fretCount = frame.frameFrets().value();
         if (frame.unplayed().has_value())

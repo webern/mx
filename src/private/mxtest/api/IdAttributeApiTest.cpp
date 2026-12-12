@@ -586,6 +586,20 @@ TEST(idsAreReadFromSourceXml, IdAttribute)
           <line>2</line>
         </clef>
       </attributes>
+      <harmony id="h1">
+        <root>
+          <root-step>C</root-step>
+        </root>
+        <kind>major</kind>
+        <frame id="f1">
+          <frame-strings>6</frame-strings>
+          <frame-frets>4</frame-frets>
+          <frame-note>
+            <string>1</string>
+            <fret>0</fret>
+          </frame-note>
+        </frame>
+      </harmony>
       <note id="n1">
         <pitch>
           <step>C</step>
@@ -621,6 +635,12 @@ TEST(idsAreReadFromSourceXml, IdAttribute)
     const auto &notes = measure.staves.front().voices.at(0).notes;
     REQUIRE(notes.size() == 1);
     CHECK_EQUAL("n1", idAttributeText(notes.front().id));
+
+    const auto &directions = measure.staves.front().directions;
+    REQUIRE(directions.size() == 1);
+    CHECK_EQUAL("h1", idAttributeText(directions.front().harmonyId));
+    REQUIRE(directions.front().chords.size() == 1);
+    CHECK_EQUAL("f1", idAttributeText(directions.front().chords.front().frameData.id));
 }
 
 T_END;
@@ -815,6 +835,141 @@ TEST(earlierPrintIdIsDropped, IdAttribute)
         }
     }
     CHECK_EQUAL(1, droppedCount);
+}
+
+T_END;
+
+// A direction with chords holding a harmony id and a frame id, ready for a test to adjust.
+static DirectionData idAttributeHarmonyDirection()
+{
+    DirectionData direction;
+    direction.tickTimePosition = 0;
+    direction.harmonyId = "h1";
+
+    ChordData first;
+    first.root = Step::c;
+    first.chordKind = ChordKind::major;
+    first.hasFrameData = true;
+    first.frameData.id = "f1";
+    direction.chords.push_back(first);
+
+    ChordData second;
+    second.root = Step::g;
+    second.chordKind = ChordKind::dominant;
+    direction.chords.push_back(second);
+
+    return direction;
+}
+
+// All of a direction's chords are written into one <harmony>, so the harmony id is written once.
+TEST(harmonyAndFrameIds, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    idAttributeMeasure(score).staves.back().directions.push_back(idAttributeHarmonyDirection());
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(1, idAttributeCount(xml, "<harmony"));
+    CHECK_EQUAL(1, idAttributeCount(xml, "<harmony id=\"h1\""));
+    CHECK_EQUAL(1, idAttributeCount(xml, "<frame id=\"f1\""));
+    CHECK_EQUAL(0, idAttributeCount(xml, "<frame>"));
+
+    const auto out = roundTrip(score);
+    const auto &odirections = idAttributeMeasure(out).staves.back().directions;
+    REQUIRE(odirections.size() == 1);
+    CHECK_EQUAL("h1", idAttributeText(odirections.front().harmonyId));
+    REQUIRE(odirections.front().chords.size() == 2);
+    CHECK(odirections.front().chords.front().hasFrameData);
+    CHECK_EQUAL("f1", idAttributeText(odirections.front().chords.front().frameData.id));
+}
+
+T_END;
+
+// The harmony id and the frame id take part in equality.
+TEST(harmonyAndFrameIdEquality, IdAttribute)
+{
+    const auto direction = idAttributeHarmonyDirection();
+
+    auto otherHarmonyId = direction;
+    otherHarmonyId.harmonyId = "h2";
+    CHECK(direction != otherHarmonyId);
+
+    auto otherFrameId = direction;
+    otherFrameId.chords.front().frameData.id = "f2";
+    CHECK(direction.chords.front().frameData != otherFrameId.chords.front().frameData);
+    CHECK(direction != otherFrameId);
+
+    CHECK(direction == idAttributeHarmonyDirection());
+}
+
+T_END;
+
+// A harmony id needs a <harmony> to live on, and a direction without chords does not write one.
+TEST(harmonyIdWithoutChordsIsReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    DirectionData direction;
+    direction.tickTimePosition = 0;
+    direction.harmonyId = "h1";
+    WordsData words;
+    words.text = "dolce";
+    direction.directionTypes.emplace_back(DirectionChoice{std::vector<WordsChoice>{WordsChoice{words}}});
+    idAttributeMeasure(score).staves.back().directions.push_back(direction);
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    int droppedCount = 0;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::droppedData)
+        {
+            ++droppedCount;
+            CHECK(diagnostic.message.find("\"h1\"") != std::string::npos);
+        }
+    }
+    CHECK_EQUAL(1, droppedCount);
+
+    const auto xml = toXml(score);
+    CHECK(xml.find("h1") == std::string::npos);
+}
+
+T_END;
+
+// A harmony id or a frame id that breaks the XML name rules is scrubbed and reported when it is
+// written.
+TEST(invalidHarmonyAndFrameIdsAreReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    auto direction = idAttributeHarmonyDirection();
+    direction.harmonyId = "1bad";
+    direction.chords.front().frameData.id = "2frame";
+    idAttributeMeasure(score).staves.back().directions.push_back(direction);
+
+    Diagnostics diagnostics;
+    auto docResult = fromScore(score, diagnostics);
+    REQUIRE(docResult.ok());
+    int invalidCount = 0;
+    bool isHarmonyReported = false;
+    bool isFrameReported = false;
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        if (diagnostic.code == DiagnosticCode::invalidValue)
+        {
+            ++invalidCount;
+            isHarmonyReported = isHarmonyReported || diagnostic.message.find("\"1bad\"") != std::string::npos;
+            isFrameReported = isFrameReported || diagnostic.message.find("\"2frame\"") != std::string::npos;
+        }
+    }
+    CHECK_EQUAL(2, invalidCount);
+    CHECK(isHarmonyReported);
+    CHECK(isFrameReported);
+
+    const auto out = roundTrip(score);
+    const auto &odirections = idAttributeMeasure(out).staves.back().directions;
+    REQUIRE(odirections.size() == 1);
+    CHECK_EQUAL("bad", idAttributeText(odirections.front().harmonyId));
+    REQUIRE(!odirections.front().chords.empty());
+    CHECK_EQUAL("frame", idAttributeText(odirections.front().chords.front().frameData.id));
 }
 
 T_END;
