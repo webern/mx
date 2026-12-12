@@ -6,6 +6,7 @@
 #ifdef MX_COMPILE_API_TESTS
 
 #include "cpul/cpulTestHarness.h"
+#include "mx/api/Diagnostics.h"
 #include "mx/api/MusicXml.h"
 #include "mx/api/ScoreData.h"
 #include "mxtest/api/RoundTrip.h"
@@ -394,12 +395,176 @@ TEST(figuredBassId, IdAttribute)
 
 T_END;
 
+// Every opening tag named tagName in xml, e.g. each `<credit ...>`, so a test can look at one
+// element's attributes without matching a child whose name starts the same way.
+static std::vector<std::string> idAttributeOpeningTags(const std::string &xml, const std::string &tagName)
+{
+    std::vector<std::string> tags;
+    const std::string open = "<" + tagName;
+    auto pos = xml.find(open);
+    while (pos != std::string::npos)
+    {
+        const auto after = pos + open.size();
+        const auto end = xml.find('>', after);
+        if (end == std::string::npos)
+        {
+            break;
+        }
+
+        const char next = xml[after];
+        if (next == ' ' || next == '>' || next == '/')
+        {
+            tags.push_back(xml.substr(pos, end - pos + 1));
+        }
+
+        pos = xml.find(open, end);
+    }
+    return tags;
+}
+
+// The <credit> id lives on the credit as a whole: a text credit with a continuation and an image
+// credit each carry one, and the id is written on <credit>, not on its children.
+TEST(creditIds, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+
+    PageTextData text;
+    text.text = "Sonata";
+    text.pageNumber = 1;
+    text.creditTypes = {"title"};
+    PageTextSegment continuation;
+    continuation.text = " in C";
+    text.continuations.push_back(continuation);
+    text.id = "cr1";
+    score.pageTextItems.push_back(text);
+
+    PageImageData image;
+    image.source = "logo.png";
+    image.type = "image/png";
+    image.pageNumber = 1;
+    image.id = "cr2";
+    score.pageImageItems.push_back(image);
+
+    const auto xml = toXml(score);
+    const auto credits = idAttributeOpeningTags(xml, "credit");
+    REQUIRE(credits.size() == 2);
+    CHECK(credits.at(0).find("id=\"cr1\"") != std::string::npos);
+    CHECK(credits.at(1).find("id=\"cr2\"") != std::string::npos);
+
+    const auto words = idAttributeOpeningTags(xml, "credit-words");
+    REQUIRE(words.size() == 2);
+    for (const auto &tag : words)
+    {
+        CHECK(tag.find(" id=") == std::string::npos);
+    }
+
+    const auto images = idAttributeOpeningTags(xml, "credit-image");
+    REQUIRE(images.size() == 1);
+    CHECK(images.front().find(" id=") == std::string::npos);
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.pageTextItems.size() == 1);
+    CHECK_EQUAL("cr1", idAttributeText(out.pageTextItems.front().id));
+    CHECK_EQUAL(1, static_cast<int>(out.pageTextItems.front().continuations.size()));
+    REQUIRE(out.pageImageItems.size() == 1);
+    CHECK_EQUAL("cr2", idAttributeText(out.pageImageItems.front().id));
+}
+
+T_END;
+
+// A credit without an id does not write an id attribute, and reads back without one.
+TEST(creditWithoutIdHasNoId, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+
+    PageTextData text;
+    text.text = "Sonata";
+    text.pageNumber = 1;
+    score.pageTextItems.push_back(text);
+
+    PageImageData image;
+    image.source = "logo.png";
+    image.type = "image/png";
+    image.pageNumber = 1;
+    score.pageImageItems.push_back(image);
+
+    const auto xml = toXml(score);
+    const auto credits = idAttributeOpeningTags(xml, "credit");
+    REQUIRE(credits.size() == 2);
+    for (const auto &tag : credits)
+    {
+        CHECK(tag.find(" id=") == std::string::npos);
+    }
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.pageTextItems.size() == 1);
+    CHECK(!out.pageTextItems.front().id.has_value());
+    REQUIRE(out.pageImageItems.size() == 1);
+    CHECK(!out.pageImageItems.front().id.has_value());
+}
+
+T_END;
+
+// Two credits that differ only by id are not equal.
+TEST(creditIdTakesPartInEquality, IdAttribute)
+{
+    PageTextData text;
+    text.text = "Sonata";
+    PageTextData otherText = text;
+    CHECK(text == otherText);
+    otherText.id = "cr1";
+    CHECK(text != otherText);
+
+    PageImageData image;
+    image.source = "logo.png";
+    PageImageData otherImage = image;
+    CHECK(image == otherImage);
+    otherImage.id = "cr2";
+    CHECK(image != otherImage);
+}
+
+T_END;
+
+// A credit id that breaks the XML name rules is reported when the score is written.
+TEST(scrubbedCreditIdIsReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+
+    PageTextData text;
+    text.text = "Sonata";
+    text.pageNumber = 1;
+    text.id = "1bad";
+    score.pageTextItems.push_back(text);
+
+    Diagnostics diagnostics;
+    const auto result = fromScore(score, diagnostics);
+    REQUIRE(result.ok());
+    REQUIRE(diagnostics.all().size() == 1);
+    const auto &diagnostic = diagnostics.all().front();
+    CHECK(Severity::warning == diagnostic.severity);
+    CHECK(DiagnosticCode::invalidValue == diagnostic.code);
+    CHECK_EQUAL("id \"1bad\" is not a valid id; using \"bad\"", diagnostic.message);
+
+    const auto out = roundTrip(score);
+    REQUIRE(out.pageTextItems.size() == 1);
+    CHECK_EQUAL("bad", idAttributeText(out.pageTextItems.front().id));
+}
+
+T_END;
+
 // Reading ids straight off a MusicXML source.
 TEST(idsAreReadFromSourceXml, IdAttribute)
 {
     const std::string xml = R"(<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
+  <credit page="1" id="cr1">
+    <credit-type>title</credit-type>
+    <credit-words>Sonata</credit-words>
+  </credit>
+  <credit page="1" id="cr2">
+    <credit-image source="logo.png" type="image/png"/>
+  </credit>
   <part-list>
     <score-part id="P1">
       <part-name>Music</part-name>
@@ -438,6 +603,10 @@ TEST(idsAreReadFromSourceXml, IdAttribute)
 
     const auto score = fromXml(xml);
     REQUIRE(score.parts.size() == 1);
+    REQUIRE(score.pageTextItems.size() == 1);
+    CHECK_EQUAL("cr1", idAttributeText(score.pageTextItems.front().id));
+    REQUIRE(score.pageImageItems.size() == 1);
+    CHECK_EQUAL("cr2", idAttributeText(score.pageImageItems.front().id));
     const auto &measure = score.parts.front().measures.front();
 
     CHECK_EQUAL("m1", idAttributeText(measure.id));

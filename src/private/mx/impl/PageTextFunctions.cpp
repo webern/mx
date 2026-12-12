@@ -18,6 +18,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/FontFunctions.h"
+#include "mx/impl/IdFunctions.h"
 #include "mx/impl/PositionFunctions.h"
 
 namespace mx
@@ -170,6 +171,7 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
             credit.setPage(core::PositiveInteger{p.pageNumber});
         }
 
+        setId(p.id, credit, diagnostics, api::Location{});
         outHeader.addCredit(credit);
     }
 
@@ -183,6 +185,7 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
             credit.setPage(core::PositiveInteger{img.pageNumber});
         }
 
+        setId(img.id, credit, diagnostics, api::Location{});
         outHeader.addCredit(credit);
     }
 }
@@ -195,7 +198,9 @@ void createCredits(const core::ScoreHeaderGroup &inHeader, api::ScoreData &outSc
 
         if (c.choice().isCreditImage())
         {
-            outScoreData.pageImageItems.push_back(getImageData(c.choice().asCreditImage(), pageNumber));
+            auto image = getImageData(c.choice().asCreditImage(), pageNumber);
+            image.id = getId(c);
+            outScoreData.pageImageItems.push_back(std::move(image));
             continue;
         }
 
@@ -204,6 +209,7 @@ void createCredits(const core::ScoreHeaderGroup &inHeader, api::ScoreData &outSc
         // metadata-only PageTextData.
         api::PageTextData pageText{};
         pageText.pageNumber = pageNumber;
+        pageText.id = getId(c);
 
         // Every <credit-words> of the credit, in order. A credit-symbol, link or bookmark is skipped, so
         // the first run of text fills the PageTextData's own fields even when a symbol comes before it.
