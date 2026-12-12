@@ -307,7 +307,6 @@ void applyMeasureStyleEvents(std::vector<MeasureStyleEvent> events, std::vector<
     }
 }
 
-// A positive count for a slashes or pattern-length attribute; values below 1 become 1.
 core::PositiveInteger measureStylePositive(int value, const char *what, const DiagnosticsContext &diagnostics,
                                            const api::Location &location)
 {

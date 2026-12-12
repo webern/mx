@@ -5,10 +5,9 @@
 #pragma once
 
 #include "mx/api/ClefData.h"
-#include "mx/api/ColorData.h"
-#include "mx/api/FontData.h"
 #include "mx/api/ForPartData.h"
 #include "mx/api/KeyData.h"
+#include "mx/api/MultiMeasureRestData.h"
 #include "mx/api/PartSymbolData.h"
 #include "mx/api/StaffDetailsData.h"
 #include "mx/api/TimeChoice.h"
@@ -71,9 +70,7 @@ class PropertiesWriter
     // <transpose> and <for-part> cannot share an <attributes> element, so writing one while the
     // buffer holds the other flushes the buffer first.
     void writeForPart(const api::ForPartData &inForPartData);
-    // staffIndex limits the multiple rest to one staff; absent means every staff.
-    void writeMultipleRest(int measureCount, api::Bool useSymbols, std::optional<int> staffIndex,
-                           const api::FontData &fontData, const std::optional<api::ColorData> &color);
+    void writeMultipleRest(const api::MultiMeasureRestData &inRest);
     void writeMeasureStyle(core::MeasureStyle measureStyle);
 
   private:
