@@ -303,6 +303,30 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
                          });
     }
 
+    // The same goes for middle barlines, which a file can write in any voice of any staff. They are
+    // sorted among themselves, so the left and right barlines keep their places in the list.
+    std::vector<api::BarlineData> middleBarlines;
+    for (const auto &barline : myOutMeasureData.barlines)
+    {
+        if (barline.location == api::HorizontalAlignment::center)
+        {
+            middleBarlines.push_back(barline);
+        }
+    }
+    std::stable_sort(middleBarlines.begin(), middleBarlines.end(),
+                     [](const api::BarlineData &inLeft, const api::BarlineData &inRight) {
+                         return inLeft.tickTimePosition < inRight.tickTimePosition;
+                     });
+    auto middleBarline = middleBarlines.begin();
+    for (auto &barline : myOutMeasureData.barlines)
+    {
+        if (barline.location == api::HorizontalAlignment::center)
+        {
+            barline = *middleBarline;
+            ++middleBarline;
+        }
+    }
+
     consolidateVoicesForAllStaves();
     applyMeasureStyleEvents(std::move(myMeasureStyleEvents), myOutMeasureData.staves, myCurrentCursor.openMeasureStyles,
                             myDiagnostics, measureOnlyLocation(myCurrentCursor));

@@ -3,7 +3,6 @@
 // Distributed under the MIT License
 
 #include "mx/impl/DirectionPlacement.h"
-#include "mx/api/MarkData.h"
 
 #include <algorithm>
 #include <optional>
@@ -119,7 +118,7 @@ static std::optional<int> directionPlacementTickBefore(const VoicePass &inPass, 
 }
 
 // The kinds of line that a direction starts or stops, one bit for each kind that SpannerResolver
-// numbers separately. Pedal marks are counted with pedal lines.
+// numbers separately.
 static unsigned directionPlacementLineKinds(const api::DirectionData &inDirection)
 {
     unsigned kinds = 0;
@@ -141,7 +140,7 @@ static unsigned directionPlacementLineKinds(const api::DirectionData &inDirectio
         {
             kinds |= 8u;
         }
-        else if (type.isPedal() || (type.isMark() && api::isMarkPedal(type.mark().markType)))
+        else if (type.isPedal())
         {
             kinds |= 16u;
         }

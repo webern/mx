@@ -1475,7 +1475,7 @@ TEST(MiddleBarlineInLaterVoiceKeepsTick, DirectionData)
 T_END;
 
 // No note ends at the middle barline's tick, so it is written after the measure's last note, with a
-// <backup> to its tick and a <forward> back to the end.
+// <backup> to its tick.
 TEST(MiddleBarlineInsideNoteKeepsTick, DirectionData)
 {
     auto score = directionDataTestFourQuarters({});
@@ -1488,6 +1488,40 @@ TEST(MiddleBarlineInsideNoteKeepsTick, DirectionData)
     REQUIRE(rmeasure.barlines.size() == 1);
     CHECK_EQUAL(25, rmeasure.barlines.front().tickTimePosition);
     CHECK(directionDataTestSameNoteTimes(score, rscore));
+}
+
+T_END;
+
+// The first voice reaches the later middle barline between its two half notes, and the second voice
+// reaches the earlier one, so the file has them out of order. They are read back in tick order.
+TEST(MiddleBarlinesAreReadInTickOrder, DirectionData)
+{
+    ScoreData score;
+    score.ticksPerQuarter = 10;
+    score.parts.emplace_back();
+    auto &measure = score.parts.back().measures.emplace_back();
+    auto &staff = measure.staves.emplace_back();
+    staff.voices[0].notes.push_back(directionDataTestNote(0, 20, DurationName::half));
+    staff.voices[0].notes.push_back(directionDataTestNote(20, 20, DurationName::half));
+    for (int tick = 0; tick < 40; tick += 10)
+    {
+        staff.voices[1].notes.push_back(directionDataTestNote(tick, 10, DurationName::quarter));
+    }
+    measure.barlines.push_back(directionDataTestMiddleBarline(10));
+    measure.barlines.push_back(directionDataTestMiddleBarline(20));
+    measure.barlines.back().barlineType = BarlineType::dotted;
+
+    const auto xml = mxtest::toXml(score);
+    REQUIRE(xml.find("dotted") != std::string::npos);
+    CHECK(xml.find("dotted") < xml.find("dashed"));
+
+    const auto rscore = mxtest::roundTrip(score);
+    const auto &rmeasure = rscore.parts.front().measures.front();
+    REQUIRE(rmeasure.barlines.size() == 2);
+    CHECK_EQUAL(10, rmeasure.barlines.at(0).tickTimePosition);
+    CHECK(rmeasure.barlines.at(0).barlineType == BarlineType::dashed);
+    CHECK_EQUAL(20, rmeasure.barlines.at(1).tickTimePosition);
+    CHECK(rmeasure.barlines.at(1).barlineType == BarlineType::dotted);
 }
 
 T_END;

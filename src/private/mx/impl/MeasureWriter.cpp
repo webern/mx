@@ -44,6 +44,7 @@
 #include "mx/utility/Throw.h"
 
 #include <algorithm>
+#include <cassert>
 #include <iterator>
 #include <limits>
 #include <optional>
@@ -662,7 +663,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                     }
 
                     moveForwardTo(directionIter->tick);
-                    addDirection(*directionIter->direction);
+                    addDirection(*directionIter);
                     ++directionIter;
                 }
             }
@@ -744,7 +745,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 for (; directionIter != directionEnd && directionIter->tick <= cursor().tickTimePosition;
                      ++directionIter)
                 {
-                    addDirection(*directionIter->direction);
+                    addDirection(*directionIter);
                 }
             }
 
@@ -767,7 +768,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         for (; directionIter != directionEnd; ++directionIter)
         {
             moveTo(directionIter->tick);
-            addDirection(*directionIter->direction);
+            addDirection(*directionIter);
         }
 
     } // foreach pass
@@ -1050,7 +1051,7 @@ void MeasureWriter::writeDirectionsAtStaffEnd(const std::vector<SlottedDirection
     for (const auto &direction : inDirections)
     {
         moveTo(direction.tick);
-        addDirection(*direction.direction);
+        addDirection(direction);
     }
 
     // The next staff expects to start where this one ended, and the measure should not end partway
@@ -1061,8 +1062,12 @@ void MeasureWriter::writeDirectionsAtStaffEnd(const std::vector<SlottedDirection
     }
 }
 
-void MeasureWriter::addDirection(const api::DirectionData &inDirectionData)
+void MeasureWriter::addDirection(const SlottedDirection &inDirection)
 {
+    // placeDirections chose this spot by simulating where the write position stands. If the writer
+    // stops matching that simulation, directions would quietly move in time, so catch it in tests.
+    assert(cursor().tickTimePosition == inDirection.tick);
+    const auto &inDirectionData = *inDirection.direction;
     if (myPropertiesWriter)
     {
         myPropertiesWriter->flushBuffer();
@@ -1111,9 +1116,9 @@ void MeasureWriter::writeMidMeasureBarlines()
 
 void MeasureWriter::writeUnreachedMiddleBarlines()
 {
-    // No note of the measure follows, so a <backup> here does not split a voice.
-    const int endTick = cursor().tickTimePosition;
-    bool isMoved = false;
+    // No note of the measure follows, so a <backup> here does not split a voice. Only the right
+    // barline comes after these, and a reader does not place it by the write position, so the write
+    // position does not need to go back to the end of the measure.
     for (auto barline = myBarlinesIter;
          barline != myBarlinesEnd && barline->location == api::HorizontalAlignment::center; ++barline)
     {
@@ -1122,13 +1127,7 @@ void MeasureWriter::writeUnreachedMiddleBarlines()
         {
             moveTo(std::max(0, barline->tickTimePosition));
             writeMidMeasureBarlines();
-            isMoved = true;
         }
-    }
-
-    if (isMoved)
-    {
-        moveTo(endTick);
     }
 }
 

@@ -794,10 +794,9 @@ TEST(middleBarlineNotReachedIsWrittenOnceAtEnd, MeasureWriter)
         t.measureData->barlines.emplace_back(
             mxtest::makeBarline(api::HorizontalAlignment::center, 8, api::BarlineType::dotted));
 
-        // The measure has no notes, so the barline is reached with a <forward> and the measure
-        // returns to where it ended.
+        // The measure has no notes, so the barline is reached with a <forward>.
         const auto partwiseMeasure = t.measureWriter->getPartwiseMeasure();
-        CHECK_EQUAL(std::string{"AFBK"}, mxtest::musicDataOrder(partwiseMeasure));
+        CHECK_EQUAL(std::string{"AFB"}, mxtest::musicDataOrder(partwiseMeasure));
     }
 }
 

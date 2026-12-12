@@ -267,8 +267,8 @@ class MeasureWriter
     // staff's notes end, or later.
     void writeDirectionsAtStaffEnd(const std::vector<SlottedDirection> &inDirections, int inStaffEndTick);
 
-    // Adds a direction's elements to the measure at the write position.
-    void addDirection(const api::DirectionData &inDirectionData);
+    // Adds a direction's elements to the measure at the write position, which is at its slot's tick.
+    void addDirection(const SlottedDirection &inDirection);
 
     // Writes the middle barlines that no pass reached, each at its own tick, after the last staff.
     void writeUnreachedMiddleBarlines();
