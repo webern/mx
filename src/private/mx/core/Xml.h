@@ -34,10 +34,22 @@ bool cursorIs(xml::Node node, std::string_view name);
 /// The element's DIRECT text content (first pcdata/cdata child), never null.
 const char *childText(xml::Node el);
 
-/// True for XML namespace declarations (`xmlns`, `xmlns:*`): they are
-/// document plumbing, not schema attributes; the strict attribute loop
-/// skips them and the Document round-trips the root's declarations.
+/// True for XML namespace declarations (`xmlns`, `xmlns:*`).
 bool isNamespaceDecl(std::string_view attribute_name);
+
+/// True for `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation`. XML
+/// Schema allows these two on any element without the schema declaring
+/// them. Other `xsi:` attributes are not accepted: `xsi:nil` is never valid
+/// in MusicXML, which has no nillable elements, and `xsi:type` is valid only
+/// when it repeats the element's own type. The names are matched with the
+/// `xsi` prefix, not by the namespace it is bound to (see issue #161).
+bool isSchemaLocationAttribute(std::string_view attribute_name);
+
+/// True for attributes that any element may carry but that the MusicXML
+/// schema does not describe: namespace declarations and the schema location
+/// attributes. The strict attribute loop skips them, and the Document keeps
+/// the root's and writes them back.
+bool isNonSchemaAttribute(std::string_view attribute_name);
 
 // Writing helpers.
 
