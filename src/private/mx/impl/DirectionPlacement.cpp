@@ -5,6 +5,7 @@
 #include "mx/impl/DirectionPlacement.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 
 namespace mx
@@ -119,30 +120,30 @@ static std::optional<int> directionPlacementTickBefore(const VoicePass &inPass, 
 
 // The kinds of line that a direction starts or stops, one bit for each kind that SpannerResolver
 // numbers separately.
-static unsigned directionPlacementLineKinds(const api::DirectionData &inDirection)
+static std::uint8_t directionPlacementLineKinds(const api::DirectionData &inDirection)
 {
-    unsigned kinds = 0;
+    std::uint8_t kinds = 0;
     for (const auto &type : inDirection.directionTypes)
     {
         if (type.isWedgeStart() || type.isWedgeStop())
         {
-            kinds |= 1u;
+            kinds |= std::uint8_t{1};
         }
         else if (type.isOttavaStart() || type.isOttavaStop())
         {
-            kinds |= 2u;
+            kinds |= std::uint8_t{2};
         }
         else if (type.isBracketStart() || type.isBracketStop())
         {
-            kinds |= 4u;
+            kinds |= std::uint8_t{4};
         }
         else if (type.isDashesStart() || type.isDashesStop())
         {
-            kinds |= 8u;
+            kinds |= std::uint8_t{8};
         }
         else if (type.isPedal())
         {
-            kinds |= 16u;
+            kinds |= std::uint8_t{16};
         }
     }
     return kinds;
@@ -199,7 +200,7 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
     for (std::size_t index = 0; index < inDirections.size(); ++index)
     {
         const auto &direction = inDirections.at(index);
-        const unsigned lineKinds = directionPlacementLineKinds(direction);
+        const std::uint8_t lineKinds = directionPlacementLineKinds(direction);
         const int tick = directionPlacementTick(direction);
         std::size_t firstPass = 0;
         for (std::size_t earlier = 0; earlier < index; ++earlier)
