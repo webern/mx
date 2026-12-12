@@ -242,16 +242,17 @@ TEST(RootNamespacePreserved, Document)
                          "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>"));
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
-    CHECK_EQUAL(std::size_t{1}, parsed.value().rootAttributes().size());
+    CHECK_EQUAL(std::size_t{1}, parsed.value().rootExtraAttributes().size());
     mx::xml::Document out;
     serialize(parsed.value(), out);
     const mx::xml::Attribute ns = out.documentElement().attribute("xmlns:xlink");
     CHECK_EQUAL(std::string{"http://www.w3.org/1999/xlink"}, std::string{ns.value()});
 }
 
-// XML Schema allows xsi: attributes on any element without the schema
-// declaring them. The root keeps its own and writes them back (#580).
-TEST(RootSchemaInstanceAttributePreserved, Document)
+// XML Schema allows xsi:schemaLocation and xsi:noNamespaceSchemaLocation on
+// any element without the schema declaring them. The root keeps its own and
+// writes them back (#580).
+TEST(RootSchemaLocationPreserved, Document)
 {
     mx::xml::Document doc;
     CHECK(doc.loadString("<score-partwise version=\"4.0\""
@@ -261,7 +262,7 @@ TEST(RootSchemaInstanceAttributePreserved, Document)
                          "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>"));
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
-    CHECK_EQUAL(std::size_t{2}, parsed.value().rootAttributes().size());
+    CHECK_EQUAL(std::size_t{2}, parsed.value().rootExtraAttributes().size());
     mx::xml::Document out;
     serialize(parsed.value(), out);
     const mx::xml::Attribute location = out.documentElement().attribute("xsi:noNamespaceSchemaLocation");
@@ -271,20 +272,21 @@ TEST(RootSchemaInstanceAttributePreserved, Document)
     CHECK(parsed.value() == reparsed.value());
 }
 
-// Below the root an xsi: attribute is accepted but not kept. The cases cover
+// Below the root a schema location is accepted but not kept. The cases cover
 // an element with attributes of its own (<measure>), one without
 // (<attributes>), and an empty element (<chord/>).
-TEST(InnerSchemaInstanceAttributeAccepted, Document)
+TEST(InnerSchemaLocationAccepted, Document)
 {
     mx::xml::Document doc;
     CHECK(doc.loadString("<score-partwise version=\"4.0\""
                          " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
                          "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\" xsi:type=\"measure\">"
-                         "<attributes xsi:nil=\"false\"><divisions>1</divisions></attributes>"
+                         "<part id=\"P1\"><measure number=\"1\" xsi:noNamespaceSchemaLocation=\"musicxml.xsd\">"
+                         "<attributes xsi:schemaLocation=\"http://example.com/ns example.xsd\">"
+                         "<divisions>1</divisions></attributes>"
                          "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
-                         "<note><chord xsi:nil=\"true\"/><pitch><step>E</step><octave>4</octave></pitch>"
-                         "<duration>1</duration></note>"
+                         "<note><chord xsi:noNamespaceSchemaLocation=\"musicxml.xsd\"/>"
+                         "<pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>"
                          "</measure></part></score-partwise>"));
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
@@ -292,7 +294,24 @@ TEST(InnerSchemaInstanceAttributeAccepted, Document)
     serialize(parsed.value(), out);
     const mx::xml::Node measure = out.documentElement().child("part").child("measure");
     CHECK(measure);
-    CHECK(!measure.attribute("xsi:type"));
+    CHECK(!measure.attribute("xsi:noNamespaceSchemaLocation"));
+}
+
+// Other xsi: attributes are still unknown attributes. MusicXML has no
+// nillable elements, so xsi:nil is never valid.
+TEST(OtherSchemaInstanceAttributeRejected, Document)
+{
+    mx::xml::Document doc;
+    CHECK(doc.loadString("<score-partwise version=\"4.0\""
+                         " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                         "<part id=\"P1\"><measure number=\"1\">"
+                         "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
+                         "<note><chord xsi:nil=\"true\"/><pitch><step>E</step><octave>4</octave></pitch>"
+                         "<duration>1</duration></note>"
+                         "</measure></part></score-partwise>"));
+    auto parsed = parse(doc, ParseContext{});
+    CHECK(!parsed.ok());
 }
 
 TEST(DefaultsRoundTripEveryType, Document)

@@ -67,14 +67,14 @@ bool isNamespaceDecl(std::string_view attribute_name)
     return attribute_name.size() > 6 && attribute_name.substr(0, 6) == "xmlns:";
 }
 
-bool isSchemaInstanceAttribute(std::string_view attribute_name)
+bool isSchemaLocationAttribute(std::string_view attribute_name)
 {
-    return attribute_name.size() > 4 && attribute_name.substr(0, 4) == "xsi:";
+    return attribute_name == "xsi:schemaLocation" || attribute_name == "xsi:noNamespaceSchemaLocation";
 }
 
 bool isNonSchemaAttribute(std::string_view attribute_name)
 {
-    return isNamespaceDecl(attribute_name) || isSchemaInstanceAttribute(attribute_name);
+    return isNamespaceDecl(attribute_name) || isSchemaLocationAttribute(attribute_name);
 }
 
 // XML 1.0 forbids the C0 control characters other than tab/LF/CR; an XML

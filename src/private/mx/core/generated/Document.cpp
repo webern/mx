@@ -30,12 +30,12 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
                          "document declares MusicXML " + std::string{declared} + "; this model supports up to " +
                              std::string{SupportedMusicXMLVersion}};
         }
-        std::vector<RootAttribute> rootAttributes;
+        std::vector<RootExtraAttribute> extraAttributes;
         for (mx::xml::Attribute a : root.attributes())
         {
             if (isNonSchemaAttribute(a.name()))
             {
-                rootAttributes.push_back(RootAttribute{a.name(), a.value()});
+                extraAttributes.push_back(RootExtraAttribute{a.name(), a.value()});
             }
         }
         const std::string_view tag = root.name();
@@ -52,7 +52,7 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
         {
             return Error{ErrorCode::invalidDocument, "/", std::string{"unknown root element <"} + root.name() + ">"};
         }
-        d.setRootAttributes(std::move(rootAttributes));
+        d.setRootExtraAttributes(std::move(extraAttributes));
         return d;
     }
     catch (const ParseError &e)
@@ -80,7 +80,7 @@ void serialize(const Document &d, mx::xml::Document &out)
         serializeScoreTimewise(d.asScoreTimewise(), out.root(), "score-timewise");
     }
     mx::xml::Node root = out.documentElement();
-    for (const auto &a : d.rootAttributes())
+    for (const auto &a : d.rootExtraAttributes())
     {
         // Only non-schema attributes are written back: anything else in the
         // list would be an unknown attribute on the root.
