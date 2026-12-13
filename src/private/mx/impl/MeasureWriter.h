@@ -265,6 +265,8 @@ class MeasureWriter
     struct SlottedDirection
     {
         int tick = 0;
+        // How many grace groups of the pass at tick are written before the direction.
+        int graces = 0;
         const api::DirectionData *direction = nullptr;
     };
 

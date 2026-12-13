@@ -5,6 +5,7 @@
 #include "mx/impl/DirectionPlacement.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -154,9 +155,97 @@ static int directionPlacementTick(const api::DirectionData &inDirection)
     return std::max(0, inDirection.tickTimePosition);
 }
 
-// The slot for one direction, among the passes from inFirstPass on.
-static DirectionSlot directionPlacementChoose(const api::DirectionData &inDirection,
-                                              const std::vector<VoicePass> &inPasses, std::size_t inFirstPass)
+bool isGraceGroupStart(const api::NoteData *inPrevious, const api::NoteData &inNote)
+{
+    if (!inNote.isGrace)
+    {
+        return false;
+    }
+    const bool isLaterChordNote = inNote.isChord && inPrevious != nullptr && inPrevious->isChord &&
+                                  inPrevious->isGrace && inPrevious->tickTimePosition == inNote.tickTimePosition;
+    return !isLaterChordNote;
+}
+
+// The number of grace groups the pass writes at inTick.
+static int directionPlacementGraceCount(const VoicePass &inPass, int inTick)
+{
+    const auto &notes = inPass.notes();
+    int count = 0;
+    for (std::size_t index = 0; index < notes.size(); ++index)
+    {
+        const api::NoteData *previous = index == 0 ? nullptr : &notes.at(index - 1);
+        if (notes.at(index).tickTimePosition == inTick && isGraceGroupStart(previous, notes.at(index)))
+        {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// The number of the pass's grace groups at inTick that come before grace group inIndex of the voice
+// keyed inVoice, or nullopt when the pass does not write that grace group.
+static std::optional<int> directionPlacementGracesBefore(const VoicePass &inPass, int inVoice, int inIndex, int inTick)
+{
+    const auto &notes = inPass.notes();
+    int passCount = 0;
+    int voiceCount = 0;
+    for (std::size_t index = 0; index < notes.size(); ++index)
+    {
+        const api::NoteData *previous = index == 0 ? nullptr : &notes.at(index - 1);
+        if (notes.at(index).tickTimePosition != inTick || !isGraceGroupStart(previous, notes.at(index)))
+        {
+            continue;
+        }
+        if (inPass.written.at(index).voice->first == inVoice)
+        {
+            if (voiceCount == inIndex)
+            {
+                return passCount;
+            }
+            ++voiceCount;
+        }
+        ++passCount;
+    }
+    return std::nullopt;
+}
+
+std::vector<int> directionGracesBeforeNotes(const VoicePass &inPass)
+{
+    const auto &notes = inPass.notes();
+    std::vector<int> result;
+    result.reserve(notes.size());
+    int count = 0;
+    for (std::size_t index = 0; index < notes.size(); ++index)
+    {
+        const auto &note = notes.at(index);
+        const api::NoteData *previous = index == 0 ? nullptr : &notes.at(index - 1);
+        const bool isFirstAtTick = previous == nullptr || previous->tickTimePosition != note.tickTimePosition;
+        if (isFirstAtTick)
+        {
+            count = 0;
+        }
+        // The first note at a tick, each grace group and the first note after the grace notes.
+        const bool isAfterGraces = !note.isGrace && previous != nullptr && previous->isGrace && !isFirstAtTick;
+        if (isFirstAtTick || isGraceGroupStart(previous, note) || isAfterGraces)
+        {
+            result.push_back(count);
+        }
+        else
+        {
+            result.push_back(-1);
+        }
+        if (isGraceGroupStart(previous, note))
+        {
+            ++count;
+        }
+    }
+    return result;
+}
+
+// The pass and tick for a direction that does not name a grace note, among the passes from
+// inFirstPass on.
+static DirectionSlot directionPlacementChooseTick(const api::DirectionData &inDirection,
+                                                  const std::vector<VoicePass> &inPasses, std::size_t inFirstPass)
 {
     const int tick = directionPlacementTick(inDirection);
     std::optional<std::size_t> gapPass;
@@ -192,6 +281,47 @@ static DirectionSlot directionPlacementChoose(const api::DirectionData &inDirect
     return DirectionSlot{inPasses.size(), tick};
 }
 
+// The slot for one direction, among the passes from inFirstPass on.
+static DirectionSlot directionPlacementChoose(const api::DirectionData &inDirection,
+                                              const std::vector<VoicePass> &inPasses, std::size_t inFirstPass)
+{
+    const int tick = directionPlacementTick(inDirection);
+    if (inDirection.beforeGraceNote.has_value())
+    {
+        const auto &graceNote = *inDirection.beforeGraceNote;
+        for (std::size_t pass = inFirstPass; pass < inPasses.size(); ++pass)
+        {
+            if (isDirectionPlacementNegative(inPasses.at(pass)))
+            {
+                continue;
+            }
+            const auto graces =
+                directionPlacementGracesBefore(inPasses.at(pass), graceNote.voice, graceNote.index, tick);
+            if (graces.has_value())
+            {
+                return DirectionSlot{pass, tick, *graces};
+            }
+        }
+    }
+
+    // After every grace note at the tick.
+    std::size_t firstPass = inFirstPass;
+    for (std::size_t pass = inFirstPass; pass < inPasses.size(); ++pass)
+    {
+        if (!isDirectionPlacementNegative(inPasses.at(pass)) &&
+            directionPlacementGraceCount(inPasses.at(pass), tick) > 0)
+        {
+            firstPass = pass;
+        }
+    }
+    auto slot = directionPlacementChooseTick(inDirection, inPasses, firstPass);
+    if (slot.pass < inPasses.size())
+    {
+        slot.graces = directionPlacementGraceCount(inPasses.at(slot.pass), slot.tick);
+    }
+    return slot;
+}
+
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses)
 {
@@ -217,6 +347,17 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
         if (slot.pass < firstPass)
         {
             slot = directionPlacementChoose(direction, inPasses, firstPass);
+        }
+        for (std::size_t earlier = 0; earlier < index; ++earlier)
+        {
+            const auto &earlierDirection = inDirections.at(earlier);
+            const auto &earlierSlot = slots.at(earlier);
+            const bool isSameLineKind = (directionPlacementLineKinds(earlierDirection) & lineKinds) != 0;
+            const bool isConstraint = isSameLineKind || directionPlacementTick(earlierDirection) == tick;
+            if (isConstraint && earlierSlot.pass == slot.pass && earlierSlot.tick == slot.tick)
+            {
+                slot.graces = std::max(slot.graces, earlierSlot.graces);
+            }
         }
         slots.push_back(slot);
     }

@@ -1363,9 +1363,10 @@ TEST(DirectionInsideFirstChordDoesNotSplitIt, DirectionData)
 
 T_END;
 
-// A direction at the tick of a grace note goes before the grace note, not between it and the note it
-// ornaments.
-TEST(DirectionAtGraceNoteGoesBeforeIt, DirectionData)
+// A direction at the tick of a grace note that does not name the grace note belongs to the main note,
+// so it goes between the grace note and the main note. Naming the grace note puts it before the grace
+// note.
+TEST(DirectionAtGraceNoteGoesBeforeMainNote, DirectionData)
 {
     auto direction = directionDataTestOffsetForte(10, 0);
     direction.offset.reset();
@@ -1376,10 +1377,21 @@ TEST(DirectionAtGraceNoteGoesBeforeIt, DirectionData)
     notes.insert(notes.begin() + 1, grace);
 
     const auto xml = mxtest::toXml(score);
+    const auto gracePos = xml.find("<grace");
     const auto directionPos = xml.find("<direction");
+    REQUIRE(gracePos != std::string::npos);
     REQUIRE(directionPos != std::string::npos);
-    CHECK(directionPos < xml.find("<grace"));
+    CHECK(gracePos < directionPos);
+    CHECK(directionPos < xml.find("<note", gracePos));
     CHECK(xml.find("<offset") == std::string::npos);
+
+    auto &staffDirections = score.parts.front().measures.front().staves.front().directions;
+    const auto unnamed = mxtest::roundTrip(score);
+    CHECK(unnamed.parts.front().measures.front().staves.front().directions == staffDirections);
+
+    staffDirections.front().beforeGraceNote = GraceNoteRef{0, 0};
+    const auto namedXml = mxtest::toXml(score);
+    CHECK(namedXml.find("<direction") < namedXml.find("<grace"));
 
     const auto rscore = mxtest::roundTrip(score);
     const auto &rstaff = rscore.parts.front().measures.front().staves.front();

@@ -515,14 +515,15 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     std::vector<std::vector<SlottedDirection>> passDirections(passes.size() + 1);
     for (std::size_t index = 0; index < slots.size(); ++index)
     {
-        passDirections.at(slots.at(index).pass)
-            .push_back(SlottedDirection{slots.at(index).tick, &inStaff.directions.at(index)});
+        const auto &slot = slots.at(index);
+        passDirections.at(slot.pass).push_back(SlottedDirection{slot.tick, slot.graces, &inStaff.directions.at(index)});
     }
     for (auto &directions : passDirections)
     {
         std::stable_sort(
-            directions.begin(), directions.end(),
-            [](const SlottedDirection &inLeft, const SlottedDirection &inRight) { return inLeft.tick < inRight.tick; });
+            directions.begin(), directions.end(), [](const SlottedDirection &inLeft, const SlottedDirection &inRight) {
+                return inLeft.tick < inRight.tick || (inLeft.tick == inRight.tick && inLeft.graces < inRight.graces);
+            });
     }
 
     for (std::size_t passIndex = 0; passIndex < passes.size(); ++passIndex)
@@ -549,6 +550,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         bool previousChordNoteWasGrace = false;
         myHistory.setVoiceIndex(pass.voices.front()->first);
         const auto &notes = pass.notes();
+        const auto gracesBeforeNotes = directionGracesBeforeNotes(pass);
         auto noteIter = notes.cbegin();
         auto noteEnd = notes.cend();
 
@@ -571,10 +573,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             // one that follows a <forward>.
             writeMidMeasureBarlines();
 
-            // Directions and changes go before the first note at a tick, never between the notes of a
-            // chord or between a grace note and the note it ornaments.
+            // Changes go before the first note at a tick. Directions go before the first note at a
+            // tick, or after some of the grace notes there as their slots say, never between the notes
+            // of a chord.
             const bool isFirstAtTick =
                 noteIter == notes.cbegin() || std::prev(noteIter)->tickTimePosition != apiNote.tickTimePosition;
+            const int gracesBefore = gracesBeforeNotes.at(static_cast<std::size_t>(noteIter - notes.cbegin()));
 
             // Directions and changes in the gap before this note, where no note of the pass sounds,
             // are written at their ticks: a <forward> to each, then the note's own <forward> covers the
@@ -695,9 +699,11 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             }
 
             myPropertiesWriter->flushBuffer();
-            if (apiNote.tickTimePosition >= 0 && isFirstAtTick)
+            if (apiNote.tickTimePosition >= 0 && gracesBefore >= 0)
             {
-                for (; directionIter != directionEnd && directionIter->tick <= cursor().tickTimePosition;
+                for (; directionIter != directionEnd &&
+                       (directionIter->tick < cursor().tickTimePosition ||
+                        (directionIter->tick == cursor().tickTimePosition && directionIter->graces <= gracesBefore));
                      ++directionIter)
                 {
                     addDirection(*directionIter);

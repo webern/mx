@@ -20,6 +20,33 @@ namespace mx
 {
 namespace api
 {
+// One grace note of a staff: which voice it is in and where it comes in the voice's grace notes at
+// one moment. DirectionData::beforeGraceNote uses it to say which grace note a direction belongs to.
+struct GraceNoteRef
+{
+    // The voice that holds the grace note: its key in the voices of the staff that holds the
+    // direction (StaffData::voices).
+    int voice;
+
+    // Which of the voice's grace notes at the direction's tick, counting from 0 for the first one.
+    // A grace chord counts once.
+    int index;
+
+    GraceNoteRef() : voice{0}, index{0}
+    {
+    }
+
+    GraceNoteRef(int inVoice, int inIndex) : voice{inVoice}, index{inIndex}
+    {
+    }
+};
+
+MXAPI_EQUALS_BEGIN(GraceNoteRef)
+MXAPI_EQUALS_MEMBER(voice)
+MXAPI_EQUALS_MEMBER(index)
+MXAPI_EQUALS_END;
+MXAPI_NOT_EQUALS_AND_VECTORS(GraceNoteRef);
+
 // MusicXML Documentation: A direction is a musical indication that is not attached to a specific
 // note. Two or more may be combined to indicate starts and stops of wedges, dashes, etc.
 //
@@ -76,6 +103,20 @@ struct DirectionData
     // a voice value of VALUE_UNSPECIFIED means unspecified
     int voice;
 
+    // The grace note this direction belongs to, when it belongs to one. Grace notes do not take
+    // time, so a run of grace notes and the main note after it all start at tickTimePosition, and
+    // only this says which of them a dynamic or a words direction goes with. A MusicXML file says it
+    // by where the direction is written: it belongs to the next note.
+    //
+    // Leave it absent for a direction on the main note. It is then written after every grace note
+    // at its tick, just before the main note, or after grace notes that end the measure. Set it to
+    // write the direction just before one grace note: {voice, 0} for the first grace note of that
+    // voice at this tick, {voice, 1} for the second, and so on. A reference to a voice that does not
+    // have that many grace notes at this tick is treated as absent.
+    //
+    // This does not change the voice field above, which is the <voice> the direction names.
+    std::optional<GraceNoteRef> beforeGraceNote;
+
     // Direction elements are placed inside the StaffData object in mx api.  This would mean that
     // they are always assigned to a staff, however MusicXML makes the staff element optional.
     // in the case that we want a direction element to have no <staff> element then me must place
@@ -125,8 +166,8 @@ struct DirectionData
     DirectionData()
         : tickTimePosition{0}, placement{Placement::unspecified}, systemRelation{SystemRelation::unspecified},
           directive{Bool::unspecified}, offset{}, offsetSound{Bool::unspecified}, voice{VALUE_UNSPECIFIED},
-          isStaffValueSpecified{true}, isSoundDataSpecified{false}, soundData{}, directionTypes{}, chords{},
-          figuredBasses{}, level{}, footnote{}, id{}, harmonyId{}
+          beforeGraceNote{}, isStaffValueSpecified{true}, isSoundDataSpecified{false}, soundData{}, directionTypes{},
+          chords{}, figuredBasses{}, level{}, footnote{}, id{}, harmonyId{}
     {
     }
 };
@@ -145,6 +186,7 @@ MXAPI_EQUALS_MEMBER(directive)
 MXAPI_EQUALS_MEMBER(offset)
 MXAPI_EQUALS_MEMBER(offsetSound)
 MXAPI_EQUALS_MEMBER(voice)
+MXAPI_EQUALS_MEMBER(beforeGraceNote)
 MXAPI_EQUALS_MEMBER(isStaffValueSpecified)
 MXAPI_EQUALS_MEMBER(isSoundDataSpecified)
 MXAPI_EQUALS_MEMBER(soundData)

@@ -10,8 +10,10 @@
 #include "mx/impl/MeasureCursor.h"
 #include "mx/impl/MeasureStyleFunctions.h"
 
+#include <cstddef>
 #include <map>
 #include <mutex>
+#include <vector>
 
 namespace mx
 {
@@ -82,6 +84,10 @@ class MeasureReader
     // the staff bucket that received the previous note; <chord> members follow it so a
     // chord cannot be split across staff buckets; -1 means "no previous note"
     mutable int myPreviousNoteBucketStaffIndex;
+
+    // For each staff, how many of its directions were read before the last <note>. The ones after
+    // that count were written since then, and the next <note> is the note they belong to.
+    mutable std::vector<std::size_t> myDirectionCountsAtLastNote;
 
     // The notes of one staff between two <backup>s are split into voices by the text of their
     // <voice> element (see findVoiceBucket). A group is one such voice: the <voice> text that
@@ -156,6 +162,8 @@ class MeasureReader
     int findVoiceBucket(int staff, bool isChordContinuation, const std::string &voiceText) const;
     void insertNoteData(api::NoteData &&noteData, int staff, int voice, const std::string &voiceLabel) const;
     void insertClef(api::ClefData &&clefData, int staff) const;
+    void tieDirectionsToNote(const api::NoteData &inNoteData, int inStaff, int inVoice) const;
+    static void renumberGraceNoteRefs(api::StaffData &staff, const std::map<int, int> &inNewVoiceKeys);
     void consolidateVoicesForAllStaves() const;
     void dropRedundantVoiceLabels() const;
     void takeUserRequestedVoiceNumbers(api::StaffData &staff) const;
