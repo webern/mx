@@ -413,6 +413,56 @@ TEST(withoutPositionStaysWithFirstVoice, GraceNotePosition)
 
 T_END
 
+// A voice that starts where the voice before it ends is written straight after it, without a
+// <backup>. A direction without a position at that tick still goes after the second voice's grace
+// note, not in front of it, and it reads back without a position.
+TEST(withoutPositionNotBeforeNextVoiceGraceNotes, GraceNotePosition)
+{
+    using namespace graceNotePositionTest;
+    VoiceData first;
+    first.notes = {note(Step::c, 0, 10)};
+    VoiceData second;
+    second.notes = {grace(Step::e, 10), note(Step::f, 10, 10)};
+    const auto source = score({{0, first}, {1, second}}, {dynamic(StandardDynamic::p, 10)});
+    CHECK_EQUAL("nC gE p nF", layout(source));
+    CHECK_EQUAL("-", positionsReadBack(source));
+}
+
+T_END
+
+// The second voice's stream comes first in this file. Its diminuendo starts at beat 2, and the first
+// voice's crescendo starts there too, before the grace note D. Both stay in front of D, in the order
+// of the file, without a warning, and reading the written file gives the same positions.
+TEST(lineStartsBeforeGraceNoteAfterOtherVoice, GraceNotePosition)
+{
+    using namespace graceNotePositionTest;
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type></note>
+      <direction><direction-type><wedge type="diminuendo" number="1"/></direction-type></direction>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>quarter</type></note>
+      <backup><duration>2</duration></backup>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <direction><direction-type><wedge type="crescendo" number="2"/></direction-type></direction>
+      <note><grace/><pitch><step>D</step><octave>5</octave></pitch><voice>1</voice><type>eighth</type></note>
+      <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <direction><direction-type><wedge type="stop" number="2"/></direction-type></direction>
+      <direction><direction-type><wedge type="stop" number="1"/></direction-type></direction>
+    </measure>
+  </part>
+</score-partwise>)";
+    const auto read = mxtest::fromXml(xml);
+    CHECK_EQUAL("nC diminuendo crescendo gD nA stop stop back nF nG", layout(read));
+    CHECK(positionWarnings(read).empty());
+    CHECK(directionsOf(readBack(read)) == directionsOf(read));
+}
+
+T_END
+
 // The reader gives a voice the key that its <voice> number asks for after the measure is read, and
 // the positions follow it. A direction between grace notes gets the place before the next one. A
 // direction after the last grace note does not get a position, because it would be written there
