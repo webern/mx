@@ -5,47 +5,49 @@
 #include "mx/core/Attribution.h"
 
 #include "mx/core/Version.h"
+#include "mx/core/Xml.h"
 #include "mx/core/generated/Document.h"
-#include "mx/core/generated/Encoding.h"
-#include "mx/core/generated/EncodingChoice.h"
-#include "mx/core/generated/Identification.h"
-#include "mx/core/generated/ScoreHeaderGroup.h"
-#include "mx/core/generated/ScorePartwise.h"
-#include "mx/core/generated/ScoreTimewise.h"
 
-#include <utility>
+#include "mx/xml/Xml.h"
+
+#include <initializer_list>
+#include <string_view>
 #include <vector>
 
 namespace mx::core
 {
 
-// Rebuild the score header's <encoding> with exactly one mx stamp: drop any
-// prior mx stamp (matched by prefix) and append the current one. Preserves the
-// user's own software entries and every other encoding child. Works on either
-// root because both expose scoreHeader()/setScoreHeader().
-template <typename Score> Score withAttributionStamp(Score score)
+// The first child of `parent` whose tag is one of `names`, or the null node.
+xml::Node attributionFirstChildNamed(xml::Node parent, std::initializer_list<std::string_view> names)
 {
-    ScoreHeaderGroup header = score.scoreHeader();
-    Identification identification = header.identification().value_or(Identification{});
-    Encoding encoding = identification.encoding().value_or(Encoding{});
-
-    std::vector<EncodingChoice> choice;
-    for (const auto &existing : encoding.choice())
+    for (xml::Node child : parent.children())
     {
-        const bool isMxStamp =
-            existing.isSoftware() && std::string_view{existing.asSoftware()}.starts_with(kMxSoftwareMarker);
-        if (!isMxStamp)
+        for (const auto name : names)
         {
-            choice.push_back(existing);
+            if (std::string_view{child.name()} == name)
+            {
+                return child;
+            }
         }
     }
-    choice.push_back(EncodingChoice::software(mxSoftwareAttribution()));
-    encoding.setChoice(std::move(choice));
+    return xml::Node{};
+}
 
-    identification.setEncoding(std::move(encoding));
-    header.setIdentification(std::move(identification));
-    score.setScoreHeader(std::move(header));
-    return score;
+// Returns the child element `tag` of `parent`, creating it when it is missing. A new element goes
+// just before the first sibling that the schema puts after it, named in `laterSiblings`, or at the
+// end when there is none.
+xml::Node attributionChildOrInsert(xml::Node parent, const char *tag,
+                                   std::initializer_list<std::string_view> laterSiblings)
+{
+    if (xml::Node existing = parent.child(tag))
+    {
+        return existing;
+    }
+    if (xml::Node before = attributionFirstChildNamed(parent, laterSiblings))
+    {
+        return parent.insertChildBefore(tag, before);
+    }
+    return parent.appendChild(tag);
 }
 
 std::string mxSoftwareAttribution()
@@ -53,20 +55,38 @@ std::string mxSoftwareAttribution()
     return std::string{kMxSoftwareMarker} + " version=" + gitSha;
 }
 
+void stampAttribution(xml::Node scoreElement)
+{
+    // The score header is the same in score-partwise and score-timewise. <identification> comes
+    // after <work>, <movement-number> and <movement-title>, and before everything else.
+    xml::Node identification = attributionChildOrInsert(scoreElement, "identification",
+                                                        {"defaults", "credit", "part-list", "part", "measure"});
+
+    // Inside <identification>, <encoding> comes after <creator> and <rights>.
+    xml::Node encoding = attributionChildOrInsert(identification, "encoding", {"source", "relation", "miscellaneous"});
+
+    // The children of <encoding> can come in any order, so the stamp goes at the end, replacing
+    // any stamp an earlier write left behind.
+    std::vector<xml::Node> oldStamps;
+    for (xml::Node child : encoding.children())
+    {
+        if (std::string_view{child.name()} == "software" &&
+            std::string_view{child.text()}.starts_with(kMxSoftwareMarker))
+        {
+            oldStamps.push_back(child);
+        }
+    }
+    for (xml::Node oldStamp : oldStamps)
+    {
+        encoding.removeChild(oldStamp);
+    }
+    setText(encoding.appendChild("software"), mxSoftwareAttribution());
+}
+
 void serializeWithAttribution(const Document &d, xml::Document &out)
 {
-    // Stamp the typed model and let the generated serializer place
-    // <identification>/<encoding> in their schema-correct slots for free.
-    Document stamped = d;
-    if (stamped.isScorePartwise())
-    {
-        stamped.setRoot(Document::Root{withAttributionStamp(stamped.asScorePartwise())});
-    }
-    else
-    {
-        stamped.setRoot(Document::Root{withAttributionStamp(stamped.asScoreTimewise())});
-    }
-    serialize(stamped, out);
+    serialize(d, out);
+    stampAttribution(out.documentElement());
 }
 
 } // namespace mx::core

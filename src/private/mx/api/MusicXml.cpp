@@ -22,24 +22,17 @@ namespace api
 {
 // mx's data model is MusicXML 4.0, so every write states version="4.0" on
 // the root element, whatever version a parsed document declared. The
-// override happens here on a copy at the write boundary, so the owned
-// document keeps what was parsed.
-core::Document withWriteVersion(const core::Document &document)
+// override is made on the written XML, so the owned document keeps what was
+// parsed and does not have to be copied.
+void stampWriteVersion(xml::Document &out)
 {
-    core::Document copy = document;
-    if (copy.isScorePartwise())
+    xml::Node root = out.documentElement();
+    xml::Attribute version = root.attribute("version");
+    if (!version)
     {
-        core::ScorePartwise root = copy.asScorePartwise();
-        root.setVersion(std::string{"4.0"});
-        copy.setRoot(core::Document::Root{std::move(root)});
+        version = root.appendAttribute("version");
     }
-    else
-    {
-        core::ScoreTimewise root = copy.asScoreTimewise();
-        root.setVersion(std::string{"4.0"});
-        copy.setRoot(core::Document::Root{std::move(root)});
-    }
-    return copy;
+    version.setValue("4.0");
 }
 
 // mx::api owns its error vocabulary; the core parse codes are mirrored
@@ -296,14 +289,11 @@ Result<void> MusicXml::writeToFile(const std::string &filePath, Diagnostics &dia
     try
     {
         xml::Document xdoc;
-        const core::Document toWrite = withWriteVersion(myImpl->document);
+        core::serialize(myImpl->document, xdoc);
+        stampWriteVersion(xdoc);
         if (myImpl->writeMxVersion)
         {
-            core::serializeWithAttribution(toWrite, xdoc);
-        }
-        else
-        {
-            core::serialize(toWrite, xdoc);
+            core::stampAttribution(xdoc.documentElement());
         }
         core::repairIds(xdoc, handlerReportingTo(diagnostics));
         if (!xdoc.saveFile(filePath.c_str(), "  "))
@@ -337,14 +327,11 @@ Result<void> MusicXml::writeToStream(std::ostream &stream, Diagnostics &diagnost
     try
     {
         xml::Document xdoc;
-        const core::Document toWrite = withWriteVersion(myImpl->document);
+        core::serialize(myImpl->document, xdoc);
+        stampWriteVersion(xdoc);
         if (myImpl->writeMxVersion)
         {
-            core::serializeWithAttribution(toWrite, xdoc);
-        }
-        else
-        {
-            core::serialize(toWrite, xdoc);
+            core::stampAttribution(xdoc.documentElement());
         }
         core::repairIds(xdoc, handlerReportingTo(diagnostics));
         xdoc.save(stream, "  ");

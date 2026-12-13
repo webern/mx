@@ -16,7 +16,9 @@
 #include "mxtest/file/Path.h"
 
 #include <new>
+#include <optional>
 #include <sstream>
+#include <string>
 
 using namespace std;
 using namespace mx::api;
@@ -143,6 +145,35 @@ TEST(fromScoreWritesTheSameDocumentWhetherCopiedOrMoved, MusicXml)
     REQUIRE(std::move(moved).value().writeToStream(movedXml).ok());
 
     CHECK_EQUAL(copiedXml.str(), movedXml.str());
+}
+
+T_END
+
+TEST(writeStatesVersionFourButKeepsTheParsedVersion, MusicXml)
+{
+    std::istringstream in{R"(<score-partwise version="3.1">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1"/></part>
+</score-partwise>)"};
+    auto docResult = MusicXml::fromStream(in);
+    REQUIRE(docResult.ok());
+    const auto doc = std::move(docResult).value();
+
+    std::ostringstream out;
+    REQUIRE(doc.writeToStream(out).ok());
+    CHECK(out.str().find("<score-partwise version=\"4.0\">") != std::string::npos);
+    CHECK(doc.getCoreDocument().asScorePartwise().version() == std::optional<std::string>{"3.1"});
+}
+
+T_END
+
+TEST(writeStatesVersionFourWhenTheScoreHasNoVersion, MusicXml)
+{
+    auto docResult = fromScore(ScoreData{});
+    REQUIRE(docResult.ok());
+    std::ostringstream out;
+    REQUIRE(std::move(docResult).value().writeToStream(out).ok());
+    CHECK(out.str().find("<score-partwise version=\"4.0\">") != std::string::npos);
 }
 
 T_END

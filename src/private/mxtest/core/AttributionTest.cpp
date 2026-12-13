@@ -22,6 +22,7 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 
 using namespace mx::core;
 
@@ -135,4 +136,78 @@ TEST(ReplacesAStampFromADifferentVersion, Attribution)
     CHECK(countSoftware(out.documentElement(), staleStamp) == 0);
     CHECK(countSoftware(out.documentElement(), mxSoftwareAttribution()) == 1);
     CHECK(countMxStamps(out.documentElement()) == 1);
+}
+
+Document parseAttributionTestScore(const char *xml)
+{
+    mx::xml::Document in;
+    REQUIRE(in.loadString(xml));
+    auto parsed = parse(in, ParseContext{});
+    REQUIRE(parsed.ok());
+    return std::move(parsed).value();
+}
+
+std::string attributionChildNames(const mx::xml::Node &node)
+{
+    std::string names;
+    for (mx::xml::Node child : node.children())
+    {
+        if (child.type() == mx::xml::NodeType::element)
+        {
+            names += std::string{names.empty() ? "" : " "} + child.name();
+        }
+    }
+    return names;
+}
+
+TEST(PlacesANewIdentificationBetweenTheTitleAndTheDefaults, Attribution)
+{
+    const Document doc = parseAttributionTestScore(R"(<score-partwise version="4.0">
+  <movement-title>Nocturne</movement-title>
+  <defaults><scaling><millimeters>7</millimeters><tenths>40</tenths></scaling></defaults>
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1"/></part>
+</score-partwise>)");
+
+    mx::xml::Document out;
+    serializeWithAttribution(doc, out);
+
+    CHECK_EQUAL(std::string{"movement-title identification defaults part-list part"},
+                attributionChildNames(out.documentElement()));
+    CHECK_EQUAL(std::string{"encoding"}, attributionChildNames(out.documentElement().child("identification")));
+}
+
+TEST(PlacesANewEncodingBetweenTheCreatorAndTheSource, Attribution)
+{
+    const Document doc = parseAttributionTestScore(R"(<score-partwise version="4.0">
+  <identification>
+    <creator type="composer">Clara Schumann</creator>
+    <rights>Public domain</rights>
+    <source>Autograph manuscript</source>
+    <miscellaneous><miscellaneous-field name="note">x</miscellaneous-field></miscellaneous>
+  </identification>
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1"/></part>
+</score-partwise>)");
+
+    mx::xml::Document out;
+    serializeWithAttribution(doc, out);
+
+    CHECK_EQUAL(std::string{"creator rights encoding source miscellaneous"},
+                attributionChildNames(out.documentElement().child("identification")));
+    CHECK(countSoftware(out.documentElement(), mxSoftwareAttribution()) == 1);
+}
+
+TEST(StampsATimewiseScore, Attribution)
+{
+    const Document doc = parseAttributionTestScore(R"(<score-timewise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <measure number="1"><part id="P1"/></measure>
+</score-timewise>)");
+
+    mx::xml::Document out;
+    serializeWithAttribution(doc, out);
+
+    CHECK_EQUAL(std::string{"identification part-list measure"}, attributionChildNames(out.documentElement()));
+    CHECK(countSoftware(out.documentElement(), mxSoftwareAttribution()) == 1);
 }
