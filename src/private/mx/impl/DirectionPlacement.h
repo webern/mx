@@ -5,6 +5,7 @@
 #pragma once
 
 #include "mx/api/DirectionData.h"
+#include "mx/api/StaffData.h"
 #include "mx/impl/VoicePass.h"
 
 #include <cstddef>
@@ -29,29 +30,46 @@
 // the last note there that starts before its tick, and DirectionWriter gives it an <offset> that
 // reaches the tick. If the first pass does not have such a note, it goes to the end of the staff.
 //
-// Grace notes do not take up time, so a run of grace notes and the main note after it share a tick,
-// and a direction belongs to the next note written after it. A slot also says how many grace groups
-// of its pass at its tick come before the direction. A grace group is a grace note on its own or a
-// grace chord. A direction that names a grace note (DirectionData::beforeGraceNote) goes to the pass
-// that writes that voice's grace notes, just before the one it names. Any other direction comes
-// after every grace note at its tick: the search above starts at the last pass with grace notes at
-// the tick, and the direction comes after that pass's grace notes. A name that does not match a
-// grace note of the staff is ignored.
+// Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
+// A slot also says how many grace groups of its pass at its tick are written before the direction.
+// A grace group is a grace note on its own or a grace chord. A direction with a grace note position
+// (DirectionData::graceNotePosition) goes to the pass that writes that voice's grace notes, after as
+// many of them as the position says, or after the last one when it says more. Any other direction,
+// and one whose position names a voice without grace notes at its tick, has its pass chosen as
+// above and comes after every grace group of that pass at the tick.
 //
 // A direction is never written in an earlier pass than a direction before it that starts or stops
 // the same kind of line, because SpannerResolver numbers lines in the order of the staff's
-// directions. Nor is it written in an earlier pass than a direction before it at the same tick,
-// because a reader keeps such directions in the order it finds them. When the first choice breaks
-// one of these rules, the direction looks again, starting at the latest pass that those earlier
-// directions use, and the grace note it names is ignored if its pass is earlier. If none of those
-// passes reaches its tick, it goes to the end of the staff. For the same reasons, a direction in the
-// same pass and at the same tick as such an earlier direction comes after at least as many of the
-// pass's grace notes as that direction does.
+// directions. A direction without a grace note position is also never written in an earlier pass
+// than a direction before it at the same tick that has none either, because a reader keeps such
+// directions in the order it finds them. When the first choice breaks one of these rules, the
+// direction looks again, starting at the latest pass that those earlier directions use, as if it
+// had no grace note position. If none of those passes reaches its tick, it goes to the end of the
+// staff. For the same reasons, a direction in the same pass and at the same tick as such an earlier
+// direction comes after at least as many of the pass's grace groups as that direction does. A grace
+// note position that these rules move is reported by MeasureWriter, and so is one it cannot keep for
+// another reason.
 
 namespace mx
 {
 namespace impl
 {
+// Why a direction is not written at its grace note position (DirectionData::graceNotePosition).
+enum class GraceNotePositionAdjustment
+{
+    // The direction is written at its position, or it does not have one.
+    none,
+    // The position counts more grace notes than its voice has at the tick, or fewer than none. The
+    // direction is written after the last one, or before the first.
+    clamped,
+    // The position names a voice without grace notes at the tick. The direction is written as if it
+    // did not have a position.
+    unmatched,
+    // A direction before it in the staff's list starts or stops the same kind of line and is written
+    // later, so this one is written after it.
+    lineOrder
+};
+
 // The place in a staff's stream where one direction is written.
 struct DirectionSlot
 {
@@ -66,12 +84,21 @@ struct DirectionSlot
 
     // How many grace groups of the pass at tick are written before the direction.
     int graces = 0;
+
+    // Why the direction is not written at its grace note position, if it is not.
+    GraceNotePositionAdjustment adjustment = GraceNotePositionAdjustment::none;
 };
 
 // Chooses a slot for each of a staff's directions, in their order, as the top of this file
 // describes. inPasses are the passes that makeVoicePasses gives the staff.
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses);
+
+// Clears each grace note position of the staff's directions that does not change where any
+// direction is written: a direction after the last grace note of a run that it would follow anyway.
+// The reader gives a position to every direction next to a grace note, and this leaves the position
+// only where it matters, so a direction written without one reads back without one.
+void clearUnneededGraceNotePositions(api::StaffData &ioStaff);
 
 // True when inNote is a grace note that starts a grace group: a grace note on its own, or the first
 // note of a grace chord. inPrevious is the note written just before it, or nullptr.

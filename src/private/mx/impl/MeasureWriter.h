@@ -8,6 +8,7 @@
 #include "mx/api/MeasureData.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/impl/Converter.h"
+#include "mx/impl/DirectionPlacement.h"
 #include "mx/impl/MeasureCursor.h"
 #include "mx/impl/MeasureStyleFunctions.h"
 #include "mx/impl/PropertiesWriter.h"
@@ -18,6 +19,7 @@
 #include <list>
 #include <optional>
 #include <sstream>
+#include <vector>
 
 namespace mx
 {
@@ -201,6 +203,10 @@ class MeasureWriter
 
     // Reports a mid-measure key whose staff is dropped because it is written for all staves.
     void reportMidMeasureKeyStaff() const;
+    // Reports each direction of the staff that placeDirections does not write at its grace note
+    // position.
+    void reportGraceNotePositionAdjustments(const api::StaffData &inStaff,
+                                            const std::vector<DirectionSlot> &inSlots) const;
     std::unique_ptr<PropertiesWriter> myPropertiesWriter;
     const Converter myConverter;
     std::vector<api::BarlineData>::const_iterator myBarlinesIter;

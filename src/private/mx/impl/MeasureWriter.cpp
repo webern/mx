@@ -127,6 +127,45 @@ void MeasureWriter::reportMidMeasureKeyStaff() const
     }
 }
 
+void MeasureWriter::reportGraceNotePositionAdjustments(const api::StaffData &inStaff,
+                                                       const std::vector<DirectionSlot> &inSlots) const
+{
+    for (std::size_t index = 0; index < inSlots.size(); ++index)
+    {
+        const auto adjustment = inSlots.at(index).adjustment;
+        if (adjustment == GraceNotePositionAdjustment::none)
+        {
+            continue;
+        }
+        const auto &direction = inStaff.directions.at(index);
+        auto location = measureLocation(myHistory.getCursor());
+        location.staffIndex = myHistory.getCursor().staffIndex;
+        location.tickTimePosition = direction.tickTimePosition;
+        std::string message;
+        switch (adjustment)
+        {
+        case GraceNotePositionAdjustment::clamped:
+            message = "a direction's grace note position counts " +
+                      std::to_string(direction.graceNotePosition->gracesBefore) +
+                      " grace notes before it, more than its voice has or fewer than none; it is written at the "
+                      "nearest place its voice has";
+            break;
+        case GraceNotePositionAdjustment::unmatched:
+            message = "a direction's grace note position names a voice without grace notes at its tick; it is "
+                      "written as if it did not have a grace note position";
+            break;
+        case GraceNotePositionAdjustment::lineOrder:
+            message = "a direction is written after its grace note position, because a direction before it in "
+                      "the list starts or stops the same kind of line and is written later";
+            break;
+        case GraceNotePositionAdjustment::none:
+            break;
+        }
+        myScoreWriter.getDiagnostics().report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
+                                              std::move(location), std::move(message));
+    }
+}
+
 void MeasureWriter::writeMeasureGlobals()
 {
     if (myMeasureData.number.size() > 0)
@@ -512,6 +551,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     // The last list is for the end of the staff. Each list is in the order it is written.
     const auto passes = makeVoicePasses(inStaff);
     const auto slots = placeDirections(inStaff.directions, passes);
+    reportGraceNotePositionAdjustments(inStaff, slots);
     std::vector<std::vector<SlottedDirection>> passDirections(passes.size() + 1);
     for (std::size_t index = 0; index < slots.size(); ++index)
     {

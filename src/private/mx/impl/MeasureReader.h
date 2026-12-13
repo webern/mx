@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 namespace mx
@@ -86,8 +87,24 @@ class MeasureReader
     mutable int myPreviousNoteBucketStaffIndex;
 
     // For each staff, how many of its directions were read before the last <note>. The ones after
-    // that count were written since then, and the next <note> is the note they belong to.
+    // that count were written since then, just before the next <note>.
     mutable std::vector<std::size_t> myDirectionCountsAtLastNote;
+
+    // For each staff, how many of its directions were read before the last element of the measure.
+    // The ones after that count were written by that element.
+    mutable std::vector<std::size_t> myDirectionCountsAtLastElement;
+
+    // The last note read, when it is a grace note and no <backup> or <forward> came after it: its
+    // staff, its voice bucket, its tick, and how many grace groups of the voice at that tick it ends.
+    struct ReadGraceNote
+    {
+        int staff = 0;
+        int voice = 0;
+        int tick = 0;
+        int gracesThrough = 0;
+    };
+
+    mutable std::optional<ReadGraceNote> myLastGraceNote;
 
     // The notes of one staff between two <backup>s are split into voices by the text of their
     // <voice> element (see findVoiceBucket). A group is one such voice: the <voice> text that
@@ -162,8 +179,11 @@ class MeasureReader
     int findVoiceBucket(int staff, bool isChordContinuation, const std::string &voiceText) const;
     void insertNoteData(api::NoteData &&noteData, int staff, int voice, const std::string &voiceLabel) const;
     void insertClef(api::ClefData &&clefData, int staff) const;
-    void tieDirectionsToNote(const api::NoteData &inNoteData, int inStaff, int inVoice) const;
-    static void renumberGraceNoteRefs(api::StaffData &staff, const std::map<int, int> &inNewVoiceKeys);
+    int countGraceGroupsBefore(const api::NoteData &inNoteData, int inStaff, int inVoice) const;
+    void positionDirectionsBeforeGraceNote(const api::NoteData &inNoteData, int inStaff, int inVoice,
+                                           int inGracesBefore) const;
+    void positionDirectionsAfterGraceNote() const;
+    static void renumberGraceNotePositions(api::StaffData &staff, const std::map<int, int> &inNewVoiceKeys);
     void consolidateVoicesForAllStaves() const;
     void dropRedundantVoiceLabels() const;
     void takeUserRequestedVoiceNumbers(api::StaffData &staff) const;

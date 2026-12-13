@@ -19,8 +19,8 @@
 // without its grace notes. Both have to come back unchanged. When they do and the score itself does
 // not, the difference comes from where the directions stand among the grace notes.
 //
-// The grace note each direction belongs to (DirectionData::beforeGraceNote) is also read twice: from
-// the source, and from the file mx writes. The two readings have to agree.
+// Where each direction stands among the grace notes (DirectionData::graceNotePosition) is also read
+// twice: from the source, and from the file mx writes. The two readings have to agree.
 //
 // Two grace chords in a row are left out: mx::api marks every note of a chord with isChord, so it
 // cannot tell two grace chords in a row from one, and such a run does not round-trip even without
@@ -447,9 +447,10 @@ inline std::string score(const Case &inCase, Leave inLeave)
            measure + "</measure></part></score-partwise>";
 }
 
-// The grace note each direction of the score belongs to, in the order of the staff's directions:
-// its tick, and the voice and index of the grace note, or "-" when it does not name one.
-inline std::string graceNoteRefs(const mx::api::ScoreData &inScore)
+// Where each direction of the score stands among the grace notes, in the order of the staff's
+// directions: its tick, and the voice and the number of grace notes before it, or "-" when it does
+// not have a grace note position.
+inline std::string graceNotePositions(const mx::api::ScoreData &inScore)
 {
     std::string result;
     for (const auto &part : inScore.parts)
@@ -461,10 +462,10 @@ inline std::string graceNoteRefs(const mx::api::ScoreData &inScore)
                 for (const auto &direction : staff.directions)
                 {
                     result += " " + std::to_string(direction.tickTimePosition) + ":";
-                    if (direction.beforeGraceNote.has_value())
+                    if (direction.graceNotePosition.has_value())
                     {
-                        result += "{" + std::to_string(direction.beforeGraceNote->voice) + "," +
-                                  std::to_string(direction.beforeGraceNote->index) + "}";
+                        result += "{" + std::to_string(direction.graceNotePosition->voice) + "," +
+                                  std::to_string(direction.graceNotePosition->gracesBefore) + "}";
                     }
                     else
                     {
@@ -479,10 +480,10 @@ inline std::string graceNoteRefs(const mx::api::ScoreData &inScore)
 
 // Sends the score through the api round trip and compares the written <part> with the source <part>
 // the way the corpus round trip does. Empty when they compare equal, otherwise what differs and the
-// written measure. When outGraceNoteRefs is given, it is set to the empty string when reading the
-// written file gives the same grace notes for the directions as reading the source, and otherwise
-// to both readings.
-inline std::string roundTripDifference(const std::string &inXml, std::string *outGraceNoteRefs = nullptr)
+// written measure. When outGraceNotePositions is given, it is set to the empty string when reading the
+// written file gives the directions the same grace note positions as reading the source, and
+// otherwise to both readings.
+inline std::string roundTripDifference(const std::string &inXml, std::string *outGraceNotePositions = nullptr)
 {
     std::istringstream source{inXml};
     auto docResult = mx::api::MusicXml::fromStream(source);
@@ -505,15 +506,17 @@ inline std::string roundTripDifference(const std::string &inXml, std::string *ou
     {
         return "writeToStream failed";
     }
-    if (outGraceNoteRefs != nullptr)
+    if (outGraceNotePositions != nullptr)
     {
         std::istringstream writtenStream{written.str()};
         auto rereadDoc = mx::api::MusicXml::fromStream(writtenStream);
         const auto reread = rereadDoc.ok() ? mx::api::getScore(std::move(rereadDoc).value())
                                            : mx::api::Result<mx::api::ScoreData>{rereadDoc.error()};
-        const std::string sourceRefs = graceNoteRefs(scoreResult.value());
-        const std::string rereadRefs = reread.ok() ? graceNoteRefs(reread.value()) : " the written file did not read";
-        *outGraceNoteRefs = sourceRefs == rereadRefs ? "" : "source:" + sourceRefs + "\nwritten:" + rereadRefs;
+        const std::string sourcePositions = graceNotePositions(scoreResult.value());
+        const std::string rereadPositions =
+            reread.ok() ? graceNotePositions(reread.value()) : " the written file did not read";
+        *outGraceNotePositions =
+            sourcePositions == rereadPositions ? "" : "source:" + sourcePositions + "\nwritten:" + rereadPositions;
     }
 
     mxpugi::xml_document expected;
@@ -665,9 +668,9 @@ inline void checkCases(const std::vector<Case> &inCases)
         CHECK_EQUAL(std::string{}, withoutGraceNotes);
         if (withoutDirections.empty() && withoutGraceNotes.empty())
         {
-            std::string graceNoteRefDifference;
-            CHECK_EQUAL(std::string{}, roundTripDifference(score(c, Leave::nothing), &graceNoteRefDifference));
-            CHECK_EQUAL(std::string{}, graceNoteRefDifference);
+            std::string graceNotePositionDifference;
+            CHECK_EQUAL(std::string{}, roundTripDifference(score(c, Leave::nothing), &graceNotePositionDifference));
+            CHECK_EQUAL(std::string{}, graceNotePositionDifference);
         }
     }
 }
