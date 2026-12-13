@@ -25,8 +25,10 @@ namespace impl
 class ScoreWriter
 {
   public:
-    ScoreWriter(const api::ScoreData &inScoreData, DiagnosticsContext diagnostics = {});
+    ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnostics = {});
 
+    // Builds the core score. The result is moved out to the caller rather than copied, so each call
+    // builds the score again from the start.
     core::ScorePartwise getScorePartwise() const;
 
     inline const api::ScoreData &getScoreData() const

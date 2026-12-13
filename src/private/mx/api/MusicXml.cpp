@@ -382,27 +382,28 @@ const core::Document &MusicXml::getCoreDocument() const
     return myImpl->document;
 }
 
-Result<MusicXml> fromScore(const ScoreData &score)
+Result<MusicXml> fromScore(ScoreData score)
 {
     Diagnostics diagnostics;
-    return fromScore(score, diagnostics);
+    return fromScore(std::move(score), diagnostics);
 }
 
-Result<MusicXml> fromScore(const ScoreData &score, Diagnostics &diagnostics)
+Result<MusicXml> fromScore(ScoreData score, Diagnostics &diagnostics)
 {
     try
     {
+        const bool isTimewise = score.musicXmlType == "timewise";
+        const bool writeMxVersion = score.encoding.writeMxVersion;
         const impl::DiagnosticsContext context{diagnostics};
-        impl::ScoreWriter writer{score, context};
+        impl::ScoreWriter writer{std::move(score), context};
         core::ScorePartwise scorePartwise = writer.getScorePartwise();
 
-        if (score.musicXmlType == "timewise")
+        if (isTimewise)
         {
-            return MusicXml{core::Document{impl::partwiseTimewise(scorePartwise, context)},
-                            score.encoding.writeMxVersion};
+            return MusicXml{core::Document{impl::partwiseTimewise(scorePartwise, context)}, writeMxVersion};
         }
 
-        return MusicXml{core::Document{std::move(scorePartwise)}, score.encoding.writeMxVersion};
+        return MusicXml{core::Document{std::move(scorePartwise)}, writeMxVersion};
     }
     catch (const impl::WriteRefusal &refusal)
     {

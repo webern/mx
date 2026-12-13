@@ -126,6 +126,27 @@ TEST(intoScoreConsumesDocument, MusicXml)
 
 T_END
 
+TEST(fromScoreWritesTheSameDocumentWhetherCopiedOrMoved, MusicXml)
+{
+    const auto score = loadDichterliebe();
+    REQUIRE(!score.parts.empty());
+
+    auto copied = fromScore(score);
+    REQUIRE(copied.ok());
+    std::ostringstream copiedXml;
+    REQUIRE(std::move(copied).value().writeToStream(copiedXml).ok());
+
+    auto movable = score;
+    auto moved = fromScore(std::move(movable));
+    REQUIRE(moved.ok());
+    std::ostringstream movedXml;
+    REQUIRE(std::move(moved).value().writeToStream(movedXml).ok());
+
+    CHECK_EQUAL(copiedXml.str(), movedXml.str());
+}
+
+T_END
+
 // --- Golden metadata extraction ---------------------------------------------
 // Pins the reader against a frozen reference file. The corpus survival tests
 // only assert "loads without crashing"; these assert the actual values.
