@@ -1018,3 +1018,26 @@ synthetic/group-name-display.3.0.xml
 # of a part's displayed name and abbreviation.
 synthetic/part-abbreviation-display.3.0.xml
 synthetic/part-name-display.3.0.xml
+
+# Directions next to grace notes (#625). A direction belongs to the next note in its voice, so a
+# dynamic written between the last grace note and the main note belongs to the main note, and one
+# written before the grace notes belongs to the first of them. Each file is cut down from measures
+# of a corpus file that fails the round trip for other reasons, or of the Finale export attached to
+# #625, keeping only what places the directions. Without their directions, and without their grace
+# notes, every one of these files round-trips.
+#
+# These fail for now: Finale writes the directions after the grace notes, and the writer puts them
+# before the grace notes.
+custom/grace-direction-finale-downbeat.musicxml
+custom/grace-direction-finale-lines.musicxml
+custom/grace-direction-finale-stacked.musicxml
+custom/grace-direction-finale-two-staves.musicxml
+# These pass and have to keep passing. MuseScore and Sibelius write the directions before the grace
+# notes, where the writer puts them too.
+custom/grace-direction-musescore-two-voices.musicxml
+custom/grace-direction-sibelius-before-run.musicxml
+custom/grace-direction-sibelius-wedge.musicxml
+# This one passes even though the writer moves its directions in front of the grace notes. Each
+# of those directions has an <offset>. The comparison counts a direction at the time it sounds,
+# which is not the time of the grace notes, so it allows the move.
+custom/grace-direction-finale-offset.musicxml
