@@ -116,13 +116,23 @@ struct DirectionData
     // A value above n is written as n and a value below 0 as 0, with a warning. A voice without
     // grace notes at this tick is written as if the field were absent, with a warning. Directions
     // that start or stop the same kind of line (wedges, octave shifts, brackets, dashes, pedals) are
-    // written in the order of the staff's directions, and when that order and this field disagree,
-    // the order wins and a warning says so.
+    // written in the order of the staff's directions, unless they have different numbers and one of
+    // them is at a tick with grace notes. When that order and this field disagree, the order wins
+    // and a warning says so.
     //
     // Leave it absent and the direction is written where it would be if there were no grace notes,
     // with the notes of the first voice that has a note starting or ending at its tick, and after
-    // any grace notes of that voice there. Reading a file gives a direction a position only when it
-    // stands among grace notes where it would not be written without one.
+    // any grace notes of that voice there. If that is after the voice's last note and the next
+    // voice starts with grace notes at the tick, it is written after those too, so a direction
+    // without a position never stands just before a grace note at its tick.
+    //
+    // Reading a file gives a direction the position that writes it back after as many grace notes
+    // as the file has before it, keeping the place just before or after a grace note when it can,
+    // and leaves it absent when that is enough. Some places in a file cannot be written back, for
+    // example a direction after one voice's grace notes and before another's when the file has the
+    // voices in another order. Reading such a file chooses a position that writes the direction
+    // without a warning, as close to its place as it can. Directions at one tick can also come back
+    // in another order after writing and reading, though each is written in the same place.
     //
     // This says where the direction is written, not which voice it belongs to: the voice field
     // above is the <voice> the direction names, and it can name another voice.

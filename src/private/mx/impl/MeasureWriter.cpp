@@ -156,7 +156,7 @@ void MeasureWriter::reportGraceNotePositionAdjustments(const api::StaffData &inS
             break;
         case GraceNotePositionAdjustment::lineOrder:
             message = "a direction is written after its grace note position, because a direction before it in "
-                      "the list starts or stops the same kind of line and is written later";
+                      "the list starts or stops a line of the same kind and number and is written later";
             break;
         case GraceNotePositionAdjustment::none:
             break;

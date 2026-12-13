@@ -77,6 +77,7 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <numeric>
 #include <set>
 
 namespace mx
@@ -233,6 +234,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     myPreviousNoteBucketStaffIndex = -1;
     myDirectionCountsAtLastNote.assign(myOutMeasureData.staves.size(), 0);
     myDirectionCountsAtLastElement.assign(myOutMeasureData.staves.size(), 0);
+    myDirectionFilePlaces.assign(myOutMeasureData.staves.size(), {});
     myLastGraceNote.reset();
     myVoiceGroups.clear();
     myNextVoiceBucket = 0;
@@ -296,16 +298,32 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     // A file can write a later clef or direction in one voice's stream and an earlier one after a
     // <backup> into another voice, so they are put in tick order here. Two at one tick keep the order
     // they were written in.
-    for (auto &staff : myOutMeasureData.staves)
+    // Where the file has each direction moves with it.
+    for (std::size_t staffIndex = 0; staffIndex < myOutMeasureData.staves.size(); ++staffIndex)
     {
+        auto &staff = myOutMeasureData.staves.at(staffIndex);
         std::stable_sort(staff.clefs.begin(), staff.clefs.end(),
                          [](const api::ClefData &inLeft, const api::ClefData &inRight) {
                              return inLeft.tickTimePosition < inRight.tickTimePosition;
                          });
-        std::stable_sort(staff.directions.begin(), staff.directions.end(),
-                         [](const api::DirectionData &inLeft, const api::DirectionData &inRight) {
-                             return inLeft.tickTimePosition < inRight.tickTimePosition;
-                         });
+        auto &places = myDirectionFilePlaces.at(staffIndex);
+        places.resize(staff.directions.size());
+        std::vector<std::size_t> order(staff.directions.size());
+        std::iota(order.begin(), order.end(), std::size_t{0});
+        std::stable_sort(order.begin(), order.end(), [&staff](std::size_t inLeft, std::size_t inRight) {
+            return staff.directions.at(inLeft).tickTimePosition < staff.directions.at(inRight).tickTimePosition;
+        });
+        std::vector<api::DirectionData> directions;
+        std::vector<DirectionFilePlace> sortedPlaces;
+        directions.reserve(order.size());
+        sortedPlaces.reserve(order.size());
+        for (const auto index : order)
+        {
+            directions.push_back(std::move(staff.directions.at(index)));
+            sortedPlaces.push_back(places.at(index));
+        }
+        staff.directions = std::move(directions);
+        places = std::move(sortedPlaces);
     }
 
     // The same goes for middle barlines, which a file can write in any voice of any staff. They are
@@ -333,9 +351,9 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     }
 
     consolidateVoicesForAllStaves();
-    for (auto &staff : myOutMeasureData.staves)
+    for (std::size_t staffIndex = 0; staffIndex < myOutMeasureData.staves.size(); ++staffIndex)
     {
-        clearUnneededGraceNotePositions(staff);
+        chooseGraceNotePositions(myOutMeasureData.staves.at(staffIndex), myDirectionFilePlaces.at(staffIndex));
     }
     applyMeasureStyleEvents(std::move(myMeasureStyleEvents), myOutMeasureData.staves, myCurrentCursor.openMeasureStyles,
                             myDiagnostics, measureOnlyLocation(myCurrentCursor));
@@ -663,18 +681,46 @@ void MeasureReader::positionDirectionsBeforeGraceNote(const api::NoteData &inNot
     }
 }
 
+// The number of grace groups at inTick that the voices of the staff hold so far.
+int MeasureReader::countGraceGroupsAt(const api::StaffData &inStaff, int inTick)
+{
+    int count = 0;
+    for (const auto &voice : inStaff.voices)
+    {
+        const auto &notes = voice.second.notes;
+        for (std::size_t index = 0; index < notes.size(); ++index)
+        {
+            const api::NoteData *previous = index == 0 ? nullptr : &notes.at(index - 1);
+            if (notes.at(index).tickTimePosition == inTick && isGraceGroupStart(previous, notes.at(index)))
+            {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
 // A direction written just after a grace note at its own tick, on the note's staff, is given the
 // place after that grace note, unless positionDirectionsBeforeGraceNote finds a grace note after it
 // too. A <backup> or a <forward> between them, or a note that is not a grace note, leaves it
 // without a place. The voice of a place is a voice bucket until consolidateVoicesForAllStaves
-// renumbers the voices and the places with them. clearUnneededGraceNotePositions then clears the
-// places that do not change where a direction is written.
+// renumbers the voices and the places with them. Each direction also records where the file has it
+// (DirectionFilePlace), from which chooseGraceNotePositions decides the position it keeps.
 void MeasureReader::positionDirectionsAfterGraceNote() const
 {
     for (std::size_t staffIndex = 0; staffIndex < myOutMeasureData.staves.size(); ++staffIndex)
     {
+        const auto &staff = myOutMeasureData.staves.at(staffIndex);
         auto &directions = myOutMeasureData.staves.at(staffIndex).directions;
         auto &countAtLastElement = myDirectionCountsAtLastElement.at(staffIndex);
+        auto &places = myDirectionFilePlaces.at(staffIndex);
+        for (std::size_t index = places.size(); index < directions.size(); ++index)
+        {
+            const auto &direction = directions.at(index);
+            const int time = direction.tickTimePosition + direction.offset.value_or(0);
+            places.push_back(DirectionFilePlace{countGraceGroupsAt(staff, direction.tickTimePosition),
+                                                countGraceGroupsAt(staff, time), static_cast<int>(index)});
+        }
         if (myLastGraceNote.has_value() && static_cast<std::size_t>(myLastGraceNote->staff) == staffIndex)
         {
             for (auto direction = directions.begin() + static_cast<std::ptrdiff_t>(countAtLastElement);

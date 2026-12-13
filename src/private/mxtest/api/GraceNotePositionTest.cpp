@@ -161,24 +161,11 @@ inline ScoreData readBack(const ScoreData &inScore)
 
 // The grace note position of each direction read back from the written file, in the order of the
 // staff's directions: the voice and the number of grace notes before it, or "-" without one.
+inline std::string positionsOf(const ScoreData &inScore);
+
 inline std::string positionsReadBack(const ScoreData &inScore)
 {
-    std::string result;
-    const auto read = readBack(inScore);
-    for (const auto &direction : directionsOf(read))
-    {
-        result += result.empty() ? "" : " ";
-        if (direction.graceNotePosition.has_value())
-        {
-            result += "{" + std::to_string(direction.graceNotePosition->voice) + "," +
-                      std::to_string(direction.graceNotePosition->gracesBefore) + "}";
-        }
-        else
-        {
-            result += "-";
-        }
-    }
-    return result;
+    return positionsOf(readBack(inScore));
 }
 
 // The warnings written for the score's grace note positions, each as its tick and its message.
@@ -201,6 +188,46 @@ inline std::vector<std::pair<int, std::string>> positionWarnings(const ScoreData
         }
     }
     return warnings;
+}
+
+// A score with one part of one measure in 2/4, one division to the quarter unless inDivisions says
+// otherwise, holding inMeasure.
+inline ScoreData fromMeasure(const std::string &inMeasure, int inDivisions = 1)
+{
+    return mxtest::fromXml(R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>)" +
+                           std::to_string(inDivisions) +
+                           R"(</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>)" +
+                           inMeasure +
+                           R"(
+    </measure>
+  </part>
+</score-partwise>)");
+}
+
+// The grace note position of each of the score's directions: the voice and the number of grace
+// notes before it, or "-" without one.
+inline std::string positionsOf(const ScoreData &inScore)
+{
+    std::string result;
+    for (const auto &direction : directionsOf(inScore))
+    {
+        result += result.empty() ? "" : " ";
+        if (direction.graceNotePosition.has_value())
+        {
+            result += "{" + std::to_string(direction.graceNotePosition->voice) + "," +
+                      std::to_string(direction.graceNotePosition->gracesBefore) + "}";
+        }
+        else
+        {
+            result += "-";
+        }
+    }
+    return result;
 }
 } // namespace graceNotePositionTest
 
@@ -490,6 +517,77 @@ TEST(positionFollowsVoiceNumber, GraceNotePosition)
     REQUIRE(staff.directions.size() == 2);
     CHECK(staff.directions.at(0).graceNotePosition == std::optional<mx::api::GraceNotePosition>{{2, 1}});
     CHECK(!staff.directions.at(1).graceNotePosition.has_value());
+}
+
+T_END
+
+// Two wedges with different numbers are two lines that cannot be taken for each other, so the order
+// in which they are written does not matter. The second voice's diminuendo starts before its grace
+// note and is written there. The first voice's crescendo, listed before it, still stops at the end
+// of the first voice, ahead of the <backup>.
+TEST(linesWithOtherNumbersKeepTheirPlaces, GraceNotePosition)
+{
+    using namespace graceNotePositionTest;
+    const auto read = fromMeasure(R"(
+      <direction><direction-type><wedge type="crescendo" number="1"/></direction-type></direction>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note>
+      <direction><direction-type><wedge type="stop" number="1"/></direction-type></direction>
+      <backup><duration>2</duration></backup>
+      <direction><direction-type><wedge type="diminuendo" number="2"/></direction-type></direction>
+      <note><grace/><pitch><step>D</step><octave>5</octave></pitch><voice>2</voice><type>eighth</type></note>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>
+      <direction><direction-type><wedge type="stop" number="2"/></direction-type></direction>)");
+    CHECK_EQUAL("- {1,0} - -", positionsOf(read));
+    CHECK_EQUAL("crescendo nC stop back diminuendo gD nF stop", layout(read));
+    CHECK(positionWarnings(read).empty());
+}
+
+T_END
+
+// The second voice's stream comes first in this file, so its grace note C comes before the first
+// voice's crescendo. Only a position in the second voice writes the crescendo after C, but then its
+// stop, before the first voice's grace note D, would be written after its own start in the second
+// voice, away from its place. The crescendo gets no position instead: the file is written in voice
+// order, without a warning, and the stop stays before D.
+TEST(readPositionDoesNotMoveOtherDirections, GraceNotePosition)
+{
+    using namespace graceNotePositionTest;
+    const auto read = fromMeasure(R"(
+      <note><grace/><pitch><step>C</step><octave>5</octave></pitch><voice>2</voice><type>eighth</type></note>
+      <note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type></note>
+      <backup><duration>2</duration></backup>
+      <direction><direction-type><wedge type="crescendo"/></direction-type></direction>
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+      <direction><direction-type><wedge type="stop"/></direction-type></direction>
+      <note><grace/><pitch><step>D</step><octave>5</octave></pitch><voice>1</voice><type>eighth</type></note>
+      <note><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>)");
+    CHECK_EQUAL("- {0,0}", positionsOf(read));
+    CHECK_EQUAL("crescendo nE stop gD nF back gC nG", layout(read));
+    CHECK(positionWarnings(read).empty());
+    CHECK(directionsOf(readBack(read)) == directionsOf(read));
+}
+
+T_END
+
+// The forte is listed first because its tick comes first, but its <offset> moves it to beat 2, where
+// the piano is, and the file has the piano first. The piano keeps its place in the first voice,
+// ahead of the forte, instead of moving in front of the second voice's grace note C.
+TEST(sameTimeKeepsTheOrderOfTheFile, GraceNotePosition)
+{
+    using namespace graceNotePositionTest;
+    const auto read = fromMeasure(R"(
+      <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>
+      <note><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
+      <direction><direction-type><dynamics><p/></dynamics></direction-type></direction>
+      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>
+      <backup><duration>2</duration></backup>
+      <direction><direction-type><dynamics><f/></dynamics></direction-type><offset>1</offset></direction>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>eighth</type></note>
+      <note><grace/><pitch><step>C</step><octave>5</octave></pitch><voice>2</voice><type>eighth</type></note>
+      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>eighth</type></note>)",
+                                  2);
+    CHECK_EQUAL("- -", positionsOf(read));
+    CHECK_EQUAL("nE nD p nC back f nD gC nF", layout(read));
 }
 
 T_END
