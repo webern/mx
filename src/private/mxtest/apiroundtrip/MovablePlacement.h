@@ -39,6 +39,8 @@ namespace apiroundtrip
 // - Both measures reach the same furthest position, so the measure keeps its length.
 // - A movable element does not move past an element that takes no time at its own time, such as a
 //   grace note or a mid-measure <barline>, because which side of it the element is on can matter.
+//   For a <direction> with an <offset>, that is the time where it sounds and also the position
+//   where it is written on either side.
 // - In a part with more than one staff, a direction that moves names its <staff>, and a clef or
 //   staff-details change that moves has a number.
 //
