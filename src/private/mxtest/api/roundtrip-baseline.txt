@@ -1026,18 +1026,15 @@ synthetic/part-name-display.3.0.xml
 # #625, keeping only what places the directions. Without their directions, and without their grace
 # notes, every one of these files round-trips.
 #
-# These fail for now: Finale writes the directions after the grace notes, and the writer puts them
-# before the grace notes.
+# Finale writes the directions after the grace notes.
 custom/grace-direction-finale-downbeat.musicxml
 custom/grace-direction-finale-lines.musicxml
 custom/grace-direction-finale-stacked.musicxml
 custom/grace-direction-finale-two-staves.musicxml
-# These pass and have to keep passing. MuseScore and Sibelius write the directions before the grace
-# notes, where the writer puts them too.
+# MuseScore and Sibelius write the directions before the grace notes.
 custom/grace-direction-musescore-two-voices.musicxml
 custom/grace-direction-sibelius-before-run.musicxml
 custom/grace-direction-sibelius-wedge.musicxml
-# This one passes even though the writer moves its directions in front of the grace notes. Each
-# of those directions has an <offset>. The comparison counts a direction at the time it sounds,
-# which is not the time of the grace notes, so it allows the move.
+# Each direction after the grace notes has an <offset>, so it sounds at another time than they do.
+# It still has to stay after them.
 custom/grace-direction-finale-offset.musicxml

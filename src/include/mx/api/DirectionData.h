@@ -23,12 +23,13 @@ namespace api
 // A place among the grace notes of one voice at one moment of a staff: after how many of them.
 struct GraceNotePosition
 {
-    // The voice whose grace notes these are: its key in the voices of the staff that holds the
-    // direction (StaffData::voices).
+    // The voice whose grace notes these are: its index in StaffData::voices, on the staff that
+    // holds the direction.
     int voice;
 
-    // How many of the voice's grace notes at the direction's tick come before the direction. 0 is
-    // before the first one, and the number of grace notes there is after the last one.
+    // How many of the voice's grace notes at the direction's tick come before the direction. With
+    // three grace notes, 0 is before the first, 1 is between the first and the second, and 3 is
+    // after the last.
     int gracesBefore;
 
     GraceNotePosition() : voice{0}, gracesBefore{0}

@@ -395,9 +395,9 @@ TEST(lineOrderWinsOverPosition, GraceNotePosition)
 
 T_END
 
-// The grace notes are in the second voice. The position names that voice by its key, while each
-// direction's own <voice> can name either voice: the position says where the direction is written,
-// not which voice it belongs to. The positions survive read, write and read.
+// The grace notes are in the second voice. The position names that voice by its index in
+// StaffData::voices, while each direction's own <voice> can name either voice: the position says
+// where the direction is written, not which voice it belongs to. The positions survive read, write and read.
 TEST(secondVoiceReadWriteRead, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
