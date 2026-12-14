@@ -16,8 +16,12 @@
 #include <unistd.h>
 #elif defined(__APPLE__)
 #include <array>
+#include <atomic>
+#include <csignal>
 #include <cstddef>
+#include <cstdlib>
 #include <dlfcn.h>
+#include <signal.h>
 #include <unistd.h>
 #endif
 
@@ -248,6 +252,119 @@ constexpr std::array<const char *, 4> kInstructionCounterEventNames{
     "INST_RETIRED.ANY",
 };
 
+// While mxbench holds the counters, the settings it changed are system-wide:
+// they stay changed if the process ends without its destructors running,
+// such as on Ctrl-C, a crash or std::exit. So, for as long as it holds them,
+// it also hands them back from signal handlers and from an atexit function.
+// A signal handler may only do what is async-signal-safe, so what it needs is
+// kept here, in plain globals and a lock-free atomic, and it does no more
+// than make the three kperf calls, which are thin wrappers over sysctl.
+InstructionCounterKpcForceAllCountersSet gInstructionCounterRestoreForce = nullptr;
+InstructionCounterKpcSetCounting gInstructionCounterRestoreCounting = nullptr;
+InstructionCounterKpcSetThreadCounting gInstructionCounterRestoreThreadCounting = nullptr;
+int gInstructionCounterRestoreForceValue = 0;
+
+// 1 while the settings need handing back. Whoever swaps it to 0 does it, so
+// it is done once.
+std::atomic<int> gInstructionCounterRestoreArmed{0};
+static_assert(std::atomic<int>::is_always_lock_free, "the signal handler needs a lock-free flag");
+
+// The signals that end mxbench and can be handled: the ones a user or the
+// system sends to stop it, and the ones a crash raises.
+constexpr std::array<int, 9> kInstructionCounterRestoreSignals{
+    SIGINT, SIGTERM, SIGHUP, SIGQUIT, SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE,
+};
+
+// What each signal did before mxbench took it over.
+std::array<struct sigaction, kInstructionCounterRestoreSignals.size()> gInstructionCounterPreviousActions{};
+std::array<bool, kInstructionCounterRestoreSignals.size()> gInstructionCounterHandled{};
+
+void instructionCounterRestoreSettings()
+{
+    if (gInstructionCounterRestoreArmed.exchange(0) == 1)
+    {
+        gInstructionCounterRestoreCounting(0);
+        gInstructionCounterRestoreThreadCounting(0);
+        gInstructionCounterRestoreForce(gInstructionCounterRestoreForceValue);
+    }
+}
+
+extern "C" void instructionCounterRestoreOnSignal(int signal)
+{
+    instructionCounterRestoreSettings();
+    // Ends the process the way the signal would have without this handler.
+    // The signal is blocked while its handler runs, so it arrives as soon as
+    // the handler returns.
+    std::signal(signal, SIG_DFL);
+    std::raise(signal);
+}
+
+extern "C" void instructionCounterRestoreAtExit()
+{
+    instructionCounterRestoreSettings();
+}
+
+// Call right before changing the settings. previousForce is the value to
+// give kpc_force_all_ctrs_set back.
+void instructionCounterArmRestore(InstructionCounterKpcForceAllCountersSet force,
+                                  InstructionCounterKpcSetCounting counting,
+                                  InstructionCounterKpcSetThreadCounting threadCounting, int previousForce)
+{
+    static const bool atExitRegistered = std::atexit(instructionCounterRestoreAtExit) == 0;
+    (void)atExitRegistered;
+
+    gInstructionCounterRestoreForce = force;
+    gInstructionCounterRestoreCounting = counting;
+    gInstructionCounterRestoreThreadCounting = threadCounting;
+    gInstructionCounterRestoreForceValue = previousForce;
+    gInstructionCounterRestoreArmed.store(1);
+
+    struct sigaction action
+    {
+    };
+
+    action.sa_handler = instructionCounterRestoreOnSignal;
+    sigemptyset(&action.sa_mask);
+    for (std::size_t i = 0; i < kInstructionCounterRestoreSignals.size(); ++i)
+    {
+        struct sigaction &previous = gInstructionCounterPreviousActions[i];
+        gInstructionCounterHandled[i] = false;
+        if (sigaction(kInstructionCounterRestoreSignals[i], nullptr, &previous) != 0)
+        {
+            continue;
+        }
+        // A signal that was being ignored, such as SIGHUP under nohup, stays
+        // ignored.
+        if (!(previous.sa_flags & SA_SIGINFO) && previous.sa_handler == SIG_IGN)
+        {
+            continue;
+        }
+        gInstructionCounterHandled[i] = sigaction(kInstructionCounterRestoreSignals[i], &action, nullptr) == 0;
+    }
+}
+
+// Hands the settings back, when restore is true and they have not been
+// already, and gives the signals back their previous handlers.
+void instructionCounterDisarmRestore(bool restore)
+{
+    if (restore)
+    {
+        instructionCounterRestoreSettings();
+    }
+    else
+    {
+        gInstructionCounterRestoreArmed.store(0);
+    }
+    for (std::size_t i = 0; i < kInstructionCounterRestoreSignals.size(); ++i)
+    {
+        if (gInstructionCounterHandled[i])
+        {
+            sigaction(kInstructionCounterRestoreSignals[i], &gInstructionCounterPreviousActions[i], nullptr);
+            gInstructionCounterHandled[i] = false;
+        }
+    }
+}
+
 struct InstructionCounterPlatform
 {
     void *kperf = nullptr;
@@ -288,9 +405,7 @@ struct InstructionCounterPlatform
     {
         if (counting)
         {
-            setCounting(0);
-            setThreadCounting(0);
-            forceAllCountersSet(previousForceAllCounters);
+            instructionCounterDisarmRestore(true);
         }
         if (kperf)
         {
@@ -481,10 +596,13 @@ InstructionCounter::InstructionCounter() : m_platform{std::make_unique<Instructi
         return;
     }
     // Takes all counters from the operating system, which keeps some for
-    // itself on Apple silicon. The destructor gives them back.
+    // itself on Apple silicon. The destructor gives them back, and so do the
+    // signal handlers and the atexit function if the process ends first.
+    instructionCounterArmRestore(p.forceAllCountersSet, p.setCounting, p.setThreadCounting, p.previousForceAllCounters);
     result = p.forceAllCountersSet(1);
     if (result != 0)
     {
+        instructionCounterDisarmRestore(false);
         m_unavailableReason = instructionCounterFailed("kpc_force_all_ctrs_set", result);
         return;
     }
