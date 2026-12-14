@@ -157,15 +157,18 @@ void selfTestCounter(SelfTestReport &report)
         void *a = selfTestKeep(::operator new(100));
         ::operator delete(a);
         void *b = selfTestKeep(::operator new(50));
-        report.checkTotals(scope.finish(), selfTestTotals(2, 150, 100, 50), "peak is the high-water mark");
+        // Finished first: the order a call's arguments are evaluated in is not fixed,
+        // and building the label allocates.
+        const AllocationTotals totals = scope.finish();
+        report.checkTotals(totals, selfTestTotals(2, 150, 100, 50), "peak is the high-water mark");
         ::operator delete(b);
     }
     {
         void *before = selfTestKeep(::operator new(1000));
         AllocationScope scope;
         ::operator delete(before);
-        report.checkTotals(scope.finish(), selfTestTotals(0, 0, 0, -1000),
-                           "freeing older memory makes retained negative");
+        const AllocationTotals totals = scope.finish();
+        report.checkTotals(totals, selfTestTotals(0, 0, 0, -1000), "freeing older memory makes retained negative");
     }
     {
         AllocationScope scope;
@@ -173,7 +176,8 @@ void selfTestCounter(SelfTestReport &report)
         void *b = selfTestKeep(::operator new[](24));
         ::operator delete[](a);
         ::operator delete[](b, 24);
-        report.checkTotals(scope.finish(), selfTestTotals(2, 64, 64, 0), "array forms");
+        const AllocationTotals totals = scope.finish();
+        report.checkTotals(totals, selfTestTotals(2, 64, 64, 0), "array forms");
     }
     {
         AllocationScope scope;
@@ -212,7 +216,8 @@ void selfTestCounter(SelfTestReport &report)
         auto *values = new std::uint64_t[5]{};
         selfTestKeep(values);
         delete[] values;
-        report.checkTotals(scope.finish(), selfTestTotals(1, 40, 40, 0), "new-expressions");
+        const AllocationTotals totals = scope.finish();
+        report.checkTotals(totals, selfTestTotals(1, 40, 40, 0), "new-expressions");
     }
     {
         // The string's buffer is allocated inside the standard library,
