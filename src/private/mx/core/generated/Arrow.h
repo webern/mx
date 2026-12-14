@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/ArrowChoice.h"
 #include "mx/core/generated/Color.h"

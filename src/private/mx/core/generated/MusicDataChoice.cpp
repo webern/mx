@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MusicDataChoice.h"
 
+#include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -10,256 +11,162 @@
 namespace mx::core
 {
 
-MusicDataChoice::MusicDataChoice() : m_value{std::in_place_index<0>, std::make_unique<Note>()}
+MusicDataChoice::MusicDataChoice()
 {
-}
-
-MusicDataChoice::MusicDataChoice(const MusicDataChoice &other)
-{
-    *this = other;
-}
-
-MusicDataChoice &MusicDataChoice::operator=(const MusicDataChoice &other)
-{
-    switch (other.kind())
-    {
-    case Kind::note:
-        m_value.emplace<0>(std::make_unique<Note>(other.asNote()));
-        break;
-    case Kind::backup:
-        m_value.emplace<1>(std::make_unique<Backup>(other.asBackup()));
-        break;
-    case Kind::forward:
-        m_value.emplace<2>(std::make_unique<Forward>(other.asForward()));
-        break;
-    case Kind::direction:
-        m_value.emplace<3>(std::make_unique<Direction>(other.asDirection()));
-        break;
-    case Kind::attributes:
-        m_value.emplace<4>(std::make_unique<Attributes>(other.asAttributes()));
-        break;
-    case Kind::harmony:
-        m_value.emplace<5>(std::make_unique<Harmony>(other.asHarmony()));
-        break;
-    case Kind::figuredBass:
-        m_value.emplace<6>(std::make_unique<FiguredBass>(other.asFiguredBass()));
-        break;
-    case Kind::print:
-        m_value.emplace<7>(std::make_unique<Print>(other.asPrint()));
-        break;
-    case Kind::sound:
-        m_value.emplace<8>(std::make_unique<Sound>(other.asSound()));
-        break;
-    case Kind::listening:
-        m_value.emplace<9>(std::make_unique<Listening>(other.asListening()));
-        break;
-    case Kind::barline:
-        m_value.emplace<10>(std::make_unique<Barline>(other.asBarline()));
-        break;
-    case Kind::grouping:
-        m_value.emplace<11>(std::make_unique<Grouping>(other.asGrouping()));
-        break;
-    case Kind::link:
-        m_value.emplace<12>(std::make_unique<Link>(other.asLink()));
-        break;
-    case Kind::bookmark:
-        m_value.emplace<13>(std::make_unique<Bookmark>(other.asBookmark()));
-        break;
-    }
-    return *this;
-}
-
-bool MusicDataChoice::operator==(const MusicDataChoice &other) const
-{
-    if (kind() != other.kind())
-    {
-        return false;
-    }
-    switch (kind())
-    {
-    case Kind::note:
-        return asNote() == other.asNote();
-    case Kind::backup:
-        return asBackup() == other.asBackup();
-    case Kind::forward:
-        return asForward() == other.asForward();
-    case Kind::direction:
-        return asDirection() == other.asDirection();
-    case Kind::attributes:
-        return asAttributes() == other.asAttributes();
-    case Kind::harmony:
-        return asHarmony() == other.asHarmony();
-    case Kind::figuredBass:
-        return asFiguredBass() == other.asFiguredBass();
-    case Kind::print:
-        return asPrint() == other.asPrint();
-    case Kind::sound:
-        return asSound() == other.asSound();
-    case Kind::listening:
-        return asListening() == other.asListening();
-    case Kind::barline:
-        return asBarline() == other.asBarline();
-    case Kind::grouping:
-        return asGrouping() == other.asGrouping();
-    case Kind::link:
-        return asLink() == other.asLink();
-    case Kind::bookmark:
-        return asBookmark() == other.asBookmark();
-    }
-    return false;
+    *this = MusicDataChoice::note(Note{});
 }
 
 MusicDataChoice MusicDataChoice::note(Note value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<0>, std::make_unique<Note>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<0>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::backup(Backup value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<1>, std::make_unique<Backup>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::forward(Forward value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<2>, std::make_unique<Forward>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::direction(Direction value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<3>, std::make_unique<Direction>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<3>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::attributes(Attributes value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<4>, std::make_unique<Attributes>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<4>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::harmony(Harmony value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<5>, std::make_unique<Harmony>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<5>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::figuredBass(FiguredBass value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<6>, std::make_unique<FiguredBass>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<6>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::print(Print value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<7>, std::make_unique<Print>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<7>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::sound(Sound value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<8>, std::make_unique<Sound>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<8>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::listening(Listening value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<9>, std::make_unique<Listening>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<9>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::barline(Barline value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<10>, std::make_unique<Barline>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<10>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::grouping(Grouping value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<11>, std::make_unique<Grouping>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<11>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::link(Link value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<12>, std::make_unique<Link>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<12>, std::move(value)}};
 }
 
 MusicDataChoice MusicDataChoice::bookmark(Bookmark value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<13>, std::make_unique<Bookmark>(std::move(value))}};
+    return MusicDataChoice{Storage{std::in_place_index<13>, std::move(value)}};
 }
 
 MusicDataChoice parseMusicDataChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
 {
-    if (cursorIs(cursor, "note"))
+    if (cursor && (cursorIs(cursor, "note")))
     {
         Note value = parseNote(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::note(std::move(value));
     }
-    if (cursorIs(cursor, "backup"))
+    if (cursor && (cursorIs(cursor, "backup")))
     {
         Backup value = parseBackup(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::backup(std::move(value));
     }
-    if (cursorIs(cursor, "forward"))
+    if (cursor && (cursorIs(cursor, "forward")))
     {
         Forward value = parseForward(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::forward(std::move(value));
     }
-    if (cursorIs(cursor, "direction"))
+    if (cursor && (cursorIs(cursor, "direction")))
     {
         Direction value = parseDirection(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::direction(std::move(value));
     }
-    if (cursorIs(cursor, "attributes"))
+    if (cursor && (cursorIs(cursor, "attributes")))
     {
         Attributes value = parseAttributes(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::attributes(std::move(value));
     }
-    if (cursorIs(cursor, "harmony"))
+    if (cursor && (cursorIs(cursor, "harmony")))
     {
         Harmony value = parseHarmony(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::harmony(std::move(value));
     }
-    if (cursorIs(cursor, "figured-bass"))
+    if (cursor && (cursorIs(cursor, "figured-bass")))
     {
         FiguredBass value = parseFiguredBass(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::figuredBass(std::move(value));
     }
-    if (cursorIs(cursor, "print"))
+    if (cursor && (cursorIs(cursor, "print")))
     {
         Print value = parsePrint(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::print(std::move(value));
     }
-    if (cursorIs(cursor, "sound"))
+    if (cursor && (cursorIs(cursor, "sound")))
     {
         Sound value = parseSound(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::sound(std::move(value));
     }
-    if (cursorIs(cursor, "listening"))
+    if (cursor && (cursorIs(cursor, "listening")))
     {
         Listening value = parseListening(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::listening(std::move(value));
     }
-    if (cursorIs(cursor, "barline"))
+    if (cursor && (cursorIs(cursor, "barline")))
     {
         Barline value = parseBarline(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::barline(std::move(value));
     }
-    if (cursorIs(cursor, "grouping"))
+    if (cursor && (cursorIs(cursor, "grouping")))
     {
         Grouping value = parseGrouping(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::grouping(std::move(value));
     }
-    if (cursorIs(cursor, "link"))
+    if (cursor && (cursorIs(cursor, "link")))
     {
         Link value = parseLink(cursor, context);
         cursor = nextElement(cursor);
         return MusicDataChoice::link(std::move(value));
     }
-    if (cursorIs(cursor, "bookmark"))
+    if (cursor && (cursorIs(cursor, "bookmark")))
     {
         Bookmark value = parseBookmark(cursor, context);
         cursor = nextElement(cursor);

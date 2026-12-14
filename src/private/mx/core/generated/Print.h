@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LayoutGroup.h"
@@ -54,12 +55,12 @@ class Print final
     void setLayout(LayoutGroup value);
     const std::optional<MeasureLayout> &measureLayout() const noexcept;
     void setMeasureLayout(std::optional<MeasureLayout> value);
-    const std::optional<MeasureNumbering> &measureNumbering() const noexcept;
-    void setMeasureNumbering(std::optional<MeasureNumbering> value);
-    const std::optional<NameDisplay> &partNameDisplay() const noexcept;
-    void setPartNameDisplay(std::optional<NameDisplay> value);
-    const std::optional<NameDisplay> &partAbbreviationDisplay() const noexcept;
-    void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
+    const BoxedOptional<MeasureNumbering> &measureNumbering() const noexcept;
+    void setMeasureNumbering(BoxedOptional<MeasureNumbering> value);
+    const BoxedOptional<NameDisplay> &partNameDisplay() const noexcept;
+    void setPartNameDisplay(BoxedOptional<NameDisplay> value);
+    const BoxedOptional<NameDisplay> &partAbbreviationDisplay() const noexcept;
+    void setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value);
     bool operator==(const Print &other) const = default;
 
   private:
@@ -71,9 +72,9 @@ class Print final
     std::optional<Token> m_id;
     LayoutGroup m_layout{};
     std::optional<MeasureLayout> m_measureLayout;
-    std::optional<MeasureNumbering> m_measureNumbering;
-    std::optional<NameDisplay> m_partNameDisplay;
-    std::optional<NameDisplay> m_partAbbreviationDisplay;
+    BoxedOptional<MeasureNumbering> m_measureNumbering;
+    BoxedOptional<NameDisplay> m_partNameDisplay;
+    BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
 };
 
 Print parsePrint(mx::xml::Node el, const ParseContext &context);

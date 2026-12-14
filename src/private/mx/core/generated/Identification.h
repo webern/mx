@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Encoding.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/TypedText.h"

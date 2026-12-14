@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Bass.h"
 #include "mx/core/generated/Degree.h"
 #include "mx/core/generated/HarmonyChordGroupChoice.h"
@@ -40,10 +41,10 @@ class HarmonyChordGroup final
     void setChoice(HarmonyChordGroupChoice value);
     const Kind &kind() const noexcept;
     void setKind(Kind value);
-    const std::optional<Inversion> &inversion() const noexcept;
-    void setInversion(std::optional<Inversion> value);
-    const std::optional<Bass> &bass() const noexcept;
-    void setBass(std::optional<Bass> value);
+    const BoxedOptional<Inversion> &inversion() const noexcept;
+    void setInversion(BoxedOptional<Inversion> value);
+    const BoxedOptional<Bass> &bass() const noexcept;
+    void setBass(BoxedOptional<Bass> value);
     std::span<const Degree> degree() const noexcept;
     void addDegree(Degree value);
     void setDegree(std::vector<Degree> value);
@@ -52,8 +53,8 @@ class HarmonyChordGroup final
   private:
     HarmonyChordGroupChoice m_choice{};
     Kind m_kind{};
-    std::optional<Inversion> m_inversion;
-    std::optional<Bass> m_bass;
+    BoxedOptional<Inversion> m_inversion;
+    BoxedOptional<Bass> m_bass;
     std::vector<Degree> m_degree;
 };
 

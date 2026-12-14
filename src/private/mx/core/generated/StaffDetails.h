@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/ShowFrets.h"
 #include "mx/core/generated/StaffDetailsGroup.h"
@@ -47,15 +48,15 @@ class StaffDetails final
     void setPrintSpacing(std::optional<YesNo> value);
     const std::optional<StaffType> &staffType() const noexcept;
     void setStaffType(std::optional<StaffType> value);
-    const std::optional<StaffDetailsGroup> &group() const noexcept;
-    void setGroup(std::optional<StaffDetailsGroup> value);
+    const BoxedOptional<StaffDetailsGroup> &group() const noexcept;
+    void setGroup(BoxedOptional<StaffDetailsGroup> value);
     std::span<const StaffTuning> staffTuning() const noexcept;
     void addStaffTuning(StaffTuning value);
     void setStaffTuning(std::vector<StaffTuning> value);
     const std::optional<NonNegativeInteger> &capo() const noexcept;
     void setCapo(std::optional<NonNegativeInteger> value);
-    const std::optional<StaffSize> &staffSize() const noexcept;
-    void setStaffSize(std::optional<StaffSize> value);
+    const BoxedOptional<StaffSize> &staffSize() const noexcept;
+    void setStaffSize(BoxedOptional<StaffSize> value);
     bool operator==(const StaffDetails &other) const = default;
 
   private:
@@ -64,10 +65,10 @@ class StaffDetails final
     std::optional<YesNo> m_printObject;
     std::optional<YesNo> m_printSpacing;
     std::optional<StaffType> m_staffType;
-    std::optional<StaffDetailsGroup> m_group;
+    BoxedOptional<StaffDetailsGroup> m_group;
     std::vector<StaffTuning> m_staffTuning;
     std::optional<NonNegativeInteger> m_capo;
-    std::optional<StaffSize> m_staffSize;
+    BoxedOptional<StaffSize> m_staffSize;
 };
 
 StaffDetails parseStaffDetails(mx::xml::Node el, const ParseContext &context);

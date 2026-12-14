@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
@@ -65,21 +66,21 @@ class Barline final
     void setBarStyle(std::optional<BarStyleColor> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    const std::optional<WavyLine> &wavyLine() const noexcept;
-    void setWavyLine(std::optional<WavyLine> value);
-    const std::optional<Segno> &segno() const noexcept;
-    void setSegno(std::optional<Segno> value);
-    const std::optional<Coda> &coda() const noexcept;
-    void setCoda(std::optional<Coda> value);
+    const BoxedOptional<WavyLine> &wavyLine() const noexcept;
+    void setWavyLine(BoxedOptional<WavyLine> value);
+    const BoxedOptional<Segno> &segno() const noexcept;
+    void setSegno(BoxedOptional<Segno> value);
+    const BoxedOptional<Coda> &coda() const noexcept;
+    void setCoda(BoxedOptional<Coda> value);
     std::span<const Fermata> fermata() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addFermata(Fermata value);
     void clearFermata() noexcept;
-    const std::optional<Ending> &ending() const noexcept;
-    void setEnding(std::optional<Ending> value);
-    const std::optional<Repeat> &repeat() const noexcept;
-    void setRepeat(std::optional<Repeat> value);
+    const BoxedOptional<Ending> &ending() const noexcept;
+    void setEnding(BoxedOptional<Ending> value);
+    const BoxedOptional<Repeat> &repeat() const noexcept;
+    void setRepeat(BoxedOptional<Repeat> value);
     bool operator==(const Barline &other) const = default;
 
   private:
@@ -90,12 +91,12 @@ class Barline final
     std::optional<Token> m_id;
     std::optional<BarStyleColor> m_barStyle;
     EditorialGroup m_editorial{};
-    std::optional<WavyLine> m_wavyLine;
-    std::optional<Segno> m_segno;
-    std::optional<Coda> m_coda;
+    BoxedOptional<WavyLine> m_wavyLine;
+    BoxedOptional<Segno> m_segno;
+    BoxedOptional<Coda> m_coda;
     std::vector<Fermata> m_fermata;
-    std::optional<Ending> m_ending;
-    std::optional<Repeat> m_repeat;
+    BoxedOptional<Ending> m_ending;
+    BoxedOptional<Repeat> m_repeat;
 };
 
 Barline parseBarline(mx::xml::Node el, const ParseContext &context);

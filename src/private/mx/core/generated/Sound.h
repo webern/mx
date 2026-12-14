@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Divisions.h"
@@ -111,8 +112,8 @@ class Sound final
     std::span<const SoundGroup> group() const noexcept;
     void addGroup(SoundGroup value);
     void setGroup(std::vector<SoundGroup> value);
-    const std::optional<Swing> &swing() const noexcept;
-    void setSwing(std::optional<Swing> value);
+    const BoxedOptional<Swing> &swing() const noexcept;
+    void setSwing(BoxedOptional<Swing> value);
     const std::optional<Offset> &offset() const noexcept;
     void setOffset(std::optional<Offset> value);
     bool operator==(const Sound &other) const = default;
@@ -137,7 +138,7 @@ class Sound final
     std::optional<YesNoNumber> m_sostenutoPedal;
     std::optional<Token> m_id;
     std::vector<SoundGroup> m_group;
-    std::optional<Swing> m_swing;
+    BoxedOptional<Swing> m_swing;
     std::optional<Offset> m_offset;
 };
 

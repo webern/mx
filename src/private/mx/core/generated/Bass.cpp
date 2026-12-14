@@ -21,12 +21,12 @@ void Bass::setArrangement(std::optional<HarmonyArrangement> value)
     m_arrangement = std::move(value);
 }
 
-const std::optional<StyleText> &Bass::bassSeparator() const noexcept
+const BoxedOptional<StyleText> &Bass::bassSeparator() const noexcept
 {
     return m_bassSeparator;
 }
 
-void Bass::setBassSeparator(std::optional<StyleText> value)
+void Bass::setBassSeparator(BoxedOptional<StyleText> value)
 {
     m_bassSeparator = std::move(value);
 }
@@ -41,12 +41,12 @@ void Bass::setBassStep(BassStep value)
     m_bassStep = std::move(value);
 }
 
-const std::optional<HarmonyAlter> &Bass::bassAlter() const noexcept
+const BoxedOptional<HarmonyAlter> &Bass::bassAlter() const noexcept
 {
     return m_bassAlter;
 }
 
-void Bass::setBassAlter(std::optional<HarmonyAlter> value)
+void Bass::setBassAlter(BoxedOptional<HarmonyAlter> value)
 {
     m_bassAlter = std::move(value);
 }

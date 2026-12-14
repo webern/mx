@@ -96,22 +96,22 @@ void Direction::setStaff(std::optional<PositiveInteger> value)
     m_staff = std::move(value);
 }
 
-const std::optional<Sound> &Direction::sound() const noexcept
+const BoxedOptional<Sound> &Direction::sound() const noexcept
 {
     return m_sound;
 }
 
-void Direction::setSound(std::optional<Sound> value)
+void Direction::setSound(BoxedOptional<Sound> value)
 {
     m_sound = std::move(value);
 }
 
-const std::optional<Listening> &Direction::listening() const noexcept
+const BoxedOptional<Listening> &Direction::listening() const noexcept
 {
     return m_listening;
 }
 
-void Direction::setListening(std::optional<Listening> value)
+void Direction::setListening(BoxedOptional<Listening> value)
 {
     m_listening = std::move(value);
 }

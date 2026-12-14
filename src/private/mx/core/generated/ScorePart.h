@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Identification.h"
@@ -39,19 +40,19 @@ class ScorePart final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const std::optional<Identification> &identification() const noexcept;
-    void setIdentification(std::optional<Identification> value);
+    const BoxedOptional<Identification> &identification() const noexcept;
+    void setIdentification(BoxedOptional<Identification> value);
     std::span<const PartLink> partLink() const noexcept;
     void addPartLink(PartLink value);
     void setPartLink(std::vector<PartLink> value);
     const PartName &partName() const noexcept;
     void setPartName(PartName value);
-    const std::optional<NameDisplay> &partNameDisplay() const noexcept;
-    void setPartNameDisplay(std::optional<NameDisplay> value);
-    const std::optional<PartName> &partAbbreviation() const noexcept;
-    void setPartAbbreviation(std::optional<PartName> value);
-    const std::optional<NameDisplay> &partAbbreviationDisplay() const noexcept;
-    void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
+    const BoxedOptional<NameDisplay> &partNameDisplay() const noexcept;
+    void setPartNameDisplay(BoxedOptional<NameDisplay> value);
+    const BoxedOptional<PartName> &partAbbreviation() const noexcept;
+    void setPartAbbreviation(BoxedOptional<PartName> value);
+    const BoxedOptional<NameDisplay> &partAbbreviationDisplay() const noexcept;
+    void setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value);
     std::span<const std::string> group() const noexcept;
     void addGroup(std::string value);
     void setGroup(std::vector<std::string> value);
@@ -68,12 +69,12 @@ class ScorePart final
 
   private:
     Token m_id{};
-    std::optional<Identification> m_identification;
+    BoxedOptional<Identification> m_identification;
     std::vector<PartLink> m_partLink;
     PartName m_partName{};
-    std::optional<NameDisplay> m_partNameDisplay;
-    std::optional<PartName> m_partAbbreviation;
-    std::optional<NameDisplay> m_partAbbreviationDisplay;
+    BoxedOptional<NameDisplay> m_partNameDisplay;
+    BoxedOptional<PartName> m_partAbbreviation;
+    BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
     std::vector<std::string> m_group;
     std::vector<ScoreInstrument> m_scoreInstrument;
     std::vector<Player> m_player;

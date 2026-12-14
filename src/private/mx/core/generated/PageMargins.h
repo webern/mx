@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/AllMarginsGroup.h"
 #include "mx/core/generated/MarginType.h"
 

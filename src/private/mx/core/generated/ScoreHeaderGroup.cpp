@@ -11,12 +11,12 @@
 namespace mx::core
 {
 
-const std::optional<Work> &ScoreHeaderGroup::work() const noexcept
+const BoxedOptional<Work> &ScoreHeaderGroup::work() const noexcept
 {
     return m_work;
 }
 
-void ScoreHeaderGroup::setWork(std::optional<Work> value)
+void ScoreHeaderGroup::setWork(BoxedOptional<Work> value)
 {
     m_work = std::move(value);
 }
@@ -41,22 +41,22 @@ void ScoreHeaderGroup::setMovementTitle(std::optional<std::string> value)
     m_movementTitle = std::move(value);
 }
 
-const std::optional<Identification> &ScoreHeaderGroup::identification() const noexcept
+const BoxedOptional<Identification> &ScoreHeaderGroup::identification() const noexcept
 {
     return m_identification;
 }
 
-void ScoreHeaderGroup::setIdentification(std::optional<Identification> value)
+void ScoreHeaderGroup::setIdentification(BoxedOptional<Identification> value)
 {
     m_identification = std::move(value);
 }
 
-const std::optional<Defaults> &ScoreHeaderGroup::defaults() const noexcept
+const BoxedOptional<Defaults> &ScoreHeaderGroup::defaults() const noexcept
 {
     return m_defaults;
 }
 
-void ScoreHeaderGroup::setDefaults(std::optional<Defaults> value)
+void ScoreHeaderGroup::setDefaults(BoxedOptional<Defaults> value)
 {
     m_defaults = std::move(value);
 }

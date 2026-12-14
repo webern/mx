@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Millimeters.h"
 #include "mx/core/generated/Tenths.h"
 

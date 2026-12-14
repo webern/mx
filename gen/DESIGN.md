@@ -472,6 +472,9 @@ reference to any language:
 - `[target] inheritance = true | false`: selects the `inherit` vs `flatten` derived strategy.
 - `[target] promote-primitives`: numeric primitives whose direct uses project as synthesized
   number types (see Primitive -> target type).
+- `[target] inline-types`: composite types (complex types, groups, choices) that references
+  mark with `PlateRef.inline`. The C++ target stores an optional member of one of these types
+  in place and boxes the others.
 - `[types]`: primitive -> spelling map. Required for any target emitting typed code.
 - `[reserved] words`, `members`, `type-suffixes`: keyword lists plus names the templates
   synthesize (e.g. Go's `Children` field), fed to the existing collision gate.

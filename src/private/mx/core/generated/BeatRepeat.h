@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
@@ -42,15 +43,15 @@ class BeatRepeat final
     void setSlashes(std::optional<PositiveInteger> value);
     const std::optional<YesNo> &useDots() const noexcept;
     void setUseDots(std::optional<YesNo> value);
-    const std::optional<SlashGroup> &slash() const noexcept;
-    void setSlash(std::optional<SlashGroup> value);
+    const BoxedOptional<SlashGroup> &slash() const noexcept;
+    void setSlash(BoxedOptional<SlashGroup> value);
     bool operator==(const BeatRepeat &other) const = default;
 
   private:
     StartStop m_type{};
     std::optional<PositiveInteger> m_slashes;
     std::optional<YesNo> m_useDots;
-    std::optional<SlashGroup> m_slash;
+    BoxedOptional<SlashGroup> m_slash;
 };
 
 BeatRepeat parseBeatRepeat(mx::xml::Node el, const ParseContext &context);

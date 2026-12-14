@@ -71,12 +71,12 @@ void Attributes::setStaves(std::optional<NonNegativeInteger> value)
     m_staves = std::move(value);
 }
 
-const std::optional<PartSymbol> &Attributes::partSymbol() const noexcept
+const BoxedOptional<PartSymbol> &Attributes::partSymbol() const noexcept
 {
     return m_partSymbol;
 }
 
-void Attributes::setPartSymbol(std::optional<PartSymbol> value)
+void Attributes::setPartSymbol(BoxedOptional<PartSymbol> value)
 {
     m_partSymbol = std::move(value);
 }

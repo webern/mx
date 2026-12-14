@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Cancel.h"
 #include "mx/core/generated/Fifths.h"
 #include "mx/core/generated/Mode.h"

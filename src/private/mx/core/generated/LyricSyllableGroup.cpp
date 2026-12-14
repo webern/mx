@@ -11,12 +11,12 @@
 namespace mx::core
 {
 
-const std::optional<ElisionSyllabicGroup> &LyricSyllableGroup::elisionSyllabicGroup() const noexcept
+const BoxedOptional<ElisionSyllabicGroup> &LyricSyllableGroup::elisionSyllabicGroup() const noexcept
 {
     return m_elisionSyllabicGroup;
 }
 
-void LyricSyllableGroup::setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value)
+void LyricSyllableGroup::setElisionSyllabicGroup(BoxedOptional<ElisionSyllabicGroup> value)
 {
     m_elisionSyllabicGroup = std::move(value);
 }

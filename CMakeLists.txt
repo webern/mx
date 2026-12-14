@@ -139,6 +139,8 @@ endif()
 set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Attribution.cpp
     ${PRIVATE_DIR}/mx/core/Attribution.h
+    ${PRIVATE_DIR}/mx/core/Box.h
+    ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
     ${PRIVATE_DIR}/mx/core/Decimal.h
     ${PRIVATE_DIR}/mx/core/Error.h

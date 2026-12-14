@@ -9,8 +9,8 @@
     void set{{name.pascal}}(bool value) noexcept;
 {{/presence}}
 {{^presence}}
-    const std::optional<{{type_ref.ident}}> &{{ident}}() const noexcept;
-    void set{{name.pascal}}(std::optional<{{type_ref.ident}}> value);
+    const {{>optional_field_type}} &{{ident}}() const noexcept;
+    void set{{name.pascal}}({{>optional_field_type}} value);
 {{/presence}}
 {{/is_optional}}
 {{#is_vector}}

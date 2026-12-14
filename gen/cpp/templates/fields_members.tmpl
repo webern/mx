@@ -7,7 +7,7 @@
     bool m_{{ident}}{false};
 {{/presence}}
 {{^presence}}
-    std::optional<{{type_ref.ident}}> m_{{ident}};
+    {{>optional_field_type}} m_{{ident}};
 {{/presence}}
 {{/is_optional}}
 {{#is_vector}}

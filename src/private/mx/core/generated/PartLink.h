@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/InstrumentLink.h"
 #include "mx/core/generated/ShowType.h"

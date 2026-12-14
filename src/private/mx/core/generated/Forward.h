@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/EditorialVoiceGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
 #include "mx/core/generated/PositiveInteger.h"

@@ -41,12 +41,12 @@ void Slash::setUseStems(std::optional<YesNo> value)
     m_useStems = std::move(value);
 }
 
-const std::optional<SlashGroup> &Slash::slash() const noexcept
+const BoxedOptional<SlashGroup> &Slash::slash() const noexcept
 {
     return m_slash;
 }
 
-void Slash::setSlash(std::optional<SlashGroup> value)
+void Slash::setSlash(BoxedOptional<SlashGroup> value)
 {
     m_slash = std::move(value);
 }

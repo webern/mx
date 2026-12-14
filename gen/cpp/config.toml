@@ -32,6 +32,18 @@ variant-scope = "bare"
 # [types] still spells the primitives as int: that is the type the derived
 # number classes (StaffNumber, MIDI16, ...) wrap.
 promote-primitives = ["positive_integer", "non_negative_integer"]
+# An optional child element, group or choice is stored behind a pointer
+# (BoxedOptional), because most are absent and many are large. The types
+# listed here are 24 bytes or less, so a pointer and a heap allocation would
+# cost more than holding them in place; they stay std::optional. Check sizes
+# again when a type grows.
+inline-types = [
+    "bar-style-color", "barre", "cancel", "display-step-octave-group", "double",
+    "encoding", "group-barline", "harmonic-choice", "harmonic-choice-2",
+    "measure-layout", "metronome-tied", "miscellaneous", "note-type",
+    "numeral-key", "offset", "part-clef", "time-modification",
+    "virtual-instrument-data-group-choice",
+]
 
 [vars]
 # Freeform, passed verbatim to this target's templates.
@@ -354,18 +366,25 @@ strategies = ["choice-class"]
 template   = "choice.cpp.tmpl"
 output     = "{pascal}.cpp"
 
-# Measure music-data is the known large-alternative repeated choice: its
-# alternatives are boxed so a by-value variant does not size
-# every slot at the largest alternative. Which types box is this manifest
-# data, not template hardcode.
+# Choices that occur often and whose alternatives differ a lot in size: a
+# by-value variant would size every instance at the largest alternative (a
+# staccato would cost as much as a tuplet), so their single alternatives are
+# boxed. Repeated alternatives are vectors and stay in place. Which types box
+# is this manifest data, not template hardcode; only the header differs.
 [[render.type]]
-types    = ["music-data-choice"]
+types    = [
+    "articulations-choice", "direction-type-choice", "music-data-choice",
+    "notations-choice", "technical-choice",
+]
 template = "choice_boxed.h.tmpl"
 output   = "{pascal}.h"
 
 [[render.type]]
-types    = ["music-data-choice"]
-template = "choice_boxed.cpp.tmpl"
+types    = [
+    "articulations-choice", "direction-type-choice", "music-data-choice",
+    "notations-choice", "technical-choice",
+]
+template = "choice.cpp.tmpl"
 output   = "{pascal}.cpp"
 
 # ---- once-per-target outputs --------------------------------------------- #

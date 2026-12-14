@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/ElisionSyllabicGroup.h"
 #include "mx/core/generated/TextElementData.h"
 
@@ -26,14 +27,14 @@ class ParseContext;
 class LyricSyllableGroup final
 {
   public:
-    const std::optional<ElisionSyllabicGroup> &elisionSyllabicGroup() const noexcept;
-    void setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value);
+    const BoxedOptional<ElisionSyllabicGroup> &elisionSyllabicGroup() const noexcept;
+    void setElisionSyllabicGroup(BoxedOptional<ElisionSyllabicGroup> value);
     const TextElementData &text() const noexcept;
     void setText(TextElementData value);
     bool operator==(const LyricSyllableGroup &other) const = default;
 
   private:
-    std::optional<ElisionSyllabicGroup> m_elisionSyllabicGroup;
+    BoxedOptional<ElisionSyllabicGroup> m_elisionSyllabicGroup;
     TextElementData m_text{};
 };
 

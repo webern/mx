@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/Box.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/AccordionRegistration.h"
 #include "mx/core/generated/Bracket.h"
@@ -44,6 +45,11 @@ class ParseContext;
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class DirectionTypeChoice final
 {
   public:
@@ -115,7 +121,7 @@ class DirectionTypeChoice final
     const OneOrMore<FormattedTextID> &asRehearsal() const noexcept
     {
         assert(isRehearsal());
-        return *std::get_if<0>(&m_value);
+        return unbox(*std::get_if<0>(&m_value));
     }
 
     bool isSegno() const noexcept
@@ -127,7 +133,7 @@ class DirectionTypeChoice final
     const OneOrMore<Segno> &asSegno() const noexcept
     {
         assert(isSegno());
-        return *std::get_if<1>(&m_value);
+        return unbox(*std::get_if<1>(&m_value));
     }
 
     bool isCoda() const noexcept
@@ -139,7 +145,7 @@ class DirectionTypeChoice final
     const OneOrMore<Coda> &asCoda() const noexcept
     {
         assert(isCoda());
-        return *std::get_if<2>(&m_value);
+        return unbox(*std::get_if<2>(&m_value));
     }
 
     bool isChoice() const noexcept
@@ -151,7 +157,7 @@ class DirectionTypeChoice final
     const OneOrMore<DirectionTypeChoiceChoice> &asChoice() const noexcept
     {
         assert(isChoice());
-        return *std::get_if<3>(&m_value);
+        return unbox(*std::get_if<3>(&m_value));
     }
 
     bool isWedge() const noexcept
@@ -163,7 +169,7 @@ class DirectionTypeChoice final
     const Wedge &asWedge() const noexcept
     {
         assert(isWedge());
-        return *std::get_if<4>(&m_value);
+        return unbox(*std::get_if<4>(&m_value));
     }
 
     bool isDynamics() const noexcept
@@ -175,7 +181,7 @@ class DirectionTypeChoice final
     const OneOrMore<Dynamics> &asDynamics() const noexcept
     {
         assert(isDynamics());
-        return *std::get_if<5>(&m_value);
+        return unbox(*std::get_if<5>(&m_value));
     }
 
     bool isDashes() const noexcept
@@ -187,7 +193,7 @@ class DirectionTypeChoice final
     const Dashes &asDashes() const noexcept
     {
         assert(isDashes());
-        return *std::get_if<6>(&m_value);
+        return unbox(*std::get_if<6>(&m_value));
     }
 
     bool isBracket() const noexcept
@@ -199,7 +205,7 @@ class DirectionTypeChoice final
     const Bracket &asBracket() const noexcept
     {
         assert(isBracket());
-        return *std::get_if<7>(&m_value);
+        return unbox(*std::get_if<7>(&m_value));
     }
 
     bool isPedal() const noexcept
@@ -211,7 +217,7 @@ class DirectionTypeChoice final
     const Pedal &asPedal() const noexcept
     {
         assert(isPedal());
-        return *std::get_if<8>(&m_value);
+        return unbox(*std::get_if<8>(&m_value));
     }
 
     bool isMetronome() const noexcept
@@ -223,7 +229,7 @@ class DirectionTypeChoice final
     const Metronome &asMetronome() const noexcept
     {
         assert(isMetronome());
-        return *std::get_if<9>(&m_value);
+        return unbox(*std::get_if<9>(&m_value));
     }
 
     bool isOctaveShift() const noexcept
@@ -235,7 +241,7 @@ class DirectionTypeChoice final
     const OctaveShift &asOctaveShift() const noexcept
     {
         assert(isOctaveShift());
-        return *std::get_if<10>(&m_value);
+        return unbox(*std::get_if<10>(&m_value));
     }
 
     bool isHarpPedals() const noexcept
@@ -247,7 +253,7 @@ class DirectionTypeChoice final
     const HarpPedals &asHarpPedals() const noexcept
     {
         assert(isHarpPedals());
-        return *std::get_if<11>(&m_value);
+        return unbox(*std::get_if<11>(&m_value));
     }
 
     bool isDamp() const noexcept
@@ -259,7 +265,7 @@ class DirectionTypeChoice final
     const EmptyPrintStyleAlignID &asDamp() const noexcept
     {
         assert(isDamp());
-        return *std::get_if<12>(&m_value);
+        return unbox(*std::get_if<12>(&m_value));
     }
 
     bool isDampAll() const noexcept
@@ -271,7 +277,7 @@ class DirectionTypeChoice final
     const EmptyPrintStyleAlignID &asDampAll() const noexcept
     {
         assert(isDampAll());
-        return *std::get_if<13>(&m_value);
+        return unbox(*std::get_if<13>(&m_value));
     }
 
     bool isEyeglasses() const noexcept
@@ -283,7 +289,7 @@ class DirectionTypeChoice final
     const EmptyPrintStyleAlignID &asEyeglasses() const noexcept
     {
         assert(isEyeglasses());
-        return *std::get_if<14>(&m_value);
+        return unbox(*std::get_if<14>(&m_value));
     }
 
     bool isStringMute() const noexcept
@@ -295,7 +301,7 @@ class DirectionTypeChoice final
     const StringMute &asStringMute() const noexcept
     {
         assert(isStringMute());
-        return *std::get_if<15>(&m_value);
+        return unbox(*std::get_if<15>(&m_value));
     }
 
     bool isScordatura() const noexcept
@@ -307,7 +313,7 @@ class DirectionTypeChoice final
     const Scordatura &asScordatura() const noexcept
     {
         assert(isScordatura());
-        return *std::get_if<16>(&m_value);
+        return unbox(*std::get_if<16>(&m_value));
     }
 
     bool isImage() const noexcept
@@ -319,7 +325,7 @@ class DirectionTypeChoice final
     const Image &asImage() const noexcept
     {
         assert(isImage());
-        return *std::get_if<17>(&m_value);
+        return unbox(*std::get_if<17>(&m_value));
     }
 
     bool isPrincipalVoice() const noexcept
@@ -331,7 +337,7 @@ class DirectionTypeChoice final
     const PrincipalVoice &asPrincipalVoice() const noexcept
     {
         assert(isPrincipalVoice());
-        return *std::get_if<18>(&m_value);
+        return unbox(*std::get_if<18>(&m_value));
     }
 
     bool isPercussion() const noexcept
@@ -343,7 +349,7 @@ class DirectionTypeChoice final
     const OneOrMore<Percussion> &asPercussion() const noexcept
     {
         assert(isPercussion());
-        return *std::get_if<19>(&m_value);
+        return unbox(*std::get_if<19>(&m_value));
     }
 
     bool isAccordionRegistration() const noexcept
@@ -355,7 +361,7 @@ class DirectionTypeChoice final
     const AccordionRegistration &asAccordionRegistration() const noexcept
     {
         assert(isAccordionRegistration());
-        return *std::get_if<20>(&m_value);
+        return unbox(*std::get_if<20>(&m_value));
     }
 
     bool isStaffDivide() const noexcept
@@ -367,7 +373,7 @@ class DirectionTypeChoice final
     const StaffDivide &asStaffDivide() const noexcept
     {
         assert(isStaffDivide());
-        return *std::get_if<21>(&m_value);
+        return unbox(*std::get_if<21>(&m_value));
     }
 
     bool isOtherDirection() const noexcept
@@ -379,7 +385,7 @@ class DirectionTypeChoice final
     const OtherDirection &asOtherDirection() const noexcept
     {
         assert(isOtherDirection());
-        return *std::get_if<22>(&m_value);
+        return unbox(*std::get_if<22>(&m_value));
     }
 
     bool operator==(const DirectionTypeChoice &other) const = default;
@@ -387,10 +393,11 @@ class DirectionTypeChoice final
   private:
     using Storage =
         std::variant<OneOrMore<FormattedTextID>, OneOrMore<Segno>, OneOrMore<Coda>,
-                     OneOrMore<DirectionTypeChoiceChoice>, Wedge, OneOrMore<Dynamics>, Dashes, Bracket, Pedal,
-                     Metronome, OctaveShift, HarpPedals, EmptyPrintStyleAlignID, EmptyPrintStyleAlignID,
-                     EmptyPrintStyleAlignID, StringMute, Scordatura, Image, PrincipalVoice, OneOrMore<Percussion>,
-                     AccordionRegistration, StaffDivide, OtherDirection>;
+                     OneOrMore<DirectionTypeChoiceChoice>, Box<Wedge>, OneOrMore<Dynamics>, Box<Dashes>, Box<Bracket>,
+                     Box<Pedal>, Box<Metronome>, Box<OctaveShift>, Box<HarpPedals>, Box<EmptyPrintStyleAlignID>,
+                     Box<EmptyPrintStyleAlignID>, Box<EmptyPrintStyleAlignID>, Box<StringMute>, Box<Scordatura>,
+                     Box<Image>, Box<PrincipalVoice>, OneOrMore<Percussion>, Box<AccordionRegistration>,
+                     Box<StaffDivide>, Box<OtherDirection>>;
 
     explicit DirectionTypeChoice(Storage value) : m_value{std::move(value)}
     {

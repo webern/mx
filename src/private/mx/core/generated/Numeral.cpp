@@ -21,12 +21,12 @@ void Numeral::setNumeralRoot(NumeralRoot value)
     m_numeralRoot = std::move(value);
 }
 
-const std::optional<HarmonyAlter> &Numeral::numeralAlter() const noexcept
+const BoxedOptional<HarmonyAlter> &Numeral::numeralAlter() const noexcept
 {
     return m_numeralAlter;
 }
 
-void Numeral::setNumeralAlter(std::optional<HarmonyAlter> value)
+void Numeral::setNumeralAlter(BoxedOptional<HarmonyAlter> value)
 {
     m_numeralAlter = std::move(value);
 }

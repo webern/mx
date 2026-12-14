@@ -206,12 +206,12 @@ void Sound::setGroup(std::vector<SoundGroup> value)
     m_group = std::move(value);
 }
 
-const std::optional<Swing> &Sound::swing() const noexcept
+const BoxedOptional<Swing> &Sound::swing() const noexcept
 {
     return m_swing;
 }
 
-void Sound::setSwing(std::optional<Swing> value)
+void Sound::setSwing(BoxedOptional<Swing> value)
 {
     m_swing = std::move(value);
 }

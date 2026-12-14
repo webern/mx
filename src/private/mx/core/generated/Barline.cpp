@@ -81,32 +81,32 @@ void Barline::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-const std::optional<WavyLine> &Barline::wavyLine() const noexcept
+const BoxedOptional<WavyLine> &Barline::wavyLine() const noexcept
 {
     return m_wavyLine;
 }
 
-void Barline::setWavyLine(std::optional<WavyLine> value)
+void Barline::setWavyLine(BoxedOptional<WavyLine> value)
 {
     m_wavyLine = std::move(value);
 }
 
-const std::optional<Segno> &Barline::segno() const noexcept
+const BoxedOptional<Segno> &Barline::segno() const noexcept
 {
     return m_segno;
 }
 
-void Barline::setSegno(std::optional<Segno> value)
+void Barline::setSegno(BoxedOptional<Segno> value)
 {
     m_segno = std::move(value);
 }
 
-const std::optional<Coda> &Barline::coda() const noexcept
+const BoxedOptional<Coda> &Barline::coda() const noexcept
 {
     return m_coda;
 }
 
-void Barline::setCoda(std::optional<Coda> value)
+void Barline::setCoda(BoxedOptional<Coda> value)
 {
     m_coda = std::move(value);
 }
@@ -131,22 +131,22 @@ void Barline::clearFermata() noexcept
     m_fermata.clear();
 }
 
-const std::optional<Ending> &Barline::ending() const noexcept
+const BoxedOptional<Ending> &Barline::ending() const noexcept
 {
     return m_ending;
 }
 
-void Barline::setEnding(std::optional<Ending> value)
+void Barline::setEnding(BoxedOptional<Ending> value)
 {
     m_ending = std::move(value);
 }
 
-const std::optional<Repeat> &Barline::repeat() const noexcept
+const BoxedOptional<Repeat> &Barline::repeat() const noexcept
 {
     return m_repeat;
 }
 
-void Barline::setRepeat(std::optional<Repeat> value)
+void Barline::setRepeat(BoxedOptional<Repeat> value)
 {
     m_repeat = std::move(value);
 }

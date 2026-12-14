@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/BendChoice.h"
 #include "mx/core/generated/BendShape.h"
 #include "mx/core/generated/Color.h"
@@ -71,10 +72,10 @@ class Bend final
     void setLastBeat(std::optional<Percent> value);
     const Semitones &bendAlter() const noexcept;
     void setBendAlter(Semitones value);
-    const std::optional<BendChoice> &choice() const noexcept;
-    void setChoice(std::optional<BendChoice> value);
-    const std::optional<PlacementText> &withBar() const noexcept;
-    void setWithBar(std::optional<PlacementText> value);
+    const BoxedOptional<BendChoice> &choice() const noexcept;
+    void setChoice(BoxedOptional<BendChoice> value);
+    const BoxedOptional<PlacementText> &withBar() const noexcept;
+    void setWithBar(BoxedOptional<PlacementText> value);
     bool operator==(const Bend &other) const = default;
 
   private:
@@ -93,8 +94,8 @@ class Bend final
     std::optional<Percent> m_firstBeat;
     std::optional<Percent> m_lastBeat;
     Semitones m_bendAlter{};
-    std::optional<BendChoice> m_choice;
-    std::optional<PlacementText> m_withBar;
+    BoxedOptional<BendChoice> m_choice;
+    BoxedOptional<PlacementText> m_withBar;
 };
 
 Bend parseBend(mx::xml::Node el, const ParseContext &context);

@@ -31,52 +31,52 @@ void PartGroup::setNumber(std::optional<std::string> value)
     m_number = std::move(value);
 }
 
-const std::optional<GroupName> &PartGroup::groupName() const noexcept
+const BoxedOptional<GroupName> &PartGroup::groupName() const noexcept
 {
     return m_groupName;
 }
 
-void PartGroup::setGroupName(std::optional<GroupName> value)
+void PartGroup::setGroupName(BoxedOptional<GroupName> value)
 {
     m_groupName = std::move(value);
 }
 
-const std::optional<NameDisplay> &PartGroup::groupNameDisplay() const noexcept
+const BoxedOptional<NameDisplay> &PartGroup::groupNameDisplay() const noexcept
 {
     return m_groupNameDisplay;
 }
 
-void PartGroup::setGroupNameDisplay(std::optional<NameDisplay> value)
+void PartGroup::setGroupNameDisplay(BoxedOptional<NameDisplay> value)
 {
     m_groupNameDisplay = std::move(value);
 }
 
-const std::optional<GroupName> &PartGroup::groupAbbreviation() const noexcept
+const BoxedOptional<GroupName> &PartGroup::groupAbbreviation() const noexcept
 {
     return m_groupAbbreviation;
 }
 
-void PartGroup::setGroupAbbreviation(std::optional<GroupName> value)
+void PartGroup::setGroupAbbreviation(BoxedOptional<GroupName> value)
 {
     m_groupAbbreviation = std::move(value);
 }
 
-const std::optional<NameDisplay> &PartGroup::groupAbbreviationDisplay() const noexcept
+const BoxedOptional<NameDisplay> &PartGroup::groupAbbreviationDisplay() const noexcept
 {
     return m_groupAbbreviationDisplay;
 }
 
-void PartGroup::setGroupAbbreviationDisplay(std::optional<NameDisplay> value)
+void PartGroup::setGroupAbbreviationDisplay(BoxedOptional<NameDisplay> value)
 {
     m_groupAbbreviationDisplay = std::move(value);
 }
 
-const std::optional<GroupSymbol> &PartGroup::groupSymbol() const noexcept
+const BoxedOptional<GroupSymbol> &PartGroup::groupSymbol() const noexcept
 {
     return m_groupSymbol;
 }
 
-void PartGroup::setGroupSymbol(std::optional<GroupSymbol> value)
+void PartGroup::setGroupSymbol(BoxedOptional<GroupSymbol> value)
 {
     m_groupSymbol = std::move(value);
 }

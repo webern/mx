@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
 
@@ -26,15 +27,15 @@ class ParseContext;
 class ScorePartMIDIGroup final
 {
   public:
-    const std::optional<MIDIDevice> &midiDevice() const noexcept;
-    void setMIDIDevice(std::optional<MIDIDevice> value);
-    const std::optional<MIDIInstrument> &midiInstrument() const noexcept;
-    void setMIDIInstrument(std::optional<MIDIInstrument> value);
+    const BoxedOptional<MIDIDevice> &midiDevice() const noexcept;
+    void setMIDIDevice(BoxedOptional<MIDIDevice> value);
+    const BoxedOptional<MIDIInstrument> &midiInstrument() const noexcept;
+    void setMIDIInstrument(BoxedOptional<MIDIInstrument> value);
     bool operator==(const ScorePartMIDIGroup &other) const = default;
 
   private:
-    std::optional<MIDIDevice> m_midiDevice;
-    std::optional<MIDIInstrument> m_midiInstrument;
+    BoxedOptional<MIDIDevice> m_midiDevice;
+    BoxedOptional<MIDIInstrument> m_midiInstrument;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

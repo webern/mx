@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/PageLayout.h"
 #include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/SystemLayout.h"
@@ -28,18 +29,18 @@ class ParseContext;
 class LayoutGroup final
 {
   public:
-    const std::optional<PageLayout> &pageLayout() const noexcept;
-    void setPageLayout(std::optional<PageLayout> value);
-    const std::optional<SystemLayout> &systemLayout() const noexcept;
-    void setSystemLayout(std::optional<SystemLayout> value);
+    const BoxedOptional<PageLayout> &pageLayout() const noexcept;
+    void setPageLayout(BoxedOptional<PageLayout> value);
+    const BoxedOptional<SystemLayout> &systemLayout() const noexcept;
+    void setSystemLayout(BoxedOptional<SystemLayout> value);
     std::span<const StaffLayout> staffLayout() const noexcept;
     void addStaffLayout(StaffLayout value);
     void setStaffLayout(std::vector<StaffLayout> value);
     bool operator==(const LayoutGroup &other) const = default;
 
   private:
-    std::optional<PageLayout> m_pageLayout;
-    std::optional<SystemLayout> m_systemLayout;
+    BoxedOptional<PageLayout> m_pageLayout;
+    BoxedOptional<SystemLayout> m_systemLayout;
     std::vector<StaffLayout> m_staffLayout;
 };
 

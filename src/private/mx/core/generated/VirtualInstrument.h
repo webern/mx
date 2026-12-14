@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
+
 #include <optional>
 #include <span>
 #include <string>

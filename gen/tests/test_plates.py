@@ -611,6 +611,14 @@ class ConfigParsing(unittest.TestCase):
         with self.assertRaises(ConfigError):
             self._load("[target]\npromote-primitives = 'positive_integer'\n")
 
+    def test_inline_types_parses(self):
+        """An array of type names; absent means none, a bare string fails."""
+        config = self._load('[target]\ninline-types = ["note-type"]\n')
+        self.assertEqual(config.target.inline_types, ("note-type",))
+        self.assertEqual(self._load("").target.inline_types, ())
+        with self.assertRaises(ConfigError):
+            self._load("[target]\ninline-types = 'note-type'\n")
+
     def test_empty_rename_entry_fails(self):
         with self.assertRaises(ConfigError):
             self._load("[rename.type.note]\n")

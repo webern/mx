@@ -31,12 +31,12 @@ void VirtualInstrumentDataGroup::setChoice(std::optional<VirtualInstrumentDataGr
     m_choice = std::move(value);
 }
 
-const std::optional<VirtualInstrument> &VirtualInstrumentDataGroup::virtualInstrument() const noexcept
+const BoxedOptional<VirtualInstrument> &VirtualInstrumentDataGroup::virtualInstrument() const noexcept
 {
     return m_virtualInstrument;
 }
 
-void VirtualInstrumentDataGroup::setVirtualInstrument(std::optional<VirtualInstrument> value)
+void VirtualInstrumentDataGroup::setVirtualInstrument(BoxedOptional<VirtualInstrument> value)
 {
     m_virtualInstrument = std::move(value);
 }

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/Box.h"
 #include "mx/core/generated/BreathMark.h"
 #include "mx/core/generated/Caesura.h"
 #include "mx/core/generated/EmptyLine.h"
@@ -28,6 +29,11 @@ class ParseContext;
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class ArticulationsChoice final
 {
   public:
@@ -87,7 +93,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asAccent() const noexcept
     {
         assert(isAccent());
-        return *std::get_if<0>(&m_value);
+        return unbox(*std::get_if<0>(&m_value));
     }
 
     bool isStrongAccent() const noexcept
@@ -99,7 +105,7 @@ class ArticulationsChoice final
     const StrongAccent &asStrongAccent() const noexcept
     {
         assert(isStrongAccent());
-        return *std::get_if<1>(&m_value);
+        return unbox(*std::get_if<1>(&m_value));
     }
 
     bool isStaccato() const noexcept
@@ -111,7 +117,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asStaccato() const noexcept
     {
         assert(isStaccato());
-        return *std::get_if<2>(&m_value);
+        return unbox(*std::get_if<2>(&m_value));
     }
 
     bool isTenuto() const noexcept
@@ -123,7 +129,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asTenuto() const noexcept
     {
         assert(isTenuto());
-        return *std::get_if<3>(&m_value);
+        return unbox(*std::get_if<3>(&m_value));
     }
 
     bool isDetachedLegato() const noexcept
@@ -135,7 +141,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asDetachedLegato() const noexcept
     {
         assert(isDetachedLegato());
-        return *std::get_if<4>(&m_value);
+        return unbox(*std::get_if<4>(&m_value));
     }
 
     bool isStaccatissimo() const noexcept
@@ -147,7 +153,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asStaccatissimo() const noexcept
     {
         assert(isStaccatissimo());
-        return *std::get_if<5>(&m_value);
+        return unbox(*std::get_if<5>(&m_value));
     }
 
     bool isSpiccato() const noexcept
@@ -159,7 +165,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asSpiccato() const noexcept
     {
         assert(isSpiccato());
-        return *std::get_if<6>(&m_value);
+        return unbox(*std::get_if<6>(&m_value));
     }
 
     bool isScoop() const noexcept
@@ -171,7 +177,7 @@ class ArticulationsChoice final
     const EmptyLine &asScoop() const noexcept
     {
         assert(isScoop());
-        return *std::get_if<7>(&m_value);
+        return unbox(*std::get_if<7>(&m_value));
     }
 
     bool isPlop() const noexcept
@@ -183,7 +189,7 @@ class ArticulationsChoice final
     const EmptyLine &asPlop() const noexcept
     {
         assert(isPlop());
-        return *std::get_if<8>(&m_value);
+        return unbox(*std::get_if<8>(&m_value));
     }
 
     bool isDoit() const noexcept
@@ -195,7 +201,7 @@ class ArticulationsChoice final
     const EmptyLine &asDoit() const noexcept
     {
         assert(isDoit());
-        return *std::get_if<9>(&m_value);
+        return unbox(*std::get_if<9>(&m_value));
     }
 
     bool isFalloff() const noexcept
@@ -207,7 +213,7 @@ class ArticulationsChoice final
     const EmptyLine &asFalloff() const noexcept
     {
         assert(isFalloff());
-        return *std::get_if<10>(&m_value);
+        return unbox(*std::get_if<10>(&m_value));
     }
 
     bool isBreathMark() const noexcept
@@ -219,7 +225,7 @@ class ArticulationsChoice final
     const BreathMark &asBreathMark() const noexcept
     {
         assert(isBreathMark());
-        return *std::get_if<11>(&m_value);
+        return unbox(*std::get_if<11>(&m_value));
     }
 
     bool isCaesura() const noexcept
@@ -231,7 +237,7 @@ class ArticulationsChoice final
     const Caesura &asCaesura() const noexcept
     {
         assert(isCaesura());
-        return *std::get_if<12>(&m_value);
+        return unbox(*std::get_if<12>(&m_value));
     }
 
     bool isStress() const noexcept
@@ -243,7 +249,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asStress() const noexcept
     {
         assert(isStress());
-        return *std::get_if<13>(&m_value);
+        return unbox(*std::get_if<13>(&m_value));
     }
 
     bool isUnstress() const noexcept
@@ -255,7 +261,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asUnstress() const noexcept
     {
         assert(isUnstress());
-        return *std::get_if<14>(&m_value);
+        return unbox(*std::get_if<14>(&m_value));
     }
 
     bool isSoftAccent() const noexcept
@@ -267,7 +273,7 @@ class ArticulationsChoice final
     const EmptyPlacement &asSoftAccent() const noexcept
     {
         assert(isSoftAccent());
-        return *std::get_if<15>(&m_value);
+        return unbox(*std::get_if<15>(&m_value));
     }
 
     bool isOtherArticulation() const noexcept
@@ -279,15 +285,17 @@ class ArticulationsChoice final
     const OtherPlacementText &asOtherArticulation() const noexcept
     {
         assert(isOtherArticulation());
-        return *std::get_if<16>(&m_value);
+        return unbox(*std::get_if<16>(&m_value));
     }
 
     bool operator==(const ArticulationsChoice &other) const = default;
 
   private:
-    using Storage = std::variant<EmptyPlacement, StrongAccent, EmptyPlacement, EmptyPlacement, EmptyPlacement,
-                                 EmptyPlacement, EmptyPlacement, EmptyLine, EmptyLine, EmptyLine, EmptyLine, BreathMark,
-                                 Caesura, EmptyPlacement, EmptyPlacement, EmptyPlacement, OtherPlacementText>;
+    using Storage =
+        std::variant<Box<EmptyPlacement>, Box<StrongAccent>, Box<EmptyPlacement>, Box<EmptyPlacement>,
+                     Box<EmptyPlacement>, Box<EmptyPlacement>, Box<EmptyPlacement>, Box<EmptyLine>, Box<EmptyLine>,
+                     Box<EmptyLine>, Box<EmptyLine>, Box<BreathMark>, Box<Caesura>, Box<EmptyPlacement>,
+                     Box<EmptyPlacement>, Box<EmptyPlacement>, Box<OtherPlacementText>>;
 
     explicit ArticulationsChoice(Storage value) : m_value{std::move(value)}
     {

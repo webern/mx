@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MetronomeChoiceGroup2Group.h"
@@ -33,14 +34,14 @@ class MetronomeChoiceGroup2 final
     std::span<const MetronomeNote> metronomeNote() const noexcept;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
-    const std::optional<MetronomeChoiceGroup2Group> &group() const noexcept;
-    void setGroup(std::optional<MetronomeChoiceGroup2Group> value);
+    const BoxedOptional<MetronomeChoiceGroup2Group> &group() const noexcept;
+    void setGroup(BoxedOptional<MetronomeChoiceGroup2Group> value);
     bool operator==(const MetronomeChoiceGroup2 &other) const = default;
 
   private:
     bool m_metronomeArrows{false};
     OneOrMore<MetronomeNote> m_metronomeNote;
-    std::optional<MetronomeChoiceGroup2Group> m_group;
+    BoxedOptional<MetronomeChoiceGroup2Group> m_group;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

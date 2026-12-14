@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
@@ -60,10 +61,10 @@ class Direction final
     void setEditorialVoiceDirection(EditorialVoiceDirectionGroup value);
     const std::optional<PositiveInteger> &staff() const noexcept;
     void setStaff(std::optional<PositiveInteger> value);
-    const std::optional<Sound> &sound() const noexcept;
-    void setSound(std::optional<Sound> value);
-    const std::optional<Listening> &listening() const noexcept;
-    void setListening(std::optional<Listening> value);
+    const BoxedOptional<Sound> &sound() const noexcept;
+    void setSound(BoxedOptional<Sound> value);
+    const BoxedOptional<Listening> &listening() const noexcept;
+    void setListening(BoxedOptional<Listening> value);
     bool operator==(const Direction &other) const = default;
 
   private:
@@ -75,8 +76,8 @@ class Direction final
     std::optional<Offset> m_offset;
     EditorialVoiceDirectionGroup m_editorialVoiceDirection{};
     std::optional<PositiveInteger> m_staff;
-    std::optional<Sound> m_sound;
-    std::optional<Listening> m_listening;
+    BoxedOptional<Sound> m_sound;
+    BoxedOptional<Listening> m_listening;
 };
 
 Direction parseDirection(mx::xml::Node el, const ParseContext &context);

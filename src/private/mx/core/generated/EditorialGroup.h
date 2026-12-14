@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -26,15 +27,15 @@ class ParseContext;
 class EditorialGroup final
 {
   public:
-    const std::optional<FormattedText> &footnote() const noexcept;
-    void setFootnote(std::optional<FormattedText> value);
-    const std::optional<Level> &level() const noexcept;
-    void setLevel(std::optional<Level> value);
+    const BoxedOptional<FormattedText> &footnote() const noexcept;
+    void setFootnote(BoxedOptional<FormattedText> value);
+    const BoxedOptional<Level> &level() const noexcept;
+    void setLevel(BoxedOptional<Level> value);
     bool operator==(const EditorialGroup &other) const = default;
 
   private:
-    std::optional<FormattedText> m_footnote;
-    std::optional<Level> m_level;
+    BoxedOptional<FormattedText> m_footnote;
+    BoxedOptional<Level> m_level;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

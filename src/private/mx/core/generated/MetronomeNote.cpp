@@ -61,12 +61,12 @@ void MetronomeNote::setMetronomeTied(std::optional<MetronomeTied> value)
     m_metronomeTied = std::move(value);
 }
 
-const std::optional<MetronomeTuplet> &MetronomeNote::metronomeTuplet() const noexcept
+const BoxedOptional<MetronomeTuplet> &MetronomeNote::metronomeTuplet() const noexcept
 {
     return m_metronomeTuplet;
 }
 
-void MetronomeNote::setMetronomeTuplet(std::optional<MetronomeTuplet> value)
+void MetronomeNote::setMetronomeTuplet(BoxedOptional<MetronomeTuplet> value)
 {
     m_metronomeTuplet = std::move(value);
 }

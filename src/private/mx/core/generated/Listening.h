@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/ListeningChoice.h"
 #include "mx/core/generated/Offset.h"

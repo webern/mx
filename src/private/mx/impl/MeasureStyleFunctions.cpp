@@ -96,7 +96,7 @@ api::MeasureRepeatData readMeasureRepeat(const core::MeasureRepeat &repeat)
 
 // Reads the slash beat and the excepted voices. A voice name that matches none of the staff's
 // voices is kept as a voice key when it is a number, and dropped otherwise.
-void readMeasureStyleSlashGroup(const std::optional<core::SlashGroup> &group, const api::StaffData &staff,
+void readMeasureStyleSlashGroup(const core::BoxedOptional<core::SlashGroup> &group, const api::StaffData &staff,
                                 api::SlashNotationChoice &outChoice, const DiagnosticsContext &diagnostics,
                                 const api::Location &location)
 {

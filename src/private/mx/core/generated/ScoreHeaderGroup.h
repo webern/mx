@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Credit.h"
 #include "mx/core/generated/Defaults.h"
 #include "mx/core/generated/Identification.h"
@@ -31,16 +32,16 @@ class ParseContext;
 class ScoreHeaderGroup final
 {
   public:
-    const std::optional<Work> &work() const noexcept;
-    void setWork(std::optional<Work> value);
+    const BoxedOptional<Work> &work() const noexcept;
+    void setWork(BoxedOptional<Work> value);
     const std::optional<std::string> &movementNumber() const noexcept;
     void setMovementNumber(std::optional<std::string> value);
     const std::optional<std::string> &movementTitle() const noexcept;
     void setMovementTitle(std::optional<std::string> value);
-    const std::optional<Identification> &identification() const noexcept;
-    void setIdentification(std::optional<Identification> value);
-    const std::optional<Defaults> &defaults() const noexcept;
-    void setDefaults(std::optional<Defaults> value);
+    const BoxedOptional<Identification> &identification() const noexcept;
+    void setIdentification(BoxedOptional<Identification> value);
+    const BoxedOptional<Defaults> &defaults() const noexcept;
+    void setDefaults(BoxedOptional<Defaults> value);
     std::span<const Credit> credit() const noexcept;
     void addCredit(Credit value);
     void setCredit(std::vector<Credit> value);
@@ -49,11 +50,11 @@ class ScoreHeaderGroup final
     bool operator==(const ScoreHeaderGroup &other) const = default;
 
   private:
-    std::optional<Work> m_work;
+    BoxedOptional<Work> m_work;
     std::optional<std::string> m_movementNumber;
     std::optional<std::string> m_movementTitle;
-    std::optional<Identification> m_identification;
-    std::optional<Defaults> m_defaults;
+    BoxedOptional<Identification> m_identification;
+    BoxedOptional<Defaults> m_defaults;
     std::vector<Credit> m_credit;
     PartList m_partList{};
 };

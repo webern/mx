@@ -67,6 +67,9 @@ class PlateRef:
     # True when the referent is the xs:ID primitive, whose value must be unique
     # within the document. Neutral schema fact.
     unique_id: bool = False
+    # True when the referent is listed in [target] inline-types: a composite
+    # the target considers small enough to store in place. Target binding.
+    inline: bool = False
 
 
 @dataclass

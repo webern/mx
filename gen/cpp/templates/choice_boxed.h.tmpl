@@ -5,10 +5,18 @@
 {{#deps}}
 #include "mx/core/generated/{{ident}}.h"
 {{/deps}}
+{{#any_decimal}}
+#include "mx/core/Decimal.h"
+{{/any_decimal}}
+{{#any_min1}}
+#include "mx/core/OneOrMore.h"
+{{/any_min1}}
+#include "mx/core/Box.h"
 
 #include <cassert>
-#include <memory>
+#include <string>
 #include <variant>
+#include <vector>
 
 namespace mx::xml
 {
@@ -23,9 +31,15 @@ class ParseContext;
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
-/// A repeated heterogeneous choice with large alternatives: each is boxed
-/// so a by-value variant does not size every slot at the largest
-/// alternative. The API stays value-like; copies clone.
+/// A schema choice{{#synthesized}} (synthesized from an anonymous particle
+/// of the schema){{/synthesized}}: exactly one alternative by construction.
+/// Alternatives are positional; dispatch is by Kind/index, never by type
+/// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class {{ident}} final
 {
 public:
@@ -36,17 +50,12 @@ public:
 {{/alternatives}}
     };
 
-    /// The natural zero: the first alternative, default-constructed.
+    /// The natural zero: the {{#nullable}}first nullable (empty)
+    /// {{/nullable}}{{^nullable}}first {{/nullable}}alternative.
     {{ident}}();
 
-    {{ident}}(const {{ident}} &other);
-    {{ident}} &operator=(const {{ident}} &other);
-    {{ident}}({{ident}} &&) noexcept = default;
-    {{ident}} &operator=({{ident}} &&) noexcept = default;
-    ~{{ident}}() = default;
-
 {{#alternatives}}
-    static {{type.ident}} {{ident}}({{type_ref.ident}} value);
+    static {{type.ident}} {{ident}}({{>alt_payload_type}} value);
 {{/alternatives}}
 
     Kind kind() const noexcept
@@ -61,24 +70,19 @@ public:
     }
 
     /// Precondition: is{{name.pascal}}().
-    const {{type_ref.ident}} &as{{name.pascal}}() const noexcept
+    const {{>alt_payload_type}} &as{{name.pascal}}() const noexcept
     {
         assert(is{{name.pascal}}());
-        return **std::get_if<{{index0}}>(&m_value);
+        return unbox(*std::get_if<{{index0}}>(&m_value));
     }
 
 {{/alternatives}}
-    bool operator==(const {{ident}} &other) const;
-
-    bool operator!=(const {{ident}} &other) const
-    {
-        return !(*this == other);
-    }
+    bool operator==(const {{ident}} &other) const = default;
 
 private:
     using Storage = std::variant<
 {{#alternatives}}
-        std::unique_ptr<{{type_ref.ident}}>{{^is_last}},{{/is_last}}
+        {{>alt_boxed_storage_type}}{{^is_last}},{{/is_last}}
 {{/alternatives}}
         >;
 

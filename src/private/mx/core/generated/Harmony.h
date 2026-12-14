@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
@@ -88,8 +89,8 @@ class Harmony final
     std::span<const HarmonyChordGroup> harmonyChord() const noexcept;
     void addHarmonyChord(HarmonyChordGroup value);
     void setHarmonyChord(OneOrMore<HarmonyChordGroup> value);
-    const std::optional<Frame> &frame() const noexcept;
-    void setFrame(std::optional<Frame> value);
+    const BoxedOptional<Frame> &frame() const noexcept;
+    void setFrame(BoxedOptional<Frame> value);
     const std::optional<Offset> &offset() const noexcept;
     void setOffset(std::optional<Offset> value);
     const EditorialGroup &editorial() const noexcept;
@@ -116,7 +117,7 @@ class Harmony final
     std::optional<SystemRelation> m_system;
     std::optional<Token> m_id;
     OneOrMore<HarmonyChordGroup> m_harmonyChord;
-    std::optional<Frame> m_frame;
+    BoxedOptional<Frame> m_frame;
     std::optional<Offset> m_offset;
     EditorialGroup m_editorial{};
     std::optional<PositiveInteger> m_staff;

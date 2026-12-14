@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/KeyAccidental.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -32,14 +33,14 @@ class NonTraditionalKeyGroup final
     void setKeyStep(Step value);
     const Semitones &keyAlter() const noexcept;
     void setKeyAlter(Semitones value);
-    const std::optional<KeyAccidental> &keyAccidental() const noexcept;
-    void setKeyAccidental(std::optional<KeyAccidental> value);
+    const BoxedOptional<KeyAccidental> &keyAccidental() const noexcept;
+    void setKeyAccidental(BoxedOptional<KeyAccidental> value);
     bool operator==(const NonTraditionalKeyGroup &other) const = default;
 
   private:
     Step m_keyStep{};
     Semitones m_keyAlter{};
-    std::optional<KeyAccidental> m_keyAccidental;
+    BoxedOptional<KeyAccidental> m_keyAccidental;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

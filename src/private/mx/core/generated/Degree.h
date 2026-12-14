@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/DegreeAlter.h"
 #include "mx/core/generated/DegreeType.h"
 #include "mx/core/generated/DegreeValue.h"
