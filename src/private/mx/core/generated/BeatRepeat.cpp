@@ -41,12 +41,12 @@ void BeatRepeat::setUseDots(std::optional<YesNo> value)
     m_useDots = std::move(value);
 }
 
-const std::optional<SlashGroup> &BeatRepeat::slash() const noexcept
+const BoxedOptional<SlashGroup> &BeatRepeat::slash() const noexcept
 {
     return m_slash;
 }
 
-void BeatRepeat::setSlash(std::optional<SlashGroup> value)
+void BeatRepeat::setSlash(BoxedOptional<SlashGroup> value)
 {
     m_slash = std::move(value);
 }

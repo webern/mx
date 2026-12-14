@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/InstrumentChange.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
@@ -28,21 +29,21 @@ class ParseContext;
 class SoundGroup final
 {
   public:
-    const std::optional<InstrumentChange> &instrumentChange() const noexcept;
-    void setInstrumentChange(std::optional<InstrumentChange> value);
-    const std::optional<MIDIDevice> &midiDevice() const noexcept;
-    void setMIDIDevice(std::optional<MIDIDevice> value);
-    const std::optional<MIDIInstrument> &midiInstrument() const noexcept;
-    void setMIDIInstrument(std::optional<MIDIInstrument> value);
-    const std::optional<Play> &play() const noexcept;
-    void setPlay(std::optional<Play> value);
+    const BoxedOptional<InstrumentChange> &instrumentChange() const noexcept;
+    void setInstrumentChange(BoxedOptional<InstrumentChange> value);
+    const BoxedOptional<MIDIDevice> &midiDevice() const noexcept;
+    void setMIDIDevice(BoxedOptional<MIDIDevice> value);
+    const BoxedOptional<MIDIInstrument> &midiInstrument() const noexcept;
+    void setMIDIInstrument(BoxedOptional<MIDIInstrument> value);
+    const BoxedOptional<Play> &play() const noexcept;
+    void setPlay(BoxedOptional<Play> value);
     bool operator==(const SoundGroup &other) const = default;
 
   private:
-    std::optional<InstrumentChange> m_instrumentChange;
-    std::optional<MIDIDevice> m_midiDevice;
-    std::optional<MIDIInstrument> m_midiInstrument;
-    std::optional<Play> m_play;
+    BoxedOptional<InstrumentChange> m_instrumentChange;
+    BoxedOptional<MIDIDevice> m_midiDevice;
+    BoxedOptional<MIDIInstrument> m_midiInstrument;
+    BoxedOptional<Play> m_play;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

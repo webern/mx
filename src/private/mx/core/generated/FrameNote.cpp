@@ -31,12 +31,12 @@ void FrameNote::setFret(Fret value)
     m_fret = std::move(value);
 }
 
-const std::optional<Fingering> &FrameNote::fingering() const noexcept
+const BoxedOptional<Fingering> &FrameNote::fingering() const noexcept
 {
     return m_fingering;
 }
 
-void FrameNote::setFingering(std::optional<Fingering> value)
+void FrameNote::setFingering(BoxedOptional<Fingering> value)
 {
     m_fingering = std::move(value);
 }

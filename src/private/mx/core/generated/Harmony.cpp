@@ -186,22 +186,22 @@ void Harmony::setHarmonyChord(OneOrMore<HarmonyChordGroup> value)
     m_harmonyChord = std::move(value);
 }
 
-const std::optional<Frame> &Harmony::frame() const noexcept
+const BoxedOptional<Frame> &Harmony::frame() const noexcept
 {
     return m_frame;
 }
 
-void Harmony::setFrame(std::optional<Frame> value)
+void Harmony::setFrame(BoxedOptional<Frame> value)
 {
     m_frame = std::move(value);
 }
 
-const std::optional<Offset> &Harmony::offset() const noexcept
+const BoxedOptional<Offset> &Harmony::offset() const noexcept
 {
     return m_offset;
 }
 
-void Harmony::setOffset(std::optional<Offset> value)
+void Harmony::setOffset(BoxedOptional<Offset> value)
 {
     m_offset = std::move(value);
 }

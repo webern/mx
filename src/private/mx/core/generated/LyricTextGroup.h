@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/LyricSyllableGroup.h"
 #include "mx/core/generated/Syllabic.h"
@@ -35,15 +36,15 @@ class LyricTextGroup final
     std::span<const LyricSyllableGroup> lyricSyllableGroup() const noexcept;
     void addLyricSyllableGroup(LyricSyllableGroup value);
     void setLyricSyllableGroup(std::vector<LyricSyllableGroup> value);
-    const std::optional<Extend> &extend() const noexcept;
-    void setExtend(std::optional<Extend> value);
+    const BoxedOptional<Extend> &extend() const noexcept;
+    void setExtend(BoxedOptional<Extend> value);
     bool operator==(const LyricTextGroup &other) const = default;
 
   private:
     std::optional<Syllabic> m_syllabic;
     TextElementData m_text{};
     std::vector<LyricSyllableGroup> m_lyricSyllableGroup;
-    std::optional<Extend> m_extend;
+    BoxedOptional<Extend> m_extend;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

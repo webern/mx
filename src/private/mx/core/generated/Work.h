@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Opus.h"
 
 #include <optional>
@@ -30,14 +31,14 @@ class Work final
     void setWorkNumber(std::optional<std::string> value);
     const std::optional<std::string> &workTitle() const noexcept;
     void setWorkTitle(std::optional<std::string> value);
-    const std::optional<Opus> &opus() const noexcept;
-    void setOpus(std::optional<Opus> value);
+    const BoxedOptional<Opus> &opus() const noexcept;
+    void setOpus(BoxedOptional<Opus> value);
     bool operator==(const Work &other) const = default;
 
   private:
     std::optional<std::string> m_workNumber;
     std::optional<std::string> m_workTitle;
-    std::optional<Opus> m_opus;
+    BoxedOptional<Opus> m_opus;
 };
 
 Work parseWork(mx::xml::Node el, const ParseContext &context);

@@ -31,12 +31,12 @@ void Work::setWorkTitle(std::optional<std::string> value)
     m_workTitle = std::move(value);
 }
 
-const std::optional<Opus> &Work::opus() const noexcept
+const BoxedOptional<Opus> &Work::opus() const noexcept
 {
     return m_opus;
 }
 
-void Work::setOpus(std::optional<Opus> value)
+void Work::setOpus(BoxedOptional<Opus> value)
 {
     m_opus = std::move(value);
 }

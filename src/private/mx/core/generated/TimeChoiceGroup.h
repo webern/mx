@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/Interchangeable.h"
 #include "mx/core/generated/TimeSignatureGroup.h"
@@ -30,13 +31,13 @@ class TimeChoiceGroup final
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
-    const std::optional<Interchangeable> &interchangeable() const noexcept;
-    void setInterchangeable(std::optional<Interchangeable> value);
+    const BoxedOptional<Interchangeable> &interchangeable() const noexcept;
+    void setInterchangeable(BoxedOptional<Interchangeable> value);
     bool operator==(const TimeChoiceGroup &other) const = default;
 
   private:
     OneOrMore<TimeSignatureGroup> m_timeSignature;
-    std::optional<Interchangeable> m_interchangeable;
+    BoxedOptional<Interchangeable> m_interchangeable;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

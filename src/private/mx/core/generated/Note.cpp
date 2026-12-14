@@ -281,12 +281,12 @@ void Note::setDot(std::vector<EmptyPlacement> value)
     m_dot = std::move(value);
 }
 
-const std::optional<Accidental> &Note::accidental() const noexcept
+const BoxedOptional<Accidental> &Note::accidental() const noexcept
 {
     return m_accidental;
 }
 
-void Note::setAccidental(std::optional<Accidental> value)
+void Note::setAccidental(BoxedOptional<Accidental> value)
 {
     m_accidental = std::move(value);
 }
@@ -301,32 +301,32 @@ void Note::setTimeModification(std::optional<TimeModification> value)
     m_timeModification = std::move(value);
 }
 
-const std::optional<Stem> &Note::stem() const noexcept
+const BoxedOptional<Stem> &Note::stem() const noexcept
 {
     return m_stem;
 }
 
-void Note::setStem(std::optional<Stem> value)
+void Note::setStem(BoxedOptional<Stem> value)
 {
     m_stem = std::move(value);
 }
 
-const std::optional<Notehead> &Note::notehead() const noexcept
+const BoxedOptional<Notehead> &Note::notehead() const noexcept
 {
     return m_notehead;
 }
 
-void Note::setNotehead(std::optional<Notehead> value)
+void Note::setNotehead(BoxedOptional<Notehead> value)
 {
     m_notehead = std::move(value);
 }
 
-const std::optional<NoteheadText> &Note::noteheadText() const noexcept
+const BoxedOptional<NoteheadText> &Note::noteheadText() const noexcept
 {
     return m_noteheadText;
 }
 
-void Note::setNoteheadText(std::optional<NoteheadText> value)
+void Note::setNoteheadText(BoxedOptional<NoteheadText> value)
 {
     m_noteheadText = std::move(value);
 }
@@ -391,22 +391,22 @@ void Note::setLyric(std::vector<Lyric> value)
     m_lyric = std::move(value);
 }
 
-const std::optional<Play> &Note::play() const noexcept
+const BoxedOptional<Play> &Note::play() const noexcept
 {
     return m_play;
 }
 
-void Note::setPlay(std::optional<Play> value)
+void Note::setPlay(BoxedOptional<Play> value)
 {
     m_play = std::move(value);
 }
 
-const std::optional<Listen> &Note::listen() const noexcept
+const BoxedOptional<Listen> &Note::listen() const noexcept
 {
     return m_listen;
 }
 
-void Note::setListen(std::optional<Listen> value)
+void Note::setListen(BoxedOptional<Listen> value)
 {
     m_listen = std::move(value);
 }

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/SystemDividers.h"
 #include "mx/core/generated/SystemMargins.h"
 #include "mx/core/generated/Tenths.h"
@@ -43,21 +44,21 @@ class ParseContext;
 class SystemLayout final
 {
   public:
-    const std::optional<SystemMargins> &systemMargins() const noexcept;
-    void setSystemMargins(std::optional<SystemMargins> value);
+    const BoxedOptional<SystemMargins> &systemMargins() const noexcept;
+    void setSystemMargins(BoxedOptional<SystemMargins> value);
     const std::optional<Tenths> &systemDistance() const noexcept;
     void setSystemDistance(std::optional<Tenths> value);
     const std::optional<Tenths> &topSystemDistance() const noexcept;
     void setTopSystemDistance(std::optional<Tenths> value);
-    const std::optional<SystemDividers> &systemDividers() const noexcept;
-    void setSystemDividers(std::optional<SystemDividers> value);
+    const BoxedOptional<SystemDividers> &systemDividers() const noexcept;
+    void setSystemDividers(BoxedOptional<SystemDividers> value);
     bool operator==(const SystemLayout &other) const = default;
 
   private:
-    std::optional<SystemMargins> m_systemMargins;
+    BoxedOptional<SystemMargins> m_systemMargins;
     std::optional<Tenths> m_systemDistance;
     std::optional<Tenths> m_topSystemDistance;
-    std::optional<SystemDividers> m_systemDividers;
+    BoxedOptional<SystemDividers> m_systemDividers;
 };
 
 SystemLayout parseSystemLayout(mx::xml::Node el, const ParseContext &context);

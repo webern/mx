@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/RootStep.h"
 
@@ -31,13 +32,13 @@ class Root final
   public:
     const RootStep &rootStep() const noexcept;
     void setRootStep(RootStep value);
-    const std::optional<HarmonyAlter> &rootAlter() const noexcept;
-    void setRootAlter(std::optional<HarmonyAlter> value);
+    const BoxedOptional<HarmonyAlter> &rootAlter() const noexcept;
+    void setRootAlter(BoxedOptional<HarmonyAlter> value);
     bool operator==(const Root &other) const = default;
 
   private:
     RootStep m_rootStep{};
-    std::optional<HarmonyAlter> m_rootAlter;
+    BoxedOptional<HarmonyAlter> m_rootAlter;
 };
 
 Root parseRoot(mx::xml::Node el, const ParseContext &context);

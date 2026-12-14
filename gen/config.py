@@ -71,6 +71,10 @@ class TargetSection:
     variant_scope: str = "bare"  # constant scoping: "bare" | "composed"
     # Numeric primitives whose direct uses project as named number types.
     promote_primitives: tuple[str, ...] = ()
+    # Composite types (complex, group, choice) marked small: references to
+    # them carry PlateRef.inline, which a target may use to store them in
+    # place rather than behind a pointer.
+    inline_types: tuple[str, ...] = ()
 
 
 @dataclass
@@ -260,7 +264,9 @@ def _check_keys(table: dict, allowed: set[str], where: str) -> None:
 
 def _target(t: dict) -> TargetSection:
     _check_keys(
-        t, {"symbol-prefix", "inheritance", "variant-scope", "promote-primitives"}, "target"
+        t,
+        {"symbol-prefix", "inheritance", "variant-scope", "promote-primitives", "inline-types"},
+        "target",
     )
     section = TargetSection(
         symbol_prefix=t.get("symbol-prefix", ""),
@@ -269,6 +275,7 @@ def _target(t: dict) -> TargetSection:
         promote_primitives=_string_list(
             t.get("promote-primitives", []), "target.promote-primitives"
         ),
+        inline_types=_string_list(t.get("inline-types", []), "target.inline-types"),
     )
     if section.variant_scope not in ("bare", "composed"):
         raise ConfigError(

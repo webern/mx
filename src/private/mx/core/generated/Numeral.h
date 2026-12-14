@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/NumeralKey.h"
 #include "mx/core/generated/NumeralRoot.h"
@@ -30,15 +31,15 @@ class Numeral final
   public:
     const NumeralRoot &numeralRoot() const noexcept;
     void setNumeralRoot(NumeralRoot value);
-    const std::optional<HarmonyAlter> &numeralAlter() const noexcept;
-    void setNumeralAlter(std::optional<HarmonyAlter> value);
+    const BoxedOptional<HarmonyAlter> &numeralAlter() const noexcept;
+    void setNumeralAlter(BoxedOptional<HarmonyAlter> value);
     const std::optional<NumeralKey> &numeralKey() const noexcept;
     void setNumeralKey(std::optional<NumeralKey> value);
     bool operator==(const Numeral &other) const = default;
 
   private:
     NumeralRoot m_numeralRoot{};
-    std::optional<HarmonyAlter> m_numeralAlter;
+    BoxedOptional<HarmonyAlter> m_numeralAlter;
     std::optional<NumeralKey> m_numeralKey;
 };
 

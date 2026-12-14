@@ -161,22 +161,22 @@ void Bend::setBendAlter(Semitones value)
     m_bendAlter = std::move(value);
 }
 
-const std::optional<BendChoice> &Bend::choice() const noexcept
+const BoxedOptional<BendChoice> &Bend::choice() const noexcept
 {
     return m_choice;
 }
 
-void Bend::setChoice(std::optional<BendChoice> value)
+void Bend::setChoice(BoxedOptional<BendChoice> value)
 {
     m_choice = std::move(value);
 }
 
-const std::optional<PlacementText> &Bend::withBar() const noexcept
+const BoxedOptional<PlacementText> &Bend::withBar() const noexcept
 {
     return m_withBar;
 }
 
-void Bend::setWithBar(std::optional<PlacementText> value)
+void Bend::setWithBar(BoxedOptional<PlacementText> value)
 {
     m_withBar = std::move(value);
 }

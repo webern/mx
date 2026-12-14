@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
@@ -127,16 +128,16 @@ class Note final
     std::span<const EmptyPlacement> dot() const noexcept;
     void addDot(EmptyPlacement value);
     void setDot(std::vector<EmptyPlacement> value);
-    const std::optional<Accidental> &accidental() const noexcept;
-    void setAccidental(std::optional<Accidental> value);
+    const BoxedOptional<Accidental> &accidental() const noexcept;
+    void setAccidental(BoxedOptional<Accidental> value);
     const std::optional<TimeModification> &timeModification() const noexcept;
     void setTimeModification(std::optional<TimeModification> value);
-    const std::optional<Stem> &stem() const noexcept;
-    void setStem(std::optional<Stem> value);
-    const std::optional<Notehead> &notehead() const noexcept;
-    void setNotehead(std::optional<Notehead> value);
-    const std::optional<NoteheadText> &noteheadText() const noexcept;
-    void setNoteheadText(std::optional<NoteheadText> value);
+    const BoxedOptional<Stem> &stem() const noexcept;
+    void setStem(BoxedOptional<Stem> value);
+    const BoxedOptional<Notehead> &notehead() const noexcept;
+    void setNotehead(BoxedOptional<Notehead> value);
+    const BoxedOptional<NoteheadText> &noteheadText() const noexcept;
+    void setNoteheadText(BoxedOptional<NoteheadText> value);
     const std::optional<PositiveInteger> &staff() const noexcept;
     void setStaff(std::optional<PositiveInteger> value);
     std::span<const Beam> beam() const noexcept;
@@ -150,10 +151,10 @@ class Note final
     std::span<const Lyric> lyric() const noexcept;
     void addLyric(Lyric value);
     void setLyric(std::vector<Lyric> value);
-    const std::optional<Play> &play() const noexcept;
-    void setPlay(std::optional<Play> value);
-    const std::optional<Listen> &listen() const noexcept;
-    void setListen(std::optional<Listen> value);
+    const BoxedOptional<Play> &play() const noexcept;
+    void setPlay(BoxedOptional<Play> value);
+    const BoxedOptional<Listen> &listen() const noexcept;
+    void setListen(BoxedOptional<Listen> value);
     bool operator==(const Note &other) const = default;
 
   private:
@@ -183,17 +184,17 @@ class Note final
     EditorialVoiceGroup m_editorialVoice{};
     std::optional<NoteType> m_type;
     std::vector<EmptyPlacement> m_dot;
-    std::optional<Accidental> m_accidental;
+    BoxedOptional<Accidental> m_accidental;
     std::optional<TimeModification> m_timeModification;
-    std::optional<Stem> m_stem;
-    std::optional<Notehead> m_notehead;
-    std::optional<NoteheadText> m_noteheadText;
+    BoxedOptional<Stem> m_stem;
+    BoxedOptional<Notehead> m_notehead;
+    BoxedOptional<NoteheadText> m_noteheadText;
     std::optional<PositiveInteger> m_staff;
     std::vector<Beam> m_beam;
     std::vector<Notations> m_notations;
     std::vector<Lyric> m_lyric;
-    std::optional<Play> m_play;
-    std::optional<Listen> m_listen;
+    BoxedOptional<Play> m_play;
+    BoxedOptional<Listen> m_listen;
 };
 
 Note parseNote(mx::xml::Node el, const ParseContext &context);

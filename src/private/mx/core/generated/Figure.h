@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/StyleText.h"
@@ -27,23 +28,23 @@ class ParseContext;
 class Figure final
 {
   public:
-    const std::optional<StyleText> &prefix() const noexcept;
-    void setPrefix(std::optional<StyleText> value);
-    const std::optional<StyleText> &figureNumber() const noexcept;
-    void setFigureNumber(std::optional<StyleText> value);
-    const std::optional<StyleText> &suffix() const noexcept;
-    void setSuffix(std::optional<StyleText> value);
-    const std::optional<Extend> &extend() const noexcept;
-    void setExtend(std::optional<Extend> value);
+    const BoxedOptional<StyleText> &prefix() const noexcept;
+    void setPrefix(BoxedOptional<StyleText> value);
+    const BoxedOptional<StyleText> &figureNumber() const noexcept;
+    void setFigureNumber(BoxedOptional<StyleText> value);
+    const BoxedOptional<StyleText> &suffix() const noexcept;
+    void setSuffix(BoxedOptional<StyleText> value);
+    const BoxedOptional<Extend> &extend() const noexcept;
+    void setExtend(BoxedOptional<Extend> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
     bool operator==(const Figure &other) const = default;
 
   private:
-    std::optional<StyleText> m_prefix;
-    std::optional<StyleText> m_figureNumber;
-    std::optional<StyleText> m_suffix;
-    std::optional<Extend> m_extend;
+    BoxedOptional<StyleText> m_prefix;
+    BoxedOptional<StyleText> m_figureNumber;
+    BoxedOptional<StyleText> m_suffix;
+    BoxedOptional<Extend> m_extend;
     EditorialGroup m_editorial{};
 };
 

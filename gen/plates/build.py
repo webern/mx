@@ -562,6 +562,7 @@ class _Builder:
             ident=self.type_idents[ref.name],
             name=self.type_names[ref.name],
             kind=kind,
+            inline=ref.name in self.cfg.target.inline_types,
         )
 
     # ----- value plates -------------------------------------------------------- #
@@ -788,6 +789,7 @@ class _Builder:
             ident=self.type_idents[plate_wire],
             name=self.type_names[plate_wire],
             kind=kind,
+            inline=plate_wire in self.cfg.target.inline_types,
         )
 
     def _local_name(self, type_wire: str, owner_wire: str) -> Name:
@@ -1050,6 +1052,18 @@ class _Builder:
                 )
         return errors
 
+    def _inline_type_errors(self) -> list[str]:
+        """An inline-types entry must name a composite: a complex type, a
+        structural group or a synthesized content type."""
+        composites = set(self.complex_by_name)
+        composites |= {self.group_wire[g] for g in self.struct_groups}
+        composites |= set(self.synth_content)
+        return [
+            f"[target] inline-types {wire}: no complex type, group or choice by that name"
+            for wire in self.cfg.target.inline_types
+            if wire not in composites
+        ]
+
     def _validate_config_against_ir(self) -> list[str]:
         """Every rename key must address something in the IR, and every
         [types] key a real primitive (design 6.5): a typo or a key left stale
@@ -1064,6 +1078,7 @@ class _Builder:
                     f"({', '.join(sorted(PRIMITIVES))})"
                 )
         errors += self._promotion_errors()
+        errors += self._inline_type_errors()
 
         # Structural-group and synthesized content-type wires are addressable
         # for renames too.

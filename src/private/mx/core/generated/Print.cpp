@@ -81,42 +81,42 @@ void Print::setLayout(LayoutGroup value)
     m_layout = std::move(value);
 }
 
-const std::optional<MeasureLayout> &Print::measureLayout() const noexcept
+const BoxedOptional<MeasureLayout> &Print::measureLayout() const noexcept
 {
     return m_measureLayout;
 }
 
-void Print::setMeasureLayout(std::optional<MeasureLayout> value)
+void Print::setMeasureLayout(BoxedOptional<MeasureLayout> value)
 {
     m_measureLayout = std::move(value);
 }
 
-const std::optional<MeasureNumbering> &Print::measureNumbering() const noexcept
+const BoxedOptional<MeasureNumbering> &Print::measureNumbering() const noexcept
 {
     return m_measureNumbering;
 }
 
-void Print::setMeasureNumbering(std::optional<MeasureNumbering> value)
+void Print::setMeasureNumbering(BoxedOptional<MeasureNumbering> value)
 {
     m_measureNumbering = std::move(value);
 }
 
-const std::optional<NameDisplay> &Print::partNameDisplay() const noexcept
+const BoxedOptional<NameDisplay> &Print::partNameDisplay() const noexcept
 {
     return m_partNameDisplay;
 }
 
-void Print::setPartNameDisplay(std::optional<NameDisplay> value)
+void Print::setPartNameDisplay(BoxedOptional<NameDisplay> value)
 {
     m_partNameDisplay = std::move(value);
 }
 
-const std::optional<NameDisplay> &Print::partAbbreviationDisplay() const noexcept
+const BoxedOptional<NameDisplay> &Print::partAbbreviationDisplay() const noexcept
 {
     return m_partAbbreviationDisplay;
 }
 
-void Print::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
+void Print::setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value)
 {
     m_partAbbreviationDisplay = std::move(value);
 }

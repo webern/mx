@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"

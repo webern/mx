@@ -11,12 +11,12 @@
 namespace mx::core
 {
 
-const std::optional<SystemMargins> &SystemLayout::systemMargins() const noexcept
+const BoxedOptional<SystemMargins> &SystemLayout::systemMargins() const noexcept
 {
     return m_systemMargins;
 }
 
-void SystemLayout::setSystemMargins(std::optional<SystemMargins> value)
+void SystemLayout::setSystemMargins(BoxedOptional<SystemMargins> value)
 {
     m_systemMargins = std::move(value);
 }
@@ -41,12 +41,12 @@ void SystemLayout::setTopSystemDistance(std::optional<Tenths> value)
     m_topSystemDistance = std::move(value);
 }
 
-const std::optional<SystemDividers> &SystemLayout::systemDividers() const noexcept
+const BoxedOptional<SystemDividers> &SystemLayout::systemDividers() const noexcept
 {
     return m_systemDividers;
 }
 
-void SystemLayout::setSystemDividers(std::optional<SystemDividers> value)
+void SystemLayout::setSystemDividers(BoxedOptional<SystemDividers> value)
 {
     m_systemDividers = std::move(value);
 }

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/NameDisplayChoice.h"
 #include "mx/core/generated/YesNo.h"
 

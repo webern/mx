@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Appearance.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/EmptyFont.h"
@@ -34,18 +35,18 @@ class ParseContext;
 class Defaults final
 {
   public:
-    const std::optional<Scaling> &scaling() const noexcept;
-    void setScaling(std::optional<Scaling> value);
+    const BoxedOptional<Scaling> &scaling() const noexcept;
+    void setScaling(BoxedOptional<Scaling> value);
     bool concertScore() const noexcept;
     void setConcertScore(bool value) noexcept;
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
-    const std::optional<Appearance> &appearance() const noexcept;
-    void setAppearance(std::optional<Appearance> value);
-    const std::optional<EmptyFont> &musicFont() const noexcept;
-    void setMusicFont(std::optional<EmptyFont> value);
-    const std::optional<EmptyFont> &wordFont() const noexcept;
-    void setWordFont(std::optional<EmptyFont> value);
+    const BoxedOptional<Appearance> &appearance() const noexcept;
+    void setAppearance(BoxedOptional<Appearance> value);
+    const BoxedOptional<EmptyFont> &musicFont() const noexcept;
+    void setMusicFont(BoxedOptional<EmptyFont> value);
+    const BoxedOptional<EmptyFont> &wordFont() const noexcept;
+    void setWordFont(BoxedOptional<EmptyFont> value);
     std::span<const LyricFont> lyricFont() const noexcept;
     void addLyricFont(LyricFont value);
     void setLyricFont(std::vector<LyricFont> value);
@@ -55,12 +56,12 @@ class Defaults final
     bool operator==(const Defaults &other) const = default;
 
   private:
-    std::optional<Scaling> m_scaling;
+    BoxedOptional<Scaling> m_scaling;
     bool m_concertScore{false};
     LayoutGroup m_layout{};
-    std::optional<Appearance> m_appearance;
-    std::optional<EmptyFont> m_musicFont;
-    std::optional<EmptyFont> m_wordFont;
+    BoxedOptional<Appearance> m_appearance;
+    BoxedOptional<EmptyFont> m_musicFont;
+    BoxedOptional<EmptyFont> m_wordFont;
     std::vector<LyricFont> m_lyricFont;
     std::vector<LyricLanguage> m_lyricLanguage;
 };

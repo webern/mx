@@ -61,12 +61,12 @@ void StaffDetails::setStaffType(std::optional<StaffType> value)
     m_staffType = std::move(value);
 }
 
-const std::optional<StaffDetailsGroup> &StaffDetails::group() const noexcept
+const BoxedOptional<StaffDetailsGroup> &StaffDetails::group() const noexcept
 {
     return m_group;
 }
 
-void StaffDetails::setGroup(std::optional<StaffDetailsGroup> value)
+void StaffDetails::setGroup(BoxedOptional<StaffDetailsGroup> value)
 {
     m_group = std::move(value);
 }
@@ -96,12 +96,12 @@ void StaffDetails::setCapo(std::optional<NonNegativeInteger> value)
     m_capo = std::move(value);
 }
 
-const std::optional<StaffSize> &StaffDetails::staffSize() const noexcept
+const BoxedOptional<StaffSize> &StaffDetails::staffSize() const noexcept
 {
     return m_staffSize;
 }
 
-void StaffDetails::setStaffSize(std::optional<StaffSize> value)
+void StaffDetails::setStaffSize(BoxedOptional<StaffSize> value)
 {
     m_staffSize = std::move(value);
 }

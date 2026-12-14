@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/YesNo.h"
@@ -37,15 +38,15 @@ class Slash final
     void setUseDots(std::optional<YesNo> value);
     const std::optional<YesNo> &useStems() const noexcept;
     void setUseStems(std::optional<YesNo> value);
-    const std::optional<SlashGroup> &slash() const noexcept;
-    void setSlash(std::optional<SlashGroup> value);
+    const BoxedOptional<SlashGroup> &slash() const noexcept;
+    void setSlash(BoxedOptional<SlashGroup> value);
     bool operator==(const Slash &other) const = default;
 
   private:
     StartStop m_type{};
     std::optional<YesNo> m_useDots;
     std::optional<YesNo> m_useStems;
-    std::optional<SlashGroup> m_slash;
+    BoxedOptional<SlashGroup> m_slash;
 };
 
 Slash parseSlash(mx::xml::Node el, const ParseContext &context);

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MetronomeBeam.h"
 #include "mx/core/generated/MetronomeTied.h"
@@ -39,8 +40,8 @@ class MetronomeNote final
     void setMetronomeBeam(std::vector<MetronomeBeam> value);
     const std::optional<MetronomeTied> &metronomeTied() const noexcept;
     void setMetronomeTied(std::optional<MetronomeTied> value);
-    const std::optional<MetronomeTuplet> &metronomeTuplet() const noexcept;
-    void setMetronomeTuplet(std::optional<MetronomeTuplet> value);
+    const BoxedOptional<MetronomeTuplet> &metronomeTuplet() const noexcept;
+    void setMetronomeTuplet(BoxedOptional<MetronomeTuplet> value);
     bool operator==(const MetronomeNote &other) const = default;
 
   private:
@@ -48,7 +49,7 @@ class MetronomeNote final
     std::vector<Empty> m_metronomeDot;
     std::vector<MetronomeBeam> m_metronomeBeam;
     std::optional<MetronomeTied> m_metronomeTied;
-    std::optional<MetronomeTuplet> m_metronomeTuplet;
+    BoxedOptional<MetronomeTuplet> m_metronomeTuplet;
 };
 
 MetronomeNote parseMetronomeNote(mx::xml::Node el, const ParseContext &context);

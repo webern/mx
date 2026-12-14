@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/SlashGroupGroup.h"
 
 #include <optional>
@@ -28,15 +29,15 @@ class ParseContext;
 class SlashGroup final
 {
   public:
-    const std::optional<SlashGroupGroup> &group() const noexcept;
-    void setGroup(std::optional<SlashGroupGroup> value);
+    const BoxedOptional<SlashGroupGroup> &group() const noexcept;
+    void setGroup(BoxedOptional<SlashGroupGroup> value);
     std::span<const std::string> exceptVoice() const noexcept;
     void addExceptVoice(std::string value);
     void setExceptVoice(std::vector<std::string> value);
     bool operator==(const SlashGroup &other) const = default;
 
   private:
-    std::optional<SlashGroupGroup> m_group;
+    BoxedOptional<SlashGroupGroup> m_group;
     std::vector<std::string> m_exceptVoice;
 };
 

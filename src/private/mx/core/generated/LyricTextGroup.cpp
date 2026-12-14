@@ -46,12 +46,12 @@ void LyricTextGroup::setLyricSyllableGroup(std::vector<LyricSyllableGroup> value
     m_lyricSyllableGroup = std::move(value);
 }
 
-const std::optional<Extend> &LyricTextGroup::extend() const noexcept
+const BoxedOptional<Extend> &LyricTextGroup::extend() const noexcept
 {
     return m_extend;
 }
 
-void LyricTextGroup::setExtend(std::optional<Extend> value)
+void LyricTextGroup::setExtend(BoxedOptional<Extend> value)
 {
     m_extend = std::move(value);
 }

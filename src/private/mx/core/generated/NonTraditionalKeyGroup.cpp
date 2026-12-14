@@ -31,12 +31,12 @@ void NonTraditionalKeyGroup::setKeyAlter(Semitones value)
     m_keyAlter = std::move(value);
 }
 
-const std::optional<KeyAccidental> &NonTraditionalKeyGroup::keyAccidental() const noexcept
+const BoxedOptional<KeyAccidental> &NonTraditionalKeyGroup::keyAccidental() const noexcept
 {
     return m_keyAccidental;
 }
 
-void NonTraditionalKeyGroup::setKeyAccidental(std::optional<KeyAccidental> value)
+void NonTraditionalKeyGroup::setKeyAccidental(BoxedOptional<KeyAccidental> value)
 {
     m_keyAccidental = std::move(value);
 }

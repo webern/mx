@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/PartGroup.h"
 #include "mx/core/generated/PartListChoice.h"
 #include "mx/core/generated/ScorePart.h"

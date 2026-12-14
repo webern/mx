@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/TimeModificationGroup.h"
 
@@ -34,14 +35,14 @@ class TimeModification
     void setActualNotes(NonNegativeInteger value);
     const NonNegativeInteger &normalNotes() const noexcept;
     void setNormalNotes(NonNegativeInteger value);
-    const std::optional<TimeModificationGroup> &group() const noexcept;
-    void setGroup(std::optional<TimeModificationGroup> value);
+    const BoxedOptional<TimeModificationGroup> &group() const noexcept;
+    void setGroup(BoxedOptional<TimeModificationGroup> value);
     bool operator==(const TimeModification &other) const = default;
 
   private:
     NonNegativeInteger m_actualNotes{};
     NonNegativeInteger m_normalNotes{};
-    std::optional<TimeModificationGroup> m_group;
+    BoxedOptional<TimeModificationGroup> m_group;
 };
 
 TimeModification parseTimeModification(mx::xml::Node el, const ParseContext &context);

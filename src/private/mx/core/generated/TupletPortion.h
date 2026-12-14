@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/TupletDot.h"
 #include "mx/core/generated/TupletNumber.h"
 #include "mx/core/generated/TupletType.h"
@@ -30,18 +31,18 @@ class ParseContext;
 class TupletPortion final
 {
   public:
-    const std::optional<TupletNumber> &tupletNumber() const noexcept;
-    void setTupletNumber(std::optional<TupletNumber> value);
-    const std::optional<TupletType> &tupletType() const noexcept;
-    void setTupletType(std::optional<TupletType> value);
+    const BoxedOptional<TupletNumber> &tupletNumber() const noexcept;
+    void setTupletNumber(BoxedOptional<TupletNumber> value);
+    const BoxedOptional<TupletType> &tupletType() const noexcept;
+    void setTupletType(BoxedOptional<TupletType> value);
     std::span<const TupletDot> tupletDot() const noexcept;
     void addTupletDot(TupletDot value);
     void setTupletDot(std::vector<TupletDot> value);
     bool operator==(const TupletPortion &other) const = default;
 
   private:
-    std::optional<TupletNumber> m_tupletNumber;
-    std::optional<TupletType> m_tupletType;
+    BoxedOptional<TupletNumber> m_tupletNumber;
+    BoxedOptional<TupletType> m_tupletType;
     std::vector<TupletDot> m_tupletDot;
 };
 

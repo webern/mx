@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
@@ -70,10 +71,10 @@ class Tuplet final
     void setPlacement(std::optional<AboveBelow> value);
     const std::optional<Token> &id() const noexcept;
     void setID(std::optional<Token> value);
-    const std::optional<TupletPortion> &tupletActual() const noexcept;
-    void setTupletActual(std::optional<TupletPortion> value);
-    const std::optional<TupletPortion> &tupletNormal() const noexcept;
-    void setTupletNormal(std::optional<TupletPortion> value);
+    const BoxedOptional<TupletPortion> &tupletActual() const noexcept;
+    void setTupletActual(BoxedOptional<TupletPortion> value);
+    const BoxedOptional<TupletPortion> &tupletNormal() const noexcept;
+    void setTupletNormal(BoxedOptional<TupletPortion> value);
     bool operator==(const Tuplet &other) const = default;
 
   private:
@@ -89,8 +90,8 @@ class Tuplet final
     std::optional<Tenths> m_relativeY;
     std::optional<AboveBelow> m_placement;
     std::optional<Token> m_id;
-    std::optional<TupletPortion> m_tupletActual;
-    std::optional<TupletPortion> m_tupletNormal;
+    BoxedOptional<TupletPortion> m_tupletActual;
+    BoxedOptional<TupletPortion> m_tupletNormal;
 };
 
 Tuplet parseTuplet(mx::xml::Node el, const ParseContext &context);

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/VirtualInstrument.h"
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
@@ -32,14 +33,14 @@ class VirtualInstrumentDataGroup final
     void setInstrumentSound(std::optional<InstrumentSound> value);
     const std::optional<VirtualInstrumentDataGroupChoice> &choice() const noexcept;
     void setChoice(std::optional<VirtualInstrumentDataGroupChoice> value);
-    const std::optional<VirtualInstrument> &virtualInstrument() const noexcept;
-    void setVirtualInstrument(std::optional<VirtualInstrument> value);
+    const BoxedOptional<VirtualInstrument> &virtualInstrument() const noexcept;
+    void setVirtualInstrument(BoxedOptional<VirtualInstrument> value);
     bool operator==(const VirtualInstrumentDataGroup &other) const = default;
 
   private:
     std::optional<InstrumentSound> m_instrumentSound;
     std::optional<VirtualInstrumentDataGroupChoice> m_choice;
-    std::optional<VirtualInstrument> m_virtualInstrument;
+    BoxedOptional<VirtualInstrument> m_virtualInstrument;
 };
 
 /// Consumes matching siblings starting at `cursor` (which advances); `el`

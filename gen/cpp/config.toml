@@ -32,6 +32,17 @@ variant-scope = "bare"
 # [types] still spells the primitives as int: that is the type the derived
 # number classes (StaffNumber, MIDI16, ...) wrap.
 promote-primitives = ["positive_integer", "non_negative_integer"]
+# An optional child element, group or choice is stored behind a pointer
+# (BoxedOptional), because most are absent and many are large. The types
+# listed here are 24 bytes or less, so a pointer and a heap allocation would
+# cost more than holding them in place; they stay std::optional. Check sizes
+# again when a type grows.
+inline-types = [
+    "bar-style-color", "barre", "cancel", "display-step-octave-group", "double",
+    "encoding", "group-barline", "harmonic-choice", "harmonic-choice-2",
+    "metronome-tied", "miscellaneous", "note-type", "numeral-key", "part-clef",
+    "time-modification", "virtual-instrument-data-group-choice",
+]
 
 [vars]
 # Freeform, passed verbatim to this target's templates.

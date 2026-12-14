@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/GroupBarline.h"
@@ -44,16 +45,16 @@ class PartGroup final
     void setType(StartStop value);
     const std::optional<std::string> &number() const noexcept;
     void setNumber(std::optional<std::string> value);
-    const std::optional<GroupName> &groupName() const noexcept;
-    void setGroupName(std::optional<GroupName> value);
-    const std::optional<NameDisplay> &groupNameDisplay() const noexcept;
-    void setGroupNameDisplay(std::optional<NameDisplay> value);
-    const std::optional<GroupName> &groupAbbreviation() const noexcept;
-    void setGroupAbbreviation(std::optional<GroupName> value);
-    const std::optional<NameDisplay> &groupAbbreviationDisplay() const noexcept;
-    void setGroupAbbreviationDisplay(std::optional<NameDisplay> value);
-    const std::optional<GroupSymbol> &groupSymbol() const noexcept;
-    void setGroupSymbol(std::optional<GroupSymbol> value);
+    const BoxedOptional<GroupName> &groupName() const noexcept;
+    void setGroupName(BoxedOptional<GroupName> value);
+    const BoxedOptional<NameDisplay> &groupNameDisplay() const noexcept;
+    void setGroupNameDisplay(BoxedOptional<NameDisplay> value);
+    const BoxedOptional<GroupName> &groupAbbreviation() const noexcept;
+    void setGroupAbbreviation(BoxedOptional<GroupName> value);
+    const BoxedOptional<NameDisplay> &groupAbbreviationDisplay() const noexcept;
+    void setGroupAbbreviationDisplay(BoxedOptional<NameDisplay> value);
+    const BoxedOptional<GroupSymbol> &groupSymbol() const noexcept;
+    void setGroupSymbol(BoxedOptional<GroupSymbol> value);
     const std::optional<GroupBarline> &groupBarline() const noexcept;
     void setGroupBarline(std::optional<GroupBarline> value);
     bool groupTime() const noexcept;
@@ -65,11 +66,11 @@ class PartGroup final
   private:
     StartStop m_type{};
     std::optional<std::string> m_number;
-    std::optional<GroupName> m_groupName;
-    std::optional<NameDisplay> m_groupNameDisplay;
-    std::optional<GroupName> m_groupAbbreviation;
-    std::optional<NameDisplay> m_groupAbbreviationDisplay;
-    std::optional<GroupSymbol> m_groupSymbol;
+    BoxedOptional<GroupName> m_groupName;
+    BoxedOptional<NameDisplay> m_groupNameDisplay;
+    BoxedOptional<GroupName> m_groupAbbreviation;
+    BoxedOptional<NameDisplay> m_groupAbbreviationDisplay;
+    BoxedOptional<GroupSymbol> m_groupSymbol;
     std::optional<GroupBarline> m_groupBarline;
     bool m_groupTime{false};
     EditorialGroup m_editorial{};

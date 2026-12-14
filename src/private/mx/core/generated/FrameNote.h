@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Barre.h"
 #include "mx/core/generated/Fingering.h"
 #include "mx/core/generated/Fret.h"
@@ -33,8 +34,8 @@ class FrameNote final
     void setString(String value);
     const Fret &fret() const noexcept;
     void setFret(Fret value);
-    const std::optional<Fingering> &fingering() const noexcept;
-    void setFingering(std::optional<Fingering> value);
+    const BoxedOptional<Fingering> &fingering() const noexcept;
+    void setFingering(BoxedOptional<Fingering> value);
     const std::optional<Barre> &barre() const noexcept;
     void setBarre(std::optional<Barre> value);
     bool operator==(const FrameNote &other) const = default;
@@ -42,7 +43,7 @@ class FrameNote final
   private:
     String m_string{};
     Fret m_fret{};
-    std::optional<Fingering> m_fingering;
+    BoxedOptional<Fingering> m_fingering;
     std::optional<Barre> m_barre;
 };
 

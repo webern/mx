@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/Elision.h"
 #include "mx/core/generated/Syllabic.h"
 

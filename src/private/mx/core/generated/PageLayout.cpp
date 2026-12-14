@@ -11,12 +11,12 @@
 namespace mx::core
 {
 
-const std::optional<PageLayoutGroup> &PageLayout::group() const noexcept
+const BoxedOptional<PageLayoutGroup> &PageLayout::group() const noexcept
 {
     return m_group;
 }
 
-void PageLayout::setGroup(std::optional<PageLayoutGroup> value)
+void PageLayout::setGroup(BoxedOptional<PageLayoutGroup> value)
 {
     m_group = std::move(value);
 }

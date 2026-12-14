@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/BassStep.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/HarmonyArrangement.h"
@@ -33,19 +34,19 @@ class Bass final
   public:
     const std::optional<HarmonyArrangement> &arrangement() const noexcept;
     void setArrangement(std::optional<HarmonyArrangement> value);
-    const std::optional<StyleText> &bassSeparator() const noexcept;
-    void setBassSeparator(std::optional<StyleText> value);
+    const BoxedOptional<StyleText> &bassSeparator() const noexcept;
+    void setBassSeparator(BoxedOptional<StyleText> value);
     const BassStep &bassStep() const noexcept;
     void setBassStep(BassStep value);
-    const std::optional<HarmonyAlter> &bassAlter() const noexcept;
-    void setBassAlter(std::optional<HarmonyAlter> value);
+    const BoxedOptional<HarmonyAlter> &bassAlter() const noexcept;
+    void setBassAlter(BoxedOptional<HarmonyAlter> value);
     bool operator==(const Bass &other) const = default;
 
   private:
     std::optional<HarmonyArrangement> m_arrangement;
-    std::optional<StyleText> m_bassSeparator;
+    BoxedOptional<StyleText> m_bassSeparator;
     BassStep m_bassStep{};
-    std::optional<HarmonyAlter> m_bassAlter;
+    BoxedOptional<HarmonyAlter> m_bassAlter;
 };
 
 Bass parseBass(mx::xml::Node el, const ParseContext &context);

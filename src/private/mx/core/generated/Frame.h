@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
@@ -64,8 +65,8 @@ class Frame final
     void setFrameStrings(PositiveInteger value);
     const PositiveInteger &frameFrets() const noexcept;
     void setFrameFrets(PositiveInteger value);
-    const std::optional<FirstFret> &firstFret() const noexcept;
-    void setFirstFret(std::optional<FirstFret> value);
+    const BoxedOptional<FirstFret> &firstFret() const noexcept;
+    void setFirstFret(BoxedOptional<FirstFret> value);
     std::span<const FrameNote> frameNote() const noexcept;
     void addFrameNote(FrameNote value);
     void setFrameNote(OneOrMore<FrameNote> value);
@@ -85,7 +86,7 @@ class Frame final
     std::optional<Token> m_id;
     PositiveInteger m_frameStrings{};
     PositiveInteger m_frameFrets{};
-    std::optional<FirstFret> m_firstFret;
+    BoxedOptional<FirstFret> m_firstFret;
     OneOrMore<FrameNote> m_frameNote;
 };
 
