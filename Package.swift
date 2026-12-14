@@ -29,6 +29,7 @@ let mxTarget: Target = .target(
     exclude: [
         "private/cpul",
         "private/mxtest",
+        "private/mxbench",
         "private/mx/examples",
     ],
     publicHeadersPath: "include",
