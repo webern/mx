@@ -58,6 +58,7 @@
 #include "mx/core/generated/Transpose.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
+#include "mx/impl/DirectionPlacement.h"
 #include "mx/impl/DirectionReader.h"
 #include "mx/impl/EditorialFunctions.h"
 #include "mx/impl/IdFunctions.h"
@@ -230,6 +231,9 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
 
     myCrossStaffHomes.clear();
     myPreviousNoteBucketStaffIndex = -1;
+    myDirectionCountsAtLastNote.assign(myOutMeasureData.staves.size(), 0);
+    myDirectionCountsAtLastElement.assign(myOutMeasureData.staves.size(), 0);
+    myLastGraceNote.reset();
     myVoiceGroups.clear();
     myNextVoiceBucket = 0;
     myMeasureStyleEvents.clear();
@@ -280,6 +284,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
         }
 
         auto maybeTranspose = parseMusicDataChoice(mdc, nextNotePtr, mdcIndex);
+        positionDirectionsAfterGraceNote();
         if (myCurrentCursor.isFirstMeasureInPart && maybeTranspose.has_value())
         {
             transpose = maybeTranspose;
@@ -589,7 +594,103 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
     MX_ASSERT(static_cast<size_t>(bucketStaffIndex) < myOutMeasureData.staves.size());
     myPreviousNoteBucketStaffIndex = bucketStaffIndex;
     const int voiceBucket = findVoiceBucket(bucketStaffIndex, noteReader.getIsChord(), noteReader.getVoiceLabel());
+    const bool isGrace = noteData.isGrace;
+    const int tick = noteData.tickTimePosition;
+    const int gracesBefore = isGrace ? countGraceGroupsBefore(noteData, bucketStaffIndex, voiceBucket) : 0;
+    positionDirectionsBeforeGraceNote(noteData, bucketStaffIndex, voiceBucket, gracesBefore);
     insertNoteData(std::move(noteData), bucketStaffIndex, voiceBucket, noteReader.getVoiceLabel());
+    myLastGraceNote.reset();
+    if (isGrace)
+    {
+        myLastGraceNote = LastGraceNote{bucketStaffIndex, voiceBucket, tick, gracesBefore + 1};
+    }
+}
+
+// The number of grace groups of the voice bucket inVoice at the note's tick that come before the
+// note. A later note of a grace chord belongs to the group its first note started. Only the grace
+// notes at the end of the voice are looked at, so the cost is the length of the run.
+int MeasureReader::countGraceGroupsBefore(const api::NoteData &inNoteData, int inStaff, int inVoice) const
+{
+    const auto &staff = myOutMeasureData.staves.at(static_cast<std::size_t>(inStaff));
+    const auto voice = staff.voices.find(inVoice);
+    if (voice == staff.voices.cend())
+    {
+        return 0;
+    }
+    const auto &notes = voice->second.notes;
+    auto runStart = notes.cend();
+    while (runStart != notes.cbegin() && std::prev(runStart)->isGrace &&
+           std::prev(runStart)->tickTimePosition == inNoteData.tickTimePosition)
+    {
+        --runStart;
+    }
+    int count = 0;
+    for (auto note = runStart; note != notes.cend(); ++note)
+    {
+        const api::NoteData *previous = note == runStart ? nullptr : &*std::prev(note);
+        if (isGraceGroupStart(previous, *note))
+        {
+            ++count;
+        }
+    }
+    if (runStart != notes.cend() && !isGraceGroupStart(&notes.back(), inNoteData))
+    {
+        --count;
+    }
+    return std::max(count, 0);
+}
+
+// A direction written just before a grace note at its own tick, on the note's staff, is given the
+// place before that grace note: inGracesBefore of the voice's grace groups come before it. This
+// takes the place of one that positionDirectionsAfterGraceNote gave it. Any other note leaves the
+// directions before it as they are.
+void MeasureReader::positionDirectionsBeforeGraceNote(const api::NoteData &inNoteData, int inStaff, int inVoice,
+                                                      int inGracesBefore) const
+{
+    for (std::size_t staffIndex = 0; staffIndex < myOutMeasureData.staves.size(); ++staffIndex)
+    {
+        auto &directions = myOutMeasureData.staves.at(staffIndex).directions;
+        auto &countAtLastNote = myDirectionCountsAtLastNote.at(staffIndex);
+        if (inNoteData.isGrace && staffIndex == static_cast<std::size_t>(inStaff))
+        {
+            for (auto direction = directions.begin() + static_cast<std::ptrdiff_t>(countAtLastNote);
+                 direction != directions.end(); ++direction)
+            {
+                if (direction->tickTimePosition == inNoteData.tickTimePosition)
+                {
+                    direction->graceNotePosition = api::GraceNotePosition{inVoice, inGracesBefore};
+                }
+            }
+        }
+        countAtLastNote = directions.size();
+    }
+}
+
+// A direction written just after a grace note at its own tick, on the note's staff, is given the
+// place after that grace note, unless positionDirectionsBeforeGraceNote finds a grace note after it
+// too. A <backup> or a <forward> between them, or a note that is not a grace note, leaves it
+// without a place. The voice of a place is a voice bucket until consolidateVoicesForAllStaves
+// renumbers the voices and the places with them.
+void MeasureReader::positionDirectionsAfterGraceNote() const
+{
+    for (std::size_t staffIndex = 0; staffIndex < myOutMeasureData.staves.size(); ++staffIndex)
+    {
+        auto &directions = myOutMeasureData.staves.at(staffIndex).directions;
+        auto &countAtLastElement = myDirectionCountsAtLastElement.at(staffIndex);
+        if (myLastGraceNote.has_value() && static_cast<std::size_t>(myLastGraceNote->staff) == staffIndex)
+        {
+            for (auto direction = directions.begin() + static_cast<std::ptrdiff_t>(countAtLastElement);
+                 direction != directions.end(); ++direction)
+            {
+                if (direction->tickTimePosition == myLastGraceNote->tick)
+                {
+                    direction->graceNotePosition =
+                        api::GraceNotePosition{myLastGraceNote->voice, myLastGraceNote->gracesThrough};
+                }
+            }
+        }
+        countAtLastElement = directions.size();
+    }
 }
 
 // A <backup> starts another voice. Between backups, MusicXML can also change voice from one note to
@@ -850,6 +951,7 @@ void MeasureReader::parseBackup(const core::Backup &inMxBackup) const
 
     // a chord cannot straddle a timeline jump
     myPreviousNoteBucketStaffIndex = -1;
+    myLastGraceNote.reset();
     reportRoundedDuration("backup", static_cast<double>(inMxBackup.duration().value().value()),
                           measureLocation(myCurrentCursor));
     const int backupAmount = myCurrentCursor.convertDurationToGlobalTickScale(inMxBackup.duration());
@@ -874,6 +976,7 @@ void MeasureReader::parseForward(const core::Forward &inMxForward) const
     // forward from, so a source's <forward>/<backup> voice/staff is expected to not round-trip.
     // a chord cannot straddle a timeline jump
     myPreviousNoteBucketStaffIndex = -1;
+    myLastGraceNote.reset();
     reportRoundedDuration("forward", static_cast<double>(inMxForward.duration().value().value()),
                           measureLocation(myCurrentCursor));
     const int forwardAmount = myCurrentCursor.convertDurationToGlobalTickScale(inMxForward.duration());
@@ -1758,25 +1861,50 @@ void MeasureReader::dropRedundantVoiceLabels() const
 void MeasureReader::takeUserRequestedVoiceNumbers(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
+    std::map<int, int> newVoiceKeys;
     for (const auto &voicePair : staff.voices)
     {
         const int userRequestedVoiceNumber = getUserRequestedVoiceNumber(voicePair.second);
         MX_ASSERT(userRequestedVoiceNumber >= 1);
         newVoiceData[userRequestedVoiceNumber - 1] = std::move(voicePair.second);
+        newVoiceKeys[voicePair.first] = userRequestedVoiceNumber - 1;
     }
     staff.voices = std::move(newVoiceData);
+    renumberGraceNotePositions(staff, newVoiceKeys);
 }
 
 void MeasureReader::collapseVoicesAutomatically(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
+    std::map<int, int> newVoiceKeys;
     int newVoiceIndex = 0;
     for (auto &voicePair : staff.voices)
     {
         newVoiceData[newVoiceIndex] = std::move(voicePair.second);
+        newVoiceKeys[voicePair.first] = newVoiceIndex;
         ++newVoiceIndex;
     }
     staff.voices = std::move(newVoiceData);
+    renumberGraceNotePositions(staff, newVoiceKeys);
+}
+
+// Gives each direction's grace note position the voice key its voice has after renumbering.
+void MeasureReader::renumberGraceNotePositions(api::StaffData &staff, const std::map<int, int> &inNewVoiceKeys)
+{
+    for (auto &direction : staff.directions)
+    {
+        if (!direction.graceNotePosition.has_value())
+        {
+            continue;
+        }
+        const auto newKey = inNewVoiceKeys.find(direction.graceNotePosition->voice);
+        if (newKey == inNewVoiceKeys.cend())
+        {
+            direction.graceNotePosition.reset();
+            continue;
+        }
+        direction.graceNotePosition->voice = newKey->second;
+    }
 }
 
 bool MeasureReader::isUserRequestedVoiceNumberConsistent(const api::VoiceData &voiceData) const

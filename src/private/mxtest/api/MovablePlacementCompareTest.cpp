@@ -260,6 +260,18 @@ TEST(directionPastGraceNoteRejected, MovablePlacementCompare)
 
 T_END
 
+// An offset draws a direction elsewhere, but it still belongs to the next note after where it is
+// written. Here it sounds a beat after the grace note, and moving it past the grace note still
+// changes which note it belongs to.
+TEST(offsetDirectionPastGraceNoteRejected, MovablePlacementCompare)
+{
+    using namespace movablePlacementCompareTest;
+    CHECK(!comparesEqual(grace("C") + words("p", 1) + note("D", 4, 1), words("p", 1) + grace("C") + note("D", 4, 1)));
+    CHECK(!comparesEqual(words("p", 1) + grace("C") + note("D", 4, 1), grace("C") + words("p", 1) + note("D", 4, 1)));
+}
+
+T_END
+
 // A trailing <forward> makes the measure longer, so adding or dropping one changes the music.
 TEST(trailingForwardRejected, MovablePlacementCompare)
 {

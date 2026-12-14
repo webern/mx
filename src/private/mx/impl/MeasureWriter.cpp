@@ -127,6 +127,45 @@ void MeasureWriter::reportMidMeasureKeyStaff() const
     }
 }
 
+void MeasureWriter::reportGraceNotePositionAdjustments(const api::StaffData &inStaff,
+                                                       const std::vector<DirectionSlot> &inSlots) const
+{
+    for (std::size_t index = 0; index < inSlots.size(); ++index)
+    {
+        const auto adjustment = inSlots.at(index).adjustment;
+        if (adjustment == GraceNotePositionAdjustment::none)
+        {
+            continue;
+        }
+        const auto &direction = inStaff.directions.at(index);
+        auto location = measureLocation(myHistory.getCursor());
+        location.staffIndex = myHistory.getCursor().staffIndex;
+        location.tickTimePosition = direction.tickTimePosition;
+        std::string message;
+        switch (adjustment)
+        {
+        case GraceNotePositionAdjustment::clamped:
+            message = "a direction's grace note position counts " +
+                      std::to_string(direction.graceNotePosition->gracesBefore) +
+                      " grace notes before it, more than its voice has or fewer than none; it is written at the "
+                      "nearest place its voice has";
+            break;
+        case GraceNotePositionAdjustment::unmatched:
+            message = "a direction's grace note position names a voice without grace notes at its tick; it is "
+                      "written as if it did not have a grace note position";
+            break;
+        case GraceNotePositionAdjustment::spannerOrder:
+            message = "a direction is written after its grace note position, because a direction before it in "
+                      "the list starts or stops a spanner of the same kind and number and is written later";
+            break;
+        case GraceNotePositionAdjustment::none:
+            break;
+        }
+        myScoreWriter.getDiagnostics().report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
+                                              std::move(location), std::move(message));
+    }
+}
+
 void MeasureWriter::writeMeasureGlobals()
 {
     if (myMeasureData.number.size() > 0)
@@ -512,17 +551,19 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     // The last list is for the end of the staff. Each list is in the order it is written.
     const auto passes = makeVoicePasses(inStaff);
     const auto slots = placeDirections(inStaff.directions, passes);
+    reportGraceNotePositionAdjustments(inStaff, slots);
     std::vector<std::vector<SlottedDirection>> passDirections(passes.size() + 1);
     for (std::size_t index = 0; index < slots.size(); ++index)
     {
-        passDirections.at(slots.at(index).pass)
-            .push_back(SlottedDirection{slots.at(index).tick, &inStaff.directions.at(index)});
+        const auto &slot = slots.at(index);
+        passDirections.at(slot.pass).push_back(SlottedDirection{slot.tick, slot.graces, &inStaff.directions.at(index)});
     }
     for (auto &directions : passDirections)
     {
         std::stable_sort(
-            directions.begin(), directions.end(),
-            [](const SlottedDirection &inLeft, const SlottedDirection &inRight) { return inLeft.tick < inRight.tick; });
+            directions.begin(), directions.end(), [](const SlottedDirection &inLeft, const SlottedDirection &inRight) {
+                return inLeft.tick < inRight.tick || (inLeft.tick == inRight.tick && inLeft.graces < inRight.graces);
+            });
     }
 
     for (std::size_t passIndex = 0; passIndex < passes.size(); ++passIndex)
@@ -549,6 +590,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         bool previousChordNoteWasGrace = false;
         myHistory.setVoiceIndex(pass.voices.front()->first);
         const auto &notes = pass.notes();
+        const auto gracesBeforeNotes = directionGracesBeforeNotes(pass);
         auto noteIter = notes.cbegin();
         auto noteEnd = notes.cend();
 
@@ -571,10 +613,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             // one that follows a <forward>.
             writeMidMeasureBarlines();
 
-            // Directions and changes go before the first note at a tick, never between the notes of a
-            // chord or between a grace note and the note it ornaments.
+            // Changes go before the first note at a tick. Directions go before the first note at a
+            // tick, or after some of the grace notes there as their slots say, never between the notes
+            // of a chord.
             const bool isFirstAtTick =
                 noteIter == notes.cbegin() || std::prev(noteIter)->tickTimePosition != apiNote.tickTimePosition;
+            const int gracesBefore = gracesBeforeNotes.at(static_cast<std::size_t>(noteIter - notes.cbegin()));
 
             // Directions and changes in the gap before this note, where no note of the pass sounds,
             // are written at their ticks: a <forward> to each, then the note's own <forward> covers the
@@ -695,9 +739,11 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             }
 
             myPropertiesWriter->flushBuffer();
-            if (apiNote.tickTimePosition >= 0 && isFirstAtTick)
+            if (apiNote.tickTimePosition >= 0 && gracesBefore >= 0)
             {
-                for (; directionIter != directionEnd && directionIter->tick <= cursor().tickTimePosition;
+                for (; directionIter != directionEnd &&
+                       (directionIter->tick < cursor().tickTimePosition ||
+                        (directionIter->tick == cursor().tickTimePosition && directionIter->graces <= gracesBefore));
                      ++directionIter)
                 {
                     addDirection(*directionIter);

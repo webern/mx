@@ -1103,7 +1103,7 @@ TEST(OffsetWedgeStopInsideNoteStaysBeforeNextStart, DirectionData)
 T_END;
 
 // Octave shifts, pedal lines and pedal marks keep their order the way hairpins do.
-TEST(OffsetLineStopInsideNoteStaysBeforeNextStart, DirectionData)
+TEST(OffsetSpannerStopInsideNoteStaysBeforeNextStart, DirectionData)
 {
     OttavaStart ottavaStart{};
     ottavaStart.ottavaType = OttavaType::o8va;
@@ -1249,7 +1249,7 @@ T_END;
 // A hairpin stop in the middle of a note of the first voice is written in the second voice. The
 // hairpin start and stop after it, and the words at the start's tick, are written there too, after
 // it, so that a reader pairs each stop with its own start and keeps the order of the directions.
-TEST(LinesAfterOneInLaterVoiceAreWrittenThereInOrder, DirectionData)
+TEST(SpannersAfterOneInLaterVoiceAreWrittenThereInOrder, DirectionData)
 {
     const auto makeDirection = [](int inTick, const DirectionChoice &inChoice) {
         DirectionData direction{};
@@ -1363,9 +1363,10 @@ TEST(DirectionInsideFirstChordDoesNotSplitIt, DirectionData)
 
 T_END;
 
-// A direction at the tick of a grace note goes before the grace note, not between it and the note it
-// ornaments.
-TEST(DirectionAtGraceNoteGoesBeforeIt, DirectionData)
+// A direction at the tick of a grace note without a grace note position goes between the grace note
+// and the main note. A position with no grace notes before the direction puts it before the grace
+// note.
+TEST(DirectionAtGraceNoteGoesBeforeMainNote, DirectionData)
 {
     auto direction = directionDataTestOffsetForte(10, 0);
     direction.offset.reset();
@@ -1376,10 +1377,23 @@ TEST(DirectionAtGraceNoteGoesBeforeIt, DirectionData)
     notes.insert(notes.begin() + 1, grace);
 
     const auto xml = mxtest::toXml(score);
+    const auto gracePos = xml.find("<grace");
     const auto directionPos = xml.find("<direction");
+    REQUIRE(gracePos != std::string::npos);
     REQUIRE(directionPos != std::string::npos);
-    CHECK(directionPos < xml.find("<grace"));
+    CHECK(gracePos < directionPos);
+    CHECK(directionPos < xml.find("<note", gracePos));
     CHECK(xml.find("<offset") == std::string::npos);
+
+    auto &staffDirections = score.parts.front().measures.front().staves.front().directions;
+    const auto unpositioned = mxtest::roundTrip(score);
+    const auto &readDirections = unpositioned.parts.front().measures.front().staves.front().directions;
+    REQUIRE(readDirections.size() == 1);
+    CHECK(readDirections.front().graceNotePosition == std::optional<GraceNotePosition>{GraceNotePosition{0, 1}});
+
+    staffDirections.front().graceNotePosition = GraceNotePosition{0, 0};
+    const auto beforeGraceXml = mxtest::toXml(score);
+    CHECK(beforeGraceXml.find("<direction") < beforeGraceXml.find("<grace"));
 
     const auto rscore = mxtest::roundTrip(score);
     const auto &rstaff = rscore.parts.front().measures.front().staves.front();

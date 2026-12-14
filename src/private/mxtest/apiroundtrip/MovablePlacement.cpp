@@ -37,7 +37,12 @@ struct MovablePlacementItem
     // For a <clef> or <staff-details>, the <attributes> that holds it. Empty for anything else.
     mxpugi::xml_node attributes;
     Kind kind = Kind::fixed;
+    // Where the element sits, which for a <direction> is where it sounds: the position where it is
+    // written plus its <offset>.
     double time = 0.0;
+    // The position where the element is written. It differs from time only for a <direction> with
+    // an <offset>.
+    double writtenTime = 0.0;
     // How many fixed elements come before this one in its measure. Two movable elements that match
     // but have a different count here sit on different sides of the fixed elements between them.
     std::size_t fixedBefore = 0;
@@ -127,6 +132,7 @@ std::optional<MovablePlacementMeasure> movablePlacementWalk(mxpugi::xml_node mea
         MovablePlacementItem item;
         item.node = c;
         item.time = position;
+        item.writtenTime = position;
         item.fixedBefore = fixedCount;
         if (name == "attributes" && sawTimedElement && movablePlacementIsClefsAndStaffDetails(c))
         {
@@ -361,11 +367,19 @@ bool movablePlacementPartHasManyStaves(mxpugi::xml_node measure)
 }
 
 // True when moving a movable element from one side's spot to the other's keeps its meaning. On the
-// way it may pass notes that take time. It may not pass, at its own time, an element that takes no
-// time: a grace note, a fixed <attributes>, a <barline>, <harmony> and so on. Which side of those it
-// is on can matter, such as a dynamic before or after a grace note. When the part has more than one
-// staff, an element that moves must say which staff it belongs to, so that it does not depend on
-// the notes around it: a direction names its <staff>, and a clef or staff-details has a number.
+// way it may pass notes that take time.
+//
+// It may not pass, at its own time, an element that takes no time: a grace note, a fixed
+// <attributes>, a <barline>, <harmony> and so on. Which side of those it is on can matter, such as a
+// dynamic before or after a grace note.
+//
+// For a <direction> with an <offset>, its own time is where it sounds and also where it is written
+// on either side: it belongs to the next note in its voice after where it is written, wherever the
+// offset draws it.
+//
+// When the part has more than one staff, an element that moves must say which staff it belongs to,
+// so that it does not depend on the notes around it: a direction names its <staff>, and a clef or
+// staff-details has a number.
 //
 // A clef or staff-details that the source puts before a note of its staff starting at its time
 // must also be written before that note. A program that reads the changes in document order
@@ -393,7 +407,9 @@ bool movablePlacementMoveIsSafe(const MovablePlacementItem &expected, const Mova
     const bool movesLater = expected.fixedBefore < actual.fixedBefore;
     for (std::size_t i = from; i < to; ++i)
     {
-        if (!movablePlacementSameTime(fixed[i].time, expected.time))
+        const double time = fixed[i].time;
+        if (!movablePlacementSameTime(time, expected.time) && !movablePlacementSameTime(time, expected.writtenTime) &&
+            !movablePlacementSameTime(time, actual.writtenTime))
         {
             continue;
         }
