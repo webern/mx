@@ -67,15 +67,29 @@ class BenchError(Exception):
 
 
 def load_results(path: str) -> dict:
+    """Reads a results file and checks that each file and step has one record."""
     try:
         with open(path, encoding="utf-8") as f:
             results = json.load(f)
     except OSError as e:
         raise BenchError(f"could not read {path}: {e.strerror}") from e
+    except UnicodeDecodeError as e:
+        raise BenchError(f"{path} is not UTF-8 text: byte {e.start} cannot be read") from e
     except json.JSONDecodeError as e:
         raise BenchError(f"{path} is not JSON: {e}") from e
     if not isinstance(results, dict) or not isinstance(results.get("results"), list):
         raise BenchError(f"{path} is not an mxbench results file")
+    seen = set()
+    for number, record in enumerate(results["results"], start=1):
+        if not (isinstance(record, dict) and isinstance(record.get("file"), str) and isinstance(record.get("step"), str)):
+            raise BenchError(f"{path}: result {number} is not a record with a file and a step")
+        key = (record["file"], record["step"])
+        if key in seen:
+            raise BenchError(
+                f"{path} has more than one result for {record['file']} {record['step']}, "
+                "so they cannot be matched with the other run"
+            )
+        seen.add(key)
     return results
 
 

@@ -216,6 +216,40 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("not an mxbench results file", err)
 
+    def test_duplicate_records_are_an_error(self):
+        before, after = self._basic_pair()
+        results = json.loads(Path(after).read_text(encoding="utf-8"))
+        results["results"].append(_record("a.xml", "read", allocations=1))
+        duplicated = self._write("duplicated.json", results)
+        code, out, err = self._run("compare", before, duplicated)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertEqual(err, f"bench.py: {duplicated} has more than one result for a.xml read, so they cannot be "
+                         "matched with the other run\n")
+
+    def test_a_record_without_a_file_or_step_is_an_error(self):
+        results = _results([{"step": "read", "status": "ok"}])
+        path = self._write("nofile.json", results)
+        code, _, err = self._run("compare", path, path)
+        self.assertEqual(code, 2)
+        self.assertIn("result 1 is not a record with a file and a step", err)
+
+    def test_a_file_that_is_not_utf8_is_one_line_error(self):
+        path = self.dir / "latin1.json"
+        path.write_bytes(b'{"results": [], "commit": "caf\xe9"}')
+        code, _, err = self._run("compare", str(path), str(path))
+        self.assertEqual(code, 2)
+        self.assertEqual(len(err.splitlines()), 1, err)
+        self.assertIn("is not UTF-8 text", err)
+
+    def test_a_file_that_is_not_json_is_one_line_error(self):
+        path = self.dir / "broken.json"
+        path.write_text('{"results": [', encoding="utf-8")
+        code, _, err = self._run("compare", str(path), str(path))
+        self.assertEqual(code, 2)
+        self.assertEqual(len(err.splitlines()), 1, err)
+        self.assertIn("is not JSON", err)
+
 
 class FlameTest(unittest.TestCase):
     FOLDED = (
