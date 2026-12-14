@@ -40,11 +40,11 @@ mx/
   src/private/mxtest/api/        <- tests for the mx::api layer
   src/private/mxtest/impl/       <- tests for the mx::impl layer
   src/private/mxtest/file/       <- file-walking infrastructure for the mx::api tests
-  src/private/mxbench/           <- performance measurement tool (see docs/ai/design/mxbench.md)
   src/private/cpul/              <- vendored Catch2 test runner
   gen/                           <- code generator system (see gen/README.md)
   gen/cpp/                       <- C++ target (the product): config.toml + templates
-  gen/schema/, gen/test/         <- JSON Schema target; toy Go and C targets that validate the generator
+  gen/schema/                    <- JSON Schema target
+  gen/test/                      <- toy Go and C targets that validate the generator
   audit/                         <- MusicXML feature-audit tool (see audit/README.md)
 ```
 
@@ -55,9 +55,10 @@ checked in; the test suites skip them). See `audit/README.md`.
 
 ## Performance (`mxbench`)
 
-`mxbench` counts what each step of a read and a write allocates, and times it. Allocation counts
-are the same on every run, so they show small changes that time cannot. CI does not run it. Use
-it when a change is meant to make mx faster or smaller, natively (`MX_TOOLCHAIN=native`):
+`mxbench` (`src/private/mxbench/`, with `scripts/bench.py`) counts what each step of a read and a
+write allocates, and times it. Allocation counts are the same on every run, so they show small
+changes that time cannot. CI does not run it. Use it when a change is meant to make mx faster or
+smaller, natively (`MX_TOOLCHAIN=native`):
 
 1. `make bench` measures every step on the bench set and a generated orchestral score.
    `ARGS='--file <path> --no-generated'` narrows it to one file.
