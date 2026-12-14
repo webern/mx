@@ -130,6 +130,9 @@ class PreparedStep
 
     StepId step() const;
 
+    // What the step runs on.
+    const Subject &subject() const;
+
     // ok when the input is ready. Otherwise skipped or failed, and error
     // says why.
     StepStatus status() const;

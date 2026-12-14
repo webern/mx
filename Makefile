@@ -706,15 +706,35 @@ bench-cpu: bench-profile-build
 	  echo 'wrote $(BENCH_PROFILE_OUT)/cpu.folded and cpu.svg'; \
 	fi
 
-# Still stubbed: the Callgrind client requests in Callgrind.h, and Valgrind in the mx-sdk image.
+# Callgrind runs mxbench about 50 times slower than it runs natively, so this
+# measures one file (FILE is required) and, when STEP is given, one step. The
+# Callgrind macros in mxbench (Callgrind.h) turn instrumentation on for the
+# counted run of each step only. Each counted run becomes one part of
+# Callgrind's output, callgrind.out.<n>, described by its file and step, with
+# a text summary from callgrind_annotate next to it in callgrind.out.<n>.txt.
+BENCH_CALLGRIND_OUT := $(BENCH_PROFILE_OUT)/callgrind
 bench-instructions: bench-profile-build
+	@test -n '$(FILE)' || \
+		{ echo 'usage: make $@ FILE=<data/-relative path or generated:parts=P,measures=M> [STEP=<step>]'; exit 1; }
 	@command -v valgrind >/dev/null 2>&1 || \
 		{ echo 'bench-instructions needs valgrind; on macOS run it through mx-sdk (MX_TOOLCHAIN=docker)'; exit 1; }
-	@mkdir -p $(BENCH_PROFILE_OUT)
-	valgrind --tool=callgrind --instr-atstart=no --callgrind-out-file=$(BENCH_PROFILE_OUT)/callgrind.out.%p \
-		$(BENCH_PROFILE_BIN) run $(BENCH_RUN_ARGS) --repeat 1 \
-		$(if $(FILE),--file '$(FILE)') $(if $(STEP),--step '$(STEP)') $(ARGS)
-	@echo 'wrote $(BENCH_PROFILE_OUT)/callgrind.out.*; open them in KCachegrind or QCachegrind'
+	@rm -rf $(BENCH_CALLGRIND_OUT) && mkdir -p $(BENCH_CALLGRIND_OUT)
+	valgrind --tool=callgrind --instr-atstart=no --dump-instr=yes \
+		--callgrind-out-file=$(BENCH_CALLGRIND_OUT)/callgrind.out \
+		$(BENCH_PROFILE_BIN) run --data-dir $(CURDIR)/data --repeat 1 \
+		--file '$(FILE)' $(if $(STEP),--step '$(STEP)') $(ARGS)
+	@n=1; while [ -f $(BENCH_CALLGRIND_OUT)/callgrind.out.$$n ]; do \
+	  part=$(BENCH_CALLGRIND_OUT)/callgrind.out.$$n; \
+	  callgrind_annotate --auto=no $$part > $$part.txt || exit 1; \
+	  printf '%s  %s: %s instructions\n' "$$part" \
+	    "$$(sed -n 's/^desc: Trigger: Client Request: //p' $$part)" "$$(sed -n 's/^summary: //p' $$part)"; \
+	  n=$$((n + 1)); \
+	done; \
+	if [ $$n = 1 ]; then \
+	  echo 'bench-instructions: Callgrind counted nothing. mxbench was built without valgrind/callgrind.h;'; \
+	  echo 'install valgrind, then rebuild with: rm -rf $(BENCH_PROFILE_BUILD) && make $@'; exit 1; \
+	fi
+	@echo 'open the parts in KCachegrind or QCachegrind; the .txt files are their summaries'
 
 else
 

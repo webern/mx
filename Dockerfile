@@ -30,6 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
         ca-certificates \
         xz-utils \
+        valgrind \
     && rm -rf /var/lib/apt/lists/*
 
 # Unversioned name, for running the formatter by hand in the container.

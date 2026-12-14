@@ -161,6 +161,11 @@ StepId PreparedStep::step() const
     return m_step;
 }
 
+const Subject &PreparedStep::subject() const
+{
+    return *m_subject;
+}
+
 StepStatus PreparedStep::status() const
 {
     return m_status;
@@ -428,10 +433,13 @@ class StepsIdleProbe final : public StepProbe
 };
 
 // Counts the allocations, and the instructions when it has a counter.
+// Under Callgrind it also marks the run, with callgrindName naming the
+// part of Callgrind's output that holds it.
 class StepsCountingProbe final : public StepProbe
 {
   public:
-    explicit StepsCountingProbe(InstructionCounter *instructionCounter) : m_instructionCounter{instructionCounter}
+    StepsCountingProbe(InstructionCounter *instructionCounter, std::string callgrindName)
+        : m_instructionCounter{instructionCounter}, m_callgrindName{std::move(callgrindName)}
     {
     }
 
@@ -447,7 +455,7 @@ class StepsCountingProbe final : public StepProbe
 
     void end() override
     {
-        MXBENCH_CALLGRIND_END();
+        MXBENCH_CALLGRIND_END(m_callgrindName.c_str());
         if (m_instructionCounter)
         {
             m_instructions = m_instructionCounter->stop();
@@ -467,6 +475,7 @@ class StepsCountingProbe final : public StepProbe
 
   private:
     InstructionCounter *m_instructionCounter;
+    std::string m_callgrindName;
     std::optional<AllocationScope> m_scope;
     AllocationTotals m_totals;
     std::optional<std::uint64_t> m_instructions;
@@ -521,7 +530,8 @@ StepMeasurement measureStep(const PreparedStep &prepared, int repeat, Instructio
     {
         StepInput input = prepared.freshInput();
         const bool countInstructions = instructionCounter && instructionCounter->available();
-        StepsCountingProbe probe{countInstructions ? instructionCounter : nullptr};
+        StepsCountingProbe probe{countInstructions ? instructionCounter : nullptr,
+                                 prepared.subject().name + ' ' + std::string{stepName(prepared.step())}};
         measurement.status = prepared.run(input, probe, measurement.error);
         if (measurement.status != StepStatus::ok)
         {
