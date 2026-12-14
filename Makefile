@@ -64,6 +64,29 @@ DESLAG_VERSION := $(shell sed -n 's/^ARG DESLAG_VERSION=//p' Dockerfile)
 DESLAG_HOME    := $(CURDIR)/$(BUILD_ROOT)/cargo-home
 DESLAG         ?= $(DESLAG_HOME)/bin/deslag
 
+# mxbench, the performance measurement tool (docs/ai/design/mxbench.md). It
+# builds in Release under build/bench/. Profiles use a separate RelWithDebInfo
+# build with frame pointers, so call stacks can be walked. BASE is the ref
+# bench-compare measures against, STEP and FILE pick what bench-heap,
+# bench-cpu and bench-instructions profile, and SUDO=1 runs mxbench as root,
+# which macOS needs for instruction counts. ARGS go to mxbench and
+# COMPARE_ARGS to scripts/bench.py compare.
+BENCH_DIR          := $(BUILD_ROOT)/bench
+BENCH_BUILD        := $(BENCH_DIR)/release
+BENCH_BIN          := $(BENCH_BUILD)/mxbench
+BENCH_PROFILE_BUILD := $(BENCH_DIR)/profile-build
+BENCH_PROFILE_BIN  := $(BENCH_PROFILE_BUILD)/mxbench
+BENCH_PROFILE_OUT  := $(BENCH_DIR)/profile
+BENCH_BASE_SRC     := $(BENCH_DIR)/base-src
+BENCH_BASE_BUILD   := $(BENCH_DIR)/base
+BENCH_SET          := src/private/mxbench/bench-set.txt
+BENCH_RESULTS      := $(BENCH_DIR)/results.json
+BENCH_BASE_RESULTS := $(BENCH_DIR)/base-results.json
+BASE               ?= main
+BENCH_SUDO         := $(if $(filter 1,$(SUDO)),sudo,)
+BENCH_RUN_ARGS      = --data-dir $(CURDIR)/data --bench-set $(CURDIR)/$(BENCH_SET) --instructions
+BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
+
 # For GitHub Actions. When present, push/pull the Docker layer cache to the
 # GitHub Actions cache.
 ifneq ($(ACTIONS_RUNTIME_TOKEN),)
@@ -87,10 +110,13 @@ ifeq ($(UNAME_S),Linux)
 DOCKER_USER := --user $(shell id -u):$(shell id -g)
 endif
 
-DOCKER_RUN := $(DOCKER) run --rm \
+# DOCKER_MOUNTS is for a target that needs one more host directory inside the
+# container (see bench-compare).
+DOCKER_RUN = $(DOCKER) run --rm \
 	-v $(CURDIR):/workspace \
 	-v $(DOCKER_VOLUME):/workspace/build \
 	-v $(DOCKER_CACHE_VOLUME):/cache \
+	$(DOCKER_MOUNTS) \
 	-e JOBS=$(JOBS) \
 	$(DOCKER_USER) \
 	$(DOCKER_IMAGE)
@@ -107,6 +133,7 @@ DOCKER_TARGETS := \
 	fmt fmt-check gen gen-cpp gen-go gen-c gen-schema \
 	audit audit-force \
 	build-go build-c test-go test-c \
+	bench bench-compare bench-test bench-set bench-heap bench-cpu bench-instructions \
 	cache-stats
 
 # C++ to format. Skip the vendored pugixml (src/private/mxpugi, written by
@@ -120,7 +147,7 @@ FIND_CPP := find src \
 
 .DEFAULT_GOAL := help
 .PHONY: help doctor sdk vendor-pugixml quality-venv deslag clean clean-docker check-docker docker-volume \
-        clean-docker-all $(DOCKER_TARGETS)
+        clean-docker-all bench-build bench-profile-build $(DOCKER_TARGETS)
 
 help:
 	@echo 'mx targets (see AGENTS.md). They run in the mx-sdk Docker image by default'
@@ -168,6 +195,16 @@ help:
 	@echo '  make audit          Write missing *.features.xml sidecars + rebuild data/corpus.xml.'
 	@echo '  make audit-force    Rewrite every *.features.xml sidecar (use after a format change).'
 	@echo '  make audit-test     Run the audit tool Python tests (incl. failure classifier).'
+	@echo ''
+	@echo '  Performance (mxbench, docs/ai/design/mxbench.md):'
+	@echo '  make bench          Build mxbench (Release), run it on the bench set, write $(BENCH_RESULTS).'
+	@echo '                      SUDO=1 runs it as root, which macOS needs to count instructions.'
+	@echo '  make bench-compare BASE=<ref>  Run mxbench at <ref> (default main) and here, print the change.'
+	@echo '  make bench-test     Run mxbench selftest and the scripts/bench.py tests.'
+	@echo '  make bench-set      Regenerate $(BENCH_SET) from the audit sidecars.'
+	@echo '  make bench-heap STEP=<step> FILE=<file>  Flame graphs of one step'"'"'s allocations.'
+	@echo '  make bench-cpu STEP=<step> FILE=<file>   Profile one step under samply (macOS) or perf (Linux).'
+	@echo '  make bench-instructions [STEP=<step>] [FILE=<file>]  Exact instruction counts under Callgrind.'
 	@echo ''
 	@echo '  Generated Go target:'
 	@echo '  make build-go       Build Go corert tests.'
@@ -580,6 +617,99 @@ build-c:
 test-c: build-c
 	gen/test/c/build/corert-c
 
+# --- mxbench ------------------------------------------------------------------
+
+bench-build:
+	$(CMAKE) -S . -B $(BENCH_BUILD) -DCMAKE_BUILD_TYPE=Release -DMX_API=on -DMX_BENCH=on
+	$(CMAKE) --build $(BENCH_BUILD) --target mxbench --parallel $(JOBS)
+
+# The results file belongs to root after a sudo run; hand it back.
+bench: bench-build
+	@mkdir -p $(BENCH_DIR)
+	$(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) --output $(BENCH_RESULTS) $(ARGS)
+	@if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_RESULTS); fi
+
+# Both builds run on this working tree's data/ and bench set, so a change to
+# the set does not show up as a change in performance. The base source is a
+# git worktree, or, when the Docker forwarding hands one over, an archive of
+# the base commit (git cannot follow a worktree's link inside the container).
+bench-compare: bench-build
+	@mkdir -p $(BENCH_DIR)
+	@if [ -n '$(BENCH_BASE_ARCHIVE)' ]; then \
+	  rm -rf $(BENCH_BASE_SRC) && mkdir -p $(BENCH_BASE_SRC) && tar -xf '$(BENCH_BASE_ARCHIVE)' -C $(BENCH_BASE_SRC); \
+	else \
+	  sha=$$(git rev-parse --verify '$(BASE)^{commit}') || exit 1; \
+	  if git -C $(BENCH_BASE_SRC) rev-parse --is-inside-work-tree >/dev/null 2>&1 && \
+	     [ "$$(git -C $(BENCH_BASE_SRC) rev-parse --show-toplevel)" = "$(CURDIR)/$(BENCH_BASE_SRC)" ]; then \
+	    git -C $(BENCH_BASE_SRC) checkout --quiet --detach --force "$$sha" || exit 1; \
+	  else \
+	    rm -rf $(BENCH_BASE_SRC); git worktree prune; \
+	    git worktree add --detach --force $(BENCH_BASE_SRC) "$$sha" || exit 1; \
+	  fi; \
+	  echo "bench-compare: base $(BASE) is $$sha"; \
+	fi
+	@test -f $(BENCH_BASE_SRC)/src/private/mxbench/main.cpp || \
+		{ echo "bench-compare: $(BASE) does not contain mxbench; choose a BASE that has it"; exit 1; }
+	$(CMAKE) -S $(BENCH_BASE_SRC) -B $(BENCH_BASE_BUILD) -DCMAKE_BUILD_TYPE=Release -DMX_API=on -DMX_BENCH=on
+	$(CMAKE) --build $(BENCH_BASE_BUILD) --target mxbench --parallel $(JOBS)
+	$(BENCH_SUDO) $(BENCH_BASE_BUILD)/mxbench run $(BENCH_RUN_ARGS) --output $(BENCH_BASE_RESULTS) $(ARGS)
+	$(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) --output $(BENCH_RESULTS) $(ARGS)
+	@if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_BASE_RESULTS) $(BENCH_RESULTS); fi
+	python3 -I scripts/bench.py compare $(BENCH_BASE_RESULTS) $(BENCH_RESULTS) $(COMPARE_ARGS)
+
+bench-test: bench-build
+	$(BENCH_BIN) selftest
+	python3 -B -m unittest discover -s scripts/tests $(ARGS)
+
+# Still stubbed: `python3 -m audit bench-set` is not written yet.
+bench-set:
+	python3 -m audit bench-set
+
+bench-profile-build:
+	$(CMAKE) -S . -B $(BENCH_PROFILE_BUILD) -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMX_API=on -DMX_BENCH=on \
+		-DCMAKE_CXX_FLAGS=-fno-omit-frame-pointer
+	$(CMAKE) --build $(BENCH_PROFILE_BUILD) --target mxbench --parallel $(JOBS)
+
+BENCH_NEED_STEP_FILE = @test -n '$(STEP)' -a -n '$(FILE)' || \
+	{ echo 'usage: make $@ STEP=<step> FILE=<data/-relative path or generated:parts=P,measures=M>'; exit 1; }
+
+# Still stubbed: mxbench profile --alloc-stacks and scripts/bench.py flame.
+bench-heap: bench-profile-build
+	$(BENCH_NEED_STEP_FILE)
+	@mkdir -p $(BENCH_PROFILE_OUT)
+	$(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) --alloc-stacks --output-dir $(BENCH_PROFILE_OUT) $(ARGS)
+	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-count.folded $(BENCH_PROFILE_OUT)/heap-count.svg
+	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-bytes.folded $(BENCH_PROFILE_OUT)/heap-bytes.svg
+	@echo 'wrote $(BENCH_PROFILE_OUT)/heap-count.folded and heap-count.svg'
+	@echo 'wrote $(BENCH_PROFILE_OUT)/heap-bytes.folded and heap-bytes.svg'
+
+# Still stubbed: mxbench profile, and scripts/bench.py fold-perf and flame.
+bench-cpu: bench-profile-build
+	$(BENCH_NEED_STEP_FILE)
+	@mkdir -p $(BENCH_PROFILE_OUT)
+	@if [ "$$(uname -s)" = Darwin ]; then \
+	  command -v samply >/dev/null 2>&1 || \
+	    { echo 'bench-cpu needs samply: cargo install --locked samply'; exit 1; }; \
+	  samply record -- $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS); \
+	else \
+	  command -v perf >/dev/null 2>&1 || \
+	    { echo 'bench-cpu needs perf: install linux-perf or linux-tools for your kernel'; exit 1; }; \
+	  perf record -g -o $(BENCH_PROFILE_OUT)/perf.data -- $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS) && \
+	  perf script -i $(BENCH_PROFILE_OUT)/perf.data | python3 -I scripts/bench.py fold-perf > $(BENCH_PROFILE_OUT)/cpu.folded && \
+	  python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/cpu.folded $(BENCH_PROFILE_OUT)/cpu.svg && \
+	  echo 'wrote $(BENCH_PROFILE_OUT)/cpu.folded and cpu.svg'; \
+	fi
+
+# Still stubbed: the Callgrind client requests in Callgrind.h, and Valgrind in the mx-sdk image.
+bench-instructions: bench-profile-build
+	@command -v valgrind >/dev/null 2>&1 || \
+		{ echo 'bench-instructions needs valgrind; on macOS run it through mx-sdk (MX_TOOLCHAIN=docker)'; exit 1; }
+	@mkdir -p $(BENCH_PROFILE_OUT)
+	valgrind --tool=callgrind --instr-atstart=no --callgrind-out-file=$(BENCH_PROFILE_OUT)/callgrind.out.%p \
+		$(BENCH_PROFILE_BIN) run $(BENCH_RUN_ARGS) --repeat 1 \
+		$(if $(FILE),--file '$(FILE)') $(if $(STEP),--step '$(STEP)') $(ARGS)
+	@echo 'wrote $(BENCH_PROFILE_OUT)/callgrind.out.*; open them in KCachegrind or QCachegrind'
+
 else
 
 # ----- MX_TOOLCHAIN=docker: build the image, then docker run ----------------
@@ -619,7 +749,7 @@ docker-volume: | check-docker
 # container run, sets them in DOCKER_BEFORE or DOCKER_AFTER below.
 $(DOCKER_TARGETS): $(DOCKER_STAMP) docker-volume
 	$(DOCKER_BEFORE)
-	$(DOCKER_RUN) make $@ BUILD_TYPE=$(BUILD_TYPE) ARGS='$(ARGS)'
+	$(DOCKER_RUN) make $@ BUILD_TYPE=$(BUILD_TYPE) ARGS='$(ARGS)' $(DOCKER_MAKE_VARS)
 	$(DOCKER_AFTER)
 
 # The build volume is not visible from the host, so copy results out of it.
@@ -640,5 +770,23 @@ core-coverage: DOCKER_BEFORE = @rm -rf $(COV_DIR)
 core-coverage: DOCKER_AFTER = @echo "Coverage written to $(COV_DIR)/ (open $(COV_DIR)/index.html)"
 
 gen-quality: DOCKER_BEFORE = @rm -rf $(QUALITY_DIR)
+
+# mxbench writes under build/bench/, which lives in the build volume, so its
+# results and profiles are copied out to the same place on the host.
+BENCH_COPY_OUT = mkdir -p $(BENCH_DIR) && \
+	$(DOCKER) run --rm -v $(DOCKER_VOLUME):/vol:ro -v $(CURDIR)/$(BENCH_DIR):/out \
+		alpine sh -c 'for f in results.json base-results.json profile; do \
+		  if [ -e /vol/bench/$$f ]; then cp -a /vol/bench/$$f /out/; fi; done'
+
+bench bench-compare bench-heap bench-cpu bench-instructions: DOCKER_AFTER = $(BENCH_COPY_OUT)
+bench-heap bench-cpu bench-instructions: DOCKER_MAKE_VARS = STEP='$(STEP)' FILE='$(FILE)'
+
+# git cannot follow this worktree's link to its repository inside the
+# container, so the base commit goes in as an archive made on the host.
+BENCH_ARCHIVE_DIR := $(BUILD_ROOT)/bench-archive
+bench-compare: DOCKER_BEFORE = mkdir -p $(BENCH_ARCHIVE_DIR) && \
+	git archive --format=tar -o $(BENCH_ARCHIVE_DIR)/base.tar "$$(git rev-parse --verify '$(BASE)^{commit}')"
+bench-compare: DOCKER_MOUNTS = -v $(CURDIR)/$(BENCH_ARCHIVE_DIR):/bench-archive:ro
+bench-compare: DOCKER_MAKE_VARS = BASE='$(BASE)' BENCH_BASE_ARCHIVE=/bench-archive/base.tar COMPARE_ARGS='$(COMPARE_ARGS)'
 
 endif
