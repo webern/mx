@@ -18,7 +18,8 @@ namespace mxbench
 constexpr std::string_view kGeneratedScorePrefix = "generated:";
 
 // 120 ticks to a quarter note gives whole numbers for every duration the
-// score uses, down to 32nd notes and eighth-note triplets.
+// score uses, from dotted whole notes down to sixteenth notes and
+// eighth-note triplets.
 constexpr int kGeneratedScoreTicksPerQuarter = 120;
 
 // The score is a series of sections of this many measures. Each section has
