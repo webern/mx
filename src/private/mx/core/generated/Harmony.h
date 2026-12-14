@@ -91,8 +91,8 @@ class Harmony final
     void setHarmonyChord(OneOrMore<HarmonyChordGroup> value);
     const BoxedOptional<Frame> &frame() const noexcept;
     void setFrame(BoxedOptional<Frame> value);
-    const BoxedOptional<Offset> &offset() const noexcept;
-    void setOffset(BoxedOptional<Offset> value);
+    const std::optional<Offset> &offset() const noexcept;
+    void setOffset(std::optional<Offset> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
     const std::optional<PositiveInteger> &staff() const noexcept;
@@ -118,7 +118,7 @@ class Harmony final
     std::optional<Token> m_id;
     OneOrMore<HarmonyChordGroup> m_harmonyChord;
     BoxedOptional<Frame> m_frame;
-    BoxedOptional<Offset> m_offset;
+    std::optional<Offset> m_offset;
     EditorialGroup m_editorial{};
     std::optional<PositiveInteger> m_staff;
 };

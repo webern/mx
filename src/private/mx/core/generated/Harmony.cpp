@@ -196,12 +196,12 @@ void Harmony::setFrame(BoxedOptional<Frame> value)
     m_frame = std::move(value);
 }
 
-const BoxedOptional<Offset> &Harmony::offset() const noexcept
+const std::optional<Offset> &Harmony::offset() const noexcept
 {
     return m_offset;
 }
 
-void Harmony::setOffset(BoxedOptional<Offset> value)
+void Harmony::setOffset(std::optional<Offset> value)
 {
     m_offset = std::move(value);
 }

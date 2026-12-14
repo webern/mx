@@ -26,12 +26,12 @@ void Listening::setChoice(OneOrMore<ListeningChoice> value)
     m_choice = std::move(value);
 }
 
-const BoxedOptional<Offset> &Listening::offset() const noexcept
+const std::optional<Offset> &Listening::offset() const noexcept
 {
     return m_offset;
 }
 
-void Listening::setOffset(BoxedOptional<Offset> value)
+void Listening::setOffset(std::optional<Offset> value)
 {
     m_offset = std::move(value);
 }

@@ -81,12 +81,12 @@ void Print::setLayout(LayoutGroup value)
     m_layout = std::move(value);
 }
 
-const BoxedOptional<MeasureLayout> &Print::measureLayout() const noexcept
+const std::optional<MeasureLayout> &Print::measureLayout() const noexcept
 {
     return m_measureLayout;
 }
 
-void Print::setMeasureLayout(BoxedOptional<MeasureLayout> value)
+void Print::setMeasureLayout(std::optional<MeasureLayout> value)
 {
     m_measureLayout = std::move(value);
 }

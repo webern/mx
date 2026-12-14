@@ -66,12 +66,12 @@ void Direction::setDirectionType(OneOrMore<DirectionType> value)
     m_directionType = std::move(value);
 }
 
-const BoxedOptional<Offset> &Direction::offset() const noexcept
+const std::optional<Offset> &Direction::offset() const noexcept
 {
     return m_offset;
 }
 
-void Direction::setOffset(BoxedOptional<Offset> value)
+void Direction::setOffset(std::optional<Offset> value)
 {
     m_offset = std::move(value);
 }

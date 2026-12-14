@@ -53,8 +53,8 @@ class Print final
     void setID(std::optional<Token> value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
-    const BoxedOptional<MeasureLayout> &measureLayout() const noexcept;
-    void setMeasureLayout(BoxedOptional<MeasureLayout> value);
+    const std::optional<MeasureLayout> &measureLayout() const noexcept;
+    void setMeasureLayout(std::optional<MeasureLayout> value);
     const BoxedOptional<MeasureNumbering> &measureNumbering() const noexcept;
     void setMeasureNumbering(BoxedOptional<MeasureNumbering> value);
     const BoxedOptional<NameDisplay> &partNameDisplay() const noexcept;
@@ -71,7 +71,7 @@ class Print final
     std::optional<std::string> m_pageNumber;
     std::optional<Token> m_id;
     LayoutGroup m_layout{};
-    BoxedOptional<MeasureLayout> m_measureLayout;
+    std::optional<MeasureLayout> m_measureLayout;
     BoxedOptional<MeasureNumbering> m_measureNumbering;
     BoxedOptional<NameDisplay> m_partNameDisplay;
     BoxedOptional<NameDisplay> m_partAbbreviationDisplay;

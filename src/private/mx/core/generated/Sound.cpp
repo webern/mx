@@ -216,12 +216,12 @@ void Sound::setSwing(BoxedOptional<Swing> value)
     m_swing = std::move(value);
 }
 
-const BoxedOptional<Offset> &Sound::offset() const noexcept
+const std::optional<Offset> &Sound::offset() const noexcept
 {
     return m_offset;
 }
 
-void Sound::setOffset(BoxedOptional<Offset> value)
+void Sound::setOffset(std::optional<Offset> value)
 {
     m_offset = std::move(value);
 }

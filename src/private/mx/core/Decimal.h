@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -21,6 +22,12 @@ namespace mx::core
 /// amplified to 16-17 significant digits; max introduced error 5e-9, below
 /// MX_API_EQUALITY_EPSILON = 1e-8). Comparison is numeric: the text face is
 /// presentation, not identity.
+///
+/// Documents hold many decimals, so a Decimal is kept small. When the input
+/// spelling is the plain form of the number ("12.5", "-80"), it remembers
+/// only how many digits follow the point and writes the number back with
+/// that many. Other spellings, such as "1.50" or "+3", are kept as text on
+/// the heap.
 class Decimal
 {
   public:
@@ -29,6 +36,12 @@ class Decimal
     explicit Decimal(double value) : m_value{value}
     {
     }
+
+    Decimal(const Decimal &other);
+    Decimal &operator=(const Decimal &other);
+    Decimal(Decimal &&other) noexcept;
+    Decimal &operator=(Decimal &&other) noexcept;
+    ~Decimal();
 
     double value() const noexcept
     {
@@ -40,7 +53,7 @@ class Decimal
     void setValue(double value)
     {
         m_value = value;
-        m_text.clear();
+        clearSpelling();
     }
 
     /// The wire spelling: the preserved text face when one exists, else the
@@ -54,6 +67,13 @@ class Decimal
     /// Lenient parse: garbage yields 0 (import leniency).
     static Decimal parse(std::string_view text);
 
+    /// True when `text` is the plain form of its number: an optional minus,
+    /// no leading zeros, at most 8 digits after the point and none of them
+    /// trailing zeros, at most 15 significant digits, and not "-0". Such a
+    /// spelling is not stored; it is written back from the number. It may say
+    /// false for some spellings that could be; that only costs memory.
+    static bool isFormattedSpelling(std::string_view text) noexcept;
+
     bool operator==(const Decimal &other) const noexcept
     {
         return m_value == other.m_value;
@@ -65,8 +85,15 @@ class Decimal
     }
 
   private:
+    void clearSpelling() noexcept;
+
     double m_value{0.0};
-    std::string m_text; // empty: no preserved face
+    // What toString needs besides m_value, in one word:
+    // - 0: nothing; format the number with formatDouble.
+    // - odd: a plain spelling; the digit count after the point is m_spelling >> 1.
+    // - other: a pointer to a heap std::string holding the input spelling.
+    // A std::string is at least 4-byte aligned, so a pointer is never odd.
+    std::uintptr_t m_spelling{0};
 };
 
 } // namespace mx::core

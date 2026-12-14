@@ -55,8 +55,8 @@ class Direction final
     std::span<const DirectionType> directionType() const noexcept;
     void addDirectionType(DirectionType value);
     void setDirectionType(OneOrMore<DirectionType> value);
-    const BoxedOptional<Offset> &offset() const noexcept;
-    void setOffset(BoxedOptional<Offset> value);
+    const std::optional<Offset> &offset() const noexcept;
+    void setOffset(std::optional<Offset> value);
     const EditorialVoiceDirectionGroup &editorialVoiceDirection() const noexcept;
     void setEditorialVoiceDirection(EditorialVoiceDirectionGroup value);
     const std::optional<PositiveInteger> &staff() const noexcept;
@@ -73,7 +73,7 @@ class Direction final
     std::optional<SystemRelation> m_system;
     std::optional<Token> m_id;
     OneOrMore<DirectionType> m_directionType;
-    BoxedOptional<Offset> m_offset;
+    std::optional<Offset> m_offset;
     EditorialVoiceDirectionGroup m_editorialVoiceDirection{};
     std::optional<PositiveInteger> m_staff;
     BoxedOptional<Sound> m_sound;

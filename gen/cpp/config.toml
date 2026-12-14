@@ -40,8 +40,9 @@ promote-primitives = ["positive_integer", "non_negative_integer"]
 inline-types = [
     "bar-style-color", "barre", "cancel", "display-step-octave-group", "double",
     "encoding", "group-barline", "harmonic-choice", "harmonic-choice-2",
-    "metronome-tied", "miscellaneous", "note-type", "numeral-key", "part-clef",
-    "time-modification", "virtual-instrument-data-group-choice",
+    "measure-layout", "metronome-tied", "miscellaneous", "note-type",
+    "numeral-key", "offset", "part-clef", "time-modification",
+    "virtual-instrument-data-group-choice",
 ]
 
 [vars]

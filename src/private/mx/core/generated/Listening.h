@@ -40,13 +40,13 @@ class Listening final
     std::span<const ListeningChoice> choice() const noexcept;
     void addChoice(ListeningChoice value);
     void setChoice(OneOrMore<ListeningChoice> value);
-    const BoxedOptional<Offset> &offset() const noexcept;
-    void setOffset(BoxedOptional<Offset> value);
+    const std::optional<Offset> &offset() const noexcept;
+    void setOffset(std::optional<Offset> value);
     bool operator==(const Listening &other) const = default;
 
   private:
     OneOrMore<ListeningChoice> m_choice;
-    BoxedOptional<Offset> m_offset;
+    std::optional<Offset> m_offset;
 };
 
 Listening parseListening(mx::xml::Node el, const ParseContext &context);

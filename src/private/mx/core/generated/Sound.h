@@ -114,8 +114,8 @@ class Sound final
     void setGroup(std::vector<SoundGroup> value);
     const BoxedOptional<Swing> &swing() const noexcept;
     void setSwing(BoxedOptional<Swing> value);
-    const BoxedOptional<Offset> &offset() const noexcept;
-    void setOffset(BoxedOptional<Offset> value);
+    const std::optional<Offset> &offset() const noexcept;
+    void setOffset(std::optional<Offset> value);
     bool operator==(const Sound &other) const = default;
 
   private:
@@ -139,7 +139,7 @@ class Sound final
     std::optional<Token> m_id;
     std::vector<SoundGroup> m_group;
     BoxedOptional<Swing> m_swing;
-    BoxedOptional<Offset> m_offset;
+    std::optional<Offset> m_offset;
 };
 
 Sound parseSound(mx::xml::Node el, const ParseContext &context);

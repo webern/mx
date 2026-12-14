@@ -173,6 +173,38 @@ TEST(DecimalParsedTextFaceVerbatim, Values)
     CHECK_EQUAL(std::string{"6.0959999999999983"}, Decimal::parse("6.0959999999999983").toString());
 }
 
+TEST(DecimalKeepsOnlySpellingsItCannotFormat, Values)
+{
+    // A spelling that formatDouble gives back is not stored.
+    CHECK(Decimal::isFormattedSpelling("0"));
+    CHECK(Decimal::isFormattedSpelling("-12.5"));
+    CHECK(Decimal::isFormattedSpelling("0.00000001"));
+    CHECK(Decimal::isFormattedSpelling("123456789012345"));
+    // Any other spelling is stored, and toString gives it back.
+    CHECK(!Decimal::isFormattedSpelling("1.50"));
+    CHECK(!Decimal::isFormattedSpelling("+3"));
+    CHECK(!Decimal::isFormattedSpelling("-0"));
+    CHECK(!Decimal::isFormattedSpelling("007"));
+    CHECK(!Decimal::isFormattedSpelling(".5"));
+    CHECK(!Decimal::isFormattedSpelling("1."));
+    CHECK(!Decimal::isFormattedSpelling("0.000000001"));
+    CHECK(!Decimal::isFormattedSpelling("1234567890123456"));
+    for (const char *text : {"0", "-12.5", "1.50", "+3", "-0", "007", ".5", "1.", "1e2", "0.000000001"})
+    {
+        CHECK_EQUAL(std::string{text}, Decimal::parse(text).toString());
+    }
+    // Copies keep the stored spelling; a numeric change drops it.
+    Decimal d = Decimal::parse("2.250");
+    Decimal copy = d;
+    CHECK_EQUAL(std::string{"2.250"}, copy.toString());
+    copy = Decimal::parse("4.0");
+    CHECK_EQUAL(std::string{"4.0"}, copy.toString());
+    copy.setValue(2.25);
+    CHECK_EQUAL(std::string{"2.25"}, copy.toString());
+    CHECK_EQUAL(std::string{"2.250"}, d.toString());
+    CHECK(d == copy);
+}
+
 TEST(ColorStructural, Values)
 {
     Color c;
