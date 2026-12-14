@@ -32,29 +32,41 @@
 //
 // Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
 // A slot also says how many grace groups of its pass at its tick are written before the direction.
-// A grace group is a grace note on its own or a grace chord. A direction with a grace note position
-// (DirectionData::graceNotePosition) goes to the pass that writes that voice's grace notes, after as
-// many of them as the position says, or after the last one when it says more. Any other direction,
-// and one whose position names a voice without grace notes at its tick, has its pass chosen as
-// above and comes after every grace group of that pass at the tick. When that puts it after the last
-// note of its pass, the next pass follows it without a <backup> if that pass starts at the tick, so
-// when the next pass starts with grace notes at the tick, the direction goes after them instead.
-// That way a direction without a position is never written just before a grace note at its tick.
+// A grace group is a grace note on its own or a grace chord. The rules for grace notes, each with
+// the test in GraceNotePositionTest.cpp that fails without it:
 //
-// A direction is never written in an earlier pass than a direction before it that starts or stops
-// the same kind of line, because SpannerResolver pairs and numbers lines in the order they are
-// written. When one of the two is at the tick of grace notes, that holds only for lines whose
-// numbers SpannerResolver can pair: two lines with different explicit numbers can be written in any
-// order.
-// A direction without a grace note position is also never written in an earlier pass than a
-// direction before it at the same tick that has none either, because a reader keeps such directions
-// in the order it finds them. When the first choice breaks one of these rules, the direction looks
-// again, starting at the latest pass that those earlier directions use, as if it had no grace note
-// position. If none of those passes reaches its tick, it goes to the end of the staff. For the same
-// reasons, a direction in the same pass and at the same tick as such an earlier direction comes
-// after at least as many of the pass's grace groups as that direction does. A grace note position
-// that these rules move is reported by MeasureWriter, and so is one it cannot keep for another
-// reason.
+// - A direction with a grace note position (DirectionData::graceNotePosition) goes to the pass that
+//   writes that voice's grace notes, before the grace group the position counts to
+//   (eachPlaceAmongGraceNotes), or after the last one when it counts them all or more (pastTheRun).
+//   A position wins over the order of the list (positionWinsOverListOrder).
+// - A position that names a voice without grace notes at its tick is treated as absent
+//   (voiceWithoutGraceNotesIsAbsent).
+// - A direction without a position comes after every grace group of its pass at the tick, just
+//   before the main note (withoutPositionGoesAfterGraceNotes).
+// - Of the passes with a note at its tick, it takes the first without grace notes there, so it is
+//   not written next to grace notes it does not stand with in the file
+//   (lineStartsBeforeGraceNoteAfterOtherVoice). On a staff without grace notes at the tick, that is
+//   the first pass with a note there.
+// - When it is written after the last note of its pass, the next pass follows without a <backup>
+//   if that pass starts at the tick. When the next pass starts with grace notes at the tick, the
+//   direction goes after them, so it is never written just before a grace note at its tick
+//   (withoutPositionNotBeforeNextVoiceGraceNotes).
+//
+// The order of the list holds in two cases. SpannerResolver pairs and numbers lines in the order
+// they are written, so a direction is never written in an earlier pass than one before it that
+// starts or stops a line of the same kind (lineOrderWinsOverPosition). When one of the two is at a
+// tick with grace notes, two lines with different explicit numbers never pair, so they can be
+// written in any order (linesWithOtherNumbersKeepTheirPlaces). A staff without grace notes keeps
+// every line of a kind in list order. And a reader keeps directions at one tick in the order it
+// finds them, so a direction without a grace note position is never written in an earlier pass
+// than one before it at the same tick that has none either.
+//
+// When the first choice breaks one of these rules, the direction looks again, starting at the
+// latest pass that those earlier directions use, as if it had no grace note position. If none of
+// those passes reaches its tick, it goes to the end of the staff. For the same reasons, a direction
+// in the same pass and at the same tick as such an earlier direction comes after at least as many
+// of the pass's grace groups as that direction does. A grace note position that these rules move is
+// reported by MeasureWriter, and so is one it cannot keep for another reason.
 
 namespace mx
 {
@@ -99,33 +111,6 @@ struct DirectionSlot
 // describes. inPasses are the passes that makeVoicePasses gives the staff.
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses);
-
-// Where a file has one of the directions of a staff: how many grace groups of the staff come before
-// it at its tick, and at its tick plus its <offset>, the time at which it takes effect, and its
-// place among the staff's directions in the file. -1 means not known.
-struct DirectionFilePlace
-{
-    int gracesAtTick = -1;
-    int gracesAtTime = -1;
-    int order = -1;
-};
-
-// Decides the grace note position of each direction of a staff that MeasureReader has read, so that
-// writing the staff puts each direction where the file has it, as far as the writer can. inPlaces
-// holds, for each direction, where the file has it. A direction whose tick has no grace notes is left
-// alone. For any other, the candidates are the position MeasureReader read from the notes next to
-// it, no position, and every position in each voice with grace notes at its tick, in that order,
-// except that no position comes first when the read position is after the last grace note of a
-// voice. The candidates are ranked by these, in order:
-// - how many directions of the staff the writer cannot write at their positions;
-// - whether the direction is written after as many grace groups at its tick as in the file, at a
-//   place where a reader finds the same position again;
-// - whether a reader finds the same position again;
-// - whether it is written after as many grace groups at its tick plus its <offset> as in the file;
-// - whether the directions that take effect at the same time are written in the order of the file.
-// A choice can depend on the directions after it, so the choices are made again, up to three times,
-// until none of them changes.
-void chooseGraceNotePositions(api::StaffData &ioStaff, const std::vector<DirectionFilePlace> &inPlaces);
 
 // True when inNote is a grace note that starts a grace group: a grace note on its own, or the first
 // note of a grace chord. inPrevious is the note written just before it, or nullptr.

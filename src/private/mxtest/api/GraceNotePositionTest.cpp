@@ -232,25 +232,24 @@ inline std::string positionsOf(const ScoreData &inScore)
 } // namespace graceNotePositionTest
 
 // Without a grace note position, a direction is written after the grace notes, just before the main
-// note, and it reads back without one.
+// note. Reading the file says that place explicitly: after the last grace note.
 TEST(withoutPositionGoesAfterGraceNotes, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     const auto source = graceRun({dynamic(StandardDynamic::f, 10)});
     CHECK_EQUAL("nA gD gE f nC", layout(source));
-    CHECK_EQUAL("-", positionsReadBack(source));
+    CHECK_EQUAL("{0,2}", positionsReadBack(source));
     CHECK(positionWarnings(source).empty());
 }
 
 T_END
 
-// After the last grace note is where a direction without a position goes, so that place reads back
-// without a position.
+// Each place among the grace notes reads back as the same place.
 TEST(eachPlaceAmongGraceNotes, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     const std::vector<std::tuple<int, std::string, std::string>> places = {
-        {0, "nA p gD gE nC", "{0,0}"}, {1, "nA gD p gE nC", "{0,1}"}, {2, "nA gD gE p nC", "-"}};
+        {0, "nA p gD gE nC", "{0,0}"}, {1, "nA gD p gE nC", "{0,1}"}, {2, "nA gD gE p nC", "{0,2}"}};
     for (const auto &[gracesBefore, expected, readPosition] : places)
     {
         const auto source = graceRun({dynamic(StandardDynamic::p, 10, GraceNotePosition{0, gracesBefore})});
@@ -270,7 +269,7 @@ TEST(oneDirectionForEachNote, GraceNotePosition)
         graceRun({dynamic(StandardDynamic::pp, 10, GraceNotePosition{0, 0}),
                   dynamic(StandardDynamic::p, 10, GraceNotePosition{0, 1}), dynamic(StandardDynamic::f, 10)});
     CHECK_EQUAL("nA pp gD p gE f nC", layout(source));
-    CHECK(directionsOf(readBack(source)) == directionsOf(source));
+    CHECK_EQUAL("{0,0} {0,1} {0,2}", positionsReadBack(source));
 }
 
 T_END
@@ -304,7 +303,7 @@ TEST(graceChordCountsOnce, GraceNotePosition)
 
     const auto afterChord = graceRun({dynamic(StandardDynamic::p, 10, GraceNotePosition{0, 2})}, true);
     CHECK_EQUAL("nA gD gE gG p nC", layout(afterChord));
-    CHECK_EQUAL("-", positionsReadBack(afterChord));
+    CHECK_EQUAL("{0,2}", positionsReadBack(afterChord));
 }
 
 T_END
@@ -316,11 +315,11 @@ TEST(afterTrailingGraceNotes, GraceNotePosition)
     using namespace graceNotePositionTest;
     const auto after = trailingGraces({dynamic(StandardDynamic::f, 20)});
     CHECK_EQUAL("nA gD gE f", layout(after));
-    CHECK_EQUAL("-", positionsReadBack(after));
+    CHECK_EQUAL("{0,2}", positionsReadBack(after));
 
     const auto afterLast = trailingGraces({dynamic(StandardDynamic::f, 20, GraceNotePosition{0, 2})});
     CHECK_EQUAL("nA gD gE f", layout(afterLast));
-    CHECK_EQUAL("-", positionsReadBack(afterLast));
+    CHECK_EQUAL("{0,2}", positionsReadBack(afterLast));
 
     const auto before = trailingGraces({dynamic(StandardDynamic::f, 20, GraceNotePosition{0, 0})});
     CHECK_EQUAL("nA f gD gE", layout(before));
@@ -336,7 +335,7 @@ TEST(pastTheRun, GraceNotePosition)
     using namespace graceNotePositionTest;
     const auto past = graceRun({dynamic(StandardDynamic::f, 10, GraceNotePosition{0, 3})});
     CHECK_EQUAL("nA gD gE f nC", layout(past));
-    CHECK_EQUAL("-", positionsReadBack(past));
+    CHECK_EQUAL("{0,2}", positionsReadBack(past));
     const auto pastWarnings = positionWarnings(past);
     REQUIRE(pastWarnings.size() == 1);
     CHECK_EQUAL(10, pastWarnings.front().first);
@@ -442,7 +441,9 @@ T_END
 
 // A voice that starts where the voice before it ends is written straight after it, without a
 // <backup>. A direction without a position at that tick still goes after the second voice's grace
-// note, not in front of it, and it reads back without a position.
+// note, not in front of it, and it reads back as after that grace note. Without the rule in
+// directionPlacementChooseUnpositioned that moves it past the next pass's grace notes, it is written
+// in front of E and reads back as {1,0}.
 TEST(withoutPositionNotBeforeNextVoiceGraceNotes, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
@@ -452,14 +453,18 @@ TEST(withoutPositionNotBeforeNextVoiceGraceNotes, GraceNotePosition)
     second.notes = {grace(Step::e, 10), note(Step::f, 10, 10)};
     const auto source = score({{0, first}, {1, second}}, {dynamic(StandardDynamic::p, 10)});
     CHECK_EQUAL("nC gE p nF", layout(source));
-    CHECK_EQUAL("-", positionsReadBack(source));
+    CHECK_EQUAL("{1,1}", positionsReadBack(source));
 }
 
 T_END
 
-// The second voice's stream comes first in this file. Its diminuendo starts at beat 2, and the first
-// voice's crescendo starts there too, before the grace note D. Both stay in front of D, in the order
-// of the file, without a warning, and reading the written file gives the same positions.
+// The second voice's stream comes first in this file. Its diminuendo starts at beat 2, before its
+// note G, and the first voice's crescendo starts there too, before the grace note D. The crescendo
+// has a position and stays in front of D. The diminuendo does not, and it is written with G, the
+// first note at its tick without grace notes, so it does not stand next to D either; its stop
+// follows it into the second voice. Without the rule in directionPlacementChooseTick that prefers a
+// voice without grace notes, the diminuendo is written after D. Without numbers keeping the two
+// wedges apart (isDirectionPlacementLinePair), the crescendo is moved after D with a warning.
 TEST(lineStartsBeforeGraceNoteAfterOtherVoice, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
@@ -483,17 +488,17 @@ TEST(lineStartsBeforeGraceNoteAfterOtherVoice, GraceNotePosition)
   </part>
 </score-partwise>)";
     const auto read = mxtest::fromXml(xml);
-    CHECK_EQUAL("nC diminuendo crescendo gD nA stop stop back nF nG", layout(read));
+    CHECK_EQUAL("- {0,0} - -", positionsOf(read));
+    CHECK_EQUAL("nC crescendo gD nA stop back nF diminuendo nG stop", layout(read));
     CHECK(positionWarnings(read).empty());
-    CHECK(directionsOf(readBack(read)) == directionsOf(read));
+    CHECK_EQUAL(layout(read), layout(readBack(read)));
 }
 
 T_END
 
 // The reader gives a voice the key that its <voice> number asks for after the measure is read, and
-// the positions follow it. A direction between grace notes gets the place before the next one. A
-// direction after the last grace note does not get a position, because it would be written there
-// without one.
+// the positions follow it. A direction between grace notes gets the place before the next one, and
+// a direction after the last grace note gets the place after it.
 TEST(positionFollowsVoiceNumber, GraceNotePosition)
 {
     const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -516,7 +521,7 @@ TEST(positionFollowsVoiceNumber, GraceNotePosition)
     REQUIRE(staff.voices.count(2) == 1);
     REQUIRE(staff.directions.size() == 2);
     CHECK(staff.directions.at(0).graceNotePosition == std::optional<mx::api::GraceNotePosition>{{2, 1}});
-    CHECK(!staff.directions.at(1).graceNotePosition.has_value());
+    CHECK(staff.directions.at(1).graceNotePosition == std::optional<mx::api::GraceNotePosition>{{2, 2}});
 }
 
 T_END
@@ -545,11 +550,10 @@ TEST(linesWithOtherNumbersKeepTheirPlaces, GraceNotePosition)
 T_END
 
 // The second voice's stream comes first in this file, so its grace note C comes before the first
-// voice's crescendo. Only a position in the second voice writes the crescendo after C, but then its
-// stop, before the first voice's grace note D, would be written after its own start in the second
-// voice, away from its place. The crescendo gets no position instead: the file is written in voice
+// voice's crescendo. The crescendo is not next to a grace note, so it does not get a position, and
+// the reader does not look at where the other voice's grace notes are. The file is written in voice
 // order, without a warning, and the stop stays before D.
-TEST(readPositionDoesNotMoveOtherDirections, GraceNotePosition)
+TEST(otherVoiceGraceNotesDoNotGivePosition, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     const auto read = fromMeasure(R"(
@@ -565,29 +569,6 @@ TEST(readPositionDoesNotMoveOtherDirections, GraceNotePosition)
     CHECK_EQUAL("crescendo nE stop gD nF back gC nG", layout(read));
     CHECK(positionWarnings(read).empty());
     CHECK(directionsOf(readBack(read)) == directionsOf(read));
-}
-
-T_END
-
-// The forte is listed first because its tick comes first, but its <offset> moves it to beat 2, where
-// the piano is, and the file has the piano first. The piano keeps its place in the first voice,
-// ahead of the forte, instead of moving in front of the second voice's grace note C.
-TEST(sameTimeKeepsTheOrderOfTheFile, GraceNotePosition)
-{
-    using namespace graceNotePositionTest;
-    const auto read = fromMeasure(R"(
-      <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>
-      <note><pitch><step>D</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note>
-      <direction><direction-type><dynamics><p/></dynamics></direction-type></direction>
-      <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note>
-      <backup><duration>2</duration></backup>
-      <direction><direction-type><dynamics><f/></dynamics></direction-type><offset>1</offset></direction>
-      <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>eighth</type></note>
-      <note><grace/><pitch><step>C</step><octave>5</octave></pitch><voice>2</voice><type>eighth</type></note>
-      <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>2</voice><type>eighth</type></note>)",
-                                  2);
-    CHECK_EQUAL("- -", positionsOf(read));
-    CHECK_EQUAL("nE nD p nC back f nD gC nF", layout(read));
 }
 
 T_END

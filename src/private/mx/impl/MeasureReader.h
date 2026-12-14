@@ -7,7 +7,6 @@
 #include "mx/api/MeasureData.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/DiagnosticsContext.h"
-#include "mx/impl/DirectionPlacement.h"
 #include "mx/impl/MeasureCursor.h"
 #include "mx/impl/MeasureStyleFunctions.h"
 
@@ -94,11 +93,6 @@ class MeasureReader
     // For each staff, how many of its directions were read before the last element of the measure.
     // The ones after that count were written by that element.
     mutable std::vector<std::size_t> myDirectionCountsAtLastElement;
-
-    // For each staff and each of its directions, where the file has the direction: how many grace
-    // groups the staff held when it was read, at its tick and at its tick plus its <offset>, and its
-    // place among the staff's directions in the file.
-    mutable std::vector<std::vector<DirectionFilePlace>> myDirectionFilePlaces;
 
     // The last note read, when it is a grace note and no <backup> or <forward> came after it: its
     // staff, its voice bucket, its tick, and how many grace groups of the voice at that tick it ends.
@@ -189,7 +183,6 @@ class MeasureReader
     void positionDirectionsBeforeGraceNote(const api::NoteData &inNoteData, int inStaff, int inVoice,
                                            int inGracesBefore) const;
     void positionDirectionsAfterGraceNote() const;
-    static int countGraceGroupsAt(const api::StaffData &inStaff, int inTick);
     static void renumberGraceNotePositions(api::StaffData &staff, const std::map<int, int> &inNewVoiceKeys);
     void consolidateVoicesForAllStaves() const;
     void dropRedundantVoiceLabels() const;

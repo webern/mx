@@ -1387,7 +1387,9 @@ TEST(DirectionAtGraceNoteGoesBeforeMainNote, DirectionData)
 
     auto &staffDirections = score.parts.front().measures.front().staves.front().directions;
     const auto unpositioned = mxtest::roundTrip(score);
-    CHECK(unpositioned.parts.front().measures.front().staves.front().directions == staffDirections);
+    const auto &readDirections = unpositioned.parts.front().measures.front().staves.front().directions;
+    REQUIRE(readDirections.size() == 1);
+    CHECK(readDirections.front().graceNotePosition == std::optional<GraceNotePosition>{GraceNotePosition{0, 1}});
 
     staffDirections.front().graceNotePosition = GraceNotePosition{0, 0};
     const auto beforeGraceXml = mxtest::toXml(score);

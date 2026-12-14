@@ -102,40 +102,23 @@ struct DirectionData
     // a voice value of VALUE_UNSPECIFIED means unspecified
     int voice;
 
-    // Where the direction is written among the grace notes at its tick. Grace notes do not take
-    // time, so a run of grace notes and the main note after it all start at tickTimePosition, and
-    // only this says where among them a dynamic or a words direction stands.
+    // Where the direction stands among the grace notes at its tick. Grace notes do not take time, so
+    // a run of grace notes and the main note after it share tickTimePosition, and only this says
+    // which of them the direction goes with.
     //
-    // {voice, 0} writes the direction before the first grace note of that voice at this tick,
-    // {voice, 1} between the first and the second, and so on. {voice, n}, where n is the number of
-    // the voice's grace notes there, writes it after the last one: just before the voice's main
-    // note, or at the end of the measure after grace notes that end it. A grace chord counts as one
-    // grace note. Two grace chords in a row at one tick cannot be told apart from one chord (every
-    // note of both has isChord), so they are written as one chord and count as one.
+    // - Absent: with the main note at the tick, after any grace notes before it.
+    // - {voice, k}: just before grace note k of that voice's run at the tick, counting from 0.
+    // - {voice, n}, n the number of grace notes in the run: after the last grace note, before the
+    //   main note, or at the end of the measure when the grace notes end it.
     //
-    // A value above n is written as n and a value below 0 as 0, with a warning. A voice without
-    // grace notes at this tick is written as if the field were absent, with a warning. Directions
-    // that start or stop the same kind of line (wedges, octave shifts, brackets, dashes, pedals) are
-    // written in the order of the staff's directions, unless they have different numbers and one of
-    // them is at a tick with grace notes. When that order and this field disagree, the order wins
-    // and a warning says so.
-    //
-    // Leave it absent and the direction is written where it would be if there were no grace notes,
-    // with the notes of the first voice that has a note starting or ending at its tick, and after
-    // any grace notes of that voice there. If that is after the voice's last note and the next
-    // voice starts with grace notes at the tick, it is written after those too, so a direction
-    // without a position never stands just before a grace note at its tick.
-    //
-    // Reading a file gives a direction the position that writes it back after as many grace notes
-    // as the file has before it, keeping the place just before or after a grace note when it can,
-    // and leaves it absent when that is enough. Some places in a file cannot be written back, for
-    // example a direction after one voice's grace notes and before another's when the file has the
-    // voices in another order. Reading such a file chooses a position that writes the direction
-    // without a warning, as close to its place as it can. Directions at one tick can also come back
-    // in another order after writing and reading, though each is written in the same place.
-    //
-    // This says where the direction is written, not which voice it belongs to: the voice field
-    // above is the <voice> the direction names, and it can name another voice.
+    // A value above n is written as n and one below 0 as 0, with a warning. A voice without grace
+    // notes at the tick is written as if the field were absent, with a warning. A grace chord counts
+    // as one grace note; two grace chords in a row cannot be told apart from one chord, so they
+    // count as one. A line start or stop (wedge, octave shift, bracket, dashes, pedal) is never
+    // written ahead of one listed before it that could be the same line, and when that moves it
+    // off its position, a warning says so. Reading a file gives each direction the place the file
+    // puts it in, so a direction written without a position reads back as {voice, n}, the same
+    // place.
     std::optional<GraceNotePosition> graceNotePosition;
 
     // Direction elements are placed inside the StaffData object in mx api.  This would mean that
