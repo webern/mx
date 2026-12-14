@@ -60,6 +60,23 @@ kept separate: dumping is slow (runs the C++ pipeline over the whole corpus),
 classifying is fast (pure Python), so classification can be iterated without
 re-dumping. See `docs/ai/design/api-roundtrip-classifier.md`.
 
+## Choosing mxbench's bench set
+
+```
+make bench-set                   # python3 -m audit bench-set [--out FILE]
+```
+
+`bench-set` writes `src/private/mxbench/bench-set.txt`, the files `mxbench run`
+measures (see `docs/ai/design/mxbench.md`). It reads the wild sidecars and takes
+each score's path from where its sidecar sits. A greedy set cover then picks the
+file that adds the most uncovered elements and `element@attribute` pairs, until
+every one used in a wild file is covered. Ties go to the smaller file, then to
+the earlier path. The two largest wild files are added for size.
+
+Files with an `.invalid` marker are not candidates. A file on which `mxbench`
+fails a step goes in `EXCLUDED` in `bench_set.py`, with the reason; then rerun
+`make bench-set`. `make audit` does not touch the bench set.
+
 ## Tests
 
 ```
@@ -82,4 +99,5 @@ and files with an `*.invalid` marker -- plus the tool's own outputs.
 | `featuresfile.py`| read/write the per-file `<feature-audit>` format |
 | `summary.py`     | aggregate into `data/corpus.xml` |
 | `classify.py`    | diff expected/actual round-trip dump pairs, rank the worklist |
+| `bench_set.py`   | select mxbench's bench set from the sidecars |
 | `__main__.py`    | CLI |

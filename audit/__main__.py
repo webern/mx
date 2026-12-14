@@ -8,6 +8,9 @@ Usage:
   python3 -m audit classify <dump_dir> [--data DIR] [--out FILE]
                                      diff api round-trip dumps and rank a worklist
                                      (see #211/#212; --data is unused)
+  python3 -m audit bench-set [--out FILE]
+                                     select mxbench's bench set from the wild
+                                     sidecars (default: src/private/mxbench/bench-set.txt)
 
 See audit/README.md. The audited set mirrors the corert round-trip suite.
 """
@@ -18,12 +21,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import CORPUS_SUMMARY_NAME, classify, featuresfile, summary
+from . import CORPUS_SUMMARY_NAME, bench_set, classify, featuresfile, summary
 from .discover import discover
 from .extract import extract_file
 
 DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
 BUILD_ROOT = Path(__file__).resolve().parent.parent / "build"
+BENCH_SET_PATH = (
+    Path(__file__).resolve().parent.parent / "src" / "private" / "mxbench" / "bench-set.txt"
+)
 
 
 def _cmd_files(force: bool) -> int:
@@ -77,6 +83,11 @@ def main(argv: list[str]) -> int:
         "--out", default=None, help="output JSON path (default: build/api/classified.json)"
     )
 
+    p_bench = sub.add_parser("bench-set", help="select mxbench's bench set")
+    p_bench.add_argument(
+        "--out", default=None, help=f"output path (default: {BENCH_SET_PATH.relative_to(DATA_ROOT.parent)})"
+    )
+
     args = parser.parse_args(argv)
     if args.cmd == "files":
         return _cmd_files(args.force)
@@ -87,6 +98,8 @@ def main(argv: list[str]) -> int:
         return rc or _cmd_corpus()
     if args.cmd == "classify":
         return _cmd_classify(args.dump_dir, args.data, args.out)
+    if args.cmd == "bench-set":
+        return bench_set.run(DATA_ROOT, Path(args.out).resolve() if args.out else BENCH_SET_PATH)
     return 2
 
 

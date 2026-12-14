@@ -661,7 +661,6 @@ bench-test: bench-build
 	$(BENCH_BIN) selftest
 	python3 -B -m unittest discover -s scripts/tests $(ARGS)
 
-# Still stubbed: `python3 -m audit bench-set` is not written yet.
 bench-set:
 	python3 -m audit bench-set
 
