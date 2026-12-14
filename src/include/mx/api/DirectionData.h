@@ -103,23 +103,33 @@ struct DirectionData
     // a voice value of VALUE_UNSPECIFIED means unspecified
     int voice;
 
-    // Where the direction stands among the grace notes at its tick. Grace notes do not take time, so
-    // a run of grace notes and the main note after it share tickTimePosition, and only this says
-    // which of them the direction goes with.
+    // Where the direction stands among the grace notes at its tick.
+    //
+    // Background: MusicXML writes directions and notes in one list, and a direction belongs to the
+    // next note after it in that list. mx does it differently. A direction is kept on its staff,
+    // apart from the notes, and tickTimePosition says where it belongs. When the file is written,
+    // the direction is put before the note at that tick. This usually just works, because there
+    // is one note of a voice at a tick.
+    //
+    // It does not work at a tick that has grace notes. Grace notes do not take time, so a run of
+    // grace notes and the main note after it all have the same tickTimePosition. The tick cannot
+    // say whether a dynamic goes with the first grace note, a later one, or the main note. This
+    // field says it.
     //
     // - Absent: with the main note at the tick, after any grace notes before it.
     // - {voice, k}: just before grace note k of that voice's run at the tick, counting from 0.
     // - {voice, n}, n the number of grace notes in the run: after the last grace note, before the
     //   main note, or at the end of the measure when the grace notes end it.
     //
+    // Reading a file gives each direction the place the file puts it in. A direction written
+    // without a position reads back as {voice, n}, which is the same place.
+    //
     // A value above n is written as n and one below 0 as 0, with a warning. A voice without grace
     // notes at the tick is written as if the field were absent, with a warning. A grace chord counts
-    // as one grace note; two grace chords in a row cannot be told apart from one chord, so they
-    // count as one. A line start or stop (wedge, octave shift, bracket, dashes, pedal) is never
-    // written ahead of one listed before it that could be the same line, and when that moves it
-    // off its position, a warning says so. Reading a file gives each direction the place the file
-    // puts it in, so a direction written without a position reads back as {voice, n}, the same
-    // place.
+    // as one grace note. Two grace chords in a row cannot be told apart from one chord, so they
+    // count as one. A line start or stop (wedge, octave shift, bracket, dashes, pedal) is not
+    // written ahead of one listed before it that could be the same line. When that moves it off
+    // its position, a warning says so.
     std::optional<GraceNotePosition> graceNotePosition;
 
     // Direction elements are placed inside the StaffData object in mx api.  This would mean that
