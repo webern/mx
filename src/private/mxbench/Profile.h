@@ -39,10 +39,13 @@ struct ProfileOptions
 // message in error, when one is unknown, missing or not valid.
 bool parseProfileOptions(const std::vector<std::string> &arguments, ProfileOptions &options, std::string &error);
 
-// Prepares the step's input once, then runs the step options.loop times on
-// fresh copies made before the loop, so that the step dominates what a
-// profiler sees. With allocStacks it writes heap-count.folded and
-// heap-bytes.folded to the output directory. Returns the exit code.
+// Prepares the step's input once, runs the step once to warm up, then runs
+// it options.loop times, so that the step dominates what a profiler sees.
+// Steps that consume their input get a fresh copy before each run; the time
+// that takes is printed, since a profiler sees it too. With allocStacks it
+// records the call stacks of the allocations made inside the step only, and
+// writes heap-count.folded and heap-bytes.folded to the output directory.
+// Returns the exit code.
 int runProfile(const ProfileOptions &options);
 
 } // namespace mxbench

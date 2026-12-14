@@ -15,7 +15,9 @@ namespace mxbench
 // table keyed by stack. The table lives in memory from std::malloc, so
 // recording does not count or observe itself.
 
-// Starts recording. Returns false, with a reason in error, when stacks
+// Starts recording. Each recording adds to the table that earlier ones
+// left, so a loop can start and stop around each run of a step and get one
+// table for all of them. Returns false, with a reason in error, when stacks
 // cannot be captured on this platform.
 bool startAllocationStacks(std::string &error);
 
@@ -24,8 +26,8 @@ void stopAllocationStacks();
 
 // Symbolizes the recorded stacks and writes them as folded stacks, one file
 // weighted by allocation count and one by allocated bytes. The counter's own
-// frames and the frames below main are trimmed. Returns false, with a reason
-// in error, when a file cannot be written.
+// frames and the frames below main are trimmed. The table is emptied.
+// Returns false, with a reason in error, when a file cannot be written.
 bool writeAllocationStacks(const std::string &countPath, const std::string &bytesPath, std::string &error);
 
 } // namespace mxbench

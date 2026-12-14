@@ -8,14 +8,19 @@
 #include "mx/api/MusicXml.h"
 #include "mx/xml/Xml.h"
 #include "mxbench/AllocationCounter.h"
+#include "mxbench/AllocationStacks.h"
 #include "mxbench/GeneratedScore.h"
 #include "mxbench/Steps.h"
 
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <new>
 #include <sstream>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace mxbench
 {
@@ -420,6 +425,220 @@ void selfTestGeneratedScore(SelfTestReport &report)
     report.check(rewritten == first, "the generated score is written the same after it is read back");
 }
 
+// --- allocation stacks --------------------------------------------------------
+
+// The stacks checks look for these two by name, so the compiler must keep
+// them as real functions: noinline, and the outer one does work after the
+// call so that the call is not turned into a jump.
+volatile int gSelfTestStacksCalls = 0;
+
+[[gnu::noinline]] void selfTestStacksAllocate(int count, std::size_t size)
+{
+    for (int i = 0; i < count; ++i)
+    {
+        ::operator delete(selfTestKeep(::operator new(size)));
+    }
+}
+
+[[gnu::noinline]] void selfTestStacksOuter(int count, std::size_t size)
+{
+    selfTestStacksAllocate(count, size);
+    gSelfTestStacksCalls = gSelfTestStacksCalls + 1;
+}
+
+class SelfTestIdleProbe final : public StepProbe
+{
+  public:
+    void begin() override
+    {
+    }
+
+    void end() override
+    {
+    }
+};
+
+// One line of a folded-stacks file: the frames, root first, and the value.
+struct SelfTestFoldedLine
+{
+    std::vector<std::string> frames;
+    std::uint64_t value = 0;
+};
+
+std::vector<SelfTestFoldedLine> selfTestReadFolded(const std::string &path, std::vector<std::string> &rawLines)
+{
+    std::vector<SelfTestFoldedLine> lines;
+    std::ifstream in{path};
+    std::string text;
+    while (std::getline(in, text))
+    {
+        rawLines.push_back(text);
+        const std::size_t space = text.rfind(' ');
+        if (space == std::string::npos)
+        {
+            continue;
+        }
+        SelfTestFoldedLine line;
+        line.value = std::stoull(text.substr(space + 1));
+        const std::string stack = text.substr(0, space);
+        std::size_t start = 0;
+        for (;;)
+        {
+            const std::size_t end = stack.find(';', start);
+            line.frames.push_back(stack.substr(start, end - start));
+            if (end == std::string::npos)
+            {
+                break;
+            }
+            start = end + 1;
+        }
+        lines.push_back(std::move(line));
+    }
+    return lines;
+}
+
+bool selfTestStartsWith(const std::string &text, const std::string &prefix)
+{
+    return text.compare(0, prefix.size(), prefix) == 0;
+}
+
+// Records stacks around work(), writes them and reads them back.
+template <typename Work>
+bool selfTestRecordStacks(Work work, std::vector<SelfTestFoldedLine> &counts, std::vector<SelfTestFoldedLine> &bytes,
+                          std::vector<std::string> &rawCounts, AllocationTotals &counted, std::string &error)
+{
+    const std::filesystem::path directory = std::filesystem::temp_directory_path();
+    const std::string countPath = (directory / "mxbench-selftest-heap-count.folded").string();
+    const std::string bytesPath = (directory / "mxbench-selftest-heap-bytes.folded").string();
+    if (!startAllocationStacks(error))
+    {
+        return false;
+    }
+    {
+        AllocationScope scope;
+        work();
+        counted = scope.finish();
+    }
+    stopAllocationStacks();
+    if (!writeAllocationStacks(countPath, bytesPath, error))
+    {
+        return false;
+    }
+    std::vector<std::string> rawBytes;
+    counts = selfTestReadFolded(countPath, rawCounts);
+    bytes = selfTestReadFolded(bytesPath, rawBytes);
+    std::filesystem::remove(countPath);
+    std::filesystem::remove(bytesPath);
+    return true;
+}
+
+std::uint64_t selfTestFoldedSum(const std::vector<SelfTestFoldedLine> &lines)
+{
+    std::uint64_t sum = 0;
+    for (const auto &line : lines)
+    {
+        sum += line.value;
+    }
+    return sum;
+}
+
+// These checks name functions, so they need symbols. The selftest runs on
+// the Release build: the two functions above are noinline and have external
+// linkage, so dladdr can name them there too (on Linux because mxbench is
+// linked with ENABLE_EXPORTS).
+void selfTestAllocationStacks(SelfTestReport &report)
+{
+    std::vector<SelfTestFoldedLine> counts;
+    std::vector<SelfTestFoldedLine> bytes;
+    std::vector<std::string> rawCounts;
+    AllocationTotals counted;
+    std::string error;
+    const auto work = [] { selfTestStacksOuter(5, 48); };
+    if (!selfTestRecordStacks(work, counts, bytes, rawCounts, counted, error))
+    {
+        report.check(false, "allocation stacks are recorded: " + error);
+        return;
+    }
+
+    const std::string leafName = "mxbench::selfTestStacksAllocate(";
+    const std::string outerName = "mxbench::selfTestStacksOuter(";
+    std::uint64_t leafCount = 0;
+    std::uint64_t leafBytes = 0;
+    bool callerAboveLeaf = true;
+    bool counterTrimmed = true;
+    bool rootIsMain = true;
+    for (std::size_t i = 0; i < counts.size(); ++i)
+    {
+        const auto &frames = counts[i].frames;
+        if (!frames.empty() && selfTestStartsWith(frames.back(), leafName))
+        {
+            leafCount += counts[i].value;
+            leafBytes += i < bytes.size() ? bytes[i].value : 0;
+            callerAboveLeaf =
+                callerAboveLeaf && frames.size() >= 2 && selfTestStartsWith(frames[frames.size() - 2], outerName);
+        }
+        for (const auto &frame : frames)
+        {
+            if (selfTestStartsWith(frame, "mxbench::counted") || selfTestStartsWith(frame, "operator new") ||
+                selfTestStartsWith(frame, "mxbench::allocationStacks"))
+            {
+                counterTrimmed = false;
+            }
+        }
+        rootIsMain = rootIsMain && !frames.empty() && frames.front() == "main";
+    }
+    report.check(leafCount == 5 && leafBytes == 240,
+                 "a function that allocates 5 times 48 bytes is the leaf of stacks with 5 allocations and 240 bytes");
+    if (leafCount != 5 || leafBytes != 240)
+    {
+        std::cout << "      found count=" << leafCount << " bytes=" << leafBytes << " in:\n";
+        for (const auto &line : rawCounts)
+        {
+            std::cout << "      " << line << '\n';
+        }
+    }
+    report.check(leafCount > 0 && callerAboveLeaf, "its caller is the frame below it");
+    report.check(counterTrimmed, "the counter's and the recorder's frames are trimmed");
+    report.check(rootIsMain, "every stack starts at main");
+    report.check(selfTestFoldedSum(counts) == counted.allocations && selfTestFoldedSum(bytes) == counted.allocatedBytes,
+                 "the stacks add up to what the counter counted");
+
+    // A real step, which also allocates through pugixml's hooks, and a
+    // second recording of it to check that the output is the same.
+    Subject subject;
+    subject.name = "selftest-score";
+    subject.text = kSelfTestMusicXml;
+    const PreparedStep prepared = PreparedStep::prepare(StepId::read, subject);
+    const auto runStep = [&] {
+        StepInput input = prepared.freshInput();
+        SelfTestIdleProbe probe;
+        std::string ignored;
+        prepared.run(input, probe, ignored);
+    };
+    // The first run pays for one-time setup, which a second would not.
+    if (prepared.status() == StepStatus::ok)
+    {
+        runStep();
+    }
+    std::vector<std::vector<std::string>> recordings;
+    bool addsUp = true;
+    for (int i = 0; i < 2 && prepared.status() == StepStatus::ok; ++i)
+    {
+        std::vector<std::string> raw;
+        if (!selfTestRecordStacks(runStep, counts, bytes, raw, counted, error))
+        {
+            report.check(false, "allocation stacks of a step are recorded: " + error);
+            return;
+        }
+        addsUp = addsUp && selfTestFoldedSum(counts) == counted.allocations &&
+                 selfTestFoldedSum(bytes) == counted.allocatedBytes;
+        recordings.push_back(std::move(raw));
+    }
+    report.check(recordings.size() == 2 && addsUp, "the stacks of a read add up to what the counter counted");
+    report.check(recordings.size() == 2 && recordings[0] == recordings[1] && !recordings[0].empty(),
+                 "recording the same read twice writes the same stacks");
+}
+
 int runSelfTest()
 {
     const bool xmlTreeCounted = installXmlTreeCounting();
@@ -430,6 +649,7 @@ int runSelfTest()
     selfTestStepsRepeat(report, "selftest-score");
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
     selfTestGeneratedScore(report);
+    selfTestAllocationStacks(report);
 
     if (report.failures() > 0)
     {
