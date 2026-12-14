@@ -69,8 +69,8 @@ DESLAG         ?= $(DESLAG_HOME)/bin/deslag
 # build with frame pointers, so call stacks can be walked. BASE is the ref
 # bench-compare measures against, STEP and FILE pick what bench-heap,
 # bench-cpu and bench-instructions profile, and SUDO=1 runs mxbench as root,
-# which macOS needs for instruction counts. ARGS go to mxbench and
-# COMPARE_ARGS to scripts/bench.py compare.
+# which macOS needs for instruction counts and bench-cpu may need for perf on
+# Linux. ARGS go to mxbench and COMPARE_ARGS to scripts/bench.py compare.
 BENCH_DIR          := $(BUILD_ROOT)/bench
 BENCH_BUILD        := $(BENCH_DIR)/release
 BENCH_BIN          := $(BENCH_BUILD)/mxbench
@@ -730,7 +730,14 @@ bench-heap: bench-profile-build
 	@echo 'wrote $(BENCH_PROFILE_OUT)/heap-bytes.folded and heap-bytes.svg'
 
 # samply saves the profile under the output directory, then serves it to the
-# Firefox Profiler in the browser; `samply load` opens it again later.
+# Firefox Profiler in the browser; `samply load` opens it again later. perf
+# walks the stacks by frame pointers, which the profile build keeps. Where the
+# machine has no hardware counters, as in most virtual machines, perf falls
+# back to a timer on its own. perf script runs with --no-inline: naming
+# inlined frames takes minutes, and without them the CPU profile shows
+# inlined functions as their callers, as the allocation stacks do. When
+# kernel.perf_event_paranoid does not let users record, SUDO=1 runs perf
+# record as root.
 bench-cpu: bench-profile-build
 	$(BENCH_NEED_STEP_FILE)
 	@mkdir -p $(BENCH_PROFILE_OUT)
@@ -743,8 +750,13 @@ bench-cpu: bench-profile-build
 	else \
 	  command -v perf >/dev/null 2>&1 || \
 	    { echo 'bench-cpu needs perf: install linux-perf (Debian) or linux-tools-$$(uname -r) (Ubuntu)'; exit 1; }; \
-	  perf record -g -o $(BENCH_PROFILE_OUT)/perf.data -- $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS) && \
-	  perf script -i $(BENCH_PROFILE_OUT)/perf.data | python3 -I scripts/bench.py fold-perf > $(BENCH_PROFILE_OUT)/cpu.folded && \
+	  $(BENCH_SUDO) perf record -g -o $(BENCH_PROFILE_OUT)/perf.data -- \
+	    $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS) || \
+	    { echo 'bench-cpu: perf record failed; if perf could not open its events, run with SUDO=1' \
+	      'or let users record: sudo sysctl kernel.perf_event_paranoid=2'; exit 1; }; \
+	  if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_PROFILE_OUT)/perf.data; fi; \
+	  perf script --no-inline -i $(BENCH_PROFILE_OUT)/perf.data | \
+	    python3 -I scripts/bench.py fold-perf > $(BENCH_PROFILE_OUT)/cpu.folded && \
 	  python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/cpu.folded $(BENCH_PROFILE_OUT)/cpu.svg \
 	    --title 'CPU samples: $(STEP) on $(FILE)' --unit samples && \
 	  echo 'wrote $(BENCH_PROFILE_OUT)/cpu.folded and cpu.svg'; \
@@ -861,7 +873,7 @@ bench-heap bench-cpu bench-instructions: DOCKER_MAKE_VARS = STEP='$(STEP)' FILE=
 # sudo means nothing inside the container, and the container cannot count
 # instructions anyway (Docker's seccomp profile refuses perf_event_open).
 ifeq ($(SUDO),1)
-ifneq ($(filter bench bench-compare,$(MAKECMDGOALS)),)
+ifneq ($(filter bench bench-compare bench-cpu,$(MAKECMDGOALS)),)
 $(error SUDO=1 runs mxbench as root on this machine, so it needs MX_TOOLCHAIN=native)
 endif
 endif
