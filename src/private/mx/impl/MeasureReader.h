@@ -96,7 +96,7 @@ class MeasureReader
 
     // The last note read, when it is a grace note and no <backup> or <forward> came after it: its
     // staff, its voice bucket, its tick, and how many grace groups of the voice at that tick it ends.
-    struct ReadGraceNote
+    struct LastGraceNote
     {
         int staff = 0;
         int voice = 0;
@@ -104,7 +104,7 @@ class MeasureReader
         int gracesThrough = 0;
     };
 
-    mutable std::optional<ReadGraceNote> myLastGraceNote;
+    mutable std::optional<LastGraceNote> myLastGraceNote;
 
     // The notes of one staff between two <backup>s are split into voices by the text of their
     // <voice> element (see findVoiceBucket). A group is one such voice: the <voice> text that

@@ -1103,7 +1103,7 @@ TEST(OffsetWedgeStopInsideNoteStaysBeforeNextStart, DirectionData)
 T_END;
 
 // Octave shifts, pedal lines and pedal marks keep their order the way hairpins do.
-TEST(OffsetLineStopInsideNoteStaysBeforeNextStart, DirectionData)
+TEST(OffsetSpannerStopInsideNoteStaysBeforeNextStart, DirectionData)
 {
     OttavaStart ottavaStart{};
     ottavaStart.ottavaType = OttavaType::o8va;
@@ -1249,7 +1249,7 @@ T_END;
 // A hairpin stop in the middle of a note of the first voice is written in the second voice. The
 // hairpin start and stop after it, and the words at the start's tick, are written there too, after
 // it, so that a reader pairs each stop with its own start and keeps the order of the directions.
-TEST(LinesAfterOneInLaterVoiceAreWrittenThereInOrder, DirectionData)
+TEST(SpannersAfterOneInLaterVoiceAreWrittenThereInOrder, DirectionData)
 {
     const auto makeDirection = [](int inTick, const DirectionChoice &inChoice) {
         DirectionData direction{};

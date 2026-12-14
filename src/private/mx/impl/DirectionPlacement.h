@@ -45,19 +45,21 @@
 //   before the main note (withoutPositionGoesAfterGraceNotes).
 // - Of the passes with a note at its tick, it takes the first without grace notes there, so it is
 //   not written next to grace notes it does not stand with in the file
-//   (lineStartsBeforeGraceNoteAfterOtherVoice). On a staff without grace notes at the tick, that is
+//   (spannerStartsBeforeGraceNoteAfterOtherVoice). On a staff without grace notes at the tick, that is
 //   the first pass with a note there.
 // - When it is written after the last note of its pass, the next pass follows without a <backup>
 //   if that pass starts at the tick. When the next pass starts with grace notes at the tick, the
 //   direction goes after them, so it is never written just before a grace note at its tick
 //   (withoutPositionNotBeforeNextVoiceGraceNotes).
 //
-// The order of the list holds in two cases. SpannerResolver pairs and numbers lines in the order
-// they are written, so a direction is never written in an earlier pass than one before it that
-// starts or stops a line of the same kind (lineOrderWinsOverPosition). When one of the two is at a
-// tick with grace notes, two lines with different explicit numbers never pair, so they can be
-// written in any order (linesWithOtherNumbersKeepTheirPlaces). A staff without grace notes keeps
-// every line of a kind in list order. And a reader keeps directions at one tick in the order it
+// The order of the list holds in two cases. A spanner is a mark drawn from one note to a later one:
+// a wedge (hairpin), an octave shift, a bracket, dashes, or a pedal marking. SpannerResolver pairs
+// and numbers spanners in the order they are written, so a direction is never written in an earlier
+// pass than one before it that starts or stops a spanner of the same kind
+// (spannerOrderWinsOverPosition). When one of the two is at a tick with grace notes, two spanners
+// with different explicit numbers never pair, so they can be written in any order
+// (spannersWithOtherNumbersKeepTheirPlaces). A staff without grace notes keeps every spanner of a
+// kind in list order. And a reader keeps directions at one tick in the order it
 // finds them, so a direction without a grace note position is never written in an earlier pass
 // than one before it at the same tick that has none either.
 //
@@ -83,9 +85,10 @@ enum class GraceNotePositionAdjustment
     // The position names a voice without grace notes at the tick. The direction is written as if it
     // did not have a position.
     unmatched,
-    // A direction before it in the staff's list starts or stops a line that SpannerResolver can pair
-    // with one of this direction's lines and is written later, so this one is written after it.
-    lineOrder
+    // A direction before it in the staff's list starts or stops a spanner that SpannerResolver can
+    // pair with one of this direction's spanner starts or stops and is written later, so this one is
+    // written after it.
+    spannerOrder
 };
 
 // The place in a staff's stream where one direction is written.

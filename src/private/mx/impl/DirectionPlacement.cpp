@@ -121,72 +121,76 @@ static std::optional<int> directionPlacementTickBefore(const VoicePass &inPass, 
     return result;
 }
 
-// One end of a line that a direction starts or stops: its kind, one bit for each kind that
-// SpannerResolver numbers separately, and its number.
-struct DirectionPlacementLine
+// The start or stop of a spanner in a direction. A spanner is a mark drawn from one note to a later
+// one: a wedge (hairpin), an octave shift, a bracket, dashes, or a pedal marking. kind has one bit
+// for each kind that SpannerResolver numbers separately, and number is the MusicXML number
+// attribute that tells overlapping spanners of one kind apart.
+struct DirectionPlacementSpannerEnd
 {
     std::uint8_t kind;
     api::SpannerNumber number;
 };
 
-// The ends of lines that a direction starts or stops.
-static std::vector<DirectionPlacementLine> directionPlacementLines(const api::DirectionData &inDirection)
+// The spanner starts and stops in a direction.
+static std::vector<DirectionPlacementSpannerEnd> directionPlacementSpannerEnds(const api::DirectionData &inDirection)
 {
-    std::vector<DirectionPlacementLine> lines;
+    std::vector<DirectionPlacementSpannerEnd> ends;
     for (const auto &type : inDirection.directionTypes)
     {
         if (type.isWedgeStart())
         {
-            lines.push_back(DirectionPlacementLine{1, type.wedgeStart().number});
+            ends.push_back(DirectionPlacementSpannerEnd{1, type.wedgeStart().number});
         }
         else if (type.isWedgeStop())
         {
-            lines.push_back(DirectionPlacementLine{1, type.wedgeStop().number});
+            ends.push_back(DirectionPlacementSpannerEnd{1, type.wedgeStop().number});
         }
         else if (type.isOttavaStart())
         {
-            lines.push_back(DirectionPlacementLine{2, type.ottavaStart().spannerStart.number});
+            ends.push_back(DirectionPlacementSpannerEnd{2, type.ottavaStart().spannerStart.number});
         }
         else if (type.isOttavaStop())
         {
-            lines.push_back(DirectionPlacementLine{2, type.ottavaStop().spannerStop.number});
+            ends.push_back(DirectionPlacementSpannerEnd{2, type.ottavaStop().spannerStop.number});
         }
         else if (type.isBracketStart())
         {
-            lines.push_back(DirectionPlacementLine{4, type.bracketStart().number});
+            ends.push_back(DirectionPlacementSpannerEnd{4, type.bracketStart().number});
         }
         else if (type.isBracketStop())
         {
-            lines.push_back(DirectionPlacementLine{4, type.bracketStop().number});
+            ends.push_back(DirectionPlacementSpannerEnd{4, type.bracketStop().number});
         }
         else if (type.isDashesStart())
         {
-            lines.push_back(DirectionPlacementLine{8, type.dashesStart().number});
+            ends.push_back(DirectionPlacementSpannerEnd{8, type.dashesStart().number});
         }
         else if (type.isDashesStop())
         {
-            lines.push_back(DirectionPlacementLine{8, type.dashesStop().number});
+            ends.push_back(DirectionPlacementSpannerEnd{8, type.dashesStop().number});
         }
         else if (type.isPedal())
         {
-            lines.push_back(DirectionPlacementLine{16, type.pedal().number});
+            ends.push_back(DirectionPlacementSpannerEnd{16, type.pedal().number});
         }
     }
-    return lines;
+    return ends;
 }
 
-// True when two directions start or stop the same kind of line, which SpannerResolver pairs and
-// numbers in the order they are written. With inIsNumberUsed, the lines must also have numbers that
-// SpannerResolver can pair with each other: two lines with different explicit numbers never pair,
-// so their order does not matter. Without inIsNumberUsed, any two lines of the same kind pair.
-static bool isDirectionPlacementLinePair(const std::vector<DirectionPlacementLine> &inLines,
-                                         const std::vector<DirectionPlacementLine> &inOtherLines, bool inIsNumberUsed)
+// True when two directions start or stop the same kind of spanner, which SpannerResolver pairs and
+// numbers in the order they are written. With inIsNumberUsed, the two ends must also have numbers
+// that SpannerResolver can pair with each other: two spanners with different explicit numbers
+// never pair, so their order does not matter. Without inIsNumberUsed, any two ends of the same kind
+// pair.
+static bool isDirectionPlacementSpannerPair(const std::vector<DirectionPlacementSpannerEnd> &inEnds,
+                                            const std::vector<DirectionPlacementSpannerEnd> &inOtherEnds,
+                                            bool inIsNumberUsed)
 {
-    for (const auto &line : inLines)
+    for (const auto &end : inEnds)
     {
-        for (const auto &other : inOtherLines)
+        for (const auto &other : inOtherEnds)
         {
-            if (line.kind == other.kind && (!inIsNumberUsed || line.number == other.number))
+            if (end.kind == other.kind && (!inIsNumberUsed || end.number == other.number))
             {
                 return true;
             }
@@ -320,7 +324,7 @@ static std::size_t directionPlacementNoteAfter(const VoicePass &inPass, int inTi
 // The pass and tick for a direction, among the passes from inFirstPass on. A pass with a note that
 // starts or ends at the tick comes first, and of those, the first without grace notes at the tick,
 // so that the direction does not stand next to another voice's grace notes when a voice without them
-// has a note there (lineStartsBeforeGraceNoteAfterOtherVoice). On a staff without grace notes at the
+// has a note there (spannerStartsBeforeGraceNoteAfterOtherVoice). On a staff without grace notes at the
 // tick, that is the first such pass.
 static DirectionSlot directionPlacementChooseTick(const api::DirectionData &inDirection,
                                                   const std::vector<VoicePass> &inPasses, std::size_t inFirstPass)
@@ -435,8 +439,8 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
     isPositioned.reserve(inDirections.size());
     std::vector<bool> isAtGraceNotes;
     isAtGraceNotes.reserve(inDirections.size());
-    std::vector<std::vector<DirectionPlacementLine>> lines;
-    lines.reserve(inDirections.size());
+    std::vector<std::vector<DirectionPlacementSpannerEnd>> spannerEnds;
+    spannerEnds.reserve(inDirections.size());
     std::vector<int> graceTicks;
     for (const auto &pass : inPasses)
     {
@@ -452,7 +456,7 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
     for (std::size_t index = 0; index < inDirections.size(); ++index)
     {
         const auto &direction = inDirections.at(index);
-        lines.push_back(directionPlacementLines(direction));
+        spannerEnds.push_back(directionPlacementSpannerEnds(direction));
         const int tick = directionPlacementTick(direction);
         std::vector<DirectionPlacementGrace> graces;
         if (direction.graceNotePosition.has_value())
@@ -462,15 +466,15 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
         isPositioned.push_back(!graces.empty());
         isAtGraceNotes.push_back(std::binary_search(graceTicks.begin(), graceTicks.end(), tick));
 
-        // The earlier directions that this one cannot be written ahead of. Line numbers are looked at
+        // The earlier directions that this one cannot be written ahead of. Spanner numbers are looked at
         // only when one of the two directions is at the tick of grace notes, so a staff without grace
-        // notes keeps every line of a kind in the order of its list.
+        // notes keeps every spanner of a kind in the order of its list.
         const auto isConstraint = [&](std::size_t inEarlier) {
-            const bool isLinePair = isDirectionPlacementLinePair(lines.at(inEarlier), lines.back(),
-                                                                 isAtGraceNotes.back() || isAtGraceNotes.at(inEarlier));
+            const bool isSpannerPair = isDirectionPlacementSpannerPair(
+                spannerEnds.at(inEarlier), spannerEnds.back(), isAtGraceNotes.back() || isAtGraceNotes.at(inEarlier));
             const bool isUnpositionedAtTick = !isPositioned.back() && !isPositioned.at(inEarlier) &&
                                               directionPlacementTick(inDirections.at(inEarlier)) == tick;
-            return isLinePair || isUnpositionedAtTick;
+            return isSpannerPair || isUnpositionedAtTick;
         };
         std::size_t firstPass = 0;
         for (std::size_t earlier = 0; earlier < index; ++earlier)
@@ -488,7 +492,7 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
             if (slot.pass < firstPass)
             {
                 slot = directionPlacementChooseUnpositioned(direction, inPasses, firstPass);
-                slot.adjustment = GraceNotePositionAdjustment::lineOrder;
+                slot.adjustment = GraceNotePositionAdjustment::spannerOrder;
             }
         }
         else
@@ -513,7 +517,7 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
                 slot.graces = earlierSlot.graces;
                 if (isPositioned.back())
                 {
-                    slot.adjustment = GraceNotePositionAdjustment::lineOrder;
+                    slot.adjustment = GraceNotePositionAdjustment::spannerOrder;
                 }
             }
         }

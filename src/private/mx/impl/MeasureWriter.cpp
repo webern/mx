@@ -154,9 +154,9 @@ void MeasureWriter::reportGraceNotePositionAdjustments(const api::StaffData &inS
             message = "a direction's grace note position names a voice without grace notes at its tick; it is "
                       "written as if it did not have a grace note position";
             break;
-        case GraceNotePositionAdjustment::lineOrder:
+        case GraceNotePositionAdjustment::spannerOrder:
             message = "a direction is written after its grace note position, because a direction before it in "
-                      "the list starts or stops a line of the same kind and number and is written later";
+                      "the list starts or stops a spanner of the same kind and number and is written later";
             break;
         case GraceNotePositionAdjustment::none:
             break;

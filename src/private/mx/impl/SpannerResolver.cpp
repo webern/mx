@@ -207,8 +207,8 @@ class SpannerEventCollector
 
     // Mirrors DirectionWriter::emitDirectionTypes: one pass over the ordered direction-type
     // content, registering each spanner event with the address of its DirectionChoice -- the
-    // same identity the writer presents when it asks for the emitted number. A kind of line added
-    // here belongs in directionPlacementLines (DirectionPlacement.cpp) too.
+    // same identity the writer presents when it asks for the emitted number. A kind of spanner
+    // added here belongs in directionPlacementSpannerEnds (DirectionPlacement.cpp) too.
     void addDirection(const api::DirectionData &inDirection)
     {
         myCurrentNoteTag = nullptr;

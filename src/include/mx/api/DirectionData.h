@@ -127,9 +127,10 @@ struct DirectionData
     // A value above n is written as n and one below 0 as 0, with a warning. A voice without grace
     // notes at the tick is written as if the field were absent, with a warning. A grace chord counts
     // as one grace note. Two grace chords in a row cannot be told apart from one chord, so they
-    // count as one. A line start or stop (wedge, octave shift, bracket, dashes, pedal) is not
-    // written ahead of one listed before it that could be the same line. When that moves it off
-    // its position, a warning says so.
+    // count as one. The start or stop of a spanner (a wedge, octave shift, bracket, dashes or pedal
+    // marking) is not written ahead of one listed before it that could belong to the same spanner.
+    // When that moves it off its position, a warning says so.
+    // TODO(633): this is a workaround looking for a better design.
     std::optional<GraceNotePosition> graceNotePosition;
 
     // Direction elements are placed inside the StaffData object in mx api.  This would mean that

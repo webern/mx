@@ -602,7 +602,7 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
     myLastGraceNote.reset();
     if (isGrace)
     {
-        myLastGraceNote = ReadGraceNote{bucketStaffIndex, voiceBucket, tick, gracesBefore + 1};
+        myLastGraceNote = LastGraceNote{bucketStaffIndex, voiceBucket, tick, gracesBefore + 1};
     }
 }
 

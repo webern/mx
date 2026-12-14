@@ -368,11 +368,11 @@ TEST(voiceWithoutGraceNotesIsAbsent, GraceNotePosition)
 
 T_END
 
-// The start of a line is written before its stop, so a direction that starts or stops a kind of line
-// is never written ahead of one listed before it that starts or stops the same kind. Here a
+// The start of a spanner is written before its stop, so a direction that starts or stops a kind of
+// spanner is never written ahead of one listed before it that starts or stops the same kind. Here a
 // crescendo ends after the first grace note and a diminuendo listed after it asks to start before
 // that grace note. The diminuendo is written after the end of the crescendo, with a warning.
-TEST(lineOrderWinsOverPosition, GraceNotePosition)
+TEST(spannerOrderWinsOverPosition, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     WedgeStart crescendo{};
@@ -464,8 +464,8 @@ T_END
 // first note at its tick without grace notes, so it does not stand next to D either; its stop
 // follows it into the second voice. Without the rule in directionPlacementChooseTick that prefers a
 // voice without grace notes, the diminuendo is written after D. Without numbers keeping the two
-// wedges apart (isDirectionPlacementLinePair), the crescendo is moved after D with a warning.
-TEST(lineStartsBeforeGraceNoteAfterOtherVoice, GraceNotePosition)
+// wedges apart (isDirectionPlacementSpannerPair), the crescendo is moved after D with a warning.
+TEST(spannerStartsBeforeGraceNoteAfterOtherVoice, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -526,11 +526,11 @@ TEST(positionFollowsVoiceNumber, GraceNotePosition)
 
 T_END
 
-// Two wedges with different numbers are two lines that cannot be taken for each other, so the order
+// Two wedges with different numbers are two spanners that cannot be taken for each other, so the order
 // in which they are written does not matter. The second voice's diminuendo starts before its grace
 // note and is written there. The first voice's crescendo, listed before it, still stops at the end
 // of the first voice, ahead of the <backup>.
-TEST(linesWithOtherNumbersKeepTheirPlaces, GraceNotePosition)
+TEST(spannersWithOtherNumbersKeepTheirPlaces, GraceNotePosition)
 {
     using namespace graceNotePositionTest;
     const auto read = fromMeasure(R"(

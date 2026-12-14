@@ -1031,10 +1031,12 @@ custom/grace-direction-finale-downbeat.musicxml
 custom/grace-direction-finale-lines.musicxml
 custom/grace-direction-finale-stacked.musicxml
 custom/grace-direction-finale-two-staves.musicxml
+
 # MuseScore and Sibelius write the directions before the grace notes.
 custom/grace-direction-musescore-two-voices.musicxml
 custom/grace-direction-sibelius-before-run.musicxml
 custom/grace-direction-sibelius-wedge.musicxml
+
 # Each direction after the grace notes has an <offset>, so it sounds at another time than they do.
 # It still has to stay after them.
 custom/grace-direction-finale-offset.musicxml

@@ -367,13 +367,18 @@ bool movablePlacementPartHasManyStaves(mxpugi::xml_node measure)
 }
 
 // True when moving a movable element from one side's spot to the other's keeps its meaning. On the
-// way it may pass notes that take time. It may not pass, at its own time, an element that takes no
-// time: a grace note, a fixed <attributes>, a <barline>, <harmony> and so on. Which side of those it
-// is on can matter, such as a dynamic before or after a grace note. For a <direction> with an
-// <offset>, its own time is where it sounds and also where it is written on either side: it belongs
-// to the next note in its voice after where it is written, wherever the offset draws it. When the
-// part has more than one staff, an element that moves must say which staff it belongs to, so that
-// it does not depend on the notes around it: a direction names its <staff>, and a clef or
+// way it may pass notes that take time.
+//
+// It may not pass, at its own time, an element that takes no time: a grace note, a fixed
+// <attributes>, a <barline>, <harmony> and so on. Which side of those it is on can matter, such as a
+// dynamic before or after a grace note.
+//
+// For a <direction> with an <offset>, its own time is where it sounds and also where it is written
+// on either side: it belongs to the next note in its voice after where it is written, wherever the
+// offset draws it.
+//
+// When the part has more than one staff, an element that moves must say which staff it belongs to,
+// so that it does not depend on the notes around it: a direction names its <staff>, and a clef or
 // staff-details has a number.
 //
 // A clef or staff-details that the source puts before a note of its staff starting at its time
