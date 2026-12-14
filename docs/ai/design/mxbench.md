@@ -11,14 +11,11 @@ a write goes back through them in reverse:
 MusicXML text  <->  XML tree (pugixml)  <->  mx::core::Document  <->  mx::api::ScoreData
 ```
 
-Until now the project's tests have been about correctness: the core round trip (corert) and the
-api round trip check that a file survives each layer. Nothing measures what a read or a write
-costs.
+The project's tests (the core and api round trips) check correctness; none measure cost.
 
-The corpus under `data/` holds 854 files. 459 of them are real-world files ("wild" in the audit's
-terms) exported by notation programs; the other 395, under `data/synthetic/`, are small files
-built to exercise the schema one element at a time. The feature audit (`audit/`) records which
-elements and attributes each file uses, in a `*.features.xml` sidecar next to it.
+The corpus under `data/` holds 459 real-world files ("wild" in the audit's terms) and 395 small
+synthetic ones. The feature audit (`audit/`) records which elements and attributes each file uses,
+in a `*.features.xml` sidecar next to it.
 
 ### Glossary
 
@@ -39,24 +36,24 @@ elements and attributes each file uses, in a `*.features.xml` sidecar next to it
 - Run: one invocation of `mxbench`, which writes one results file.
 - Toolchain: the compiler and C++ standard library a build uses. In the `mx-sdk` image this is
   GCC 14 with libstdc++; a native macOS build uses Clang with libc++.
+- Profile: a record of where, by call stack, a program spent its time or made its allocations.
+- Flame graph: a picture of a profile. Each box is a function, its width is that function's share
+  of the total, and the boxes above it are the functions it called.
+- Folded stacks: the plain-text profile format flame graph tools read, one line per distinct call
+  stack, with the frames separated by semicolons and followed by a count.
 
 ## Problem
 
-Correctness came first, and with the round-trip suites pinned, performance is now the next
-question. Issue #624 showed why it matters: writing a large orchestral score needed about 2.9 GB
+Issue #624 showed why performance matters: writing a large orchestral score needed about 2.9 GB
 at its peak, which fails in a WebAssembly build limited to 2 GB. The fixes for it (#627, #628)
-were measured with a throwaway program that read the process's peak memory (`ru_maxrss`), once
-per build, three runs each, by hand. That worked, but it has three weaknesses that will matter
-more as optimization continues:
+were measured with a throwaway program that read the process's peak memory (`ru_maxrss`), by
+hand. That has three weaknesses:
 
-1. It is not repeatable. Peak resident memory moves by tens of megabytes between runs of the
-   same binary, and wall-clock time moves more, depending on what else the machine is doing. A
-   change that saves 2% cannot be told apart from noise.
-2. It sees only the whole process. It cannot say which step the memory went to, so each
-   finding still needs reading code to explain it.
-3. It is ad hoc. Each comparison means building two refs and writing a harness again. Ideas
-   that are cheap to try, such as interning strings in `mx::core` or writing XML without
-   building a tree, need a before and after that costs one command.
+1. It is not repeatable. Peak resident memory moves by tens of megabytes between runs, and time
+   moves more, so a change that saves 2% is lost in noise.
+2. It sees only the whole process, not which step the memory went to.
+3. It is ad hoc. Ideas that are cheap to try, such as interning strings in `mx::core`, need a
+   before and after that costs one command.
 
 Allocation counts and byte counts do not have the first problem: for a given build of a given
 toolchain they are the same on every run and every machine. They are also close to what most
@@ -82,8 +79,7 @@ For each file, `mxbench` prepares each step's input without counting it, then co
 | `read` | text in memory | `ScoreData` | `MusicXml::fromStream`, then `getScore` |
 | `write` | `ScoreData` | text in memory | `fromScore(std::move(score))`, then `writeToStream` |
 
-The last two rows are the operations users run. Their numbers include whatever happens between
-the steps, and their peak is the one a memory limit sees.
+The last two rows are the operations users run; their peak is the one a memory limit sees.
 
 A run prints a table and writes a JSON results file. A comparison of two runs prints the change
 for each file and step:
@@ -106,12 +102,37 @@ strings of up to 15 characters inside the string object and libc++ up to 22, so 
 allocates a different number of times. Results are therefore compared only between two runs made
 with the same toolchain.
 
-`make bench-compare` guarantees that by building both refs with the toolchain at hand and running
-them back to back. Results are not checked in, and CI does not run `mxbench`: it is a tool for
-development.
+`make bench-compare` builds both refs with the toolchain at hand. Results are not checked in, and
+CI does not run `mxbench`: it is a tool for development.
 
 Wall-clock time is also recorded, as the median of several repetitions, because it is the number
 users feel. It is noisy, and the comparison marks it as such.
+
+Everything above runs natively, with no Docker: it needs the compiler, CMake and Python that any
+mx build already needs. The `mx-sdk` image is a convenience for matching CI's toolchain, not a
+requirement.
+
+The numbers say which step is expensive and whether a change helped, but not which functions are
+responsible. For that, `mxbench` also serves as the program a profiler runs. Given one step and
+one file, it repeats just that step many times, so a profile shows only that step:
+
+```
+$ make bench-heap STEP=core-read FILE=logicpro/logic01a_homoSapiens.xml
+wrote build/bench/profile/heap-count.folded and heap-count.svg
+wrote build/bench/profile/heap-bytes.folded and heap-bytes.svg
+```
+
+`make bench-heap` draws flame graphs of allocations, weighted by count and by bytes. `mxbench`
+records the call stacks itself, in its counting `operator new`, so this works the same on every
+platform. `make bench-cpu` draws a flame graph of time, using the sampling profiler the platform
+has: `samply` on macOS, `perf` on Linux.
+
+Work on an optimization goes in a loop:
+
+1. `make bench` finds the expensive step.
+2. `make bench-heap` or `make bench-cpu` finds the functions that make it expensive.
+3. The code changes.
+4. `make bench-compare` confirms that the step improved and that no other step got worse.
 
 The bench set is chosen for variety of MusicXML elements. From the audit sidecars, a greedy
 selection picks the wild file that adds the most elements and element-attribute pairs not yet
@@ -125,156 +146,133 @@ stands in for the large orchestral scores in #624.
 
 ```
 src/private/mxbench/
-  main.cpp               the command line: run, list
-  AllocationCounter.h    the counting operator new/delete and the pugixml hooks
-  AllocationCounter.cpp
-  Steps.h                one function per step and operation
-  Steps.cpp
-  GeneratedScore.h       builds the generated ScoreData
-  GeneratedScore.cpp
+  main.cpp               the command line: run, profile, list
+  AllocationCounter.*    the counting operator new/delete and the pugixml hooks
+  AllocationStacks.*     records allocation call stacks and writes folded stacks
+  Steps.*                one function per step and operation
+  GeneratedScore.*       builds the generated ScoreData
   bench-set.txt          the bench set, one data/-relative path per line (generated)
-scripts/bench.py         compares two results files
+scripts/bench.py         compares results files; draws flame graphs from folded stacks
 audit/bench_set.py       selects the bench set (python3 -m audit bench-set)
 ```
 
-`mxbench` is a CMake target behind a new option, `MX_BENCH` (off by default, requires `MX_API`).
-It links `mx` and includes private headers, as `mxtest` does. The C++ rules in AGENTS.md apply; in
-particular, file-local helpers are named, not put in anonymous namespaces.
+`mxbench` is a CMake target behind `MX_BENCH` (off by default). It links `mx`, as `mxtest` does.
 
 ### Counting allocations
 
-`AllocationCounter.cpp` defines every replaceable global allocation function: `operator new` and
-`operator new[]` in their plain, `std::nothrow_t`, `std::align_val_t` and nothrow-aligned forms,
-and the matching `operator delete` and `operator delete[]` forms, sized and unsized.
+`AllocationCounter.cpp` defines every replaceable global `operator new` and `operator delete`
+form: array, nothrow, aligned, sized and unsized.
 
 Each allocation asks `std::malloc` for the requested size plus room for a small header, places the
 block at the requested alignment after the header, records the requested size and the address
 `malloc` returned in the header, and returns the block. Each deallocation reads both back, counts
 the size as freed and passes the original address to `std::free`.
 
-This makes live-byte accounting
-work on every platform, including for unsized `delete` and over-aligned types, without depending
-on `malloc_size`, `malloc_usable_size` or `aligned_alloc`. The counters record requested sizes,
-so the header itself is not counted.
+This makes live-byte accounting work on every platform, including for unsized `delete` and
+over-aligned types, without `malloc_size` or `malloc_usable_size`. The header is not counted.
 
-The counter keeps four values in relaxed atomics: allocation count, allocated bytes, live bytes,
-and the high-water mark of live bytes. A scope object marks the start and end of a measurement:
+The counter keeps allocation count, allocated bytes, live bytes and the high-water mark of live
+bytes in relaxed atomics. An `AllocationScope` resets the high-water mark when it starts and
+returns the four totals, relative to its start, when it finishes.
 
-```cpp
-struct AllocationTotals
-{
-    std::uint64_t allocations;
-    std::uint64_t allocatedBytes;
-    std::uint64_t peakLiveBytes;     // high-water mark minus live bytes at start
-    std::int64_t retainedBytes;      // live bytes at end minus live bytes at start
-};
-
-AllocationScope scope;   // resets the high-water mark to the current live bytes
-runStep();
-AllocationTotals totals = scope.finish();
-```
-
-pugixml allocates its tree with `malloc` through its own hooks, not with `operator new`. When the
-XML backend is pugixml (the vendored `mxpugi` or a stock pugixml, both reachable through
-`MX_XML_PUGI_NAMESPACE`), `mxbench` calls `set_memory_management_functions` once at startup with
-functions that use the same header scheme and the same counters. With a custom backend those
-allocations are not seen; the results file records `"xmlTreeCounted": false`, and the comparison
-prints it.
+pugixml allocates with `malloc` through its hooks, not with `operator new`. When the backend is
+pugixml (vendored or stock, through `MX_XML_PUGI_NAMESPACE`), `mxbench` points
+`set_memory_management_functions` at the same counters. With a custom backend the results file
+records `"xmlTreeCounted": false`.
 
 ### Repeatable numbers
 
-Some allocations happen only the first time code runs: static initialization, iostream buffers,
-locale setup. Each step therefore runs once uncounted before the counted run. The counted run is
-the one whose numbers are reported. Timing runs follow, `--repeat N` times (default 5), and their
-median is reported. Counted and timed runs are separate, so the counter's bookkeeping does not
-distort the timing.
+Some allocations happen only the first time code runs, such as static initialization and locale
+setup, so each step runs once uncounted before the counted run. Timing runs follow, `--repeat N`
+times (default 5), and their median is reported.
 
-Every step gets a fresh copy of its input, made outside the measurement. For example, `api-write`
-gets a `ScoreData` produced by `getScore` before the scope starts, and moves it into `fromScore`.
+Every step gets a fresh copy of its input, made outside the measurement.
 
-When a step fails (a load error, or a `fromScore` refusal), it is recorded as failed with its
-error message, and the steps that need its output are recorded as skipped.
+A failed step is recorded with its error, and the steps that need its output as skipped.
 
 ### The generated score
 
-`GeneratedScore.cpp` builds a `ScoreData` with a fixed shape and no randomness: a given set of
-parameters always produces the same score. It is meant to look like an orchestral score to the
-code that processes it: many parts, one of them with two staves, notes in several voices, chords,
+`GeneratedScore.cpp` builds a `ScoreData` deterministically from its parameters. It looks like an
+orchestral score to the code that processes it: many parts, one of them with two staves, notes in several voices, chords,
 beams, ties, slurs, dynamics, tempo directions, lyrics in one part, and key and time signature
 changes. The defaults are sized to produce about 60 MB of MusicXML, the size of the score in
 #624; `--generate parts=P,measures=M` overrides them. In the results, the generated score is
 named `generated:parts=P,measures=M`.
 
-For the write steps, `mxbench` uses the generated `ScoreData` directly. For the read steps, it
-first writes the generated score to text, uncounted, and reads that.
+The read steps read it after an uncounted write.
 
 ### Results file
 
-```json
-{
-  "mxbench": 1,
-  "git": { "commit": "7eef4d34", "dirty": false },
-  "toolchain": { "compiler": "clang 17.0.0", "stdlib": "libc++", "buildType": "Release" },
-  "xmlBackend": "vendored",
-  "xmlTreeCounted": true,
-  "repeat": 5,
-  "results": [
-    {
-      "file": "logicpro/logic01a_homoSapiens.xml",
-      "step": "api-read",
-      "status": "ok",
-      "allocations": 0,
-      "allocatedBytes": 0,
-      "peakLiveBytes": 0,
-      "retainedBytes": 0,
-      "medianNanoseconds": 0
-    }
-  ]
-}
-```
-
-The compiler and standard library are taken from predefined macros (`__clang_version__`,
-`__GNUC__`, `_LIBCPP_VERSION`, `__GLIBCXX__`) and the commit from the existing `gitSha` in
-`mx/core/Version.h`.
+A run writes one JSON file: a header with the commit (from `gitSha` in `mx/core/Version.h`), the
+toolchain (from `__clang_version__`, `__GNUC__`, `_LIBCPP_VERSION`, `__GLIBCXX__`), the build
+type, the XML backend, `xmlTreeCounted` and `repeat`, then one record per file and step with its
+status and the five metrics.
 
 ### Comparing runs
 
-`scripts/bench.py compare BEFORE.json AFTER.json` matches results by file and step and prints, for
-each metric, the before value, the after value and the percent change. It refuses to compare
-results whose toolchain or XML backend differ, unless given `--force`. It sorts by the largest
-change in peak live bytes, and prints totals per step over all files. `--metric` picks what to
-show, and `--file` and `--step` filter.
+`scripts/bench.py compare BEFORE.json AFTER.json` matches results by file and step, prints each
+metric's change sorted by peak live bytes, and totals each step. It refuses results whose
+toolchain or XML backend differ, unless given `--force`.
 
 ### Choosing the bench set
 
-`python3 -m audit bench-set` reads the sidecars, taking each corpus file's path from where its
-sidecar sits rather than from the path recorded inside it, keeps the wild files, and repeats a greedy step:
-take the file that adds the most features (elements, and element-attribute pairs) not yet
-covered, breaking ties toward the smaller file. It stops when every feature used in a wild file is
-covered.
+`python3 -m audit bench-set` runs the greedy selection over the wild files' sidecars, breaking
+ties toward the smaller file. It takes each file's path from where its sidecar sits, not from the
+path recorded inside it.
 
 It then adds the two largest wild files, `logicpro/logic01a_homoSapiens.xml` (37 MB) and
-`foundsuite/Berlioz_Le_Corsaire.xml` (19 MB), if the greedy step did not pick them, and writes
-`src/private/mxbench/bench-set.txt` with a comment header saying how it was made. The synthetic
-files are left out: they are a few hundred bytes each, so per-file overhead would dominate their
-numbers, and the wild files already cover what real exports use.
+`foundsuite/Berlioz_Le_Corsaire.xml` (19 MB), and writes `bench-set.txt`. The synthetic files are
+left out: they are a few hundred bytes each, so per-file overhead would dominate their numbers.
 
-The bench set is regenerated by hand with `make bench-set`. `make audit` does not touch it, so
-adding a corpus file does not change what is measured.
+Only `make bench-set` regenerates the bench set; `make audit` does not touch it.
+
+### Profiling mode
+
+`mxbench profile --step S --file F --loop N` prepares the step's input once, then runs the step N
+times (default 50) on fresh copies of the input made before the loop, so one step dominates what
+a profiler sees. `--file` also accepts a generated score's name.
+
+With `--alloc-stacks`, the counting `operator new` also captures each allocation's call stack with
+`backtrace()` (macOS and glibc) and adds its count and bytes to a table keyed by stack. The table
+uses `std::malloc`, and a thread-local flag keeps the hook from recording it.
+
+At exit the stacks are symbolized with `dladdr` and `abi::__cxa_demangle`, and written as two
+folded-stacks files, one weighted by count and one by bytes, with the counter's frames and those
+below `main` trimmed.
+
+Profiles use a separate `RelWithDebInfo` build with `-fno-omit-frame-pointer`. On Linux `mxbench` also links with `-rdynamic`, so `dladdr` can name its functions.
+Inlined functions appear as their callers, as they run in the build users run.
+
+Flame graphs are drawn by `scripts/bench.py flame IN.folded OUT.svg`, a small self-contained
+renderer, so no tool needs to be installed. The folded files also open in speedscope.
+
+`make bench-cpu` runs the same profiling mode, without `--alloc-stacks`, under a sampling
+profiler:
+
+| Platform | Profiler | Output |
+|---|---|---|
+| macOS | `samply record` | opens the profile in the Firefox Profiler, which draws the flame graph |
+| Linux | `perf record -g` | `perf script` output folded by `scripts/bench.py`, then drawn as an SVG |
+
+If the profiler is missing, the target prints how to install it. In `mx-sdk`, `perf` usually needs
+the host to allow it (`perf_event_paranoid`), so `make bench-cpu` is meant to run natively; `make
+bench-heap` runs anywhere.
+
+A CPU profile finds hot functions; it does not measure a change. `make bench-compare` does.
 
 ### Make targets
 
 | Target | What it does |
 |---|---|
 | `make bench` | Builds `mxbench` in Release under `build/bench/`, runs it on the bench set and the generated score, prints the table, and writes `build/bench/results.json`. |
-| `make bench-compare BASE=<ref>` | Checks out `<ref>` into a git worktree under `build/bench/base-src/`, builds it under `build/bench/base/`, runs both builds on the current bench set, and prints the comparison. `BASE` defaults to `main`. |
+| `make bench-compare BASE=<ref>` | Builds `<ref>` (default `main`) from a worktree under `build/bench/base-src/`, runs both builds, and prints the comparison. |
 | `make bench-set` | Regenerates `bench-set.txt`. |
+| `make bench-heap STEP= FILE=` | Runs `mxbench profile --alloc-stacks` and draws the flame graphs under `build/bench/profile/`. |
+| `make bench-cpu STEP= FILE=` | Runs `mxbench profile` under `samply` or `perf`. |
 
-All three honor `MX_TOOLCHAIN` like every other target, so they run in `mx-sdk` or natively.
-`ARGS` is passed to `mxbench`, for example `ARGS="--file logicpro/logic01a_homoSapiens.xml
---repeat 1"`. `bench-compare` gives both builds the same bench set, the one in the working tree,
-so a change to the set never shows up as a change in performance. The base ref has to contain
-`mxbench`, so the first comparison possible is between the commit that adds it and a later one.
+All of them honor `MX_TOOLCHAIN`, so they run natively or in `mx-sdk`, and pass `ARGS` to
+`mxbench`. `bench-compare` gives both builds the working tree's bench set, so a change to the set
+never shows up as a change in performance. The base ref has to contain `mxbench`.
 
 ## Plan
 
@@ -283,9 +281,17 @@ so a change to the set never shows up as a change in performance. The base ref h
    initial bench set: the two large files plus a short hand-picked list.
 2. Variety and scale. `python3 -m audit bench-set` and `make bench-set` replace the
    hand-picked list with the selected one; the generated score is added.
-3. Instruction counts. Valgrind joins the `mx-sdk` image, and `make bench-instructions` runs
-   `mxbench` under Callgrind, adding an `instructions` metric to the results.
+3. Profiles. `mxbench profile`, allocation stacks, `scripts/bench.py flame`, `make bench-heap`
+   and `make bench-cpu`.
+4. Instruction counts. Valgrind joins the `mx-sdk` image, and `make bench-instructions` runs
+   `mxbench` under Callgrind, adding an `instructions` metric to the results and keeping
+   Callgrind's per-function output for KCachegrind or QCachegrind.
 
 Callgrind's client requests zero its counters before each counted step and dump them after it.
-This works on any host through `mx-sdk`. Instruction counts do not depend on the machine's speed
-or load, which makes them the repeatable stand-in for time.
+Instruction counts do not depend on the machine's speed or load, which makes them the repeatable
+stand-in for time, and the per-function output is a call graph that is also repeatable.
+
+Valgrind does not run on recent macOS. `make bench-instructions` runs
+natively on Linux with Valgrind installed and through `mx-sdk` everywhere else. It is the one
+part of `mxbench` that needs Docker on a Mac, and it adds precision to the earlier parts rather
+than replacing any of them.
