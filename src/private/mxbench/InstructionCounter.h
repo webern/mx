@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace mxbench
@@ -37,8 +38,10 @@ class InstructionCounter
     // Starts counting from zero.
     void start();
 
-    // The instructions retired since start. 0 when unavailable.
-    std::uint64_t stop();
+    // The instructions retired since start. Nothing when the counter is
+    // unavailable, or when it could not be started or read this time, so
+    // that a failed read is never mistaken for a count.
+    std::optional<std::uint64_t> stop();
 
   private:
     bool m_available = false;

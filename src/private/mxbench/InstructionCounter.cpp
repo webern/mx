@@ -26,10 +26,32 @@ namespace mxbench
 
 #if defined(__linux__)
 
+// What read returns for the event, given the read_format set below.
+struct InstructionCounterLinuxReading
+{
+    std::uint64_t value = 0;
+    // How long the event has been enabled, and how long of that it was
+    // actually on a hardware counter, in nanoseconds, since it was opened.
+    std::uint64_t timeEnabled = 0;
+    std::uint64_t timeRunning = 0;
+};
+
 // One perf event: user-mode instructions retired by this thread.
 struct InstructionCounterPlatform
 {
     int fd = -1;
+
+    // False when start could not reset, read or enable the event, so the
+    // next stop has no count to give.
+    bool started = false;
+
+    // The reading at start, whose times stop subtracts.
+    InstructionCounterLinuxReading startReading;
+
+    bool read(InstructionCounterLinuxReading &reading) const
+    {
+        return ::read(fd, &reading, sizeof(reading)) == static_cast<ssize_t>(sizeof(reading));
+    }
 };
 
 // The value of kernel.perf_event_paranoid, or -100 when it cannot be read.
@@ -99,10 +121,22 @@ InstructionCounter::InstructionCounter() : m_platform{std::make_unique<Instructi
     attributes.exclude_kernel = 1;
     attributes.exclude_hv = 1;
     // Pinned, so the counter is never shared out with other events and the
-    // count is never an estimate.
+    // count is never an estimate. A pinned event that cannot get a counter
+    // goes into an error state instead, and then reads nothing; stop checks
+    // for that, and for a running time shorter than the enabled time.
     attributes.pinned = 1;
+    attributes.read_format = PERF_FORMAT_TOTAL_TIME_ENABLED | PERF_FORMAT_TOTAL_TIME_RUNNING;
 
     // This thread (pid 0), on whichever CPU it runs (cpu -1).
+    //
+    // On a processor with two kinds of cores, such as Intel's performance
+    // and efficiency cores, each kind has its own PMU, and a plain hardware
+    // event like this one counts on one kind only. While the thread runs on
+    // the other kind the event is not running, which shows up as a running
+    // time shorter than the enabled time, and stop gives no count. So on
+    // such a machine whether a step gets a count depends on where the
+    // scheduler put the thread. mxbench does not pin the thread to a core to
+    // avoid this; restrict it from outside, with taskset, if it matters.
     const long fd = syscall(SYS_perf_event_open, &attributes, 0, -1, -1, PERF_FLAG_FD_CLOEXEC);
     if (fd < 0)
     {
@@ -127,23 +161,36 @@ void InstructionCounter::start()
     {
         return;
     }
-    ioctl(m_platform->fd, PERF_EVENT_IOC_RESET, 0);
-    ioctl(m_platform->fd, PERF_EVENT_IOC_ENABLE, 0);
+    // RESET zeroes the count, but not the enabled and running times, so
+    // they are read here and stop compares how much each of them grew.
+    m_platform->started = ioctl(m_platform->fd, PERF_EVENT_IOC_RESET, 0) == 0 &&
+                          m_platform->read(m_platform->startReading) &&
+                          ioctl(m_platform->fd, PERF_EVENT_IOC_ENABLE, 0) == 0;
 }
 
-std::uint64_t InstructionCounter::stop()
+std::optional<std::uint64_t> InstructionCounter::stop()
 {
-    if (!m_available)
+    if (!m_available || !m_platform->started)
     {
-        return 0;
+        return std::nullopt;
     }
-    ioctl(m_platform->fd, PERF_EVENT_IOC_DISABLE, 0);
-    std::uint64_t count = 0;
-    if (read(m_platform->fd, &count, sizeof(count)) != static_cast<ssize_t>(sizeof(count)))
+    m_platform->started = false;
+    if (ioctl(m_platform->fd, PERF_EVENT_IOC_DISABLE, 0) != 0)
     {
-        return 0;
+        return std::nullopt;
     }
-    return count;
+    InstructionCounterLinuxReading reading;
+    if (!m_platform->read(reading))
+    {
+        return std::nullopt;
+    }
+    const InstructionCounterLinuxReading &before = m_platform->startReading;
+    if (reading.timeEnabled < before.timeEnabled || reading.timeRunning < before.timeRunning ||
+        reading.timeRunning - before.timeRunning < reading.timeEnabled - before.timeEnabled)
+    {
+        return std::nullopt;
+    }
+    return reading.value;
 }
 
 #elif defined(__APPLE__)
@@ -232,6 +279,10 @@ struct InstructionCounterPlatform
     // Where the event's count sits in what kpc_get_thread_counters returns.
     std::size_t counterIndex = 0;
     std::uint64_t startCount = 0;
+
+    // False when start could not read the counter, so the next stop has no
+    // count to give.
+    bool started = false;
 
     ~InstructionCounterPlatform()
     {
@@ -474,18 +525,17 @@ InstructionCounter::~InstructionCounter() = default;
 
 void InstructionCounter::start()
 {
-    if (!m_available || !m_platform->read(m_platform->startCount))
-    {
-        m_platform->startCount = 0;
-    }
+    m_platform->started = m_available && m_platform->read(m_platform->startCount);
 }
 
-std::uint64_t InstructionCounter::stop()
+std::optional<std::uint64_t> InstructionCounter::stop()
 {
+    const bool started = m_platform->started;
+    m_platform->started = false;
     std::uint64_t count = 0;
-    if (!m_available || !m_platform->read(count) || count < m_platform->startCount)
+    if (!started || !m_platform->read(count) || count < m_platform->startCount)
     {
-        return 0;
+        return std::nullopt;
     }
     return count - m_platform->startCount;
 }
@@ -506,9 +556,9 @@ void InstructionCounter::start()
 {
 }
 
-std::uint64_t InstructionCounter::stop()
+std::optional<std::uint64_t> InstructionCounter::stop()
 {
-    return 0;
+    return std::nullopt;
 }
 
 #endif
