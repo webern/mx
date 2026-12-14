@@ -36,6 +36,8 @@ in a `*.features.xml` sidecar next to it.
 - Run: one invocation of `mxbench`, which writes one results file.
 - Toolchain: the compiler and C++ standard library a build uses. In the `mx-sdk` image this is
   GCC 14 with libstdc++; a native macOS build uses Clang with libc++.
+- Instruction count: how many machine instructions the program executed in user mode during a
+  step. Unlike time, it barely depends on what else the machine is doing.
 - Profile: a record of where, by call stack, a program spent its time or made its allocations.
 - Flame graph: a picture of a profile. Each box is a function, its width is that function's share
   of the total, and the boxes above it are the functions it called.
@@ -106,7 +108,8 @@ with the same toolchain.
 CI does not run `mxbench`: it is a tool for development.
 
 Wall-clock time is also recorded, as the median of several repetitions, because it is the number
-users feel. It is noisy, and the comparison marks it as such.
+users feel. It is noisy, and the comparison marks it as such. Where the processor's counters can
+be read, `mxbench` also records each step's instruction count, the repeatable stand-in for time.
 
 Everything above runs natively, with no Docker: it needs the compiler, CMake and Python that any
 mx build already needs. The `mx-sdk` image is a convenience for matching CI's toolchain, not a
@@ -149,6 +152,7 @@ src/private/mxbench/
   main.cpp               the command line: run, profile, list
   AllocationCounter.*    the counting operator new/delete and the pugixml hooks
   AllocationStacks.*     records allocation call stacks and writes folded stacks
+  InstructionCounter.*   reads the processor's instruction counter (Linux, macOS)
   Steps.*                one function per step and operation
   GeneratedScore.*       builds the generated ScoreData
   bench-set.txt          the bench set, one data/-relative path per line (generated)
@@ -186,7 +190,8 @@ Some allocations happen only the first time code runs, such as static initializa
 setup, so each step runs once uncounted before the counted run. Timing runs follow, `--repeat N`
 times (default 5), and their median is reported.
 
-Every step gets a fresh copy of its input, made outside the measurement.
+Every step gets a fresh copy of its input, made outside the measurement. For example, `api-write`
+gets a `ScoreData` produced by `getScore` before the scope starts, and moves it into `fromScore`.
 
 A failed step is recorded with its error, and the steps that need its output as skipped.
 
@@ -199,7 +204,8 @@ changes. The defaults are sized to produce about 60 MB of MusicXML, the size of 
 #624; `--generate parts=P,measures=M` overrides them. In the results, the generated score is
 named `generated:parts=P,measures=M`.
 
-The read steps read it after an uncounted write.
+The write steps use the generated `ScoreData` directly; the read steps read it after an
+uncounted write.
 
 ### Results file
 
@@ -274,6 +280,33 @@ All of them honor `MX_TOOLCHAIN`, so they run natively or in `mx-sdk`, and pass 
 `mxbench`. `bench-compare` gives both builds the working tree's bench set, so a change to the set
 never shows up as a change in performance. The base ref has to contain `mxbench`.
 
+### Counting instructions
+
+Instructions are counted two ways. The first reads the processor's hardware counter of retired
+instructions around each counted step, natively:
+
+| Platform | Interface | Needs |
+|---|---|---|
+| Linux | `perf_event_open` with `PERF_COUNT_HW_INSTRUCTIONS`, user mode only | `kernel.perf_event_paranoid` at 2 or lower, or root |
+| macOS | the `kperf` framework (`kpc_get_thread_counters`), loaded with `dlopen` | root |
+
+`kperf` is a private Apple framework, the same one Instruments uses for its CPU Counters. Apple does
+not publish a header for it, so `InstructionCounter.cpp` declares the few functions it calls and loads them
+at run time. If the framework, a function or the permission is missing, the run carries on
+without the metric, the results file records `"instructionsCounted": false`, and `mxbench` prints
+why. `make bench` passes `--instructions` and runs `mxbench` with `sudo` when `SUDO=1` is given.
+
+Hardware counts are repeatable to within a small fraction of a percent, not exactly: interrupts and
+page faults add a little. They also depend on the instruction set, so, like allocation counts,
+they are compared only between runs on the same platform and toolchain.
+
+The second way is Callgrind, which simulates the processor and counts every instruction exactly,
+per function. Its client requests zero the counts before each counted step and dump them after it,
+and its output opens in KCachegrind or QCachegrind as a call graph with exact costs. Valgrind does
+not run on recent macOS, so `make bench-instructions` runs natively on Linux with Valgrind
+installed and through `mx-sdk` everywhere else. On a Mac it is the one part of `mxbench` that
+needs Docker; the hardware counts cover the same need natively, with less detail.
+
 ## Plan
 
 1. The rig. `mxbench` with the allocation counter, the six steps and two operations, the
@@ -283,15 +316,7 @@ never shows up as a change in performance. The base ref has to contain `mxbench`
    hand-picked list with the selected one; the generated score is added.
 3. Profiles. `mxbench profile`, allocation stacks, `scripts/bench.py flame`, `make bench-heap`
    and `make bench-cpu`.
-4. Instruction counts. Valgrind joins the `mx-sdk` image, and `make bench-instructions` runs
-   `mxbench` under Callgrind, adding an `instructions` metric to the results and keeping
-   Callgrind's per-function output for KCachegrind or QCachegrind.
-
-Callgrind's client requests zero its counters before each counted step and dump them after it.
-Instruction counts do not depend on the machine's speed or load, which makes them the repeatable
-stand-in for time, and the per-function output is a call graph that is also repeatable.
-
-Valgrind does not run on recent macOS. `make bench-instructions` runs
-natively on Linux with Valgrind installed and through `mx-sdk` everywhere else. It is the one
-part of `mxbench` that needs Docker on a Mac, and it adds precision to the earlier parts rather
-than replacing any of them.
+4. Hardware instruction counts. `InstructionCounter`, `--instructions` and the
+   `instructions` metric in results and comparisons, on Linux and macOS.
+5. Callgrind. Valgrind joins the `mx-sdk` image, and `make bench-instructions` runs `mxbench`
+   under Callgrind and keeps its per-function output.
