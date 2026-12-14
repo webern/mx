@@ -85,6 +85,22 @@ BENCH_BASE_RESULTS := $(BENCH_DIR)/base-results.json
 BASE               ?= main
 BENCH_SUDO         := $(if $(filter 1,$(SUDO)),sudo,)
 BENCH_RUN_ARGS      = --data-dir $(CURDIR)/data --bench-set $(CURDIR)/$(BENCH_SET) --instructions
+# mxbench exits with this when it ran but a file or a step failed. It still
+# wrote its results, so bench-compare goes on to compare them.
+BENCH_EXIT_FAILURES := 3
+# The base build's commit, kept next to it: a different BASE starts the base
+# build over (see bench-compare).
+BENCH_BASE_STAMP   := $(BENCH_BASE_BUILD)/base-sha
+# The commit to record in the results, overriding the one mxbench was built
+# with. Only the Docker forwarding sets these, because git does not work
+# inside the container (see the end of this file); natively the build's own
+# commit is right. BENCH_BASE_SHA is the base commit, set together with
+# BENCH_BASE_ARCHIVE.
+BENCH_COMMIT       ?=
+BENCH_BASE_COMMIT  ?=
+BENCH_BASE_SHA     ?=
+BENCH_COMMIT_ARG    = $(if $(BENCH_COMMIT),--commit '$(BENCH_COMMIT)')
+BENCH_BASE_COMMIT_ARG = $(if $(BENCH_BASE_COMMIT),--commit '$(BENCH_BASE_COMMIT)')
 BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
 
 # For GitHub Actions. When present, push/pull the Docker layer cache to the
@@ -623,20 +639,36 @@ bench-build:
 	$(CMAKE) -S . -B $(BENCH_BUILD) -DCMAKE_BUILD_TYPE=Release -DMX_API=on -DMX_BENCH=on
 	$(CMAKE) --build $(BENCH_BUILD) --target mxbench --parallel $(JOBS)
 
-# The results file belongs to root after a sudo run; hand it back.
+# The results file belongs to root after a sudo run; hand it back, also
+# when mxbench reports failures.
 bench: bench-build
 	@mkdir -p $(BENCH_DIR)
-	$(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) --output $(BENCH_RESULTS) $(ARGS)
-	@if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_RESULTS); fi
+	$(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) $(BENCH_COMMIT_ARG) --output $(BENCH_RESULTS) $(ARGS); \
+	rc=$$?; \
+	if [ -n '$(BENCH_SUDO)' ] && [ -e $(BENCH_RESULTS) ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_RESULTS); fi; \
+	exit $$rc
 
 # Both builds run on this working tree's data/ and bench set, so a change to
 # the set does not show up as a change in performance. The base source is a
 # git worktree, or, when the Docker forwarding hands one over, an archive of
 # the base commit (git cannot follow a worktree's link inside the container).
+#
+# The base build directory stays between runs, so make has to see that the
+# base source changed. git checkout writes the files it changes with the
+# current time. tar would set them to the commit's time, which can be older
+# than the build's objects, so it is told not to (-m). On top of that, the
+# build directory is wiped whenever the base commit is not the one it was
+# built from.
+#
+# A run whose files or steps fail still writes its results, so the
+# comparison is printed, with the failures listed apart; bench-compare then
+# fails at the end.
 bench-compare: bench-build
 	@mkdir -p $(BENCH_DIR)
 	@if [ -n '$(BENCH_BASE_ARCHIVE)' ]; then \
-	  rm -rf $(BENCH_BASE_SRC) && mkdir -p $(BENCH_BASE_SRC) && tar -xf '$(BENCH_BASE_ARCHIVE)' -C $(BENCH_BASE_SRC); \
+	  sha='$(BENCH_BASE_SHA)'; \
+	  [ -n "$$sha" ] || { echo 'bench-compare: BENCH_BASE_ARCHIVE needs BENCH_BASE_SHA'; exit 1; }; \
+	  rm -rf $(BENCH_BASE_SRC) && mkdir -p $(BENCH_BASE_SRC) && tar -xmf '$(BENCH_BASE_ARCHIVE)' -C $(BENCH_BASE_SRC) || exit 1; \
 	else \
 	  sha=$$(git rev-parse --verify '$(BASE)^{commit}') || exit 1; \
 	  if git -C $(BENCH_BASE_SRC) rev-parse --is-inside-work-tree >/dev/null 2>&1 && \
@@ -646,16 +678,28 @@ bench-compare: bench-build
 	    rm -rf $(BENCH_BASE_SRC); git worktree prune; \
 	    git worktree add --detach --force $(BENCH_BASE_SRC) "$$sha" || exit 1; \
 	  fi; \
-	  echo "bench-compare: base $(BASE) is $$sha"; \
-	fi
+	fi; \
+	echo "bench-compare: base $(BASE) is $$sha"; \
+	if [ "$$(cat $(BENCH_BASE_STAMP) 2>/dev/null)" != "$$sha" ]; then rm -rf $(BENCH_BASE_BUILD); fi; \
+	mkdir -p $(BENCH_BASE_BUILD) && printf '%s\n' "$$sha" > $(BENCH_BASE_STAMP)
 	@test -f $(BENCH_BASE_SRC)/src/private/mxbench/main.cpp || \
 		{ echo "bench-compare: $(BASE) does not contain mxbench; choose a BASE that has it"; exit 1; }
 	$(CMAKE) -S $(BENCH_BASE_SRC) -B $(BENCH_BASE_BUILD) -DCMAKE_BUILD_TYPE=Release -DMX_API=on -DMX_BENCH=on
 	$(CMAKE) --build $(BENCH_BASE_BUILD) --target mxbench --parallel $(JOBS)
-	$(BENCH_SUDO) $(BENCH_BASE_BUILD)/mxbench run $(BENCH_RUN_ARGS) --output $(BENCH_BASE_RESULTS) $(ARGS)
-	$(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) --output $(BENCH_RESULTS) $(ARGS)
-	@if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_BASE_RESULTS) $(BENCH_RESULTS); fi
-	python3 -I scripts/bench.py compare $(BENCH_BASE_RESULTS) $(BENCH_RESULTS) $(COMPARE_ARGS)
+	@failed=0; \
+	bench_run() { \
+	  echo "$$*"; "$$@"; rc=$$?; \
+	  if [ $$rc = $(BENCH_EXIT_FAILURES) ]; then failed=1; elif [ $$rc != 0 ]; then exit $$rc; fi; \
+	}; \
+	bench_run $(BENCH_SUDO) $(BENCH_BASE_BUILD)/mxbench run $(BENCH_RUN_ARGS) $(BENCH_BASE_COMMIT_ARG) \
+	  --output $(BENCH_BASE_RESULTS) $(ARGS); \
+	bench_run $(BENCH_SUDO) $(BENCH_BIN) run $(BENCH_RUN_ARGS) $(BENCH_COMMIT_ARG) --output $(BENCH_RESULTS) $(ARGS); \
+	if [ -n '$(BENCH_SUDO)' ]; then sudo chown $$(id -u):$$(id -g) $(BENCH_BASE_RESULTS) $(BENCH_RESULTS); fi; \
+	echo 'python3 -I scripts/bench.py compare $(BENCH_BASE_RESULTS) $(BENCH_RESULTS) $(COMPARE_ARGS)'; \
+	python3 -I scripts/bench.py compare $(BENCH_BASE_RESULTS) $(BENCH_RESULTS) $(COMPARE_ARGS) || exit $$?; \
+	if [ $$failed = 1 ]; then \
+	  echo 'bench-compare: files or steps failed in at least one run; see "not compared" above'; exit 1; \
+	fi
 
 bench-test: bench-build
 	$(BENCH_BIN) selftest
@@ -773,9 +817,12 @@ docker-volume: | check-docker
 # Forward each toolchain target into the container, which runs the same make
 # target there. A target that needs extra host-side steps, before or after the
 # container run, sets them in DOCKER_BEFORE or DOCKER_AFTER below.
+# DOCKER_AFTER runs only when the container run succeeds; DOCKER_ALWAYS runs
+# either way, and the target then fails if the container run did.
+DOCKER_ALWAYS_THEN = $(if $(DOCKER_ALWAYS),; status=$$?; $(DOCKER_ALWAYS); exit $$status)
 $(DOCKER_TARGETS): $(DOCKER_STAMP) docker-volume
 	$(DOCKER_BEFORE)
-	$(DOCKER_RUN) make $@ BUILD_TYPE=$(BUILD_TYPE) ARGS='$(ARGS)' $(DOCKER_MAKE_VARS)
+	$(DOCKER_RUN) make $@ BUILD_TYPE=$(BUILD_TYPE) ARGS='$(ARGS)' $(DOCKER_MAKE_VARS)$(DOCKER_ALWAYS_THEN)
 	$(DOCKER_AFTER)
 
 # The build volume is not visible from the host, so copy results out of it.
@@ -798,21 +845,42 @@ core-coverage: DOCKER_AFTER = @echo "Coverage written to $(COV_DIR)/ (open $(COV
 gen-quality: DOCKER_BEFORE = @rm -rf $(QUALITY_DIR)
 
 # mxbench writes under build/bench/, which lives in the build volume, so its
-# results and profiles are copied out to the same place on the host.
+# results and profiles are copied out to the same place on the host. Each one
+# replaces the host's copy, so that a file an earlier run left, such as a
+# Callgrind part, does not sit among the new ones. They are copied out also
+# when the run fails, since mxbench writes its results even when a file or a
+# step fails.
 BENCH_COPY_OUT = mkdir -p $(BENCH_DIR) && \
 	$(DOCKER) run --rm -v $(DOCKER_VOLUME):/vol:ro -v $(CURDIR)/$(BENCH_DIR):/out \
 		alpine sh -c 'for f in results.json base-results.json profile; do \
-		  if [ -e /vol/bench/$$f ]; then cp -a /vol/bench/$$f /out/; fi; done'
+		  if [ -e /vol/bench/$$f ]; then rm -rf /out/$$f && cp -a /vol/bench/$$f /out/ || exit 1; fi; done'
 
-bench bench-compare bench-heap bench-cpu bench-instructions: DOCKER_AFTER = $(BENCH_COPY_OUT)
+bench bench-compare bench-heap bench-cpu bench-instructions: DOCKER_ALWAYS = $(BENCH_COPY_OUT)
 bench-heap bench-cpu bench-instructions: DOCKER_MAKE_VARS = STEP='$(STEP)' FILE='$(FILE)'
 
-# git cannot follow this worktree's link to its repository inside the
-# container, so the base commit goes in as an archive made on the host.
+# sudo means nothing inside the container, and the container cannot count
+# instructions anyway (Docker's seccomp profile refuses perf_event_open).
+ifeq ($(SUDO),1)
+ifneq ($(filter bench bench-compare,$(MAKECMDGOALS)),)
+$(error SUDO=1 runs mxbench as root on this machine, so it needs MX_TOOLCHAIN=native)
+endif
+endif
+
+# git does not work inside the container (it cannot follow a worktree's link
+# to its repository), so the commit mxbench records is worked out here, the
+# way cmake/GitSha.cmake does it, and handed in.
+BENCH_HOST_COMMIT = $(shell git rev-parse --short=12 HEAD 2>/dev/null)$(if $(shell git status --porcelain 2>/dev/null),-dirty)
+bench: DOCKER_MAKE_VARS = BENCH_COMMIT='$(BENCH_HOST_COMMIT)'
+
+# For the same reason, the base commit goes in as an archive made on the host,
+# with its sha.
 BENCH_ARCHIVE_DIR := $(BUILD_ROOT)/bench-archive
+BENCH_HOST_BASE_SHA = $(shell git rev-parse --verify --quiet '$(BASE)^{commit}')
 bench-compare: DOCKER_BEFORE = mkdir -p $(BENCH_ARCHIVE_DIR) && \
 	git archive --format=tar -o $(BENCH_ARCHIVE_DIR)/base.tar "$$(git rev-parse --verify '$(BASE)^{commit}')"
 bench-compare: DOCKER_MOUNTS = -v $(CURDIR)/$(BENCH_ARCHIVE_DIR):/bench-archive:ro
-bench-compare: DOCKER_MAKE_VARS = BASE='$(BASE)' BENCH_BASE_ARCHIVE=/bench-archive/base.tar COMPARE_ARGS='$(COMPARE_ARGS)'
+bench-compare: DOCKER_MAKE_VARS = BASE='$(BASE)' BENCH_BASE_ARCHIVE=/bench-archive/base.tar \
+	BENCH_BASE_SHA='$(BENCH_HOST_BASE_SHA)' BENCH_BASE_COMMIT='$(shell git rev-parse --short=12 --verify --quiet '$(BASE)^{commit}')' \
+	BENCH_COMMIT='$(BENCH_HOST_COMMIT)' COMPARE_ARGS='$(COMPARE_ARGS)'
 
 endif
