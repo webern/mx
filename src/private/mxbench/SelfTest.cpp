@@ -4,6 +4,8 @@
 
 #include "mxbench/SelfTest.h"
 
+#include "mx/api/Diagnostics.h"
+#include "mx/api/MusicXml.h"
 #include "mx/xml/Xml.h"
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/GeneratedScore.h"
@@ -12,6 +14,7 @@
 #include <cstdint>
 #include <iostream>
 #include <new>
+#include <sstream>
 #include <string>
 
 namespace mxbench
@@ -316,6 +319,107 @@ void selfTestStepsRepeat(SelfTestReport &report, const std::string &subjectName)
     }
 }
 
+// Writes a score as MusicXML, with the diagnostics of the write. Returns an
+// empty string when it cannot be written.
+std::string selfTestWrite(mx::api::ScoreData score, mx::api::Diagnostics &diagnostics)
+{
+    auto document = mx::api::fromScore(std::move(score), diagnostics);
+    if (!document)
+    {
+        return {};
+    }
+    std::ostringstream out;
+    if (!document.value().writeToStream(out, diagnostics))
+    {
+        return {};
+    }
+    return std::move(out).str();
+}
+
+// FNV-1a, a hash that is simple enough to be the same everywhere.
+std::uint64_t selfTestHash(const std::string &text)
+{
+    std::uint64_t hash = 0xcbf29ce484222325ULL;
+    for (const char c : text)
+    {
+        hash ^= static_cast<unsigned char>(c);
+        hash *= 0x100000001b3ULL;
+    }
+    return hash;
+}
+
+bool selfTestNameRoundTrips(const GeneratedScoreParameters &parameters)
+{
+    const auto parsed = parseGeneratedScoreName(generatedScoreName(parameters));
+    return parsed.has_value() && *parsed == parameters;
+}
+
+// Checks of the generated score: its name, that it is the same every time,
+// and that mx writes it and reads it back without changing it.
+void selfTestGeneratedScore(SelfTestReport &report)
+{
+    report.check(selfTestNameRoundTrips(GeneratedScoreParameters{}) && selfTestNameRoundTrips({1, 1}) &&
+                     selfTestNameRoundTrips({70, 3}),
+                 "a generated score's name reads back as its parameters");
+    report.check(generatedScoreName({33, 18}) == "generated:parts=33,measures=18",
+                 "a generated score's name has the documented form");
+    report.check(!parseGeneratedScoreName("generated:") && !parseGeneratedScoreName("generated:parts=0,measures=1") &&
+                     !parseGeneratedScoreName("generated:parts=2,") && !parseGeneratedScoreName("generated:size=3") &&
+                     !parseGeneratedScoreName("parts=2,measures=2"),
+                 "names that are not valid are refused");
+
+    // 33 parts are one of each instrument, and 18 measures reach the second
+    // section, where the meter, key and tempo change.
+    const GeneratedScoreParameters parameters{33, 18};
+    const mx::api::ScoreData score = makeGeneratedScore(parameters);
+    report.check(score.parts.size() == 33 && score.getNumMeasures() == 18,
+                 "the generated score has the parts and measures it was asked for");
+
+    mx::api::Diagnostics firstDiagnostics;
+    const std::string first = selfTestWrite(score, firstDiagnostics);
+    mx::api::Diagnostics secondDiagnostics;
+    const std::string second = selfTestWrite(makeGeneratedScore(parameters), secondDiagnostics);
+    report.check(!first.empty(), "the generated score is written");
+    report.check(first == second, "the same parameters give the same MusicXML");
+    report.check(!firstDiagnostics.hasSeverityOrWorse(mx::api::Severity::warning),
+                 "the generated score is written without warnings");
+    for (const auto &diagnostic : firstDiagnostics.all())
+    {
+        std::cout << "      " << mx::api::formatDiagnostic(diagnostic) << '\n';
+    }
+
+    // Pinned so that a change to the generator, or to how mx writes it, is
+    // noticed. Update both numbers when the change is intended.
+    constexpr std::size_t expectedSize = 1017243;
+    constexpr std::uint64_t expectedHash = 17006058603334970566ULL;
+    const bool pinned = first.size() == expectedSize && selfTestHash(first) == expectedHash;
+    report.check(pinned, "the generated score's MusicXML has the pinned size and hash");
+    if (!pinned)
+    {
+        std::cout << "      size " << first.size() << " hash " << selfTestHash(first) << '\n';
+    }
+
+    // Read the file back and write it again: mx should not change anything.
+    std::istringstream in{first};
+    auto document = mx::api::MusicXml::fromStream(in);
+    if (!document)
+    {
+        report.check(false, "the generated score reads back: " + document.error().message);
+        return;
+    }
+    auto read = mx::api::getScore(document.value());
+    if (!read)
+    {
+        report.check(false, "the generated score reads back: " + read.error().message);
+        return;
+    }
+    mx::api::ScoreData readScore = std::move(read).value();
+    readScore.encoding.writeMxVersion = false;
+    mx::api::Diagnostics rewriteDiagnostics;
+    const std::string rewritten = selfTestWrite(std::move(readScore), rewriteDiagnostics);
+    report.check(rewritten == first, "the generated score is written the same after it is read back");
+}
+
 int runSelfTest()
 {
     const bool xmlTreeCounted = installXmlTreeCounting();
@@ -325,6 +429,7 @@ int runSelfTest()
     selfTestXmlTree(report, xmlTreeCounted);
     selfTestStepsRepeat(report, "selftest-score");
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
+    selfTestGeneratedScore(report);
 
     if (report.failures() > 0)
     {
