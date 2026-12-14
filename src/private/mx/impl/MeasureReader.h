@@ -63,19 +63,6 @@ class MeasureReader
     mutable MeasureCursor myCurrentCursor;
     mutable MeasureCursor myPreviousMeasureCursor;
 
-    class HistoryRecord
-    {
-      public:
-        std::string reason;
-        int amount;
-        int timeBefore;
-        int timeAfter;
-        MeasureCursor cursorBefore;
-        MeasureCursor cursorAfter;
-    };
-
-    mutable std::vector<HistoryRecord> myHistory;
-
     // cross-staff bookkeeping (issue #289): for each note that belongs to a level-1 beam
     // group spanning more than one <staff> value, the staff bucket that should contain it,
     // keyed by the note's index in the measure's musicData sequence; built by
@@ -191,7 +178,7 @@ class MeasureReader
     bool isUserRequestedVoiceNumberConsistent(const api::VoiceData &voiceData) const;
     bool isUserRequestedVoiceNumberConsistentAcrossAllVoices(const api::StaffData &staff) const;
     int getUserRequestedVoiceNumber(const api::VoiceData &voiceData) const;
-    void advanceTickTimePosition(int amount, std::string reason) const;
+    void advanceTickTimePosition(int amount) const;
     void reportRoundedDuration(const char *element, double duration, api::Location location) const;
     void reportBeamRepairs(const core::Note &inMxNote, const NoteReader &noteReader,
                            const api::Location &location) const;

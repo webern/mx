@@ -63,7 +63,7 @@ MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const api::M
       myMeasureKeysIter{inMeasureData.keys.cbegin()}, myMeasureKeysEnd{inMeasureData.keys.cend()},
       myMeasureTransposeIter{inMeasureData.transpositions.cbegin()},
       myMeasureTransposeEnd{inMeasureData.transpositions.cend()}, myMeasureForPartIter{inMeasureData.forParts.cbegin()},
-      myMeasureForPartEnd{inMeasureData.forParts.cend()}, myHistory{inCursor}, myMeasureStyleWrites{},
+      myMeasureForPartEnd{inMeasureData.forParts.cend()}, myCursorState{inCursor}, myMeasureStyleWrites{},
       myMeasureStyleIter{myMeasureStyleWrites.cend()}
 {
 }
@@ -71,11 +71,11 @@ MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const api::M
 core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
 {
     myOutMeasure = core::PartwiseMeasure{};
-    myPropertiesWriter = std::unique_ptr<PropertiesWriter>{
-        new PropertiesWriter{myOutMeasure, myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor())}};
-    auto cursor = myHistory.getCursor();
+    myPropertiesWriter = std::unique_ptr<PropertiesWriter>{new PropertiesWriter{
+        myOutMeasure, myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor())}};
+    auto cursor = myCursorState.getCursor();
     cursor.reset();
-    myHistory = History{cursor};
+    myCursorState = CursorState{cursor};
     myBarlinesIter = myMeasureData.barlines.cbegin();
     myBarlinesEnd = myMeasureData.barlines.cend();
     myIsBarlineWritten.assign(myMeasureData.barlines.size(), false);
@@ -83,15 +83,15 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
     myMeasureTransposeIter = myMeasureData.transpositions.cbegin();
     myMeasureForPartIter = myMeasureData.forParts.cbegin();
     myMeasureStyleWrites =
-        makeMeasureStyleWrites(myPreviousMeasureData, myMeasureData, myHistory.getCursor().getNumStaves(),
-                               myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()));
+        makeMeasureStyleWrites(myPreviousMeasureData, myMeasureData, myCursorState.getCursor().getNumStaves(),
+                               myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor()));
     myMeasureStyleIter = myMeasureStyleWrites.cbegin();
 
     const int endTick = measureEndTick(myMeasureData);
     myStaffAttributesChanges.clear();
     for (const auto &staff : myMeasureData.staves)
     {
-        auto location = measureOnlyLocation(myHistory.getCursor());
+        auto location = measureOnlyLocation(myCursorState.getCursor());
         location.staffIndex = static_cast<int>(myStaffAttributesChanges.size());
         myStaffAttributesChanges.push_back(
             makeStaffAttributesChanges(staff, endTick, myScoreWriter.getDiagnostics(), std::move(location)));
@@ -102,7 +102,7 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
 
     for (; myMeasureKeysIter != myMeasureKeysEnd; ++myMeasureKeysIter)
     {
-        auto location = measureOnlyLocation(myHistory.getCursor());
+        auto location = measureOnlyLocation(myCursorState.getCursor());
         location.tickTimePosition = myMeasureKeysIter->tickTimePosition;
         myScoreWriter.getDiagnostics().report(api::Severity::error, api::DiagnosticCode::droppedData,
                                               std::move(location), "a key in the middle of the measure is not written");
@@ -118,7 +118,7 @@ void MeasureWriter::reportMidMeasureKeyStaff() const
 {
     if (myMeasureKeysIter->staffIndex >= 0)
     {
-        auto location = measureOnlyLocation(myHistory.getCursor());
+        auto location = measureOnlyLocation(myCursorState.getCursor());
         location.tickTimePosition = myMeasureKeysIter->tickTimePosition;
         myScoreWriter.getDiagnostics().report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
                                               std::move(location),
@@ -138,8 +138,8 @@ void MeasureWriter::reportGraceNotePositionAdjustments(const api::StaffData &inS
             continue;
         }
         const auto &direction = inStaff.directions.at(index);
-        auto location = measureLocation(myHistory.getCursor());
-        location.staffIndex = myHistory.getCursor().staffIndex;
+        auto location = measureLocation(myCursorState.getCursor());
+        location.staffIndex = myCursorState.getCursor().staffIndex;
         location.tickTimePosition = direction.tickTimePosition;
         std::string message;
         switch (adjustment)
@@ -174,7 +174,7 @@ void MeasureWriter::writeMeasureGlobals()
     }
     else
     {
-        myOutMeasure.setNumber(std::to_string(myHistory.getCursor().measureIndex + 1));
+        myOutMeasure.setNumber(std::to_string(myCursorState.getCursor().measureIndex + 1));
     }
 
     // <measure text=""> is not legal MusicXML; an empty displayedNumber means "no override".
@@ -188,7 +188,8 @@ void MeasureWriter::writeMeasureGlobals()
         myOutMeasure.setWidth(core::Tenths{core::Decimal{static_cast<double>(myMeasureData.width)}});
     }
 
-    impl::setId(myMeasureData.id, myOutMeasure, myScoreWriter.getDiagnostics(), cursorLocation(myHistory.getCursor()));
+    impl::setId(myMeasureData.id, myOutMeasure, myScoreWriter.getDiagnostics(),
+                cursorLocation(myCursorState.getCursor()));
 
     Converter converter;
 
@@ -219,14 +220,14 @@ void MeasureWriter::writeMeasureGlobals()
     // barlines go here.
     writeBarlines(0);
 
-    if (myHistory.getCursor().isFirstMeasureInPart)
+    if (myCursorState.getCursor().isFirstMeasureInPart)
     {
         // A score with no time resolution (ticksPerQuarter <= 0: the source declared no
         // <divisions> and contains no durations) must not have one invented for it; writing
         // 0 here would be clamped to a bogus positive value by core::PositiveDivisions.
-        if (myHistory.getCursor().getGlobalTicksPerQuarter() > 0)
+        if (myCursorState.getCursor().getGlobalTicksPerQuarter() > 0)
         {
-            myPropertiesWriter->writeDivisions(myHistory.getCursor().getGlobalTicksPerQuarter());
+            myPropertiesWriter->writeDivisions(myCursorState.getCursor().getGlobalTicksPerQuarter());
         }
 
         // <staves> is needed only when the part has more than one staff. Use the cursor's
@@ -235,10 +236,11 @@ void MeasureWriter::writeMeasureGlobals()
         // must declare that same maximum even when its own staff count is lower (issue #442).
         // PartData::writeSingleStaffCount adds the redundant <staves>1</staves> back for a source
         // that spelled it out.
-        const bool isStaffCountRequested = myScoreWriter.getPart(myHistory.getCursor().partIndex).writeSingleStaffCount;
-        if (myHistory.getCursor().getNumStaves() > 1 || isStaffCountRequested)
+        const bool isStaffCountRequested =
+            myScoreWriter.getPart(myCursorState.getCursor().partIndex).writeSingleStaffCount;
+        if (myCursorState.getCursor().getNumStaves() > 1 || isStaffCountRequested)
         {
-            myPropertiesWriter->writeNumStaves(myHistory.getCursor().getNumStaves());
+            myPropertiesWriter->writeNumStaves(myCursorState.getCursor().getNumStaves());
         }
     }
 
@@ -249,7 +251,8 @@ void MeasureWriter::writeMeasureGlobals()
 
     if (myMeasureData.multiMeasureRest.has_value())
     {
-        myPropertiesWriter->writeMultipleRest(*myMeasureData.multiMeasureRest, myHistory.getCursor().getNumStaves());
+        myPropertiesWriter->writeMultipleRest(*myMeasureData.multiMeasureRest,
+                                              myCursorState.getCursor().getNumStaves());
     }
 
     // The measure styles that change at the opening barline, on every staff. The ones that change
@@ -342,7 +345,7 @@ void MeasureWriter::writeStaffAttributesChange(const StaffAttributesChange &inCh
 
 void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
 {
-    const int staffIndex = myHistory.getCursor().staffIndex;
+    const int staffIndex = myCursorState.getCursor().staffIndex;
     while (myMeasureStyleIter != myMeasureStyleWrites.cend() && myMeasureStyleIter->staffIndex == staffIndex &&
            myMeasureStyleIter->tickTimePosition <= inTickTimePosition)
     {
@@ -353,14 +356,13 @@ void MeasureWriter::writeMeasureStyles(int inTickTimePosition)
 
 void MeasureWriter::writePrintLayout()
 {
-    const auto &cursor = myHistory.getCursor();
+    const auto &cursor = myCursorState.getCursor();
     const auto layout = myScoreWriter.getPartLayout(cursor.measureIndex, cursor.partIndex);
     if (layout.isEmpty())
     {
         return;
     }
 
-    myHistory.log("writePrint");
     const auto &diagnostics = myScoreWriter.getDiagnostics();
     const auto location = measureOnlyLocation(cursor);
     core::Print outPrint{};
@@ -473,7 +475,7 @@ void MeasureWriter::writeMeasureNumbering()
     {
         // the api index is zero-based; core staff numbers are one-based.
         const core::StaffNumber staffNumber{*myMeasureData.measureNumberingStaffIndex + 1};
-        reportAdjusted(myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()),
+        reportAdjusted(myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor()),
                        "measure-numbering staff", *myMeasureData.measureNumberingStaffIndex + 1, staffNumber.value());
         outMeasureNumbering.setStaff(staffNumber);
     }
@@ -484,7 +486,7 @@ void MeasureWriter::writeMeasureNumbering()
 void MeasureWriter::writePartNameDisplays()
 {
     const auto &diagnostics = myScoreWriter.getDiagnostics();
-    const auto location = measureOnlyLocation(myHistory.getCursor());
+    const auto location = measureOnlyLocation(myCursorState.getCursor());
     editPrint([&](core::Print &outPrint) {
         if (myMeasureData.partNameDisplay.has_value())
         {
@@ -502,25 +504,25 @@ void MeasureWriter::writePartNameDisplays()
 void MeasureWriter::writePrintId()
 {
     const auto &diagnostics = myScoreWriter.getDiagnostics();
-    const auto location = measureOnlyLocation(myHistory.getCursor());
+    const auto location = measureOnlyLocation(myCursorState.getCursor());
     editPrint([&](core::Print &outPrint) { impl::setId(myMeasureData.printId, outPrint, diagnostics, location); });
 }
 
 void MeasureWriter::writeStaves()
 {
-    myHistory.resetCursorFofStaffIterations();
-    myPreviousCursor = myHistory.getCursor();
+    myCursorState.resetCursorForStaffIterations();
+    myPreviousCursor = myCursorState.getCursor();
     for (const auto &staff : myMeasureData.staves)
     {
         writeVoices(staff);
-        myHistory.nextStaff();
+        myCursorState.nextStaff();
     }
 }
 
 void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 {
     const int numVoices = static_cast<int>(inStaff.voices.size());
-    const int staffIndex = myHistory.getCursor().staffIndex;
+    const int staffIndex = myCursorState.getCursor().staffIndex;
 
     // The staff's clef and staff-details changes, in tick order, and which of them are written. A
     // change is written at a note start or in a gap of the first pass that reaches its tick, so a
@@ -588,7 +590,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
         int currentChordTickPosition = -1;
         int previousChordTickPosition = -2;
         bool previousChordNoteWasGrace = false;
-        myHistory.setVoiceIndex(pass.voices.front()->first);
+        myCursorState.setVoiceIndex(pass.voices.front()->first);
         const auto &notes = pass.notes();
         const auto gracesBeforeNotes = directionGracesBeforeNotes(pass);
         auto noteIter = notes.cbegin();
@@ -601,12 +603,12 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             const auto &voice = *written.voice;
             const auto &apiNote = *written.note;
 
-            if (voice.first != myHistory.getCursor().voiceIndex)
+            if (voice.first != myCursorState.getCursor().voiceIndex)
             {
-                myHistory.setVoiceIndex(voice.first);
+                myCursorState.setVoiceIndex(voice.first);
             }
 
-            myHistory.setChord(noteIter->isChord);
+            myCursorState.setChord(noteIter->isChord);
 
             // Middle barlines are checked before this note's <backup> or <forward>, so that one at the
             // end of a voice stays ahead of the <backup> into the next voice, and again after it, for
@@ -672,7 +674,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
             if (noteIter->isChord)
             {
-                currentChordTickPosition = myHistory.getCursor().tickTimePosition;
+                currentChordTickPosition = myCursorState.getCursor().tickTimePosition;
                 if (isFirstNote)
                 {
                     isStartOfChord = true;
@@ -695,7 +697,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
             if (myMeasureKeysIter != myMeasureKeysEnd)
             {
-                if (myMeasureKeysIter->tickTimePosition <= myHistory.getCursor().tickTimePosition)
+                if (myMeasureKeysIter->tickTimePosition <= myCursorState.getCursor().tickTimePosition)
                 {
                     reportMidMeasureKeyStaff();
                     myPropertiesWriter->writeKey(api::INDEX_UNSPECIFIED, *myMeasureKeysIter);
@@ -704,14 +706,14 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             }
 
             while (myMeasureTransposeIter != myMeasureTransposeEnd &&
-                   myMeasureTransposeIter->tickTimePosition <= myHistory.getCursor().tickTimePosition)
+                   myMeasureTransposeIter->tickTimePosition <= myCursorState.getCursor().tickTimePosition)
             {
                 myPropertiesWriter->writeTranspose(myMeasureTransposeIter->staffIndex, *myMeasureTransposeIter);
                 ++myMeasureTransposeIter;
             }
 
             while (myMeasureForPartIter != myMeasureForPartEnd &&
-                   myMeasureForPartIter->tickTimePosition <= myHistory.getCursor().tickTimePosition)
+                   myMeasureForPartIter->tickTimePosition <= myCursorState.getCursor().tickTimePosition)
             {
                 myPropertiesWriter->writeForPart(*myMeasureForPartIter);
                 ++myMeasureForPartIter;
@@ -729,13 +731,13 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 }
             }
 
-            writeMeasureStyles(myHistory.getCursor().tickTimePosition);
+            writeMeasureStyles(myCursorState.getCursor().tickTimePosition);
 
             for (; staffKeyIter != staffKeyEnd &&
-                   staffKeyIter->tickTimePosition <= myHistory.getCursor().tickTimePosition;
+                   staffKeyIter->tickTimePosition <= myCursorState.getCursor().tickTimePosition;
                  ++staffKeyIter)
             {
-                myPropertiesWriter->writeKey(myHistory.getCursor().staffIndex, *staffKeyIter);
+                myPropertiesWriter->writeKey(myCursorState.getCursor().staffIndex, *staffKeyIter);
             }
 
             myPropertiesWriter->flushBuffer();
@@ -754,13 +756,11 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
             voiceTextsSinceBackup.insert(voicePassVoiceText(written.voice));
 
             NoteWriter writer{
-                apiNote,   myHistory.getCursor(), myScoreWriter, myPreviousCursor.isChordActive, voice.second.notes,
+                apiNote,   myCursorState.getCursor(), myScoreWriter, myPreviousCursor.isChordActive, voice.second.notes,
                 numVoices, voice.second.label};
             myOutMeasure.addMusicData(core::MusicDataChoice::note(writer.getNote(isStartOfChord)));
-            myHistory.log("addNote cursorTime " + std::to_string(myHistory.getCursor().tickTimePosition) +
-                          ", noteTime " + std::to_string(apiNote.tickTimePosition));
             advanceCursorIfNeeded(apiNote, noteIter, noteEnd);
-            myPreviousCursor = myHistory.getCursor();
+            myPreviousCursor = myCursorState.getCursor();
             isFirstNote = false;
 
         } // foreach note
@@ -779,7 +779,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     bool areMeasureTransposesRemaining = myMeasureTransposeIter != myMeasureTransposeEnd;
     bool areMeasureForPartsRemaining = myMeasureForPartIter != myMeasureForPartEnd;
     bool areMeasureStylesRemaining = myMeasureStyleIter != myMeasureStyleWrites.cend() &&
-                                     myMeasureStyleIter->staffIndex == myHistory.getCursor().staffIndex;
+                                     myMeasureStyleIter->staffIndex == myCursorState.getCursor().staffIndex;
 
     if (areMeasureKeysRemaining || areStaffKeysRemaining || areMeasureTransposesRemaining ||
         areMeasureForPartsRemaining || areMeasureStylesRemaining)
@@ -796,7 +796,7 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
 
         for (; staffKeyIter != staffKeyEnd; ++staffKeyIter)
         {
-            myPropertiesWriter->writeKey(myHistory.getCursor().staffIndex, *staffKeyIter);
+            myPropertiesWriter->writeKey(myCursorState.getCursor().staffIndex, *staffKeyIter);
         }
 
         for (; myMeasureTransposeIter != myMeasureTransposeEnd; ++myMeasureTransposeIter)
@@ -842,7 +842,7 @@ void MeasureWriter::writeForwardOrBackupIfNeeded(const api::NoteData &currentNot
         return;
     }
 
-    const int timeDifference = currentNote.tickTimePosition - myHistory.getCursor().tickTimePosition;
+    const int timeDifference = currentNote.tickTimePosition - myCursorState.getCursor().tickTimePosition;
     if (timeDifference < 0)
     {
         backup(-1 * timeDifference);
@@ -857,7 +857,7 @@ void MeasureWriter::backup(const int inTicks)
 {
     // ensure we don't go below zero
 
-    const auto currentTime = myHistory.getCursor().tickTimePosition;
+    const auto currentTime = myCursorState.getCursor().tickTimePosition;
     MX_ASSERT(currentTime >= 0);
     const auto proposedNewTime = currentTime - inTicks;
     int safeTickAmount = inTicks;
@@ -877,7 +877,7 @@ void MeasureWriter::backup(const int inTicks)
     core::Backup b{};
     b.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(safeTickAmount)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::backup(b));
-    myHistory.advanceTickTimePosition(-1 * safeTickAmount, "write backup");
+    myCursorState.advanceTickTimePosition(-1 * safeTickAmount);
     ++myBackupCount;
 }
 
@@ -886,7 +886,7 @@ void MeasureWriter::forward(const int ticks)
     core::Forward f{};
     f.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(ticks)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::forward(f));
-    myHistory.advanceTickTimePosition(ticks, "write forward");
+    myCursorState.advanceTickTimePosition(ticks);
 }
 
 bool MeasureWriter::isAdvanceNeeded(const api::NoteData &currentNote, const NoteIter &inIter, const NoteIter &inEnd)
@@ -919,17 +919,13 @@ void MeasureWriter::advanceCursorIfNeeded(const api::NoteData &currentNote, cons
 {
     if (isAdvanceNeeded(currentNote, inIter, inEnd))
     {
-        const auto curTime = std::max(myHistory.getCursor().tickTimePosition, 0);
+        const auto curTime = std::max(myCursorState.getCursor().tickTimePosition, 0);
         // a grace note carries no <duration> on the wire, so it must not advance the
         // cursor even if the api struct's durationTimeTicks was left at its default (#312)
         const auto duration = currentNote.isGrace ? 0 : std::max(currentNote.durationData.durationTimeTicks, 0);
         const auto newTime = curTime + duration;
-        myHistory.setTime(newTime, "advance cursor");
-        myPreviousCursor = myHistory.getCursor();
-    }
-    else
-    {
-        myHistory.log("no advance");
+        myCursorState.setTime(newTime);
+        myPreviousCursor = myCursorState.getCursor();
     }
 }
 
@@ -1074,15 +1070,13 @@ void MeasureWriter::addDirection(const SlottedDirection &inDirection)
         myPropertiesWriter->flushBuffer();
     }
 
-    DirectionWriter directionWriter{inDirectionData, myHistory.getCursor(), myScoreWriter.getSpannerResolver(),
+    DirectionWriter directionWriter{inDirectionData, myCursorState.getCursor(), myScoreWriter.getSpannerResolver(),
                                     myScoreWriter.getDiagnostics()};
     auto mdcSet = directionWriter.getDirectionLikeThings();
     for (const auto &mdc : mdcSet)
     {
         myOutMeasure.addMusicData(mdc);
     }
-    myHistory.log("addDirection cursorTime " + std::to_string(myHistory.getCursor().tickTimePosition) +
-                  ", directionTime " + std::to_string(inDirectionData.tickTimePosition));
 }
 
 void MeasureWriter::writeBarlines(int tickTimePosition)
@@ -1153,8 +1147,8 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
         // MusicXML's blank ending.
         for (const int number : endingData.numbers)
         {
-            reportAdjusted(myScoreWriter.getDiagnostics(), measureOnlyLocation(myHistory.getCursor()), "ending number",
-                           number, std::max(number, 1));
+            reportAdjusted(myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor()),
+                           "ending number", number, std::max(number, 1));
         }
         ending.setNumber(core::EndingNumber{endingData.numbers});
 
@@ -1173,7 +1167,7 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
             endingData.positionData.verticalAlignment != api::VerticalAlignment::unspecified)
         {
             myScoreWriter.getDiagnostics().report(
-                api::Severity::error, api::DiagnosticCode::droppedData, measureOnlyLocation(myHistory.getCursor()),
+                api::Severity::error, api::DiagnosticCode::droppedData, measureOnlyLocation(myCursorState.getCursor()),
                 "an ending's placement and alignment are not written; an ending has neither attribute");
         }
 
@@ -1248,25 +1242,12 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
         barlineElement.setRepeat(repeatElement);
     }
 
-    impl::setId(barline.id, barlineElement, myScoreWriter.getDiagnostics(), cursorLocation(myHistory.getCursor()));
+    impl::setId(barline.id, barlineElement, myScoreWriter.getDiagnostics(), cursorLocation(myCursorState.getCursor()));
     auto barlineEditorial = barlineElement.editorial();
     impl::setEditorial(barline.level, barline.footnote, barlineEditorial);
     barlineElement.setEditorial(std::move(barlineEditorial));
     myOutMeasure.addMusicData(core::MusicDataChoice::barline(barlineElement));
-    myHistory.log("writeBarline");
 }
 
-void MeasureWriter::History::advanceTickTimePosition(int amount, std::string reason)
-{
-    HistoryRecord record;
-    record.reason = std::move(reason);
-    record.amount = amount;
-    record.timeBefore = myCursor.tickTimePosition;
-    record.cursorBefore = myCursor;
-    myCursor.tickTimePosition += amount;
-    record.cursorAfter = myCursor;
-    record.timeAfter = myCursor.tickTimePosition;
-    historyPush(record);
-}
 } // namespace impl
 } // namespace mx

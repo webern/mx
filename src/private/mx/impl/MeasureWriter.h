@@ -18,7 +18,6 @@
 #include <functional>
 #include <list>
 #include <optional>
-#include <sstream>
 #include <vector>
 
 namespace mx
@@ -36,157 +35,48 @@ class MeasureWriter
     core::PartwiseMeasure getPartwiseMeasure();
 
   public:
-    class HistoryRecord
+    // The writer's cursor, and the ways the writer moves it.
+    struct CursorState
     {
-      public:
-        std::string reason;
-        int amount;
-        int timeBefore;
-        int timeAfter;
-        MeasureCursor cursorBefore;
-        MeasureCursor cursorAfter;
-    };
-
-    struct History
-    {
-        History(const MeasureCursor &inCursor) : history{}, myCursor{inCursor}
+        CursorState(const MeasureCursor &inCursor) : myCursor{inCursor}
         {
-            HistoryRecord record;
-            record.reason = "initialize history";
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
         }
 
-        std::vector<HistoryRecord> history;
-        void advanceTickTimePosition(int amount, std::string reason);
+        void advanceTickTimePosition(int amount)
+        {
+            myCursor.tickTimePosition += amount;
+        }
 
         const MeasureCursor &getCursor() const
         {
             return myCursor;
         }
 
-        void historyPush(const HistoryRecord &record)
+        void resetCursorForStaffIterations()
         {
-            history.push_back(record);
-            // std::cout << "before: " << record.timeBefore << ", " << "after: " << record.timeAfter << ", reason: " <<
-            // record.reason << std::endl;
-        }
-
-        void resetCursorFofStaffIterations()
-        {
-            HistoryRecord record;
-            record.reason = "resetCursorFofStaffIterations";
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-
             myCursor.tickTimePosition = 0;
             myCursor.staffIndex = 0;
             myCursor.voiceIndex = 0;
-
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
         }
 
         void nextStaff()
         {
-            HistoryRecord record;
-            record.reason = "nextStaff";
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-
             ++myCursor.staffIndex;
-
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
         }
 
         void setVoiceIndex(int inVoiceIndex)
         {
-            HistoryRecord record;
-            record.reason = "setVoiceIndex to " + std::to_string(inVoiceIndex);
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-
             myCursor.voiceIndex = inVoiceIndex;
-
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
         }
 
         void setChord(bool isChordActive)
         {
-            if (isChordActive == myCursor.isChordActive)
-            {
-                return;
-            }
-
-            HistoryRecord record;
-
-            if (isChordActive)
-            {
-                record.reason = "set isChordActive to true";
-            }
-            else
-            {
-                record.reason = "set isChordActive to false";
-            }
-
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-
             myCursor.isChordActive = isChordActive;
-
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
         }
 
-        void setTime(int inTickTimePosition, std::string inReason)
+        void setTime(int inTickTimePosition)
         {
-            HistoryRecord record;
-            record.reason = inReason;
-            record.amount = inTickTimePosition - myCursor.tickTimePosition;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-
             myCursor.tickTimePosition = inTickTimePosition;
-
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
-        }
-
-        void log(std::string message)
-        {
-            HistoryRecord record;
-            record.reason = message;
-            record.amount = 0;
-            record.timeBefore = myCursor.tickTimePosition;
-            record.cursorBefore = myCursor;
-            record.cursorAfter = myCursor;
-            record.timeAfter = myCursor.tickTimePosition;
-            historyPush(record);
-        }
-
-        std::string toString() const
-        {
-            std::stringstream ss;
-            for (const auto &record : history)
-            {
-                ss << record.timeBefore << " " << record.reason << std::endl;
-            }
-            return ss.str();
         }
 
       private:
@@ -217,7 +107,7 @@ class MeasureWriter
     const std::vector<api::TransposeData>::const_iterator myMeasureTransposeEnd;
     std::vector<api::ForPartData>::const_iterator myMeasureForPartIter;
     const std::vector<api::ForPartData>::const_iterator myMeasureForPartEnd;
-    History myHistory;
+    CursorState myCursorState;
 
     // The <measure-style> elements of the measure, by staff and then by tick, and the next one to
     // write.
@@ -297,7 +187,7 @@ class MeasureWriter
 
     inline const MeasureCursor &cursor() const
     {
-        return myHistory.getCursor();
+        return myCursorState.getCursor();
     }
 
     // A clef carries a staff number only in a multi-staff part; for a single-staff part the
