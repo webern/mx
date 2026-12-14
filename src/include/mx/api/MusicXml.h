@@ -91,7 +91,7 @@ class MusicXml
     std::unique_ptr<Impl> myImpl;
 
     friend Result<ScoreData> getScore(const MusicXml &document, Diagnostics &diagnostics);
-    friend Result<MusicXml> fromScore(const ScoreData &score, Diagnostics &diagnostics);
+    friend Result<MusicXml> fromScore(ScoreData score, Diagnostics &diagnostics);
 };
 
 // Reads the score out of the document. The document stays alive and can be
@@ -128,10 +128,14 @@ Result<ScoreData> intoScore(MusicXml document, Diagnostics &diagnostics);
 // Authors a new document from ScoreData. Fails with an error result when the
 // ScoreData describes something the core model will not represent (e.g. more
 // than 8 beams) rather than silently dropping data.
-Result<MusicXml> fromScore(const ScoreData &score);
+//
+// fromScore works on its own copy of the score. If you no longer need your
+// ScoreData, pass it with std::move so that fromScore takes it over instead of
+// copying it. For a large score this saves a lot of memory.
+Result<MusicXml> fromScore(ScoreData score);
 
 // Authors a document and reports recoverable authoring decisions.
-Result<MusicXml> fromScore(const ScoreData &score, Diagnostics &diagnostics);
+Result<MusicXml> fromScore(ScoreData score, Diagnostics &diagnostics);
 
 } // namespace api
 } // namespace mx

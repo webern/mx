@@ -144,6 +144,16 @@ struct Backend
         return node.append_attribute(name);
     }
 
+    static NodeHandle insertChildBefore(NodeHandle node, const char *name, NodeHandle before)
+    {
+        return node.insert_child_before(name, before);
+    }
+
+    static bool removeChild(NodeHandle node, NodeHandle child)
+    {
+        return node.remove_child(child);
+    }
+
     // Attributes.
 
     static bool attributeIsNull(AttributeHandle attribute)

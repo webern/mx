@@ -186,6 +186,21 @@ class Node
         return Attribute{Backend::appendAttribute(m_handle, name)};
     }
 
+    /// Inserts an element with this tag just before `before`, which has to be
+    /// a child of this node, and returns it. Returns the null node when
+    /// `before` is not a child.
+    Node insertChildBefore(const char *name, Node before)
+    {
+        return Node{Backend::insertChildBefore(m_handle, name, before.m_handle)};
+    }
+
+    /// Removes this child and everything under it. Returns false when it is
+    /// not a child of this node.
+    bool removeChild(Node child)
+    {
+        return Backend::removeChild(m_handle, child.m_handle);
+    }
+
     bool operator==(const Node &) const = default;
 
   private:

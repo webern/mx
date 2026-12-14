@@ -41,8 +41,8 @@ namespace mx
 {
 namespace impl
 {
-ScoreWriter::ScoreWriter(const api::ScoreData &inScoreData, DiagnosticsContext diagnostics)
-    : myScoreData{inScoreData}, myDiagnostics{diagnostics}, mySpannerResolver{}, myPrintLayouts{}, myMutex{},
+ScoreWriter::ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnostics)
+    : myScoreData{std::move(inScoreData)}, myDiagnostics{diagnostics}, mySpannerResolver{}, myPrintLayouts{}, myMutex{},
       myOutScorePartwise{}
 {
     myScoreData.sort();
@@ -71,8 +71,8 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
     break;
 
     // ThreePointZero also represents parsed "4.0" documents (see ScoreReader). The "3.0"
-    // written here only reaches the getCoreDocument escape hatch -- writeTo*() overrides the
-    // version to "4.0" via withWriteVersion at the api boundary.
+    // written here only reaches the getCoreDocument escape hatch -- writeTo*() writes
+    // version="4.0" on the XML it produces (stampWriteVersion in MusicXml.cpp).
     case api::MusicXmlVersion::ThreePointZero: {
         myOutScorePartwise.setVersion(std::string{"3.0"});
     }
@@ -289,14 +289,14 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
     myOutScorePartwise.setScoreHeader(header);
 
     partIndex = 0;
-    for (const auto &partPair : partPairs)
+    for (auto &partPair : partPairs)
     {
-        addScorePart(partIndex, partPair.first);
-        myOutScorePartwise.addPart(partPair.second);
+        addScorePart(partIndex, std::move(partPair.first));
+        myOutScorePartwise.addPart(std::move(partPair.second));
         ++partIndex;
     }
 
-    return myOutScorePartwise;
+    return std::move(myOutScorePartwise);
 }
 
 const api::PartData &ScoreWriter::getPart(int inPartIndex) const
@@ -322,7 +322,7 @@ void ScoreWriter::addScorePart(int partIndex, core::ScorePart scorePart) const
                 partList.addPartGroup(makePartGroupStart(g));
             }
         }
-        partList.setScorePart(scorePart);
+        partList.setScorePart(std::move(scorePart));
 
         if (partGroupStopExists(partIndex))
         {
@@ -346,7 +346,7 @@ void ScoreWriter::addScorePart(int partIndex, core::ScorePart scorePart) const
                 partList.addChoice(core::PartListChoice::partGroup(makePartGroupStart(g)));
             }
         }
-        partList.addChoice(core::PartListChoice::scorePart(scorePart));
+        partList.addChoice(core::PartListChoice::scorePart(std::move(scorePart)));
 
         if (partGroupStopExists(partIndex))
         {
@@ -360,8 +360,8 @@ void ScoreWriter::addScorePart(int partIndex, core::ScorePart scorePart) const
         }
     }
 
-    header.setPartList(partList);
-    myOutScorePartwise.setScoreHeader(header);
+    header.setPartList(std::move(partList));
+    myOutScorePartwise.setScoreHeader(std::move(header));
 }
 
 bool ScoreWriter::partGroupStartExists(int partIndex) const

@@ -13,7 +13,8 @@
 namespace mx::xml
 {
 class Document;
-}
+class Node;
+} // namespace mx::xml
 
 namespace mx::core
 {
@@ -30,10 +31,15 @@ inline constexpr std::string_view kMxSoftwareMarker = "https://github.com/webern
 /// is the build's gitSha, carrying "-dirty"/"unknown" in the edge cases.
 std::string mxSoftwareAttribution();
 
-/// Serialize, stamping mx's provenance <software> into <encoding> (creating
-/// <identification>/<encoding> when absent, replacing any prior mx stamp). The
-/// product/api write path goes through here; the generated serialize() stays
-/// pure so the roundtrip fidelity tests are unaffected.
+/// Adds mx's provenance <software> to the <encoding> of a serialized score,
+/// given its root element. It creates <identification> and <encoding> in their
+/// schema positions when they are missing, and replaces any earlier mx stamp.
+/// Working on the XML means the typed document is not copied to stamp it.
+void stampAttribution(xml::Node scoreElement);
+
+/// Serialize, then stampAttribution. The product/api write path goes through
+/// here; the generated serialize() stays pure so the roundtrip fidelity tests
+/// are unaffected.
 void serializeWithAttribution(const Document &d, xml::Document &out);
 
 } // namespace mx::core

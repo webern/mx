@@ -135,6 +135,11 @@ concept XmlBackend =
         // Appends a node of this kind (pcdata, declaration, doctype, ...) and returns it.
         { B::appendChild(node, type) } -> std::same_as<typename B::NodeHandle>;
         { B::appendAttribute(node, name) } -> std::same_as<typename B::AttributeHandle>;
+        // Inserts an element with this tag just before `before`, which has to be a child of the
+        // node, and returns it. Returns null when `before` is not a child.
+        { B::insertChildBefore(node, name, node) } -> std::same_as<typename B::NodeHandle>;
+        // Removes this child and everything under it. Returns false when it is not a child.
+        { B::removeChild(node, node) } -> std::same_as<bool>;
 
         // Attributes.
         { B::attributeIsNull(attribute) } -> std::same_as<bool>;
