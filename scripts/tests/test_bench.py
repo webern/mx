@@ -11,6 +11,7 @@ import io
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 _BENCH_PATH = Path(__file__).resolve().parent.parent / "bench.py"
@@ -211,12 +212,215 @@ class CompareTest(unittest.TestCase):
         self.assertIn("not an mxbench results file", err)
 
 
-class StubTest(unittest.TestCase):
-    def test_flame_and_fold_perf_are_not_implemented(self):
-        for argv in (["flame", "in.folded", "out.svg"], ["fold-perf"]):
-            err = io.StringIO()
-            self.assertEqual(bench.main(argv, out=io.StringIO(), err=err), 2)
-            self.assertIn("not implemented", err.getvalue())
+class FlameTest(unittest.TestCase):
+    FOLDED = (
+        "main;mx::core::parse(mx::xml::Document const&);std::vector<int, std::allocator<int>>::push_back(int&&) 6\n"
+        "main;mx::core::parse(mx::xml::Document const&);mx::core::Note::fromXml(a & b) 3\n"
+        "main;mx::api::getScore(\"x\") 1\n"
+    )
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _flame(self, folded, *extra):
+        folded_path = self.dir / "in.folded"
+        folded_path.write_text(folded, encoding="utf-8")
+        svg_path = self.dir / "out.svg"
+        err = io.StringIO()
+        code = bench.main(["flame", str(folded_path), str(svg_path), *extra], out=io.StringIO(), err=err)
+        self.assertEqual(code, 0, err.getvalue())
+        return svg_path.read_text(encoding="utf-8")
+
+    def _boxes(self, svg):
+        root = ET.fromstring(svg)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        boxes = []
+        for g in root.iter("{http://www.w3.org/2000/svg}g"):
+            if g.get("class") != "f":
+                continue
+            rect = g.find("s:rect", ns)
+            boxes.append(
+                {
+                    "name": g.get("data-name"),
+                    "value": int(g.get("data-v")),
+                    "depth": int(g.get("data-d")),
+                    "x": float(rect.get("x")),
+                    "y": float(rect.get("y")),
+                    "width": float(rect.get("width")),
+                    "title": g.find("s:title", ns).text,
+                    "text": g.find("s:text", ns).text or "",
+                }
+            )
+        return root, boxes
+
+    def test_svg_parses_and_has_one_box_per_frame(self):
+        root, boxes = self._boxes(self._flame(self.FOLDED, "--title", "heap <count>", "--unit", "allocations"))
+        self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+        names = sorted(box["name"] for box in boxes)
+        self.assertEqual(
+            names,
+            sorted(
+                [
+                    "all",
+                    "main",
+                    "mx::core::parse(mx::xml::Document const&)",
+                    "std::vector<int, std::allocator<int>>::push_back(int&&)",
+                    "mx::core::Note::fromXml(a & b)",
+                    'mx::api::getScore("x")',
+                ]
+            ),
+        )
+        texts = [t.text or "" for t in root.iter("{http://www.w3.org/2000/svg}text")]
+        self.assertIn("heap <count>", texts)
+        self.assertIn("total: 10 allocations", texts)
+
+    def test_names_are_escaped(self):
+        svg = self._flame(self.FOLDED)
+        self.assertIn("std::vector&lt;int, std::allocator&lt;int&gt;&gt;", svg)
+        self.assertIn("fromXml(a &amp; b)", svg)
+        self.assertIn('data-name="mx::api::getScore(&quot;x&quot;)"', svg)
+        self.assertNotIn("<int", svg)
+
+    def test_widths_are_proportional_and_children_add_up(self):
+        _, boxes = self._boxes(self._flame(self.FOLDED))
+        by_name = {box["name"]: box for box in boxes}
+        total = by_name["all"]["width"]
+        self.assertAlmostEqual(total, bench.FLAME_WIDTH - 2 * bench.FLAME_PAD, places=2)
+        for box in boxes:
+            self.assertAlmostEqual(box["width"], total * box["value"] / 10, places=2)
+        parse = by_name["mx::core::parse(mx::xml::Document const&)"]
+        children = [b for b in boxes if b["depth"] == parse["depth"] + 1 and parse["x"] - 1e-3 <= b["x"] < parse["x"] + parse["width"]]
+        self.assertEqual(len(children), 2)
+        self.assertAlmostEqual(sum(b["width"] for b in children), parse["width"], places=2)
+        # Side by side, from the parent's left edge.
+        children.sort(key=lambda b: b["x"])
+        self.assertAlmostEqual(children[0]["x"], parse["x"], places=2)
+        self.assertAlmostEqual(children[1]["x"], children[0]["x"] + children[0]["width"], places=2)
+        main = by_name["main"]
+        self.assertAlmostEqual(parse["width"] + by_name['mx::api::getScore("x")']["width"], main["width"], places=2)
+
+    def test_root_is_at_the_bottom(self):
+        _, boxes = self._boxes(self._flame(self.FOLDED))
+        for box in boxes:
+            for other in boxes:
+                if other["depth"] == box["depth"] + 1:
+                    self.assertLess(other["y"], box["y"])
+
+    def test_tooltips_give_value_and_share(self):
+        _, boxes = self._boxes(self._flame(self.FOLDED, "--unit", "bytes"))
+        by_name = {box["name"]: box for box in boxes}
+        self.assertEqual(by_name['mx::api::getScore("x")']["title"], 'mx::api::getScore("x") (1 bytes, 10.00%)')
+
+    def test_long_names_are_cut_to_fit(self):
+        long_name = "x" * 500
+        _, boxes = self._boxes(self._flame(f"main;{long_name} 1\nmain;short 99\n"))
+        box = next(b for b in boxes if b["name"] == long_name)
+        self.assertTrue(len(box["text"]) * bench.FLAME_FONT_SIZE * bench.FLAME_CHAR_WIDTH <= box["width"])
+        wide = next(b for b in boxes if b["name"] == "short")
+        self.assertEqual(wide["text"], "short")
+
+    def test_same_input_gives_the_same_svg(self):
+        first = self._flame(self.FOLDED)
+        reordered = "".join(reversed(self.FOLDED.splitlines(keepends=True)))
+        self.assertEqual(first, self._flame(reordered))
+        self.assertEqual(bench.flame_colour("mx::core::parse"), bench.flame_colour("mx::core::parse"))
+
+    def test_repeated_stacks_are_added(self):
+        _, boxes = self._boxes(self._flame("main;a 2\nmain;a 3\n"))
+        self.assertEqual({b["name"]: b["value"] for b in boxes}["a"], 5)
+
+    def test_bad_input_is_an_error(self):
+        path = self.dir / "bad.folded"
+        path.write_text("main;a notanumber\n", encoding="utf-8")
+        err = io.StringIO()
+        self.assertEqual(bench.main(["flame", str(path), str(self.dir / "o.svg")], out=io.StringIO(), err=err), 2)
+        self.assertIn("line 1", err.getvalue())
+
+    def test_script_is_embedded_and_self_contained(self):
+        svg = self._flame(self.FOLDED)
+        self.assertIn("<![CDATA[", svg)
+        self.assertNotIn("http://", svg.replace("http://www.w3.org/2000/svg", ""))
+        self.assertNotIn("https://", svg)
+
+
+# `perf script` output for three samples, in its default format: a header line, then the call
+# chain leaf first, then a blank line. The first two have the same stack.
+PERF_SCRIPT = """\
+mxbench 41213 12345.678901:     250000 cycles:u: 
+\t    55d4c3a2b1c0 mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&)+0x20 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2a000 mx::core::parse(mx::xml::Document const&, mx::core::ParseContext)+0x1a4 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a29000 main+0x50 (/work/build/bench/profile-build/mxbench)
+\t    7f1d2c029d90 __libc_start_call_main+0x80 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    55d4c3a28000 _start+0x25 (/work/build/bench/profile-build/mxbench)
+
+mxbench 41213 12345.679901:     250000 cycles:u: 
+\t    55d4c3a2b1d4 mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&)+0x34 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2a010 mx::core::parse(mx::xml::Document const&, mx::core::ParseContext)+0x1b4 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a29000 main+0x50 (/work/build/bench/profile-build/mxbench)
+\t    7f1d2c029d90 __libc_start_call_main+0x80 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+
+mxbench 41213 12345.680901:     250000 cycles:u: 
+\t    7f1d2c0a5b00 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    7f1d2c0a5000 malloc+0x10 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    55d4c3a2c000 std::vector<int, std::allocator<int> >::push_back(int const&)+0x44 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a29000 main+0x50 (/work/build/bench/profile-build/mxbench)
+
+"""
+
+
+class FoldPerfTest(unittest.TestCase):
+    def _fold(self, text):
+        path = Path(tempfile.mkdtemp()) / "perf.txt"
+        path.write_text(text, encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        code = bench.main(["fold-perf", str(path)], out=out, err=err)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_folds_samples_root_first_without_offsets(self):
+        code, out, err = self._fold(PERF_SCRIPT)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(
+            out.splitlines(),
+            [
+                "main;mx::core::parse(mx::xml::Document const&, mx::core::ParseContext);"
+                "mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&) 2",
+                "main;std::vector<int, std::allocator<int> >::push_back(int const&);malloc;[libc.so.6] 1",
+            ],
+        )
+
+    def test_output_is_a_valid_flame_input(self):
+        _, out, _ = self._fold(PERF_SCRIPT)
+        stacks = bench.read_folded(out.splitlines())
+        self.assertEqual(sum(stacks.values()), 3)
+
+    def test_stacks_without_main_are_kept_whole(self):
+        text = "mxbench 1 1.0: 1 cycles:u: \n\t 1000 foo+0x1 (/bin/x)\n\t 2000 _start+0x2 (/bin/x)\n\n"
+        _, out, _ = self._fold(text)
+        self.assertEqual(out, "_start;foo 1\n")
+
+    def test_reads_standard_input_and_a_missing_final_blank_line(self):
+        text = PERF_SCRIPT.rstrip("\n") + "\n"
+        stacks = bench.fold_perf(io.StringIO(text).readlines())
+        self.assertEqual(sum(stacks.values()), 3)
+
+    def test_command_names_with_spaces_and_header_comments(self):
+        text = "# ========\n# captured on: x\n# ========\n#\nWeb Content 77/78 [001] 9.5: 1 cycles: \n\t 1000 foo+0x1 (/bin/x)\n\t 2000 main+0x2 (/bin/x)\n\n"
+        _, out, _ = self._fold(text)
+        self.assertEqual(out, "main;foo 1\n")
+
+    def test_no_call_chains_is_an_error(self):
+        code, _, err = self._fold("mxbench 1 1.0: 1 cycles:u:  1000 foo+0x1 (/bin/x)\n")
+        self.assertEqual(code, 2)
+        self.assertIn("perf record -g", err)
+
+    def test_output_is_sorted(self):
+        _, out, _ = self._fold(PERF_SCRIPT)
+        lines = out.splitlines()
+        self.assertEqual(lines, sorted(lines))
 
 
 if __name__ == "__main__":

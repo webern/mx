@@ -16,8 +16,12 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
+import os
+import re
 import sys
+import xml.sax.saxutils
 from dataclasses import dataclass
 from typing import Callable, Optional, TextIO
 
@@ -303,9 +307,343 @@ def command_compare(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     return 0
 
 
-def command_not_implemented(name: str, err: TextIO) -> int:
-    err.write(f"bench.py {name}: not implemented yet\n")
-    return 2
+# --- flame graphs ------------------------------------------------------------
+
+
+def read_folded(lines) -> dict[tuple[str, ...], int]:
+    """Reads folded stacks: frames root first, joined by ';', then a space and a value.
+
+    Lines that repeat a stack are added together. Blank lines and lines that start with '#' are
+    skipped.
+    """
+    stacks: dict[tuple[str, ...], int] = {}
+    for number, line in enumerate(lines, start=1):
+        line = line.rstrip("\r\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        stack, _, value = line.rpartition(" ")
+        try:
+            count = int(value)
+        except ValueError:
+            raise BenchError(f"line {number} does not end with a whole number: {line[:80]}") from None
+        if not stack or count < 0:
+            raise BenchError(f"line {number} is not a folded stack: {line[:80]}")
+        frames = tuple(stack.split(";"))
+        stacks[frames] = stacks.get(frames, 0) + count
+    return stacks
+
+
+@dataclass
+class FlameNode:
+    """One box of a flame graph: a function, reached by one path from the root."""
+
+    name: str
+    value: int = 0
+    children: Optional[dict[str, "FlameNode"]] = None
+
+    def child(self, name: str) -> "FlameNode":
+        if self.children is None:
+            self.children = {}
+        node = self.children.get(name)
+        if node is None:
+            node = self.children[name] = FlameNode(name)
+        return node
+
+    def sorted_children(self) -> list["FlameNode"]:
+        return [self.children[name] for name in sorted(self.children)] if self.children else []
+
+
+def flame_tree(stacks: dict[tuple[str, ...], int]) -> FlameNode:
+    root = FlameNode("all")
+    for frames, value in stacks.items():
+        root.value += value
+        node = root
+        for frame in frames:
+            node = node.child(frame)
+            node.value += value
+    return root
+
+
+@dataclass
+class FlameBox:
+    name: str
+    value: int
+    depth: int
+    x: float
+    width: float
+
+
+# The picture's geometry, in pixels.
+FLAME_WIDTH = 1200
+FLAME_PAD = 10
+FLAME_FRAME_HEIGHT = 16
+FLAME_TOP = 60
+FLAME_BOTTOM = 30
+FLAME_FONT_SIZE = 12
+# Roughly how wide one character of the font is, as a share of its size.
+FLAME_CHAR_WIDTH = 0.59
+# Boxes narrower than this are left out, with everything above them.
+FLAME_MIN_WIDTH = 0.1
+
+
+def flame_layout(root: FlameNode) -> list[FlameBox]:
+    """Places each box. Widths are proportional to value; a parent's children sit side by side
+    from its left edge, in name order, so their widths add up to the parent's minus its own value.
+    """
+    boxes: list[FlameBox] = []
+    if root.value == 0:
+        return boxes
+    scale = (FLAME_WIDTH - 2 * FLAME_PAD) / root.value
+    pending = [(root, 0, 0)]
+    while pending:
+        node, depth, offset = pending.pop()
+        width = node.value * scale
+        if width < FLAME_MIN_WIDTH:
+            continue
+        boxes.append(FlameBox(node.name, node.value, depth, FLAME_PAD + offset * scale, width))
+        child_offset = offset
+        for child in node.sorted_children():
+            pending.append((child, depth + 1, child_offset))
+            child_offset += child.value
+    boxes.sort(key=lambda box: (box.depth, box.x))
+    return boxes
+
+
+def flame_colour(name: str) -> str:
+    """A warm colour that depends only on the name, so a function keeps its colour across graphs."""
+    digest = hashlib.md5(name.encode("utf-8")).digest()
+    red = 205 + digest[0] % 50
+    green = digest[1] % 230
+    blue = digest[2] % 55
+    return f"rgb({red},{green},{blue})"
+
+
+def flame_fit(name: str, width: float) -> str:
+    """The part of name that fits in a box this wide, with '..' when it is cut."""
+    fits = int((width - 6) / (FLAME_FONT_SIZE * FLAME_CHAR_WIDTH))
+    if fits < 3:
+        return ""
+    if len(name) <= fits:
+        return name
+    return name[: fits - 2] + ".."
+
+
+def flame_value_text(value: int, unit: str) -> str:
+    text = f"{value:,}"
+    if unit == "bytes":
+        return f"{text} bytes ({format_bytes(value)})" if value >= 1000 else f"{text} bytes"
+    return f"{text} {unit}" if unit else text
+
+
+def xml_text(text: str) -> str:
+    return xml.sax.saxutils.escape(text)
+
+
+def xml_attr(text: str) -> str:
+    return xml.sax.saxutils.escape(text, {'"': "&quot;", "\n": "&#10;", "\r": "&#13;", "\t": "&#9;"})
+
+
+# Click a box to zoom to it, click the bottom box or "Reset zoom" to go back,
+# and "Search" to highlight the boxes whose name matches a pattern.
+FLAME_SCRIPT = r"""
+var W = %(width)d, PAD = %(pad)d, CW = %(cw)f;
+var boxes = Array.prototype.slice.call(document.querySelectorAll("g.f"));
+function fit(name, w) {
+  var n = Math.floor((w - 6) / CW);
+  if (n < 3) return "";
+  return name.length <= n ? name : name.substring(0, n - 2) + "..";
+}
+function place(g, x, w) {
+  var r = g.querySelector("rect"), t = g.querySelector("text");
+  r.setAttribute("x", x); r.setAttribute("width", w);
+  t.setAttribute("x", x + 3); t.textContent = fit(g.getAttribute("data-name"), w);
+}
+function zoom(target) {
+  var a = +target.getAttribute("data-x"), w = +target.getAttribute("data-w"), d = +target.getAttribute("data-d");
+  var scale = (W - 2 * PAD) / w;
+  boxes.forEach(function (g) {
+    var x = +g.getAttribute("data-x"), gw = +g.getAttribute("data-w"), gd = +g.getAttribute("data-d");
+    var inside = x >= a - 1e-6 && x + gw <= a + w + 1e-6;
+    if (gd < d && x <= a + 1e-6 && x + gw >= a + w - 1e-6) {
+      place(g, PAD, W - 2 * PAD); g.style.display = ""; g.style.opacity = 0.6;
+    } else if (gd >= d && inside) {
+      var nw = gw * scale;
+      g.style.display = nw < 0.1 ? "none" : ""; g.style.opacity = "";
+      place(g, PAD + (x - a) * scale, nw);
+    } else {
+      g.style.display = "none";
+    }
+  });
+  document.getElementById("reset").style.display = d > 0 ? "" : "none";
+}
+function search() {
+  var pattern = prompt("Search for a function (a regular expression):", "");
+  if (pattern === null) return;
+  var re, matched = 0, total = 0;
+  try { re = new RegExp(pattern); } catch (e) { alert(e); return; }
+  var spans = [];
+  boxes.forEach(function (g) {
+    var r = g.querySelector("rect");
+    if (+g.getAttribute("data-d") === 0) total = +g.getAttribute("data-v");
+    if (pattern !== "" && re.test(g.getAttribute("data-name"))) {
+      r.setAttribute("fill", "rgb(230,0,230)");
+      var x = +g.getAttribute("data-x"), w = +g.getAttribute("data-w");
+      if (!spans.some(function (s) { return x >= s[0] - 1e-6 && x + w <= s[1] + 1e-6; })) {
+        spans.push([x, x + w]); matched += +g.getAttribute("data-v");
+      }
+    } else {
+      r.setAttribute("fill", g.getAttribute("data-c"));
+    }
+  });
+  document.getElementById("matched").textContent =
+    pattern === "" ? "" : "matched: " + (total ? (100 * matched / total).toFixed(2) : "0") + "%%";
+}
+boxes.forEach(function (g) { g.addEventListener("click", function () { zoom(g); }); });
+document.getElementById("reset").addEventListener("click", function () { zoom(boxes[0]); });
+document.getElementById("search").addEventListener("click", search);
+"""
+
+
+def flame_svg(stacks: dict[tuple[str, ...], int], title: str, unit: str) -> str:
+    """The flame graph as a standalone SVG. The root is at the bottom and callees sit above
+    their callers. It reads as a static picture; in a browser its script adds zoom and search.
+    """
+    root = flame_tree(stacks)
+    boxes = flame_layout(root)
+    depth = max((box.depth for box in boxes), default=0) + 1
+    height = FLAME_TOP + depth * FLAME_FRAME_HEIGHT + FLAME_BOTTOM
+    base = height - FLAME_BOTTOM
+
+    out = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
+        f'<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="{FLAME_WIDTH}" height="{height}" '
+        f'viewBox="0 0 {FLAME_WIDTH} {height}">',
+        "<style>",
+        f"text {{ font-family: Verdana, sans-serif; font-size: {FLAME_FONT_SIZE}px; fill: rgb(0,0,0); }}",
+        "g.f { cursor: pointer; } g.f:hover rect { stroke: rgb(0,0,0); stroke-width: 0.5; }",
+        "#reset, #search { cursor: pointer; }",
+        "</style>",
+        f'<rect x="0" y="0" width="{FLAME_WIDTH}" height="{height}" fill="rgb(250,250,245)"/>',
+        f'<text x="{FLAME_WIDTH / 2:.1f}" y="24" text-anchor="middle" style="font-size: 17px">{xml_text(title)}</text>',
+        f'<text x="{FLAME_WIDTH / 2:.1f}" y="44" text-anchor="middle">total: {xml_text(flame_value_text(root.value, unit))}'
+        "</text>",
+        f'<text id="reset" x="{FLAME_PAD}" y="24" style="display: none">Reset zoom</text>',
+        f'<text id="search" x="{FLAME_WIDTH - FLAME_PAD}" y="24" text-anchor="end">Search</text>',
+        f'<text id="matched" x="{FLAME_WIDTH - FLAME_PAD}" y="{height - 10}" text-anchor="end"></text>',
+    ]
+    for box in boxes:
+        y = base - (box.depth + 1) * FLAME_FRAME_HEIGHT
+        colour = "rgb(200,200,200)" if box.depth == 0 else flame_colour(box.name)
+        share = 100.0 * box.value / root.value
+        tooltip = f"{box.name} ({flame_value_text(box.value, unit)}, {share:.2f}%)"
+        out.append(
+            f'<g class="f" data-name="{xml_attr(box.name)}" data-v="{box.value}" data-d="{box.depth}" '
+            f'data-x="{box.x:.3f}" data-w="{box.width:.3f}" data-c="{colour}">'
+            f"<title>{xml_text(tooltip)}</title>"
+            f'<rect x="{box.x:.3f}" y="{y}" width="{box.width:.3f}" height="{FLAME_FRAME_HEIGHT - 1}" '
+            f'fill="{colour}" rx="2" ry="2"/>'
+            f'<text x="{box.x + 3:.3f}" y="{y + FLAME_FRAME_HEIGHT - 4}">{xml_text(flame_fit(box.name, box.width))}</text>'
+            "</g>"
+        )
+    script = FLAME_SCRIPT % {"width": FLAME_WIDTH, "pad": FLAME_PAD, "cw": FLAME_FONT_SIZE * FLAME_CHAR_WIDTH}
+    out.append(f'<script type="text/ecmascript"><![CDATA[{script}]]></script>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def command_flame(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    try:
+        with open(args.folded, encoding="utf-8", errors="replace") as f:
+            stacks = read_folded(f)
+    except OSError as e:
+        raise BenchError(f"could not read {args.folded}: {e.strerror}") from e
+    if not stacks:
+        raise BenchError(f"{args.folded} has no stacks")
+    title = args.title if args.title is not None else os.path.splitext(os.path.basename(args.folded))[0]
+    svg = flame_svg(stacks, title, args.unit)
+    try:
+        with open(args.svg, "w", encoding="utf-8") as f:
+            f.write(svg)
+    except OSError as e:
+        raise BenchError(f"could not write {args.svg}: {e.strerror}") from e
+    return 0
+
+
+# --- perf script ---------------------------------------------------------------
+
+# One frame of a sample's call chain in `perf script` output: an address, the symbol with its
+# offset, and the module in parentheses, such as
+#     55d4c3a2b1c0 mx::core::parse(mx::xml::Document const&)+0x20 (/build/mxbench)
+PERF_FRAME = re.compile(r"^\s+([0-9a-fA-F]+)\s+(.*?)\s+\(([^()]*)\)\s*$")
+PERF_OFFSET = re.compile(r"\+0x[0-9a-fA-F]+$")
+
+
+def perf_frame_name(symbol: str, module: str) -> str:
+    symbol = PERF_OFFSET.sub("", symbol.strip())
+    if not symbol or symbol == "[unknown]":
+        # The module stays the same from run to run; the address does not.
+        return f"[{os.path.basename(module) or 'unknown'}]"
+    return symbol.replace(";", ",")
+
+
+def fold_perf(lines) -> dict[tuple[str, ...], int]:
+    """Folds `perf script` output, one sample per block, into stacks counted by sample.
+
+    A block is a header line (the command, thread, time and event) followed by its call chain,
+    leaf first, one indented frame per line, and ends at a blank line. The frames below main are
+    left out when main is in the chain.
+    """
+    stacks: dict[tuple[str, ...], int] = {}
+    frames: list[str] = []
+    in_sample = False
+
+    def finish():
+        nonlocal frames, in_sample
+        if in_sample and frames:
+            chain = list(reversed(frames))
+            if "main" in chain:
+                chain = chain[chain.index("main") :]
+            key = tuple(chain)
+            stacks[key] = stacks.get(key, 0) + 1
+        frames = []
+        in_sample = False
+
+    for line in lines:
+        line = line.rstrip("\r\n")
+        if not line.strip():
+            finish()
+            continue
+        if line.startswith("#"):
+            continue
+        if not line[0].isspace():
+            finish()
+            in_sample = True
+            continue
+        match = PERF_FRAME.match(line)
+        if match and in_sample:
+            frames.append(perf_frame_name(match.group(2), match.group(3)))
+    finish()
+    return stacks
+
+
+def write_folded(stacks: dict[tuple[str, ...], int], out: TextIO) -> None:
+    for frames in sorted(stacks):
+        out.write(f"{';'.join(frames)} {stacks[frames]}\n")
+
+
+def command_fold_perf(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    if args.input:
+        try:
+            with open(args.input, encoding="utf-8", errors="replace") as f:
+                stacks = fold_perf(f)
+        except OSError as e:
+            raise BenchError(f"could not read {args.input}: {e.strerror}") from e
+    else:
+        stacks = fold_perf(sys.stdin)
+    if not stacks:
+        raise BenchError("no samples with call chains; record with `perf record -g`")
+    write_folded(stacks, out)
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -328,6 +666,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = commands.add_parser("flame", help="draw a flame graph from folded stacks")
     p.add_argument("folded", help="the folded stacks to read")
     p.add_argument("svg", help="the SVG file to write")
+    p.add_argument("--title", help="the title at the top (default: the input's file name)")
+    p.add_argument("--unit", default="", help="what the values count, such as bytes or samples")
 
     p = commands.add_parser("fold-perf", help="fold `perf script` output into folded stacks")
     p.add_argument("input", nargs="?", help="the `perf script` output (default: standard input)")
@@ -339,7 +679,9 @@ def main(argv: Optional[list[str]] = None, out: TextIO = sys.stdout, err: TextIO
     try:
         if args.command == "compare":
             return command_compare(args, out, err)
-        return command_not_implemented(args.command, err)
+        if args.command == "flame":
+            return command_flame(args, out, err)
+        return command_fold_perf(args, out, err)
     except BenchError as e:
         err.write(f"bench.py: {e}\n")
         return 2
