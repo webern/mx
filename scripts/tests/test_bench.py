@@ -9,6 +9,7 @@ import copy
 import importlib.util
 import io
 import json
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -17,6 +18,9 @@ from pathlib import Path
 _BENCH_PATH = Path(__file__).resolve().parent.parent / "bench.py"
 _SPEC = importlib.util.spec_from_file_location("bench", _BENCH_PATH)
 bench = importlib.util.module_from_spec(_SPEC)
+# dataclasses looks the module up by name while it runs, on Python 3.12 and
+# earlier, so it must be registered first.
+sys.modules["bench"] = bench
 _SPEC.loader.exec_module(bench)
 
 
