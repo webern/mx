@@ -29,7 +29,8 @@ in a `*.features.xml` sidecar next to it.
   was already held when it started. This is the measure that a memory limit, such as
   WebAssembly's, runs into.
 - Retained bytes: the memory still held when the step or operation ends, counted the same
-  way. For a read this is roughly the size of the loaded document.
+  way. For a read this is roughly the size of the loaded document. It is negative when a step
+  frees more than it keeps, as a write does when it consumes the `ScoreData` moved into it.
 - Bench set: the corpus files `mxbench` runs on.
 - Generated score: a large `ScoreData` that `mxbench` builds in code, so that large-score
   behavior can be measured without checking in a large file.
@@ -81,7 +82,10 @@ For each file, `mxbench` prepares each step's input without counting it, then co
 | `read` | text in memory | `ScoreData` | `MusicXml::fromStream`, then `getScore` |
 | `write` | `ScoreData` | text in memory | `fromScore(std::move(score))`, then `writeToStream` |
 
-The last two rows are the operations users run; their peak is the one a memory limit sees.
+The last two rows are the operations users run; their peak is the one a memory limit sees. An
+operation is not the sum of its steps: `read` and `write` also do the work the public calls do
+around the steps, such as checking ids and stamping the version, and they destroy the `MusicXml`
+they pass through before they end.
 
 A run prints a table and writes a JSON results file. A comparison of two runs prints the change
 for each file and step:
@@ -140,8 +144,9 @@ Work on an optimization goes in a loop:
 The bench set is chosen for variety of MusicXML elements. From the audit sidecars, a greedy
 selection picks the wild file that adds the most elements and element-attribute pairs not yet
 covered, and repeats until every element and attribute used in any wild file is covered. Today
-that is 61 files, 28 MB in all. Two large files are added for size, and the generated score
-stands in for the large orchestral scores in #624.
+that is 61 files. The two largest wild files are in the set for size whether or not the selection
+picks them, which makes 62 files and 48 MB in all. The generated score stands in for the large
+orchestral scores in #624.
 
 ## Design
 
@@ -149,11 +154,14 @@ stands in for the large orchestral scores in #624.
 
 ```
 src/private/mxbench/
-  main.cpp               the command line: run, profile, list
+  main.cpp               the command line: run, profile, list, selftest
   AllocationCounter.*    the counting operator new/delete and the pugixml hooks
   AllocationStacks.*     records allocation call stacks and writes folded stacks
   InstructionCounter.*   reads the processor's instruction counter (Linux, macOS)
   Steps.*                one function per step and operation
+  Profile.*              the profiling mode's loop
+  Callgrind.h            Callgrind's client requests, or nothing without Valgrind's header
+  SelfTest.*             checks of the counter, the steps and the stacks against exact values
   GeneratedScore.*       builds the generated ScoreData
   bench-set.txt          the bench set, one data/-relative path per line (generated)
 scripts/bench.py         compares results files; draws flame graphs from folded stacks
@@ -198,10 +206,14 @@ A failed step is recorded with its error, and the steps that need its output as 
 ### The generated score
 
 `GeneratedScore.cpp` builds a `ScoreData` deterministically from its parameters. It looks like an
-orchestral score to the code that processes it: many parts, one of them with two staves, notes in several voices, chords,
-beams, ties, slurs, dynamics, tempo directions, lyrics in one part, and key and time signature
-changes. The defaults are sized to produce about 60 MB of MusicXML, the size of the score in
-#624; `--generate parts=P,measures=M` overrides them. In the results, the generated score is
+orchestral score to the code that processes it: many parts, harp and piano with two staves, notes
+in several voices, chords, beams, ties, slurs, dynamics, tempo directions, lyrics in one part, and
+key and time signature changes.
+
+It takes its variation from a small random number generator of
+its own, so that the score is the same with every standard library. The defaults, 33 parts and
+1200 measures, produce about 60 MB of MusicXML, the size of the score in #624;
+`--generate parts=P,measures=M` overrides them, and `--no-generated` leaves the score out. In the results, the generated score is
 named `generated:parts=P,measures=M`.
 
 The write steps use the generated `ScoreData` directly; the read steps read it after an
@@ -211,14 +223,14 @@ uncounted write.
 
 A run writes one JSON file: a header with the commit (from `gitSha` in `mx/core/Version.h`), the
 toolchain (from `__clang_version__`, `__GNUC__`, `_LIBCPP_VERSION`, `__GLIBCXX__`), the build
-type, the XML backend, `xmlTreeCounted` and `repeat`, then one record per file and step with its
-status and the five metrics.
+type, the XML backend, `xmlTreeCounted`, `instructionsCounted` and `repeat`, then one record per
+file and step with its status and the six metrics. A metric that was not measured is `null`.
 
 ### Comparing runs
 
 `scripts/bench.py compare BEFORE.json AFTER.json` matches results by file and step, prints each
 metric's change sorted by peak live bytes, and totals each step. It refuses results whose
-toolchain or XML backend differ, unless given `--force`.
+toolchain, build type or XML backend differ, unless given `--force`.
 
 ### Choosing the bench set
 
@@ -226,8 +238,10 @@ toolchain or XML backend differ, unless given `--force`.
 ties toward the smaller file. It takes each file's path from where its sidecar sits, not from the
 path recorded inside it.
 
-It then adds the two largest wild files, `logicpro/logic01a_homoSapiens.xml` (37 MB) and
-`foundsuite/Berlioz_Le_Corsaire.xml` (19 MB), and writes `bench-set.txt`. The synthetic files are
+It then adds the two largest wild files, `logicpro/logic01a_homoSapiens.xml` (19 MB) and
+`foundsuite/Berlioz_Le_Corsaire.xml` (10 MB), unless the selection already picked them, and
+writes `bench-set.txt`. A file that mx cannot read is kept out through the `EXCLUDED` table in
+`audit/bench_set.py`. The synthetic files are
 left out: they are a few hundred bytes each, so per-file overhead would dominate their numbers.
 
 Only `make bench-set` regenerates the bench set; `make audit` does not touch it.
@@ -235,8 +249,10 @@ Only `make bench-set` regenerates the bench set; `make audit` does not touch it.
 ### Profiling mode
 
 `mxbench profile --step S --file F --loop N` prepares the step's input once, then runs the step N
-times (default 50) on fresh copies of the input made before the loop, so one step dominates what
-a profiler sees. `--file` also accepts a generated score's name.
+times (default 50), so one step dominates what a profiler sees. A step that consumes its input
+gets a fresh copy before each run. Fifty copies of a large score made ahead of the loop would not
+fit in memory, so the copies are made between runs, and the program prints what share of the
+loop's time they took. `--file` also accepts a generated score's name.
 
 With `--alloc-stacks`, the counting `operator new` also captures each allocation's call stack with
 `backtrace()` (macOS and glibc) and adds its count and bytes to a table keyed by stack. The table
@@ -244,10 +260,12 @@ uses `std::malloc`, and a thread-local flag keeps the hook from recording it.
 
 At exit the stacks are symbolized with `dladdr` and `abi::__cxa_demangle`, and written as two
 folded-stacks files, one weighted by count and one by bytes, with the counter's frames and those
-below `main` trimmed.
+below `main` trimmed. Counts are the same on every run, so `make bench-heap` loops once.
 
 Profiles use a separate `RelWithDebInfo` build with `-fno-omit-frame-pointer`. On Linux `mxbench` also links with `-rdynamic`, so `dladdr` can name its functions.
-Inlined functions appear as their callers, as they run in the build users run.
+Inlined functions appear as their callers, as they run in the build users run. A function
+`dladdr` cannot name, which on Linux includes those with internal linkage, appears as its module
+and offset.
 
 Flame graphs are drawn by `scripts/bench.py flame IN.folded OUT.svg`, a small self-contained
 renderer, so no tool needs to be installed. The folded files also open in speedscope.
@@ -257,7 +275,7 @@ profiler:
 
 | Platform | Profiler | Output |
 |---|---|---|
-| macOS | `samply record` | opens the profile in the Firefox Profiler, which draws the flame graph |
+| macOS | `samply record` | saves the profile and opens it in the Firefox Profiler, which draws the flame graph |
 | Linux | `perf record -g` | `perf script` output folded by `scripts/bench.py`, then drawn as an SVG |
 
 If the profiler is missing, the target prints how to install it. In `mx-sdk`, `perf` usually needs
@@ -275,10 +293,13 @@ A CPU profile finds hot functions; it does not measure a change. `make bench-com
 | `make bench-set` | Regenerates `bench-set.txt`. |
 | `make bench-heap STEP= FILE=` | Runs `mxbench profile --alloc-stacks` and draws the flame graphs under `build/bench/profile/`. |
 | `make bench-cpu STEP= FILE=` | Runs `mxbench profile` under `samply` or `perf`. |
+| `make bench-instructions FILE= [STEP=]` | Runs `mxbench` on one file under Callgrind and writes each step's counts under `build/bench/profile/callgrind/`. |
+| `make bench-test` | Runs `mxbench selftest` and the Python tests of `scripts/bench.py`. |
 
 All of them honor `MX_TOOLCHAIN`, so they run natively or in `mx-sdk`, and pass `ARGS` to
 `mxbench`. `bench-compare` gives both builds the working tree's bench set, so a change to the set
-never shows up as a change in performance. The base ref has to contain `mxbench`.
+never shows up as a change in performance. The base ref has to contain `mxbench`. In `mx-sdk`,
+where git cannot follow a worktree, the base is built from a `git archive` of the ref.
 
 ### Counting instructions
 
@@ -287,8 +308,12 @@ instructions around each counted step, natively:
 
 | Platform | Interface | Needs |
 |---|---|---|
-| Linux | `perf_event_open` with `PERF_COUNT_HW_INSTRUCTIONS`, user mode only | `kernel.perf_event_paranoid` at 2 or lower, or root |
+| Linux | `perf_event_open` with `PERF_COUNT_HW_INSTRUCTIONS`, user mode only | `kernel.perf_event_paranoid` at 2 or lower, or root; a hardware counter, which many virtual machines hide |
 | macOS | the `kperf` framework (`kpc_get_thread_counters`), loaded with `dlopen` | root |
+
+Docker's default seccomp profile refuses `perf_event_open`, so instructions are counted in native
+runs only. On macOS the event is looked up by name in the system's event database and placed on a
+configurable counter, because only those can be limited to user mode.
 
 `kperf` is a private Apple framework, the same one Instruments uses for its CPU Counters. Apple does
 not publish a header for it, so `InstructionCounter.cpp` declares the few functions it calls and loads them
@@ -301,8 +326,13 @@ page faults add a little. They also depend on the instruction set, so, like allo
 they are compared only between runs on the same platform and toolchain.
 
 The second way is Callgrind, which simulates the processor and counts every instruction exactly,
-per function. Its client requests zero the counts before each counted step and dump them after it,
-and its output opens in KCachegrind or QCachegrind as a call graph with exact costs. Valgrind does
+per function. Its client requests zero the counts before each counted step and dump them after it
+as a numbered part labelled with the file and step.
+
+`make bench-instructions` takes one file,
+because Callgrind is some fifty times slower than a plain run. It prints each part's total, writes
+a `callgrind_annotate` summary next to it, and the parts open in KCachegrind or QCachegrind as a
+call graph with exact costs. Valgrind does
 not run on recent macOS, so `make bench-instructions` runs natively on Linux with Valgrind
 installed and through `mx-sdk` everywhere else. On a Mac it is the one part of `mxbench` that
 needs Docker; the hardware counts cover the same need natively, with less detail.
