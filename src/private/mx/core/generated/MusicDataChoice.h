@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/Box.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Backup.h"
 #include "mx/core/generated/Barline.h"
@@ -18,8 +19,9 @@
 #include "mx/core/generated/Sound.h"
 
 #include <cassert>
-#include <memory>
+#include <string>
 #include <variant>
+#include <vector>
 
 namespace mx::xml
 {
@@ -33,9 +35,14 @@ class ParseContext;
 
 /// The music-data group contains the basic musical data that is either associated with a part or a
 /// measure, depending on whether the partwise or timewise hierarchy is used.
-/// A repeated heterogeneous choice with large alternatives: each is boxed
-/// so a by-value variant does not size every slot at the largest
-/// alternative. The API stays value-like; copies clone.
+/// A schema choice: exactly one alternative by construction.
+/// Alternatives are positional; dispatch is by Kind/index, never by type
+/// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class MusicDataChoice final
 {
   public:
@@ -57,14 +64,8 @@ class MusicDataChoice final
         bookmark,
     };
 
-    /// The natural zero: the first alternative, default-constructed.
+    /// The natural zero: the first alternative.
     MusicDataChoice();
-
-    MusicDataChoice(const MusicDataChoice &other);
-    MusicDataChoice &operator=(const MusicDataChoice &other);
-    MusicDataChoice(MusicDataChoice &&) noexcept = default;
-    MusicDataChoice &operator=(MusicDataChoice &&) noexcept = default;
-    ~MusicDataChoice() = default;
 
     static MusicDataChoice note(Note value);
     static MusicDataChoice backup(Backup value);
@@ -95,7 +96,7 @@ class MusicDataChoice final
     const Note &asNote() const noexcept
     {
         assert(isNote());
-        return **std::get_if<0>(&m_value);
+        return unbox(*std::get_if<0>(&m_value));
     }
 
     bool isBackup() const noexcept
@@ -107,7 +108,7 @@ class MusicDataChoice final
     const Backup &asBackup() const noexcept
     {
         assert(isBackup());
-        return **std::get_if<1>(&m_value);
+        return unbox(*std::get_if<1>(&m_value));
     }
 
     bool isForward() const noexcept
@@ -119,7 +120,7 @@ class MusicDataChoice final
     const Forward &asForward() const noexcept
     {
         assert(isForward());
-        return **std::get_if<2>(&m_value);
+        return unbox(*std::get_if<2>(&m_value));
     }
 
     bool isDirection() const noexcept
@@ -131,7 +132,7 @@ class MusicDataChoice final
     const Direction &asDirection() const noexcept
     {
         assert(isDirection());
-        return **std::get_if<3>(&m_value);
+        return unbox(*std::get_if<3>(&m_value));
     }
 
     bool isAttributes() const noexcept
@@ -143,7 +144,7 @@ class MusicDataChoice final
     const Attributes &asAttributes() const noexcept
     {
         assert(isAttributes());
-        return **std::get_if<4>(&m_value);
+        return unbox(*std::get_if<4>(&m_value));
     }
 
     bool isHarmony() const noexcept
@@ -155,7 +156,7 @@ class MusicDataChoice final
     const Harmony &asHarmony() const noexcept
     {
         assert(isHarmony());
-        return **std::get_if<5>(&m_value);
+        return unbox(*std::get_if<5>(&m_value));
     }
 
     bool isFiguredBass() const noexcept
@@ -167,7 +168,7 @@ class MusicDataChoice final
     const FiguredBass &asFiguredBass() const noexcept
     {
         assert(isFiguredBass());
-        return **std::get_if<6>(&m_value);
+        return unbox(*std::get_if<6>(&m_value));
     }
 
     bool isPrint() const noexcept
@@ -179,7 +180,7 @@ class MusicDataChoice final
     const Print &asPrint() const noexcept
     {
         assert(isPrint());
-        return **std::get_if<7>(&m_value);
+        return unbox(*std::get_if<7>(&m_value));
     }
 
     bool isSound() const noexcept
@@ -191,7 +192,7 @@ class MusicDataChoice final
     const Sound &asSound() const noexcept
     {
         assert(isSound());
-        return **std::get_if<8>(&m_value);
+        return unbox(*std::get_if<8>(&m_value));
     }
 
     bool isListening() const noexcept
@@ -203,7 +204,7 @@ class MusicDataChoice final
     const Listening &asListening() const noexcept
     {
         assert(isListening());
-        return **std::get_if<9>(&m_value);
+        return unbox(*std::get_if<9>(&m_value));
     }
 
     bool isBarline() const noexcept
@@ -215,7 +216,7 @@ class MusicDataChoice final
     const Barline &asBarline() const noexcept
     {
         assert(isBarline());
-        return **std::get_if<10>(&m_value);
+        return unbox(*std::get_if<10>(&m_value));
     }
 
     bool isGrouping() const noexcept
@@ -227,7 +228,7 @@ class MusicDataChoice final
     const Grouping &asGrouping() const noexcept
     {
         assert(isGrouping());
-        return **std::get_if<11>(&m_value);
+        return unbox(*std::get_if<11>(&m_value));
     }
 
     bool isLink() const noexcept
@@ -239,7 +240,7 @@ class MusicDataChoice final
     const Link &asLink() const noexcept
     {
         assert(isLink());
-        return **std::get_if<12>(&m_value);
+        return unbox(*std::get_if<12>(&m_value));
     }
 
     bool isBookmark() const noexcept
@@ -251,22 +252,15 @@ class MusicDataChoice final
     const Bookmark &asBookmark() const noexcept
     {
         assert(isBookmark());
-        return **std::get_if<13>(&m_value);
+        return unbox(*std::get_if<13>(&m_value));
     }
 
-    bool operator==(const MusicDataChoice &other) const;
-
-    bool operator!=(const MusicDataChoice &other) const
-    {
-        return !(*this == other);
-    }
+    bool operator==(const MusicDataChoice &other) const = default;
 
   private:
-    using Storage = std::variant<std::unique_ptr<Note>, std::unique_ptr<Backup>, std::unique_ptr<Forward>,
-                                 std::unique_ptr<Direction>, std::unique_ptr<Attributes>, std::unique_ptr<Harmony>,
-                                 std::unique_ptr<FiguredBass>, std::unique_ptr<Print>, std::unique_ptr<Sound>,
-                                 std::unique_ptr<Listening>, std::unique_ptr<Barline>, std::unique_ptr<Grouping>,
-                                 std::unique_ptr<Link>, std::unique_ptr<Bookmark>>;
+    using Storage = std::variant<Box<Note>, Box<Backup>, Box<Forward>, Box<Direction>, Box<Attributes>, Box<Harmony>,
+                                 Box<FiguredBass>, Box<Print>, Box<Sound>, Box<Listening>, Box<Barline>, Box<Grouping>,
+                                 Box<Link>, Box<Bookmark>>;
 
     explicit MusicDataChoice(Storage value) : m_value{std::move(value)}
     {

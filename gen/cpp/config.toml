@@ -365,18 +365,25 @@ strategies = ["choice-class"]
 template   = "choice.cpp.tmpl"
 output     = "{pascal}.cpp"
 
-# Measure music-data is the known large-alternative repeated choice: its
-# alternatives are boxed so a by-value variant does not size
-# every slot at the largest alternative. Which types box is this manifest
-# data, not template hardcode.
+# Choices that occur often and whose alternatives differ a lot in size: a
+# by-value variant would size every instance at the largest alternative (a
+# staccato would cost as much as a tuplet), so their single alternatives are
+# boxed. Repeated alternatives are vectors and stay in place. Which types box
+# is this manifest data, not template hardcode; only the header differs.
 [[render.type]]
-types    = ["music-data-choice"]
+types    = [
+    "articulations-choice", "direction-type-choice", "music-data-choice",
+    "notations-choice", "technical-choice",
+]
 template = "choice_boxed.h.tmpl"
 output   = "{pascal}.h"
 
 [[render.type]]
-types    = ["music-data-choice"]
-template = "choice_boxed.cpp.tmpl"
+types    = [
+    "articulations-choice", "direction-type-choice", "music-data-choice",
+    "notations-choice", "technical-choice",
+]
+template = "choice.cpp.tmpl"
 output   = "{pascal}.cpp"
 
 # ---- once-per-target outputs --------------------------------------------- #

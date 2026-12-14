@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/Box.h"
 #include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/Arpeggiate.h"
 #include "mx/core/generated/Articulations.h"
@@ -36,6 +37,11 @@ class ParseContext;
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class NotationsChoice final
 {
   public:
@@ -89,7 +95,7 @@ class NotationsChoice final
     const Tied &asTied() const noexcept
     {
         assert(isTied());
-        return *std::get_if<0>(&m_value);
+        return unbox(*std::get_if<0>(&m_value));
     }
 
     bool isSlur() const noexcept
@@ -101,7 +107,7 @@ class NotationsChoice final
     const Slur &asSlur() const noexcept
     {
         assert(isSlur());
-        return *std::get_if<1>(&m_value);
+        return unbox(*std::get_if<1>(&m_value));
     }
 
     bool isTuplet() const noexcept
@@ -113,7 +119,7 @@ class NotationsChoice final
     const Tuplet &asTuplet() const noexcept
     {
         assert(isTuplet());
-        return *std::get_if<2>(&m_value);
+        return unbox(*std::get_if<2>(&m_value));
     }
 
     bool isGlissando() const noexcept
@@ -125,7 +131,7 @@ class NotationsChoice final
     const Glissando &asGlissando() const noexcept
     {
         assert(isGlissando());
-        return *std::get_if<3>(&m_value);
+        return unbox(*std::get_if<3>(&m_value));
     }
 
     bool isSlide() const noexcept
@@ -137,7 +143,7 @@ class NotationsChoice final
     const Slide &asSlide() const noexcept
     {
         assert(isSlide());
-        return *std::get_if<4>(&m_value);
+        return unbox(*std::get_if<4>(&m_value));
     }
 
     bool isOrnaments() const noexcept
@@ -149,7 +155,7 @@ class NotationsChoice final
     const Ornaments &asOrnaments() const noexcept
     {
         assert(isOrnaments());
-        return *std::get_if<5>(&m_value);
+        return unbox(*std::get_if<5>(&m_value));
     }
 
     bool isTechnical() const noexcept
@@ -161,7 +167,7 @@ class NotationsChoice final
     const Technical &asTechnical() const noexcept
     {
         assert(isTechnical());
-        return *std::get_if<6>(&m_value);
+        return unbox(*std::get_if<6>(&m_value));
     }
 
     bool isArticulations() const noexcept
@@ -173,7 +179,7 @@ class NotationsChoice final
     const Articulations &asArticulations() const noexcept
     {
         assert(isArticulations());
-        return *std::get_if<7>(&m_value);
+        return unbox(*std::get_if<7>(&m_value));
     }
 
     bool isDynamics() const noexcept
@@ -185,7 +191,7 @@ class NotationsChoice final
     const Dynamics &asDynamics() const noexcept
     {
         assert(isDynamics());
-        return *std::get_if<8>(&m_value);
+        return unbox(*std::get_if<8>(&m_value));
     }
 
     bool isFermata() const noexcept
@@ -197,7 +203,7 @@ class NotationsChoice final
     const Fermata &asFermata() const noexcept
     {
         assert(isFermata());
-        return *std::get_if<9>(&m_value);
+        return unbox(*std::get_if<9>(&m_value));
     }
 
     bool isArpeggiate() const noexcept
@@ -209,7 +215,7 @@ class NotationsChoice final
     const Arpeggiate &asArpeggiate() const noexcept
     {
         assert(isArpeggiate());
-        return *std::get_if<10>(&m_value);
+        return unbox(*std::get_if<10>(&m_value));
     }
 
     bool isNonArpeggiate() const noexcept
@@ -221,7 +227,7 @@ class NotationsChoice final
     const NonArpeggiate &asNonArpeggiate() const noexcept
     {
         assert(isNonArpeggiate());
-        return *std::get_if<11>(&m_value);
+        return unbox(*std::get_if<11>(&m_value));
     }
 
     bool isAccidentalMark() const noexcept
@@ -233,7 +239,7 @@ class NotationsChoice final
     const AccidentalMark &asAccidentalMark() const noexcept
     {
         assert(isAccidentalMark());
-        return *std::get_if<12>(&m_value);
+        return unbox(*std::get_if<12>(&m_value));
     }
 
     bool isOtherNotation() const noexcept
@@ -245,14 +251,15 @@ class NotationsChoice final
     const OtherNotation &asOtherNotation() const noexcept
     {
         assert(isOtherNotation());
-        return *std::get_if<13>(&m_value);
+        return unbox(*std::get_if<13>(&m_value));
     }
 
     bool operator==(const NotationsChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Tied, Slur, Tuplet, Glissando, Slide, Ornaments, Technical, Articulations, Dynamics,
-                                 Fermata, Arpeggiate, NonArpeggiate, AccidentalMark, OtherNotation>;
+    using Storage = std::variant<Box<Tied>, Box<Slur>, Box<Tuplet>, Box<Glissando>, Box<Slide>, Box<Ornaments>,
+                                 Box<Technical>, Box<Articulations>, Box<Dynamics>, Box<Fermata>, Box<Arpeggiate>,
+                                 Box<NonArpeggiate>, Box<AccidentalMark>, Box<OtherNotation>>;
 
     explicit NotationsChoice(Storage value) : m_value{std::move(value)}
     {

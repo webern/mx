@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/Box.h"
 #include "mx/core/generated/Arrow.h"
 #include "mx/core/generated/Bend.h"
 #include "mx/core/generated/EmptyPlacement.h"
@@ -38,6 +39,11 @@ class ParseContext;
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
+///
+/// Each single alternative is stored in a Box, on the heap. The
+/// alternatives differ a lot in size and the choice is used often, so
+/// storing them inline would make every instance as large as the largest
+/// alternative.
 class TechnicalChoice final
 {
   public:
@@ -125,7 +131,7 @@ class TechnicalChoice final
     const EmptyPlacement &asUpBow() const noexcept
     {
         assert(isUpBow());
-        return *std::get_if<0>(&m_value);
+        return unbox(*std::get_if<0>(&m_value));
     }
 
     bool isDownBow() const noexcept
@@ -137,7 +143,7 @@ class TechnicalChoice final
     const EmptyPlacement &asDownBow() const noexcept
     {
         assert(isDownBow());
-        return *std::get_if<1>(&m_value);
+        return unbox(*std::get_if<1>(&m_value));
     }
 
     bool isHarmonic() const noexcept
@@ -149,7 +155,7 @@ class TechnicalChoice final
     const Harmonic &asHarmonic() const noexcept
     {
         assert(isHarmonic());
-        return *std::get_if<2>(&m_value);
+        return unbox(*std::get_if<2>(&m_value));
     }
 
     bool isOpenString() const noexcept
@@ -161,7 +167,7 @@ class TechnicalChoice final
     const EmptyPlacement &asOpenString() const noexcept
     {
         assert(isOpenString());
-        return *std::get_if<3>(&m_value);
+        return unbox(*std::get_if<3>(&m_value));
     }
 
     bool isThumbPosition() const noexcept
@@ -173,7 +179,7 @@ class TechnicalChoice final
     const EmptyPlacement &asThumbPosition() const noexcept
     {
         assert(isThumbPosition());
-        return *std::get_if<4>(&m_value);
+        return unbox(*std::get_if<4>(&m_value));
     }
 
     bool isFingering() const noexcept
@@ -185,7 +191,7 @@ class TechnicalChoice final
     const Fingering &asFingering() const noexcept
     {
         assert(isFingering());
-        return *std::get_if<5>(&m_value);
+        return unbox(*std::get_if<5>(&m_value));
     }
 
     bool isPluck() const noexcept
@@ -197,7 +203,7 @@ class TechnicalChoice final
     const PlacementText &asPluck() const noexcept
     {
         assert(isPluck());
-        return *std::get_if<6>(&m_value);
+        return unbox(*std::get_if<6>(&m_value));
     }
 
     bool isDoubleTongue() const noexcept
@@ -209,7 +215,7 @@ class TechnicalChoice final
     const EmptyPlacement &asDoubleTongue() const noexcept
     {
         assert(isDoubleTongue());
-        return *std::get_if<7>(&m_value);
+        return unbox(*std::get_if<7>(&m_value));
     }
 
     bool isTripleTongue() const noexcept
@@ -221,7 +227,7 @@ class TechnicalChoice final
     const EmptyPlacement &asTripleTongue() const noexcept
     {
         assert(isTripleTongue());
-        return *std::get_if<8>(&m_value);
+        return unbox(*std::get_if<8>(&m_value));
     }
 
     bool isStopped() const noexcept
@@ -233,7 +239,7 @@ class TechnicalChoice final
     const EmptyPlacementSmufl &asStopped() const noexcept
     {
         assert(isStopped());
-        return *std::get_if<9>(&m_value);
+        return unbox(*std::get_if<9>(&m_value));
     }
 
     bool isSnapPizzicato() const noexcept
@@ -245,7 +251,7 @@ class TechnicalChoice final
     const EmptyPlacement &asSnapPizzicato() const noexcept
     {
         assert(isSnapPizzicato());
-        return *std::get_if<10>(&m_value);
+        return unbox(*std::get_if<10>(&m_value));
     }
 
     bool isFret() const noexcept
@@ -257,7 +263,7 @@ class TechnicalChoice final
     const Fret &asFret() const noexcept
     {
         assert(isFret());
-        return *std::get_if<11>(&m_value);
+        return unbox(*std::get_if<11>(&m_value));
     }
 
     bool isString() const noexcept
@@ -269,7 +275,7 @@ class TechnicalChoice final
     const String &asString() const noexcept
     {
         assert(isString());
-        return *std::get_if<12>(&m_value);
+        return unbox(*std::get_if<12>(&m_value));
     }
 
     bool isHammerOn() const noexcept
@@ -281,7 +287,7 @@ class TechnicalChoice final
     const HammerOnPullOff &asHammerOn() const noexcept
     {
         assert(isHammerOn());
-        return *std::get_if<13>(&m_value);
+        return unbox(*std::get_if<13>(&m_value));
     }
 
     bool isPullOff() const noexcept
@@ -293,7 +299,7 @@ class TechnicalChoice final
     const HammerOnPullOff &asPullOff() const noexcept
     {
         assert(isPullOff());
-        return *std::get_if<14>(&m_value);
+        return unbox(*std::get_if<14>(&m_value));
     }
 
     bool isBend() const noexcept
@@ -305,7 +311,7 @@ class TechnicalChoice final
     const Bend &asBend() const noexcept
     {
         assert(isBend());
-        return *std::get_if<15>(&m_value);
+        return unbox(*std::get_if<15>(&m_value));
     }
 
     bool isTap() const noexcept
@@ -317,7 +323,7 @@ class TechnicalChoice final
     const Tap &asTap() const noexcept
     {
         assert(isTap());
-        return *std::get_if<16>(&m_value);
+        return unbox(*std::get_if<16>(&m_value));
     }
 
     bool isHeel() const noexcept
@@ -329,7 +335,7 @@ class TechnicalChoice final
     const HeelToe &asHeel() const noexcept
     {
         assert(isHeel());
-        return *std::get_if<17>(&m_value);
+        return unbox(*std::get_if<17>(&m_value));
     }
 
     bool isToe() const noexcept
@@ -341,7 +347,7 @@ class TechnicalChoice final
     const HeelToe &asToe() const noexcept
     {
         assert(isToe());
-        return *std::get_if<18>(&m_value);
+        return unbox(*std::get_if<18>(&m_value));
     }
 
     bool isFingernails() const noexcept
@@ -353,7 +359,7 @@ class TechnicalChoice final
     const EmptyPlacement &asFingernails() const noexcept
     {
         assert(isFingernails());
-        return *std::get_if<19>(&m_value);
+        return unbox(*std::get_if<19>(&m_value));
     }
 
     bool isHole() const noexcept
@@ -365,7 +371,7 @@ class TechnicalChoice final
     const Hole &asHole() const noexcept
     {
         assert(isHole());
-        return *std::get_if<20>(&m_value);
+        return unbox(*std::get_if<20>(&m_value));
     }
 
     bool isArrow() const noexcept
@@ -377,7 +383,7 @@ class TechnicalChoice final
     const Arrow &asArrow() const noexcept
     {
         assert(isArrow());
-        return *std::get_if<21>(&m_value);
+        return unbox(*std::get_if<21>(&m_value));
     }
 
     bool isHandbell() const noexcept
@@ -389,7 +395,7 @@ class TechnicalChoice final
     const Handbell &asHandbell() const noexcept
     {
         assert(isHandbell());
-        return *std::get_if<22>(&m_value);
+        return unbox(*std::get_if<22>(&m_value));
     }
 
     bool isBrassBend() const noexcept
@@ -401,7 +407,7 @@ class TechnicalChoice final
     const EmptyPlacement &asBrassBend() const noexcept
     {
         assert(isBrassBend());
-        return *std::get_if<23>(&m_value);
+        return unbox(*std::get_if<23>(&m_value));
     }
 
     bool isFlip() const noexcept
@@ -413,7 +419,7 @@ class TechnicalChoice final
     const EmptyPlacement &asFlip() const noexcept
     {
         assert(isFlip());
-        return *std::get_if<24>(&m_value);
+        return unbox(*std::get_if<24>(&m_value));
     }
 
     bool isSmear() const noexcept
@@ -425,7 +431,7 @@ class TechnicalChoice final
     const EmptyPlacement &asSmear() const noexcept
     {
         assert(isSmear());
-        return *std::get_if<25>(&m_value);
+        return unbox(*std::get_if<25>(&m_value));
     }
 
     bool isOpen() const noexcept
@@ -437,7 +443,7 @@ class TechnicalChoice final
     const EmptyPlacementSmufl &asOpen() const noexcept
     {
         assert(isOpen());
-        return *std::get_if<26>(&m_value);
+        return unbox(*std::get_if<26>(&m_value));
     }
 
     bool isHalfMuted() const noexcept
@@ -449,7 +455,7 @@ class TechnicalChoice final
     const EmptyPlacementSmufl &asHalfMuted() const noexcept
     {
         assert(isHalfMuted());
-        return *std::get_if<27>(&m_value);
+        return unbox(*std::get_if<27>(&m_value));
     }
 
     bool isHarmonMute() const noexcept
@@ -461,7 +467,7 @@ class TechnicalChoice final
     const HarmonMute &asHarmonMute() const noexcept
     {
         assert(isHarmonMute());
-        return *std::get_if<28>(&m_value);
+        return unbox(*std::get_if<28>(&m_value));
     }
 
     bool isGolpe() const noexcept
@@ -473,7 +479,7 @@ class TechnicalChoice final
     const EmptyPlacement &asGolpe() const noexcept
     {
         assert(isGolpe());
-        return *std::get_if<29>(&m_value);
+        return unbox(*std::get_if<29>(&m_value));
     }
 
     bool isOtherTechnical() const noexcept
@@ -485,18 +491,20 @@ class TechnicalChoice final
     const OtherPlacementText &asOtherTechnical() const noexcept
     {
         assert(isOtherTechnical());
-        return *std::get_if<30>(&m_value);
+        return unbox(*std::get_if<30>(&m_value));
     }
 
     bool operator==(const TechnicalChoice &other) const = default;
 
   private:
     using Storage =
-        std::variant<EmptyPlacement, EmptyPlacement, Harmonic, EmptyPlacement, EmptyPlacement, Fingering, PlacementText,
-                     EmptyPlacement, EmptyPlacement, EmptyPlacementSmufl, EmptyPlacement, Fret, String, HammerOnPullOff,
-                     HammerOnPullOff, Bend, Tap, HeelToe, HeelToe, EmptyPlacement, Hole, Arrow, Handbell,
-                     EmptyPlacement, EmptyPlacement, EmptyPlacement, EmptyPlacementSmufl, EmptyPlacementSmufl,
-                     HarmonMute, EmptyPlacement, OtherPlacementText>;
+        std::variant<Box<EmptyPlacement>, Box<EmptyPlacement>, Box<Harmonic>, Box<EmptyPlacement>, Box<EmptyPlacement>,
+                     Box<Fingering>, Box<PlacementText>, Box<EmptyPlacement>, Box<EmptyPlacement>,
+                     Box<EmptyPlacementSmufl>, Box<EmptyPlacement>, Box<Fret>, Box<String>, Box<HammerOnPullOff>,
+                     Box<HammerOnPullOff>, Box<Bend>, Box<Tap>, Box<HeelToe>, Box<HeelToe>, Box<EmptyPlacement>,
+                     Box<Hole>, Box<Arrow>, Box<Handbell>, Box<EmptyPlacement>, Box<EmptyPlacement>,
+                     Box<EmptyPlacement>, Box<EmptyPlacementSmufl>, Box<EmptyPlacementSmufl>, Box<HarmonMute>,
+                     Box<EmptyPlacement>, Box<OtherPlacementText>>;
 
     explicit TechnicalChoice(Storage value) : m_value{std::move(value)}
     {
