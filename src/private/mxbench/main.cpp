@@ -9,6 +9,7 @@
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/GeneratedScore.h"
 #include "mxbench/InstructionCounter.h"
+#include "mxbench/Json.h"
 #include "mxbench/Profile.h"
 #include "mxbench/SelfTest.h"
 #include "mxbench/Steps.h"
@@ -34,6 +35,14 @@
 namespace mxbench
 {
 
+// What mxbench exits with. A run that measured everything it could, but
+// in which a file could not be loaded or a step did not succeed, exits with
+// kMainExitFailures after it has printed its table and written its results,
+// so a script can tell it apart from a run that could not start.
+constexpr int kMainExitError = 1;
+constexpr int kMainExitUsage = 2;
+constexpr int kMainExitFailures = 3;
+
 constexpr const char *kMainUsage = R"(usage: mxbench [command] [options]
 
 commands:
@@ -55,10 +64,19 @@ run and list options:
                        the size of the generated score
   --no-generated       leave the generated score out
   --instructions       also count instructions, where the processor allows it
+  --commit SHA         the commit to record, instead of the one mxbench was
+                       built from; for builds where git did not work
   --output FILE        write the results as JSON
 
 profile options:
   --step S --file F [--loop N] [--alloc-stacks] [--output-dir D] [--data-dir D]
+
+-h or --help after any command prints this message.
+
+exit status: 0 when every step on every file succeeded, 1 when the run could
+not start or its results could not be written, 2 for a mistake in the
+options, and 3 when a file could not be loaded or a step failed or was
+skipped; the table and the results file are still written then.
 )";
 
 struct MainRunOptions
@@ -71,7 +89,9 @@ struct MainRunOptions
     GeneratedScoreParameters generated;
     bool includeGenerated = true;
     bool instructions = false;
+    std::string commit;
     std::string output;
+    bool help = false;
 };
 
 bool mainParseCount(const std::string &text, int minimum, int &out)
@@ -84,6 +104,24 @@ bool mainParseCount(const std::string &text, int minimum, int &out)
     }
     out = value;
     return true;
+}
+
+// The name a file goes by in a run and its results. A generated score's
+// name is written out in full (canonicalGeneratedScoreName). Returns
+// nothing, with a reason in error, when a generated score's name is not
+// valid.
+std::optional<std::string> mainCanonicalSubjectName(const std::string &name, std::string &error)
+{
+    if (!isGeneratedScoreName(name))
+    {
+        return name;
+    }
+    auto canonical = canonicalGeneratedScoreName(name);
+    if (!canonical)
+    {
+        error = "'" + name + "' is not a valid generated score name; expected generated:parts=P,measures=M";
+    }
+    return canonical;
 }
 
 bool mainParseRunOptions(const std::vector<std::string> &arguments, MainRunOptions &options, std::string &error)
@@ -122,12 +160,17 @@ bool mainParseRunOptions(const std::vector<std::string> &arguments, MainRunOptio
             {
                 return false;
             }
-            if (isGeneratedScoreName(text) && !parseGeneratedScoreName(text))
+            const auto name = mainCanonicalSubjectName(text, error);
+            if (!name)
             {
-                error = "'" + text + "' is not a valid generated score name; expected generated:parts=P,measures=M";
                 return false;
             }
-            options.files.push_back(text);
+            if (std::find(options.files.begin(), options.files.end(), *name) != options.files.end())
+            {
+                error = "--file names '" + *name + "' more than once";
+                return false;
+            }
+            options.files.push_back(*name);
         }
         else if (argument == "--step")
         {
@@ -180,12 +223,29 @@ bool mainParseRunOptions(const std::vector<std::string> &arguments, MainRunOptio
         {
             options.instructions = true;
         }
+        else if (argument == "--commit")
+        {
+            if (!value(options.commit))
+            {
+                return false;
+            }
+            if (options.commit.empty())
+            {
+                error = "--commit needs a value";
+                return false;
+            }
+        }
         else if (argument == "--output")
         {
             if (!value(options.output))
             {
                 return false;
             }
+        }
+        else if (argument == "-h" || argument == "--help")
+        {
+            options.help = true;
+            return true;
         }
         else
         {
@@ -221,7 +281,8 @@ bool mainReadBenchSet(const std::string &path, std::vector<std::string> &files, 
 }
 
 // The files a run measures: the ones named with --file, or else the bench
-// set followed by the generated score.
+// set followed by the generated score. A file named twice is an error,
+// because its results could not be told apart.
 bool mainSubjectNames(const MainRunOptions &options, std::vector<std::string> &names, std::string &error)
 {
     if (!options.files.empty())
@@ -229,13 +290,36 @@ bool mainSubjectNames(const MainRunOptions &options, std::vector<std::string> &n
         names = options.files;
         return true;
     }
-    if (!mainReadBenchSet(options.benchSet, names, error))
+    std::vector<std::string> listed;
+    if (!mainReadBenchSet(options.benchSet, listed, error))
     {
         return false;
     }
+    for (const std::string &entry : listed)
+    {
+        const auto name = mainCanonicalSubjectName(entry, error);
+        if (!name)
+        {
+            error = "the bench set '" + options.benchSet + "': " + error;
+            return false;
+        }
+        if (std::find(names.begin(), names.end(), *name) != names.end())
+        {
+            error = "the bench set '" + options.benchSet + "' names '" + *name + "' more than once";
+            return false;
+        }
+        names.push_back(*name);
+    }
     if (options.includeGenerated)
     {
-        names.push_back(generatedScoreName(options.generated));
+        const std::string generated = generatedScoreName(options.generated);
+        if (std::find(names.begin(), names.end(), generated) != names.end())
+        {
+            error = "the bench set '" + options.benchSet + "' names '" + generated +
+                    "', which the run adds anyway; run with --no-generated";
+            return false;
+        }
+        names.push_back(generated);
     }
     return true;
 }
@@ -303,6 +387,13 @@ MainToolchain mainToolchain()
     return toolchain;
 }
 
+// The commit to record: the one given with --commit, or else the one the
+// build found with git.
+std::string mainCommit(const MainRunOptions &options)
+{
+    return options.commit.empty() ? std::string{mx::core::gitSha} : options.commit;
+}
+
 std::string mainBuildType()
 {
     const std::string buildType = MXBENCH_BUILD_TYPE;
@@ -352,45 +443,6 @@ std::string mainPadRight(const std::string &text, std::size_t width)
 std::string mainPadLeft(const std::string &text, std::size_t width)
 {
     return text.size() >= width ? text : std::string(width - text.size(), ' ') + text;
-}
-
-std::string mainJsonString(const std::string &text)
-{
-    std::string out = "\"";
-    for (const char c : text)
-    {
-        switch (c)
-        {
-        case '"':
-            out += "\\\"";
-            break;
-        case '\\':
-            out += "\\\\";
-            break;
-        case '\n':
-            out += "\\n";
-            break;
-        case '\r':
-            out += "\\r";
-            break;
-        case '\t':
-            out += "\\t";
-            break;
-        default:
-            if (static_cast<unsigned char>(c) < 0x20)
-            {
-                char escaped[8];
-                std::snprintf(escaped, sizeof escaped, "\\u%04x", static_cast<unsigned>(c));
-                out += escaped;
-            }
-            else
-            {
-                out += c;
-            }
-        }
-    }
-    out += '"';
-    return out;
 }
 
 template <typename Number> std::string mainJsonNumber(const std::optional<Number> &value)
@@ -460,15 +512,15 @@ bool mainWriteResults(const std::string &path, const MainRunOptions &options, bo
     }
     out << "{\n";
     out << "  \"format\": 1,\n";
-    out << "  \"commit\": " << mainJsonString(mx::core::gitSha) << ",\n";
+    out << "  \"commit\": " << jsonString(mainCommit(options)) << ",\n";
     out << "  \"toolchain\": {\n";
-    out << "    \"compiler\": " << mainJsonString(toolchain.compiler) << ",\n";
-    out << "    \"compilerVersion\": " << mainJsonString(toolchain.compilerVersion) << ",\n";
-    out << "    \"standardLibrary\": " << mainJsonString(toolchain.standardLibrary) << ",\n";
-    out << "    \"standardLibraryVersion\": " << mainJsonString(toolchain.standardLibraryVersion) << "\n";
+    out << "    \"compiler\": " << jsonString(toolchain.compiler) << ",\n";
+    out << "    \"compilerVersion\": " << jsonString(toolchain.compilerVersion) << ",\n";
+    out << "    \"standardLibrary\": " << jsonString(toolchain.standardLibrary) << ",\n";
+    out << "    \"standardLibraryVersion\": " << jsonString(toolchain.standardLibraryVersion) << "\n";
     out << "  },\n";
-    out << "  \"buildType\": " << mainJsonString(mainBuildType()) << ",\n";
-    out << "  \"xmlBackend\": " << mainJsonString(xmlBackendName()) << ",\n";
+    out << "  \"buildType\": " << jsonString(mainBuildType()) << ",\n";
+    out << "  \"xmlBackend\": " << jsonString(xmlBackendName()) << ",\n";
     out << "  \"xmlTreeCounted\": " << (xmlTreeCounted ? "true" : "false") << ",\n";
     out << "  \"instructionsCounted\": " << (instructionsCounted ? "true" : "false") << ",\n";
     out << "  \"repeat\": " << options.repeat << ",\n";
@@ -480,10 +532,10 @@ bool mainWriteResults(const std::string &path, const MainRunOptions &options, bo
         const bool ok = m.status == StepStatus::ok;
         const auto metric = [ok](auto value) { return ok ? std::to_string(value) : std::string{"null"}; };
         out << (i == 0 ? "\n" : ",\n");
-        out << "    {\"file\": " << mainJsonString(record.file) << ", \"bytes\": " << record.bytes
-            << ", \"step\": " << mainJsonString(std::string{stepName(record.step)})
-            << ", \"status\": " << mainJsonString(std::string{stepStatusName(m.status)})
-            << ", \"error\": " << (ok ? std::string{"null"} : mainJsonString(m.error))
+        out << "    {\"file\": " << jsonString(record.file) << ", \"bytes\": " << record.bytes
+            << ", \"step\": " << jsonString(std::string{stepName(record.step)})
+            << ", \"status\": " << jsonString(std::string{stepStatusName(m.status)})
+            << ", \"error\": " << (ok ? std::string{"null"} : jsonString(m.error))
             << ", \"allocations\": " << metric(m.allocations.allocations)
             << ", \"allocatedBytes\": " << metric(m.allocations.allocatedBytes)
             << ", \"peakLiveBytes\": " << metric(m.allocations.peakLiveBytes)
@@ -508,7 +560,7 @@ int mainList(const MainRunOptions &options)
     if (!mainSubjectNames(options, names, error))
     {
         std::cerr << "mxbench: " << error << '\n';
-        return 1;
+        return kMainExitError;
     }
     std::cout << "steps:\n";
     for (const StepId step : mainSelectedSteps(options))
@@ -530,7 +582,7 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
     if (!mainSubjectNames(options, names, error))
     {
         std::cerr << "mxbench: " << error << '\n';
-        return 1;
+        return kMainExitError;
     }
     const std::vector<StepId> steps = mainSelectedSteps(options);
 
@@ -553,7 +605,7 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
     const MainToolchain toolchain = mainToolchain();
     std::cout << "toolchain: " << toolchain.compiler << ' ' << toolchain.compilerVersion << ", "
               << toolchain.standardLibrary << ' ' << toolchain.standardLibraryVersion << ", " << mainBuildType() << ", "
-              << xmlBackendName() << " XML backend, commit " << mx::core::gitSha << "\n\n";
+              << xmlBackendName() << " XML backend, commit " << mainCommit(options) << "\n\n";
 
     std::size_t fileWidth = 0;
     for (const std::string &name : names)
@@ -564,12 +616,18 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
     table.printHeader();
 
     std::vector<MainRecord> records;
-    int failures = 0;
+    // What went wrong, one line each, for the summary on stderr.
+    std::vector<std::string> problems;
+    int skipped = 0;
     for (const std::string &name : names)
     {
         Subject subject;
         std::string loadError;
         const bool loaded = loadSubject(name, options.dataDir, subject, loadError);
+        if (!loaded)
+        {
+            problems.push_back(name + ": " + loadError);
+        }
         for (const StepId step : steps)
         {
             MainRecord record;
@@ -586,29 +644,46 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
                 const PreparedStep prepared = PreparedStep::prepare(step, subject);
                 record.measurement = measureStep(prepared, options.repeat, instructionCounter.get());
             }
-            if (record.measurement.status != StepStatus::ok)
+            if (loaded && record.measurement.status == StepStatus::failed)
             {
-                ++failures;
+                problems.push_back(name + " " + std::string{stepName(step)} + ": " + record.measurement.error);
+            }
+            else if (record.measurement.status == StepStatus::skipped)
+            {
+                ++skipped;
             }
             table.printRecord(record);
             records.push_back(std::move(record));
         }
     }
 
-    if (failures > 0)
-    {
-        std::cout << '\n' << failures << " step(s) failed or were skipped\n";
-    }
     if (!options.output.empty())
     {
         if (!mainWriteResults(options.output, options, xmlTreeCounted, instructionsCounted, records, error))
         {
             std::cerr << "mxbench: " << error << '\n';
-            return 1;
+            return kMainExitError;
         }
         std::cout << "\nwrote " << options.output << '\n';
     }
-    return 0;
+
+    // A skipped step follows from a failure, which is listed, except when
+    // the step that failed was not selected; then the skip is all there is.
+    if (problems.empty() && skipped == 0)
+    {
+        return 0;
+    }
+    std::cout.flush();
+    std::cerr << "\nmxbench: not everything was measured:\n";
+    for (const std::string &problem : problems)
+    {
+        std::cerr << "  " << problem << '\n';
+    }
+    if (skipped > 0)
+    {
+        std::cerr << "  " << skipped << " step(s) skipped because a step they need failed; the table says which\n";
+    }
+    return kMainExitFailures;
 }
 
 int mainDispatch(int argc, char **argv)
@@ -618,25 +693,31 @@ int mainDispatch(int argc, char **argv)
     const bool xmlTreeCounted = installXmlTreeCounting();
 
     std::vector<std::string> arguments{argv + 1, argv + argc};
+    // An argument that starts with '-' is an option of the default command.
     std::string command = "run";
-    if (!arguments.empty() && arguments.front().rfind("--", 0) != 0)
+    if (!arguments.empty() && arguments.front().rfind("-", 0) != 0)
     {
         command = arguments.front();
         arguments.erase(arguments.begin());
     }
 
     std::string error;
-    if (command == "help" || command == "-h")
+    if (command == "help")
     {
         std::cout << kMainUsage;
         return 0;
     }
     if (command == "selftest")
     {
+        if (arguments.size() == 1 && (arguments.front() == "-h" || arguments.front() == "--help"))
+        {
+            std::cout << kMainUsage;
+            return 0;
+        }
         if (!arguments.empty())
         {
             std::cerr << "mxbench: selftest takes no options\n";
-            return 2;
+            return kMainExitUsage;
         }
         return runSelfTest();
     }
@@ -646,7 +727,12 @@ int mainDispatch(int argc, char **argv)
         if (!parseProfileOptions(arguments, profileOptions, error))
         {
             std::cerr << "mxbench: " << error << "\n\n" << kMainUsage;
-            return 2;
+            return kMainExitUsage;
+        }
+        if (profileOptions.help)
+        {
+            std::cout << kMainUsage;
+            return 0;
         }
         return runProfile(profileOptions);
     }
@@ -656,12 +742,17 @@ int mainDispatch(int argc, char **argv)
         if (!mainParseRunOptions(arguments, options, error))
         {
             std::cerr << "mxbench: " << error << "\n\n" << kMainUsage;
-            return 2;
+            return kMainExitUsage;
+        }
+        if (options.help)
+        {
+            std::cout << kMainUsage;
+            return 0;
         }
         return command == "run" ? mainRun(options, xmlTreeCounted) : mainList(options);
     }
     std::cerr << "mxbench: unknown command '" << command << "'\n\n" << kMainUsage;
-    return 2;
+    return kMainExitUsage;
 }
 
 } // namespace mxbench

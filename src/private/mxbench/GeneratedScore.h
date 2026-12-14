@@ -44,6 +44,12 @@ bool isGeneratedScoreName(std::string_view name);
 // one, or when its parameters are not valid.
 std::optional<GeneratedScoreParameters> parseGeneratedScoreName(std::string_view name);
 
+// The name generatedScoreName gives the score that name names, so that
+// "generated:measures=10" and "generated:parts=33,measures=10", which are the
+// same score, get the same name. Returns nothing when name is not a valid
+// generated score name.
+std::optional<std::string> canonicalGeneratedScoreName(std::string_view name);
+
 // Reads the text after "generated:", or the value of --generate, such as
 // "parts=33,measures=1200". A parameter that is not given keeps its value from
 // base. Returns nothing when the text has an unknown key, a value that is

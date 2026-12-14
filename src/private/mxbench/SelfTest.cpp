@@ -10,6 +10,7 @@
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/AllocationStacks.h"
 #include "mxbench/GeneratedScore.h"
+#include "mxbench/Json.h"
 #include "mxbench/Steps.h"
 
 #include <cstdint>
@@ -644,6 +645,35 @@ void selfTestAllocationStacks(SelfTestReport &report)
                  "recording the same read twice writes the same stacks");
 }
 
+// Checks of what goes into a results file: names, which a run must not
+// repeat, and strings, which must always make valid JSON.
+void selfTestResultsText(SelfTestReport &report)
+{
+    const auto measuresOnly = canonicalGeneratedScoreName("generated:measures=10");
+    const auto full = canonicalGeneratedScoreName("generated:parts=33,measures=10");
+    const auto reordered = canonicalGeneratedScoreName("generated:measures=10,parts=33");
+    report.check(measuresOnly && full && reordered && *measuresOnly == "generated:parts=33,measures=10" &&
+                     *full == *measuresOnly && *reordered == *measuresOnly,
+                 "names of the same generated score are written the same way");
+    report.check(!canonicalGeneratedScoreName("generated:parts=0") && !canonicalGeneratedScoreName("generated:"),
+                 "a generated score name that is not valid has no canonical name");
+
+    report.check(jsonString("plain") == "\"plain\"", "a plain string is quoted");
+    report.check(jsonString("a\"b\\c\n\x01") == "\"a\\\"b\\\\c\\n\\u0001\"",
+                 "quotes, backslashes and control characters are escaped");
+    // é (2 bytes), € (3 bytes) and the G clef (4 bytes) are valid UTF-8.
+    const std::string valid = "\xC3\xA9 \xE2\x82\xAC \xF0\x9D\x84\x9E";
+    report.check(jsonString(valid) == "\"" + valid + "\"", "valid UTF-8 is kept as it is");
+    // A Latin-1 é, a lone continuation byte, an overlong '/', a surrogate, a
+    // code point past U+10FFFF and a sequence cut short at the end.
+    report.check(jsonString("caf\xE9") == "\"caf\\ufffd\"", "a byte that is not UTF-8 becomes U+FFFD");
+    report.check(jsonString("\x80") == "\"\\ufffd\"" && jsonString("\xC0\xAF") == "\"\\ufffd\\ufffd\"" &&
+                     jsonString("\xED\xA0\x80") == "\"\\ufffd\\ufffd\\ufffd\"" &&
+                     jsonString("\xF4\x90\x80\x80") == "\"\\ufffd\\ufffd\\ufffd\\ufffd\"" &&
+                     jsonString("a\xE2\x82") == "\"a\\ufffd\\ufffd\"",
+                 "stray, overlong, surrogate, too large and cut-short sequences become U+FFFD");
+}
+
 int runSelfTest()
 {
     const bool xmlTreeCounted = installXmlTreeCounting();
@@ -655,6 +685,7 @@ int runSelfTest()
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
     selfTestGeneratedScore(report);
     selfTestAllocationStacks(report);
+    selfTestResultsText(report);
 
     if (report.failures() > 0)
     {

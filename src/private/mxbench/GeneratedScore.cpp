@@ -1533,6 +1533,16 @@ std::optional<GeneratedScoreParameters> parseGeneratedScoreName(std::string_view
     return parseGeneratedScoreParameters(name.substr(kGeneratedScorePrefix.size()), GeneratedScoreParameters{});
 }
 
+std::optional<std::string> canonicalGeneratedScoreName(std::string_view name)
+{
+    const auto parameters = parseGeneratedScoreName(name);
+    if (!parameters)
+    {
+        return std::nullopt;
+    }
+    return generatedScoreName(*parameters);
+}
+
 std::optional<GeneratedScoreParameters> parseGeneratedScoreParameters(std::string_view text,
                                                                       const GeneratedScoreParameters &base)
 {

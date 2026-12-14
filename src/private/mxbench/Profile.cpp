@@ -90,6 +90,11 @@ bool parseProfileOptions(const std::vector<std::string> &arguments, ProfileOptio
                 return false;
             }
         }
+        else if (argument == "-h" || argument == "--help")
+        {
+            options.help = true;
+            return true;
+        }
         else
         {
             error = "unknown option '" + argument + "' for profile";

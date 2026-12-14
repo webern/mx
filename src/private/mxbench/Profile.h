@@ -33,6 +33,9 @@ struct ProfileOptions
 
     // Where the corpus files are.
     std::string dataDir = "data";
+
+    // -h or --help was given: print the usage and do nothing else.
+    bool help = false;
 };
 
 // Reads the arguments that follow `mxbench profile`. Returns false, with a
