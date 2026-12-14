@@ -593,16 +593,82 @@ def command_flame(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
 # One frame of a sample's call chain in `perf script` output: an address, the symbol with its
 # offset, and the module in parentheses, such as
 #     55d4c3a2b1c0 mx::core::parse(mx::xml::Document const&)+0x20 (/build/mxbench)
-PERF_FRAME = re.compile(r"^\s+([0-9a-fA-F]+)\s+(.*?)\s+\(([^()]*)\)\s*$")
+# The symbol can hold parentheses and spaces, and so can the module: "(/build/mxbench (deleted))"
+# when the binary was rebuilt after recording. The module is the balanced group at the end.
+PERF_ADDRESS = re.compile(r"^\s+([0-9a-fA-F]+)\s+(.*)$")
 PERF_OFFSET = re.compile(r"\+0x[0-9a-fA-F]+$")
+# perf's demangler marks a copy GCC made of a function, such as " [clone .isra.0]".
+PERF_CLONE = re.compile(r" \[clone [^\]]*\]")
+# The same copies under their symbol names, such as "foo.constprop.0" or "foo.part.0.cold".
+CLONE_SUFFIX = re.compile(r"(?:\.(?:constprop|isra|part|lto_priv|cold)\.[0-9]+|\.cold)+$")
+# Operators whose names hold '<', '>' or a space, and decltype, make a name's shape unclear.
+RETURN_TYPE_UNCLEAR = ("operator<", "operator>", "operator-", "decltype")
+ANONYMOUS_NAMESPACE = "(anonymous namespace)"
+
+
+def without_return_type(name: str) -> str:
+    """Drops the return type from a demangled name.
+
+    The demangled name of a function template's instance starts with its return type, as in
+    "void std::vector<int>::push_back<int>(int&&)", and a flame graph box too narrow for the whole
+    name would show only "void". Names whose shape is not the plain one are returned as they are.
+    mxbench does the same for allocation stacks (AllocationStacks.cpp).
+    """
+    if any(text in name for text in RETURN_TYPE_UNCLEAR):
+        return name
+    depth = 0
+    last_space = -1
+    i = 0
+    while i < len(name):
+        c = name[i]
+        if c == "(" and depth == 0:
+            if name.startswith(ANONYMOUS_NAMESPACE, i):
+                i += len(ANONYMOUS_NAMESPACE)
+                continue
+            # The parameter list. A space right before it means the name is nested in a function
+            # pointer's declarator.
+            if last_space < 0 or name[i - 1] == " " or "operator" in name[:last_space]:
+                return name
+            return name[last_space + 1 :]
+        if c in "<([{":
+            depth += 1
+        elif c in ">)]}":
+            if depth == 0:
+                return name
+            depth -= 1
+        elif c == " " and depth == 0:
+            last_space = i
+        i += 1
+    return name
+
+
+def perf_frame(line: str) -> Optional[tuple[str, str]]:
+    """The symbol and the module of one frame line, or None when the line is not a frame."""
+    match = PERF_ADDRESS.match(line)
+    if not match:
+        return None
+    rest = match.group(2).rstrip()
+    if not rest.endswith(")"):
+        return None
+    depth = 0
+    for i in range(len(rest) - 1, -1, -1):
+        if rest[i] == ")":
+            depth += 1
+        elif rest[i] == "(":
+            depth -= 1
+            if depth == 0:
+                return rest[:i].rstrip(), rest[i + 1 : -1]
+    return None
 
 
 def perf_frame_name(symbol: str, module: str) -> str:
     symbol = PERF_OFFSET.sub("", symbol.strip())
     if not symbol or symbol == "[unknown]":
         # The module stays the same from run to run; the address does not.
-        return f"[{os.path.basename(module) or 'unknown'}]"
-    return symbol.replace(";", ",")
+        module = os.path.basename(module) or "unknown"
+        return module if module.startswith("[") and module.endswith("]") else f"[{module}]"
+    symbol = CLONE_SUFFIX.sub("", PERF_CLONE.sub("", symbol))
+    return without_return_type(symbol).replace(";", ",")
 
 
 def fold_perf(lines) -> dict[tuple[str, ...], int]:
@@ -610,7 +676,9 @@ def fold_perf(lines) -> dict[tuple[str, ...], int]:
 
     A block is a header line (the command, thread, time and event) followed by its call chain,
     leaf first, one indented frame per line, and ends at a blank line. The frames below main are
-    left out when main is in the chain.
+    left out when main is in the chain. Frames perf could not name are named after their module,
+    and a run of them in the same module, such as a call chain through the kernel, becomes one
+    frame.
     """
     stacks: dict[tuple[str, ...], int] = {}
     frames: list[str] = []
@@ -638,9 +706,11 @@ def fold_perf(lines) -> dict[tuple[str, ...], int]:
             finish()
             in_sample = True
             continue
-        match = PERF_FRAME.match(line)
-        if match and in_sample:
-            frames.append(perf_frame_name(match.group(2), match.group(3)))
+        frame = perf_frame(line)
+        if frame and in_sample:
+            name = perf_frame_name(*frame)
+            if not (frames and name == frames[-1] and name.startswith("[")):
+                frames.append(name)
     finish()
     return stacks
 

@@ -415,6 +415,94 @@ mxbench 41213 12345.680901:     250000 cycles:u:
 """
 
 
+# Five samples of real `perf script` output (perf 7.0, Ubuntu, GCC 14) from
+# `perf record -e cpu-clock -g` on `mxbench profile --step api-read`, with the binary's path
+# shortened. The first four were printed with --no-inline: an allocation through a GCC clone, a
+# system call that ends in kernel frames perf could not name, a function template whose name starts
+# with its return type, and a sample from program startup, before main. The last was printed
+# without --no-inline, so it has inlined frames, whose module is "inlined".
+PERF_SCRIPT_REAL = """\
+mxbench   74085  8170.553904:     250000 cpu-clock: 
+\t    559889216baf mxbench::countedAllocate(unsigned long, unsigned long)+0xf (/work/build/bench/profile-build/mxbench)
+\t    55988937e6f4 mx::impl::MeasureCursor::operator=(mx::impl::MeasureCursor const&) [clone .isra.0]+0xa84 (/work/build/bench/profile-build/mxbench)
+\t    55988937ee67 mx::impl::MeasureReader::MeasureReader(mx::core::PartwiseMeasure const&, mx::impl::MeasureCursor const&, mx::impl::MeasureCursor const&, mx::impl::DiagnosticsContext)+0x3d7 (/work/build/bench/profile-build/mxbench)
+\t    55988935ead2 mx::impl::PartReader::getPartData()+0x5f2 (/work/build/bench/profile-build/mxbench)
+\t    5598892f2f19 mx::impl::ScoreReader::getScoreData() const+0xe39 (/work/build/bench/profile-build/mxbench)
+\t    5598892b85ff mx::api::getScore(mx::api::MusicXml const&, mx::api::Diagnostics&)+0xcf (/work/build/bench/profile-build/mxbench)
+\t    5598892b88d8 mx::api::getScore(mx::api::MusicXml const&)+0x58 (/work/build/bench/profile-build/mxbench)
+\t    55988925e8ec mxbench::PreparedStep::run(mxbench::StepInput&, mxbench::StepProbe&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) const+0x2ec (/work/build/bench/profile-build/mxbench)
+\t    55988923e352 mxbench::runProfile(mxbench::ProfileOptions const&)+0x1e2 (/work/build/bench/profile-build/mxbench)
+\t    559889293800 mxbench::mainDispatch(int, char**)+0x5e0 (/work/build/bench/profile-build/mxbench)
+\t    55988920d0d0 main+0x10 (/work/build/bench/profile-build/mxbench)
+\t    76738e62a601 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    76738e62a718 __libc_start_main+0x88 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    559889216a55 _start+0x25 (/work/build/bench/profile-build/mxbench)
+
+mxbench   74085  8170.233636:     250000 cpu-clock: 
+\tffffffffaca16297 [unknown] ([kernel.kallsyms])
+\tffffffffadd1b2f3 [unknown] ([kernel.kallsyms])
+\tffffffffac600bb7 [unknown] ([kernel.kallsyms])
+\t    76738e797e64 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    55988923e2bd mxbench::runProfile(mxbench::ProfileOptions const&)+0x14d (/work/build/bench/profile-build/mxbench)
+\t    559889293800 mxbench::mainDispatch(int, char**)+0x5e0 (/work/build/bench/profile-build/mxbench)
+\t    55988920d0d0 main+0x10 (/work/build/bench/profile-build/mxbench)
+\t    76738e62a601 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    76738e62a718 __libc_start_main+0x88 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    559889216a55 _start+0x25 (/work/build/bench/profile-build/mxbench)
+
+mxbench   74085  8171.367772:     250000 cpu-clock: 
+\t    55988945f7e0 void std::vector<mx::api::WordsChoice, std::allocator<mx::api::WordsChoice> >::_M_realloc_append<mx::api::WordsData>(mx::api::WordsData&&)+0x0 (/work/build/bench/profile-build/mxbench)
+\t    55988945d2f2 mx::impl::DirectionReader::parseValues()+0x62 (/work/build/bench/profile-build/mxbench)
+\t    55988945e105 mx::impl::DirectionReader::getDirectionData()+0x75 (/work/build/bench/profile-build/mxbench)
+\t    55988937f18b mx::impl::MeasureReader::parseDirection(mx::core::Direction const&) const+0xab (/work/build/bench/profile-build/mxbench)
+\t    559889386526 mx::impl::MeasureReader::parseMusicDataChoice(mx::core::MusicDataChoice const&, mx::core::Note const*, unsigned long) const+0x146 (/work/build/bench/profile-build/mxbench)
+\t    55988938d526 mx::impl::MeasureReader::getMeasureData() const+0x516 (/work/build/bench/profile-build/mxbench)
+\t    55988935eaf9 mx::impl::PartReader::getPartData()+0x619 (/work/build/bench/profile-build/mxbench)
+\t    5598892f2f19 mx::impl::ScoreReader::getScoreData() const+0xe39 (/work/build/bench/profile-build/mxbench)
+\t    5598892b85ff mx::api::getScore(mx::api::MusicXml const&, mx::api::Diagnostics&)+0xcf (/work/build/bench/profile-build/mxbench)
+\t    5598892b88d8 mx::api::getScore(mx::api::MusicXml const&)+0x58 (/work/build/bench/profile-build/mxbench)
+\t    55988925e8ec mxbench::PreparedStep::run(mxbench::StepInput&, mxbench::StepProbe&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) const+0x2ec (/work/build/bench/profile-build/mxbench)
+\t    55988923e429 mxbench::runProfile(mxbench::ProfileOptions const&)+0x2b9 (/work/build/bench/profile-build/mxbench)
+\t    559889293800 mxbench::mainDispatch(int, char**)+0x5e0 (/work/build/bench/profile-build/mxbench)
+\t    55988920d0d0 main+0x10 (/work/build/bench/profile-build/mxbench)
+\t    76738e62a601 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    76738e62a718 __libc_start_main+0x88 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    559889216a55 _start+0x25 (/work/build/bench/profile-build/mxbench)
+
+mxbench   74085  8170.222101:     250000 cpu-clock: 
+\t    76738ee22f12 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+\t    76738ee26501 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+\t    76738ee38543 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+\t    76738ee34d46 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+\t    76738ee36461 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+\t    76738ee352c8 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+
+mxbench   74085  8170.286250:     250000 cpu-clock: 
+\t    76738e797fe7 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    76738eb43f41 std::istream::read(char*, long)+0x61 (/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35)
+\t    5598899b69d4 load_stream_data_seek<char>+0x1b4 (inlined)
+\t    5598899b69d4 load_stream_impl<char>+0x1b4 (inlined)
+\t    5598899b69d4 mxpugi::xml_document::load(std::istream&, unsigned int, mxpugi::xml_encoding)+0x1b4 (/work/build/bench/profile-build/mxbench)
+\t    55988952e403 mx::xml::Backend::load(mxpugi::xml_document&, std::istream&)+0x33 (/work/build/bench/profile-build/mxbench)
+\t    5598892a9d0b mx::api::MusicXml::fromStream(std::istream&, mx::api::Diagnostics&)+0x5b (/work/build/bench/profile-build/mxbench)
+\t    5598892aa198 std::function<void (mx::api::Diagnostic const&)>::~function()+0x58 (inlined)
+\t    5598892aa198 mx::api::Diagnostics::~Diagnostics()+0x58 (inlined)
+\t    5598892aa198 mx::api::MusicXml::fromStream(std::istream&)+0x58 (/work/build/bench/profile-build/mxbench)
+\t    55988925a194 std::variant<mx::api::MusicXml, mx::api::ApiError>::index() const+0x1f4 (inlined)
+\t    55988925a194 mx::api::Result<mx::api::MusicXml>::ok() const+0x1f4 (inlined)
+\t    55988925a194 mx::api::Result<mx::api::MusicXml>::operator bool() const+0x1f4 (inlined)
+\t    55988925a194 mxbench::PreparedStep::prepare(mxbench::StepId, mxbench::Subject const&)::{lambda()#3}::operator()() const+0x1f4 (/work/build/bench/profile-build/mxbench)
+\t    5598892692f4 mxbench::PreparedStep::prepare(mxbench::StepId, mxbench::Subject const&)+0x234 (/work/build/bench/profile-build/mxbench)
+\t    55988923e2d9 mxbench::runProfile(mxbench::ProfileOptions const&)+0x169 (/work/build/bench/profile-build/mxbench)
+\t    559889293800 mxbench::mainDispatch(int, char**)+0x5e0 (/work/build/bench/profile-build/mxbench)
+\t    55988920d0d0 main+0x10 (/work/build/bench/profile-build/mxbench)
+\t    76738e62a601 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    76738e62a718 __libc_start_main+0x88 (/usr/lib/x86_64-linux-gnu/libc.so.6)
+\t    559889216a55 _start+0x25 (/work/build/bench/profile-build/mxbench)
+
+"""
+
+
 class FoldPerfTest(unittest.TestCase):
     def _fold(self, text):
         path = Path(tempfile.mkdtemp()) / "perf.txt"
@@ -464,6 +552,70 @@ class FoldPerfTest(unittest.TestCase):
         _, out, _ = self._fold(PERF_SCRIPT)
         lines = out.splitlines()
         self.assertEqual(lines, sorted(lines))
+
+    def test_real_perf_script_output(self):
+        code, out, err = self._fold(PERF_SCRIPT_REAL)
+        self.assertEqual(code, 0, err)
+        lines = out.splitlines()
+        self.assertEqual(sum(int(line.rpartition(" ")[2]) for line in lines), 5)
+        stacks = [line.rpartition(" ")[0].split(";") for line in lines]
+        self.assertIn(["[ld-linux-x86-64.so.2]"], stacks)
+        by_leaf = {frames[-1]: frames for frames in stacks}
+        allocation = by_leaf["mxbench::countedAllocate(unsigned long, unsigned long)"]
+        self.assertEqual(allocation[0], "main")
+        self.assertEqual(allocation[-2], "mx::impl::MeasureCursor::operator=(mx::impl::MeasureCursor const&)")
+        self.assertEqual(by_leaf["[kernel.kallsyms]"][-2:], ["[libc.so.6]", "[kernel.kallsyms]"])
+        self.assertIn(
+            "std::vector<mx::api::WordsChoice, std::allocator<mx::api::WordsChoice> >"
+            "::_M_realloc_append<mx::api::WordsData>(mx::api::WordsData&&)",
+            by_leaf,
+        )
+        inlined = by_leaf["[libc.so.6]"]
+        self.assertIn("std::function<void (mx::api::Diagnostic const&)>::~function()", inlined)
+        self.assertEqual(inlined[-3:-1], ["load_stream_data_seek<char>", "std::istream::read(char*, long)"])
+        self.assertNotIn("[clone", out)
+        self.assertNotIn("+0x", out)
+
+    def test_module_with_parentheses(self):
+        text = "mxbench 1 1.0: 1 cpu-clock: \n\t 1000 foo()+0x1 (/bin/x (deleted))\n\t 2000 main+0x2 (/bin/x (deleted))\n\n"
+        _, out, _ = self._fold(text)
+        self.assertEqual(out, "main;foo() 1\n")
+
+    def test_clone_suffixes_are_dropped(self):
+        self.assertEqual(bench.perf_frame_name("foo.constprop.0.isra.0+0x4", "/bin/x"), "foo")
+        self.assertEqual(bench.perf_frame_name("bar.part.1.cold+0x4", "/bin/x"), "bar")
+        self.assertEqual(bench.perf_frame_name("mx::f(int) [clone .isra.0] [clone .cold]+0x4", "/bin/x"), "mx::f(int)")
+
+
+class WithoutReturnTypeTest(unittest.TestCase):
+    def test_drops_a_function_templates_return_type(self):
+        cases = {
+            "void mx::foo<int>(int)": "mx::foo<int>(int)",
+            "unsigned long mx::foo<int>(int)": "mx::foo<int>(int)",
+            "std::__1::vector<int, std::__1::allocator<int>> mx::foo<int>(int)": "mx::foo<int>(int)",
+            "void (anonymous namespace)::baz<int>(int)": "(anonymous namespace)::baz<int>(int)",
+            "void mx::A::operator()<int>(int)": "mx::A::operator()<int>(int)",
+            "void std::function<void (int)>::operator()<int>(int) const": "std::function<void (int)>::operator()<int>(int) const",
+        }
+        for name, expected in cases.items():
+            self.assertEqual(bench.without_return_type(name), expected, name)
+
+    def test_keeps_names_that_have_no_return_type_or_an_unclear_shape(self):
+        for name in [
+            "mx::bar(int)",
+            "main",
+            "[libc.so.6]",
+            "operator new(unsigned long)",
+            "mx::A::operator bool()",
+            "void (*mx::qux<int>(int))()",
+            "(anonymous namespace)::baz(int)",
+            "mx::f()::{lambda(int)#1}::operator()(int) const",
+            "bool mx::operator< <int>(mx::A<int> const&, mx::A<int> const&)",
+            "long std::operator-<int*>(std::reverse_iterator<int*> const&)",
+            "decltype (({parm#1}+{parm#2})) mx::add<int>(int, int)",
+            "void mx::f<(1>2)>(int)",
+        ]:
+            self.assertEqual(bench.without_return_type(name), name, name)
 
 
 if __name__ == "__main__":
