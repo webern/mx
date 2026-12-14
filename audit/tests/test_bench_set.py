@@ -9,6 +9,7 @@ Run with: python3 -m unittest audit.tests.test_bench_set
 
 from __future__ import annotations
 
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -114,6 +115,17 @@ class BenchSetTest(unittest.TestCase):
         (self.data / _LARGE_B).unlink()
         with self.assertRaises(ValueError):
             self._select()
+
+    def test_run_reports_a_missing_large_file_in_one_line(self) -> None:
+        (self.data / _LARGE_B).unlink()
+        out = Path(self._tmp.name) / "bench-set.txt"
+        err = io.StringIO()
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr", err):
+            code = bench_set.run(self.data, out)
+        self.assertEqual(code, 1)
+        # The sidecar left behind is warned about first.
+        self.assertEqual(err.getvalue().splitlines()[-1], f"bench-set: large file {_LARGE_B} is not a candidate")
+        self.assertFalse(out.exists())
 
     # --- output ----------------------------------------------------------- #
 

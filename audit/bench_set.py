@@ -145,7 +145,11 @@ def render(picks: list[Pick], large: list[str], cands: list[Candidate]) -> str:
 
 def run(data_root: Path, out_path: Path) -> int:
     cands = candidates(data_root, warn=lambda m: print(m, file=sys.stderr))
-    picks, large = select(cands)
+    try:
+        picks, large = select(cands)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
     out_path.write_text(render(picks, large, cands), encoding="utf-8")
     by_rel = {c.rel: c for c in cands}
     total = sum(by_rel[r].size for r in [p.rel for p in picks] + large)
