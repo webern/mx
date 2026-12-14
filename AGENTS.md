@@ -19,7 +19,7 @@ mx/
   .claude/skills/                <- agent skills; every skill name starts with mx-
   Makefile                       <- top-level build driver
   cmake/                         <- CMake helpers and the backend-pugixml consumer project
-  scripts/                       <- maintenance scripts (vendor_pugixml.py refreshes mxpugi)
+  scripts/                       <- maintenance scripts (vendor_pugixml.py, bench.py for mxbench)
   Dockerfile                     <- mx-sdk image with toolchains and dev tools
   deslag.toml                    <- prose lint config; `make fmt-check` runs deslag
   data/                          <- MusicXML test corpus (large, see data/README.md)
@@ -52,6 +52,22 @@ mx/
 
 `make audit` inventories corpus feature usage (`*.features.xml` sidecars + `data/corpus.xml`,
 checked in; the test suites skip them). See `audit/README.md`.
+
+## Performance (`mxbench`)
+
+`mxbench` (`src/private/mxbench/`, with `scripts/bench.py`) counts what each step of a read and a
+write allocates, and times it. Allocation counts are the same on every run, so they show small
+changes that time cannot. CI does not run it. Use it when a change is meant to make mx faster or
+smaller, natively (`MX_TOOLCHAIN=native`):
+
+1. `make bench` measures every step on the bench set and a generated orchestral score.
+   `ARGS='--file <path> --no-generated'` narrows it to one file.
+2. `make bench-heap STEP=<step> FILE=<path>` draws flame graphs of the step's allocations;
+   `make bench-cpu` does the same for time.
+3. `make bench-compare BASE=<ref>` builds both refs and prints what changed.
+
+`make bench-test` checks the tool itself. `docs/ai/design/mxbench.md` explains the steps and the
+numbers.
 
 ## Build system
 
