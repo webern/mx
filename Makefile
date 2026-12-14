@@ -672,30 +672,37 @@ bench-profile-build:
 BENCH_NEED_STEP_FILE = @test -n '$(STEP)' -a -n '$(FILE)' || \
 	{ echo 'usage: make $@ STEP=<step> FILE=<data/-relative path or generated:parts=P,measures=M>'; exit 1; }
 
-# Still stubbed: mxbench profile --alloc-stacks and scripts/bench.py flame.
+# Allocation counts are the same on every run, so one run of the step is
+# enough for its stacks; ARGS='--loop N' overrides it.
 bench-heap: bench-profile-build
 	$(BENCH_NEED_STEP_FILE)
 	@mkdir -p $(BENCH_PROFILE_OUT)
-	$(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) --alloc-stacks --output-dir $(BENCH_PROFILE_OUT) $(ARGS)
-	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-count.folded $(BENCH_PROFILE_OUT)/heap-count.svg
-	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-bytes.folded $(BENCH_PROFILE_OUT)/heap-bytes.svg
+	$(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) --loop 1 --alloc-stacks --output-dir $(BENCH_PROFILE_OUT) $(ARGS)
+	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-count.folded $(BENCH_PROFILE_OUT)/heap-count.svg \
+		--title 'allocations by count: $(STEP) on $(FILE)' --unit allocations
+	python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/heap-bytes.folded $(BENCH_PROFILE_OUT)/heap-bytes.svg \
+		--title 'allocations by bytes: $(STEP) on $(FILE)' --unit bytes
 	@echo 'wrote $(BENCH_PROFILE_OUT)/heap-count.folded and heap-count.svg'
 	@echo 'wrote $(BENCH_PROFILE_OUT)/heap-bytes.folded and heap-bytes.svg'
 
-# Still stubbed: mxbench profile, and scripts/bench.py fold-perf and flame.
+# samply saves the profile under the output directory, then serves it to the
+# Firefox Profiler in the browser; `samply load` opens it again later.
 bench-cpu: bench-profile-build
 	$(BENCH_NEED_STEP_FILE)
 	@mkdir -p $(BENCH_PROFILE_OUT)
 	@if [ "$$(uname -s)" = Darwin ]; then \
 	  command -v samply >/dev/null 2>&1 || \
-	    { echo 'bench-cpu needs samply: cargo install --locked samply'; exit 1; }; \
-	  samply record -- $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS); \
+	    { echo 'bench-cpu needs samply: cargo install --locked samply (or see https://github.com/mstange/samply)'; exit 1; }; \
+	  samply record --output $(BENCH_PROFILE_OUT)/cpu.samply.json -- \
+	    $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS) && \
+	  echo 'wrote $(BENCH_PROFILE_OUT)/cpu.samply.json; open it again with: samply load $(BENCH_PROFILE_OUT)/cpu.samply.json'; \
 	else \
 	  command -v perf >/dev/null 2>&1 || \
-	    { echo 'bench-cpu needs perf: install linux-perf or linux-tools for your kernel'; exit 1; }; \
+	    { echo 'bench-cpu needs perf: install linux-perf (Debian) or linux-tools-$$(uname -r) (Ubuntu)'; exit 1; }; \
 	  perf record -g -o $(BENCH_PROFILE_OUT)/perf.data -- $(BENCH_PROFILE_BIN) profile $(BENCH_PROFILE_ARGS) $(ARGS) && \
 	  perf script -i $(BENCH_PROFILE_OUT)/perf.data | python3 -I scripts/bench.py fold-perf > $(BENCH_PROFILE_OUT)/cpu.folded && \
-	  python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/cpu.folded $(BENCH_PROFILE_OUT)/cpu.svg && \
+	  python3 -I scripts/bench.py flame $(BENCH_PROFILE_OUT)/cpu.folded $(BENCH_PROFILE_OUT)/cpu.svg \
+	    --title 'CPU samples: $(STEP) on $(FILE)' --unit samples && \
 	  echo 'wrote $(BENCH_PROFILE_OUT)/cpu.folded and cpu.svg'; \
 	fi
 
