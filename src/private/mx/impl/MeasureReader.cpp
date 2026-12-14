@@ -172,17 +172,9 @@ int MeasureReader::figuredBassStaffIndex(const MeasureCursor &cursor, const api:
 MeasureReader::MeasureReader(const core::PartwiseMeasure &inPartwiseMeasureRef, const MeasureCursor &cursor,
                              const MeasureCursor &previousMeasureCursor, DiagnosticsContext diagnostics)
     : myMutex{}, myPartwiseMeasure{inPartwiseMeasureRef}, myConverter{}, myDiagnostics{diagnostics}, myOutMeasureData{},
-      myCurrentCursor{cursor}, myPreviousMeasureCursor{previousMeasureCursor}, myHistory{}, myCrossStaffHomes{},
+      myCurrentCursor{cursor}, myPreviousMeasureCursor{previousMeasureCursor}, myCrossStaffHomes{},
       myPreviousNoteBucketStaffIndex{-1}, myVoiceGroups{}, myNextVoiceBucket{0}
 {
-    HistoryRecord initialCursorRecord;
-    initialCursorRecord.amount = 0;
-    initialCursorRecord.reason = "starting position";
-    initialCursorRecord.timeBefore = cursor.tickTimePosition;
-    initialCursorRecord.timeAfter = cursor.tickTimePosition;
-    initialCursorRecord.cursorBefore = cursor;
-    initialCursorRecord.cursorAfter = cursor;
-    myHistory.emplace_back(std::move(initialCursorRecord));
 }
 
 void MeasureReader::addStavesToOutMeasure() const
@@ -423,7 +415,6 @@ void MeasureReader::parseTimeSignature() const
     myOutMeasureData.staffTimeSignatures = staffTimeSignatures;
     myCurrentCursor.timeSignature = std::move(timeSignature);
     myCurrentCursor.staffTimeSignatures = std::move(staffTimeSignatures);
-    advanceTickTimePosition(0, "parseTimeSignature");
 }
 
 // see .h file for explanation of the return value
@@ -452,61 +443,51 @@ std::optional<api::TransposeData> MeasureReader::parseMusicDataChoice(const core
     {
         myCurrentCursor.isBackupInProgress = false;
         parseDirection(mdc.asDirection());
-        advanceTickTimePosition(0, "parseDirection");
     }
     else if (mdc.isAttributes())
     {
         myCurrentCursor.isBackupInProgress = false;
         transpose = parseAttributes(mdc.asAttributes());
-        advanceTickTimePosition(0, "parseAttributes");
     }
     else if (mdc.isHarmony())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseHarmony(mdc.asHarmony());
-        advanceTickTimePosition(0, "parseHarmony");
     }
     else if (mdc.isFiguredBass())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseFiguredBass(mdc.asFiguredBass(), nextNotePtr);
-        advanceTickTimePosition(0, "parseFiguredBass");
     }
     else if (mdc.isPrint())
     {
         myCurrentCursor.isBackupInProgress = false;
         parsePrint(mdc.asPrint());
-        advanceTickTimePosition(0, "parsePrint");
     }
     else if (mdc.isSound())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseSound(mdc.asSound());
-        advanceTickTimePosition(0, "parseSound");
     }
     else if (mdc.isBarline())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseBarline(mdc.asBarline());
-        advanceTickTimePosition(0, "parseBarline");
     }
     else if (mdc.isGrouping())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseGrouping(mdc.asGrouping());
-        advanceTickTimePosition(0, "parseGrouping");
     }
     else if (mdc.isLink())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseLink(mdc.asLink());
-        advanceTickTimePosition(0, "parseLink");
     }
     else if (mdc.isBookmark())
     {
         myCurrentCursor.isBackupInProgress = false;
         parseBookmark(mdc.asBookmark());
-        advanceTickTimePosition(0, "parseBookmark");
     }
     // isListening() — not handled, silently skip
 
@@ -587,7 +568,7 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
 
     if (!isThisNotePartOfAChord || !isNextNotePartOfAChord)
     {
-        advanceTickTimePosition(noteData.durationData.durationTimeTicks, "note");
+        advanceTickTimePosition(noteData.durationData.durationTimeTicks);
     }
 
     MX_ASSERT(bucketStaffIndex >= 0);
@@ -955,12 +936,12 @@ void MeasureReader::parseBackup(const core::Backup &inMxBackup) const
     reportRoundedDuration("backup", static_cast<double>(inMxBackup.duration().value().value()),
                           measureLocation(myCurrentCursor));
     const int backupAmount = myCurrentCursor.convertDurationToGlobalTickScale(inMxBackup.duration());
-    advanceTickTimePosition(-1 * backupAmount, "backup");
+    advanceTickTimePosition(-1 * backupAmount);
 
     if (myCurrentCursor.tickTimePosition < 0)
     {
         auto problemAmount = myCurrentCursor.tickTimePosition * -1;
-        advanceTickTimePosition(problemAmount, "correct backup negative error");
+        advanceTickTimePosition(problemAmount);
         myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted,
                              measureLocation(myCurrentCursor),
                              "backup moves before the start of the measure; using the measure start");
@@ -980,7 +961,7 @@ void MeasureReader::parseForward(const core::Forward &inMxForward) const
     reportRoundedDuration("forward", static_cast<double>(inMxForward.duration().value().value()),
                           measureLocation(myCurrentCursor));
     const int forwardAmount = myCurrentCursor.convertDurationToGlobalTickScale(inMxForward.duration());
-    advanceTickTimePosition(forwardAmount, "forward");
+    advanceTickTimePosition(forwardAmount);
 }
 
 void MeasureReader::parseDirection(const core::Direction &inDirection) const
@@ -1961,19 +1942,9 @@ int MeasureReader::getUserRequestedVoiceNumber(const api::VoiceData &voiceData) 
     return voiceData.notes.front().userRequestedVoiceNumber;
 }
 
-void MeasureReader::advanceTickTimePosition(int amount, std::string reason) const
+void MeasureReader::advanceTickTimePosition(int amount) const
 {
-    HistoryRecord record;
-    record.reason = std::move(reason);
-    record.amount = amount;
-    record.timeBefore = myCurrentCursor.tickTimePosition;
-    record.cursorBefore = myCurrentCursor;
     myCurrentCursor.tickTimePosition += amount;
-    record.cursorAfter = myCurrentCursor;
-    record.timeAfter = myCurrentCursor.tickTimePosition;
-
-    myHistory.push_back(record);
-    //            std::cout << record.reason << std::endl;
 }
 
 void MeasureReader::reportRoundedDuration(const char *element, double duration, api::Location location) const
