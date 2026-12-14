@@ -239,6 +239,15 @@ bool allocationStacksWriteFile(const std::string &path, const std::map<std::stri
 
 bool startAllocationStacks(std::string &)
 {
+    // glibc's backtrace loads libgcc_s the first time it is called, and
+    // that allocates. Called here first, outside any measurement, so the
+    // first recorded allocation does not pay for it.
+    static const bool warmedUp = [] {
+        void *frames[1];
+        ::backtrace(frames, 1);
+        return true;
+    }();
+    (void)warmedUp;
     setAllocationObserver(allocationStacksObserve);
     return true;
 }
