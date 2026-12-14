@@ -160,6 +160,7 @@ src/private/mxbench/
   InstructionCounter.*   reads the processor's instruction counter (Linux, macOS)
   Steps.*                one function per step and operation
   Profile.*              the profiling mode's loop
+  Json.*                 writes the results file's strings and numbers
   Callgrind.h            Callgrind's client requests, or nothing without Valgrind's header
   SelfTest.*             checks of the counter, the steps and the stacks against exact values
   GeneratedScore.*       builds the generated ScoreData
@@ -201,7 +202,9 @@ times (default 5), and their median is reported.
 Every step gets a fresh copy of its input, made outside the measurement. For example, `api-write`
 gets a `ScoreData` produced by `getScore` before the scope starts, and moves it into `fromScore`.
 
-A failed step is recorded with its error, and the steps that need its output as skipped.
+A failed step is recorded with its error, and the steps that need its output as skipped. The run
+still prints its table and writes its results file, then exits with status 3, so a file that
+stops loading is noticed.
 
 ### The generated score
 
@@ -225,12 +228,14 @@ A run writes one JSON file: a header with the commit (from `gitSha` in `mx/core/
 toolchain (from `__clang_version__`, `__GNUC__`, `_LIBCPP_VERSION`, `__GLIBCXX__`), the build
 type, the XML backend, `xmlTreeCounted`, `instructionsCounted` and `repeat`, then one record per
 file and step with its status and the six metrics. A metric that was not measured is `null`.
+`--commit SHA` sets the recorded commit where the build cannot ask git, as in `mx-sdk`.
 
 ### Comparing runs
 
 `scripts/bench.py compare BEFORE.json AFTER.json` matches results by file and step, prints each
 metric's change sorted by peak live bytes, and totals each step. It refuses results whose
-toolchain, build type or XML backend differ, unless given `--force`.
+toolchain, build type or XML backend differ, unless given `--force`. Records that failed or are
+missing on one side are listed apart from the comparison.
 
 ### Choosing the bench set
 
@@ -312,14 +317,17 @@ instructions around each counted step, natively:
 | macOS | the `kperf` framework (`kpc_get_thread_counters`), loaded with `dlopen` | root |
 
 Docker's default seccomp profile refuses `perf_event_open`, so instructions are counted in native
-runs only. On macOS the event is looked up by name in the system's event database and placed on a
+runs only, and `SUDO=1` is refused with `MX_TOOLCHAIN=docker`. A read that the kernel could not
+complete is recorded as `null`, not as zero. On an Intel processor with two kinds of core that
+can happen when the thread moves between them; `taskset` avoids it. On macOS the event is looked up by name in the system's event database and placed on a
 configurable counter, because only those can be limited to user mode.
 
 `kperf` is a private Apple framework, the same one Instruments uses for its CPU Counters. Apple does
 not publish a header for it, so `InstructionCounter.cpp` declares the few functions it calls and loads them
 at run time. If the framework, a function or the permission is missing, the run carries on
 without the metric, the results file records `"instructionsCounted": false`, and `mxbench` prints
-why. `make bench` passes `--instructions` and runs `mxbench` with `sudo` when `SUDO=1` is given.
+why. Counting takes the counters for the whole machine while it runs, so `mxbench` hands them
+back when it exits, including when it is interrupted. `make bench` passes `--instructions` and runs `mxbench` with `sudo` when `SUDO=1` is given.
 
 Hardware counts are repeatable to within a small fraction of a percent, not exactly: interrupts and
 page faults add a little. They also depend on the instruction set, so, like allocation counts,
