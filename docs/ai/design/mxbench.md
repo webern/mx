@@ -267,10 +267,15 @@ At exit the stacks are symbolized with `dladdr` and `abi::__cxa_demangle`, and w
 folded-stacks files, one weighted by count and one by bytes, with the counter's frames and those
 below `main` trimmed. Counts are the same on every run, so `make bench-heap` loops once.
 
-Profiles use a separate `RelWithDebInfo` build with `-fno-omit-frame-pointer`. On Linux `mxbench` also links with `-rdynamic`, so `dladdr` can name its functions.
-Inlined functions appear as their callers, as they run in the build users run. A function
-`dladdr` cannot name, which on Linux includes those with internal linkage, appears as its module
-and offset.
+Profiles use a separate `RelWithDebInfo` build with `-fno-omit-frame-pointer`. On Linux `dladdr`
+sees only exported functions, so `mxbench` names the frames inside its own executable from the
+executable's full symbol table, which it reads from `/proc/self/exe`. `dladdr` remains for shared
+libraries and for a stripped binary, where a function it cannot name appears as its module and
+offset.
+
+Inlined functions appear as their callers, as they run in the build users run. The copies of a
+function that GCC makes when it specializes one are counted as that function, and a template's
+name is written without its return type, so the box in the flame graph starts with the name.
 
 Flame graphs are drawn by `scripts/bench.py flame IN.folded OUT.svg`, a small self-contained
 renderer, so no tool needs to be installed. The folded files also open in speedscope.
@@ -281,11 +286,11 @@ profiler:
 | Platform | Profiler | Output |
 |---|---|---|
 | macOS | `samply record` | saves the profile and opens it in the Firefox Profiler, which draws the flame graph |
-| Linux | `perf record -g` | `perf script` output folded by `scripts/bench.py`, then drawn as an SVG |
+| Linux | `perf record -g` | `perf script --no-inline` output folded by `scripts/bench.py`, then drawn as an SVG |
 
-If the profiler is missing, the target prints how to install it. In `mx-sdk`, `perf` usually needs
-the host to allow it (`perf_event_paranoid`), so `make bench-cpu` is meant to run natively; `make
-bench-heap` runs anywhere.
+If the profiler is missing, the target prints how to install it. `perf` needs
+`kernel.perf_event_paranoid` at 2 or lower, or `SUDO=1`, and the `mx-sdk` image does not carry it,
+so `make bench-cpu` is meant to run natively; `make bench-heap` runs anywhere.
 
 A CPU profile finds hot functions; it does not measure a change. `make bench-compare` does.
 

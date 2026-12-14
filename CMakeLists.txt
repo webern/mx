@@ -364,8 +364,9 @@ endif()
 # mxbench: measures what each step of reading and writing allocates, and how
 # long it takes (docs/ai/design/mxbench.md). It replaces the global operator
 # new and delete in its own executable, so the mx library is not changed.
-# ENABLE_EXPORTS links with -rdynamic on Linux, so that dladdr can name
-# mxbench's functions in allocation stacks.
+# ENABLE_EXPORTS links with -rdynamic on Linux, so that dladdr can still name
+# mxbench's exported functions in allocation stacks when the binary is
+# stripped. An unstripped binary's names come from its own symbol table.
 if(MX_BENCH)
     message(STATUS "${PROJECT_NAME}: MX_BENCH=ON: building mxbench")
     file(GLOB SRC_MXBENCH ${PRIVATE_DIR}/mxbench/*.cpp ${PRIVATE_DIR}/mxbench/*.h)
