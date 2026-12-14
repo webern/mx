@@ -139,8 +139,9 @@ InstructionCounter::InstructionCounter() : m_platform{std::make_unique<Instructi
     // the other kind the event is not running, which shows up as a running
     // time shorter than the enabled time, and stop gives no count. So on
     // such a machine whether a step gets a count depends on where the
-    // scheduler put the thread. mxbench does not pin the thread to a core to
-    // avoid this; restrict it from outside, with taskset, if it matters.
+    // scheduler put the thread. mxbench does not tie the thread to one kind
+    // of core itself; run it under taskset, with the CPUs of one kind, if it
+    // matters.
     const long fd = syscall(SYS_perf_event_open, &attributes, 0, -1, -1, PERF_FLAG_FD_CLOEXEC);
     if (fd < 0)
     {
