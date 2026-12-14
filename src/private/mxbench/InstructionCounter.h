@@ -5,10 +5,14 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 
 namespace mxbench
 {
+
+// The open counter, which looks different on each platform.
+struct InstructionCounterPlatform;
 
 // Reads the processor's count of instructions retired in user mode by the
 // calling thread: perf_event_open on Linux, the kperf framework on macOS.
@@ -39,6 +43,7 @@ class InstructionCounter
   private:
     bool m_available = false;
     std::string m_unavailableReason;
+    std::unique_ptr<InstructionCounterPlatform> m_platform;
 };
 
 } // namespace mxbench

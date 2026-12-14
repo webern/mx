@@ -235,6 +235,11 @@ def compare(before: dict, after: dict, metrics: list[str], sort_metric: str, fil
     out.append(f"commits: {before.get('commit', '?')} -> {after.get('commit', '?')}")
     if not (before.get("xmlTreeCounted") and after.get("xmlTreeCounted")):
         out.append("the XML tree's allocations are not counted in at least one run")
+    runs = (("before", before), ("after", after))
+    uncounted = [label for label, results in runs if not results.get("instructionsCounted")]
+    if len(uncounted) == 1 or (uncounted and "instructions" in metrics):
+        why = "neither run counted them" if len(uncounted) == 2 else f"the {uncounted[0]} run did not count them"
+        out.append(f"instructions are not compared: {why}")
     out.append(f"sorted by the change in {METRIC_TITLES[sort_metric]}")
     out.append("")
 

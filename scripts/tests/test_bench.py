@@ -172,7 +172,12 @@ class CompareTest(unittest.TestCase):
         self.assertIn("instructions", out)
         self.assertIn("1,000 -> 1,000 (+0.0%)", out)
         _, out, _ = self._run("compare", counted, uncounted)
+        self.assertIn("instructions are not compared: the after run did not count them", out)
+        self.assertNotIn("1,000", out)
+        _, out, _ = self._run("compare", uncounted, uncounted)
         self.assertNotIn("instructions", out)
+        _, out, _ = self._run("compare", uncounted, uncounted, "--metric", "instr")
+        self.assertIn("instructions are not compared: neither run counted them", out)
 
     def test_failed_and_missing_records_are_listed_apart(self):
         before = self._write(
