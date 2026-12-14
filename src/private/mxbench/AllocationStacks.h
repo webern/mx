@@ -5,6 +5,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 namespace mxbench
 {
@@ -29,5 +30,11 @@ void stopAllocationStacks();
 // frames and the frames below main are trimmed. The table is emptied.
 // Returns false, with a reason in error, when a file cannot be written.
 bool writeAllocationStacks(const std::string &countPath, const std::string &bytesPath, std::string &error);
+
+// The name a symbol is written under in the folded stacks: demangled, with
+// the suffix of a compiler-made copy of a function removed, so the copy
+// counts as the function, and without the return type that the demangled
+// name of a function template's instance starts with.
+std::string allocationStacksFunctionName(std::string_view symbol);
 
 } // namespace mxbench

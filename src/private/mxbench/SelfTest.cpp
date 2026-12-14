@@ -434,11 +434,19 @@ void selfTestGeneratedScore(SelfTestReport &report)
 // --- allocation stacks --------------------------------------------------------
 
 // The stacks checks look for these two by name, so the compiler must keep
-// them as real functions: noinline, and the outer one does work after the
-// call so that the call is not turned into a jump.
+// them as real functions: not inlined, and the outer one does work after the
+// call so that the call is not turned into a jump. GCC's noipa also keeps it
+// from making specialized copies of them or folding them together, which
+// would change the frames the checks expect. Clang does not have noipa.
+#if defined(__GNUC__) && !defined(__clang__)
+#define MXBENCH_SELFTEST_KEPT_FUNCTION [[gnu::noinline, gnu::noipa]]
+#else
+#define MXBENCH_SELFTEST_KEPT_FUNCTION [[gnu::noinline]]
+#endif
+
 volatile int gSelfTestStacksCalls = 0;
 
-[[gnu::noinline]] void selfTestStacksAllocate(int count, std::size_t size)
+MXBENCH_SELFTEST_KEPT_FUNCTION void selfTestStacksAllocate(int count, std::size_t size)
 {
     for (int i = 0; i < count; ++i)
     {
@@ -446,7 +454,7 @@ volatile int gSelfTestStacksCalls = 0;
     }
 }
 
-[[gnu::noinline]] void selfTestStacksOuter(int count, std::size_t size)
+MXBENCH_SELFTEST_KEPT_FUNCTION void selfTestStacksOuter(int count, std::size_t size)
 {
     selfTestStacksAllocate(count, size);
     gSelfTestStacksCalls = gSelfTestStacksCalls + 1;
@@ -548,10 +556,32 @@ std::uint64_t selfTestFoldedSum(const std::vector<SelfTestFoldedLine> &lines)
     return sum;
 }
 
+// How symbols become the names in the folded stacks.
+void selfTestFunctionNames(SelfTestReport &report)
+{
+    report.check(allocationStacksFunctionName("_ZN2mx3barEi") == "mx::bar(int)", "a mangled name is demangled");
+    report.check(allocationStacksFunctionName("_ZN2mx3barEi.constprop.0") == "mx::bar(int)" &&
+                     allocationStacksFunctionName("_ZN2mx3barEi.isra.0.cold") == "mx::bar(int)" &&
+                     allocationStacksFunctionName("_ZN2mx3barEi.part.1") == "mx::bar(int)" &&
+                     allocationStacksFunctionName("_ZN2mx3barEi.lto_priv.0") == "mx::bar(int)" &&
+                     allocationStacksFunctionName("main.cold") == "main",
+                 "a compiler-made copy of a function has the function's name");
+    report.check(allocationStacksFunctionName("_ZN2mx3fooIiEEvT_") == "mx::foo<int>(int)" &&
+                     allocationStacksFunctionName("_ZN2mx3fooIiEEmT_") == "mx::foo<int>(int)" &&
+                     allocationStacksFunctionName("_ZN12_GLOBAL__N_13bazIiEEvT_") ==
+                         "(anonymous namespace)::baz<int>(int)" &&
+                     allocationStacksFunctionName("_ZN2mx1AclIiEEvT_") == "mx::A::operator()<int>(int)",
+                 "a function template's return type is dropped");
+    report.check(allocationStacksFunctionName("_Znwm") == "operator new(unsigned long)" &&
+                     allocationStacksFunctionName("_ZN2mx1AcvbEv") == "mx::A::operator bool()" &&
+                     allocationStacksFunctionName("_ZN2mx3quxIiEEPFvvET_") == "void (*mx::qux<int>(int))()" &&
+                     allocationStacksFunctionName("mxbench+0x1f") == "mxbench+0x1f",
+                 "names with spaces that are not return types are kept whole");
+}
+
 // These checks name functions, so they need symbols. The selftest runs on
-// the Release build: the two functions above are noinline and have external
-// linkage, so dladdr can name them there too (on Linux because mxbench is
-// linked with ENABLE_EXPORTS).
+// the Release build, which keeps them: on Linux mxbench reads its own
+// symbol table, and on macOS dladdr finds them.
 void selfTestAllocationStacks(SelfTestReport &report)
 {
     std::vector<SelfTestFoldedLine> counts;
@@ -684,6 +714,7 @@ int runSelfTest()
     selfTestStepsRepeat(report, "selftest-score");
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
     selfTestGeneratedScore(report);
+    selfTestFunctionNames(report);
     selfTestAllocationStacks(report);
     selfTestResultsText(report);
 
