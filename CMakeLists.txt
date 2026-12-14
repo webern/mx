@@ -35,6 +35,11 @@ option(MX_API "Build the mx::api/mx::impl product library and its tests." ON)
 
 option(MX_COVERAGE "Instrument the build for gcov coverage (GCC/Clang only)." OFF)
 
+option(MX_BENCH "Build mxbench, the performance measurement tool (needs MX_API)." OFF)
+if(MX_BENCH AND NOT MX_API)
+    message(FATAL_ERROR "MX_BENCH=ON needs MX_API=ON: mxbench measures the mx library.")
+endif()
+
 # Which XML library sits behind the mx::xml seam (docs/ai/design/xml-backend.md).
 #   vendored  mx's private copy of pugixml, compiled under the mxpugi namespace.
 #             Always the default; nothing to install and no pugi:: symbol.
@@ -353,4 +358,22 @@ if(MX_API)
     target_include_directories(mxtest-api-roundtrip PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest-api-roundtrip mx mxpugi ${CMAKE_THREAD_LIBS_INIT})
 
+endif()
+
+
+# mxbench: measures what each step of reading and writing allocates, and how
+# long it takes (docs/ai/design/mxbench.md). It replaces the global operator
+# new and delete in its own executable, so the mx library is not changed.
+# ENABLE_EXPORTS links with -rdynamic on Linux, so that dladdr can name
+# mxbench's functions in allocation stacks.
+if(MX_BENCH)
+    message(STATUS "${PROJECT_NAME}: MX_BENCH=ON: building mxbench")
+    file(GLOB SRC_MXBENCH ${PRIVATE_DIR}/mxbench/*.cpp ${PRIVATE_DIR}/mxbench/*.h)
+    add_executable(mxbench ${SRC_MXBENCH})
+    target_include_directories(mxbench PRIVATE ${PRIVATE_DIR})
+    target_compile_definitions(mxbench PRIVATE
+        "MXBENCH_XML_BACKEND=\"${MX_XML_BACKEND}\""
+        "MXBENCH_BUILD_TYPE=\"$<CONFIG>\"")
+    target_link_libraries(mxbench mx ${CMAKE_DL_LIBS})
+    set_target_properties(mxbench PROPERTIES ENABLE_EXPORTS ON)
 endif()

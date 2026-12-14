@@ -1,0 +1,338 @@
+// MusicXML Class Library
+// Copyright (c) by Matthew James Briggs
+// Distributed under the MIT License
+
+#include "mxbench/SelfTest.h"
+
+#include "mx/xml/Xml.h"
+#include "mxbench/AllocationCounter.h"
+#include "mxbench/GeneratedScore.h"
+#include "mxbench/Steps.h"
+
+#include <cstdint>
+#include <iostream>
+#include <new>
+#include <string>
+
+namespace mxbench
+{
+
+// Pointers are stored here so the compiler cannot remove an allocation and
+// its delete as a pair.
+void *volatile gSelfTestSink = nullptr;
+
+void *selfTestKeep(void *block)
+{
+    gSelfTestSink = block;
+    return block;
+}
+
+// A small score with two parts, chords, beams, a slur and a direction.
+constexpr const char *kSelfTestMusicXml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1"><part-name>Flute</part-name></score-part>
+    <score-part id="P2"><part-name>Piano</part-name></score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>2</divisions>
+        <key><fifths>-1</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>G</sign><line>2</line></clef>
+      </attributes>
+      <direction placement="above">
+        <direction-type><words>Allegro</words></direction-type>
+        <sound tempo="120"/>
+      </direction>
+      <note><pitch><step>F</step><octave>5</octave></pitch><duration>1</duration><type>eighth</type>
+        <beam number="1">begin</beam><notations><slur type="start" number="1"/></notations></note>
+      <note><pitch><step>G</step><octave>5</octave></pitch><duration>1</duration><type>eighth</type>
+        <beam number="1">end</beam><notations><slur type="stop" number="1"/></notations></note>
+      <note><pitch><step>A</step><octave>5</octave></pitch><duration>2</duration><type>quarter</type></note>
+      <note><rest/><duration>4</duration><type>half</type></note>
+    </measure>
+  </part>
+  <part id="P2">
+    <measure number="1">
+      <attributes>
+        <divisions>2</divisions>
+        <key><fifths>-1</fifths></key>
+        <time><beats>4</beats><beat-type>4</beat-type></time>
+        <clef><sign>F</sign><line>4</line></clef>
+      </attributes>
+      <note><pitch><step>F</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>
+      <note><chord/><pitch><step>A</step><octave>3</octave></pitch><duration>8</duration><type>whole</type></note>
+      <note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>8</duration><type>whole</type></note>
+    </measure>
+  </part>
+</score-partwise>
+)";
+
+class SelfTestReport
+{
+  public:
+    void check(bool passed, const std::string &name)
+    {
+        std::cout << (passed ? "pass  " : "FAIL  ") << name << '\n';
+        if (!passed)
+        {
+            ++m_failures;
+        }
+    }
+
+    // Compares every total with what is expected.
+    void checkTotals(const AllocationTotals &actual, const AllocationTotals &expected, const std::string &name)
+    {
+        const bool passed =
+            actual.allocations == expected.allocations && actual.allocatedBytes == expected.allocatedBytes &&
+            actual.peakLiveBytes == expected.peakLiveBytes && actual.retainedBytes == expected.retainedBytes;
+        check(passed, name);
+        if (!passed)
+        {
+            std::cout << "      expected " << describe(expected) << "\n      actual   " << describe(actual) << '\n';
+        }
+    }
+
+    int failures() const
+    {
+        return m_failures;
+    }
+
+    static std::string describe(const AllocationTotals &totals)
+    {
+        return "allocations=" + std::to_string(totals.allocations) +
+               " allocatedBytes=" + std::to_string(totals.allocatedBytes) +
+               " peakLiveBytes=" + std::to_string(totals.peakLiveBytes) +
+               " retainedBytes=" + std::to_string(totals.retainedBytes);
+    }
+
+  private:
+    int m_failures = 0;
+};
+
+AllocationTotals selfTestTotals(std::uint64_t allocations, std::uint64_t allocatedBytes, std::uint64_t peakLiveBytes,
+                                std::int64_t retainedBytes)
+{
+    AllocationTotals totals;
+    totals.allocations = allocations;
+    totals.allocatedBytes = allocatedBytes;
+    totals.peakLiveBytes = peakLiveBytes;
+    totals.retainedBytes = retainedBytes;
+    return totals;
+}
+
+bool selfTestIsAligned(const void *block, std::size_t alignment)
+{
+    return reinterpret_cast<std::uintptr_t>(block) % alignment == 0;
+}
+
+void selfTestCounter(SelfTestReport &report)
+{
+    {
+        AllocationScope scope;
+        void *a = selfTestKeep(::operator new(10));
+        void *b = selfTestKeep(::operator new(20));
+        void *c = selfTestKeep(::operator new(30));
+        ::operator delete(a);
+        const AllocationTotals held = scope.finish();
+        ::operator delete(b, 20);
+        ::operator delete(c);
+        const AllocationTotals freed = scope.finish();
+        report.checkTotals(held, selfTestTotals(3, 60, 60, 50), "three allocations, one freed");
+        report.checkTotals(freed, selfTestTotals(3, 60, 60, 0), "all three freed, sized and unsized");
+    }
+    {
+        AllocationScope scope;
+        void *a = selfTestKeep(::operator new(100));
+        ::operator delete(a);
+        void *b = selfTestKeep(::operator new(50));
+        report.checkTotals(scope.finish(), selfTestTotals(2, 150, 100, 50), "peak is the high-water mark");
+        ::operator delete(b);
+    }
+    {
+        void *before = selfTestKeep(::operator new(1000));
+        AllocationScope scope;
+        ::operator delete(before);
+        report.checkTotals(scope.finish(), selfTestTotals(0, 0, 0, -1000),
+                           "freeing older memory makes retained negative");
+    }
+    {
+        AllocationScope scope;
+        void *a = selfTestKeep(::operator new[](40));
+        void *b = selfTestKeep(::operator new[](24));
+        ::operator delete[](a);
+        ::operator delete[](b, 24);
+        report.checkTotals(scope.finish(), selfTestTotals(2, 64, 64, 0), "array forms");
+    }
+    {
+        AllocationScope scope;
+        void *a = selfTestKeep(::operator new(64, std::align_val_t{64}));
+        void *b = selfTestKeep(::operator new(100, std::align_val_t{4096}));
+        void *c = selfTestKeep(::operator new[](48, std::align_val_t{128}));
+        const bool aligned = selfTestIsAligned(a, 64) && selfTestIsAligned(b, 4096) && selfTestIsAligned(c, 128);
+        const AllocationTotals held = scope.finish();
+        ::operator delete(a, std::align_val_t{64});
+        ::operator delete(b, 100, std::align_val_t{4096});
+        ::operator delete[](c, std::align_val_t{128});
+        const AllocationTotals freed = scope.finish();
+        report.check(aligned, "aligned forms return aligned blocks");
+        report.checkTotals(held, selfTestTotals(3, 212, 212, 212), "aligned forms are counted");
+        report.checkTotals(freed, selfTestTotals(3, 212, 212, 0), "aligned deletes, sized and unsized");
+    }
+    {
+        AllocationScope scope;
+        void *a = selfTestKeep(::operator new(32, std::nothrow));
+        void *b = selfTestKeep(::operator new[](16, std::nothrow));
+        void *c = selfTestKeep(::operator new(8, std::align_val_t{32}, std::nothrow));
+        void *d = selfTestKeep(::operator new[](8, std::align_val_t{256}, std::nothrow));
+        const bool usable = a && b && c && d && selfTestIsAligned(c, 32) && selfTestIsAligned(d, 256);
+        const AllocationTotals held = scope.finish();
+        ::operator delete(a, std::nothrow);
+        ::operator delete[](b, std::nothrow);
+        ::operator delete(c, std::align_val_t{32}, std::nothrow);
+        ::operator delete[](d, std::align_val_t{256}, std::nothrow);
+        const AllocationTotals freed = scope.finish();
+        report.check(usable, "nothrow forms return usable blocks");
+        report.checkTotals(held, selfTestTotals(4, 64, 64, 64), "nothrow forms are counted");
+        report.checkTotals(freed, selfTestTotals(4, 64, 64, 0), "nothrow deletes");
+    }
+    {
+        AllocationScope scope;
+        auto *values = new std::uint64_t[5]{};
+        selfTestKeep(values);
+        delete[] values;
+        report.checkTotals(scope.finish(), selfTestTotals(1, 40, 40, 0), "new-expressions");
+    }
+    {
+        // The string's buffer is allocated inside the standard library,
+        // which has to call the counter too.
+        AllocationScope scope;
+        std::string text(100, 'x');
+        selfTestKeep(text.data());
+        const AllocationTotals held = scope.finish();
+        report.check(held.allocations == 1 && held.allocatedBytes > 100 &&
+                         held.retainedBytes == static_cast<std::int64_t>(held.allocatedBytes),
+                     "the standard library's allocations are counted");
+    }
+    {
+        void *uncounted = nullptr;
+        AllocationScope scope;
+        {
+            UncountedAllocations pause;
+            uncounted = selfTestKeep(::operator new(1000));
+        }
+        const AllocationTotals held = scope.finish();
+        ::operator delete(uncounted);
+        const AllocationTotals freed = scope.finish();
+        report.checkTotals(held, selfTestTotals(0, 0, 0, 0), "uncounted allocations are not counted");
+        report.checkTotals(freed, selfTestTotals(0, 0, 0, 0), "their deletes are not counted either");
+    }
+}
+
+std::uint64_t gSelfTestObserverCalls = 0;
+std::uint64_t gSelfTestObserverBytes = 0;
+
+void selfTestObserver(std::size_t size)
+{
+    ++gSelfTestObserverCalls;
+    gSelfTestObserverBytes += size;
+    // Allocates with operator new, which must not call the observer again
+    // or count the allocation.
+    ::operator delete(selfTestKeep(::operator new(7)));
+}
+
+void selfTestObserverHook(SelfTestReport &report)
+{
+    gSelfTestObserverCalls = 0;
+    gSelfTestObserverBytes = 0;
+    setAllocationObserver(selfTestObserver);
+    AllocationScope scope;
+    void *a = selfTestKeep(::operator new(10));
+    void *b = selfTestKeep(::operator new(20, std::align_val_t{64}));
+    const AllocationTotals totals = scope.finish();
+    setAllocationObserver(nullptr);
+    ::operator delete(a);
+    ::operator delete(b, std::align_val_t{64});
+    report.check(gSelfTestObserverCalls == 2 && gSelfTestObserverBytes == 30,
+                 "the observer sees each counted allocation once, with its size");
+    report.checkTotals(totals, selfTestTotals(2, 30, 30, 30), "the observer's own allocations are not counted");
+}
+
+void selfTestXmlTree(SelfTestReport &report, bool xmlTreeCounted)
+{
+    if (!xmlTreeCounted)
+    {
+        std::cout << "skip  the XML tree's allocations (the XML backend is not pugixml)\n";
+        return;
+    }
+    AllocationScope scope;
+    AllocationTotals loaded;
+    bool parsed = false;
+    {
+        mx::xml::Document document;
+        parsed = static_cast<bool>(document.loadString(kSelfTestMusicXml));
+        loaded = scope.finish();
+    }
+    const AllocationTotals destroyed = scope.finish();
+    report.check(parsed, "pugixml parses the test score");
+    report.check(loaded.allocations > 0 && loaded.retainedBytes > 0, "the XML tree's allocations are counted");
+    report.check(destroyed.retainedBytes == 0, "the XML tree's frees are counted");
+}
+
+void selfTestStepsRepeat(SelfTestReport &report, const std::string &subjectName)
+{
+    Subject subject;
+    std::string error;
+    if (isGeneratedScoreName(subjectName))
+    {
+        if (!loadSubject(subjectName, "", subject, error))
+        {
+            report.check(false, "load " + subjectName + ": " + error);
+            return;
+        }
+    }
+    else
+    {
+        subject.name = subjectName;
+        subject.text = kSelfTestMusicXml;
+    }
+
+    for (const StepId step : allSteps())
+    {
+        const PreparedStep prepared = PreparedStep::prepare(step, subject);
+        const StepMeasurement first = measureStep(prepared, 1, nullptr);
+        const StepMeasurement second = measureStep(prepared, 1, nullptr);
+        const std::string name = subjectName + " " + std::string{stepName(step)};
+        if (first.status != StepStatus::ok || second.status != StepStatus::ok)
+        {
+            report.check(false, name + " runs: " + (first.error.empty() ? second.error : first.error));
+            continue;
+        }
+        report.check(first.allocations.allocations > 0, name + " allocates");
+        report.checkTotals(second.allocations, first.allocations, name + " gives the same counts twice");
+    }
+}
+
+int runSelfTest()
+{
+    const bool xmlTreeCounted = installXmlTreeCounting();
+    SelfTestReport report;
+    selfTestCounter(report);
+    selfTestObserverHook(report);
+    selfTestXmlTree(report, xmlTreeCounted);
+    selfTestStepsRepeat(report, "selftest-score");
+    selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
+
+    if (report.failures() > 0)
+    {
+        std::cout << "selftest: " << report.failures() << " check(s) failed\n";
+        return 1;
+    }
+    std::cout << "selftest: all checks passed\n";
+    return 0;
+}
+
+} // namespace mxbench

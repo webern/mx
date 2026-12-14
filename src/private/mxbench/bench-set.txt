@@ -1,0 +1,22 @@
+# The files `mxbench run` measures, one data/-relative path per line.
+# This is a hand-picked starting set; `make bench-set` will replace it with
+# a selection made for variety of MusicXML elements.
+
+# The two largest real-world files, for size.
+logicpro/logic01a_homoSapiens.xml
+foundsuite/Berlioz_Le_Corsaire.xml
+
+# Smaller real-world files from several sources.
+mjbsuite/freezing.xml
+foundsuite/Invention_4.xml
+foundsuite/O_Holy_Night.xml
+kiritan_singing/kiritan_singing_02.xml
+ksuite/k008a_Beaming.xml
+lysuite/ly32a_Notations.xml
+lysuite/ly33a_Spanners.xml
+musetrainer/Canon_in_D_3.xml
+mxl/Dichterliebe01.xml
+recsuite/Telemann.xml
+recsuite/BeetAnGeSample.xml
+musuite/testHarmony1.xml
+cuthbertsuite/31a-Directions.musicxml
