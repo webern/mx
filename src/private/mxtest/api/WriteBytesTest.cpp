@@ -34,8 +34,7 @@
 
 using namespace mx::api;
 
-// Makes every byte visible in a failure message. Line feeds still break the line, and a byte that is
-// not printable ASCII becomes \xNN. Different inputs always give different results.
+// Makes every byte visible in a failure message: a byte that is not printable ASCII becomes \xNN.
 std::string writeBytesVisible(std::string_view bytes)
 {
     constexpr std::string_view hex = "0123456789ABCDEF";
@@ -56,17 +55,49 @@ std::string writeBytesVisible(std::string_view bytes)
             out += "\\x";
             out += hex[byte >> 4];
             out += hex[byte & 0x0F];
-            if (c == '\n')
-            {
-                out += c;
-            }
         }
     }
     return out;
 }
 
-// Compares two strings of bytes. A failure shows both with every byte visible.
-#define CHECK_BYTES(expected, actual) CHECK(writeBytesVisible(expected) == writeBytesVisible(actual))
+// The line of bytes that holds the position, with every byte visible. A long line is cut to the part
+// near the position.
+std::string writeBytesLineAt(std::string_view bytes, size_t position)
+{
+    if (position >= bytes.size())
+    {
+        return "(the end)";
+    }
+    constexpr size_t context = 40;
+    const auto lineFeed = position == 0 ? std::string_view::npos : bytes.rfind('\n', position - 1);
+    const size_t lineStart = lineFeed == std::string_view::npos ? 0 : lineFeed + 1;
+    const size_t lineEnd = std::min(bytes.find('\n', position), bytes.size() - 1) + 1;
+    const size_t start = position - lineStart > context ? position - context : lineStart;
+    const size_t end = lineEnd - position > context ? position + context : lineEnd;
+    return (start > lineStart ? "..." : "") + writeBytesVisible(bytes.substr(start, end - start)) +
+           (end < lineEnd ? "..." : "");
+}
+
+// Says where two strings of bytes first differ, and shows that line of each. Returns an empty string
+// when they are the same.
+std::string writeBytesDifference(std::string_view expected, std::string_view actual)
+{
+    if (expected == actual)
+    {
+        return {};
+    }
+    const auto mismatch = std::mismatch(expected.begin(), expected.end(), actual.begin(), actual.end());
+    const auto position = static_cast<size_t>(mismatch.first - expected.begin());
+    const auto line = 1 + std::count(expected.begin(), mismatch.first, '\n');
+    std::ostringstream out;
+    out << "first difference at line " << line << ", byte " << position << "\n"
+        << "expected (" << expected.size() << " bytes): " << writeBytesLineAt(expected, position) << "\n"
+        << "actual (" << actual.size() << " bytes): " << writeBytesLineAt(actual, position);
+    return out.str();
+}
+
+// Compares two strings of bytes. A failure shows the first line that is different.
+#define CHECK_BYTES(expected, actual) CHECK(writeBytesDifference(expected, actual) == "")
 
 // Writes a document and requires that the write succeeds. A string stream does not change line
 // endings, so the bytes are the same on every platform.
@@ -174,6 +205,22 @@ std::string writeBytesField(const std::string &both)
     return writeBytesFields({{both, both}});
 }
 
+// The line that mx writes for a work title. mx::core writes the text of an element like <work-title>,
+// which does not have attributes, with a different function from the text of <miscellaneous-field>.
+std::string writeBytesWorkTitle(const std::string &title)
+{
+    auto score = writeBytesUnstampedScore();
+    score.workTitle = title;
+    const auto xml = writeBytesOf(score);
+    constexpr std::string_view open = "  <work>\n";
+    const auto found = xml.find(open);
+    REQUIRE(found != std::string::npos);
+    const auto start = found + open.size();
+    const auto end = xml.find("  </work>\n", start);
+    REQUIRE(end != std::string::npos);
+    return xml.substr(start, end - start);
+}
+
 // The line that mx writes for a name and a text that are already escaped.
 std::string writeBytesFieldLine(const std::string &name, const std::string &text)
 {
@@ -230,6 +277,7 @@ TEST(controlCharactersAreRemoved, WriteBytes)
         CAPTURE(i);
         CHECK_BYTES(writeBytesFieldLine("a" + attribute + "z", "a" + text + "z"),
                     writeBytesField(std::string{"a"} + c + "z"));
+        CHECK_BYTES("    <work-title>a" + text + "z</work-title>\n", writeBytesWorkTitle(std::string{"a"} + c + "z"));
     }
     CHECK_BYTES(writeBytesFieldLine("a\x7Fz", "a\x7Fz"), writeBytesField("a\x7Fz"));
 }
@@ -256,8 +304,9 @@ TEST(validUtf8IsCopied, WriteBytes)
 
 T_END
 
-// mx does not check that a string is valid UTF-8, or that XML allows each character. The documents it
-// writes for these strings are not well-formed.
+// Apart from the control characters above, mx does not check that XML allows each character, and it
+// does not check that a string is valid UTF-8. The documents it writes for these strings are not
+// well-formed.
 TEST(invalidUtf8IsCopied, WriteBytes)
 {
     const std::vector<std::string> texts = {
@@ -298,6 +347,39 @@ TEST(spacesAreKept, WriteBytes)
 {
     CHECK_BYTES(writeBytesFieldLine("  a  b  ", "  a  b  "), writeBytesField("  a  b  "));
     CHECK_BYTES(writeBytesFieldLine("   ", "   "), writeBytesField("   "));
+}
+
+T_END
+
+// The writer collects its output in a buffer of a few thousand bytes. A string that is longer than the
+// buffer takes a different path through it.
+TEST(longStrings, WriteBytes)
+{
+    std::string text;
+    for (int i = 0; i < 40000; ++i)
+    {
+        text += static_cast<char>('a' + i % 26);
+    }
+    CHECK_BYTES(writeBytesFieldLine(text, text), writeBytesField(text));
+}
+
+T_END
+
+// Each repeat adds an odd number of bytes to the output, 25 in the attribute value and 19 in the
+// text, so the end of the writer's buffer falls in a different place in the pattern each time, such as
+// inside an escape or between the two bytes of a character.
+TEST(longStringsWithEscapes, WriteBytes)
+{
+    std::string input;
+    std::string attribute;
+    std::string text;
+    for (int i = 0; i < 4000; ++i)
+    {
+        input += "ab&<\"\xC3\xA9>\t";
+        attribute += "ab&amp;&lt;&quot;\xC3\xA9>&#09;";
+        text += "ab&amp;&lt;\"\xC3\xA9&gt;\t";
+    }
+    CHECK_BYTES(writeBytesFieldLine(attribute, text), writeBytesField(input));
 }
 
 T_END
@@ -414,8 +496,8 @@ ClefData writeBytesClef(ClefSymbol symbol, int line, int tick)
     return clef;
 }
 
-// The first measure of the flute: two voices, a slur, a lyric, a tie from a chord, and directions.
-MeasureData writeBytesFluteMeasureOne()
+// The first measure of the choir: two voices, a slur, a lyric, a tie from a chord, and directions.
+MeasureData writeBytesChoirMeasureOne()
 {
     MeasureData measure;
     measure.number = "1";
@@ -488,8 +570,8 @@ MeasureData writeBytesFluteMeasureOne()
     return measure;
 }
 
-// The second measure of the flute: the end of the ties, a beamed triplet and a repeat.
-MeasureData writeBytesFluteMeasureTwo()
+// The second measure of the choir: the end of the ties, a beamed triplet and a repeat.
+MeasureData writeBytesChoirMeasureTwo()
 {
     MeasureData measure;
     measure.number = "2";
@@ -576,7 +658,7 @@ PartData writeBytesCello()
     return part;
 }
 
-// A small score for flute and cello that uses the most common parts of MusicXML.
+// A small score for choir and cello that uses the most common parts of MusicXML.
 ScoreData writeBytesCompleteScore()
 {
     auto score = writeBytesUnstampedScore();
@@ -608,22 +690,22 @@ ScoreData writeBytesCompleteScore()
     group.firstPartIndex = 0;
     group.lastPartIndex = 1;
     group.number = 1;
-    group.name = "Duo";
+    group.name = "Ensemble";
     group.bracketType = BracketType::bracket;
     group.groupBarline = GroupBarline::yes;
     score.partGroups.push_back(group);
 
-    auto &flute = score.parts.emplace_back();
-    flute.uniqueId = "P1";
-    flute.name = "Flute";
-    flute.abbreviation = "Fl.";
-    flute.instrumentData.uniqueId = "P1-I1";
-    flute.instrumentData.name = "Flute";
-    flute.instrumentData.soundID = SoundID::windFlutesFlute;
-    flute.instrumentData.midiData.channel = 1;
-    flute.instrumentData.midiData.program = 74;
-    flute.measures.push_back(writeBytesFluteMeasureOne());
-    flute.measures.push_back(writeBytesFluteMeasureTwo());
+    auto &choir = score.parts.emplace_back();
+    choir.uniqueId = "P1";
+    choir.name = "Choir";
+    choir.abbreviation = "Ch.";
+    choir.instrumentData.uniqueId = "P1-I1";
+    choir.instrumentData.name = "Choir";
+    choir.instrumentData.soundID = SoundID::voiceVocals;
+    choir.instrumentData.midiData.channel = 1;
+    choir.instrumentData.midiData.program = 53;
+    choir.measures.push_back(writeBytesChoirMeasureOne());
+    choir.measures.push_back(writeBytesChoirMeasureTwo());
 
     score.parts.push_back(writeBytesCello());
     return score;
@@ -655,11 +737,17 @@ TEST(completeScore, WriteBytes)
 
 T_END
 
-// A large document, checked by its size and hash. It has enough text to show a fault that depends on
-// how the writer divides its output.
+// A large document with many kinds of notation, checked by its size and hash. Its strings are short and
+// do not need escapes; longStrings and longStringsWithEscapes cover those.
 TEST(generatedScore, WriteBytes)
 {
     const auto actual = writeBytesOf(mxbench::makeGeneratedScore(mxbench::kPinnedScoreParameters));
+    const std::string actualPath = mxtest::getTestOutputFullDirectoryPath() + "generated-score.musicxml";
+    if (actual.size() != mxbench::kPinnedScoreSize || mxbench::generatedScoreHash(actual) != mxbench::kPinnedScoreHash)
+    {
+        std::ofstream{actualPath, std::ios::binary} << actual;
+    }
+    INFO("written file: " << actualPath);
     CHECK_EQUAL(mxbench::kPinnedScoreSize, actual.size());
     CHECK_EQUAL(mxbench::kPinnedScoreHash, mxbench::generatedScoreHash(actual));
 }
@@ -1032,6 +1120,63 @@ TEST(fileHasTheSameBytesAsAStream, WriteBytes)
     REQUIRE(document.value().writeToFile(path).ok());
     CHECK_BYTES(writeBytesOf(document.value()), writeBytesReadFile(path));
     std::filesystem::remove(path);
+}
+
+T_END
+
+// writeToFile makes the same changes to a document that was read as writeToStream does: it states the
+// version, adds the <software> element, and renames and reports the repeated id.
+TEST(fileOfADocumentThatWasRead, WriteBytes)
+{
+    std::istringstream in{R"(<score-partwise version="3.1"><part-list>)"
+                          R"(<score-part id="P1"><part-name>A</part-name></score-part>)"
+                          R"(<score-part id="P1"><part-name>B</part-name></score-part></part-list>)"
+                          R"(<part id="P1"><measure number="1"/></part></score-partwise>)"};
+    const auto document = MusicXml::fromStream(in);
+    REQUIRE(document.ok());
+
+    Diagnostics streamDiagnostics;
+    std::ostringstream stream;
+    REQUIRE(document.value().writeToStream(stream, streamDiagnostics).ok());
+    REQUIRE(stream.str().find(R"(<score-partwise version="4.0">)") != std::string::npos);
+    REQUIRE(stream.str().find("<software>https://github.com/webern/mx version=") != std::string::npos);
+    REQUIRE(stream.str().find(R"(<score-part id="P1-2">)") != std::string::npos);
+
+    const auto path = mxtest::getTestOutputFullDirectoryPath() + "writeBytesReadDocument.musicxml";
+    std::filesystem::remove(path);
+    Diagnostics fileDiagnostics;
+    REQUIRE(document.value().writeToFile(path, fileDiagnostics).ok());
+    CHECK_BYTES(stream.str(), writeBytesReadFile(path));
+    std::filesystem::remove(path);
+
+    for (const auto *diagnostics : {&streamDiagnostics, &fileDiagnostics})
+    {
+        REQUIRE(diagnostics->all().size() == 1);
+        CHECK(diagnostics->all()[0].code == DiagnosticCode::duplicateId);
+    }
+}
+
+T_END
+
+// Linux has a file that can be opened and is always full. The small document fits in the C library's
+// buffer, so it fails only when the file is flushed; the large one fails earlier.
+TEST(fileOnAFullDisk, WriteBytes)
+{
+    const std::string path = "/dev/full";
+    if (!std::filesystem::exists(path))
+    {
+        return;
+    }
+    const auto small = fromScore(writeBytesUnstampedScore());
+    REQUIRE(small.ok());
+    const auto large = writeBytesDocument();
+    for (const auto *document : {&small.value(), &large})
+    {
+        const auto result = document->writeToFile(path);
+        REQUIRE(!result.ok());
+        CHECK(result.error().code == ResultCode::ioError);
+        CHECK_EQUAL("writeToFile: could not write '" + path + "'", result.error().message);
+    }
 }
 
 T_END

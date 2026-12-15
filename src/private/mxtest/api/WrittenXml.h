@@ -139,12 +139,16 @@ class WrittenXml
         {
             return false;
         }
+        // The count is compared too, because the map keeps only one of two attributes with the same
+        // name.
         Attributes actual;
+        size_t count = 0;
         for (const auto &attribute : element.attributes())
         {
             actual.emplace(attribute.name(), attribute.value());
+            ++count;
         }
-        return actual == attributes;
+        return count == attributes.size() && actual == attributes;
     }
 
     static bool isEmpty(const mxpugi::xml_node &element)

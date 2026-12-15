@@ -23,20 +23,20 @@
   </credit>
   <part-list>
     <part-group type="start" number="1">
-      <group-name>Duo</group-name>
+      <group-name>Ensemble</group-name>
       <group-symbol>bracket</group-symbol>
       <group-barline>yes</group-barline>
     </part-group>
     <score-part id="P1">
-      <part-name>Flute</part-name>
-      <part-abbreviation>Fl.</part-abbreviation>
+      <part-name>Choir</part-name>
+      <part-abbreviation>Ch.</part-abbreviation>
       <score-instrument id="P1-I1">
-        <instrument-name>Flute</instrument-name>
-        <instrument-sound>wind.flutes.flute</instrument-sound>
+        <instrument-name>Choir</instrument-name>
+        <instrument-sound>voice.vocals</instrument-sound>
       </score-instrument>
       <midi-instrument id="P1-I1">
         <midi-channel>1</midi-channel>
-        <midi-program>74</midi-program>
+        <midi-program>53</midi-program>
       </midi-instrument>
     </score-part>
     <score-part id="P2">
