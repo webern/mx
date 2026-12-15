@@ -9,6 +9,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <new>
 #include <type_traits>
 
 namespace mx::core
@@ -151,6 +152,13 @@ class AttributeSlots final
     AttributeSlot *slots() noexcept
     {
         return onHeap() ? m_heap : m_inline;
+    }
+
+    /// Starts the use of the inline slots and returns them. This object must
+    /// be empty, or have its slots on the heap.
+    AttributeSlot *startInline() noexcept
+    {
+        return ::new (static_cast<void *>(m_inline)) AttributeSlot[kAttributeInlineSlots];
     }
 
     std::uint32_t m_mask{0};

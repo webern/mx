@@ -26,7 +26,15 @@ AttributeSlot *AttributeSlots::insert(std::uint32_t bit, AttributeSlotOps ops)
     const std::uint32_t newCount = oldCount + std::uint32_t{1};
     const std::uint32_t index = indexOf(bit);
     AttributeSlot *const from = slots();
-    AttributeSlot *const to = newCount > kAttributeInlineSlots ? new AttributeSlot[newCount] : m_inline;
+    AttributeSlot *to = from;
+    if (newCount > kAttributeInlineSlots)
+    {
+        to = new AttributeSlot[newCount];
+    }
+    else if (oldCount == 0)
+    {
+        to = startInline();
+    }
 
     // The slots after the new one move up by one. Going from the last down
     // means a slot is always empty before another moves into it.
@@ -37,7 +45,7 @@ AttributeSlot *AttributeSlots::insert(std::uint32_t bit, AttributeSlotOps ops)
         ops(AttributeSlotOp::move, moved, to + i, from + (i - std::uint32_t{1}));
         above ^= std::uint32_t{1} << moved;
     }
-    if (to != from)
+    if (newCount > kAttributeInlineSlots)
     {
         std::uint32_t below = m_mask & (bitMask - std::uint32_t{1});
         for (std::uint32_t i = 0; i < index; ++i)
@@ -71,7 +79,7 @@ void AttributeSlots::erase(std::uint32_t bit, AttributeSlotOps ops) noexcept
     // A heap array that is still needed is kept as it is. A smaller one would
     // take an allocation, and erase must not throw.
     const bool returnsInline = wasOnHeap && !onHeap();
-    AttributeSlot *const to = returnsInline ? m_inline : from;
+    AttributeSlot *const to = returnsInline ? startInline() : from;
     std::uint32_t remaining = m_mask;
     for (std::uint32_t i = 0; remaining != 0; ++i)
     {
@@ -114,7 +122,7 @@ void AttributeSlots::clear(AttributeSlotOps ops) noexcept
 void AttributeSlots::copyFrom(const AttributeSlots &other, AttributeSlotOps ops)
 {
     const bool needsHeap = other.onHeap();
-    AttributeSlot *const to = needsHeap ? new AttributeSlot[other.count()] : m_inline;
+    AttributeSlot *const to = needsHeap ? new AttributeSlot[other.count()] : startInline();
     // The operations function takes one signature for every operation, so its
     // parameters are not const. copy does not change the source.
     AttributeSlot *const from = const_cast<AttributeSlot *>(other.slots());
@@ -161,7 +169,7 @@ void AttributeSlots::takeFrom(AttributeSlots &other) noexcept
     {
         // Every value in a slot can be moved by copying its bytes. The slot
         // rule, kAttributeInPlace, makes sure of it.
-        std::memcpy(m_inline, other.m_inline, other.count() * sizeof(AttributeSlot));
+        std::memcpy(startInline(), other.m_inline, other.count() * sizeof(AttributeSlot));
     }
     m_mask = other.m_mask;
     other.m_mask = 0;
