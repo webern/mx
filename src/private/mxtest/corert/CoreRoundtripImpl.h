@@ -35,13 +35,26 @@ std::vector<std::string> discoverInputFiles();
 // as the test case name (e.g. `lysuite/ly01a_Pitches_Pitches.xml`).
 std::string toTestName(const std::string &absolutePath);
 
-// Run the per-file core roundtrip flow: load via mxpugi; pin the root
-// version attribute to the harness baseline; hand the text to an
+// What the harness gives mx::core to parse.
+enum class CoreRoundtripInput
+{
+    // The text that mxpugi writes after loading the file. It is always UTF-8
+    // without a byte-order mark, comments or CR line ends, whatever the file
+    // has.
+    savedText,
+
+    // The bytes of the file, as they are on disk. This way mx has to find the
+    // encoding and skip the comments itself.
+    rawBytes,
+};
+
+// Run the per-file core roundtrip flow: load via mxpugi and check the
+// declared version; hand the input, in the form that inputMode says, to an
 // mx::xml::Document and mx::core::parse it; serialize back into an
 // mx::xml::Document and reload its text in mxpugi; normalize both the
 // actual and a fresh-loaded expected; apply fixups to the expected;
 // depth-first compare. Does not throw.
-CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath);
+CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath, CoreRoundtripInput inputMode);
 
 // Write a pair of `.expected.xml` / `.actual.xml` debug files to
 // `data/testOutput/corert/` (flattened name). Both strings are the
