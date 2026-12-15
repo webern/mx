@@ -134,6 +134,19 @@ TEST(RejectsUnknownElement, Document)
     CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/banana[1]"}, e.path);
 }
 
+TEST(RejectsPrefixedElement, Document)
+{
+    // <x:note> is not <note>. The path has the name as the file spells it, and the two are counted
+    // separately.
+    const Error e = parseExpectingError(
+        "<score-partwise xmlns:x=\"http://example.com/ns\">"
+        "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><note><rest/><duration>1</duration></note><x:note/></measure></part>"
+        "</score-partwise>");
+    CHECK(e.code == ErrorCode::unknownElement);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/x:note[1]"}, e.path);
+}
+
 TEST(RejectsUnknownAttribute, Document)
 {
     const Error e = parseExpectingError("<score-partwise><part-list><score-part id=\"P1\" banana=\"1\">"

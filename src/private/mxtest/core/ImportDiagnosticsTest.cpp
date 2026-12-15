@@ -8,6 +8,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/ParseContext.h"
+#include "mx/core/Xml.h"
 #include "mx/core/generated/Document.h"
 
 #include "mx/xml/Xml.h"
@@ -372,14 +373,38 @@ TEST(PathIndexCountsOnlySiblingsWithTheSameName, ImportDiagnostics)
     CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/type[1]"}, parsed.diagnostics[1].path);
 }
 
-TEST(PathIndexIgnoresCommentsAndText, ImportDiagnostics)
+TEST(PathIndexIgnoresText, ImportDiagnostics)
 {
     const auto parsed = importDiagnosticsParse(importDiagnosticsScore(
-        "", importDiagnosticsNote("4") + "<!-- <note/> -->note<![CDATA[<note/>]]>" + importDiagnosticsNote("12")));
+        "", importDiagnosticsNote("4") + "note<![CDATA[<note/>]]>" + importDiagnosticsNote("12")));
     REQUIRE(parsed.ok);
     REQUIRE(parsed.diagnostics.size() == 1);
     CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/pitch[1]/octave[1]"},
                 parsed.diagnostics[0].path);
+}
+
+// Loading a file drops its comments, so this test builds the tree by hand.
+TEST(PathIndexIgnoresComments, ImportDiagnostics)
+{
+    mx::xml::Document doc;
+    mx::xml::Node measure = doc.root().appendChild("measure");
+    measure.appendChild("note");
+    measure.appendChild(mx::xml::NodeType::comment).setValue("note");
+    const mx::xml::Node second = measure.appendChild("note");
+    REQUIRE(mx::xml::NodeType::comment == second.previousSibling().type());
+    CHECK_EQUAL(std::string{"/measure/note[2]"}, nodePath(second));
+}
+
+TEST(PathOfANodeThatIsNotAnElementIsASlash, ImportDiagnostics)
+{
+    mx::xml::Document doc;
+    mx::xml::Node measure = doc.root().appendChild("measure");
+    const mx::xml::Node comment = measure.appendChild(mx::xml::NodeType::comment);
+    const mx::xml::Node text = measure.appendChild(mx::xml::NodeType::pcdata);
+    CHECK_EQUAL(std::string{"/"}, nodePath(mx::xml::Node{}));
+    CHECK_EQUAL(std::string{"/"}, nodePath(doc.root()));
+    CHECK_EQUAL(std::string{"/"}, nodePath(comment));
+    CHECK_EQUAL(std::string{"/"}, nodePath(text));
 }
 
 TEST(PathIndexIsNotTheMeasureNumber, ImportDiagnostics)
