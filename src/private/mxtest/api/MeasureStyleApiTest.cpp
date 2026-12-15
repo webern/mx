@@ -7,6 +7,7 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 #include <string>
 
@@ -158,7 +159,7 @@ TEST(measureRepeatRunWritesOneStartAndOneStop, MeasureStyle)
 
     const auto xml = mxtest::toXml(score);
     CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-repeat type=\"start\">1</measure-repeat>"));
-    CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-repeat type=\"stop\" />"));
+    CHECK_EQUAL(1, mxtest::WrittenXml{xml}.countEmpty("measure-repeat", {{"type", "stop"}}));
     CHECK(xml.find("<measure-style number") == std::string::npos);
 
     const auto out = mxtest::fromXml(xml);
@@ -202,11 +203,12 @@ TEST(differentMeasureRepeatsStopAndStartAtTheBarline, MeasureStyle)
     measureStyleStaff(score, 1, 0).measureRepeat = twoBar;
 
     const auto xml = mxtest::toXml(score);
-    const auto stop = xml.find("<measure-repeat type=\"stop\" />");
-    const auto start = xml.find("<measure-repeat type=\"start\">2</measure-repeat>");
-    REQUIRE(stop != std::string::npos);
-    REQUIRE(start != std::string::npos);
-    CHECK(stop < start);
+    const mxtest::WrittenXml written{xml};
+    const auto stop = written.findEmpty("measure-repeat", {{"type", "stop"}});
+    const auto start = written.findWithText("measure-repeat", {{"type", "start"}}, "2");
+    REQUIRE(stop.has_value());
+    REQUIRE(start.has_value());
+    CHECK(*stop < *start);
 
     const auto out = mxtest::fromXml(xml);
     CHECK(measureStyleStaff(out, 0, 0).measureRepeat == MeasureRepeatData{});
@@ -229,9 +231,10 @@ TEST(slashNotationStopsAndStartsMidMeasure, MeasureStyle)
     measureStyleStaff(score, 1, 0).slashNotation.push_back(makeSlashEntry(SlashNotationChoice{stemmed}, 0, 12));
 
     const auto xml = mxtest::toXml(score);
-    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"start\" use-stems=\"no\" />"));
-    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"start\" use-stems=\"yes\" />"));
-    CHECK_EQUAL(2, countMeasureStyleText(xml, "<slash type=\"stop\" />"));
+    const mxtest::WrittenXml written{xml};
+    CHECK_EQUAL(1, written.countEmpty("slash", {{"type", "start"}, {"use-stems", "no"}}));
+    CHECK_EQUAL(1, written.countEmpty("slash", {{"type", "start"}, {"use-stems", "yes"}}));
+    CHECK_EQUAL(2, written.countEmpty("slash", {{"type", "stop"}}));
 
     const auto out = mxtest::fromXml(xml);
     CHECK(measureStyleStaff(out, 0, 0).slashNotation == measureStyleStaff(score, 0, 0).slashNotation);
@@ -248,11 +251,12 @@ TEST(slashNotationRunningToTheBarlineStopsAtTheNextMeasure, MeasureStyle)
     measureStyleStaff(score, 0, 0).slashNotation.push_back(makeSlashEntry(SlashNotationChoice{}, 8, std::nullopt));
 
     const auto xml = mxtest::toXml(score);
-    const auto secondMeasure = xml.find("<measure number=\"2\"");
-    const auto stop = xml.find("<slash type=\"stop\" />");
-    REQUIRE(secondMeasure != std::string::npos);
-    REQUIRE(stop != std::string::npos);
-    CHECK(secondMeasure < stop);
+    const mxtest::WrittenXml written{xml};
+    const auto secondMeasure = written.find("measure", {{"number", "2"}});
+    const auto stop = written.findEmpty("slash", {{"type", "stop"}});
+    REQUIRE(secondMeasure.has_value());
+    REQUIRE(stop.has_value());
+    CHECK(*secondMeasure < *stop);
 
     const auto out = mxtest::fromXml(xml);
     CHECK(measureStyleStaff(out, 0, 0).slashNotation == measureStyleStaff(score, 0, 0).slashNotation);
@@ -270,8 +274,9 @@ TEST(beatRepeatsTwiceInOneMeasure, MeasureStyle)
     entries.push_back(makeSlashEntry(SlashNotationChoice{BeatRepeatData{}}, 12, std::nullopt));
 
     const auto xml = mxtest::toXml(score);
-    CHECK_EQUAL(2, countMeasureStyleText(xml, "<beat-repeat type=\"start\" />"));
-    CHECK_EQUAL(1, countMeasureStyleText(xml, "<beat-repeat type=\"stop\" />"));
+    const mxtest::WrittenXml written{xml};
+    CHECK_EQUAL(2, written.countEmpty("beat-repeat", {{"type", "start"}}));
+    CHECK_EQUAL(1, written.countEmpty("beat-repeat", {{"type", "stop"}}));
 
     const auto out = mxtest::fromXml(xml);
     const auto &outEntries = measureStyleStaff(out, 0, 0).slashNotation;
@@ -300,7 +305,7 @@ TEST(beatRepeatBeatAndExceptedVoice, MeasureStyle)
     const auto xml = mxtest::toXml(score);
     CHECK(xml.find("<beat-repeat type=\"start\" slashes=\"2\" use-dots=\"yes\">") != std::string::npos);
     CHECK(xml.find("<slash-type>quarter</slash-type>") != std::string::npos);
-    CHECK(xml.find("<slash-dot />") != std::string::npos);
+    CHECK(mxtest::WrittenXml{xml}.countEmpty("slash-dot") == 1);
     CHECK(xml.find("<except-voice>2</except-voice>") != std::string::npos);
 
     const auto out = mxtest::fromXml(xml);
@@ -357,7 +362,7 @@ TEST(identicalStylesOnEveryStaffAreWrittenOnce, MeasureStyle)
 
     const auto xml = mxtest::toXml(score);
     CHECK_EQUAL(1, countMeasureStyleText(xml, "<measure-repeat type=\"start\">"));
-    CHECK_EQUAL(1, countMeasureStyleText(xml, "<slash type=\"start\" />"));
+    CHECK_EQUAL(1, mxtest::WrittenXml{xml}.countEmpty("slash", {{"type", "start"}}));
     CHECK(xml.find("<measure-style number=") == std::string::npos);
 
     const auto out = mxtest::fromXml(xml);

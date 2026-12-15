@@ -4,6 +4,10 @@
 *.musicxml binary
 *.mxl      binary
 
+# A MusicXML file that a test compares with what mx writes. A change to it should show as a
+# diff in review, and its line endings must stay LF.
+src/private/mxtest/api/golden/*.musicxml text eol=lf diff merge
+
 # Xcode project files: preserve as-is
 *.xc*      binary
 *.pbxproj  binary

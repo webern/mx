@@ -9,6 +9,7 @@
 #include "mx/api/MusicXml.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 #include <string>
 
@@ -106,9 +107,10 @@ TEST(drumKitWritesEveryInstrument, NoteInstrument)
     CHECK(xml.find("<midi-instrument id=\"P1-I39\">") != std::string::npos);
     CHECK(xml.find("<midi-device port=\"2\" id=\"P1-I43\">Kit</midi-device>") != std::string::npos);
     CHECK(xml.find("<midi-unpitched>43</midi-unpitched>") != std::string::npos);
-    CHECK(xml.find("<instrument id=\"P1-I36\" />") != std::string::npos);
-    CHECK(xml.find("<instrument id=\"P1-I39\" />") != std::string::npos);
-    CHECK(xml.find("<instrument id=\"P1-I43\" />") != std::string::npos);
+    const mxtest::WrittenXml written{xml};
+    CHECK_EQUAL(1, written.countEmpty("instrument", {{"id", "P1-I36"}}));
+    CHECK_EQUAL(1, written.countEmpty("instrument", {{"id", "P1-I39"}}));
+    CHECK_EQUAL(1, written.countEmpty("instrument", {{"id", "P1-I43"}}));
     CHECK(xml.find("<score-instrument id=\"P1-I36\">") < xml.find("<score-instrument id=\"P1-I39\">"));
 }
 
@@ -254,11 +256,12 @@ TEST(noteNamesTwoInstruments, NoteInstrument)
     note.instruments = {"P1-I1", "P1-I2"};
 
     const auto xml = mxtest::toXml(score);
-    const auto first = xml.find("<instrument id=\"P1-I1\" />");
-    const auto other = xml.find("<instrument id=\"P1-I2\" />");
-    REQUIRE(first != std::string::npos);
-    REQUIRE(other != std::string::npos);
-    CHECK(first < other);
+    const mxtest::WrittenXml written{xml};
+    const auto first = written.findEmpty("instrument", {{"id", "P1-I1"}});
+    const auto other = written.findEmpty("instrument", {{"id", "P1-I2"}});
+    REQUIRE(first.has_value());
+    REQUIRE(other.has_value());
+    CHECK(*first < *other);
 
     const auto out = mxtest::fromXml(xml);
     REQUIRE(out.parts.size() == 1);
@@ -306,7 +309,7 @@ TEST(noteNamesPartsOnlyInstrument, NoteInstrument)
     // its id.
     const auto xml = mxtest::toXml(score);
     CHECK(xml.find("<score-instrument id=\"P1-I7\">") != std::string::npos);
-    CHECK(xml.find("<instrument id=\"P1-I7\" />") != std::string::npos);
+    CHECK(mxtest::WrittenXml{xml}.countEmpty("instrument", {{"id", "P1-I7"}}) == 1);
 
     const auto out = mxtest::fromXml(xml);
     CHECK_EQUAL("P1-I7", out.parts.front().instrumentData.uniqueId);

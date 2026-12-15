@@ -7,6 +7,7 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 #include <sstream>
 #include <string>
@@ -315,7 +316,7 @@ TEST(hiddenPartNameDisplay, NameDisplayData)
     score.parts.front().measures.at(1).partNameDisplay = hidden;
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find("<part-name-display print-object=\"no\" />") != std::string::npos);
+    CHECK(mxtest::WrittenXml{xml}.countEmpty("part-name-display", {{"print-object", "no"}}) == 1);
 
     const auto out = mxtest::fromXml(xml);
     REQUIRE(out.parts.front().measures.at(1).partNameDisplay.has_value());

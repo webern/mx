@@ -1519,6 +1519,17 @@ std::string generatedScoreName(const GeneratedScoreParameters &parameters)
            ",measures=" + std::to_string(parameters.measures);
 }
 
+std::uint64_t generatedScoreHash(std::string_view text)
+{
+    std::uint64_t hash = 0xcbf29ce484222325ULL;
+    for (const char c : text)
+    {
+        hash ^= static_cast<unsigned char>(c);
+        hash *= 0x100000001b3ULL;
+    }
+    return hash;
+}
+
 bool isGeneratedScoreName(std::string_view name)
 {
     return name.substr(0, kGeneratedScorePrefix.size()) == kGeneratedScorePrefix;

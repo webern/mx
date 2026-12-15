@@ -10,6 +10,7 @@
 #include "mx/api/MusicXml.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 #include <limits>
 #include <sstream>
@@ -376,7 +377,7 @@ TEST(graceSlashRoundTrip, GraceCue)
     voice.notes.back().durationData.durationTimeTicks = 4;
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find(R"(<grace slash="yes" />)") != std::string::npos);
+    CHECK(WrittenXml{xml}.countEmpty("grace", {{"slash", "yes"}}) == 1);
 
     const auto out = roundTrip(score);
     const auto &outNotes = out.parts.back().measures.back().staves.back().voices.at(0).notes;
@@ -464,7 +465,7 @@ TEST(graceTimeFieldsAreIndependent, GraceCue)
     graceTimeNote(score).graceStealTimeFollowing = 50.0;
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find(R"(<grace steal-time-following="50" />)") != std::string::npos);
+    CHECK(WrittenXml{xml}.countEmpty("grace", {{"steal-time-following", "50"}}) == 1);
 
     auto out = roundTrip(score);
     const auto &outGrace = graceTimeNote(out);
@@ -481,7 +482,7 @@ TEST(graceTimeDefaultsOmitAttributes, GraceCue)
     auto score = graceTimeScore();
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find("<grace />") != std::string::npos);
+    CHECK(WrittenXml{xml}.countEmpty("grace") == 1);
     CHECK(xml.find("steal-time") == std::string::npos);
     CHECK(xml.find("make-time") == std::string::npos);
 
@@ -775,7 +776,7 @@ TEST(nonFiniteGraceStealTime, GraceCue)
     graceTimeNote(score).graceStealTimeFollowing = std::numeric_limits<double>::quiet_NaN();
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find(R"(<grace steal-time-previous="100" />)") != std::string::npos);
+    CHECK(WrittenXml{xml}.countEmpty("grace", {{"steal-time-previous", "100"}}) == 1);
     CHECK(xml.find("steal-time-following") == std::string::npos);
 
     const auto diagnostics = graceTimeWriteDiagnostics(score);

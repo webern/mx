@@ -13,6 +13,7 @@
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 #include "mxtest/file/Path.h"
 
 using namespace std;
@@ -1714,9 +1715,10 @@ TEST(strongAccentDirection, NoteData)
     std::stringstream ss;
     std::move(r1).value().writeToStream(ss);
     const std::string xml = ss.str();
-    CHECK(xml.find(R"(<strong-accent type="up" />)") != std::string::npos);
-    CHECK(xml.find(R"(<strong-accent type="down" />)") != std::string::npos);
-    CHECK(xml.find("<strong-accent />") != std::string::npos);
+    const WrittenXml written{xml};
+    CHECK_EQUAL(1, written.countEmpty("strong-accent", {{"type", "up"}}));
+    CHECK_EQUAL(1, written.countEmpty("strong-accent", {{"type", "down"}}));
+    CHECK_EQUAL(1, written.countEmpty("strong-accent"));
 
     std::istringstream iss{xml};
     auto r2 = MusicXml::fromStream(iss);
