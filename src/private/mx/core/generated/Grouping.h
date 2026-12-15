@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Feature.h"
 #include "mx/core/generated/StartStopSingle.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -23,6 +25,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class GroupingAttr : std::uint32_t;
+bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The grouping type is used for musical analysis. When the type attribute is "start" or "single",
 /// it usually contains one or more feature elements. The number attribute is used for distinguishing
 /// between overlapping and hierarchical groupings. The member-of attribute allows for easy
@@ -37,11 +42,11 @@ class Grouping final
   public:
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
-    const std::optional<std::string> &number() const noexcept;
+    OptionalRef<std::string> number() const noexcept;
     void setNumber(std::optional<std::string> value);
-    const std::optional<std::string> &memberOf() const noexcept;
+    OptionalRef<std::string> memberOf() const noexcept;
     void setMemberOf(std::optional<std::string> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     std::span<const Feature> feature() const noexcept;
     void addFeature(Feature value);
@@ -49,10 +54,8 @@ class Grouping final
     bool operator==(const Grouping &other) const = default;
 
   private:
+    AttributeSet<GroupingAttr, &attributeOpsGrouping> m_attributes;
     StartStopSingle m_type{};
-    std::optional<std::string> m_number;
-    std::optional<std::string> m_memberOf;
-    std::optional<Token> m_id;
     std::vector<Feature> m_feature;
 };
 

@@ -11,124 +11,173 @@
 namespace mx::core
 {
 
-const std::optional<Language> &TextElementData::xmlLang() const noexcept
+// The optional attributes of TextElementData, numbered in schema order.
+enum class TextElementDataAttr : std::uint32_t
 {
-    return m_xmlLang;
+    xmlLang,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    underline,
+    overline,
+    lineThrough,
+    rotation,
+    letterSpacing,
+    dir,
+};
+
+bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TextElementDataAttr>(bit))
+    {
+    case TextElementDataAttr::xmlLang:
+        return attributeSlotOp<Language>(op, to, from);
+    case TextElementDataAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case TextElementDataAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case TextElementDataAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case TextElementDataAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case TextElementDataAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case TextElementDataAttr::underline:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case TextElementDataAttr::overline:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case TextElementDataAttr::lineThrough:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case TextElementDataAttr::rotation:
+        return attributeSlotOp<RotationDegrees>(op, to, from);
+    case TextElementDataAttr::letterSpacing:
+        return attributeSlotOp<NumberOrNormal>(op, to, from);
+    case TextElementDataAttr::dir:
+        return attributeSlotOp<TextDirection>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Language> TextElementData::xmlLang() const noexcept
+{
+    return m_attributes.get<Language>(TextElementDataAttr::xmlLang);
 }
 
 void TextElementData::setXMLLang(std::optional<Language> value)
 {
-    m_xmlLang = std::move(value);
+    m_attributes.set(TextElementDataAttr::xmlLang, std::move(value));
 }
 
-const std::optional<FontFamily> &TextElementData::fontFamily() const noexcept
+OptionalRef<FontFamily> TextElementData::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(TextElementDataAttr::fontFamily);
 }
 
 void TextElementData::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(TextElementDataAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &TextElementData::fontStyle() const noexcept
+OptionalRef<FontStyle> TextElementData::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(TextElementDataAttr::fontStyle);
 }
 
 void TextElementData::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(TextElementDataAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &TextElementData::fontSize() const noexcept
+OptionalRef<FontSize> TextElementData::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(TextElementDataAttr::fontSize);
 }
 
 void TextElementData::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(TextElementDataAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &TextElementData::fontWeight() const noexcept
+OptionalRef<FontWeight> TextElementData::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(TextElementDataAttr::fontWeight);
 }
 
 void TextElementData::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(TextElementDataAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &TextElementData::color() const noexcept
+OptionalRef<Color> TextElementData::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(TextElementDataAttr::color);
 }
 
 void TextElementData::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(TextElementDataAttr::color, std::move(value));
 }
 
-const std::optional<NumberOfLines> &TextElementData::underline() const noexcept
+OptionalRef<NumberOfLines> TextElementData::underline() const noexcept
 {
-    return m_underline;
+    return m_attributes.get<NumberOfLines>(TextElementDataAttr::underline);
 }
 
 void TextElementData::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_underline = std::move(value);
+    m_attributes.set(TextElementDataAttr::underline, std::move(value));
 }
 
-const std::optional<NumberOfLines> &TextElementData::overline() const noexcept
+OptionalRef<NumberOfLines> TextElementData::overline() const noexcept
 {
-    return m_overline;
+    return m_attributes.get<NumberOfLines>(TextElementDataAttr::overline);
 }
 
 void TextElementData::setOverline(std::optional<NumberOfLines> value)
 {
-    m_overline = std::move(value);
+    m_attributes.set(TextElementDataAttr::overline, std::move(value));
 }
 
-const std::optional<NumberOfLines> &TextElementData::lineThrough() const noexcept
+OptionalRef<NumberOfLines> TextElementData::lineThrough() const noexcept
 {
-    return m_lineThrough;
+    return m_attributes.get<NumberOfLines>(TextElementDataAttr::lineThrough);
 }
 
 void TextElementData::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_lineThrough = std::move(value);
+    m_attributes.set(TextElementDataAttr::lineThrough, std::move(value));
 }
 
-const std::optional<RotationDegrees> &TextElementData::rotation() const noexcept
+OptionalRef<RotationDegrees> TextElementData::rotation() const noexcept
 {
-    return m_rotation;
+    return m_attributes.get<RotationDegrees>(TextElementDataAttr::rotation);
 }
 
 void TextElementData::setRotation(std::optional<RotationDegrees> value)
 {
-    m_rotation = std::move(value);
+    m_attributes.set(TextElementDataAttr::rotation, std::move(value));
 }
 
-const std::optional<NumberOrNormal> &TextElementData::letterSpacing() const noexcept
+OptionalRef<NumberOrNormal> TextElementData::letterSpacing() const noexcept
 {
-    return m_letterSpacing;
+    return m_attributes.get<NumberOrNormal>(TextElementDataAttr::letterSpacing);
 }
 
 void TextElementData::setLetterSpacing(std::optional<NumberOrNormal> value)
 {
-    m_letterSpacing = std::move(value);
+    m_attributes.set(TextElementDataAttr::letterSpacing, std::move(value));
 }
 
-const std::optional<TextDirection> &TextElementData::dir() const noexcept
+OptionalRef<TextDirection> TextElementData::dir() const noexcept
 {
-    return m_dir;
+    return m_attributes.get<TextDirection>(TextElementDataAttr::dir);
 }
 
 void TextElementData::setDir(std::optional<TextDirection> value)
 {
-    m_dir = std::move(value);
+    m_attributes.set(TextElementDataAttr::dir, std::move(value));
 }
 
 const std::string &TextElementData::value() const noexcept

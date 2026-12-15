@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Milliseconds.h"
 #include "mx/core/generated/SyncType.h"
 #include "mx/core/generated/TimeOnly.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,6 +23,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class SyncAttr : std::uint32_t;
+bool attributeOpsSync(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The sync type specifies the style that a score following application should use the synchronize
 /// an accompaniment with a performer. If this type is not included in a score, default
 /// synchronization depends on the application. The optional latency attribute specifies a time in
@@ -32,19 +37,17 @@ class Sync final
   public:
     const SyncType &type() const noexcept;
     void setType(SyncType value);
-    const std::optional<Milliseconds> &latency() const noexcept;
+    OptionalRef<Milliseconds> latency() const noexcept;
     void setLatency(std::optional<Milliseconds> value);
-    const std::optional<Token> &player() const noexcept;
+    OptionalRef<Token> player() const noexcept;
     void setPlayer(std::optional<Token> value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptionalRef<TimeOnly> timeOnly() const noexcept;
     void setTimeOnly(std::optional<TimeOnly> value);
     bool operator==(const Sync &other) const = default;
 
   private:
+    AttributeSet<SyncAttr, &attributeOpsSync> m_attributes;
     SyncType m_type{};
-    std::optional<Milliseconds> m_latency;
-    std::optional<Token> m_player;
-    std::optional<TimeOnly> m_timeOnly;
 };
 
 Sync parseSync(mx::xml::Node el, const ParseContext &context);

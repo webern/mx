@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ActuateType.h"
@@ -10,6 +11,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TypeType.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,54 +25,46 @@ namespace mx::core
 
 class ParseContext;
 
+enum class LinkAttr : std::uint32_t;
+bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The link type serves as an outgoing simple XLink. If a relative link is used within a document
 /// that is part of a compressed MusicXML file, the link is relative to the root folder of the zip
 /// file.
 class Link final
 {
   public:
-    const std::optional<std::string> &name() const noexcept;
+    OptionalRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    const std::optional<TypeType> &xlinkType() const noexcept;
+    OptionalRef<TypeType> xlinkType() const noexcept;
     void setXlinkType(std::optional<TypeType> value);
-    const std::optional<std::string> &xlinkRole() const noexcept;
+    OptionalRef<std::string> xlinkRole() const noexcept;
     void setXlinkRole(std::optional<std::string> value);
-    const std::optional<std::string> &xlinkTitle() const noexcept;
+    OptionalRef<std::string> xlinkTitle() const noexcept;
     void setXlinkTitle(std::optional<std::string> value);
-    const std::optional<ShowType> &xlinkShow() const noexcept;
+    OptionalRef<ShowType> xlinkShow() const noexcept;
     void setXlinkShow(std::optional<ShowType> value);
-    const std::optional<ActuateType> &xlinkActuate() const noexcept;
+    OptionalRef<ActuateType> xlinkActuate() const noexcept;
     void setXlinkActuate(std::optional<ActuateType> value);
-    const std::optional<NameToken> &element() const noexcept;
+    OptionalRef<NameToken> element() const noexcept;
     void setElement(std::optional<NameToken> value);
-    const std::optional<PositiveInteger> &position() const noexcept;
+    OptionalRef<PositiveInteger> position() const noexcept;
     void setPosition(std::optional<PositiveInteger> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
     bool operator==(const Link &other) const = default;
 
   private:
-    std::optional<std::string> m_name;
+    AttributeSet<LinkAttr, &attributeOpsLink> m_attributes;
     std::string m_xlinkHref{};
-    std::optional<TypeType> m_xlinkType;
-    std::optional<std::string> m_xlinkRole;
-    std::optional<std::string> m_xlinkTitle;
-    std::optional<ShowType> m_xlinkShow;
-    std::optional<ActuateType> m_xlinkActuate;
-    std::optional<NameToken> m_element;
-    std::optional<PositiveInteger> m_position;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
 };
 
 Link parseLink(mx::xml::Node el, const ParseContext &context);

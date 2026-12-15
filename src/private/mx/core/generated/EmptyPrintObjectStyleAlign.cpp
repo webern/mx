@@ -11,124 +11,174 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &EmptyPrintObjectStyleAlign::printObject() const noexcept
+// The optional attributes of EmptyPrintObjectStyleAlign, numbered in schema order.
+enum class EmptyPrintObjectStyleAlignAttr : std::uint32_t
 {
-    return m_printObject;
+    printObject,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+};
+
+bool attributeOpsEmptyPrintObjectStyleAlign(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
+                                            AttributeSlot *from)
+{
+    switch (static_cast<EmptyPrintObjectStyleAlignAttr>(bit))
+    {
+    case EmptyPrintObjectStyleAlignAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case EmptyPrintObjectStyleAlignAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> EmptyPrintObjectStyleAlign::printObject() const noexcept
+{
+    return m_attributes.get<YesNo>(EmptyPrintObjectStyleAlignAttr::printObject);
 }
 
 void EmptyPrintObjectStyleAlign::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::printObject, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPrintObjectStyleAlign::defaultX() const noexcept
+OptionalRef<Tenths> EmptyPrintObjectStyleAlign::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(EmptyPrintObjectStyleAlignAttr::defaultX);
 }
 
 void EmptyPrintObjectStyleAlign::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPrintObjectStyleAlign::defaultY() const noexcept
+OptionalRef<Tenths> EmptyPrintObjectStyleAlign::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(EmptyPrintObjectStyleAlignAttr::defaultY);
 }
 
 void EmptyPrintObjectStyleAlign::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPrintObjectStyleAlign::relativeX() const noexcept
+OptionalRef<Tenths> EmptyPrintObjectStyleAlign::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(EmptyPrintObjectStyleAlignAttr::relativeX);
 }
 
 void EmptyPrintObjectStyleAlign::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPrintObjectStyleAlign::relativeY() const noexcept
+OptionalRef<Tenths> EmptyPrintObjectStyleAlign::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(EmptyPrintObjectStyleAlignAttr::relativeY);
 }
 
 void EmptyPrintObjectStyleAlign::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &EmptyPrintObjectStyleAlign::fontFamily() const noexcept
+OptionalRef<FontFamily> EmptyPrintObjectStyleAlign::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(EmptyPrintObjectStyleAlignAttr::fontFamily);
 }
 
 void EmptyPrintObjectStyleAlign::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &EmptyPrintObjectStyleAlign::fontStyle() const noexcept
+OptionalRef<FontStyle> EmptyPrintObjectStyleAlign::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(EmptyPrintObjectStyleAlignAttr::fontStyle);
 }
 
 void EmptyPrintObjectStyleAlign::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &EmptyPrintObjectStyleAlign::fontSize() const noexcept
+OptionalRef<FontSize> EmptyPrintObjectStyleAlign::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(EmptyPrintObjectStyleAlignAttr::fontSize);
 }
 
 void EmptyPrintObjectStyleAlign::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &EmptyPrintObjectStyleAlign::fontWeight() const noexcept
+OptionalRef<FontWeight> EmptyPrintObjectStyleAlign::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(EmptyPrintObjectStyleAlignAttr::fontWeight);
 }
 
 void EmptyPrintObjectStyleAlign::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &EmptyPrintObjectStyleAlign::color() const noexcept
+OptionalRef<Color> EmptyPrintObjectStyleAlign::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(EmptyPrintObjectStyleAlignAttr::color);
 }
 
 void EmptyPrintObjectStyleAlign::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &EmptyPrintObjectStyleAlign::halign() const noexcept
+OptionalRef<LeftCenterRight> EmptyPrintObjectStyleAlign::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(EmptyPrintObjectStyleAlignAttr::halign);
 }
 
 void EmptyPrintObjectStyleAlign::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &EmptyPrintObjectStyleAlign::valign() const noexcept
+OptionalRef<Valign> EmptyPrintObjectStyleAlign::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(EmptyPrintObjectStyleAlignAttr::valign);
 }
 
 void EmptyPrintObjectStyleAlign::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(EmptyPrintObjectStyleAlignAttr::valign, std::move(value));
 }
 
 EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(mx::xml::Node el, const ParseContext &context)

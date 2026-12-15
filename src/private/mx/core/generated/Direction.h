@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
@@ -16,6 +17,7 @@
 #include "mx/core/generated/SystemRelation.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,6 +33,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class DirectionAttr : std::uint32_t;
+bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// A direction is a musical indication that is not necessarily attached to a specific note. Two or
 /// more may be combined to indicate words followed by the start of a dashed line, the end of a wedge
 /// followed by dynamics, etc. For applications where a specific direction is indeed attached to a
@@ -44,13 +49,13 @@ class ParseContext;
 class Direction final
 {
   public:
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptionalRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<YesNo> &directive() const noexcept;
+    OptionalRef<YesNo> directive() const noexcept;
     void setDirective(std::optional<YesNo> value);
-    const std::optional<SystemRelation> &system() const noexcept;
+    OptionalRef<SystemRelation> system() const noexcept;
     void setSystem(std::optional<SystemRelation> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     std::span<const DirectionType> directionType() const noexcept;
     void addDirectionType(DirectionType value);
@@ -68,10 +73,7 @@ class Direction final
     bool operator==(const Direction &other) const = default;
 
   private:
-    std::optional<AboveBelow> m_placement;
-    std::optional<YesNo> m_directive;
-    std::optional<SystemRelation> m_system;
-    std::optional<Token> m_id;
+    AttributeSet<DirectionAttr, &attributeOpsDirection> m_attributes;
     OneOrMore<DirectionType> m_directionType;
     std::optional<Offset> m_offset;
     EditorialVoiceDirectionGroup m_editorialVoiceDirection{};

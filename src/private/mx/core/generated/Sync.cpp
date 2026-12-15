@@ -11,6 +11,28 @@
 namespace mx::core
 {
 
+// The optional attributes of Sync, numbered in schema order.
+enum class SyncAttr : std::uint32_t
+{
+    latency,
+    player,
+    timeOnly,
+};
+
+bool attributeOpsSync(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<SyncAttr>(bit))
+    {
+    case SyncAttr::latency:
+        return attributeSlotOp<Milliseconds>(op, to, from);
+    case SyncAttr::player:
+        return attributeSlotOp<Token>(op, to, from);
+    case SyncAttr::timeOnly:
+        return attributeSlotOp<TimeOnly>(op, to, from);
+    }
+    return true;
+}
+
 const SyncType &Sync::type() const noexcept
 {
     return m_type;
@@ -21,34 +43,34 @@ void Sync::setType(SyncType value)
     m_type = std::move(value);
 }
 
-const std::optional<Milliseconds> &Sync::latency() const noexcept
+OptionalRef<Milliseconds> Sync::latency() const noexcept
 {
-    return m_latency;
+    return m_attributes.get<Milliseconds>(SyncAttr::latency);
 }
 
 void Sync::setLatency(std::optional<Milliseconds> value)
 {
-    m_latency = std::move(value);
+    m_attributes.set(SyncAttr::latency, std::move(value));
 }
 
-const std::optional<Token> &Sync::player() const noexcept
+OptionalRef<Token> Sync::player() const noexcept
 {
-    return m_player;
+    return m_attributes.get<Token>(SyncAttr::player);
 }
 
 void Sync::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    m_attributes.set(SyncAttr::player, std::move(value));
 }
 
-const std::optional<TimeOnly> &Sync::timeOnly() const noexcept
+OptionalRef<TimeOnly> Sync::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return m_attributes.get<TimeOnly>(SyncAttr::timeOnly);
 }
 
 void Sync::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    m_attributes.set(SyncAttr::timeOnly, std::move(value));
 }
 
 Sync parseSync(mx::xml::Node el, const ParseContext &context)

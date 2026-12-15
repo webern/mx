@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,6 +17,7 @@
 #include "mx/core/generated/TwoNoteTurn.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,65 +31,52 @@ namespace mx::core
 
 class ParseContext;
 
+enum class EmptyTrillSoundAttr : std::uint32_t;
+bool attributeOpsEmptyTrillSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The empty-trill-sound type represents an empty element with print-style, placement, and
 /// trill-sound attributes.
 class EmptyTrillSound
 {
   public:
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptionalRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<StartNote> &startNote() const noexcept;
+    OptionalRef<StartNote> startNote() const noexcept;
     void setStartNote(std::optional<StartNote> value);
-    const std::optional<TrillStep> &trillStep() const noexcept;
+    OptionalRef<TrillStep> trillStep() const noexcept;
     void setTrillStep(std::optional<TrillStep> value);
-    const std::optional<TwoNoteTurn> &twoNoteTurn() const noexcept;
+    OptionalRef<TwoNoteTurn> twoNoteTurn() const noexcept;
     void setTwoNoteTurn(std::optional<TwoNoteTurn> value);
-    const std::optional<YesNo> &accelerate() const noexcept;
+    OptionalRef<YesNo> accelerate() const noexcept;
     void setAccelerate(std::optional<YesNo> value);
-    const std::optional<TrillBeats> &beats() const noexcept;
+    OptionalRef<TrillBeats> beats() const noexcept;
     void setBeats(std::optional<TrillBeats> value);
-    const std::optional<Percent> &secondBeat() const noexcept;
+    OptionalRef<Percent> secondBeat() const noexcept;
     void setSecondBeat(std::optional<Percent> value);
-    const std::optional<Percent> &lastBeat() const noexcept;
+    OptionalRef<Percent> lastBeat() const noexcept;
     void setLastBeat(std::optional<Percent> value);
     bool operator==(const EmptyTrillSound &other) const = default;
 
   private:
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<AboveBelow> m_placement;
-    std::optional<StartNote> m_startNote;
-    std::optional<TrillStep> m_trillStep;
-    std::optional<TwoNoteTurn> m_twoNoteTurn;
-    std::optional<YesNo> m_accelerate;
-    std::optional<TrillBeats> m_beats;
-    std::optional<Percent> m_secondBeat;
-    std::optional<Percent> m_lastBeat;
+    AttributeSet<EmptyTrillSoundAttr, &attributeOpsEmptyTrillSound> m_attributes;
 };
 
 EmptyTrillSound parseEmptyTrillSound(mx::xml::Node el, const ParseContext &context);

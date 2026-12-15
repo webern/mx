@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<FontFamily> &TupletDot::fontFamily() const noexcept
+// The optional attributes of TupletDot, numbered in schema order.
+enum class TupletDotAttr : std::uint32_t
 {
-    return m_fontFamily;
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsTupletDot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TupletDotAttr>(bit))
+    {
+    case TupletDotAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case TupletDotAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case TupletDotAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case TupletDotAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case TupletDotAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<FontFamily> TupletDot::fontFamily() const noexcept
+{
+    return m_attributes.get<FontFamily>(TupletDotAttr::fontFamily);
 }
 
 void TupletDot::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(TupletDotAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &TupletDot::fontStyle() const noexcept
+OptionalRef<FontStyle> TupletDot::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(TupletDotAttr::fontStyle);
 }
 
 void TupletDot::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(TupletDotAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &TupletDot::fontSize() const noexcept
+OptionalRef<FontSize> TupletDot::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(TupletDotAttr::fontSize);
 }
 
 void TupletDot::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(TupletDotAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &TupletDot::fontWeight() const noexcept
+OptionalRef<FontWeight> TupletDot::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(TupletDotAttr::fontWeight);
 }
 
 void TupletDot::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(TupletDotAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &TupletDot::color() const noexcept
+OptionalRef<Color> TupletDot::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(TupletDotAttr::color);
 }
 
 void TupletDot::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(TupletDotAttr::color, std::move(value));
 }
 
 TupletDot parseTupletDot(mx::xml::Node el, const ParseContext &context)

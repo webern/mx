@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Result.h"
@@ -33,6 +34,7 @@
 #include "mx/core/generated/TimeOnly.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -47,6 +49,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class NoteAttr : std::uint32_t;
+bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// Notes are the most common type of MusicXML data. The MusicXML format distinguishes between
 /// elements used for sound information and elements used for notation information (e.g., tie is used
@@ -74,47 +79,47 @@ class ParseContext;
 class Note final
 {
   public:
-    const std::optional<YesNo> &printLeger() const noexcept;
+    OptionalRef<YesNo> printLeger() const noexcept;
     void setPrintLeger(std::optional<YesNo> value);
-    const std::optional<NonNegativeDecimal> &dynamics() const noexcept;
+    OptionalRef<NonNegativeDecimal> dynamics() const noexcept;
     void setDynamics(std::optional<NonNegativeDecimal> value);
-    const std::optional<NonNegativeDecimal> &endDynamics() const noexcept;
+    OptionalRef<NonNegativeDecimal> endDynamics() const noexcept;
     void setEndDynamics(std::optional<NonNegativeDecimal> value);
-    const std::optional<Divisions> &attack() const noexcept;
+    OptionalRef<Divisions> attack() const noexcept;
     void setAttack(std::optional<Divisions> value);
-    const std::optional<Divisions> &release() const noexcept;
+    OptionalRef<Divisions> release() const noexcept;
     void setRelease(std::optional<Divisions> value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptionalRef<TimeOnly> timeOnly() const noexcept;
     void setTimeOnly(std::optional<TimeOnly> value);
-    const std::optional<YesNo> &pizzicato() const noexcept;
+    OptionalRef<YesNo> pizzicato() const noexcept;
     void setPizzicato(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<YesNo> &printDot() const noexcept;
+    OptionalRef<YesNo> printDot() const noexcept;
     void setPrintDot(std::optional<YesNo> value);
-    const std::optional<YesNo> &printLyric() const noexcept;
+    OptionalRef<YesNo> printLyric() const noexcept;
     void setPrintLyric(std::optional<YesNo> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptionalRef<YesNo> printObject() const noexcept;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<YesNo> &printSpacing() const noexcept;
+    OptionalRef<YesNo> printSpacing() const noexcept;
     void setPrintSpacing(std::optional<YesNo> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const NoteChoice &choice() const noexcept;
     void setChoice(NoteChoice value);
@@ -158,27 +163,7 @@ class Note final
     bool operator==(const Note &other) const = default;
 
   private:
-    std::optional<YesNo> m_printLeger;
-    std::optional<NonNegativeDecimal> m_dynamics;
-    std::optional<NonNegativeDecimal> m_endDynamics;
-    std::optional<Divisions> m_attack;
-    std::optional<Divisions> m_release;
-    std::optional<TimeOnly> m_timeOnly;
-    std::optional<YesNo> m_pizzicato;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<YesNo> m_printDot;
-    std::optional<YesNo> m_printLyric;
-    std::optional<YesNo> m_printObject;
-    std::optional<YesNo> m_printSpacing;
-    std::optional<Token> m_id;
+    AttributeSet<NoteAttr, &attributeOpsNote> m_attributes;
     NoteChoice m_choice{};
     std::vector<Instrument> m_instrument;
     EditorialVoiceGroup m_editorialVoice{};

@@ -11,74 +11,108 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &PartSymbol::topStaff() const noexcept
+// The optional attributes of PartSymbol, numbered in schema order.
+enum class PartSymbolAttr : std::uint32_t
 {
-    return m_topStaff;
+    topStaff,
+    bottomStaff,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+};
+
+bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PartSymbolAttr>(bit))
+    {
+    case PartSymbolAttr::topStaff:
+        return attributeSlotOp<StaffNumber>(op, to, from);
+    case PartSymbolAttr::bottomStaff:
+        return attributeSlotOp<StaffNumber>(op, to, from);
+    case PartSymbolAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PartSymbolAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PartSymbolAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PartSymbolAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PartSymbolAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<StaffNumber> PartSymbol::topStaff() const noexcept
+{
+    return m_attributes.get<StaffNumber>(PartSymbolAttr::topStaff);
 }
 
 void PartSymbol::setTopStaff(std::optional<StaffNumber> value)
 {
-    m_topStaff = std::move(value);
+    m_attributes.set(PartSymbolAttr::topStaff, std::move(value));
 }
 
-const std::optional<StaffNumber> &PartSymbol::bottomStaff() const noexcept
+OptionalRef<StaffNumber> PartSymbol::bottomStaff() const noexcept
 {
-    return m_bottomStaff;
+    return m_attributes.get<StaffNumber>(PartSymbolAttr::bottomStaff);
 }
 
 void PartSymbol::setBottomStaff(std::optional<StaffNumber> value)
 {
-    m_bottomStaff = std::move(value);
+    m_attributes.set(PartSymbolAttr::bottomStaff, std::move(value));
 }
 
-const std::optional<Tenths> &PartSymbol::defaultX() const noexcept
+OptionalRef<Tenths> PartSymbol::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(PartSymbolAttr::defaultX);
 }
 
 void PartSymbol::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(PartSymbolAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &PartSymbol::defaultY() const noexcept
+OptionalRef<Tenths> PartSymbol::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(PartSymbolAttr::defaultY);
 }
 
 void PartSymbol::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(PartSymbolAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &PartSymbol::relativeX() const noexcept
+OptionalRef<Tenths> PartSymbol::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(PartSymbolAttr::relativeX);
 }
 
 void PartSymbol::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(PartSymbolAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &PartSymbol::relativeY() const noexcept
+OptionalRef<Tenths> PartSymbol::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(PartSymbolAttr::relativeY);
 }
 
 void PartSymbol::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(PartSymbolAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &PartSymbol::color() const noexcept
+OptionalRef<Color> PartSymbol::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(PartSymbolAttr::color);
 }
 
 void PartSymbol::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(PartSymbolAttr::color, std::move(value));
 }
 
 const GroupSymbolValue &PartSymbol::value() const noexcept

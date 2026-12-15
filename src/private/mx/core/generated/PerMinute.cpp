@@ -11,44 +11,69 @@
 namespace mx::core
 {
 
-const std::optional<FontFamily> &PerMinute::fontFamily() const noexcept
+// The optional attributes of PerMinute, numbered in schema order.
+enum class PerMinuteAttr : std::uint32_t
 {
-    return m_fontFamily;
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+};
+
+bool attributeOpsPerMinute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PerMinuteAttr>(bit))
+    {
+    case PerMinuteAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case PerMinuteAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case PerMinuteAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case PerMinuteAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<FontFamily> PerMinute::fontFamily() const noexcept
+{
+    return m_attributes.get<FontFamily>(PerMinuteAttr::fontFamily);
 }
 
 void PerMinute::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(PerMinuteAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &PerMinute::fontStyle() const noexcept
+OptionalRef<FontStyle> PerMinute::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(PerMinuteAttr::fontStyle);
 }
 
 void PerMinute::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(PerMinuteAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &PerMinute::fontSize() const noexcept
+OptionalRef<FontSize> PerMinute::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(PerMinuteAttr::fontSize);
 }
 
 void PerMinute::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(PerMinuteAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &PerMinute::fontWeight() const noexcept
+OptionalRef<FontWeight> PerMinute::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(PerMinuteAttr::fontWeight);
 }
 
 void PerMinute::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(PerMinuteAttr::fontWeight, std::move(value));
 }
 
 const std::string &PerMinute::value() const noexcept

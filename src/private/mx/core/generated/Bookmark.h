@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PositiveInteger.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,25 +21,26 @@ namespace mx::core
 
 class ParseContext;
 
+enum class BookmarkAttr : std::uint32_t;
+bool attributeOpsBookmark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The bookmark type serves as a well-defined target for an incoming simple XLink.
 class Bookmark final
 {
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const std::optional<std::string> &name() const noexcept;
+    OptionalRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
-    const std::optional<NameToken> &element() const noexcept;
+    OptionalRef<NameToken> element() const noexcept;
     void setElement(std::optional<NameToken> value);
-    const std::optional<PositiveInteger> &position() const noexcept;
+    OptionalRef<PositiveInteger> position() const noexcept;
     void setPosition(std::optional<PositiveInteger> value);
     bool operator==(const Bookmark &other) const = default;
 
   private:
+    AttributeSet<BookmarkAttr, &attributeOpsBookmark> m_attributes;
     Token m_id{};
-    std::optional<std::string> m_name;
-    std::optional<NameToken> m_element;
-    std::optional<PositiveInteger> m_position;
 };
 
 Bookmark parseBookmark(mx::xml::Node el, const ParseContext &context);

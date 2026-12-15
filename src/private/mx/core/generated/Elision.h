@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -9,6 +10,7 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/SmuflLyricsGlyphName.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,6 +24,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class ElisionAttr : std::uint32_t;
+bool attributeOpsElision(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The elision type represents an elision between lyric syllables. The text content specifies the
 /// symbol used to display the elision. Common values are a no-break space (Unicode 00A0), an
 /// underscore (Unicode 005F), or an undertie (Unicode 203F). If the text content is empty, the smufl
@@ -32,29 +37,24 @@ class ParseContext;
 class Elision final
 {
   public:
-    const std::optional<SmuflLyricsGlyphName> &smufl() const noexcept;
+    OptionalRef<SmuflLyricsGlyphName> smufl() const noexcept;
     void setSmufl(std::optional<SmuflLyricsGlyphName> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const Elision &other) const = default;
 
   private:
-    std::optional<SmuflLyricsGlyphName> m_smufl;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
+    AttributeSet<ElisionAttr, &attributeOpsElision> m_attributes;
     std::string m_value{};
 };
 

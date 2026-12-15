@@ -11,44 +11,69 @@
 namespace mx::core
 {
 
-const std::optional<Percent> &Grace::stealTimePrevious() const noexcept
+// The optional attributes of Grace, numbered in schema order.
+enum class GraceAttr : std::uint32_t
 {
-    return m_stealTimePrevious;
+    stealTimePrevious,
+    stealTimeFollowing,
+    makeTime,
+    slash,
+};
+
+bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<GraceAttr>(bit))
+    {
+    case GraceAttr::stealTimePrevious:
+        return attributeSlotOp<Percent>(op, to, from);
+    case GraceAttr::stealTimeFollowing:
+        return attributeSlotOp<Percent>(op, to, from);
+    case GraceAttr::makeTime:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case GraceAttr::slash:
+        return attributeSlotOp<YesNo>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Percent> Grace::stealTimePrevious() const noexcept
+{
+    return m_attributes.get<Percent>(GraceAttr::stealTimePrevious);
 }
 
 void Grace::setStealTimePrevious(std::optional<Percent> value)
 {
-    m_stealTimePrevious = std::move(value);
+    m_attributes.set(GraceAttr::stealTimePrevious, std::move(value));
 }
 
-const std::optional<Percent> &Grace::stealTimeFollowing() const noexcept
+OptionalRef<Percent> Grace::stealTimeFollowing() const noexcept
 {
-    return m_stealTimeFollowing;
+    return m_attributes.get<Percent>(GraceAttr::stealTimeFollowing);
 }
 
 void Grace::setStealTimeFollowing(std::optional<Percent> value)
 {
-    m_stealTimeFollowing = std::move(value);
+    m_attributes.set(GraceAttr::stealTimeFollowing, std::move(value));
 }
 
-const std::optional<Divisions> &Grace::makeTime() const noexcept
+OptionalRef<Divisions> Grace::makeTime() const noexcept
 {
-    return m_makeTime;
+    return m_attributes.get<Divisions>(GraceAttr::makeTime);
 }
 
 void Grace::setMakeTime(std::optional<Divisions> value)
 {
-    m_makeTime = std::move(value);
+    m_attributes.set(GraceAttr::makeTime, std::move(value));
 }
 
-const std::optional<YesNo> &Grace::slash() const noexcept
+OptionalRef<YesNo> Grace::slash() const noexcept
 {
-    return m_slash;
+    return m_attributes.get<YesNo>(GraceAttr::slash);
 }
 
 void Grace::setSlash(std::optional<YesNo> value)
 {
-    m_slash = std::move(value);
+    m_attributes.set(GraceAttr::slash, std::move(value));
 }
 
 Grace parseGrace(mx::xml::Node el, const ParseContext &context)

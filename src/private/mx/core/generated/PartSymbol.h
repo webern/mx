@@ -2,11 +2,13 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupSymbolValue.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,6 +22,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PartSymbolAttr : std::uint32_t;
+bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The part-symbol type indicates how a symbol for a multi-staff part is indicated in the score;
 /// brace is the default value. The top-staff and bottom-staff attributes are used when the brace
 /// does not extend across the entire part. For example, in a 3-staff organ part, the top-staff will
@@ -30,32 +35,26 @@ class ParseContext;
 class PartSymbol final
 {
   public:
-    const std::optional<StaffNumber> &topStaff() const noexcept;
+    OptionalRef<StaffNumber> topStaff() const noexcept;
     void setTopStaff(std::optional<StaffNumber> value);
-    const std::optional<StaffNumber> &bottomStaff() const noexcept;
+    OptionalRef<StaffNumber> bottomStaff() const noexcept;
     void setBottomStaff(std::optional<StaffNumber> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     const GroupSymbolValue &value() const noexcept;
     void setValue(GroupSymbolValue value);
     bool operator==(const PartSymbol &other) const = default;
 
   private:
-    std::optional<StaffNumber> m_topStaff;
-    std::optional<StaffNumber> m_bottomStaff;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
+    AttributeSet<PartSymbolAttr, &attributeOpsPartSymbol> m_attributes;
     GroupSymbolValue m_value{};
 };
 

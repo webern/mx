@@ -11,74 +11,108 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &MeasureStyle::number() const noexcept
+// The optional attributes of MeasureStyle, numbered in schema order.
+enum class MeasureStyleAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    id,
+};
+
+bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<MeasureStyleAttr>(bit))
+    {
+    case MeasureStyleAttr::number:
+        return attributeSlotOp<StaffNumber>(op, to, from);
+    case MeasureStyleAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case MeasureStyleAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case MeasureStyleAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case MeasureStyleAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case MeasureStyleAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case MeasureStyleAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<StaffNumber> MeasureStyle::number() const noexcept
+{
+    return m_attributes.get<StaffNumber>(MeasureStyleAttr::number);
 }
 
 void MeasureStyle::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(MeasureStyleAttr::number, std::move(value));
 }
 
-const std::optional<FontFamily> &MeasureStyle::fontFamily() const noexcept
+OptionalRef<FontFamily> MeasureStyle::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(MeasureStyleAttr::fontFamily);
 }
 
 void MeasureStyle::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(MeasureStyleAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &MeasureStyle::fontStyle() const noexcept
+OptionalRef<FontStyle> MeasureStyle::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(MeasureStyleAttr::fontStyle);
 }
 
 void MeasureStyle::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(MeasureStyleAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &MeasureStyle::fontSize() const noexcept
+OptionalRef<FontSize> MeasureStyle::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(MeasureStyleAttr::fontSize);
 }
 
 void MeasureStyle::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(MeasureStyleAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &MeasureStyle::fontWeight() const noexcept
+OptionalRef<FontWeight> MeasureStyle::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(MeasureStyleAttr::fontWeight);
 }
 
 void MeasureStyle::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(MeasureStyleAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &MeasureStyle::color() const noexcept
+OptionalRef<Color> MeasureStyle::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(MeasureStyleAttr::color);
 }
 
 void MeasureStyle::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(MeasureStyleAttr::color, std::move(value));
 }
 
-const std::optional<Token> &MeasureStyle::id() const noexcept
+OptionalRef<Token> MeasureStyle::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(MeasureStyleAttr::id);
 }
 
 void MeasureStyle::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(MeasureStyleAttr::id, std::move(value));
 }
 
 const MeasureStyleChoice &MeasureStyle::choice() const noexcept

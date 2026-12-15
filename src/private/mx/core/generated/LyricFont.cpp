@@ -11,64 +11,95 @@
 namespace mx::core
 {
 
-const std::optional<NameToken> &LyricFont::number() const noexcept
+// The optional attributes of LyricFont, numbered in schema order.
+enum class LyricFontAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    name,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+};
+
+bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<LyricFontAttr>(bit))
+    {
+    case LyricFontAttr::number:
+        return attributeSlotOp<NameToken>(op, to, from);
+    case LyricFontAttr::name:
+        return attributeSlotOp<std::string>(op, to, from);
+    case LyricFontAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case LyricFontAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case LyricFontAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case LyricFontAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<NameToken> LyricFont::number() const noexcept
+{
+    return m_attributes.get<NameToken>(LyricFontAttr::number);
 }
 
 void LyricFont::setNumber(std::optional<NameToken> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(LyricFontAttr::number, std::move(value));
 }
 
-const std::optional<std::string> &LyricFont::name() const noexcept
+OptionalRef<std::string> LyricFont::name() const noexcept
 {
-    return m_name;
+    return m_attributes.get<std::string>(LyricFontAttr::name);
 }
 
 void LyricFont::setName(std::optional<std::string> value)
 {
-    m_name = std::move(value);
+    m_attributes.set(LyricFontAttr::name, std::move(value));
 }
 
-const std::optional<FontFamily> &LyricFont::fontFamily() const noexcept
+OptionalRef<FontFamily> LyricFont::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(LyricFontAttr::fontFamily);
 }
 
 void LyricFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(LyricFontAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &LyricFont::fontStyle() const noexcept
+OptionalRef<FontStyle> LyricFont::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(LyricFontAttr::fontStyle);
 }
 
 void LyricFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(LyricFontAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &LyricFont::fontSize() const noexcept
+OptionalRef<FontSize> LyricFont::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(LyricFontAttr::fontSize);
 }
 
 void LyricFont::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(LyricFontAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &LyricFont::fontWeight() const noexcept
+OptionalRef<FontWeight> LyricFont::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(LyricFontAttr::fontWeight);
 }
 
 void LyricFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(LyricFontAttr::fontWeight, std::move(value));
 }
 
 LyricFont parseLyricFont(mx::xml::Node el, const ParseContext &context)

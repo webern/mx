@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,6 +14,7 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,6 +27,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class KindAttr : std::uint32_t;
+bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// Kind indicates the type of chord. Degree elements can then add, subtract, or alter from these
 /// starting points The attributes are used to indicate the formatting of the symbol. Since the kind
@@ -48,59 +53,44 @@ class ParseContext;
 class Kind final
 {
   public:
-    const std::optional<YesNo> &useSymbols() const noexcept;
+    OptionalRef<YesNo> useSymbols() const noexcept;
     void setUseSymbols(std::optional<YesNo> value);
-    const std::optional<std::string> &text() const noexcept;
+    OptionalRef<std::string> text() const noexcept;
     void setText(std::optional<std::string> value);
-    const std::optional<YesNo> &stackDegrees() const noexcept;
+    OptionalRef<YesNo> stackDegrees() const noexcept;
     void setStackDegrees(std::optional<YesNo> value);
-    const std::optional<YesNo> &parenthesesDegrees() const noexcept;
+    OptionalRef<YesNo> parenthesesDegrees() const noexcept;
     void setParenthesesDegrees(std::optional<YesNo> value);
-    const std::optional<YesNo> &bracketDegrees() const noexcept;
+    OptionalRef<YesNo> bracketDegrees() const noexcept;
     void setBracketDegrees(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptionalRef<LeftCenterRight> halign() const noexcept;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<Valign> &valign() const noexcept;
+    OptionalRef<Valign> valign() const noexcept;
     void setValign(std::optional<Valign> value);
     const KindValue &value() const noexcept;
     void setValue(KindValue value);
     bool operator==(const Kind &other) const = default;
 
   private:
-    std::optional<YesNo> m_useSymbols;
-    std::optional<std::string> m_text;
-    std::optional<YesNo> m_stackDegrees;
-    std::optional<YesNo> m_parenthesesDegrees;
-    std::optional<YesNo> m_bracketDegrees;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<Valign> m_valign;
+    AttributeSet<KindAttr, &attributeOpsKind> m_attributes;
     KindValue m_value{};
 };
 

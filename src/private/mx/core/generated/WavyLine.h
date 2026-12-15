@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/NumberLevel.h"
@@ -15,6 +16,7 @@
 #include "mx/core/generated/TwoNoteTurn.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,6 +30,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class WavyLineAttr : std::uint32_t;
+bool attributeOpsWavyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Wavy lines are one way to indicate trills and vibrato. When used with a barline element, they
 /// should always have type="continue" set. The smufl attribute specifies a particular wavy line
 /// glyph from the SMuFL Multi-segment lines range.
@@ -36,55 +41,41 @@ class WavyLine final
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<SmuflWavyLineGlyphName> &smufl() const noexcept;
+    OptionalRef<SmuflWavyLineGlyphName> smufl() const noexcept;
     void setSmufl(std::optional<SmuflWavyLineGlyphName> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptionalRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<StartNote> &startNote() const noexcept;
+    OptionalRef<StartNote> startNote() const noexcept;
     void setStartNote(std::optional<StartNote> value);
-    const std::optional<TrillStep> &trillStep() const noexcept;
+    OptionalRef<TrillStep> trillStep() const noexcept;
     void setTrillStep(std::optional<TrillStep> value);
-    const std::optional<TwoNoteTurn> &twoNoteTurn() const noexcept;
+    OptionalRef<TwoNoteTurn> twoNoteTurn() const noexcept;
     void setTwoNoteTurn(std::optional<TwoNoteTurn> value);
-    const std::optional<YesNo> &accelerate() const noexcept;
+    OptionalRef<YesNo> accelerate() const noexcept;
     void setAccelerate(std::optional<YesNo> value);
-    const std::optional<TrillBeats> &beats() const noexcept;
+    OptionalRef<TrillBeats> beats() const noexcept;
     void setBeats(std::optional<TrillBeats> value);
-    const std::optional<Percent> &secondBeat() const noexcept;
+    OptionalRef<Percent> secondBeat() const noexcept;
     void setSecondBeat(std::optional<Percent> value);
-    const std::optional<Percent> &lastBeat() const noexcept;
+    OptionalRef<Percent> lastBeat() const noexcept;
     void setLastBeat(std::optional<Percent> value);
     bool operator==(const WavyLine &other) const = default;
 
   private:
+    AttributeSet<WavyLineAttr, &attributeOpsWavyLine> m_attributes;
     StartStopContinue m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<SmuflWavyLineGlyphName> m_smufl;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<AboveBelow> m_placement;
-    std::optional<Color> m_color;
-    std::optional<StartNote> m_startNote;
-    std::optional<TrillStep> m_trillStep;
-    std::optional<TwoNoteTurn> m_twoNoteTurn;
-    std::optional<YesNo> m_accelerate;
-    std::optional<TrillBeats> m_beats;
-    std::optional<Percent> m_secondBeat;
-    std::optional<Percent> m_lastBeat;
 };
 
 WavyLine parseWavyLine(mx::xml::Node el, const ParseContext &context);

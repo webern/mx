@@ -11,6 +11,52 @@
 namespace mx::core
 {
 
+// The optional attributes of Tuplet, numbered in schema order.
+enum class TupletAttr : std::uint32_t
+{
+    number,
+    bracket,
+    showNumber,
+    showType,
+    lineShape,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    id,
+};
+
+bool attributeOpsTuplet(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TupletAttr>(bit))
+    {
+    case TupletAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case TupletAttr::bracket:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case TupletAttr::showNumber:
+        return attributeSlotOp<ShowTuplet>(op, to, from);
+    case TupletAttr::showType:
+        return attributeSlotOp<ShowTuplet>(op, to, from);
+    case TupletAttr::lineShape:
+        return attributeSlotOp<LineShape>(op, to, from);
+    case TupletAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TupletAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TupletAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TupletAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TupletAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case TupletAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StartStop &Tuplet::type() const noexcept
 {
     return m_type;
@@ -21,114 +67,114 @@ void Tuplet::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &Tuplet::number() const noexcept
+OptionalRef<NumberLevel> Tuplet::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(TupletAttr::number);
 }
 
 void Tuplet::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(TupletAttr::number, std::move(value));
 }
 
-const std::optional<YesNo> &Tuplet::bracket() const noexcept
+OptionalRef<YesNo> Tuplet::bracket() const noexcept
 {
-    return m_bracket;
+    return m_attributes.get<YesNo>(TupletAttr::bracket);
 }
 
 void Tuplet::setBracket(std::optional<YesNo> value)
 {
-    m_bracket = std::move(value);
+    m_attributes.set(TupletAttr::bracket, std::move(value));
 }
 
-const std::optional<ShowTuplet> &Tuplet::showNumber() const noexcept
+OptionalRef<ShowTuplet> Tuplet::showNumber() const noexcept
 {
-    return m_showNumber;
+    return m_attributes.get<ShowTuplet>(TupletAttr::showNumber);
 }
 
 void Tuplet::setShowNumber(std::optional<ShowTuplet> value)
 {
-    m_showNumber = std::move(value);
+    m_attributes.set(TupletAttr::showNumber, std::move(value));
 }
 
-const std::optional<ShowTuplet> &Tuplet::showType() const noexcept
+OptionalRef<ShowTuplet> Tuplet::showType() const noexcept
 {
-    return m_showType;
+    return m_attributes.get<ShowTuplet>(TupletAttr::showType);
 }
 
 void Tuplet::setShowType(std::optional<ShowTuplet> value)
 {
-    m_showType = std::move(value);
+    m_attributes.set(TupletAttr::showType, std::move(value));
 }
 
-const std::optional<LineShape> &Tuplet::lineShape() const noexcept
+OptionalRef<LineShape> Tuplet::lineShape() const noexcept
 {
-    return m_lineShape;
+    return m_attributes.get<LineShape>(TupletAttr::lineShape);
 }
 
 void Tuplet::setLineShape(std::optional<LineShape> value)
 {
-    m_lineShape = std::move(value);
+    m_attributes.set(TupletAttr::lineShape, std::move(value));
 }
 
-const std::optional<Tenths> &Tuplet::defaultX() const noexcept
+OptionalRef<Tenths> Tuplet::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(TupletAttr::defaultX);
 }
 
 void Tuplet::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(TupletAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Tuplet::defaultY() const noexcept
+OptionalRef<Tenths> Tuplet::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(TupletAttr::defaultY);
 }
 
 void Tuplet::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(TupletAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Tuplet::relativeX() const noexcept
+OptionalRef<Tenths> Tuplet::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(TupletAttr::relativeX);
 }
 
 void Tuplet::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(TupletAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Tuplet::relativeY() const noexcept
+OptionalRef<Tenths> Tuplet::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(TupletAttr::relativeY);
 }
 
 void Tuplet::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(TupletAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &Tuplet::placement() const noexcept
+OptionalRef<AboveBelow> Tuplet::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(TupletAttr::placement);
 }
 
 void Tuplet::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(TupletAttr::placement, std::move(value));
 }
 
-const std::optional<Token> &Tuplet::id() const noexcept
+OptionalRef<Token> Tuplet::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(TupletAttr::id);
 }
 
 void Tuplet::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(TupletAttr::id, std::move(value));
 }
 
 const BoxedOptional<TupletPortion> &Tuplet::tupletActual() const noexcept

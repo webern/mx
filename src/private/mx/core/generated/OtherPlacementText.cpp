@@ -11,114 +11,160 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &OtherPlacementText::defaultX() const noexcept
+// The optional attributes of OtherPlacementText, numbered in schema order.
+enum class OtherPlacementTextAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+    smufl,
+};
+
+bool attributeOpsOtherPlacementText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<OtherPlacementTextAttr>(bit))
+    {
+    case OtherPlacementTextAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case OtherPlacementTextAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case OtherPlacementTextAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case OtherPlacementTextAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case OtherPlacementTextAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case OtherPlacementTextAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case OtherPlacementTextAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case OtherPlacementTextAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case OtherPlacementTextAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case OtherPlacementTextAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case OtherPlacementTextAttr::smufl:
+        return attributeSlotOp<SmuflGlyphName>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Tenths> OtherPlacementText::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(OtherPlacementTextAttr::defaultX);
 }
 
 void OtherPlacementText::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &OtherPlacementText::defaultY() const noexcept
+OptionalRef<Tenths> OtherPlacementText::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(OtherPlacementTextAttr::defaultY);
 }
 
 void OtherPlacementText::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &OtherPlacementText::relativeX() const noexcept
+OptionalRef<Tenths> OtherPlacementText::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(OtherPlacementTextAttr::relativeX);
 }
 
 void OtherPlacementText::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &OtherPlacementText::relativeY() const noexcept
+OptionalRef<Tenths> OtherPlacementText::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(OtherPlacementTextAttr::relativeY);
 }
 
 void OtherPlacementText::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &OtherPlacementText::fontFamily() const noexcept
+OptionalRef<FontFamily> OtherPlacementText::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(OtherPlacementTextAttr::fontFamily);
 }
 
 void OtherPlacementText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &OtherPlacementText::fontStyle() const noexcept
+OptionalRef<FontStyle> OtherPlacementText::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(OtherPlacementTextAttr::fontStyle);
 }
 
 void OtherPlacementText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &OtherPlacementText::fontSize() const noexcept
+OptionalRef<FontSize> OtherPlacementText::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(OtherPlacementTextAttr::fontSize);
 }
 
 void OtherPlacementText::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &OtherPlacementText::fontWeight() const noexcept
+OptionalRef<FontWeight> OtherPlacementText::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(OtherPlacementTextAttr::fontWeight);
 }
 
 void OtherPlacementText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &OtherPlacementText::color() const noexcept
+OptionalRef<Color> OtherPlacementText::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(OtherPlacementTextAttr::color);
 }
 
 void OtherPlacementText::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &OtherPlacementText::placement() const noexcept
+OptionalRef<AboveBelow> OtherPlacementText::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(OtherPlacementTextAttr::placement);
 }
 
 void OtherPlacementText::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::placement, std::move(value));
 }
 
-const std::optional<SmuflGlyphName> &OtherPlacementText::smufl() const noexcept
+OptionalRef<SmuflGlyphName> OtherPlacementText::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflGlyphName>(OtherPlacementTextAttr::smufl);
 }
 
 void OtherPlacementText::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(OtherPlacementTextAttr::smufl, std::move(value));
 }
 
 const std::string &OtherPlacementText::value() const noexcept

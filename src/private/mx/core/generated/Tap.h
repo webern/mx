@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/TapHand.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,6 +26,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class TapAttr : std::uint32_t;
+bool attributeOpsTap(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The tap type indicates a tap on the fretboard. The text content allows specification of the
 /// notation; + and T are common choices. If the element is empty, the hand attribute is used to
 /// specify the symbol to use. The hand attribute is ignored if the tap glyph is already specified by
@@ -32,44 +37,34 @@ class ParseContext;
 class Tap final
 {
   public:
-    const std::optional<TapHand> &hand() const noexcept;
+    OptionalRef<TapHand> hand() const noexcept;
     void setHand(std::optional<TapHand> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptionalRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const Tap &other) const = default;
 
   private:
-    std::optional<TapHand> m_hand;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<AboveBelow> m_placement;
+    AttributeSet<TapAttr, &attributeOpsTap> m_attributes;
     std::string m_value{};
 };
 

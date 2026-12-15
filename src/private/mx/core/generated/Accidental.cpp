@@ -11,154 +11,212 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Accidental::cautionary() const noexcept
+// The optional attributes of Accidental, numbered in schema order.
+enum class AccidentalAttr : std::uint32_t
 {
-    return m_cautionary;
+    cautionary,
+    editorial,
+    smufl,
+    parentheses,
+    bracket,
+    size,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsAccidental(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<AccidentalAttr>(bit))
+    {
+    case AccidentalAttr::cautionary:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case AccidentalAttr::editorial:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case AccidentalAttr::smufl:
+        return attributeSlotOp<SmuflAccidentalGlyphName>(op, to, from);
+    case AccidentalAttr::parentheses:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case AccidentalAttr::bracket:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case AccidentalAttr::size:
+        return attributeSlotOp<SymbolSize>(op, to, from);
+    case AccidentalAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case AccidentalAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case AccidentalAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case AccidentalAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case AccidentalAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case AccidentalAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case AccidentalAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case AccidentalAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case AccidentalAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Accidental::cautionary() const noexcept
+{
+    return m_attributes.get<YesNo>(AccidentalAttr::cautionary);
 }
 
 void Accidental::setCautionary(std::optional<YesNo> value)
 {
-    m_cautionary = std::move(value);
+    m_attributes.set(AccidentalAttr::cautionary, std::move(value));
 }
 
-const std::optional<YesNo> &Accidental::editorial() const noexcept
+OptionalRef<YesNo> Accidental::editorial() const noexcept
 {
-    return m_editorial;
+    return m_attributes.get<YesNo>(AccidentalAttr::editorial);
 }
 
 void Accidental::setEditorial(std::optional<YesNo> value)
 {
-    m_editorial = std::move(value);
+    m_attributes.set(AccidentalAttr::editorial, std::move(value));
 }
 
-const std::optional<SmuflAccidentalGlyphName> &Accidental::smufl() const noexcept
+OptionalRef<SmuflAccidentalGlyphName> Accidental::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflAccidentalGlyphName>(AccidentalAttr::smufl);
 }
 
 void Accidental::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(AccidentalAttr::smufl, std::move(value));
 }
 
-const std::optional<YesNo> &Accidental::parentheses() const noexcept
+OptionalRef<YesNo> Accidental::parentheses() const noexcept
 {
-    return m_parentheses;
+    return m_attributes.get<YesNo>(AccidentalAttr::parentheses);
 }
 
 void Accidental::setParentheses(std::optional<YesNo> value)
 {
-    m_parentheses = std::move(value);
+    m_attributes.set(AccidentalAttr::parentheses, std::move(value));
 }
 
-const std::optional<YesNo> &Accidental::bracket() const noexcept
+OptionalRef<YesNo> Accidental::bracket() const noexcept
 {
-    return m_bracket;
+    return m_attributes.get<YesNo>(AccidentalAttr::bracket);
 }
 
 void Accidental::setBracket(std::optional<YesNo> value)
 {
-    m_bracket = std::move(value);
+    m_attributes.set(AccidentalAttr::bracket, std::move(value));
 }
 
-const std::optional<SymbolSize> &Accidental::size() const noexcept
+OptionalRef<SymbolSize> Accidental::size() const noexcept
 {
-    return m_size;
+    return m_attributes.get<SymbolSize>(AccidentalAttr::size);
 }
 
 void Accidental::setSize(std::optional<SymbolSize> value)
 {
-    m_size = std::move(value);
+    m_attributes.set(AccidentalAttr::size, std::move(value));
 }
 
-const std::optional<Tenths> &Accidental::defaultX() const noexcept
+OptionalRef<Tenths> Accidental::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(AccidentalAttr::defaultX);
 }
 
 void Accidental::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(AccidentalAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Accidental::defaultY() const noexcept
+OptionalRef<Tenths> Accidental::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(AccidentalAttr::defaultY);
 }
 
 void Accidental::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(AccidentalAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Accidental::relativeX() const noexcept
+OptionalRef<Tenths> Accidental::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(AccidentalAttr::relativeX);
 }
 
 void Accidental::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(AccidentalAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Accidental::relativeY() const noexcept
+OptionalRef<Tenths> Accidental::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(AccidentalAttr::relativeY);
 }
 
 void Accidental::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(AccidentalAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Accidental::fontFamily() const noexcept
+OptionalRef<FontFamily> Accidental::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(AccidentalAttr::fontFamily);
 }
 
 void Accidental::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(AccidentalAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Accidental::fontStyle() const noexcept
+OptionalRef<FontStyle> Accidental::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(AccidentalAttr::fontStyle);
 }
 
 void Accidental::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(AccidentalAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Accidental::fontSize() const noexcept
+OptionalRef<FontSize> Accidental::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(AccidentalAttr::fontSize);
 }
 
 void Accidental::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(AccidentalAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Accidental::fontWeight() const noexcept
+OptionalRef<FontWeight> Accidental::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(AccidentalAttr::fontWeight);
 }
 
 void Accidental::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(AccidentalAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Accidental::color() const noexcept
+OptionalRef<Color> Accidental::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(AccidentalAttr::color);
 }
 
 void Accidental::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(AccidentalAttr::color, std::move(value));
 }
 
 const AccidentalValue &Accidental::value() const noexcept

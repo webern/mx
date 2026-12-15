@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Percent.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,6 +21,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class GraceAttr : std::uint32_t;
+bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The grace type indicates the presence of a grace note. The slash attribute for a grace note is
 /// yes for slashed grace notes. The steal-time-previous attribute indicates the percentage of time
 /// to steal from the previous note for the grace note. The steal-time-following attribute indicates
@@ -28,21 +33,18 @@ class ParseContext;
 class Grace final
 {
   public:
-    const std::optional<Percent> &stealTimePrevious() const noexcept;
+    OptionalRef<Percent> stealTimePrevious() const noexcept;
     void setStealTimePrevious(std::optional<Percent> value);
-    const std::optional<Percent> &stealTimeFollowing() const noexcept;
+    OptionalRef<Percent> stealTimeFollowing() const noexcept;
     void setStealTimeFollowing(std::optional<Percent> value);
-    const std::optional<Divisions> &makeTime() const noexcept;
+    OptionalRef<Divisions> makeTime() const noexcept;
     void setMakeTime(std::optional<Divisions> value);
-    const std::optional<YesNo> &slash() const noexcept;
+    OptionalRef<YesNo> slash() const noexcept;
     void setSlash(std::optional<YesNo> value);
     bool operator==(const Grace &other) const = default;
 
   private:
-    std::optional<Percent> m_stealTimePrevious;
-    std::optional<Percent> m_stealTimeFollowing;
-    std::optional<Divisions> m_makeTime;
-    std::optional<YesNo> m_slash;
+    AttributeSet<GraceAttr, &attributeOpsGrace> m_attributes;
 };
 
 Grace parseGrace(mx::xml::Node el, const ParseContext &context);

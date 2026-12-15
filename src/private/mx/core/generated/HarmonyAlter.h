@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -12,6 +13,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,6 +27,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class HarmonyAlterAttr : std::uint32_t;
+bool attributeOpsHarmonyAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The harmony-alter type represents the chromatic alteration of the root, numeral, or bass of the
 /// current harmony-chord group within the harmony element. In some chord styles, the text of the
 /// preceding element may include alteration information. In that case, the print-object attribute of
@@ -33,44 +38,34 @@ class ParseContext;
 class HarmonyAlter final
 {
   public:
-    const std::optional<LeftRight> &location() const noexcept;
+    OptionalRef<LeftRight> location() const noexcept;
     void setLocation(std::optional<LeftRight> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptionalRef<YesNo> printObject() const noexcept;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     const Semitones &value() const noexcept;
     void setValue(Semitones value);
     bool operator==(const HarmonyAlter &other) const = default;
 
   private:
-    std::optional<LeftRight> m_location;
-    std::optional<YesNo> m_printObject;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
+    AttributeSet<HarmonyAlterAttr, &attributeOpsHarmonyAlter> m_attributes;
     Semitones m_value{};
 };
 

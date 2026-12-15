@@ -1,8 +1,13 @@
+{{#attribute_set}}
+    AttributeSet<{{ident}}Attr, &attributeOps{{ident}}> m_attributes;
+{{/attribute_set}}
 {{#attributes}}
 {{#is_required}}
     {{type_ref.ident}} m_{{ident}}{};
 {{/is_required}}
 {{#is_optional}}
+{{^type.attribute_set}}
     std::optional<{{type_ref.ident}}> m_{{ident}};
+{{/type.attribute_set}}
 {{/is_optional}}
 {{/attributes}}

@@ -44,6 +44,11 @@ inline-types = [
     "numeral-key", "offset", "part-clef", "time-modification",
     "virtual-instrument-data-group-choice",
 ]
+# A class with at least this many optional attributes keeps them in an
+# AttributeSet, which uses memory only for the attributes that are present.
+# The set itself takes some room, so a class with only a few of them keeps a
+# std::optional member for each.
+attribute-set-min = 3
 
 [vars]
 # Freeform, passed verbatim to this target's templates.
@@ -92,6 +97,9 @@ positive_integer     = "int"
 non_negative_integer = "int"
 
 [reserved]
+# The templates name the attribute enumeration of a class {{ident}}Attr.
+type-suffixes = ["Attr"]
+
 # C++ keywords (including alternative tokens) a generated identifier must not be.
 # "small" is also here though it is not a keyword: the Windows SDK's rpcndr.h
 # (pulled in transitively by windows.h) #defines it to `char`, which mangles

@@ -2,11 +2,13 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/BackwardForward.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/Winged.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,6 +22,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class RepeatAttr : std::uint32_t;
+bool attributeOpsRepeat(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The repeat type represents repeat marks. The start of the repeat has a forward direction while
 /// the end of the repeat has a backward direction. The times and after-jump attributes are only used
 /// with backward repeats that are not part of an ending. The times attribute indicates the number of
@@ -30,19 +35,17 @@ class Repeat final
   public:
     const BackwardForward &direction() const noexcept;
     void setDirection(BackwardForward value);
-    const std::optional<NonNegativeInteger> &times() const noexcept;
+    OptionalRef<NonNegativeInteger> times() const noexcept;
     void setTimes(std::optional<NonNegativeInteger> value);
-    const std::optional<YesNo> &afterJump() const noexcept;
+    OptionalRef<YesNo> afterJump() const noexcept;
     void setAfterJump(std::optional<YesNo> value);
-    const std::optional<Winged> &winged() const noexcept;
+    OptionalRef<Winged> winged() const noexcept;
     void setWinged(std::optional<Winged> value);
     bool operator==(const Repeat &other) const = default;
 
   private:
+    AttributeSet<RepeatAttr, &attributeOpsRepeat> m_attributes;
     BackwardForward m_direction{};
-    std::optional<NonNegativeInteger> m_times;
-    std::optional<YesNo> m_afterJump;
-    std::optional<Winged> m_winged;
 };
 
 Repeat parseRepeat(mx::xml::Node el, const ParseContext &context);

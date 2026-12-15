@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -14,6 +15,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/UpDownStopContinue.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,6 +29,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class OctaveShiftAttr : std::uint32_t;
+bool attributeOpsOctaveShift(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The octave shift type indicates where notes are shifted up or down from their true pitched values
 /// because of printing difficulty. Thus a treble clef line noted with 8va will be indicated with an
 /// octave-shift down from the pitch data indicated in the notes. A size of 8 indicates one octave; a
@@ -36,52 +41,39 @@ class OctaveShift final
   public:
     const UpDownStopContinue &type() const noexcept;
     void setType(UpDownStopContinue value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<PositiveInteger> &size() const noexcept;
+    OptionalRef<PositiveInteger> size() const noexcept;
     void setSize(std::optional<PositiveInteger> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptionalRef<Tenths> dashLength() const noexcept;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptionalRef<Tenths> spaceLength() const noexcept;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const OctaveShift &other) const = default;
 
   private:
+    AttributeSet<OctaveShiftAttr, &attributeOpsOctaveShift> m_attributes;
     UpDownStopContinue m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<PositiveInteger> m_size;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 OctaveShift parseOctaveShift(mx::xml::Node el, const ParseContext &context);

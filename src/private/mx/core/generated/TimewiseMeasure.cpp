@@ -11,6 +11,34 @@
 namespace mx::core
 {
 
+// The optional attributes of TimewiseMeasure, numbered in schema order.
+enum class TimewiseMeasureAttr : std::uint32_t
+{
+    text,
+    implicit,
+    nonControlling,
+    width,
+    id,
+};
+
+bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TimewiseMeasureAttr>(bit))
+    {
+    case TimewiseMeasureAttr::text:
+        return attributeSlotOp<MeasureText>(op, to, from);
+    case TimewiseMeasureAttr::implicit:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case TimewiseMeasureAttr::nonControlling:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case TimewiseMeasureAttr::width:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TimewiseMeasureAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const std::string &TimewiseMeasure::number() const noexcept
 {
     return m_number;
@@ -21,54 +49,54 @@ void TimewiseMeasure::setNumber(std::string value)
     m_number = std::move(value);
 }
 
-const std::optional<MeasureText> &TimewiseMeasure::text() const noexcept
+OptionalRef<MeasureText> TimewiseMeasure::text() const noexcept
 {
-    return m_text;
+    return m_attributes.get<MeasureText>(TimewiseMeasureAttr::text);
 }
 
 void TimewiseMeasure::setText(std::optional<MeasureText> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(TimewiseMeasureAttr::text, std::move(value));
 }
 
-const std::optional<YesNo> &TimewiseMeasure::implicit() const noexcept
+OptionalRef<YesNo> TimewiseMeasure::implicit() const noexcept
 {
-    return m_implicit;
+    return m_attributes.get<YesNo>(TimewiseMeasureAttr::implicit);
 }
 
 void TimewiseMeasure::setImplicit(std::optional<YesNo> value)
 {
-    m_implicit = std::move(value);
+    m_attributes.set(TimewiseMeasureAttr::implicit, std::move(value));
 }
 
-const std::optional<YesNo> &TimewiseMeasure::nonControlling() const noexcept
+OptionalRef<YesNo> TimewiseMeasure::nonControlling() const noexcept
 {
-    return m_nonControlling;
+    return m_attributes.get<YesNo>(TimewiseMeasureAttr::nonControlling);
 }
 
 void TimewiseMeasure::setNonControlling(std::optional<YesNo> value)
 {
-    m_nonControlling = std::move(value);
+    m_attributes.set(TimewiseMeasureAttr::nonControlling, std::move(value));
 }
 
-const std::optional<Tenths> &TimewiseMeasure::width() const noexcept
+OptionalRef<Tenths> TimewiseMeasure::width() const noexcept
 {
-    return m_width;
+    return m_attributes.get<Tenths>(TimewiseMeasureAttr::width);
 }
 
 void TimewiseMeasure::setWidth(std::optional<Tenths> value)
 {
-    m_width = std::move(value);
+    m_attributes.set(TimewiseMeasureAttr::width, std::move(value));
 }
 
-const std::optional<Token> &TimewiseMeasure::id() const noexcept
+OptionalRef<Token> TimewiseMeasure::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(TimewiseMeasureAttr::id);
 }
 
 void TimewiseMeasure::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(TimewiseMeasureAttr::id, std::move(value));
 }
 
 std::span<const TimewisePart> TimewiseMeasure::part() const noexcept

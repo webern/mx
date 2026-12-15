@@ -11,6 +11,34 @@
 namespace mx::core
 {
 
+// The optional attributes of PartwiseMeasure, numbered in schema order.
+enum class PartwiseMeasureAttr : std::uint32_t
+{
+    text,
+    implicit,
+    nonControlling,
+    width,
+    id,
+};
+
+bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PartwiseMeasureAttr>(bit))
+    {
+    case PartwiseMeasureAttr::text:
+        return attributeSlotOp<MeasureText>(op, to, from);
+    case PartwiseMeasureAttr::implicit:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case PartwiseMeasureAttr::nonControlling:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case PartwiseMeasureAttr::width:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PartwiseMeasureAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const std::string &PartwiseMeasure::number() const noexcept
 {
     return m_number;
@@ -21,54 +49,54 @@ void PartwiseMeasure::setNumber(std::string value)
     m_number = std::move(value);
 }
 
-const std::optional<MeasureText> &PartwiseMeasure::text() const noexcept
+OptionalRef<MeasureText> PartwiseMeasure::text() const noexcept
 {
-    return m_text;
+    return m_attributes.get<MeasureText>(PartwiseMeasureAttr::text);
 }
 
 void PartwiseMeasure::setText(std::optional<MeasureText> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(PartwiseMeasureAttr::text, std::move(value));
 }
 
-const std::optional<YesNo> &PartwiseMeasure::implicit() const noexcept
+OptionalRef<YesNo> PartwiseMeasure::implicit() const noexcept
 {
-    return m_implicit;
+    return m_attributes.get<YesNo>(PartwiseMeasureAttr::implicit);
 }
 
 void PartwiseMeasure::setImplicit(std::optional<YesNo> value)
 {
-    m_implicit = std::move(value);
+    m_attributes.set(PartwiseMeasureAttr::implicit, std::move(value));
 }
 
-const std::optional<YesNo> &PartwiseMeasure::nonControlling() const noexcept
+OptionalRef<YesNo> PartwiseMeasure::nonControlling() const noexcept
 {
-    return m_nonControlling;
+    return m_attributes.get<YesNo>(PartwiseMeasureAttr::nonControlling);
 }
 
 void PartwiseMeasure::setNonControlling(std::optional<YesNo> value)
 {
-    m_nonControlling = std::move(value);
+    m_attributes.set(PartwiseMeasureAttr::nonControlling, std::move(value));
 }
 
-const std::optional<Tenths> &PartwiseMeasure::width() const noexcept
+OptionalRef<Tenths> PartwiseMeasure::width() const noexcept
 {
-    return m_width;
+    return m_attributes.get<Tenths>(PartwiseMeasureAttr::width);
 }
 
 void PartwiseMeasure::setWidth(std::optional<Tenths> value)
 {
-    m_width = std::move(value);
+    m_attributes.set(PartwiseMeasureAttr::width, std::move(value));
 }
 
-const std::optional<Token> &PartwiseMeasure::id() const noexcept
+OptionalRef<Token> PartwiseMeasure::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(PartwiseMeasureAttr::id);
 }
 
 void PartwiseMeasure::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(PartwiseMeasureAttr::id, std::move(value));
 }
 
 std::span<const MusicDataChoice> PartwiseMeasure::musicData() const noexcept

@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Level::reference() const noexcept
+// The optional attributes of Level, numbered in schema order.
+enum class LevelAttr : std::uint32_t
 {
-    return m_reference;
+    reference,
+    type,
+    parentheses,
+    bracket,
+    size,
+};
+
+bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<LevelAttr>(bit))
+    {
+    case LevelAttr::reference:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case LevelAttr::type:
+        return attributeSlotOp<StartStopSingle>(op, to, from);
+    case LevelAttr::parentheses:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case LevelAttr::bracket:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case LevelAttr::size:
+        return attributeSlotOp<SymbolSize>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Level::reference() const noexcept
+{
+    return m_attributes.get<YesNo>(LevelAttr::reference);
 }
 
 void Level::setReference(std::optional<YesNo> value)
 {
-    m_reference = std::move(value);
+    m_attributes.set(LevelAttr::reference, std::move(value));
 }
 
-const std::optional<StartStopSingle> &Level::type() const noexcept
+OptionalRef<StartStopSingle> Level::type() const noexcept
 {
-    return m_type;
+    return m_attributes.get<StartStopSingle>(LevelAttr::type);
 }
 
 void Level::setType(std::optional<StartStopSingle> value)
 {
-    m_type = std::move(value);
+    m_attributes.set(LevelAttr::type, std::move(value));
 }
 
-const std::optional<YesNo> &Level::parentheses() const noexcept
+OptionalRef<YesNo> Level::parentheses() const noexcept
 {
-    return m_parentheses;
+    return m_attributes.get<YesNo>(LevelAttr::parentheses);
 }
 
 void Level::setParentheses(std::optional<YesNo> value)
 {
-    m_parentheses = std::move(value);
+    m_attributes.set(LevelAttr::parentheses, std::move(value));
 }
 
-const std::optional<YesNo> &Level::bracket() const noexcept
+OptionalRef<YesNo> Level::bracket() const noexcept
 {
-    return m_bracket;
+    return m_attributes.get<YesNo>(LevelAttr::bracket);
 }
 
 void Level::setBracket(std::optional<YesNo> value)
 {
-    m_bracket = std::move(value);
+    m_attributes.set(LevelAttr::bracket, std::move(value));
 }
 
-const std::optional<SymbolSize> &Level::size() const noexcept
+OptionalRef<SymbolSize> Level::size() const noexcept
 {
-    return m_size;
+    return m_attributes.get<SymbolSize>(LevelAttr::size);
 }
 
 void Level::setSize(std::optional<SymbolSize> value)
 {
-    m_size = std::move(value);
+    m_attributes.set(LevelAttr::size, std::move(value));
 }
 
 const std::string &Level::value() const noexcept

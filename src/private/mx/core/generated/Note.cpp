@@ -11,214 +11,290 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Note::printLeger() const noexcept
+// The optional attributes of Note, numbered in schema order.
+enum class NoteAttr : std::uint32_t
 {
-    return m_printLeger;
+    printLeger,
+    dynamics,
+    endDynamics,
+    attack,
+    release,
+    timeOnly,
+    pizzicato,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    printDot,
+    printLyric,
+    printObject,
+    printSpacing,
+    id,
+};
+
+bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<NoteAttr>(bit))
+    {
+    case NoteAttr::printLeger:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::dynamics:
+        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
+    case NoteAttr::endDynamics:
+        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
+    case NoteAttr::attack:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case NoteAttr::release:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case NoteAttr::timeOnly:
+        return attributeSlotOp<TimeOnly>(op, to, from);
+    case NoteAttr::pizzicato:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NoteAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NoteAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NoteAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NoteAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case NoteAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case NoteAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case NoteAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case NoteAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case NoteAttr::printDot:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::printLyric:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::printSpacing:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Note::printLeger() const noexcept
+{
+    return m_attributes.get<YesNo>(NoteAttr::printLeger);
 }
 
 void Note::setPrintLeger(std::optional<YesNo> value)
 {
-    m_printLeger = std::move(value);
+    m_attributes.set(NoteAttr::printLeger, std::move(value));
 }
 
-const std::optional<NonNegativeDecimal> &Note::dynamics() const noexcept
+OptionalRef<NonNegativeDecimal> Note::dynamics() const noexcept
 {
-    return m_dynamics;
+    return m_attributes.get<NonNegativeDecimal>(NoteAttr::dynamics);
 }
 
 void Note::setDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_dynamics = std::move(value);
+    m_attributes.set(NoteAttr::dynamics, std::move(value));
 }
 
-const std::optional<NonNegativeDecimal> &Note::endDynamics() const noexcept
+OptionalRef<NonNegativeDecimal> Note::endDynamics() const noexcept
 {
-    return m_endDynamics;
+    return m_attributes.get<NonNegativeDecimal>(NoteAttr::endDynamics);
 }
 
 void Note::setEndDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_endDynamics = std::move(value);
+    m_attributes.set(NoteAttr::endDynamics, std::move(value));
 }
 
-const std::optional<Divisions> &Note::attack() const noexcept
+OptionalRef<Divisions> Note::attack() const noexcept
 {
-    return m_attack;
+    return m_attributes.get<Divisions>(NoteAttr::attack);
 }
 
 void Note::setAttack(std::optional<Divisions> value)
 {
-    m_attack = std::move(value);
+    m_attributes.set(NoteAttr::attack, std::move(value));
 }
 
-const std::optional<Divisions> &Note::release() const noexcept
+OptionalRef<Divisions> Note::release() const noexcept
 {
-    return m_release;
+    return m_attributes.get<Divisions>(NoteAttr::release);
 }
 
 void Note::setRelease(std::optional<Divisions> value)
 {
-    m_release = std::move(value);
+    m_attributes.set(NoteAttr::release, std::move(value));
 }
 
-const std::optional<TimeOnly> &Note::timeOnly() const noexcept
+OptionalRef<TimeOnly> Note::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return m_attributes.get<TimeOnly>(NoteAttr::timeOnly);
 }
 
 void Note::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    m_attributes.set(NoteAttr::timeOnly, std::move(value));
 }
 
-const std::optional<YesNo> &Note::pizzicato() const noexcept
+OptionalRef<YesNo> Note::pizzicato() const noexcept
 {
-    return m_pizzicato;
+    return m_attributes.get<YesNo>(NoteAttr::pizzicato);
 }
 
 void Note::setPizzicato(std::optional<YesNo> value)
 {
-    m_pizzicato = std::move(value);
+    m_attributes.set(NoteAttr::pizzicato, std::move(value));
 }
 
-const std::optional<Tenths> &Note::defaultX() const noexcept
+OptionalRef<Tenths> Note::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(NoteAttr::defaultX);
 }
 
 void Note::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(NoteAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Note::defaultY() const noexcept
+OptionalRef<Tenths> Note::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(NoteAttr::defaultY);
 }
 
 void Note::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(NoteAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Note::relativeX() const noexcept
+OptionalRef<Tenths> Note::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(NoteAttr::relativeX);
 }
 
 void Note::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(NoteAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Note::relativeY() const noexcept
+OptionalRef<Tenths> Note::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(NoteAttr::relativeY);
 }
 
 void Note::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(NoteAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Note::fontFamily() const noexcept
+OptionalRef<FontFamily> Note::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(NoteAttr::fontFamily);
 }
 
 void Note::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(NoteAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Note::fontStyle() const noexcept
+OptionalRef<FontStyle> Note::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(NoteAttr::fontStyle);
 }
 
 void Note::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(NoteAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Note::fontSize() const noexcept
+OptionalRef<FontSize> Note::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(NoteAttr::fontSize);
 }
 
 void Note::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(NoteAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Note::fontWeight() const noexcept
+OptionalRef<FontWeight> Note::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(NoteAttr::fontWeight);
 }
 
 void Note::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(NoteAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Note::color() const noexcept
+OptionalRef<Color> Note::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(NoteAttr::color);
 }
 
 void Note::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(NoteAttr::color, std::move(value));
 }
 
-const std::optional<YesNo> &Note::printDot() const noexcept
+OptionalRef<YesNo> Note::printDot() const noexcept
 {
-    return m_printDot;
+    return m_attributes.get<YesNo>(NoteAttr::printDot);
 }
 
 void Note::setPrintDot(std::optional<YesNo> value)
 {
-    m_printDot = std::move(value);
+    m_attributes.set(NoteAttr::printDot, std::move(value));
 }
 
-const std::optional<YesNo> &Note::printLyric() const noexcept
+OptionalRef<YesNo> Note::printLyric() const noexcept
 {
-    return m_printLyric;
+    return m_attributes.get<YesNo>(NoteAttr::printLyric);
 }
 
 void Note::setPrintLyric(std::optional<YesNo> value)
 {
-    m_printLyric = std::move(value);
+    m_attributes.set(NoteAttr::printLyric, std::move(value));
 }
 
-const std::optional<YesNo> &Note::printObject() const noexcept
+OptionalRef<YesNo> Note::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(NoteAttr::printObject);
 }
 
 void Note::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(NoteAttr::printObject, std::move(value));
 }
 
-const std::optional<YesNo> &Note::printSpacing() const noexcept
+OptionalRef<YesNo> Note::printSpacing() const noexcept
 {
-    return m_printSpacing;
+    return m_attributes.get<YesNo>(NoteAttr::printSpacing);
 }
 
 void Note::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_printSpacing = std::move(value);
+    m_attributes.set(NoteAttr::printSpacing, std::move(value));
 }
 
-const std::optional<Token> &Note::id() const noexcept
+OptionalRef<Token> Note::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(NoteAttr::id);
 }
 
 void Note::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(NoteAttr::id, std::move(value));
 }
 
 const NoteChoice &Note::choice() const noexcept

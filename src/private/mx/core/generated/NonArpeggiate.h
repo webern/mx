@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
@@ -10,6 +11,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TopBottom.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,6 +25,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class NonArpeggiateAttr : std::uint32_t;
+bool attributeOpsNonArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The non-arpeggiate type indicates that this note is at the top or bottom of a bracket indicating
 /// to not arpeggiate these notes. Since this does not involve playback, it is only used on the top
 /// or bottom notes, not on each note as for the arpeggiate type.
@@ -31,34 +36,27 @@ class NonArpeggiate final
   public:
     const TopBottom &type() const noexcept;
     void setType(TopBottom value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptionalRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const NonArpeggiate &other) const = default;
 
   private:
+    AttributeSet<NonArpeggiateAttr, &attributeOpsNonArpeggiate> m_attributes;
     TopBottom m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<AboveBelow> m_placement;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 NonArpeggiate parseNonArpeggiate(mx::xml::Node el, const ParseContext &context);

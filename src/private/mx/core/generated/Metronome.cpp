@@ -11,154 +11,212 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Metronome::parentheses() const noexcept
+// The optional attributes of Metronome, numbered in schema order.
+enum class MetronomeAttr : std::uint32_t
 {
-    return m_parentheses;
+    parentheses,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    printObject,
+    justify,
+    id,
+};
+
+bool attributeOpsMetronome(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<MetronomeAttr>(bit))
+    {
+    case MetronomeAttr::parentheses:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case MetronomeAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case MetronomeAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case MetronomeAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case MetronomeAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case MetronomeAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case MetronomeAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case MetronomeAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case MetronomeAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case MetronomeAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case MetronomeAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case MetronomeAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case MetronomeAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case MetronomeAttr::justify:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case MetronomeAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Metronome::parentheses() const noexcept
+{
+    return m_attributes.get<YesNo>(MetronomeAttr::parentheses);
 }
 
 void Metronome::setParentheses(std::optional<YesNo> value)
 {
-    m_parentheses = std::move(value);
+    m_attributes.set(MetronomeAttr::parentheses, std::move(value));
 }
 
-const std::optional<Tenths> &Metronome::defaultX() const noexcept
+OptionalRef<Tenths> Metronome::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(MetronomeAttr::defaultX);
 }
 
 void Metronome::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(MetronomeAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Metronome::defaultY() const noexcept
+OptionalRef<Tenths> Metronome::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(MetronomeAttr::defaultY);
 }
 
 void Metronome::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(MetronomeAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Metronome::relativeX() const noexcept
+OptionalRef<Tenths> Metronome::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(MetronomeAttr::relativeX);
 }
 
 void Metronome::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(MetronomeAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Metronome::relativeY() const noexcept
+OptionalRef<Tenths> Metronome::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(MetronomeAttr::relativeY);
 }
 
 void Metronome::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(MetronomeAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Metronome::fontFamily() const noexcept
+OptionalRef<FontFamily> Metronome::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(MetronomeAttr::fontFamily);
 }
 
 void Metronome::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(MetronomeAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Metronome::fontStyle() const noexcept
+OptionalRef<FontStyle> Metronome::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(MetronomeAttr::fontStyle);
 }
 
 void Metronome::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(MetronomeAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Metronome::fontSize() const noexcept
+OptionalRef<FontSize> Metronome::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(MetronomeAttr::fontSize);
 }
 
 void Metronome::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(MetronomeAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Metronome::fontWeight() const noexcept
+OptionalRef<FontWeight> Metronome::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(MetronomeAttr::fontWeight);
 }
 
 void Metronome::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(MetronomeAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Metronome::color() const noexcept
+OptionalRef<Color> Metronome::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(MetronomeAttr::color);
 }
 
 void Metronome::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(MetronomeAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Metronome::halign() const noexcept
+OptionalRef<LeftCenterRight> Metronome::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(MetronomeAttr::halign);
 }
 
 void Metronome::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(MetronomeAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &Metronome::valign() const noexcept
+OptionalRef<Valign> Metronome::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(MetronomeAttr::valign);
 }
 
 void Metronome::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(MetronomeAttr::valign, std::move(value));
 }
 
-const std::optional<YesNo> &Metronome::printObject() const noexcept
+OptionalRef<YesNo> Metronome::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(MetronomeAttr::printObject);
 }
 
 void Metronome::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(MetronomeAttr::printObject, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Metronome::justify() const noexcept
+OptionalRef<LeftCenterRight> Metronome::justify() const noexcept
 {
-    return m_justify;
+    return m_attributes.get<LeftCenterRight>(MetronomeAttr::justify);
 }
 
 void Metronome::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_justify = std::move(value);
+    m_attributes.set(MetronomeAttr::justify, std::move(value));
 }
 
-const std::optional<Token> &Metronome::id() const noexcept
+OptionalRef<Token> Metronome::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(MetronomeAttr::id);
 }
 
 void Metronome::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(MetronomeAttr::id, std::move(value));
 }
 
 const MetronomeChoice &Metronome::choice() const noexcept

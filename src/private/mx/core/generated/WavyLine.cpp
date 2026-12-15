@@ -11,6 +11,64 @@
 namespace mx::core
 {
 
+// The optional attributes of WavyLine, numbered in schema order.
+enum class WavyLineAttr : std::uint32_t
+{
+    number,
+    smufl,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    color,
+    startNote,
+    trillStep,
+    twoNoteTurn,
+    accelerate,
+    beats,
+    secondBeat,
+    lastBeat,
+};
+
+bool attributeOpsWavyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<WavyLineAttr>(bit))
+    {
+    case WavyLineAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case WavyLineAttr::smufl:
+        return attributeSlotOp<SmuflWavyLineGlyphName>(op, to, from);
+    case WavyLineAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case WavyLineAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case WavyLineAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case WavyLineAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case WavyLineAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case WavyLineAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case WavyLineAttr::startNote:
+        return attributeSlotOp<StartNote>(op, to, from);
+    case WavyLineAttr::trillStep:
+        return attributeSlotOp<TrillStep>(op, to, from);
+    case WavyLineAttr::twoNoteTurn:
+        return attributeSlotOp<TwoNoteTurn>(op, to, from);
+    case WavyLineAttr::accelerate:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case WavyLineAttr::beats:
+        return attributeSlotOp<TrillBeats>(op, to, from);
+    case WavyLineAttr::secondBeat:
+        return attributeSlotOp<Percent>(op, to, from);
+    case WavyLineAttr::lastBeat:
+        return attributeSlotOp<Percent>(op, to, from);
+    }
+    return true;
+}
+
 const StartStopContinue &WavyLine::type() const noexcept
 {
     return m_type;
@@ -21,154 +79,154 @@ void WavyLine::setType(StartStopContinue value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &WavyLine::number() const noexcept
+OptionalRef<NumberLevel> WavyLine::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(WavyLineAttr::number);
 }
 
 void WavyLine::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(WavyLineAttr::number, std::move(value));
 }
 
-const std::optional<SmuflWavyLineGlyphName> &WavyLine::smufl() const noexcept
+OptionalRef<SmuflWavyLineGlyphName> WavyLine::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflWavyLineGlyphName>(WavyLineAttr::smufl);
 }
 
 void WavyLine::setSmufl(std::optional<SmuflWavyLineGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(WavyLineAttr::smufl, std::move(value));
 }
 
-const std::optional<Tenths> &WavyLine::defaultX() const noexcept
+OptionalRef<Tenths> WavyLine::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(WavyLineAttr::defaultX);
 }
 
 void WavyLine::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(WavyLineAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &WavyLine::defaultY() const noexcept
+OptionalRef<Tenths> WavyLine::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(WavyLineAttr::defaultY);
 }
 
 void WavyLine::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(WavyLineAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &WavyLine::relativeX() const noexcept
+OptionalRef<Tenths> WavyLine::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(WavyLineAttr::relativeX);
 }
 
 void WavyLine::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(WavyLineAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &WavyLine::relativeY() const noexcept
+OptionalRef<Tenths> WavyLine::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(WavyLineAttr::relativeY);
 }
 
 void WavyLine::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(WavyLineAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &WavyLine::placement() const noexcept
+OptionalRef<AboveBelow> WavyLine::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(WavyLineAttr::placement);
 }
 
 void WavyLine::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(WavyLineAttr::placement, std::move(value));
 }
 
-const std::optional<Color> &WavyLine::color() const noexcept
+OptionalRef<Color> WavyLine::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(WavyLineAttr::color);
 }
 
 void WavyLine::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(WavyLineAttr::color, std::move(value));
 }
 
-const std::optional<StartNote> &WavyLine::startNote() const noexcept
+OptionalRef<StartNote> WavyLine::startNote() const noexcept
 {
-    return m_startNote;
+    return m_attributes.get<StartNote>(WavyLineAttr::startNote);
 }
 
 void WavyLine::setStartNote(std::optional<StartNote> value)
 {
-    m_startNote = std::move(value);
+    m_attributes.set(WavyLineAttr::startNote, std::move(value));
 }
 
-const std::optional<TrillStep> &WavyLine::trillStep() const noexcept
+OptionalRef<TrillStep> WavyLine::trillStep() const noexcept
 {
-    return m_trillStep;
+    return m_attributes.get<TrillStep>(WavyLineAttr::trillStep);
 }
 
 void WavyLine::setTrillStep(std::optional<TrillStep> value)
 {
-    m_trillStep = std::move(value);
+    m_attributes.set(WavyLineAttr::trillStep, std::move(value));
 }
 
-const std::optional<TwoNoteTurn> &WavyLine::twoNoteTurn() const noexcept
+OptionalRef<TwoNoteTurn> WavyLine::twoNoteTurn() const noexcept
 {
-    return m_twoNoteTurn;
+    return m_attributes.get<TwoNoteTurn>(WavyLineAttr::twoNoteTurn);
 }
 
 void WavyLine::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
 {
-    m_twoNoteTurn = std::move(value);
+    m_attributes.set(WavyLineAttr::twoNoteTurn, std::move(value));
 }
 
-const std::optional<YesNo> &WavyLine::accelerate() const noexcept
+OptionalRef<YesNo> WavyLine::accelerate() const noexcept
 {
-    return m_accelerate;
+    return m_attributes.get<YesNo>(WavyLineAttr::accelerate);
 }
 
 void WavyLine::setAccelerate(std::optional<YesNo> value)
 {
-    m_accelerate = std::move(value);
+    m_attributes.set(WavyLineAttr::accelerate, std::move(value));
 }
 
-const std::optional<TrillBeats> &WavyLine::beats() const noexcept
+OptionalRef<TrillBeats> WavyLine::beats() const noexcept
 {
-    return m_beats;
+    return m_attributes.get<TrillBeats>(WavyLineAttr::beats);
 }
 
 void WavyLine::setBeats(std::optional<TrillBeats> value)
 {
-    m_beats = std::move(value);
+    m_attributes.set(WavyLineAttr::beats, std::move(value));
 }
 
-const std::optional<Percent> &WavyLine::secondBeat() const noexcept
+OptionalRef<Percent> WavyLine::secondBeat() const noexcept
 {
-    return m_secondBeat;
+    return m_attributes.get<Percent>(WavyLineAttr::secondBeat);
 }
 
 void WavyLine::setSecondBeat(std::optional<Percent> value)
 {
-    m_secondBeat = std::move(value);
+    m_attributes.set(WavyLineAttr::secondBeat, std::move(value));
 }
 
-const std::optional<Percent> &WavyLine::lastBeat() const noexcept
+OptionalRef<Percent> WavyLine::lastBeat() const noexcept
 {
-    return m_lastBeat;
+    return m_attributes.get<Percent>(WavyLineAttr::lastBeat);
 }
 
 void WavyLine::setLastBeat(std::optional<Percent> value)
 {
-    m_lastBeat = std::move(value);
+    m_attributes.set(WavyLineAttr::lastBeat, std::move(value));
 }
 
 WavyLine parseWavyLine(mx::xml::Node el, const ParseContext &context)

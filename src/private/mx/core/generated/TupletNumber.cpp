@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<FontFamily> &TupletNumber::fontFamily() const noexcept
+// The optional attributes of TupletNumber, numbered in schema order.
+enum class TupletNumberAttr : std::uint32_t
 {
-    return m_fontFamily;
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsTupletNumber(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TupletNumberAttr>(bit))
+    {
+    case TupletNumberAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case TupletNumberAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case TupletNumberAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case TupletNumberAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case TupletNumberAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<FontFamily> TupletNumber::fontFamily() const noexcept
+{
+    return m_attributes.get<FontFamily>(TupletNumberAttr::fontFamily);
 }
 
 void TupletNumber::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(TupletNumberAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &TupletNumber::fontStyle() const noexcept
+OptionalRef<FontStyle> TupletNumber::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(TupletNumberAttr::fontStyle);
 }
 
 void TupletNumber::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(TupletNumberAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &TupletNumber::fontSize() const noexcept
+OptionalRef<FontSize> TupletNumber::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(TupletNumberAttr::fontSize);
 }
 
 void TupletNumber::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(TupletNumberAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &TupletNumber::fontWeight() const noexcept
+OptionalRef<FontWeight> TupletNumber::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(TupletNumberAttr::fontWeight);
 }
 
 void TupletNumber::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(TupletNumberAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &TupletNumber::color() const noexcept
+OptionalRef<Color> TupletNumber::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(TupletNumberAttr::color);
 }
 
 void TupletNumber::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(TupletNumberAttr::color, std::move(value));
 }
 
 const NonNegativeInteger &TupletNumber::value() const noexcept

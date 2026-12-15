@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -13,6 +14,7 @@
 #include "mx/core/generated/MeasureStyleChoice.h"
 #include "mx/core/generated/StaffNumber.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,6 +30,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class MeasureStyleAttr : std::uint32_t;
+bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// A measure-style indicates a special way to print partial to multiple measures within a part. This
 /// includes multiple rests over several measures, repeats of beats, single, or multiple measures,
 /// and use of slash notation. The multiple-rest and measure-repeat elements indicate the number of
@@ -40,32 +45,26 @@ class ParseContext;
 class MeasureStyle final
 {
   public:
-    const std::optional<StaffNumber> &number() const noexcept;
+    OptionalRef<StaffNumber> number() const noexcept;
     void setNumber(std::optional<StaffNumber> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const MeasureStyleChoice &choice() const noexcept;
     void setChoice(MeasureStyleChoice value);
     bool operator==(const MeasureStyle &other) const = default;
 
   private:
-    std::optional<StaffNumber> m_number;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
+    AttributeSet<MeasureStyleAttr, &attributeOpsMeasureStyle> m_attributes;
     MeasureStyleChoice m_choice{};
 };
 

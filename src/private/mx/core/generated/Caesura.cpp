@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &Caesura::defaultX() const noexcept
+// The optional attributes of Caesura, numbered in schema order.
+enum class CaesuraAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsCaesura(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<CaesuraAttr>(bit))
+    {
+    case CaesuraAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case CaesuraAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case CaesuraAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case CaesuraAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case CaesuraAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case CaesuraAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case CaesuraAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case CaesuraAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case CaesuraAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case CaesuraAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Tenths> Caesura::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(CaesuraAttr::defaultX);
 }
 
 void Caesura::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(CaesuraAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Caesura::defaultY() const noexcept
+OptionalRef<Tenths> Caesura::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(CaesuraAttr::defaultY);
 }
 
 void Caesura::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(CaesuraAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Caesura::relativeX() const noexcept
+OptionalRef<Tenths> Caesura::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(CaesuraAttr::relativeX);
 }
 
 void Caesura::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(CaesuraAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Caesura::relativeY() const noexcept
+OptionalRef<Tenths> Caesura::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(CaesuraAttr::relativeY);
 }
 
 void Caesura::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(CaesuraAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Caesura::fontFamily() const noexcept
+OptionalRef<FontFamily> Caesura::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(CaesuraAttr::fontFamily);
 }
 
 void Caesura::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(CaesuraAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Caesura::fontStyle() const noexcept
+OptionalRef<FontStyle> Caesura::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(CaesuraAttr::fontStyle);
 }
 
 void Caesura::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(CaesuraAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Caesura::fontSize() const noexcept
+OptionalRef<FontSize> Caesura::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(CaesuraAttr::fontSize);
 }
 
 void Caesura::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(CaesuraAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Caesura::fontWeight() const noexcept
+OptionalRef<FontWeight> Caesura::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(CaesuraAttr::fontWeight);
 }
 
 void Caesura::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(CaesuraAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Caesura::color() const noexcept
+OptionalRef<Color> Caesura::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(CaesuraAttr::color);
 }
 
 void Caesura::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(CaesuraAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &Caesura::placement() const noexcept
+OptionalRef<AboveBelow> Caesura::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(CaesuraAttr::placement);
 }
 
 void Caesura::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(CaesuraAttr::placement, std::move(value));
 }
 
 const CaesuraValue &Caesura::value() const noexcept

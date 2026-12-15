@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -16,6 +17,7 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,6 +30,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class PedalAttr : std::uint32_t;
+bool attributeOpsPedal(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The pedal type represents piano pedal marks, including damper and sostenuto pedal marks. The line
 /// attribute is yes if pedal lines are used. The sign attribute is yes if Ped, Sost, and * signs are
@@ -42,58 +47,43 @@ class Pedal final
   public:
     const PedalType &type() const noexcept;
     void setType(PedalType value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<YesNo> &line() const noexcept;
+    OptionalRef<YesNo> line() const noexcept;
     void setLine(std::optional<YesNo> value);
-    const std::optional<YesNo> &sign() const noexcept;
+    OptionalRef<YesNo> sign() const noexcept;
     void setSign(std::optional<YesNo> value);
-    const std::optional<YesNo> &abbreviated() const noexcept;
+    OptionalRef<YesNo> abbreviated() const noexcept;
     void setAbbreviated(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptionalRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptionalRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptionalRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptionalRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptionalRef<LeftCenterRight> halign() const noexcept;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<Valign> &valign() const noexcept;
+    OptionalRef<Valign> valign() const noexcept;
     void setValign(std::optional<Valign> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Pedal &other) const = default;
 
   private:
+    AttributeSet<PedalAttr, &attributeOpsPedal> m_attributes;
     PedalType m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<YesNo> m_line;
-    std::optional<YesNo> m_sign;
-    std::optional<YesNo> m_abbreviated;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<Valign> m_valign;
-    std::optional<Token> m_id;
 };
 
 Pedal parsePedal(mx::xml::Node el, const ParseContext &context);

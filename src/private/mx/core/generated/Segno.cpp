@@ -11,134 +11,186 @@
 namespace mx::core
 {
 
-const std::optional<SmuflSegnoGlyphName> &Segno::smufl() const noexcept
+// The optional attributes of Segno, numbered in schema order.
+enum class SegnoAttr : std::uint32_t
 {
-    return m_smufl;
+    smufl,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsSegno(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<SegnoAttr>(bit))
+    {
+    case SegnoAttr::smufl:
+        return attributeSlotOp<SmuflSegnoGlyphName>(op, to, from);
+    case SegnoAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SegnoAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SegnoAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SegnoAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SegnoAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case SegnoAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case SegnoAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case SegnoAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case SegnoAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case SegnoAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case SegnoAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case SegnoAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<SmuflSegnoGlyphName> Segno::smufl() const noexcept
+{
+    return m_attributes.get<SmuflSegnoGlyphName>(SegnoAttr::smufl);
 }
 
 void Segno::setSmufl(std::optional<SmuflSegnoGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(SegnoAttr::smufl, std::move(value));
 }
 
-const std::optional<Tenths> &Segno::defaultX() const noexcept
+OptionalRef<Tenths> Segno::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(SegnoAttr::defaultX);
 }
 
 void Segno::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(SegnoAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Segno::defaultY() const noexcept
+OptionalRef<Tenths> Segno::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(SegnoAttr::defaultY);
 }
 
 void Segno::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(SegnoAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Segno::relativeX() const noexcept
+OptionalRef<Tenths> Segno::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(SegnoAttr::relativeX);
 }
 
 void Segno::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(SegnoAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Segno::relativeY() const noexcept
+OptionalRef<Tenths> Segno::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(SegnoAttr::relativeY);
 }
 
 void Segno::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(SegnoAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Segno::fontFamily() const noexcept
+OptionalRef<FontFamily> Segno::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(SegnoAttr::fontFamily);
 }
 
 void Segno::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(SegnoAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Segno::fontStyle() const noexcept
+OptionalRef<FontStyle> Segno::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(SegnoAttr::fontStyle);
 }
 
 void Segno::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(SegnoAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Segno::fontSize() const noexcept
+OptionalRef<FontSize> Segno::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(SegnoAttr::fontSize);
 }
 
 void Segno::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(SegnoAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Segno::fontWeight() const noexcept
+OptionalRef<FontWeight> Segno::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(SegnoAttr::fontWeight);
 }
 
 void Segno::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(SegnoAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Segno::color() const noexcept
+OptionalRef<Color> Segno::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(SegnoAttr::color);
 }
 
 void Segno::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(SegnoAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Segno::halign() const noexcept
+OptionalRef<LeftCenterRight> Segno::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(SegnoAttr::halign);
 }
 
 void Segno::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(SegnoAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &Segno::valign() const noexcept
+OptionalRef<Valign> Segno::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(SegnoAttr::valign);
 }
 
 void Segno::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(SegnoAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &Segno::id() const noexcept
+OptionalRef<Token> Segno::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(SegnoAttr::id);
 }
 
 void Segno::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(SegnoAttr::id, std::move(value));
 }
 
 Segno parseSegno(mx::xml::Node el, const ParseContext &context)

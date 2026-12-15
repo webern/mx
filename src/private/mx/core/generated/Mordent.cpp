@@ -11,34 +11,56 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Mordent::long_() const noexcept
+// The optional attributes of Mordent, numbered in schema order.
+enum class MordentAttr : std::uint32_t
 {
-    return m_long_;
+    long_,
+    approach,
+    departure,
+};
+
+bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<MordentAttr>(bit))
+    {
+    case MordentAttr::long_:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case MordentAttr::approach:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case MordentAttr::departure:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Mordent::long_() const noexcept
+{
+    return m_attributes.get<YesNo>(MordentAttr::long_);
 }
 
 void Mordent::setLong(std::optional<YesNo> value)
 {
-    m_long_ = std::move(value);
+    m_attributes.set(MordentAttr::long_, std::move(value));
 }
 
-const std::optional<AboveBelow> &Mordent::approach() const noexcept
+OptionalRef<AboveBelow> Mordent::approach() const noexcept
 {
-    return m_approach;
+    return m_attributes.get<AboveBelow>(MordentAttr::approach);
 }
 
 void Mordent::setApproach(std::optional<AboveBelow> value)
 {
-    m_approach = std::move(value);
+    m_attributes.set(MordentAttr::approach, std::move(value));
 }
 
-const std::optional<AboveBelow> &Mordent::departure() const noexcept
+OptionalRef<AboveBelow> Mordent::departure() const noexcept
 {
-    return m_departure;
+    return m_attributes.get<AboveBelow>(MordentAttr::departure);
 }
 
 void Mordent::setDeparture(std::optional<AboveBelow> value)
 {
-    m_departure = std::move(value);
+    m_attributes.set(MordentAttr::departure, std::move(value));
 }
 
 Mordent parseMordent(mx::xml::Node el, const ParseContext &context)

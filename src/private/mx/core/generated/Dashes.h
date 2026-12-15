@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -9,6 +10,7 @@
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,43 +24,38 @@ namespace mx::core
 
 class ParseContext;
 
+enum class DashesAttr : std::uint32_t;
+bool attributeOpsDashes(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The dashes type represents dashes, used for instance with cresc. and dim. marks.
 class Dashes final
 {
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptionalRef<Tenths> dashLength() const noexcept;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptionalRef<Tenths> spaceLength() const noexcept;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Dashes &other) const = default;
 
   private:
+    AttributeSet<DashesAttr, &attributeOpsDashes> m_attributes;
     StartStopContinue m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 Dashes parseDashes(mx::xml::Node el, const ParseContext &context);

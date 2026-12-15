@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/StartStopSingle.h"
 #include "mx/core/generated/SymbolSize.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,6 +21,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class LevelAttr : std::uint32_t;
+bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The level type is used to specify editorial information for different MusicXML elements. The
 /// content contains identifying and/or descriptive text about the editorial status of the parent
 /// element. If the reference attribute is yes, this indicates editorial information that is for
@@ -30,26 +35,22 @@ class ParseContext;
 class Level final
 {
   public:
-    const std::optional<YesNo> &reference() const noexcept;
+    OptionalRef<YesNo> reference() const noexcept;
     void setReference(std::optional<YesNo> value);
-    const std::optional<StartStopSingle> &type() const noexcept;
+    OptionalRef<StartStopSingle> type() const noexcept;
     void setType(std::optional<StartStopSingle> value);
-    const std::optional<YesNo> &parentheses() const noexcept;
+    OptionalRef<YesNo> parentheses() const noexcept;
     void setParentheses(std::optional<YesNo> value);
-    const std::optional<YesNo> &bracket() const noexcept;
+    OptionalRef<YesNo> bracket() const noexcept;
     void setBracket(std::optional<YesNo> value);
-    const std::optional<SymbolSize> &size() const noexcept;
+    OptionalRef<SymbolSize> size() const noexcept;
     void setSize(std::optional<SymbolSize> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const Level &other) const = default;
 
   private:
-    std::optional<YesNo> m_reference;
-    std::optional<StartStopSingle> m_type;
-    std::optional<YesNo> m_parentheses;
-    std::optional<YesNo> m_bracket;
-    std::optional<SymbolSize> m_size;
+    AttributeSet<LevelAttr, &attributeOpsLevel> m_attributes;
     std::string m_value{};
 };
 

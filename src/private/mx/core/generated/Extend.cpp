@@ -11,64 +11,95 @@
 namespace mx::core
 {
 
-const std::optional<StartStopContinue> &Extend::type() const noexcept
+// The optional attributes of Extend, numbered in schema order.
+enum class ExtendAttr : std::uint32_t
 {
-    return m_type;
+    type,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+};
+
+bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<ExtendAttr>(bit))
+    {
+    case ExtendAttr::type:
+        return attributeSlotOp<StartStopContinue>(op, to, from);
+    case ExtendAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ExtendAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ExtendAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ExtendAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ExtendAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<StartStopContinue> Extend::type() const noexcept
+{
+    return m_attributes.get<StartStopContinue>(ExtendAttr::type);
 }
 
 void Extend::setType(std::optional<StartStopContinue> value)
 {
-    m_type = std::move(value);
+    m_attributes.set(ExtendAttr::type, std::move(value));
 }
 
-const std::optional<Tenths> &Extend::defaultX() const noexcept
+OptionalRef<Tenths> Extend::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(ExtendAttr::defaultX);
 }
 
 void Extend::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(ExtendAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Extend::defaultY() const noexcept
+OptionalRef<Tenths> Extend::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(ExtendAttr::defaultY);
 }
 
 void Extend::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(ExtendAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Extend::relativeX() const noexcept
+OptionalRef<Tenths> Extend::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(ExtendAttr::relativeX);
 }
 
 void Extend::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(ExtendAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Extend::relativeY() const noexcept
+OptionalRef<Tenths> Extend::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(ExtendAttr::relativeY);
 }
 
 void Extend::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(ExtendAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &Extend::color() const noexcept
+OptionalRef<Color> Extend::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(ExtendAttr::color);
 }
 
 void Extend::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(ExtendAttr::color, std::move(value));
 }
 
 Extend parseExtend(mx::xml::Node el, const ParseContext &context)

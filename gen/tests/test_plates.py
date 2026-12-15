@@ -619,6 +619,15 @@ class ConfigParsing(unittest.TestCase):
         with self.assertRaises(ConfigError):
             self._load("[target]\ninline-types = 'note-type'\n")
 
+    def test_attribute_set_min_parses(self):
+        """A whole number of at least 1; absent means none."""
+        config = self._load("[target]\nattribute-set-min = 3\n")
+        self.assertEqual(config.target.attribute_set_min, 3)
+        self.assertIsNone(self._load("").target.attribute_set_min)
+        for bad in ("0", "-1", "true", "'3'", "3.0"):
+            with self.subTest(bad), self.assertRaises(ConfigError):
+                self._load(f"[target]\nattribute-set-min = {bad}\n")
+
     def test_empty_rename_entry_fails(self):
         with self.assertRaises(ConfigError):
             self._load("[rename.type.note]\n")

@@ -11,6 +11,73 @@
 namespace mx::core
 {
 
+// The optional attributes of Tied, numbered in schema order.
+enum class TiedAttr : std::uint32_t
+{
+    number,
+    lineType,
+    dashLength,
+    spaceLength,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    orientation,
+    bezierX,
+    bezierY,
+    bezierX2,
+    bezierY2,
+    bezierOffset,
+    bezierOffset2,
+    color,
+    id,
+};
+
+bool attributeOpsTied(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TiedAttr>(bit))
+    {
+    case TiedAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case TiedAttr::lineType:
+        return attributeSlotOp<LineType>(op, to, from);
+    case TiedAttr::dashLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::spaceLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case TiedAttr::orientation:
+        return attributeSlotOp<OverUnder>(op, to, from);
+    case TiedAttr::bezierX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::bezierY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::bezierX2:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::bezierY2:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TiedAttr::bezierOffset:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case TiedAttr::bezierOffset2:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case TiedAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case TiedAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const TiedType &Tied::type() const noexcept
 {
     return m_type;
@@ -21,184 +88,184 @@ void Tied::setType(TiedType value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &Tied::number() const noexcept
+OptionalRef<NumberLevel> Tied::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(TiedAttr::number);
 }
 
 void Tied::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(TiedAttr::number, std::move(value));
 }
 
-const std::optional<LineType> &Tied::lineType() const noexcept
+OptionalRef<LineType> Tied::lineType() const noexcept
 {
-    return m_lineType;
+    return m_attributes.get<LineType>(TiedAttr::lineType);
 }
 
 void Tied::setLineType(std::optional<LineType> value)
 {
-    m_lineType = std::move(value);
+    m_attributes.set(TiedAttr::lineType, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::dashLength() const noexcept
+OptionalRef<Tenths> Tied::dashLength() const noexcept
 {
-    return m_dashLength;
+    return m_attributes.get<Tenths>(TiedAttr::dashLength);
 }
 
 void Tied::setDashLength(std::optional<Tenths> value)
 {
-    m_dashLength = std::move(value);
+    m_attributes.set(TiedAttr::dashLength, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::spaceLength() const noexcept
+OptionalRef<Tenths> Tied::spaceLength() const noexcept
 {
-    return m_spaceLength;
+    return m_attributes.get<Tenths>(TiedAttr::spaceLength);
 }
 
 void Tied::setSpaceLength(std::optional<Tenths> value)
 {
-    m_spaceLength = std::move(value);
+    m_attributes.set(TiedAttr::spaceLength, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::defaultX() const noexcept
+OptionalRef<Tenths> Tied::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(TiedAttr::defaultX);
 }
 
 void Tied::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(TiedAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::defaultY() const noexcept
+OptionalRef<Tenths> Tied::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(TiedAttr::defaultY);
 }
 
 void Tied::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(TiedAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::relativeX() const noexcept
+OptionalRef<Tenths> Tied::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(TiedAttr::relativeX);
 }
 
 void Tied::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(TiedAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::relativeY() const noexcept
+OptionalRef<Tenths> Tied::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(TiedAttr::relativeY);
 }
 
 void Tied::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(TiedAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &Tied::placement() const noexcept
+OptionalRef<AboveBelow> Tied::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(TiedAttr::placement);
 }
 
 void Tied::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(TiedAttr::placement, std::move(value));
 }
 
-const std::optional<OverUnder> &Tied::orientation() const noexcept
+OptionalRef<OverUnder> Tied::orientation() const noexcept
 {
-    return m_orientation;
+    return m_attributes.get<OverUnder>(TiedAttr::orientation);
 }
 
 void Tied::setOrientation(std::optional<OverUnder> value)
 {
-    m_orientation = std::move(value);
+    m_attributes.set(TiedAttr::orientation, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::bezierX() const noexcept
+OptionalRef<Tenths> Tied::bezierX() const noexcept
 {
-    return m_bezierX;
+    return m_attributes.get<Tenths>(TiedAttr::bezierX);
 }
 
 void Tied::setBezierX(std::optional<Tenths> value)
 {
-    m_bezierX = std::move(value);
+    m_attributes.set(TiedAttr::bezierX, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::bezierY() const noexcept
+OptionalRef<Tenths> Tied::bezierY() const noexcept
 {
-    return m_bezierY;
+    return m_attributes.get<Tenths>(TiedAttr::bezierY);
 }
 
 void Tied::setBezierY(std::optional<Tenths> value)
 {
-    m_bezierY = std::move(value);
+    m_attributes.set(TiedAttr::bezierY, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::bezierX2() const noexcept
+OptionalRef<Tenths> Tied::bezierX2() const noexcept
 {
-    return m_bezierX2;
+    return m_attributes.get<Tenths>(TiedAttr::bezierX2);
 }
 
 void Tied::setBezierX2(std::optional<Tenths> value)
 {
-    m_bezierX2 = std::move(value);
+    m_attributes.set(TiedAttr::bezierX2, std::move(value));
 }
 
-const std::optional<Tenths> &Tied::bezierY2() const noexcept
+OptionalRef<Tenths> Tied::bezierY2() const noexcept
 {
-    return m_bezierY2;
+    return m_attributes.get<Tenths>(TiedAttr::bezierY2);
 }
 
 void Tied::setBezierY2(std::optional<Tenths> value)
 {
-    m_bezierY2 = std::move(value);
+    m_attributes.set(TiedAttr::bezierY2, std::move(value));
 }
 
-const std::optional<Divisions> &Tied::bezierOffset() const noexcept
+OptionalRef<Divisions> Tied::bezierOffset() const noexcept
 {
-    return m_bezierOffset;
+    return m_attributes.get<Divisions>(TiedAttr::bezierOffset);
 }
 
 void Tied::setBezierOffset(std::optional<Divisions> value)
 {
-    m_bezierOffset = std::move(value);
+    m_attributes.set(TiedAttr::bezierOffset, std::move(value));
 }
 
-const std::optional<Divisions> &Tied::bezierOffset2() const noexcept
+OptionalRef<Divisions> Tied::bezierOffset2() const noexcept
 {
-    return m_bezierOffset2;
+    return m_attributes.get<Divisions>(TiedAttr::bezierOffset2);
 }
 
 void Tied::setBezierOffset2(std::optional<Divisions> value)
 {
-    m_bezierOffset2 = std::move(value);
+    m_attributes.set(TiedAttr::bezierOffset2, std::move(value));
 }
 
-const std::optional<Color> &Tied::color() const noexcept
+OptionalRef<Color> Tied::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(TiedAttr::color);
 }
 
 void Tied::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(TiedAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Tied::id() const noexcept
+OptionalRef<Token> Tied::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(TiedAttr::id);
 }
 
 void Tied::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(TiedAttr::id, std::move(value));
 }
 
 Tied parseTied(mx::xml::Node el, const ParseContext &context)

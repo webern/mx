@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/EmptyTrillSound.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,6 +21,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class MordentAttr : std::uint32_t;
+bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The mordent type is used for both represents the mordent sign with the vertical line and the
 /// inverted-mordent sign without the line. The long attribute is "no" by default. The approach and
 /// departure attributes are used for compound ornaments, indicating how the beginning and ending of
@@ -28,18 +33,16 @@ class ParseContext;
 class Mordent : public EmptyTrillSound
 {
   public:
-    const std::optional<YesNo> &long_() const noexcept;
+    OptionalRef<YesNo> long_() const noexcept;
     void setLong(std::optional<YesNo> value);
-    const std::optional<AboveBelow> &approach() const noexcept;
+    OptionalRef<AboveBelow> approach() const noexcept;
     void setApproach(std::optional<AboveBelow> value);
-    const std::optional<AboveBelow> &departure() const noexcept;
+    OptionalRef<AboveBelow> departure() const noexcept;
     void setDeparture(std::optional<AboveBelow> value);
     bool operator==(const Mordent &other) const = default;
 
   private:
-    std::optional<YesNo> m_long_;
-    std::optional<AboveBelow> m_approach;
-    std::optional<AboveBelow> m_departure;
+    AttributeSet<MordentAttr, &attributeOpsMordent> m_attributes;
 };
 
 Mordent parseMordent(mx::xml::Node el, const ParseContext &context);

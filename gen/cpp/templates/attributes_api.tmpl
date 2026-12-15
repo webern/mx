@@ -4,7 +4,12 @@
     void set{{name.pascal}}({{type_ref.ident}} value);
 {{/is_required}}
 {{#is_optional}}
+{{#type.attribute_set}}
+    OptionalRef<{{type_ref.ident}}> {{ident}}() const noexcept;
+{{/type.attribute_set}}
+{{^type.attribute_set}}
     const std::optional<{{type_ref.ident}}> &{{ident}}() const noexcept;
+{{/type.attribute_set}}
     void set{{name.pascal}}(std::optional<{{type_ref.ident}}> value);
 {{/is_optional}}
 {{/attributes}}

@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &DegreeAlter::plusMinus() const noexcept
+// The optional attributes of DegreeAlter, numbered in schema order.
+enum class DegreeAlterAttr : std::uint32_t
 {
-    return m_plusMinus;
+    plusMinus,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsDegreeAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<DegreeAlterAttr>(bit))
+    {
+    case DegreeAlterAttr::plusMinus:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case DegreeAlterAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeAlterAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeAlterAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeAlterAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeAlterAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case DegreeAlterAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case DegreeAlterAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case DegreeAlterAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case DegreeAlterAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> DegreeAlter::plusMinus() const noexcept
+{
+    return m_attributes.get<YesNo>(DegreeAlterAttr::plusMinus);
 }
 
 void DegreeAlter::setPlusMinus(std::optional<YesNo> value)
 {
-    m_plusMinus = std::move(value);
+    m_attributes.set(DegreeAlterAttr::plusMinus, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeAlter::defaultX() const noexcept
+OptionalRef<Tenths> DegreeAlter::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(DegreeAlterAttr::defaultX);
 }
 
 void DegreeAlter::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(DegreeAlterAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeAlter::defaultY() const noexcept
+OptionalRef<Tenths> DegreeAlter::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(DegreeAlterAttr::defaultY);
 }
 
 void DegreeAlter::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(DegreeAlterAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeAlter::relativeX() const noexcept
+OptionalRef<Tenths> DegreeAlter::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(DegreeAlterAttr::relativeX);
 }
 
 void DegreeAlter::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(DegreeAlterAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeAlter::relativeY() const noexcept
+OptionalRef<Tenths> DegreeAlter::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(DegreeAlterAttr::relativeY);
 }
 
 void DegreeAlter::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(DegreeAlterAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &DegreeAlter::fontFamily() const noexcept
+OptionalRef<FontFamily> DegreeAlter::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(DegreeAlterAttr::fontFamily);
 }
 
 void DegreeAlter::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(DegreeAlterAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &DegreeAlter::fontStyle() const noexcept
+OptionalRef<FontStyle> DegreeAlter::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(DegreeAlterAttr::fontStyle);
 }
 
 void DegreeAlter::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(DegreeAlterAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &DegreeAlter::fontSize() const noexcept
+OptionalRef<FontSize> DegreeAlter::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(DegreeAlterAttr::fontSize);
 }
 
 void DegreeAlter::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(DegreeAlterAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &DegreeAlter::fontWeight() const noexcept
+OptionalRef<FontWeight> DegreeAlter::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(DegreeAlterAttr::fontWeight);
 }
 
 void DegreeAlter::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(DegreeAlterAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &DegreeAlter::color() const noexcept
+OptionalRef<Color> DegreeAlter::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(DegreeAlterAttr::color);
 }
 
 void DegreeAlter::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(DegreeAlterAttr::color, std::move(value));
 }
 
 const Semitones &DegreeAlter::value() const noexcept

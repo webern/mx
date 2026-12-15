@@ -11,6 +11,28 @@
 namespace mx::core
 {
 
+// The optional attributes of Bookmark, numbered in schema order.
+enum class BookmarkAttr : std::uint32_t
+{
+    name,
+    element,
+    position,
+};
+
+bool attributeOpsBookmark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BookmarkAttr>(bit))
+    {
+    case BookmarkAttr::name:
+        return attributeSlotOp<std::string>(op, to, from);
+    case BookmarkAttr::element:
+        return attributeSlotOp<NameToken>(op, to, from);
+    case BookmarkAttr::position:
+        return attributeSlotOp<PositiveInteger>(op, to, from);
+    }
+    return true;
+}
+
 const Token &Bookmark::id() const noexcept
 {
     return m_id;
@@ -21,34 +43,34 @@ void Bookmark::setID(Token value)
     m_id = std::move(value);
 }
 
-const std::optional<std::string> &Bookmark::name() const noexcept
+OptionalRef<std::string> Bookmark::name() const noexcept
 {
-    return m_name;
+    return m_attributes.get<std::string>(BookmarkAttr::name);
 }
 
 void Bookmark::setName(std::optional<std::string> value)
 {
-    m_name = std::move(value);
+    m_attributes.set(BookmarkAttr::name, std::move(value));
 }
 
-const std::optional<NameToken> &Bookmark::element() const noexcept
+OptionalRef<NameToken> Bookmark::element() const noexcept
 {
-    return m_element;
+    return m_attributes.get<NameToken>(BookmarkAttr::element);
 }
 
 void Bookmark::setElement(std::optional<NameToken> value)
 {
-    m_element = std::move(value);
+    m_attributes.set(BookmarkAttr::element, std::move(value));
 }
 
-const std::optional<PositiveInteger> &Bookmark::position() const noexcept
+OptionalRef<PositiveInteger> Bookmark::position() const noexcept
 {
-    return m_position;
+    return m_attributes.get<PositiveInteger>(BookmarkAttr::position);
 }
 
 void Bookmark::setPosition(std::optional<PositiveInteger> value)
 {
-    m_position = std::move(value);
+    m_attributes.set(BookmarkAttr::position, std::move(value));
 }
 
 Bookmark parseBookmark(mx::xml::Node el, const ParseContext &context)

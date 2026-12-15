@@ -22,7 +22,11 @@
 #include "mx/core/Result.h"
 {{/any_bounded}}
 #include "mx/core/BoxedOptional.h"
+{{>attributes_include}}
 
+{{#attribute_set}}
+#include <cstdint>
+{{/attribute_set}}
 #include <optional>
 #include <span>
 #include <string>
@@ -38,6 +42,7 @@ namespace {{vars.namespace}}
 
 class ParseContext;
 
+{{>attributes_decl}}
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}

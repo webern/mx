@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<RightLeftMiddle> &Barline::location() const noexcept
+// The optional attributes of Barline, numbered in schema order.
+enum class BarlineAttr : std::uint32_t
 {
-    return m_location;
+    location,
+    segnoSound,
+    codaSound,
+    divisions,
+    id,
+};
+
+bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BarlineAttr>(bit))
+    {
+    case BarlineAttr::location:
+        return attributeSlotOp<RightLeftMiddle>(op, to, from);
+    case BarlineAttr::segnoSound:
+        return attributeSlotOp<std::string>(op, to, from);
+    case BarlineAttr::codaSound:
+        return attributeSlotOp<std::string>(op, to, from);
+    case BarlineAttr::divisions:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case BarlineAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<RightLeftMiddle> Barline::location() const noexcept
+{
+    return m_attributes.get<RightLeftMiddle>(BarlineAttr::location);
 }
 
 void Barline::setLocation(std::optional<RightLeftMiddle> value)
 {
-    m_location = std::move(value);
+    m_attributes.set(BarlineAttr::location, std::move(value));
 }
 
-const std::optional<std::string> &Barline::segnoSound() const noexcept
+OptionalRef<std::string> Barline::segnoSound() const noexcept
 {
-    return m_segnoSound;
+    return m_attributes.get<std::string>(BarlineAttr::segnoSound);
 }
 
 void Barline::setSegnoSound(std::optional<std::string> value)
 {
-    m_segnoSound = std::move(value);
+    m_attributes.set(BarlineAttr::segnoSound, std::move(value));
 }
 
-const std::optional<std::string> &Barline::codaSound() const noexcept
+OptionalRef<std::string> Barline::codaSound() const noexcept
 {
-    return m_codaSound;
+    return m_attributes.get<std::string>(BarlineAttr::codaSound);
 }
 
 void Barline::setCodaSound(std::optional<std::string> value)
 {
-    m_codaSound = std::move(value);
+    m_attributes.set(BarlineAttr::codaSound, std::move(value));
 }
 
-const std::optional<Divisions> &Barline::divisions() const noexcept
+OptionalRef<Divisions> Barline::divisions() const noexcept
 {
-    return m_divisions;
+    return m_attributes.get<Divisions>(BarlineAttr::divisions);
 }
 
 void Barline::setDivisions(std::optional<Divisions> value)
 {
-    m_divisions = std::move(value);
+    m_attributes.set(BarlineAttr::divisions, std::move(value));
 }
 
-const std::optional<Token> &Barline::id() const noexcept
+OptionalRef<Token> Barline::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(BarlineAttr::id);
 }
 
 void Barline::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(BarlineAttr::id, std::move(value));
 }
 
 const std::optional<BarStyleColor> &Barline::barStyle() const noexcept

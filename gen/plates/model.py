@@ -312,6 +312,11 @@ class ComplexPlate:
     # cannot seal the class).
     is_base: bool = False
     presence_only: bool = False
+    # True when the type has enough optional attributes of its own ([target]
+    # attribute-set-min) that a target may store only the ones present. The
+    # attributes a type inherits are counted on its base, unless the strategy
+    # flattens them in. Target binding.
+    attribute_set: bool = False
     doc: str | None = None
     doc_lines: list[str] = field(default_factory=list)
     deps: list[PlateRef] = field(default_factory=list)
@@ -337,6 +342,12 @@ class ComplexPlate:
         if self.strategy == "flatten" and self.all_members is not None:
             return self.all_members
         return self.members
+
+    def optional_attribute_count(self) -> int:
+        """How many optional attributes this plate stores itself."""
+        return sum(
+            m.cardinality == "optional" for m in attribute_members(self.members_view())
+        )
 
 
 # --------------------------------------------------------------------------- #

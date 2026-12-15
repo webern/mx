@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -13,6 +14,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,6 +30,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PrintAttr : std::uint32_t;
+bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The print type contains general printing parameters, including layout elements. The
 /// part-name-display and part-abbreviation-display elements may also be used here to change how a
 /// part name or abbreviation is displayed over the course of a piece. They take effect when the
@@ -39,17 +44,17 @@ class ParseContext;
 class Print final
 {
   public:
-    const std::optional<Tenths> &staffSpacing() const noexcept;
+    OptionalRef<Tenths> staffSpacing() const noexcept;
     void setStaffSpacing(std::optional<Tenths> value);
-    const std::optional<YesNo> &newSystem() const noexcept;
+    OptionalRef<YesNo> newSystem() const noexcept;
     void setNewSystem(std::optional<YesNo> value);
-    const std::optional<YesNo> &newPage() const noexcept;
+    OptionalRef<YesNo> newPage() const noexcept;
     void setNewPage(std::optional<YesNo> value);
-    const std::optional<PositiveInteger> &blankPage() const noexcept;
+    OptionalRef<PositiveInteger> blankPage() const noexcept;
     void setBlankPage(std::optional<PositiveInteger> value);
-    const std::optional<std::string> &pageNumber() const noexcept;
+    OptionalRef<std::string> pageNumber() const noexcept;
     void setPageNumber(std::optional<std::string> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
@@ -64,12 +69,7 @@ class Print final
     bool operator==(const Print &other) const = default;
 
   private:
-    std::optional<Tenths> m_staffSpacing;
-    std::optional<YesNo> m_newSystem;
-    std::optional<YesNo> m_newPage;
-    std::optional<PositiveInteger> m_blankPage;
-    std::optional<std::string> m_pageNumber;
-    std::optional<Token> m_id;
+    AttributeSet<PrintAttr, &attributeOpsPrint> m_attributes;
     LayoutGroup m_layout{};
     std::optional<MeasureLayout> m_measureLayout;
     BoxedOptional<MeasureNumbering> m_measureNumbering;

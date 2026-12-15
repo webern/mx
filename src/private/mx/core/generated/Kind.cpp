@@ -11,164 +11,225 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Kind::useSymbols() const noexcept
+// The optional attributes of Kind, numbered in schema order.
+enum class KindAttr : std::uint32_t
 {
-    return m_useSymbols;
+    useSymbols,
+    text,
+    stackDegrees,
+    parenthesesDegrees,
+    bracketDegrees,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+};
+
+bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<KindAttr>(bit))
+    {
+    case KindAttr::useSymbols:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case KindAttr::text:
+        return attributeSlotOp<std::string>(op, to, from);
+    case KindAttr::stackDegrees:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case KindAttr::parenthesesDegrees:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case KindAttr::bracketDegrees:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case KindAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case KindAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case KindAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case KindAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case KindAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case KindAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case KindAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case KindAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case KindAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case KindAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case KindAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Kind::useSymbols() const noexcept
+{
+    return m_attributes.get<YesNo>(KindAttr::useSymbols);
 }
 
 void Kind::setUseSymbols(std::optional<YesNo> value)
 {
-    m_useSymbols = std::move(value);
+    m_attributes.set(KindAttr::useSymbols, std::move(value));
 }
 
-const std::optional<std::string> &Kind::text() const noexcept
+OptionalRef<std::string> Kind::text() const noexcept
 {
-    return m_text;
+    return m_attributes.get<std::string>(KindAttr::text);
 }
 
 void Kind::setText(std::optional<std::string> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(KindAttr::text, std::move(value));
 }
 
-const std::optional<YesNo> &Kind::stackDegrees() const noexcept
+OptionalRef<YesNo> Kind::stackDegrees() const noexcept
 {
-    return m_stackDegrees;
+    return m_attributes.get<YesNo>(KindAttr::stackDegrees);
 }
 
 void Kind::setStackDegrees(std::optional<YesNo> value)
 {
-    m_stackDegrees = std::move(value);
+    m_attributes.set(KindAttr::stackDegrees, std::move(value));
 }
 
-const std::optional<YesNo> &Kind::parenthesesDegrees() const noexcept
+OptionalRef<YesNo> Kind::parenthesesDegrees() const noexcept
 {
-    return m_parenthesesDegrees;
+    return m_attributes.get<YesNo>(KindAttr::parenthesesDegrees);
 }
 
 void Kind::setParenthesesDegrees(std::optional<YesNo> value)
 {
-    m_parenthesesDegrees = std::move(value);
+    m_attributes.set(KindAttr::parenthesesDegrees, std::move(value));
 }
 
-const std::optional<YesNo> &Kind::bracketDegrees() const noexcept
+OptionalRef<YesNo> Kind::bracketDegrees() const noexcept
 {
-    return m_bracketDegrees;
+    return m_attributes.get<YesNo>(KindAttr::bracketDegrees);
 }
 
 void Kind::setBracketDegrees(std::optional<YesNo> value)
 {
-    m_bracketDegrees = std::move(value);
+    m_attributes.set(KindAttr::bracketDegrees, std::move(value));
 }
 
-const std::optional<Tenths> &Kind::defaultX() const noexcept
+OptionalRef<Tenths> Kind::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(KindAttr::defaultX);
 }
 
 void Kind::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(KindAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Kind::defaultY() const noexcept
+OptionalRef<Tenths> Kind::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(KindAttr::defaultY);
 }
 
 void Kind::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(KindAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Kind::relativeX() const noexcept
+OptionalRef<Tenths> Kind::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(KindAttr::relativeX);
 }
 
 void Kind::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(KindAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Kind::relativeY() const noexcept
+OptionalRef<Tenths> Kind::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(KindAttr::relativeY);
 }
 
 void Kind::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(KindAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Kind::fontFamily() const noexcept
+OptionalRef<FontFamily> Kind::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(KindAttr::fontFamily);
 }
 
 void Kind::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(KindAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Kind::fontStyle() const noexcept
+OptionalRef<FontStyle> Kind::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(KindAttr::fontStyle);
 }
 
 void Kind::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(KindAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Kind::fontSize() const noexcept
+OptionalRef<FontSize> Kind::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(KindAttr::fontSize);
 }
 
 void Kind::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(KindAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Kind::fontWeight() const noexcept
+OptionalRef<FontWeight> Kind::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(KindAttr::fontWeight);
 }
 
 void Kind::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(KindAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Kind::color() const noexcept
+OptionalRef<Color> Kind::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(KindAttr::color);
 }
 
 void Kind::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(KindAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Kind::halign() const noexcept
+OptionalRef<LeftCenterRight> Kind::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(KindAttr::halign);
 }
 
 void Kind::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(KindAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &Kind::valign() const noexcept
+OptionalRef<Valign> Kind::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(KindAttr::valign);
 }
 
 void Kind::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(KindAttr::valign, std::move(value));
 }
 
 const KindValue &Kind::value() const noexcept

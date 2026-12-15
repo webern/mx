@@ -11,6 +11,28 @@
 namespace mx::core
 {
 
+// The optional attributes of Repeat, numbered in schema order.
+enum class RepeatAttr : std::uint32_t
+{
+    times,
+    afterJump,
+    winged,
+};
+
+bool attributeOpsRepeat(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<RepeatAttr>(bit))
+    {
+    case RepeatAttr::times:
+        return attributeSlotOp<NonNegativeInteger>(op, to, from);
+    case RepeatAttr::afterJump:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case RepeatAttr::winged:
+        return attributeSlotOp<Winged>(op, to, from);
+    }
+    return true;
+}
+
 const BackwardForward &Repeat::direction() const noexcept
 {
     return m_direction;
@@ -21,34 +43,34 @@ void Repeat::setDirection(BackwardForward value)
     m_direction = std::move(value);
 }
 
-const std::optional<NonNegativeInteger> &Repeat::times() const noexcept
+OptionalRef<NonNegativeInteger> Repeat::times() const noexcept
 {
-    return m_times;
+    return m_attributes.get<NonNegativeInteger>(RepeatAttr::times);
 }
 
 void Repeat::setTimes(std::optional<NonNegativeInteger> value)
 {
-    m_times = std::move(value);
+    m_attributes.set(RepeatAttr::times, std::move(value));
 }
 
-const std::optional<YesNo> &Repeat::afterJump() const noexcept
+OptionalRef<YesNo> Repeat::afterJump() const noexcept
 {
-    return m_afterJump;
+    return m_attributes.get<YesNo>(RepeatAttr::afterJump);
 }
 
 void Repeat::setAfterJump(std::optional<YesNo> value)
 {
-    m_afterJump = std::move(value);
+    m_attributes.set(RepeatAttr::afterJump, std::move(value));
 }
 
-const std::optional<Winged> &Repeat::winged() const noexcept
+OptionalRef<Winged> Repeat::winged() const noexcept
 {
-    return m_winged;
+    return m_attributes.get<Winged>(RepeatAttr::winged);
 }
 
 void Repeat::setWinged(std::optional<Winged> value)
 {
-    m_winged = std::move(value);
+    m_attributes.set(RepeatAttr::winged, std::move(value));
 }
 
 Repeat parseRepeat(mx::xml::Node el, const ParseContext &context)

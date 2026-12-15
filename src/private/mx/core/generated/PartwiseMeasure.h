@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -10,6 +11,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -25,6 +27,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PartwiseMeasureAttr : std::uint32_t;
+bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
 class PartwiseMeasure final
@@ -32,15 +37,15 @@ class PartwiseMeasure final
   public:
     const std::string &number() const noexcept;
     void setNumber(std::string value);
-    const std::optional<MeasureText> &text() const noexcept;
+    OptionalRef<MeasureText> text() const noexcept;
     void setText(std::optional<MeasureText> value);
-    const std::optional<YesNo> &implicit() const noexcept;
+    OptionalRef<YesNo> implicit() const noexcept;
     void setImplicit(std::optional<YesNo> value);
-    const std::optional<YesNo> &nonControlling() const noexcept;
+    OptionalRef<YesNo> nonControlling() const noexcept;
     void setNonControlling(std::optional<YesNo> value);
-    const std::optional<Tenths> &width() const noexcept;
+    OptionalRef<Tenths> width() const noexcept;
     void setWidth(std::optional<Tenths> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     std::span<const MusicDataChoice> musicData() const noexcept;
     void addMusicData(MusicDataChoice value);
@@ -48,12 +53,8 @@ class PartwiseMeasure final
     bool operator==(const PartwiseMeasure &other) const = default;
 
   private:
+    AttributeSet<PartwiseMeasureAttr, &attributeOpsPartwiseMeasure> m_attributes;
     std::string m_number{};
-    std::optional<MeasureText> m_text;
-    std::optional<YesNo> m_implicit;
-    std::optional<YesNo> m_nonControlling;
-    std::optional<Tenths> m_width;
-    std::optional<Token> m_id;
     std::vector<MusicDataChoice> m_musicData;
 };
 

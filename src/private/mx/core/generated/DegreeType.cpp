@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &DegreeType::text() const noexcept
+// The optional attributes of DegreeType, numbered in schema order.
+enum class DegreeTypeAttr : std::uint32_t
 {
-    return m_text;
+    text,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<DegreeTypeAttr>(bit))
+    {
+    case DegreeTypeAttr::text:
+        return attributeSlotOp<std::string>(op, to, from);
+    case DegreeTypeAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeTypeAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeTypeAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeTypeAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DegreeTypeAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case DegreeTypeAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case DegreeTypeAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case DegreeTypeAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case DegreeTypeAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<std::string> DegreeType::text() const noexcept
+{
+    return m_attributes.get<std::string>(DegreeTypeAttr::text);
 }
 
 void DegreeType::setText(std::optional<std::string> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(DegreeTypeAttr::text, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeType::defaultX() const noexcept
+OptionalRef<Tenths> DegreeType::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(DegreeTypeAttr::defaultX);
 }
 
 void DegreeType::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(DegreeTypeAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeType::defaultY() const noexcept
+OptionalRef<Tenths> DegreeType::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(DegreeTypeAttr::defaultY);
 }
 
 void DegreeType::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(DegreeTypeAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeType::relativeX() const noexcept
+OptionalRef<Tenths> DegreeType::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(DegreeTypeAttr::relativeX);
 }
 
 void DegreeType::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(DegreeTypeAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &DegreeType::relativeY() const noexcept
+OptionalRef<Tenths> DegreeType::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(DegreeTypeAttr::relativeY);
 }
 
 void DegreeType::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(DegreeTypeAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &DegreeType::fontFamily() const noexcept
+OptionalRef<FontFamily> DegreeType::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(DegreeTypeAttr::fontFamily);
 }
 
 void DegreeType::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(DegreeTypeAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &DegreeType::fontStyle() const noexcept
+OptionalRef<FontStyle> DegreeType::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(DegreeTypeAttr::fontStyle);
 }
 
 void DegreeType::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(DegreeTypeAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &DegreeType::fontSize() const noexcept
+OptionalRef<FontSize> DegreeType::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(DegreeTypeAttr::fontSize);
 }
 
 void DegreeType::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(DegreeTypeAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &DegreeType::fontWeight() const noexcept
+OptionalRef<FontWeight> DegreeType::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(DegreeTypeAttr::fontWeight);
 }
 
 void DegreeType::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(DegreeTypeAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &DegreeType::color() const noexcept
+OptionalRef<Color> DegreeType::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(DegreeTypeAttr::color);
 }
 
 void DegreeType::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(DegreeTypeAttr::color, std::move(value));
 }
 
 const DegreeTypeValue &DegreeType::value() const noexcept

@@ -15,7 +15,11 @@
 {{#any_language}}
 #include "mx/core/Language.h"
 {{/any_language}}
+{{>attributes_include}}
 
+{{#attribute_set}}
+#include <cstdint>
+{{/attribute_set}}
 #include <optional>
 #include <string>
 
@@ -29,6 +33,7 @@ namespace {{vars.namespace}}
 
 class ParseContext;
 
+{{>attributes_decl}}
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}

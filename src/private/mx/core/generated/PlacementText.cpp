@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &PlacementText::defaultX() const noexcept
+// The optional attributes of PlacementText, numbered in schema order.
+enum class PlacementTextAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsPlacementText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PlacementTextAttr>(bit))
+    {
+    case PlacementTextAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PlacementTextAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PlacementTextAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PlacementTextAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PlacementTextAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case PlacementTextAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case PlacementTextAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case PlacementTextAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case PlacementTextAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case PlacementTextAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Tenths> PlacementText::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(PlacementTextAttr::defaultX);
 }
 
 void PlacementText::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(PlacementTextAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &PlacementText::defaultY() const noexcept
+OptionalRef<Tenths> PlacementText::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(PlacementTextAttr::defaultY);
 }
 
 void PlacementText::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(PlacementTextAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &PlacementText::relativeX() const noexcept
+OptionalRef<Tenths> PlacementText::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(PlacementTextAttr::relativeX);
 }
 
 void PlacementText::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(PlacementTextAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &PlacementText::relativeY() const noexcept
+OptionalRef<Tenths> PlacementText::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(PlacementTextAttr::relativeY);
 }
 
 void PlacementText::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(PlacementTextAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &PlacementText::fontFamily() const noexcept
+OptionalRef<FontFamily> PlacementText::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(PlacementTextAttr::fontFamily);
 }
 
 void PlacementText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(PlacementTextAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &PlacementText::fontStyle() const noexcept
+OptionalRef<FontStyle> PlacementText::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(PlacementTextAttr::fontStyle);
 }
 
 void PlacementText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(PlacementTextAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &PlacementText::fontSize() const noexcept
+OptionalRef<FontSize> PlacementText::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(PlacementTextAttr::fontSize);
 }
 
 void PlacementText::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(PlacementTextAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &PlacementText::fontWeight() const noexcept
+OptionalRef<FontWeight> PlacementText::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(PlacementTextAttr::fontWeight);
 }
 
 void PlacementText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(PlacementTextAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &PlacementText::color() const noexcept
+OptionalRef<Color> PlacementText::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(PlacementTextAttr::color);
 }
 
 void PlacementText::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(PlacementTextAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &PlacementText::placement() const noexcept
+OptionalRef<AboveBelow> PlacementText::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(PlacementTextAttr::placement);
 }
 
 void PlacementText::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(PlacementTextAttr::placement, std::move(value));
 }
 
 const std::string &PlacementText::value() const noexcept

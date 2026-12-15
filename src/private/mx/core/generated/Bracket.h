@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,6 +26,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class BracketAttr : std::uint32_t;
+bool attributeOpsBracket(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Brackets are combined with words in a variety of modern directions. The line-end attribute
 /// specifies if there is a jog up or down (or both), an arrow, or nothing at the start or end of the
 /// bracket. If the line-end is up or down, the length of the jog can be specified using the
@@ -33,46 +38,36 @@ class Bracket final
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptionalRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
     const LineEnd &lineEnd() const noexcept;
     void setLineEnd(LineEnd value);
-    const std::optional<Tenths> &endLength() const noexcept;
+    OptionalRef<Tenths> endLength() const noexcept;
     void setEndLength(std::optional<Tenths> value);
-    const std::optional<LineType> &lineType() const noexcept;
+    OptionalRef<LineType> lineType() const noexcept;
     void setLineType(std::optional<LineType> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptionalRef<Tenths> dashLength() const noexcept;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptionalRef<Tenths> spaceLength() const noexcept;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptionalRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptionalRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptionalRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptionalRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Bracket &other) const = default;
 
   private:
+    AttributeSet<BracketAttr, &attributeOpsBracket> m_attributes;
     StartStopContinue m_type{};
-    std::optional<NumberLevel> m_number;
     LineEnd m_lineEnd{};
-    std::optional<Tenths> m_endLength;
-    std::optional<LineType> m_lineType;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 Bracket parseBracket(mx::xml::Node el, const ParseContext &context);

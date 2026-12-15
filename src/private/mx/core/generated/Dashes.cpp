@@ -11,6 +11,46 @@
 namespace mx::core
 {
 
+// The optional attributes of Dashes, numbered in schema order.
+enum class DashesAttr : std::uint32_t
+{
+    number,
+    dashLength,
+    spaceLength,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+    id,
+};
+
+bool attributeOpsDashes(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<DashesAttr>(bit))
+    {
+    case DashesAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case DashesAttr::dashLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::spaceLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case DashesAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case DashesAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StartStopContinue &Dashes::type() const noexcept
 {
     return m_type;
@@ -21,94 +61,94 @@ void Dashes::setType(StartStopContinue value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &Dashes::number() const noexcept
+OptionalRef<NumberLevel> Dashes::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(DashesAttr::number);
 }
 
 void Dashes::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(DashesAttr::number, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::dashLength() const noexcept
+OptionalRef<Tenths> Dashes::dashLength() const noexcept
 {
-    return m_dashLength;
+    return m_attributes.get<Tenths>(DashesAttr::dashLength);
 }
 
 void Dashes::setDashLength(std::optional<Tenths> value)
 {
-    m_dashLength = std::move(value);
+    m_attributes.set(DashesAttr::dashLength, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::spaceLength() const noexcept
+OptionalRef<Tenths> Dashes::spaceLength() const noexcept
 {
-    return m_spaceLength;
+    return m_attributes.get<Tenths>(DashesAttr::spaceLength);
 }
 
 void Dashes::setSpaceLength(std::optional<Tenths> value)
 {
-    m_spaceLength = std::move(value);
+    m_attributes.set(DashesAttr::spaceLength, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::defaultX() const noexcept
+OptionalRef<Tenths> Dashes::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(DashesAttr::defaultX);
 }
 
 void Dashes::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(DashesAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::defaultY() const noexcept
+OptionalRef<Tenths> Dashes::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(DashesAttr::defaultY);
 }
 
 void Dashes::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(DashesAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::relativeX() const noexcept
+OptionalRef<Tenths> Dashes::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(DashesAttr::relativeX);
 }
 
 void Dashes::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(DashesAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Dashes::relativeY() const noexcept
+OptionalRef<Tenths> Dashes::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(DashesAttr::relativeY);
 }
 
 void Dashes::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(DashesAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &Dashes::color() const noexcept
+OptionalRef<Color> Dashes::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(DashesAttr::color);
 }
 
 void Dashes::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(DashesAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Dashes::id() const noexcept
+OptionalRef<Token> Dashes::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(DashesAttr::id);
 }
 
 void Dashes::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(DashesAttr::id, std::move(value));
 }
 
 Dashes parseDashes(mx::xml::Node el, const ParseContext &context)

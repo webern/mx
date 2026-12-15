@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/BeamLevel.h"
@@ -10,6 +11,7 @@
 #include "mx/core/generated/Fan.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,6 +24,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class BeamAttr : std::uint32_t;
+bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// Beam values include begin, continue, end, forward hook, and backward hook. Up to eight concurrent
 /// beams are available to cover up to 1024th notes. Each beam in a note is represented with a
@@ -36,26 +41,22 @@ class ParseContext;
 class Beam final
 {
   public:
-    const std::optional<BeamLevel> &number() const noexcept;
+    OptionalRef<BeamLevel> number() const noexcept;
     void setNumber(std::optional<BeamLevel> value);
-    const std::optional<YesNo> &repeater() const noexcept;
+    OptionalRef<YesNo> repeater() const noexcept;
     void setRepeater(std::optional<YesNo> value);
-    const std::optional<Fan> &fan() const noexcept;
+    OptionalRef<Fan> fan() const noexcept;
     void setFan(std::optional<Fan> value);
-    const std::optional<Color> &color() const noexcept;
+    OptionalRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptionalRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const BeamValue &value() const noexcept;
     void setValue(BeamValue value);
     bool operator==(const Beam &other) const = default;
 
   private:
-    std::optional<BeamLevel> m_number;
-    std::optional<YesNo> m_repeater;
-    std::optional<Fan> m_fan;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
+    AttributeSet<BeamAttr, &attributeOpsBeam> m_attributes;
     BeamValue m_value{};
 };
 

@@ -11,84 +11,121 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Notehead::filled() const noexcept
+// The optional attributes of Notehead, numbered in schema order.
+enum class NoteheadAttr : std::uint32_t
 {
-    return m_filled;
+    filled,
+    parentheses,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    smufl,
+};
+
+bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<NoteheadAttr>(bit))
+    {
+    case NoteheadAttr::filled:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteheadAttr::parentheses:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case NoteheadAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case NoteheadAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case NoteheadAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case NoteheadAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case NoteheadAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case NoteheadAttr::smufl:
+        return attributeSlotOp<SmuflGlyphName>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<YesNo> Notehead::filled() const noexcept
+{
+    return m_attributes.get<YesNo>(NoteheadAttr::filled);
 }
 
 void Notehead::setFilled(std::optional<YesNo> value)
 {
-    m_filled = std::move(value);
+    m_attributes.set(NoteheadAttr::filled, std::move(value));
 }
 
-const std::optional<YesNo> &Notehead::parentheses() const noexcept
+OptionalRef<YesNo> Notehead::parentheses() const noexcept
 {
-    return m_parentheses;
+    return m_attributes.get<YesNo>(NoteheadAttr::parentheses);
 }
 
 void Notehead::setParentheses(std::optional<YesNo> value)
 {
-    m_parentheses = std::move(value);
+    m_attributes.set(NoteheadAttr::parentheses, std::move(value));
 }
 
-const std::optional<FontFamily> &Notehead::fontFamily() const noexcept
+OptionalRef<FontFamily> Notehead::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(NoteheadAttr::fontFamily);
 }
 
 void Notehead::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(NoteheadAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Notehead::fontStyle() const noexcept
+OptionalRef<FontStyle> Notehead::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(NoteheadAttr::fontStyle);
 }
 
 void Notehead::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(NoteheadAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Notehead::fontSize() const noexcept
+OptionalRef<FontSize> Notehead::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(NoteheadAttr::fontSize);
 }
 
 void Notehead::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(NoteheadAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Notehead::fontWeight() const noexcept
+OptionalRef<FontWeight> Notehead::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(NoteheadAttr::fontWeight);
 }
 
 void Notehead::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(NoteheadAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Notehead::color() const noexcept
+OptionalRef<Color> Notehead::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(NoteheadAttr::color);
 }
 
 void Notehead::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(NoteheadAttr::color, std::move(value));
 }
 
-const std::optional<SmuflGlyphName> &Notehead::smufl() const noexcept
+OptionalRef<SmuflGlyphName> Notehead::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflGlyphName>(NoteheadAttr::smufl);
 }
 
 void Notehead::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(NoteheadAttr::smufl, std::move(value));
 }
 
 const NoteheadValue &Notehead::value() const noexcept

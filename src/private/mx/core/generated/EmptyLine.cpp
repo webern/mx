@@ -11,154 +11,212 @@
 namespace mx::core
 {
 
-const std::optional<LineShape> &EmptyLine::lineShape() const noexcept
+// The optional attributes of EmptyLine, numbered in schema order.
+enum class EmptyLineAttr : std::uint32_t
 {
-    return m_lineShape;
+    lineShape,
+    lineType,
+    lineLength,
+    dashLength,
+    spaceLength,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsEmptyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<EmptyLineAttr>(bit))
+    {
+    case EmptyLineAttr::lineShape:
+        return attributeSlotOp<LineShape>(op, to, from);
+    case EmptyLineAttr::lineType:
+        return attributeSlotOp<LineType>(op, to, from);
+    case EmptyLineAttr::lineLength:
+        return attributeSlotOp<LineLength>(op, to, from);
+    case EmptyLineAttr::dashLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::spaceLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyLineAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case EmptyLineAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case EmptyLineAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case EmptyLineAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case EmptyLineAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case EmptyLineAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<LineShape> EmptyLine::lineShape() const noexcept
+{
+    return m_attributes.get<LineShape>(EmptyLineAttr::lineShape);
 }
 
 void EmptyLine::setLineShape(std::optional<LineShape> value)
 {
-    m_lineShape = std::move(value);
+    m_attributes.set(EmptyLineAttr::lineShape, std::move(value));
 }
 
-const std::optional<LineType> &EmptyLine::lineType() const noexcept
+OptionalRef<LineType> EmptyLine::lineType() const noexcept
 {
-    return m_lineType;
+    return m_attributes.get<LineType>(EmptyLineAttr::lineType);
 }
 
 void EmptyLine::setLineType(std::optional<LineType> value)
 {
-    m_lineType = std::move(value);
+    m_attributes.set(EmptyLineAttr::lineType, std::move(value));
 }
 
-const std::optional<LineLength> &EmptyLine::lineLength() const noexcept
+OptionalRef<LineLength> EmptyLine::lineLength() const noexcept
 {
-    return m_lineLength;
+    return m_attributes.get<LineLength>(EmptyLineAttr::lineLength);
 }
 
 void EmptyLine::setLineLength(std::optional<LineLength> value)
 {
-    m_lineLength = std::move(value);
+    m_attributes.set(EmptyLineAttr::lineLength, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::dashLength() const noexcept
+OptionalRef<Tenths> EmptyLine::dashLength() const noexcept
 {
-    return m_dashLength;
+    return m_attributes.get<Tenths>(EmptyLineAttr::dashLength);
 }
 
 void EmptyLine::setDashLength(std::optional<Tenths> value)
 {
-    m_dashLength = std::move(value);
+    m_attributes.set(EmptyLineAttr::dashLength, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::spaceLength() const noexcept
+OptionalRef<Tenths> EmptyLine::spaceLength() const noexcept
 {
-    return m_spaceLength;
+    return m_attributes.get<Tenths>(EmptyLineAttr::spaceLength);
 }
 
 void EmptyLine::setSpaceLength(std::optional<Tenths> value)
 {
-    m_spaceLength = std::move(value);
+    m_attributes.set(EmptyLineAttr::spaceLength, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::defaultX() const noexcept
+OptionalRef<Tenths> EmptyLine::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(EmptyLineAttr::defaultX);
 }
 
 void EmptyLine::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(EmptyLineAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::defaultY() const noexcept
+OptionalRef<Tenths> EmptyLine::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(EmptyLineAttr::defaultY);
 }
 
 void EmptyLine::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(EmptyLineAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::relativeX() const noexcept
+OptionalRef<Tenths> EmptyLine::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(EmptyLineAttr::relativeX);
 }
 
 void EmptyLine::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(EmptyLineAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyLine::relativeY() const noexcept
+OptionalRef<Tenths> EmptyLine::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(EmptyLineAttr::relativeY);
 }
 
 void EmptyLine::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(EmptyLineAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &EmptyLine::fontFamily() const noexcept
+OptionalRef<FontFamily> EmptyLine::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(EmptyLineAttr::fontFamily);
 }
 
 void EmptyLine::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(EmptyLineAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &EmptyLine::fontStyle() const noexcept
+OptionalRef<FontStyle> EmptyLine::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(EmptyLineAttr::fontStyle);
 }
 
 void EmptyLine::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(EmptyLineAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &EmptyLine::fontSize() const noexcept
+OptionalRef<FontSize> EmptyLine::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(EmptyLineAttr::fontSize);
 }
 
 void EmptyLine::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(EmptyLineAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &EmptyLine::fontWeight() const noexcept
+OptionalRef<FontWeight> EmptyLine::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(EmptyLineAttr::fontWeight);
 }
 
 void EmptyLine::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(EmptyLineAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &EmptyLine::color() const noexcept
+OptionalRef<Color> EmptyLine::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(EmptyLineAttr::color);
 }
 
 void EmptyLine::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(EmptyLineAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &EmptyLine::placement() const noexcept
+OptionalRef<AboveBelow> EmptyLine::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(EmptyLineAttr::placement);
 }
 
 void EmptyLine::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(EmptyLineAttr::placement, std::move(value));
 }
 
 EmptyLine parseEmptyLine(mx::xml::Node el, const ParseContext &context)

@@ -475,6 +475,9 @@ reference to any language:
 - `[target] inline-types`: composite types (complex types, groups, choices) that references
   mark with `PlateRef.inline`. The C++ target stores an optional member of one of these types
   in place and boxes the others.
+- `[target] attribute-set-min`: complex types with at least this many optional attributes are
+  marked `ComplexPlate.attribute_set`. The C++ target stores only the attributes that are present
+  in such a type. A marked type may have at most 32 optional attributes.
 - `[types]`: primitive -> spelling map. Required for any target emitting typed code.
 - `[reserved] words`, `members`, `type-suffixes`: keyword lists plus names the templates
   synthesize (e.g. Go's `Children` field), fed to the existing collision gate.

@@ -11,114 +11,160 @@
 namespace mx::core
 {
 
-const std::optional<UprightInverted> &Fermata::type() const noexcept
+// The optional attributes of Fermata, numbered in schema order.
+enum class FermataAttr : std::uint32_t
 {
-    return m_type;
+    type,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    id,
+};
+
+bool attributeOpsFermata(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<FermataAttr>(bit))
+    {
+    case FermataAttr::type:
+        return attributeSlotOp<UprightInverted>(op, to, from);
+    case FermataAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FermataAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FermataAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FermataAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FermataAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case FermataAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case FermataAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case FermataAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case FermataAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case FermataAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<UprightInverted> Fermata::type() const noexcept
+{
+    return m_attributes.get<UprightInverted>(FermataAttr::type);
 }
 
 void Fermata::setType(std::optional<UprightInverted> value)
 {
-    m_type = std::move(value);
+    m_attributes.set(FermataAttr::type, std::move(value));
 }
 
-const std::optional<Tenths> &Fermata::defaultX() const noexcept
+OptionalRef<Tenths> Fermata::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(FermataAttr::defaultX);
 }
 
 void Fermata::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(FermataAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Fermata::defaultY() const noexcept
+OptionalRef<Tenths> Fermata::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(FermataAttr::defaultY);
 }
 
 void Fermata::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(FermataAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Fermata::relativeX() const noexcept
+OptionalRef<Tenths> Fermata::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(FermataAttr::relativeX);
 }
 
 void Fermata::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(FermataAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Fermata::relativeY() const noexcept
+OptionalRef<Tenths> Fermata::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(FermataAttr::relativeY);
 }
 
 void Fermata::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(FermataAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Fermata::fontFamily() const noexcept
+OptionalRef<FontFamily> Fermata::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(FermataAttr::fontFamily);
 }
 
 void Fermata::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(FermataAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Fermata::fontStyle() const noexcept
+OptionalRef<FontStyle> Fermata::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(FermataAttr::fontStyle);
 }
 
 void Fermata::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(FermataAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Fermata::fontSize() const noexcept
+OptionalRef<FontSize> Fermata::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(FermataAttr::fontSize);
 }
 
 void Fermata::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(FermataAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Fermata::fontWeight() const noexcept
+OptionalRef<FontWeight> Fermata::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(FermataAttr::fontWeight);
 }
 
 void Fermata::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(FermataAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Fermata::color() const noexcept
+OptionalRef<Color> Fermata::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(FermataAttr::color);
 }
 
 void Fermata::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(FermataAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Fermata::id() const noexcept
+OptionalRef<Token> Fermata::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(FermataAttr::id);
 }
 
 void Fermata::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(FermataAttr::id, std::move(value));
 }
 
 const FermataShape &Fermata::value() const noexcept

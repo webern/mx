@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &EmptyPlacement::defaultX() const noexcept
+// The optional attributes of EmptyPlacement, numbered in schema order.
+enum class EmptyPlacementAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsEmptyPlacement(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<EmptyPlacementAttr>(bit))
+    {
+    case EmptyPlacementAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case EmptyPlacementAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case EmptyPlacementAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case EmptyPlacementAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case EmptyPlacementAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case EmptyPlacementAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<Tenths> EmptyPlacement::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(EmptyPlacementAttr::defaultX);
 }
 
 void EmptyPlacement::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacement::defaultY() const noexcept
+OptionalRef<Tenths> EmptyPlacement::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(EmptyPlacementAttr::defaultY);
 }
 
 void EmptyPlacement::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacement::relativeX() const noexcept
+OptionalRef<Tenths> EmptyPlacement::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(EmptyPlacementAttr::relativeX);
 }
 
 void EmptyPlacement::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacement::relativeY() const noexcept
+OptionalRef<Tenths> EmptyPlacement::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(EmptyPlacementAttr::relativeY);
 }
 
 void EmptyPlacement::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &EmptyPlacement::fontFamily() const noexcept
+OptionalRef<FontFamily> EmptyPlacement::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(EmptyPlacementAttr::fontFamily);
 }
 
 void EmptyPlacement::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &EmptyPlacement::fontStyle() const noexcept
+OptionalRef<FontStyle> EmptyPlacement::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(EmptyPlacementAttr::fontStyle);
 }
 
 void EmptyPlacement::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &EmptyPlacement::fontSize() const noexcept
+OptionalRef<FontSize> EmptyPlacement::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(EmptyPlacementAttr::fontSize);
 }
 
 void EmptyPlacement::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &EmptyPlacement::fontWeight() const noexcept
+OptionalRef<FontWeight> EmptyPlacement::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(EmptyPlacementAttr::fontWeight);
 }
 
 void EmptyPlacement::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &EmptyPlacement::color() const noexcept
+OptionalRef<Color> EmptyPlacement::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(EmptyPlacementAttr::color);
 }
 
 void EmptyPlacement::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &EmptyPlacement::placement() const noexcept
+OptionalRef<AboveBelow> EmptyPlacement::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(EmptyPlacementAttr::placement);
 }
 
 void EmptyPlacement::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(EmptyPlacementAttr::placement, std::move(value));
 }
 
 EmptyPlacement parseEmptyPlacement(mx::xml::Node el, const ParseContext &context)

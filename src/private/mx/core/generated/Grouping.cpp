@@ -11,6 +11,28 @@
 namespace mx::core
 {
 
+// The optional attributes of Grouping, numbered in schema order.
+enum class GroupingAttr : std::uint32_t
+{
+    number,
+    memberOf,
+    id,
+};
+
+bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<GroupingAttr>(bit))
+    {
+    case GroupingAttr::number:
+        return attributeSlotOp<std::string>(op, to, from);
+    case GroupingAttr::memberOf:
+        return attributeSlotOp<std::string>(op, to, from);
+    case GroupingAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StartStopSingle &Grouping::type() const noexcept
 {
     return m_type;
@@ -21,34 +43,34 @@ void Grouping::setType(StartStopSingle value)
     m_type = std::move(value);
 }
 
-const std::optional<std::string> &Grouping::number() const noexcept
+OptionalRef<std::string> Grouping::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<std::string>(GroupingAttr::number);
 }
 
 void Grouping::setNumber(std::optional<std::string> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(GroupingAttr::number, std::move(value));
 }
 
-const std::optional<std::string> &Grouping::memberOf() const noexcept
+OptionalRef<std::string> Grouping::memberOf() const noexcept
 {
-    return m_memberOf;
+    return m_attributes.get<std::string>(GroupingAttr::memberOf);
 }
 
 void Grouping::setMemberOf(std::optional<std::string> value)
 {
-    m_memberOf = std::move(value);
+    m_attributes.set(GroupingAttr::memberOf, std::move(value));
 }
 
-const std::optional<Token> &Grouping::id() const noexcept
+OptionalRef<Token> Grouping::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(GroupingAttr::id);
 }
 
 void Grouping::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(GroupingAttr::id, std::move(value));
 }
 
 std::span<const Feature> Grouping::feature() const noexcept

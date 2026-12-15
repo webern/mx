@@ -11,214 +11,290 @@
 namespace mx::core
 {
 
-const std::optional<LeftCenterRight> &FormattedSymbolID::justify() const noexcept
+// The optional attributes of FormattedSymbolID, numbered in schema order.
+enum class FormattedSymbolIDAttr : std::uint32_t
 {
-    return m_justify;
+    justify,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    underline,
+    overline,
+    lineThrough,
+    rotation,
+    letterSpacing,
+    lineHeight,
+    dir,
+    enclosure,
+    id,
+};
+
+bool attributeOpsFormattedSymbolID(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<FormattedSymbolIDAttr>(bit))
+    {
+    case FormattedSymbolIDAttr::justify:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case FormattedSymbolIDAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FormattedSymbolIDAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FormattedSymbolIDAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FormattedSymbolIDAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FormattedSymbolIDAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case FormattedSymbolIDAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case FormattedSymbolIDAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case FormattedSymbolIDAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case FormattedSymbolIDAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case FormattedSymbolIDAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case FormattedSymbolIDAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case FormattedSymbolIDAttr::underline:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case FormattedSymbolIDAttr::overline:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case FormattedSymbolIDAttr::lineThrough:
+        return attributeSlotOp<NumberOfLines>(op, to, from);
+    case FormattedSymbolIDAttr::rotation:
+        return attributeSlotOp<RotationDegrees>(op, to, from);
+    case FormattedSymbolIDAttr::letterSpacing:
+        return attributeSlotOp<NumberOrNormal>(op, to, from);
+    case FormattedSymbolIDAttr::lineHeight:
+        return attributeSlotOp<NumberOrNormal>(op, to, from);
+    case FormattedSymbolIDAttr::dir:
+        return attributeSlotOp<TextDirection>(op, to, from);
+    case FormattedSymbolIDAttr::enclosure:
+        return attributeSlotOp<EnclosureShape>(op, to, from);
+    case FormattedSymbolIDAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptionalRef<LeftCenterRight> FormattedSymbolID::justify() const noexcept
+{
+    return m_attributes.get<LeftCenterRight>(FormattedSymbolIDAttr::justify);
 }
 
 void FormattedSymbolID::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_justify = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::justify, std::move(value));
 }
 
-const std::optional<Tenths> &FormattedSymbolID::defaultX() const noexcept
+OptionalRef<Tenths> FormattedSymbolID::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(FormattedSymbolIDAttr::defaultX);
 }
 
 void FormattedSymbolID::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &FormattedSymbolID::defaultY() const noexcept
+OptionalRef<Tenths> FormattedSymbolID::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(FormattedSymbolIDAttr::defaultY);
 }
 
 void FormattedSymbolID::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &FormattedSymbolID::relativeX() const noexcept
+OptionalRef<Tenths> FormattedSymbolID::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(FormattedSymbolIDAttr::relativeX);
 }
 
 void FormattedSymbolID::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &FormattedSymbolID::relativeY() const noexcept
+OptionalRef<Tenths> FormattedSymbolID::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(FormattedSymbolIDAttr::relativeY);
 }
 
 void FormattedSymbolID::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &FormattedSymbolID::fontFamily() const noexcept
+OptionalRef<FontFamily> FormattedSymbolID::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(FormattedSymbolIDAttr::fontFamily);
 }
 
 void FormattedSymbolID::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &FormattedSymbolID::fontStyle() const noexcept
+OptionalRef<FontStyle> FormattedSymbolID::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(FormattedSymbolIDAttr::fontStyle);
 }
 
 void FormattedSymbolID::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &FormattedSymbolID::fontSize() const noexcept
+OptionalRef<FontSize> FormattedSymbolID::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(FormattedSymbolIDAttr::fontSize);
 }
 
 void FormattedSymbolID::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &FormattedSymbolID::fontWeight() const noexcept
+OptionalRef<FontWeight> FormattedSymbolID::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(FormattedSymbolIDAttr::fontWeight);
 }
 
 void FormattedSymbolID::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &FormattedSymbolID::color() const noexcept
+OptionalRef<Color> FormattedSymbolID::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(FormattedSymbolIDAttr::color);
 }
 
 void FormattedSymbolID::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &FormattedSymbolID::halign() const noexcept
+OptionalRef<LeftCenterRight> FormattedSymbolID::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(FormattedSymbolIDAttr::halign);
 }
 
 void FormattedSymbolID::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &FormattedSymbolID::valign() const noexcept
+OptionalRef<Valign> FormattedSymbolID::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(FormattedSymbolIDAttr::valign);
 }
 
 void FormattedSymbolID::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::valign, std::move(value));
 }
 
-const std::optional<NumberOfLines> &FormattedSymbolID::underline() const noexcept
+OptionalRef<NumberOfLines> FormattedSymbolID::underline() const noexcept
 {
-    return m_underline;
+    return m_attributes.get<NumberOfLines>(FormattedSymbolIDAttr::underline);
 }
 
 void FormattedSymbolID::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_underline = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::underline, std::move(value));
 }
 
-const std::optional<NumberOfLines> &FormattedSymbolID::overline() const noexcept
+OptionalRef<NumberOfLines> FormattedSymbolID::overline() const noexcept
 {
-    return m_overline;
+    return m_attributes.get<NumberOfLines>(FormattedSymbolIDAttr::overline);
 }
 
 void FormattedSymbolID::setOverline(std::optional<NumberOfLines> value)
 {
-    m_overline = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::overline, std::move(value));
 }
 
-const std::optional<NumberOfLines> &FormattedSymbolID::lineThrough() const noexcept
+OptionalRef<NumberOfLines> FormattedSymbolID::lineThrough() const noexcept
 {
-    return m_lineThrough;
+    return m_attributes.get<NumberOfLines>(FormattedSymbolIDAttr::lineThrough);
 }
 
 void FormattedSymbolID::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_lineThrough = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::lineThrough, std::move(value));
 }
 
-const std::optional<RotationDegrees> &FormattedSymbolID::rotation() const noexcept
+OptionalRef<RotationDegrees> FormattedSymbolID::rotation() const noexcept
 {
-    return m_rotation;
+    return m_attributes.get<RotationDegrees>(FormattedSymbolIDAttr::rotation);
 }
 
 void FormattedSymbolID::setRotation(std::optional<RotationDegrees> value)
 {
-    m_rotation = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::rotation, std::move(value));
 }
 
-const std::optional<NumberOrNormal> &FormattedSymbolID::letterSpacing() const noexcept
+OptionalRef<NumberOrNormal> FormattedSymbolID::letterSpacing() const noexcept
 {
-    return m_letterSpacing;
+    return m_attributes.get<NumberOrNormal>(FormattedSymbolIDAttr::letterSpacing);
 }
 
 void FormattedSymbolID::setLetterSpacing(std::optional<NumberOrNormal> value)
 {
-    m_letterSpacing = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::letterSpacing, std::move(value));
 }
 
-const std::optional<NumberOrNormal> &FormattedSymbolID::lineHeight() const noexcept
+OptionalRef<NumberOrNormal> FormattedSymbolID::lineHeight() const noexcept
 {
-    return m_lineHeight;
+    return m_attributes.get<NumberOrNormal>(FormattedSymbolIDAttr::lineHeight);
 }
 
 void FormattedSymbolID::setLineHeight(std::optional<NumberOrNormal> value)
 {
-    m_lineHeight = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::lineHeight, std::move(value));
 }
 
-const std::optional<TextDirection> &FormattedSymbolID::dir() const noexcept
+OptionalRef<TextDirection> FormattedSymbolID::dir() const noexcept
 {
-    return m_dir;
+    return m_attributes.get<TextDirection>(FormattedSymbolIDAttr::dir);
 }
 
 void FormattedSymbolID::setDir(std::optional<TextDirection> value)
 {
-    m_dir = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::dir, std::move(value));
 }
 
-const std::optional<EnclosureShape> &FormattedSymbolID::enclosure() const noexcept
+OptionalRef<EnclosureShape> FormattedSymbolID::enclosure() const noexcept
 {
-    return m_enclosure;
+    return m_attributes.get<EnclosureShape>(FormattedSymbolIDAttr::enclosure);
 }
 
 void FormattedSymbolID::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_enclosure = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::enclosure, std::move(value));
 }
 
-const std::optional<Token> &FormattedSymbolID::id() const noexcept
+OptionalRef<Token> FormattedSymbolID::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(FormattedSymbolIDAttr::id);
 }
 
 void FormattedSymbolID::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(FormattedSymbolIDAttr::id, std::move(value));
 }
 
 const SmuflGlyphName &FormattedSymbolID::value() const noexcept

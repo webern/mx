@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/InstrumentLink.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -23,6 +25,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PartLinkAttr : std::uint32_t;
+bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The part-link type allows MusicXML data for both score and parts to be contained within a single
 /// compressed MusicXML file. It links a score-part from a score document to MusicXML documents that
 /// contain parts data. In the case of a single compressed MusicXML file, the link href values are
@@ -34,15 +39,15 @@ class PartLink final
   public:
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    const std::optional<TypeType> &xlinkType() const noexcept;
+    OptionalRef<TypeType> xlinkType() const noexcept;
     void setXlinkType(std::optional<TypeType> value);
-    const std::optional<std::string> &xlinkRole() const noexcept;
+    OptionalRef<std::string> xlinkRole() const noexcept;
     void setXlinkRole(std::optional<std::string> value);
-    const std::optional<std::string> &xlinkTitle() const noexcept;
+    OptionalRef<std::string> xlinkTitle() const noexcept;
     void setXlinkTitle(std::optional<std::string> value);
-    const std::optional<ShowType> &xlinkShow() const noexcept;
+    OptionalRef<ShowType> xlinkShow() const noexcept;
     void setXlinkShow(std::optional<ShowType> value);
-    const std::optional<ActuateType> &xlinkActuate() const noexcept;
+    OptionalRef<ActuateType> xlinkActuate() const noexcept;
     void setXlinkActuate(std::optional<ActuateType> value);
     std::span<const InstrumentLink> instrumentLink() const noexcept;
     void addInstrumentLink(InstrumentLink value);
@@ -53,12 +58,8 @@ class PartLink final
     bool operator==(const PartLink &other) const = default;
 
   private:
+    AttributeSet<PartLinkAttr, &attributeOpsPartLink> m_attributes;
     std::string m_xlinkHref{};
-    std::optional<TypeType> m_xlinkType;
-    std::optional<std::string> m_xlinkRole;
-    std::optional<std::string> m_xlinkTitle;
-    std::optional<ShowType> m_xlinkShow;
-    std::optional<ActuateType> m_xlinkActuate;
     std::vector<InstrumentLink> m_instrumentLink;
     std::vector<std::string> m_groupLink;
 };
