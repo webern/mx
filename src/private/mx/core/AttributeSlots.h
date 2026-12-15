@@ -38,10 +38,6 @@
 //
 // To find the slot of an attribute, count the bits that are set below its bit.
 
-// C++ note: headers. #include pastes the text of a header into the file that
-// asks for it, and every .cpp file is compiled separately. #pragma once makes
-// the compiler skip the second paste when a header is reached twice. It is not
-// in the C++ standard, but every major compiler has it.
 #pragma once
 
 #include <bit>
@@ -53,13 +49,6 @@
 namespace mx::core
 {
 
-// C++ note: inline constexpr. constexpr makes this a constant that the
-// compiler knows while it compiles, so it can be an array length. inline lets
-// the same definition appear in every .cpp file that includes this header and
-// makes them all share one constant. Without it, each file would get a private
-// copy. For most other things, such as functions, a second definition without
-// inline is an error.
-//
 // C++ note: integer types. The size of int and long depends on the platform.
 // std::uint32_t is always 32 bits, and unsigned. Unsigned is the safe choice
 // for bit masks: no bit means "negative", and overflow wraps around. Overflow
@@ -68,20 +57,13 @@ namespace mx::core
 // C++ note: undefined behavior, or UB. The standard says nothing about what a
 // program does after UB. The compiler assumes that UB never happens and
 // optimizes on that assumption, so a mistake may seem to work and then fail
-// with another compiler or setting. Think of all C++ code as being inside
-// Rust's "unsafe": following the rules is up to the programmer. Many of the
-// notes below are about such rules.
+// with another compiler or setting.
 
 /// How many attribute values an element holds inside itself before it moves
 /// them to the heap. Nearly every element in real files has two optional
 /// attributes or fewer.
 inline constexpr std::uint32_t kAttributeInlineSlots = 2;
 
-// C++ note: storage and objects. C++ keeps these apart. Storage is only
-// memory. An object, such as a Decimal, exists in that memory from the time it
-// is constructed until it is destroyed, which is called its lifetime. Using a
-// Decimal where none was constructed is UB, even if the bytes look right.
-//
 // C++ note: std::byte is the type for plain memory. It is not a character or a
 // number. C++ allows an object of another type to be constructed inside an
 // array of std::byte, and that is what a slot is for. Rust's closest type is
@@ -101,22 +83,20 @@ struct AttributeSlot
 };
 
 // C++ note: static_assert is checked while compiling. If it is false, the
-// program does not compile. It is not part of the running program. Use it to
-// write down what the code relies on, so that a change of type or platform
-// that breaks it is found at once. sizeof and alignof give the size and the
-// alignment of a type in bytes.
+// program does not compile.
+//
+// The first one makes sure that a slot takes 16 bytes on every platform, with
+// nothing added by the compiler. The second one makes sure that a slot has
+// room for a pointer, because that is what it holds when its value is on the
+// heap.
 static_assert(sizeof(AttributeSlot) == 16 && alignof(AttributeSlot) == 8);
 static_assert(sizeof(void *) <= sizeof(AttributeSlot));
 
-// C++ note: moving. In Rust a move copies the bytes of a value, and the
-// compiler forgets the original. This works for every type. In C++ a type can
-// have a move constructor, a function that builds the new object from the old
-// one. The old object still exists afterwards, and is still destroyed later.
-// So C++ code must not assume that copying the bytes of an object moves it.
-//
-// An example of why: a std::string in libstdc++, GCC's library, keeps short
-// text inside itself and holds a pointer to that text. After a copy of the
-// bytes, the pointer in the new string would still point into the old one.
+// C++ note: moving. A Rust move copies the bytes and forgets the original. A
+// C++ type can run code of its own to move, so copying its bytes may be wrong.
+// For example, a std::string in libstdc++, GCC's library, keeps short text
+// inside itself and points to it. After a copy of the bytes, that pointer
+// would still point into the old string.
 //
 // C++ note: trivially copyable. For some types, such as integers, enums,
 // pointers and structs made of them, the standard does promise that copying
@@ -181,11 +161,6 @@ template <typename T>
 inline constexpr bool kAttributeInPlace =
     sizeof(T) <= sizeof(AttributeSlot) && alignof(T) <= alignof(AttributeSlot) && kAttributeRelocatable<T>;
 
-// C++ note: enum class is an enumeration whose names stay inside the type
-// (AttributeSlotOp::copy), and which does not turn into an integer by itself.
-// The type after the colon is the integer that stores it. Unlike a Rust enum,
-// its cases cannot hold data, and a switch is not required to cover them all.
-
 /// The operations that need to know the type of the value in a slot.
 enum class AttributeSlotOp : std::uint8_t
 {
@@ -195,19 +170,16 @@ enum class AttributeSlotOp : std::uint8_t
     equal
 };
 
-// C++ note: function pointers. The last line below names a type: a pointer to
-// a function with these parameters that returns bool. Rust would write it as
-// fn(...) -> bool. The storage code receives such a function and calls it when
-// it has to know the type of a value. This is called type erasure: the storage
-// is compiled once, and only the small function differs between elements. The
-// usual C++ tool for this is a virtual function, but that adds a hidden
-// pointer to every object, and these objects are meant to be small.
+// C++ note: type erasure. AttributeSlotOps is a pointer to a function, like
+// fn(...) -> bool in Rust. The storage code calls it when it has to know the
+// type of a value. So the storage is compiled once, and only this small
+// function differs between elements. The usual C++ tool for this is a virtual
+// function, but that adds a hidden pointer to every object, and these objects
+// are meant to be small.
 //
-// C++ note: exceptions. An error in C++ is often reported by throwing an
-// exception. It leaves each function in turn, destroying local variables on
-// the way, until a catch block takes it. Any function that allocates memory
-// can throw std::bad_alloc. So "may throw" below means that the code has to be
-// in a good state at that point.
+// C++ note: exceptions. Any function that allocates memory can throw
+// std::bad_alloc. "May throw" below means that the code has to leave the object
+// in a good state if that happens.
 
 /// Performs `op` for the attribute numbered `bit`.
 ///
@@ -235,12 +207,10 @@ using AttributeSlotOps = bool (*)(AttributeSlotOp op, std::uint32_t bit, Attribu
 class AttributeSlots final
 {
   public:
-    // C++ note: constructors and noexcept. A function with the name of the
-    // class is a constructor. It runs when an object is created. noexcept is a
-    // promise that a function does not throw. If it throws anyway, the program
-    // ends. Other code can ask about the promise: a std::vector that grows
-    // moves its elements if their move constructor is noexcept, and otherwise
-    // copies them if it can. So noexcept can make a large difference in speed.
+    // C++ note: noexcept is a promise that a function does not throw. If it
+    // throws anyway, the program ends. Other code can ask about the promise: a
+    // std::vector that grows moves its elements if their move constructor is
+    // noexcept, and otherwise copies them if it can.
 
     // Not defaulted: the inline slots start uninitialized, and a defaulted
     // constructor would not let a const element be declared without braces.
@@ -248,32 +218,19 @@ class AttributeSlots final
     {
     }
 
-    // C++ note: deleted functions. C++ writes a copy constructor and a copy
-    // assignment for a class by itself, and they copy each member. Here that
-    // would copy the pointer to the heap, and two objects would both free the
-    // same memory. "= delete" removes them, so a copy by mistake does not
-    // compile. It also keeps the compiler from writing the move versions.
-    // Rust has the opposite default: a type cannot be copied until it says so.
+    // The copy that the compiler writes by itself would copy the pointer to
+    // the heap, and two objects would both free the same memory.
     AttributeSlots(const AttributeSlots &) = delete;
     AttributeSlots &operator=(const AttributeSlots &) = delete;
 
-    // C++ note: shifting. std::uint32_t{1} << bit is a number with only that
-    // bit set. A plain 1 is a signed int, where bit 31 is the sign, so the 1
-    // is given an unsigned type. Shifting a 32-bit number by 32 or more is UB.
-    // This is why an attribute number must be 31 or less. The code generator
+    // C++ note: shifting. A plain 1 is a signed int, where bit 31 is the sign,
+    // so the 1 is given an unsigned type. Shifting a 32-bit number by 32 or
+    // more is UB, so an attribute number must be 31 or less. The code generator
     // rejects an element class with more than 32 optional attributes.
-    //
-    // C++ note: const after the parameter list means that the function does
-    // not change the object, like &self in Rust. A function without it is like
-    // &mut self.
     bool has(std::uint32_t bit) const noexcept
     {
         return (m_mask & (std::uint32_t{1} << bit)) != 0;
     }
-
-    // C++ note: overloading. There are two functions named find, and the
-    // compiler picks one by whether the object is const. A const object gives
-    // a pointer through which the slot cannot be changed.
 
     /// The slot of the attribute, or nullptr when it is absent.
     const AttributeSlot *find(std::uint32_t bit) const noexcept
@@ -297,11 +254,6 @@ class AttributeSlots final
     /// Removes every attribute.
     void clear(AttributeSlotOps ops) noexcept;
 
-    // C++ note: references. `const AttributeSlots &` is a reference. It is
-    // like a pointer that is never null and always refers to the same object,
-    // and it is used without * or ->. Nothing checks how long the object
-    // lives, so a reference can be left dangling.
-
     /// Copies the values of `other`. This object must be empty, and is still
     /// empty if a copy throws.
     void copyFrom(const AttributeSlots &other, AttributeSlotOps ops);
@@ -315,9 +267,7 @@ class AttributeSlots final
 
   private:
     // C++ note: std::popcount counts the bits that are set, like count_ones in
-    // Rust. Many processors do it in one instruction. It returns a signed int,
-    // and static_cast writes the conversion out, so that a reader can see it
-    // and the compiler does not warn about it.
+    // Rust. Many processors do it in one instruction. It returns an int.
     std::uint32_t count() const noexcept
     {
         return static_cast<std::uint32_t>(std::popcount(m_mask));

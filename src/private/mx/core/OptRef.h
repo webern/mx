@@ -41,9 +41,8 @@
 // that calling a setter ends a view, or that a reference taken from value()
 // has outlived its element.
 //
-// C++ note: macros. #define gives a name to a piece of text, which replaces
-// the name before the code is compiled. GCC and MSVC do not know this
-// attribute and could warn about it, so for them the text is empty.
+// GCC and MSVC do not know this attribute and could warn about it, so for them
+// the macro is empty.
 
 // Marks a member function whose result refers to the object it was called on.
 #if defined(__clang__) && __has_cpp_attribute(clang::lifetimebound)
@@ -54,11 +53,6 @@
 
 namespace mx::core
 {
-
-// C++ note: class templates. OptRef<T> is like a generic struct in Rust: the
-// compiler makes a separate class for each T. Unlike Rust, there are no trait
-// bounds here. The compiler only finds out that a T does not fit when it
-// compiles a function that uses it.
 
 /// A view of an attribute that may be absent. It reads like std::optional,
 /// and every access is defined: an absent attribute reads as T's
@@ -75,9 +69,6 @@ template <typename T> class OptRef final
     // ask either one for its type.
     using value_type = T;
 
-    // C++ note: "= default" asks the compiler to write the function. This one
-    // gives each member the value next to its declaration, so m_value is null.
-
     /// An absent attribute.
     OptRef() noexcept = default;
 
@@ -86,21 +77,17 @@ template <typename T> class OptRef final
         return m_value != nullptr;
     }
 
-    // C++ note: conversion operators and explicit. `operator bool` lets an
-    // object be used as a bool. explicit limits that to places that ask for a
-    // bool, such as `if (view)`. Without explicit, C++ would also convert it
-    // by itself elsewhere, and a mistake such as `int n = view;` would compile
-    // and give 0 or 1.
+    // C++ note: explicit limits this conversion to places that ask for a bool,
+    // such as `if (view)`. Without it, a mistake such as `int n = view;` would
+    // compile and give 0 or 1.
     explicit operator bool() const noexcept
     {
         return m_value != nullptr;
     }
 
-    // C++ note: a class can define what * and -> mean, like Deref in Rust. For
-    // `view->name` the compiler calls operator-> and uses the pointer that it
-    // returns. Following a null pointer is UB, so neither operator does that:
-    // both go through value(), which always has something to refer to.
-    // std::optional does not have this check, and * on an empty one is UB.
+    // Following a null pointer is UB, so neither operator does that: both go
+    // through value(), which always has something to refer to. std::optional
+    // does not have this check, and * on an empty one is UB.
 
     const T &operator*() const noexcept
     {
@@ -176,21 +163,16 @@ template <typename T> class OptRef final
     // one function, AttributeSet::get, has to get this right.
     template <typename Attr, auto Ops> friend class AttributeSet;
 
-    // C++ note: the part after the colon sets the members before the body
-    // runs. explicit here keeps a plain pointer from turning into a view by
-    // itself.
-
     /// A view of `value`, which must not be nullptr.
     explicit OptRef(const T *value) noexcept : m_value{value}
     {
     }
 
-    // C++ note: static inside a function. This variable is created the first
-    // time the function runs and then exists until the program ends, so a
-    // reference to it can be returned. A reference to an ordinary local
-    // variable would dangle. C++ makes sure that it is created only once, even
-    // when two threads call the function at the same time. Rust has LazyLock
-    // for this. There is one such value for each T, and it is never changed.
+    // C++ note: a static variable inside a function is created the first time
+    // the function runs and exists until the program ends, so a reference to it
+    // can be returned. It is created only once, even when two threads call the
+    // function at the same time, like LazyLock in Rust. There is one for each
+    // T.
     static const T &defaultValue() noexcept
     {
         static const T value{};

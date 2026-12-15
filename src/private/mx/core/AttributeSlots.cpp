@@ -48,20 +48,12 @@ std::uint32_t attributeSlotsHighestBit(std::uint32_t mask) noexcept
     return std::uint32_t{31} - static_cast<std::uint32_t>(std::countl_zero(mask));
 }
 
-// C++ note: new[] and delete[]. `new AttributeSlot[n]` allocates an array on
-// the heap and gives a pointer to its first element. The pointer does not know
-// the length, and does not free the array when it goes away. The code must
-// call `delete[]` exactly once. Plain `delete` is for a single object, and
-// mixing the two is UB.
-//
-// Most C++ code lets a std::vector or a std::unique_ptr do this. Here the
-// pointer shares its memory with the inline slots, and the mask already gives
-// the length, so a plain pointer keeps the object small. AttributeSlots and
-// AttributeSet are the only classes that have to be careful with it.
-//
-// C++ note: `AttributeSlot *const from` is a pointer that cannot be made to
-// point somewhere else. The slots it points to can still be changed. With
-// `const AttributeSlot *from` it would be the other way around.
+// C++ note: new[] and delete[]. An array made with new[] must be freed exactly
+// once, with delete[] and not with delete. Most C++ code lets a std::vector or
+// a std::unique_ptr do this. Here the pointer shares its memory with the inline
+// slots, and the mask already gives the length, so a plain pointer keeps the
+// object small. Only AttributeSlots and AttributeSet have to be careful with
+// it.
 
 AttributeSlot *AttributeSlots::insert(std::uint32_t bit, AttributeSlotOps ops)
 {
@@ -174,11 +166,9 @@ void AttributeSlots::clear(AttributeSlotOps ops) noexcept
     m_mask = 0;
 }
 
-// C++ note: try, catch and cleaning up. If a copy throws halfway, the values
-// copied so far have to be destroyed and the new array freed. C++ does that by
-// itself only for local variables and finished members, and the slots are
-// neither. `catch (...)` takes an exception of any type. `throw;` sends the
-// same exception on to the caller after the cleaning up.
+// If a copy throws halfway, the values copied so far have to be destroyed and
+// the new array freed. C++ does that by itself only for local variables and
+// finished members, and the slots are neither.
 //
 // The object is changed only after the last copy has worked. Until then
 // m_mask is 0, so the object counts as empty.
@@ -187,12 +177,9 @@ void AttributeSlots::copyFrom(const AttributeSlots &other, AttributeSlotOps ops)
     const bool needsHeap = other.onHeap();
     AttributeSlot *const to = needsHeap ? new AttributeSlot[other.count()] : startInline();
 
-    // C++ note: const_cast removes the const from a pointer. That is allowed.
-    // Changing an object that was declared const would be UB, so the code that
-    // gets this pointer must only read from it.
-    //
     // The operations function takes one signature for every operation, so its
-    // parameters are not const. copy does not change the source.
+    // parameters are not const. const_cast is safe here, because copy only
+    // reads the source.
     AttributeSlot *const from = const_cast<AttributeSlot *>(other.slots());
     std::uint32_t remaining = other.m_mask;
     std::uint32_t copied = 0;

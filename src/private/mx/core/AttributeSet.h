@@ -75,9 +75,8 @@ template <typename T> T *&attributeSlotPointer(AttributeSlot &slot) noexcept
     return *std::launder(reinterpret_cast<T **>(slot.bytes));
 }
 
-// C++ note: if constexpr. The compiler picks the branch while it compiles and
-// drops the other one for this T. An ordinary `if` would have to compile both
-// branches. That would fail here: attributeSlotPointer does not compile for a
+// C++ note: if constexpr drops the branch that is not taken for this T. An
+// ordinary `if` would not compile here, because attributeSlotPointer rejects a
 // T that is stored in place.
 
 /// The value that a slot holds or points to.
@@ -110,10 +109,7 @@ template <typename T> const T &attributeSlotValue(const AttributeSlot &slot) noe
 //
 // - ::new (to->bytes) T(...) constructs a T in the slot. See the note on
 //   placement new in AttributeSlots.h.
-// - value.~T() calls the destructor. That frees what the value owns, such as
-//   the text of a Decimal, and ends its lifetime. The slot itself stays and
-//   can be used again.
-// - new T(...) and delete do the same and also allocate and free the memory.
+// - value.~T() destroys it. The slot itself stays and can be used again.
 //
 // Assigning to an empty slot with = would be wrong: an assignment replaces a
 // value that is already there, and would treat the leftover bytes as one.
@@ -126,9 +122,8 @@ template <typename T> const T &attributeSlotValue(const AttributeSlot &slot) noe
 // stays where it is on the heap. This is why nothing is destroyed in that
 // case: the same value now belongs to another slot.
 //
-// C++ note: std::as_const gives a const reference to the same object. That
-// selects the const version of attributeSlotValue, so that T's constructor is
-// given a const T and copies it. std::move selects the move constructor.
+// std::as_const picks the const version of attributeSlotValue, so that T is
+// copied and not moved.
 
 /// Implements the four slot operations for an attribute of type T. See
 /// AttributeSlotOps.
@@ -230,9 +225,6 @@ template <typename Attr, auto Ops> class AttributeSet final
     // Copying can throw, and the old value should survive that. So the copy is
     // made first, as a separate object, and then moved in, which cannot throw.
     // This is often called the strong exception guarantee.
-    //
-    // `this` is a pointer to the object that the function was called on. The
-    // test skips the work for `a = a`.
     AttributeSet &operator=(const AttributeSet &other)
     {
         if (this != &other)
@@ -255,9 +247,8 @@ template <typename Attr, auto Ops> class AttributeSet final
         return *this;
     }
 
-    // C++ note: destructors. The compiler calls this when the object goes
-    // away, like Drop in Rust. It also runs for a set that was moved from. That
-    // set is empty by then, and clear returns at once.
+    // C++ note: unlike Drop in Rust, this also runs for a set that was moved
+    // from. That set is empty by then, and clear returns at once.
     ~AttributeSet()
     {
         m_slots.clear(Ops);
