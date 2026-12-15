@@ -45,19 +45,19 @@ bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSl
 class MeasureStyle final
 {
   public:
-    OptRef<StaffNumber> number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    OptRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    OptRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    OptRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    OptRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const MeasureStyleChoice &choice() const noexcept;
     void setChoice(MeasureStyleChoice value);

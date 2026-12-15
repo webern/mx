@@ -43,13 +43,13 @@ bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSl
 class StaffDetails final
 {
   public:
-    OptRef<StaffNumber> number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    OptRef<ShowFrets> showFrets() const noexcept;
+    OptRef<ShowFrets> showFrets() const noexcept MX_LIFETIMEBOUND;
     void setShowFrets(std::optional<ShowFrets> value);
-    OptRef<YesNo> printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    OptRef<YesNo> printSpacing() const noexcept;
+    OptRef<YesNo> printSpacing() const noexcept MX_LIFETIMEBOUND;
     void setPrintSpacing(std::optional<YesNo> value);
     const std::optional<StaffType> &staffType() const noexcept;
     void setStaffType(std::optional<StaffType> value);

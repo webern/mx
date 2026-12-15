@@ -57,15 +57,15 @@ bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 class Barline final
 {
   public:
-    OptRef<RightLeftMiddle> location() const noexcept;
+    OptRef<RightLeftMiddle> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<RightLeftMiddle> value);
-    OptRef<std::string> segnoSound() const noexcept;
+    OptRef<std::string> segnoSound() const noexcept MX_LIFETIMEBOUND;
     void setSegnoSound(std::optional<std::string> value);
-    OptRef<std::string> codaSound() const noexcept;
+    OptRef<std::string> codaSound() const noexcept MX_LIFETIMEBOUND;
     void setCodaSound(std::optional<std::string> value);
-    OptRef<Divisions> divisions() const noexcept;
+    OptRef<Divisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<Divisions> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const std::optional<BarStyleColor> &barStyle() const noexcept;
     void setBarStyle(std::optional<BarStyleColor> value);

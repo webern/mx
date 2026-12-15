@@ -150,7 +150,7 @@ template <typename Attr, auto Ops> class AttributeSet final
     }
 
     /// The view is valid until this set is changed or destroyed.
-    template <typename T> OptRef<T> get(Attr attr) const noexcept
+    template <typename T> OptRef<T> get(Attr attr) const noexcept MX_LIFETIMEBOUND
     {
         const AttributeSlot *const slot = m_slots.find(static_cast<std::uint32_t>(attr));
         return slot ? OptRef<T>{&attributeSlotValue<T>(*slot)} : OptRef<T>{};

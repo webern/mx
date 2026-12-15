@@ -9,6 +9,15 @@
 #include <optional>
 #include <utility>
 
+// Marks a member function whose result refers to the object it was called on.
+// With it, clang warns when the result is kept after a temporary object is
+// gone. It is empty for other compilers.
+#if defined(__clang__) && __has_cpp_attribute(clang::lifetimebound)
+#define MX_LIFETIMEBOUND [[clang::lifetimebound]]
+#else
+#define MX_LIFETIMEBOUND
+#endif
+
 namespace mx::core
 {
 
@@ -19,7 +28,7 @@ namespace mx::core
 /// The view borrows from the element it came from. Calling any setter on that
 /// element, or destroying it, ends the view, because setting one attribute
 /// can move the others. To keep a value longer, copy it or assign the view to
-/// a std::optional.
+/// a std::optional. Only an AttributeSet can make a view of a value.
 template <typename T> class OptRef final
 {
   public:
@@ -27,11 +36,6 @@ template <typename T> class OptRef final
 
     /// An absent attribute.
     OptRef() noexcept = default;
-
-    /// A view of `value`, or an absent attribute when it is nullptr.
-    explicit OptRef(const T *value) noexcept : m_value{value}
-    {
-    }
 
     bool has_value() const noexcept
     {
@@ -78,7 +82,7 @@ template <typename T> class OptRef final
 
     friend bool operator==(const OptRef &a, const std::optional<T> &b)
     {
-        return a == OptRef{b ? &*b : nullptr};
+        return a.m_value && b ? *a.m_value == *b : a.has_value() == b.has_value();
     }
 
     friend bool operator==(const OptRef &a, const T &b)
@@ -92,6 +96,13 @@ template <typename T> class OptRef final
     }
 
   private:
+    template <typename Attr, auto Ops> friend class AttributeSet;
+
+    /// A view of `value`, which must not be nullptr.
+    explicit OptRef(const T *value) noexcept : m_value{value}
+    {
+    }
+
     static const T &defaultValue() noexcept
     {
         static const T value{};

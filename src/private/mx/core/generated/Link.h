@@ -34,31 +34,31 @@ bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Link final
 {
   public:
-    OptRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<std::string> value);
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    OptRef<TypeType> xlinkType() const noexcept;
+    OptRef<TypeType> xlinkType() const noexcept MX_LIFETIMEBOUND;
     void setXlinkType(std::optional<TypeType> value);
-    OptRef<std::string> xlinkRole() const noexcept;
+    OptRef<std::string> xlinkRole() const noexcept MX_LIFETIMEBOUND;
     void setXlinkRole(std::optional<std::string> value);
-    OptRef<std::string> xlinkTitle() const noexcept;
+    OptRef<std::string> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
     void setXlinkTitle(std::optional<std::string> value);
-    OptRef<ShowType> xlinkShow() const noexcept;
+    OptRef<ShowType> xlinkShow() const noexcept MX_LIFETIMEBOUND;
     void setXlinkShow(std::optional<ShowType> value);
-    OptRef<ActuateType> xlinkActuate() const noexcept;
+    OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
     void setXlinkActuate(std::optional<ActuateType> value);
-    OptRef<NameToken> element() const noexcept;
+    OptRef<NameToken> element() const noexcept MX_LIFETIMEBOUND;
     void setElement(std::optional<NameToken> value);
-    OptRef<PositiveInteger> position() const noexcept;
+    OptRef<PositiveInteger> position() const noexcept MX_LIFETIMEBOUND;
     void setPosition(std::optional<PositiveInteger> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
     bool operator==(const Link &other) const = default;
 

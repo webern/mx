@@ -35,19 +35,19 @@ bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class PartSymbol final
 {
   public:
-    OptRef<StaffNumber> topStaff() const noexcept;
+    OptRef<StaffNumber> topStaff() const noexcept MX_LIFETIMEBOUND;
     void setTopStaff(std::optional<StaffNumber> value);
-    OptRef<StaffNumber> bottomStaff() const noexcept;
+    OptRef<StaffNumber> bottomStaff() const noexcept MX_LIFETIMEBOUND;
     void setBottomStaff(std::optional<StaffNumber> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const GroupSymbolValue &value() const noexcept;
     void setValue(GroupSymbolValue value);

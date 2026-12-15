@@ -40,25 +40,25 @@ bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class Arpeggiate final
 {
   public:
-    OptRef<NumberLevel> number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    OptRef<UpDown> direction() const noexcept;
+    OptRef<UpDown> direction() const noexcept MX_LIFETIMEBOUND;
     void setDirection(std::optional<UpDown> value);
-    OptRef<YesNo> unbroken() const noexcept;
+    OptRef<YesNo> unbroken() const noexcept MX_LIFETIMEBOUND;
     void setUnbroken(std::optional<YesNo> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool operator==(const Arpeggiate &other) const = default;
 

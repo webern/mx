@@ -42,11 +42,11 @@ class Grouping final
   public:
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
-    OptRef<std::string> number() const noexcept;
+    OptRef<std::string> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<std::string> value);
-    OptRef<std::string> memberOf() const noexcept;
+    OptRef<std::string> memberOf() const noexcept MX_LIFETIMEBOUND;
     void setMemberOf(std::optional<std::string> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const Feature> feature() const noexcept;
     void addFeature(Feature value);

@@ -49,13 +49,13 @@ bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 class Direction final
 {
   public:
-    OptRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    OptRef<YesNo> directive() const noexcept;
+    OptRef<YesNo> directive() const noexcept MX_LIFETIMEBOUND;
     void setDirective(std::optional<YesNo> value);
-    OptRef<SystemRelation> system() const noexcept;
+    OptRef<SystemRelation> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelation> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const DirectionType> directionType() const noexcept;
     void addDirectionType(DirectionType value);

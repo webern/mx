@@ -47,33 +47,33 @@ bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Bend final
 {
   public:
-    OptRef<BendShape> shape() const noexcept;
+    OptRef<BendShape> shape() const noexcept MX_LIFETIMEBOUND;
     void setShape(std::optional<BendShape> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    OptRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    OptRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    OptRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<YesNo> accelerate() const noexcept;
+    OptRef<YesNo> accelerate() const noexcept MX_LIFETIMEBOUND;
     void setAccelerate(std::optional<YesNo> value);
-    OptRef<TrillBeats> beats() const noexcept;
+    OptRef<TrillBeats> beats() const noexcept MX_LIFETIMEBOUND;
     void setBeats(std::optional<TrillBeats> value);
-    OptRef<Percent> firstBeat() const noexcept;
+    OptRef<Percent> firstBeat() const noexcept MX_LIFETIMEBOUND;
     void setFirstBeat(std::optional<Percent> value);
-    OptRef<Percent> lastBeat() const noexcept;
+    OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
     const Semitones &bendAlter() const noexcept;
     void setBendAlter(Semitones value);

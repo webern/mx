@@ -45,31 +45,31 @@ bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class Percussion final
 {
   public:
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    OptRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    OptRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    OptRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<LeftCenterRight> halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    OptRef<Valign> valign() const noexcept;
+    OptRef<Valign> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<Valign> value);
-    OptRef<EnclosureShape> enclosure() const noexcept;
+    OptRef<EnclosureShape> enclosure() const noexcept MX_LIFETIMEBOUND;
     void setEnclosure(std::optional<EnclosureShape> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const PercussionChoice &choice() const noexcept;
     void setChoice(PercussionChoice value);

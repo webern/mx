@@ -33,13 +33,13 @@ bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Grace final
 {
   public:
-    OptRef<Percent> stealTimePrevious() const noexcept;
+    OptRef<Percent> stealTimePrevious() const noexcept MX_LIFETIMEBOUND;
     void setStealTimePrevious(std::optional<Percent> value);
-    OptRef<Percent> stealTimeFollowing() const noexcept;
+    OptRef<Percent> stealTimeFollowing() const noexcept MX_LIFETIMEBOUND;
     void setStealTimeFollowing(std::optional<Percent> value);
-    OptRef<Divisions> makeTime() const noexcept;
+    OptRef<Divisions> makeTime() const noexcept MX_LIFETIMEBOUND;
     void setMakeTime(std::optional<Divisions> value);
-    OptRef<YesNo> slash() const noexcept;
+    OptRef<YesNo> slash() const noexcept MX_LIFETIMEBOUND;
     void setSlash(std::optional<YesNo> value);
     bool operator==(const Grace &other) const = default;
 

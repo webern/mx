@@ -37,15 +37,15 @@ class PartwiseMeasure final
   public:
     const std::string &number() const noexcept;
     void setNumber(std::string value);
-    OptRef<MeasureText> text() const noexcept;
+    OptRef<MeasureText> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<MeasureText> value);
-    OptRef<YesNo> implicit() const noexcept;
+    OptRef<YesNo> implicit() const noexcept MX_LIFETIMEBOUND;
     void setImplicit(std::optional<YesNo> value);
-    OptRef<YesNo> nonControlling() const noexcept;
+    OptRef<YesNo> nonControlling() const noexcept MX_LIFETIMEBOUND;
     void setNonControlling(std::optional<YesNo> value);
-    OptRef<Tenths> width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const MusicDataChoice> musicData() const noexcept;
     void addMusicData(MusicDataChoice value);

@@ -33,23 +33,23 @@ class Dashes final
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    OptRef<NumberLevel> number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    OptRef<Tenths> dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept MX_LIFETIMEBOUND;
     void setDashLength(std::optional<Tenths> value);
-    OptRef<Tenths> spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept MX_LIFETIMEBOUND;
     void setSpaceLength(std::optional<Tenths> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool operator==(const Dashes &other) const = default;
 

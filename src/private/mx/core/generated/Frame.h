@@ -44,27 +44,27 @@ bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Frame final
 {
   public:
-    OptRef<Tenths> height() const noexcept;
+    OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
     void setHeight(std::optional<Tenths> value);
-    OptRef<Tenths> width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    OptRef<std::string> unplayed() const noexcept;
+    OptRef<std::string> unplayed() const noexcept MX_LIFETIMEBOUND;
     void setUnplayed(std::optional<std::string> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<LeftCenterRight> halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    OptRef<ValignImage> valign() const noexcept;
+    OptRef<ValignImage> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<ValignImage> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const PositiveInteger &frameStrings() const noexcept;
     void setFrameStrings(PositiveInteger value);

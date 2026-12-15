@@ -33,11 +33,11 @@ bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 class Mordent : public EmptyTrillSound
 {
   public:
-    OptRef<YesNo> long_() const noexcept;
+    OptRef<YesNo> long_() const noexcept MX_LIFETIMEBOUND;
     void setLong(std::optional<YesNo> value);
-    OptRef<AboveBelow> approach() const noexcept;
+    OptRef<AboveBelow> approach() const noexcept MX_LIFETIMEBOUND;
     void setApproach(std::optional<AboveBelow> value);
-    OptRef<AboveBelow> departure() const noexcept;
+    OptRef<AboveBelow> departure() const noexcept MX_LIFETIMEBOUND;
     void setDeparture(std::optional<AboveBelow> value);
     bool operator==(const Mordent &other) const = default;
 

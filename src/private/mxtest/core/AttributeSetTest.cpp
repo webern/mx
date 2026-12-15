@@ -430,19 +430,36 @@ TEST(CopyThatThrowsLeavesNothingBehind, AttributeSet)
     CHECK_EQUAL(before, AttributeSetTestCounted::alive);
 }
 
+// A set with one attribute, to take a view of it.
+AttributeSetTestSet attributeSetTestWithTenths(double value)
+{
+    AttributeSetTestSet set;
+    set.set(AttributeSetTestAttr::tenths, std::optional<Tenths>{Tenths{Decimal{value}}});
+    return set;
+}
+
+// Only an AttributeSet can make a view of a value.
+static_assert(!std::is_constructible_v<OptRef<Tenths>, const Tenths *>);
+static_assert(!std::is_constructible_v<OptRef<Tenths>, const Tenths &>);
+
 TEST(ReadsLikeStdOptional, OptRef)
 {
     const Tenths five{Decimal{5.0}};
-    const OptRef<Tenths> present{&five};
+    const AttributeSetTestSet set = attributeSetTestWithTenths(5.0);
+    const OptRef<Tenths> present = set.get<Tenths>(AttributeSetTestAttr::tenths);
     const OptRef<Tenths> absent;
 
     CHECK(present);
     CHECK(present.has_value());
-    CHECK(&*present == &five);
-    CHECK(&present.value() == &five);
+    CHECK(*present == five);
+    CHECK(&*present == &present.value());
     CHECK_EQUAL(5.0, present->value().value());
     CHECK(present.value_or(Tenths{}) == five);
     CHECK(absent.value_or(five) == five);
+
+    // A view refers to the value in the set. It is not a copy.
+    const OptRef<Tenths> again = set.get<Tenths>(AttributeSetTestAttr::tenths);
+    CHECK(&again.value() == &present.value());
 
     const std::optional<Tenths> copied = present;
     CHECK(copied.has_value());
@@ -456,13 +473,15 @@ TEST(ReadsLikeStdOptional, OptRef)
 TEST(ComparesLikeStdOptional, OptRef)
 {
     const Tenths five{Decimal{5.0}};
-    const Tenths alsoFive{Decimal{5.0}};
     const Tenths six{Decimal{6.0}};
-    const OptRef<Tenths> present{&five};
+    const AttributeSetTestSet withFive = attributeSetTestWithTenths(5.0);
+    const AttributeSetTestSet alsoWithFive = attributeSetTestWithTenths(5.0);
+    const AttributeSetTestSet withSix = attributeSetTestWithTenths(6.0);
+    const OptRef<Tenths> present = withFive.get<Tenths>(AttributeSetTestAttr::tenths);
     const OptRef<Tenths> absent;
 
-    CHECK(present == OptRef<Tenths>{&alsoFive});
-    CHECK(present != OptRef<Tenths>{&six});
+    CHECK(present == alsoWithFive.get<Tenths>(AttributeSetTestAttr::tenths));
+    CHECK(present != withSix.get<Tenths>(AttributeSetTestAttr::tenths));
     CHECK(present != absent);
     CHECK(absent == OptRef<Tenths>{});
 
@@ -470,6 +489,7 @@ TEST(ComparesLikeStdOptional, OptRef)
     CHECK(std::optional<Tenths>{five} == present);
     CHECK(present != std::optional<Tenths>{six});
     CHECK(present != std::optional<Tenths>{});
+    CHECK(absent != std::optional<Tenths>{Tenths{}});
     CHECK(absent == std::optional<Tenths>{});
 
     CHECK(present == five);

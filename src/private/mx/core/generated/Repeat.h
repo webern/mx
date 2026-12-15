@@ -35,11 +35,11 @@ class Repeat final
   public:
     const BackwardForward &direction() const noexcept;
     void setDirection(BackwardForward value);
-    OptRef<NonNegativeInteger> times() const noexcept;
+    OptRef<NonNegativeInteger> times() const noexcept MX_LIFETIMEBOUND;
     void setTimes(std::optional<NonNegativeInteger> value);
-    OptRef<YesNo> afterJump() const noexcept;
+    OptRef<YesNo> afterJump() const noexcept MX_LIFETIMEBOUND;
     void setAfterJump(std::optional<YesNo> value);
-    OptRef<Winged> winged() const noexcept;
+    OptRef<Winged> winged() const noexcept MX_LIFETIMEBOUND;
     void setWinged(std::optional<Winged> value);
     bool operator==(const Repeat &other) const = default;
 

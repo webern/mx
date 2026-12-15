@@ -42,21 +42,21 @@ bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 class Notehead final
 {
   public:
-    OptRef<YesNo> filled() const noexcept;
+    OptRef<YesNo> filled() const noexcept MX_LIFETIMEBOUND;
     void setFilled(std::optional<YesNo> value);
-    OptRef<YesNo> parentheses() const noexcept;
+    OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
     void setParentheses(std::optional<YesNo> value);
-    OptRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    OptRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    OptRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    OptRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<SmuflGlyphName> smufl() const noexcept;
+    OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
     const NoteheadValue &value() const noexcept;
     void setValue(NoteheadValue value);

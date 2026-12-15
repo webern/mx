@@ -37,29 +37,29 @@ bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, Attribut
 class TextElementData final
 {
   public:
-    OptRef<Language> xmlLang() const noexcept;
+    OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
-    OptRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    OptRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    OptRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    OptRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<NumberOfLines> underline() const noexcept;
+    OptRef<NumberOfLines> underline() const noexcept MX_LIFETIMEBOUND;
     void setUnderline(std::optional<NumberOfLines> value);
-    OptRef<NumberOfLines> overline() const noexcept;
+    OptRef<NumberOfLines> overline() const noexcept MX_LIFETIMEBOUND;
     void setOverline(std::optional<NumberOfLines> value);
-    OptRef<NumberOfLines> lineThrough() const noexcept;
+    OptRef<NumberOfLines> lineThrough() const noexcept MX_LIFETIMEBOUND;
     void setLineThrough(std::optional<NumberOfLines> value);
-    OptRef<RotationDegrees> rotation() const noexcept;
+    OptRef<RotationDegrees> rotation() const noexcept MX_LIFETIMEBOUND;
     void setRotation(std::optional<RotationDegrees> value);
-    OptRef<NumberOrNormal> letterSpacing() const noexcept;
+    OptRef<NumberOrNormal> letterSpacing() const noexcept MX_LIFETIMEBOUND;
     void setLetterSpacing(std::optional<NumberOrNormal> value);
-    OptRef<TextDirection> dir() const noexcept;
+    OptRef<TextDirection> dir() const noexcept MX_LIFETIMEBOUND;
     void setDir(std::optional<TextDirection> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);

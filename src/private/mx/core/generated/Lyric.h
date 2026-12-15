@@ -50,29 +50,29 @@ bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Lyric final
 {
   public:
-    OptRef<NameToken> number() const noexcept;
+    OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    OptRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<std::string> value);
-    OptRef<TimeOnly> timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    OptRef<LeftCenterRight> justify() const noexcept;
+    OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
     void setJustify(std::optional<LeftCenterRight> value);
-    OptRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    OptRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    OptRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    OptRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    OptRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    OptRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    OptRef<YesNo> printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    OptRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const LyricChoice &choice() const noexcept;
     void setChoice(LyricChoice value);
