@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,50 +26,43 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PartNameAttr : std::uint32_t;
+bool attributeOpsPartName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The part-name type describes the name or abbreviation of a score-part element. Formatting
 /// attributes for the part-name element are deprecated in Version 2.0 in favor of the new
 /// part-name-display and part-abbreviation-display elements.
 class PartName final
 {
   public:
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<LeftCenterRight> &justify() const noexcept;
+    OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
     void setJustify(std::optional<LeftCenterRight> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const PartName &other) const = default;
 
   private:
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<YesNo> m_printObject;
-    std::optional<LeftCenterRight> m_justify;
+    AttributeSet<PartNameAttr, &attributeOpsPartName> m_attributes;
     std::string m_value{};
 };
 

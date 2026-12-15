@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &NumeralRoot::text() const noexcept
+// The optional attributes of NumeralRoot, numbered in schema order.
+enum class NumeralRootAttr : std::uint32_t
 {
-    return m_text;
+    text,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsNumeralRoot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<NumeralRootAttr>(bit))
+    {
+    case NumeralRootAttr::text:
+        return attributeSlotOp<std::string>(op, to, from);
+    case NumeralRootAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NumeralRootAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NumeralRootAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NumeralRootAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NumeralRootAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case NumeralRootAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case NumeralRootAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case NumeralRootAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case NumeralRootAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<std::string> NumeralRoot::text() const noexcept
+{
+    return m_attributes.get<std::string>(NumeralRootAttr::text);
 }
 
 void NumeralRoot::setText(std::optional<std::string> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(NumeralRootAttr::text, std::move(value));
 }
 
-const std::optional<Tenths> &NumeralRoot::defaultX() const noexcept
+OptRef<Tenths> NumeralRoot::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(NumeralRootAttr::defaultX);
 }
 
 void NumeralRoot::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(NumeralRootAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &NumeralRoot::defaultY() const noexcept
+OptRef<Tenths> NumeralRoot::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(NumeralRootAttr::defaultY);
 }
 
 void NumeralRoot::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(NumeralRootAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &NumeralRoot::relativeX() const noexcept
+OptRef<Tenths> NumeralRoot::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(NumeralRootAttr::relativeX);
 }
 
 void NumeralRoot::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(NumeralRootAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &NumeralRoot::relativeY() const noexcept
+OptRef<Tenths> NumeralRoot::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(NumeralRootAttr::relativeY);
 }
 
 void NumeralRoot::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(NumeralRootAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &NumeralRoot::fontFamily() const noexcept
+OptRef<FontFamily> NumeralRoot::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(NumeralRootAttr::fontFamily);
 }
 
 void NumeralRoot::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(NumeralRootAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &NumeralRoot::fontStyle() const noexcept
+OptRef<FontStyle> NumeralRoot::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(NumeralRootAttr::fontStyle);
 }
 
 void NumeralRoot::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(NumeralRootAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &NumeralRoot::fontSize() const noexcept
+OptRef<FontSize> NumeralRoot::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(NumeralRootAttr::fontSize);
 }
 
 void NumeralRoot::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(NumeralRootAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &NumeralRoot::fontWeight() const noexcept
+OptRef<FontWeight> NumeralRoot::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(NumeralRootAttr::fontWeight);
 }
 
 void NumeralRoot::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(NumeralRootAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &NumeralRoot::color() const noexcept
+OptRef<Color> NumeralRoot::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(NumeralRootAttr::color);
 }
 
 void NumeralRoot::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(NumeralRootAttr::color, std::move(value));
 }
 
 const NumeralValue &NumeralRoot::value() const noexcept

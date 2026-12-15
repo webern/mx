@@ -3,6 +3,7 @@
 #pragma once
 
 {{#is_decimal}}
+#include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
 {{/is_decimal}}
 #include "mx/core/Lexical.h"
@@ -59,4 +60,10 @@ private:
     {{target_type}} m_value{};
 };
 
+{{#is_decimal}}
+/// The only member is a Decimal, so this can be moved as a Decimal can.
+template <> inline constexpr bool kAttributeRelocatable<{{ident}}> = true;
+static_assert(kAttributeInPlace<{{ident}}>);
+
+{{/is_decimal}}
 } // namespace {{vars.namespace}}

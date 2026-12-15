@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
@@ -23,6 +24,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -37,6 +39,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class HarmonyAttr : std::uint32_t;
+bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The harmony type represents harmony analysis, including chord symbols in popular music as well as
 /// functional harmony analysis in classical music. If there are alternate harmonies possible, this
@@ -54,37 +59,37 @@ class ParseContext;
 class Harmony final
 {
   public:
-    const std::optional<HarmonyType> &type() const noexcept;
+    OptRef<HarmonyType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<HarmonyType> value);
-    const std::optional<YesNo> &printFrame() const noexcept;
+    OptRef<YesNo> printFrame() const noexcept MX_LIFETIMEBOUND;
     void setPrintFrame(std::optional<YesNo> value);
-    const std::optional<HarmonyArrangement> &arrangement() const noexcept;
+    OptRef<HarmonyArrangement> arrangement() const noexcept MX_LIFETIMEBOUND;
     void setArrangement(std::optional<HarmonyArrangement> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<SystemRelation> &system() const noexcept;
+    OptRef<SystemRelation> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelation> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const HarmonyChordGroup> harmonyChord() const noexcept;
     void addHarmonyChord(HarmonyChordGroup value);
@@ -100,22 +105,7 @@ class Harmony final
     bool operator==(const Harmony &other) const = default;
 
   private:
-    std::optional<HarmonyType> m_type;
-    std::optional<YesNo> m_printFrame;
-    std::optional<HarmonyArrangement> m_arrangement;
-    std::optional<YesNo> m_printObject;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<AboveBelow> m_placement;
-    std::optional<SystemRelation> m_system;
-    std::optional<Token> m_id;
+    AttributeSet<HarmonyAttr, &attributeOpsHarmony> m_attributes;
     OneOrMore<HarmonyChordGroup> m_harmonyChord;
     BoxedOptional<Frame> m_frame;
     std::optional<Offset> m_offset;

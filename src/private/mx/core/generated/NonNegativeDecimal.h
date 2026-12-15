@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
 #include "mx/core/Lexical.h"
 
@@ -46,5 +47,9 @@ class NonNegativeDecimal final
   private:
     Decimal m_value{};
 };
+
+/// The only member is a Decimal, so this can be moved as a Decimal can.
+template <> inline constexpr bool kAttributeRelocatable<NonNegativeDecimal> = true;
+static_assert(kAttributeInPlace<NonNegativeDecimal>);
 
 } // namespace mx::core

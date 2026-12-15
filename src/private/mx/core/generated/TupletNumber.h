@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -9,6 +10,7 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,30 +24,29 @@ namespace mx::core
 
 class ParseContext;
 
+enum class TupletNumberAttr : std::uint32_t;
+bool attributeOpsTupletNumber(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The tuplet-number type indicates the number of notes for this portion of the tuplet.
 class TupletNumber final
 {
   public:
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const NonNegativeInteger &value() const noexcept;
     void setValue(NonNegativeInteger value);
     bool operator==(const TupletNumber &other) const = default;
 
   private:
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
+    AttributeSet<TupletNumberAttr, &attributeOpsTupletNumber> m_attributes;
     NonNegativeInteger m_value{};
 };
 

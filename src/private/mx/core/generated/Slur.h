@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
@@ -13,6 +14,7 @@
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,6 +28,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class SlurAttr : std::uint32_t;
+bool attributeOpsSlur(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Slur types are empty. Most slurs are represented with two elements: one with a start type, and
 /// one with a stop type. Slurs can add more elements using a continue type. This is typically used
 /// to specify the formatting of cross-system slurs, or to specify the shape of very complex slurs.
@@ -34,64 +39,47 @@ class Slur final
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<LineType> &lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;
     void setLineType(std::optional<LineType> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept MX_LIFETIMEBOUND;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept MX_LIFETIMEBOUND;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<OverUnder> &orientation() const noexcept;
+    OptRef<OverUnder> orientation() const noexcept MX_LIFETIMEBOUND;
     void setOrientation(std::optional<OverUnder> value);
-    const std::optional<Tenths> &bezierX() const noexcept;
+    OptRef<Tenths> bezierX() const noexcept MX_LIFETIMEBOUND;
     void setBezierX(std::optional<Tenths> value);
-    const std::optional<Tenths> &bezierY() const noexcept;
+    OptRef<Tenths> bezierY() const noexcept MX_LIFETIMEBOUND;
     void setBezierY(std::optional<Tenths> value);
-    const std::optional<Tenths> &bezierX2() const noexcept;
+    OptRef<Tenths> bezierX2() const noexcept MX_LIFETIMEBOUND;
     void setBezierX2(std::optional<Tenths> value);
-    const std::optional<Tenths> &bezierY2() const noexcept;
+    OptRef<Tenths> bezierY2() const noexcept MX_LIFETIMEBOUND;
     void setBezierY2(std::optional<Tenths> value);
-    const std::optional<Divisions> &bezierOffset() const noexcept;
+    OptRef<Divisions> bezierOffset() const noexcept MX_LIFETIMEBOUND;
     void setBezierOffset(std::optional<Divisions> value);
-    const std::optional<Divisions> &bezierOffset2() const noexcept;
+    OptRef<Divisions> bezierOffset2() const noexcept MX_LIFETIMEBOUND;
     void setBezierOffset2(std::optional<Divisions> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool operator==(const Slur &other) const = default;
 
   private:
+    AttributeSet<SlurAttr, &attributeOpsSlur> m_attributes;
     StartStopContinue m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<LineType> m_lineType;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<AboveBelow> m_placement;
-    std::optional<OverUnder> m_orientation;
-    std::optional<Tenths> m_bezierX;
-    std::optional<Tenths> m_bezierY;
-    std::optional<Tenths> m_bezierX2;
-    std::optional<Tenths> m_bezierY2;
-    std::optional<Divisions> m_bezierOffset;
-    std::optional<Divisions> m_bezierOffset2;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 Slur parseSlur(mx::xml::Node el, const ParseContext &context);

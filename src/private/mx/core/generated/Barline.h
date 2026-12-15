@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Result.h"
@@ -17,6 +18,7 @@
 #include "mx/core/generated/Segno.h"
 #include "mx/core/generated/WavyLine.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,6 +33,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class BarlineAttr : std::uint32_t;
+bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// If a barline is other than a normal single barline, it should be represented by a barline type
 /// that describes it. This includes information about repeats and multiple endings, as well as line
@@ -52,15 +57,15 @@ class ParseContext;
 class Barline final
 {
   public:
-    const std::optional<RightLeftMiddle> &location() const noexcept;
+    OptRef<RightLeftMiddle> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<RightLeftMiddle> value);
-    const std::optional<std::string> &segnoSound() const noexcept;
+    OptRef<std::string> segnoSound() const noexcept MX_LIFETIMEBOUND;
     void setSegnoSound(std::optional<std::string> value);
-    const std::optional<std::string> &codaSound() const noexcept;
+    OptRef<std::string> codaSound() const noexcept MX_LIFETIMEBOUND;
     void setCodaSound(std::optional<std::string> value);
-    const std::optional<Divisions> &divisions() const noexcept;
+    OptRef<Divisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<Divisions> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const std::optional<BarStyleColor> &barStyle() const noexcept;
     void setBarStyle(std::optional<BarStyleColor> value);
@@ -84,11 +89,7 @@ class Barline final
     bool operator==(const Barline &other) const = default;
 
   private:
-    std::optional<RightLeftMiddle> m_location;
-    std::optional<std::string> m_segnoSound;
-    std::optional<std::string> m_codaSound;
-    std::optional<Divisions> m_divisions;
-    std::optional<Token> m_id;
+    AttributeSet<BarlineAttr, &attributeOpsBarline> m_attributes;
     std::optional<BarStyleColor> m_barStyle;
     EditorialGroup m_editorial{};
     BoxedOptional<WavyLine> m_wavyLine;

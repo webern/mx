@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -16,6 +17,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,6 +33,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class PercussionAttr : std::uint32_t;
+bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The percussion element is used to define percussion pictogram symbols. Definitions for these
 /// symbols can be found in Kurt Stone's "Music Notation in the Twentieth Century" on pages 206-212
 /// and 223. Some values are added to these based on how usage has evolved in the 30 years since
@@ -40,50 +45,38 @@ class ParseContext;
 class Percussion final
 {
   public:
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<Valign> &valign() const noexcept;
+    OptRef<Valign> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<Valign> value);
-    const std::optional<EnclosureShape> &enclosure() const noexcept;
+    OptRef<EnclosureShape> enclosure() const noexcept MX_LIFETIMEBOUND;
     void setEnclosure(std::optional<EnclosureShape> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const PercussionChoice &choice() const noexcept;
     void setChoice(PercussionChoice value);
     bool operator==(const Percussion &other) const = default;
 
   private:
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<Valign> m_valign;
-    std::optional<EnclosureShape> m_enclosure;
-    std::optional<Token> m_id;
+    AttributeSet<PercussionAttr, &attributeOpsPercussion> m_attributes;
     PercussionChoice m_choice{};
 };
 

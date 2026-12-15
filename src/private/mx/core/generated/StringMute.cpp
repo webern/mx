@@ -11,6 +11,55 @@
 namespace mx::core
 {
 
+// The optional attributes of StringMute, numbered in schema order.
+enum class StringMuteAttr : std::uint32_t
+{
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsStringMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<StringMuteAttr>(bit))
+    {
+    case StringMuteAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StringMuteAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StringMuteAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StringMuteAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StringMuteAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case StringMuteAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case StringMuteAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case StringMuteAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case StringMuteAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case StringMuteAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case StringMuteAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case StringMuteAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const OnOff &StringMute::type() const noexcept
 {
     return m_type;
@@ -21,124 +70,124 @@ void StringMute::setType(OnOff value)
     m_type = std::move(value);
 }
 
-const std::optional<Tenths> &StringMute::defaultX() const noexcept
+OptRef<Tenths> StringMute::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(StringMuteAttr::defaultX);
 }
 
 void StringMute::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(StringMuteAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &StringMute::defaultY() const noexcept
+OptRef<Tenths> StringMute::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(StringMuteAttr::defaultY);
 }
 
 void StringMute::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(StringMuteAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &StringMute::relativeX() const noexcept
+OptRef<Tenths> StringMute::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(StringMuteAttr::relativeX);
 }
 
 void StringMute::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(StringMuteAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &StringMute::relativeY() const noexcept
+OptRef<Tenths> StringMute::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(StringMuteAttr::relativeY);
 }
 
 void StringMute::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(StringMuteAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &StringMute::fontFamily() const noexcept
+OptRef<FontFamily> StringMute::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(StringMuteAttr::fontFamily);
 }
 
 void StringMute::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(StringMuteAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &StringMute::fontStyle() const noexcept
+OptRef<FontStyle> StringMute::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(StringMuteAttr::fontStyle);
 }
 
 void StringMute::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(StringMuteAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &StringMute::fontSize() const noexcept
+OptRef<FontSize> StringMute::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(StringMuteAttr::fontSize);
 }
 
 void StringMute::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(StringMuteAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &StringMute::fontWeight() const noexcept
+OptRef<FontWeight> StringMute::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(StringMuteAttr::fontWeight);
 }
 
 void StringMute::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(StringMuteAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &StringMute::color() const noexcept
+OptRef<Color> StringMute::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(StringMuteAttr::color);
 }
 
 void StringMute::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(StringMuteAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &StringMute::halign() const noexcept
+OptRef<LeftCenterRight> StringMute::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(StringMuteAttr::halign);
 }
 
 void StringMute::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(StringMuteAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &StringMute::valign() const noexcept
+OptRef<Valign> StringMute::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(StringMuteAttr::valign);
 }
 
 void StringMute::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(StringMuteAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &StringMute::id() const noexcept
+OptRef<Token> StringMute::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(StringMuteAttr::id);
 }
 
 void StringMute::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(StringMuteAttr::id, std::move(value));
 }
 
 StringMute parseStringMute(mx::xml::Node el, const ParseContext &context)

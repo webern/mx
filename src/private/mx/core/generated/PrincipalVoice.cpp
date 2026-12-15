@@ -11,6 +11,55 @@
 namespace mx::core
 {
 
+// The optional attributes of PrincipalVoice, numbered in schema order.
+enum class PrincipalVoiceAttr : std::uint32_t
+{
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsPrincipalVoice(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PrincipalVoiceAttr>(bit))
+    {
+    case PrincipalVoiceAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PrincipalVoiceAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PrincipalVoiceAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PrincipalVoiceAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PrincipalVoiceAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case PrincipalVoiceAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case PrincipalVoiceAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case PrincipalVoiceAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case PrincipalVoiceAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case PrincipalVoiceAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case PrincipalVoiceAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case PrincipalVoiceAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StartStop &PrincipalVoice::type() const noexcept
 {
     return m_type;
@@ -31,124 +80,124 @@ void PrincipalVoice::setSymbol(PrincipalVoiceSymbol value)
     m_symbol = std::move(value);
 }
 
-const std::optional<Tenths> &PrincipalVoice::defaultX() const noexcept
+OptRef<Tenths> PrincipalVoice::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(PrincipalVoiceAttr::defaultX);
 }
 
 void PrincipalVoice::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &PrincipalVoice::defaultY() const noexcept
+OptRef<Tenths> PrincipalVoice::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(PrincipalVoiceAttr::defaultY);
 }
 
 void PrincipalVoice::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &PrincipalVoice::relativeX() const noexcept
+OptRef<Tenths> PrincipalVoice::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(PrincipalVoiceAttr::relativeX);
 }
 
 void PrincipalVoice::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &PrincipalVoice::relativeY() const noexcept
+OptRef<Tenths> PrincipalVoice::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(PrincipalVoiceAttr::relativeY);
 }
 
 void PrincipalVoice::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &PrincipalVoice::fontFamily() const noexcept
+OptRef<FontFamily> PrincipalVoice::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(PrincipalVoiceAttr::fontFamily);
 }
 
 void PrincipalVoice::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &PrincipalVoice::fontStyle() const noexcept
+OptRef<FontStyle> PrincipalVoice::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(PrincipalVoiceAttr::fontStyle);
 }
 
 void PrincipalVoice::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &PrincipalVoice::fontSize() const noexcept
+OptRef<FontSize> PrincipalVoice::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(PrincipalVoiceAttr::fontSize);
 }
 
 void PrincipalVoice::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &PrincipalVoice::fontWeight() const noexcept
+OptRef<FontWeight> PrincipalVoice::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(PrincipalVoiceAttr::fontWeight);
 }
 
 void PrincipalVoice::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &PrincipalVoice::color() const noexcept
+OptRef<Color> PrincipalVoice::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(PrincipalVoiceAttr::color);
 }
 
 void PrincipalVoice::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &PrincipalVoice::halign() const noexcept
+OptRef<LeftCenterRight> PrincipalVoice::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(PrincipalVoiceAttr::halign);
 }
 
 void PrincipalVoice::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &PrincipalVoice::valign() const noexcept
+OptRef<Valign> PrincipalVoice::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(PrincipalVoiceAttr::valign);
 }
 
 void PrincipalVoice::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &PrincipalVoice::id() const noexcept
+OptRef<Token> PrincipalVoice::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(PrincipalVoiceAttr::id);
 }
 
 void PrincipalVoice::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(PrincipalVoiceAttr::id, std::move(value));
 }
 
 const std::string &PrincipalVoice::value() const noexcept

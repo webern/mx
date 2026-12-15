@@ -11,6 +11,55 @@
 namespace mx::core
 {
 
+// The optional attributes of StaffDivide, numbered in schema order.
+enum class StaffDivideAttr : std::uint32_t
+{
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsStaffDivide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<StaffDivideAttr>(bit))
+    {
+    case StaffDivideAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StaffDivideAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StaffDivideAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StaffDivideAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StaffDivideAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case StaffDivideAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case StaffDivideAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case StaffDivideAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case StaffDivideAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case StaffDivideAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case StaffDivideAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case StaffDivideAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StaffDivideSymbol &StaffDivide::type() const noexcept
 {
     return m_type;
@@ -21,124 +70,124 @@ void StaffDivide::setType(StaffDivideSymbol value)
     m_type = std::move(value);
 }
 
-const std::optional<Tenths> &StaffDivide::defaultX() const noexcept
+OptRef<Tenths> StaffDivide::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(StaffDivideAttr::defaultX);
 }
 
 void StaffDivide::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(StaffDivideAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &StaffDivide::defaultY() const noexcept
+OptRef<Tenths> StaffDivide::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(StaffDivideAttr::defaultY);
 }
 
 void StaffDivide::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(StaffDivideAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &StaffDivide::relativeX() const noexcept
+OptRef<Tenths> StaffDivide::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(StaffDivideAttr::relativeX);
 }
 
 void StaffDivide::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(StaffDivideAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &StaffDivide::relativeY() const noexcept
+OptRef<Tenths> StaffDivide::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(StaffDivideAttr::relativeY);
 }
 
 void StaffDivide::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(StaffDivideAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &StaffDivide::fontFamily() const noexcept
+OptRef<FontFamily> StaffDivide::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(StaffDivideAttr::fontFamily);
 }
 
 void StaffDivide::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(StaffDivideAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &StaffDivide::fontStyle() const noexcept
+OptRef<FontStyle> StaffDivide::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(StaffDivideAttr::fontStyle);
 }
 
 void StaffDivide::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(StaffDivideAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &StaffDivide::fontSize() const noexcept
+OptRef<FontSize> StaffDivide::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(StaffDivideAttr::fontSize);
 }
 
 void StaffDivide::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(StaffDivideAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &StaffDivide::fontWeight() const noexcept
+OptRef<FontWeight> StaffDivide::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(StaffDivideAttr::fontWeight);
 }
 
 void StaffDivide::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(StaffDivideAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &StaffDivide::color() const noexcept
+OptRef<Color> StaffDivide::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(StaffDivideAttr::color);
 }
 
 void StaffDivide::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(StaffDivideAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &StaffDivide::halign() const noexcept
+OptRef<LeftCenterRight> StaffDivide::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(StaffDivideAttr::halign);
 }
 
 void StaffDivide::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(StaffDivideAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &StaffDivide::valign() const noexcept
+OptRef<Valign> StaffDivide::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(StaffDivideAttr::valign);
 }
 
 void StaffDivide::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(StaffDivideAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &StaffDivide::id() const noexcept
+OptRef<Token> StaffDivide::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(StaffDivideAttr::id);
 }
 
 void StaffDivide::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(StaffDivideAttr::id, std::move(value));
 }
 
 StaffDivide parseStaffDivide(mx::xml::Node el, const ParseContext &context)

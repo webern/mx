@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/FontFamily.h"
@@ -9,6 +10,7 @@
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,31 +24,29 @@ namespace mx::core
 
 class ParseContext;
 
+enum class LyricFontAttr : std::uint32_t;
+bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The lyric-font type specifies the default font for a particular name and number of lyric.
 class LyricFont final
 {
   public:
-    const std::optional<NameToken> &number() const noexcept;
+    OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    const std::optional<std::string> &name() const noexcept;
+    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<std::string> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
     bool operator==(const LyricFont &other) const = default;
 
   private:
-    std::optional<NameToken> m_number;
-    std::optional<std::string> m_name;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
+    AttributeSet<LyricFontAttr, &attributeOpsLyricFont> m_attributes;
 };
 
 LyricFont parseLyricFont(mx::xml::Node el, const ParseContext &context);

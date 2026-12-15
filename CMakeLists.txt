@@ -130,15 +130,18 @@ endif()
 
 # mx_core: the generated C++ typed model plus its hand-written runtime
 # (Decimal, Result, Error, Lexical, ParseContext, Token, NameToken, Language,
-# OneOrMore, Xml) and the mx::xml seam (src/private/mx/xml: the value handles
-# in Xml.h, the XmlBackend concept, and the pugixml adapter). The generated
-# per-type sources live in
+# OneOrMore, AttributeSet, Xml) and the mx::xml seam (src/private/mx/xml: the
+# value handles in Xml.h, the XmlBackend concept, and the pugixml adapter). The
+# generated per-type sources live in
 # src/private/mx/core/generated/
 # (their own directory, so generator-owned code is recognizable at a glance)
 # and arrive via sources.cmake (emitted by `python3 -m gen gen/cpp/config.toml`).
 set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Attribution.cpp
     ${PRIVATE_DIR}/mx/core/Attribution.h
+    ${PRIVATE_DIR}/mx/core/AttributeSet.h
+    ${PRIVATE_DIR}/mx/core/AttributeSlots.cpp
+    ${PRIVATE_DIR}/mx/core/AttributeSlots.h
     ${PRIVATE_DIR}/mx/core/Box.h
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
@@ -153,6 +156,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/NameToken.cpp
     ${PRIVATE_DIR}/mx/core/NameToken.h
     ${PRIVATE_DIR}/mx/core/OneOrMore.h
+    ${PRIVATE_DIR}/mx/core/OptRef.h
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Result.h

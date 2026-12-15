@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
@@ -16,6 +17,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,6 +31,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class OtherNotationAttr : std::uint32_t;
+bool attributeOpsOtherNotation(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The other-notation type is used to define any notations not yet in the MusicXML format. It
 /// handles notations where more specific extension elements such as other-dynamics and
 /// other-technical are not appropriate. The smufl attribute can be used to specify a particular
@@ -40,54 +45,41 @@ class OtherNotation final
   public:
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<SmuflGlyphName> &smufl() const noexcept;
+    OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const OtherNotation &other) const = default;
 
   private:
+    AttributeSet<OtherNotationAttr, &attributeOpsOtherNotation> m_attributes;
     StartStopSingle m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<YesNo> m_printObject;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<AboveBelow> m_placement;
-    std::optional<SmuflGlyphName> m_smufl;
-    std::optional<Token> m_id;
     std::string m_value{};
 };
 

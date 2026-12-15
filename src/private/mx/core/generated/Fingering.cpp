@@ -11,124 +11,173 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Fingering::substitution() const noexcept
+// The optional attributes of Fingering, numbered in schema order.
+enum class FingeringAttr : std::uint32_t
 {
-    return m_substitution;
+    substitution,
+    alternate,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsFingering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<FingeringAttr>(bit))
+    {
+    case FingeringAttr::substitution:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case FingeringAttr::alternate:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case FingeringAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FingeringAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FingeringAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FingeringAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FingeringAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case FingeringAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case FingeringAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case FingeringAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case FingeringAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case FingeringAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<YesNo> Fingering::substitution() const noexcept
+{
+    return m_attributes.get<YesNo>(FingeringAttr::substitution);
 }
 
 void Fingering::setSubstitution(std::optional<YesNo> value)
 {
-    m_substitution = std::move(value);
+    m_attributes.set(FingeringAttr::substitution, std::move(value));
 }
 
-const std::optional<YesNo> &Fingering::alternate() const noexcept
+OptRef<YesNo> Fingering::alternate() const noexcept
 {
-    return m_alternate;
+    return m_attributes.get<YesNo>(FingeringAttr::alternate);
 }
 
 void Fingering::setAlternate(std::optional<YesNo> value)
 {
-    m_alternate = std::move(value);
+    m_attributes.set(FingeringAttr::alternate, std::move(value));
 }
 
-const std::optional<Tenths> &Fingering::defaultX() const noexcept
+OptRef<Tenths> Fingering::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(FingeringAttr::defaultX);
 }
 
 void Fingering::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(FingeringAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Fingering::defaultY() const noexcept
+OptRef<Tenths> Fingering::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(FingeringAttr::defaultY);
 }
 
 void Fingering::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(FingeringAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Fingering::relativeX() const noexcept
+OptRef<Tenths> Fingering::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(FingeringAttr::relativeX);
 }
 
 void Fingering::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(FingeringAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Fingering::relativeY() const noexcept
+OptRef<Tenths> Fingering::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(FingeringAttr::relativeY);
 }
 
 void Fingering::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(FingeringAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Fingering::fontFamily() const noexcept
+OptRef<FontFamily> Fingering::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(FingeringAttr::fontFamily);
 }
 
 void Fingering::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(FingeringAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Fingering::fontStyle() const noexcept
+OptRef<FontStyle> Fingering::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(FingeringAttr::fontStyle);
 }
 
 void Fingering::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(FingeringAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Fingering::fontSize() const noexcept
+OptRef<FontSize> Fingering::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(FingeringAttr::fontSize);
 }
 
 void Fingering::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(FingeringAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Fingering::fontWeight() const noexcept
+OptRef<FontWeight> Fingering::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(FingeringAttr::fontWeight);
 }
 
 void Fingering::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(FingeringAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Fingering::color() const noexcept
+OptRef<Color> Fingering::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(FingeringAttr::color);
 }
 
 void Fingering::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(FingeringAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &Fingering::placement() const noexcept
+OptRef<AboveBelow> Fingering::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(FingeringAttr::placement);
 }
 
 void Fingering::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(FingeringAttr::placement, std::move(value));
 }
 
 const std::string &Fingering::value() const noexcept

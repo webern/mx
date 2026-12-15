@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<BeamLevel> &Beam::number() const noexcept
+// The optional attributes of Beam, numbered in schema order.
+enum class BeamAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    repeater,
+    fan,
+    color,
+    id,
+};
+
+bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BeamAttr>(bit))
+    {
+    case BeamAttr::number:
+        return attributeSlotOp<BeamLevel>(op, to, from);
+    case BeamAttr::repeater:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case BeamAttr::fan:
+        return attributeSlotOp<Fan>(op, to, from);
+    case BeamAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case BeamAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<BeamLevel> Beam::number() const noexcept
+{
+    return m_attributes.get<BeamLevel>(BeamAttr::number);
 }
 
 void Beam::setNumber(std::optional<BeamLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(BeamAttr::number, std::move(value));
 }
 
-const std::optional<YesNo> &Beam::repeater() const noexcept
+OptRef<YesNo> Beam::repeater() const noexcept
 {
-    return m_repeater;
+    return m_attributes.get<YesNo>(BeamAttr::repeater);
 }
 
 void Beam::setRepeater(std::optional<YesNo> value)
 {
-    m_repeater = std::move(value);
+    m_attributes.set(BeamAttr::repeater, std::move(value));
 }
 
-const std::optional<Fan> &Beam::fan() const noexcept
+OptRef<Fan> Beam::fan() const noexcept
 {
-    return m_fan;
+    return m_attributes.get<Fan>(BeamAttr::fan);
 }
 
 void Beam::setFan(std::optional<Fan> value)
 {
-    m_fan = std::move(value);
+    m_attributes.set(BeamAttr::fan, std::move(value));
 }
 
-const std::optional<Color> &Beam::color() const noexcept
+OptRef<Color> Beam::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(BeamAttr::color);
 }
 
 void Beam::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(BeamAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Beam::id() const noexcept
+OptRef<Token> Beam::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(BeamAttr::id);
 }
 
 void Beam::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(BeamAttr::id, std::move(value));
 }
 
 const BeamValue &Beam::value() const noexcept

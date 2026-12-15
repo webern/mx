@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<FontFamily> &Fret::fontFamily() const noexcept
+// The optional attributes of Fret, numbered in schema order.
+enum class FretAttr : std::uint32_t
 {
-    return m_fontFamily;
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsFret(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<FretAttr>(bit))
+    {
+    case FretAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case FretAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case FretAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case FretAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case FretAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<FontFamily> Fret::fontFamily() const noexcept
+{
+    return m_attributes.get<FontFamily>(FretAttr::fontFamily);
 }
 
 void Fret::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(FretAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Fret::fontStyle() const noexcept
+OptRef<FontStyle> Fret::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(FretAttr::fontStyle);
 }
 
 void Fret::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(FretAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Fret::fontSize() const noexcept
+OptRef<FontSize> Fret::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(FretAttr::fontSize);
 }
 
 void Fret::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(FretAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Fret::fontWeight() const noexcept
+OptRef<FontWeight> Fret::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(FretAttr::fontWeight);
 }
 
 void Fret::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(FretAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Fret::color() const noexcept
+OptRef<Color> Fret::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(FretAttr::color);
 }
 
 void Fret::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(FretAttr::color, std::move(value));
 }
 
 const NonNegativeInteger &Fret::value() const noexcept

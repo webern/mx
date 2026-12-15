@@ -11,154 +11,212 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &Clef::number() const noexcept
+// The optional attributes of Clef, numbered in schema order.
+enum class ClefAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    additional,
+    size,
+    afterBarline,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    printObject,
+    id,
+};
+
+bool attributeOpsClef(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<ClefAttr>(bit))
+    {
+    case ClefAttr::number:
+        return attributeSlotOp<StaffNumber>(op, to, from);
+    case ClefAttr::additional:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case ClefAttr::size:
+        return attributeSlotOp<SymbolSize>(op, to, from);
+    case ClefAttr::afterBarline:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case ClefAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ClefAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ClefAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ClefAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ClefAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case ClefAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case ClefAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case ClefAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case ClefAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case ClefAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case ClefAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<StaffNumber> Clef::number() const noexcept
+{
+    return m_attributes.get<StaffNumber>(ClefAttr::number);
 }
 
 void Clef::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(ClefAttr::number, std::move(value));
 }
 
-const std::optional<YesNo> &Clef::additional() const noexcept
+OptRef<YesNo> Clef::additional() const noexcept
 {
-    return m_additional;
+    return m_attributes.get<YesNo>(ClefAttr::additional);
 }
 
 void Clef::setAdditional(std::optional<YesNo> value)
 {
-    m_additional = std::move(value);
+    m_attributes.set(ClefAttr::additional, std::move(value));
 }
 
-const std::optional<SymbolSize> &Clef::size() const noexcept
+OptRef<SymbolSize> Clef::size() const noexcept
 {
-    return m_size;
+    return m_attributes.get<SymbolSize>(ClefAttr::size);
 }
 
 void Clef::setSize(std::optional<SymbolSize> value)
 {
-    m_size = std::move(value);
+    m_attributes.set(ClefAttr::size, std::move(value));
 }
 
-const std::optional<YesNo> &Clef::afterBarline() const noexcept
+OptRef<YesNo> Clef::afterBarline() const noexcept
 {
-    return m_afterBarline;
+    return m_attributes.get<YesNo>(ClefAttr::afterBarline);
 }
 
 void Clef::setAfterBarline(std::optional<YesNo> value)
 {
-    m_afterBarline = std::move(value);
+    m_attributes.set(ClefAttr::afterBarline, std::move(value));
 }
 
-const std::optional<Tenths> &Clef::defaultX() const noexcept
+OptRef<Tenths> Clef::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(ClefAttr::defaultX);
 }
 
 void Clef::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(ClefAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Clef::defaultY() const noexcept
+OptRef<Tenths> Clef::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(ClefAttr::defaultY);
 }
 
 void Clef::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(ClefAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Clef::relativeX() const noexcept
+OptRef<Tenths> Clef::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(ClefAttr::relativeX);
 }
 
 void Clef::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(ClefAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Clef::relativeY() const noexcept
+OptRef<Tenths> Clef::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(ClefAttr::relativeY);
 }
 
 void Clef::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(ClefAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Clef::fontFamily() const noexcept
+OptRef<FontFamily> Clef::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(ClefAttr::fontFamily);
 }
 
 void Clef::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(ClefAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Clef::fontStyle() const noexcept
+OptRef<FontStyle> Clef::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(ClefAttr::fontStyle);
 }
 
 void Clef::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(ClefAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Clef::fontSize() const noexcept
+OptRef<FontSize> Clef::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(ClefAttr::fontSize);
 }
 
 void Clef::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(ClefAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Clef::fontWeight() const noexcept
+OptRef<FontWeight> Clef::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(ClefAttr::fontWeight);
 }
 
 void Clef::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(ClefAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Clef::color() const noexcept
+OptRef<Color> Clef::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(ClefAttr::color);
 }
 
 void Clef::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(ClefAttr::color, std::move(value));
 }
 
-const std::optional<YesNo> &Clef::printObject() const noexcept
+OptRef<YesNo> Clef::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(ClefAttr::printObject);
 }
 
 void Clef::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(ClefAttr::printObject, std::move(value));
 }
 
-const std::optional<Token> &Clef::id() const noexcept
+OptRef<Token> Clef::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(ClefAttr::id);
 }
 
 void Clef::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(ClefAttr::id, std::move(value));
 }
 
 const ClefGroup &Clef::clef() const noexcept

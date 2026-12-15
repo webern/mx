@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &BassStep::text() const noexcept
+// The optional attributes of BassStep, numbered in schema order.
+enum class BassStepAttr : std::uint32_t
 {
-    return m_text;
+    text,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BassStepAttr>(bit))
+    {
+    case BassStepAttr::text:
+        return attributeSlotOp<std::string>(op, to, from);
+    case BassStepAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BassStepAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BassStepAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BassStepAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BassStepAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case BassStepAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case BassStepAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case BassStepAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case BassStepAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<std::string> BassStep::text() const noexcept
+{
+    return m_attributes.get<std::string>(BassStepAttr::text);
 }
 
 void BassStep::setText(std::optional<std::string> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(BassStepAttr::text, std::move(value));
 }
 
-const std::optional<Tenths> &BassStep::defaultX() const noexcept
+OptRef<Tenths> BassStep::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(BassStepAttr::defaultX);
 }
 
 void BassStep::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(BassStepAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &BassStep::defaultY() const noexcept
+OptRef<Tenths> BassStep::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(BassStepAttr::defaultY);
 }
 
 void BassStep::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(BassStepAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &BassStep::relativeX() const noexcept
+OptRef<Tenths> BassStep::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(BassStepAttr::relativeX);
 }
 
 void BassStep::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(BassStepAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &BassStep::relativeY() const noexcept
+OptRef<Tenths> BassStep::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(BassStepAttr::relativeY);
 }
 
 void BassStep::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(BassStepAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &BassStep::fontFamily() const noexcept
+OptRef<FontFamily> BassStep::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(BassStepAttr::fontFamily);
 }
 
 void BassStep::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(BassStepAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &BassStep::fontStyle() const noexcept
+OptRef<FontStyle> BassStep::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(BassStepAttr::fontStyle);
 }
 
 void BassStep::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(BassStepAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &BassStep::fontSize() const noexcept
+OptRef<FontSize> BassStep::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(BassStepAttr::fontSize);
 }
 
 void BassStep::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(BassStepAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &BassStep::fontWeight() const noexcept
+OptRef<FontWeight> BassStep::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(BassStepAttr::fontWeight);
 }
 
 void BassStep::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(BassStepAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &BassStep::color() const noexcept
+OptRef<Color> BassStep::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(BassStepAttr::color);
 }
 
 void BassStep::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(BassStepAttr::color, std::move(value));
 }
 
 const Step &BassStep::value() const noexcept

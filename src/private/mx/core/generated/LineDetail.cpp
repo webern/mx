@@ -11,6 +11,31 @@
 namespace mx::core
 {
 
+// The optional attributes of LineDetail, numbered in schema order.
+enum class LineDetailAttr : std::uint32_t
+{
+    width,
+    color,
+    lineType,
+    printObject,
+};
+
+bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<LineDetailAttr>(bit))
+    {
+    case LineDetailAttr::width:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LineDetailAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case LineDetailAttr::lineType:
+        return attributeSlotOp<LineType>(op, to, from);
+    case LineDetailAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    }
+    return true;
+}
+
 const StaffLine &LineDetail::line() const noexcept
 {
     return m_line;
@@ -21,44 +46,44 @@ void LineDetail::setLine(StaffLine value)
     m_line = std::move(value);
 }
 
-const std::optional<Tenths> &LineDetail::width() const noexcept
+OptRef<Tenths> LineDetail::width() const noexcept
 {
-    return m_width;
+    return m_attributes.get<Tenths>(LineDetailAttr::width);
 }
 
 void LineDetail::setWidth(std::optional<Tenths> value)
 {
-    m_width = std::move(value);
+    m_attributes.set(LineDetailAttr::width, std::move(value));
 }
 
-const std::optional<Color> &LineDetail::color() const noexcept
+OptRef<Color> LineDetail::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(LineDetailAttr::color);
 }
 
 void LineDetail::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(LineDetailAttr::color, std::move(value));
 }
 
-const std::optional<LineType> &LineDetail::lineType() const noexcept
+OptRef<LineType> LineDetail::lineType() const noexcept
 {
-    return m_lineType;
+    return m_attributes.get<LineType>(LineDetailAttr::lineType);
 }
 
 void LineDetail::setLineType(std::optional<LineType> value)
 {
-    m_lineType = std::move(value);
+    m_attributes.set(LineDetailAttr::lineType, std::move(value));
 }
 
-const std::optional<YesNo> &LineDetail::printObject() const noexcept
+OptRef<YesNo> LineDetail::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(LineDetailAttr::printObject);
 }
 
 void LineDetail::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(LineDetailAttr::printObject, std::move(value));
 }
 
 LineDetail parseLineDetail(mx::xml::Node el, const ParseContext &context)

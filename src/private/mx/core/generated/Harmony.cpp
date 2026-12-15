@@ -11,164 +11,225 @@
 namespace mx::core
 {
 
-const std::optional<HarmonyType> &Harmony::type() const noexcept
+// The optional attributes of Harmony, numbered in schema order.
+enum class HarmonyAttr : std::uint32_t
 {
-    return m_type;
+    type,
+    printFrame,
+    arrangement,
+    printObject,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+    system,
+    id,
+};
+
+bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<HarmonyAttr>(bit))
+    {
+    case HarmonyAttr::type:
+        return attributeSlotOp<HarmonyType>(op, to, from);
+    case HarmonyAttr::printFrame:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case HarmonyAttr::arrangement:
+        return attributeSlotOp<HarmonyArrangement>(op, to, from);
+    case HarmonyAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case HarmonyAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HarmonyAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HarmonyAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HarmonyAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HarmonyAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case HarmonyAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case HarmonyAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case HarmonyAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case HarmonyAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case HarmonyAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case HarmonyAttr::system:
+        return attributeSlotOp<SystemRelation>(op, to, from);
+    case HarmonyAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<HarmonyType> Harmony::type() const noexcept
+{
+    return m_attributes.get<HarmonyType>(HarmonyAttr::type);
 }
 
 void Harmony::setType(std::optional<HarmonyType> value)
 {
-    m_type = std::move(value);
+    m_attributes.set(HarmonyAttr::type, std::move(value));
 }
 
-const std::optional<YesNo> &Harmony::printFrame() const noexcept
+OptRef<YesNo> Harmony::printFrame() const noexcept
 {
-    return m_printFrame;
+    return m_attributes.get<YesNo>(HarmonyAttr::printFrame);
 }
 
 void Harmony::setPrintFrame(std::optional<YesNo> value)
 {
-    m_printFrame = std::move(value);
+    m_attributes.set(HarmonyAttr::printFrame, std::move(value));
 }
 
-const std::optional<HarmonyArrangement> &Harmony::arrangement() const noexcept
+OptRef<HarmonyArrangement> Harmony::arrangement() const noexcept
 {
-    return m_arrangement;
+    return m_attributes.get<HarmonyArrangement>(HarmonyAttr::arrangement);
 }
 
 void Harmony::setArrangement(std::optional<HarmonyArrangement> value)
 {
-    m_arrangement = std::move(value);
+    m_attributes.set(HarmonyAttr::arrangement, std::move(value));
 }
 
-const std::optional<YesNo> &Harmony::printObject() const noexcept
+OptRef<YesNo> Harmony::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(HarmonyAttr::printObject);
 }
 
 void Harmony::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(HarmonyAttr::printObject, std::move(value));
 }
 
-const std::optional<Tenths> &Harmony::defaultX() const noexcept
+OptRef<Tenths> Harmony::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(HarmonyAttr::defaultX);
 }
 
 void Harmony::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(HarmonyAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Harmony::defaultY() const noexcept
+OptRef<Tenths> Harmony::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(HarmonyAttr::defaultY);
 }
 
 void Harmony::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(HarmonyAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Harmony::relativeX() const noexcept
+OptRef<Tenths> Harmony::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(HarmonyAttr::relativeX);
 }
 
 void Harmony::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(HarmonyAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Harmony::relativeY() const noexcept
+OptRef<Tenths> Harmony::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(HarmonyAttr::relativeY);
 }
 
 void Harmony::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(HarmonyAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Harmony::fontFamily() const noexcept
+OptRef<FontFamily> Harmony::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(HarmonyAttr::fontFamily);
 }
 
 void Harmony::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(HarmonyAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Harmony::fontStyle() const noexcept
+OptRef<FontStyle> Harmony::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(HarmonyAttr::fontStyle);
 }
 
 void Harmony::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(HarmonyAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Harmony::fontSize() const noexcept
+OptRef<FontSize> Harmony::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(HarmonyAttr::fontSize);
 }
 
 void Harmony::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(HarmonyAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Harmony::fontWeight() const noexcept
+OptRef<FontWeight> Harmony::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(HarmonyAttr::fontWeight);
 }
 
 void Harmony::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(HarmonyAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Harmony::color() const noexcept
+OptRef<Color> Harmony::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(HarmonyAttr::color);
 }
 
 void Harmony::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(HarmonyAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &Harmony::placement() const noexcept
+OptRef<AboveBelow> Harmony::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(HarmonyAttr::placement);
 }
 
 void Harmony::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(HarmonyAttr::placement, std::move(value));
 }
 
-const std::optional<SystemRelation> &Harmony::system() const noexcept
+OptRef<SystemRelation> Harmony::system() const noexcept
 {
-    return m_system;
+    return m_attributes.get<SystemRelation>(HarmonyAttr::system);
 }
 
 void Harmony::setSystem(std::optional<SystemRelation> value)
 {
-    m_system = std::move(value);
+    m_attributes.set(HarmonyAttr::system, std::move(value));
 }
 
-const std::optional<Token> &Harmony::id() const noexcept
+OptRef<Token> Harmony::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(HarmonyAttr::id);
 }
 
 void Harmony::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(HarmonyAttr::id, std::move(value));
 }
 
 std::span<const HarmonyChordGroup> Harmony::harmonyChord() const noexcept

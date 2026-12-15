@@ -11,6 +11,52 @@
 namespace mx::core
 {
 
+// The optional attributes of HammerOnPullOff, numbered in schema order.
+enum class HammerOnPullOffAttr : std::uint32_t
+{
+    number,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsHammerOnPullOff(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<HammerOnPullOffAttr>(bit))
+    {
+    case HammerOnPullOffAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case HammerOnPullOffAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HammerOnPullOffAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HammerOnPullOffAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HammerOnPullOffAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case HammerOnPullOffAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case HammerOnPullOffAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case HammerOnPullOffAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case HammerOnPullOffAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case HammerOnPullOffAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case HammerOnPullOffAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
 const StartStop &HammerOnPullOff::type() const noexcept
 {
     return m_type;
@@ -21,114 +67,114 @@ void HammerOnPullOff::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &HammerOnPullOff::number() const noexcept
+OptRef<NumberLevel> HammerOnPullOff::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(HammerOnPullOffAttr::number);
 }
 
 void HammerOnPullOff::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::number, std::move(value));
 }
 
-const std::optional<Tenths> &HammerOnPullOff::defaultX() const noexcept
+OptRef<Tenths> HammerOnPullOff::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(HammerOnPullOffAttr::defaultX);
 }
 
 void HammerOnPullOff::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &HammerOnPullOff::defaultY() const noexcept
+OptRef<Tenths> HammerOnPullOff::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(HammerOnPullOffAttr::defaultY);
 }
 
 void HammerOnPullOff::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &HammerOnPullOff::relativeX() const noexcept
+OptRef<Tenths> HammerOnPullOff::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(HammerOnPullOffAttr::relativeX);
 }
 
 void HammerOnPullOff::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &HammerOnPullOff::relativeY() const noexcept
+OptRef<Tenths> HammerOnPullOff::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(HammerOnPullOffAttr::relativeY);
 }
 
 void HammerOnPullOff::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &HammerOnPullOff::fontFamily() const noexcept
+OptRef<FontFamily> HammerOnPullOff::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(HammerOnPullOffAttr::fontFamily);
 }
 
 void HammerOnPullOff::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &HammerOnPullOff::fontStyle() const noexcept
+OptRef<FontStyle> HammerOnPullOff::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(HammerOnPullOffAttr::fontStyle);
 }
 
 void HammerOnPullOff::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &HammerOnPullOff::fontSize() const noexcept
+OptRef<FontSize> HammerOnPullOff::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(HammerOnPullOffAttr::fontSize);
 }
 
 void HammerOnPullOff::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &HammerOnPullOff::fontWeight() const noexcept
+OptRef<FontWeight> HammerOnPullOff::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(HammerOnPullOffAttr::fontWeight);
 }
 
 void HammerOnPullOff::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &HammerOnPullOff::color() const noexcept
+OptRef<Color> HammerOnPullOff::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(HammerOnPullOffAttr::color);
 }
 
 void HammerOnPullOff::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &HammerOnPullOff::placement() const noexcept
+OptRef<AboveBelow> HammerOnPullOff::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(HammerOnPullOffAttr::placement);
 }
 
 void HammerOnPullOff::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(HammerOnPullOffAttr::placement, std::move(value));
 }
 
 const std::string &HammerOnPullOff::value() const noexcept

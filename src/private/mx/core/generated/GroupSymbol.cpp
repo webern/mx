@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &GroupSymbol::defaultX() const noexcept
+// The optional attributes of GroupSymbol, numbered in schema order.
+enum class GroupSymbolAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+};
+
+bool attributeOpsGroupSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<GroupSymbolAttr>(bit))
+    {
+    case GroupSymbolAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case GroupSymbolAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case GroupSymbolAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case GroupSymbolAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case GroupSymbolAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> GroupSymbol::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(GroupSymbolAttr::defaultX);
 }
 
 void GroupSymbol::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(GroupSymbolAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &GroupSymbol::defaultY() const noexcept
+OptRef<Tenths> GroupSymbol::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(GroupSymbolAttr::defaultY);
 }
 
 void GroupSymbol::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(GroupSymbolAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &GroupSymbol::relativeX() const noexcept
+OptRef<Tenths> GroupSymbol::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(GroupSymbolAttr::relativeX);
 }
 
 void GroupSymbol::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(GroupSymbolAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &GroupSymbol::relativeY() const noexcept
+OptRef<Tenths> GroupSymbol::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(GroupSymbolAttr::relativeY);
 }
 
 void GroupSymbol::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(GroupSymbolAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &GroupSymbol::color() const noexcept
+OptRef<Color> GroupSymbol::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(GroupSymbolAttr::color);
 }
 
 void GroupSymbol::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(GroupSymbolAttr::color, std::move(value));
 }
 
 const GroupSymbolValue &GroupSymbol::value() const noexcept

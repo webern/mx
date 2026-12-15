@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/DegreeSymbolValue.h"
 #include "mx/core/generated/FontFamily.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,6 +26,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class DegreeValueAttr : std::uint32_t;
+bool attributeOpsDegreeValue(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The content of the degree-value type is a number indicating the degree of the chord (1 for the
 /// root, 3 for third, etc). The text attribute specifies how the value of the degree should be
 /// displayed. The symbol attribute indicates that a symbol should be used in specifying the degree.
@@ -31,44 +36,34 @@ class ParseContext;
 class DegreeValue final
 {
   public:
-    const std::optional<DegreeSymbolValue> &symbol() const noexcept;
+    OptRef<DegreeSymbolValue> symbol() const noexcept MX_LIFETIMEBOUND;
     void setSymbol(std::optional<DegreeSymbolValue> value);
-    const std::optional<std::string> &text() const noexcept;
+    OptRef<std::string> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<std::string> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);
     bool operator==(const DegreeValue &other) const = default;
 
   private:
-    std::optional<DegreeSymbolValue> m_symbol;
-    std::optional<std::string> m_text;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
+    AttributeSet<DegreeValueAttr, &attributeOpsDegreeValue> m_attributes;
     PositiveInteger m_value{};
 };
 

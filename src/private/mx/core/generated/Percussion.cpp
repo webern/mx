@@ -11,134 +11,186 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &Percussion::defaultX() const noexcept
+// The optional attributes of Percussion, numbered in schema order.
+enum class PercussionAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    halign,
+    valign,
+    enclosure,
+    id,
+};
+
+bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PercussionAttr>(bit))
+    {
+    case PercussionAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PercussionAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PercussionAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PercussionAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PercussionAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case PercussionAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case PercussionAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case PercussionAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case PercussionAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case PercussionAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case PercussionAttr::valign:
+        return attributeSlotOp<Valign>(op, to, from);
+    case PercussionAttr::enclosure:
+        return attributeSlotOp<EnclosureShape>(op, to, from);
+    case PercussionAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> Percussion::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(PercussionAttr::defaultX);
 }
 
 void Percussion::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(PercussionAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Percussion::defaultY() const noexcept
+OptRef<Tenths> Percussion::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(PercussionAttr::defaultY);
 }
 
 void Percussion::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(PercussionAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Percussion::relativeX() const noexcept
+OptRef<Tenths> Percussion::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(PercussionAttr::relativeX);
 }
 
 void Percussion::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(PercussionAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Percussion::relativeY() const noexcept
+OptRef<Tenths> Percussion::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(PercussionAttr::relativeY);
 }
 
 void Percussion::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(PercussionAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Percussion::fontFamily() const noexcept
+OptRef<FontFamily> Percussion::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(PercussionAttr::fontFamily);
 }
 
 void Percussion::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(PercussionAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Percussion::fontStyle() const noexcept
+OptRef<FontStyle> Percussion::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(PercussionAttr::fontStyle);
 }
 
 void Percussion::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(PercussionAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Percussion::fontSize() const noexcept
+OptRef<FontSize> Percussion::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(PercussionAttr::fontSize);
 }
 
 void Percussion::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(PercussionAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Percussion::fontWeight() const noexcept
+OptRef<FontWeight> Percussion::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(PercussionAttr::fontWeight);
 }
 
 void Percussion::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(PercussionAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Percussion::color() const noexcept
+OptRef<Color> Percussion::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(PercussionAttr::color);
 }
 
 void Percussion::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(PercussionAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Percussion::halign() const noexcept
+OptRef<LeftCenterRight> Percussion::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(PercussionAttr::halign);
 }
 
 void Percussion::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(PercussionAttr::halign, std::move(value));
 }
 
-const std::optional<Valign> &Percussion::valign() const noexcept
+OptRef<Valign> Percussion::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<Valign>(PercussionAttr::valign);
 }
 
 void Percussion::setValign(std::optional<Valign> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(PercussionAttr::valign, std::move(value));
 }
 
-const std::optional<EnclosureShape> &Percussion::enclosure() const noexcept
+OptRef<EnclosureShape> Percussion::enclosure() const noexcept
 {
-    return m_enclosure;
+    return m_attributes.get<EnclosureShape>(PercussionAttr::enclosure);
 }
 
 void Percussion::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_enclosure = std::move(value);
+    m_attributes.set(PercussionAttr::enclosure, std::move(value));
 }
 
-const std::optional<Token> &Percussion::id() const noexcept
+OptRef<Token> Percussion::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(PercussionAttr::id);
 }
 
 void Percussion::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(PercussionAttr::id, std::move(value));
 }
 
 const PercussionChoice &Percussion::choice() const noexcept

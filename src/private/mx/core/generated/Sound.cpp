@@ -11,184 +11,251 @@
 namespace mx::core
 {
 
-const std::optional<NonNegativeDecimal> &Sound::tempo() const noexcept
+// The optional attributes of Sound, numbered in schema order.
+enum class SoundAttr : std::uint32_t
 {
-    return m_tempo;
+    tempo,
+    dynamics,
+    dacapo,
+    segno,
+    dalsegno,
+    coda,
+    tocoda,
+    divisions,
+    forwardRepeat,
+    fine,
+    timeOnly,
+    pizzicato,
+    pan,
+    elevation,
+    damperPedal,
+    softPedal,
+    sostenutoPedal,
+    id,
+};
+
+bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<SoundAttr>(bit))
+    {
+    case SoundAttr::tempo:
+        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
+    case SoundAttr::dynamics:
+        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
+    case SoundAttr::dacapo:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case SoundAttr::segno:
+        return attributeSlotOp<std::string>(op, to, from);
+    case SoundAttr::dalsegno:
+        return attributeSlotOp<std::string>(op, to, from);
+    case SoundAttr::coda:
+        return attributeSlotOp<std::string>(op, to, from);
+    case SoundAttr::tocoda:
+        return attributeSlotOp<std::string>(op, to, from);
+    case SoundAttr::divisions:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case SoundAttr::forwardRepeat:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case SoundAttr::fine:
+        return attributeSlotOp<std::string>(op, to, from);
+    case SoundAttr::timeOnly:
+        return attributeSlotOp<TimeOnly>(op, to, from);
+    case SoundAttr::pizzicato:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case SoundAttr::pan:
+        return attributeSlotOp<RotationDegrees>(op, to, from);
+    case SoundAttr::elevation:
+        return attributeSlotOp<RotationDegrees>(op, to, from);
+    case SoundAttr::damperPedal:
+        return attributeSlotOp<YesNoNumber>(op, to, from);
+    case SoundAttr::softPedal:
+        return attributeSlotOp<YesNoNumber>(op, to, from);
+    case SoundAttr::sostenutoPedal:
+        return attributeSlotOp<YesNoNumber>(op, to, from);
+    case SoundAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<NonNegativeDecimal> Sound::tempo() const noexcept
+{
+    return m_attributes.get<NonNegativeDecimal>(SoundAttr::tempo);
 }
 
 void Sound::setTempo(std::optional<NonNegativeDecimal> value)
 {
-    m_tempo = std::move(value);
+    m_attributes.set(SoundAttr::tempo, std::move(value));
 }
 
-const std::optional<NonNegativeDecimal> &Sound::dynamics() const noexcept
+OptRef<NonNegativeDecimal> Sound::dynamics() const noexcept
 {
-    return m_dynamics;
+    return m_attributes.get<NonNegativeDecimal>(SoundAttr::dynamics);
 }
 
 void Sound::setDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_dynamics = std::move(value);
+    m_attributes.set(SoundAttr::dynamics, std::move(value));
 }
 
-const std::optional<YesNo> &Sound::dacapo() const noexcept
+OptRef<YesNo> Sound::dacapo() const noexcept
 {
-    return m_dacapo;
+    return m_attributes.get<YesNo>(SoundAttr::dacapo);
 }
 
 void Sound::setDacapo(std::optional<YesNo> value)
 {
-    m_dacapo = std::move(value);
+    m_attributes.set(SoundAttr::dacapo, std::move(value));
 }
 
-const std::optional<std::string> &Sound::segno() const noexcept
+OptRef<std::string> Sound::segno() const noexcept
 {
-    return m_segno;
+    return m_attributes.get<std::string>(SoundAttr::segno);
 }
 
 void Sound::setSegno(std::optional<std::string> value)
 {
-    m_segno = std::move(value);
+    m_attributes.set(SoundAttr::segno, std::move(value));
 }
 
-const std::optional<std::string> &Sound::dalsegno() const noexcept
+OptRef<std::string> Sound::dalsegno() const noexcept
 {
-    return m_dalsegno;
+    return m_attributes.get<std::string>(SoundAttr::dalsegno);
 }
 
 void Sound::setDalsegno(std::optional<std::string> value)
 {
-    m_dalsegno = std::move(value);
+    m_attributes.set(SoundAttr::dalsegno, std::move(value));
 }
 
-const std::optional<std::string> &Sound::coda() const noexcept
+OptRef<std::string> Sound::coda() const noexcept
 {
-    return m_coda;
+    return m_attributes.get<std::string>(SoundAttr::coda);
 }
 
 void Sound::setCoda(std::optional<std::string> value)
 {
-    m_coda = std::move(value);
+    m_attributes.set(SoundAttr::coda, std::move(value));
 }
 
-const std::optional<std::string> &Sound::tocoda() const noexcept
+OptRef<std::string> Sound::tocoda() const noexcept
 {
-    return m_tocoda;
+    return m_attributes.get<std::string>(SoundAttr::tocoda);
 }
 
 void Sound::setTocoda(std::optional<std::string> value)
 {
-    m_tocoda = std::move(value);
+    m_attributes.set(SoundAttr::tocoda, std::move(value));
 }
 
-const std::optional<Divisions> &Sound::divisions() const noexcept
+OptRef<Divisions> Sound::divisions() const noexcept
 {
-    return m_divisions;
+    return m_attributes.get<Divisions>(SoundAttr::divisions);
 }
 
 void Sound::setDivisions(std::optional<Divisions> value)
 {
-    m_divisions = std::move(value);
+    m_attributes.set(SoundAttr::divisions, std::move(value));
 }
 
-const std::optional<YesNo> &Sound::forwardRepeat() const noexcept
+OptRef<YesNo> Sound::forwardRepeat() const noexcept
 {
-    return m_forwardRepeat;
+    return m_attributes.get<YesNo>(SoundAttr::forwardRepeat);
 }
 
 void Sound::setForwardRepeat(std::optional<YesNo> value)
 {
-    m_forwardRepeat = std::move(value);
+    m_attributes.set(SoundAttr::forwardRepeat, std::move(value));
 }
 
-const std::optional<std::string> &Sound::fine() const noexcept
+OptRef<std::string> Sound::fine() const noexcept
 {
-    return m_fine;
+    return m_attributes.get<std::string>(SoundAttr::fine);
 }
 
 void Sound::setFine(std::optional<std::string> value)
 {
-    m_fine = std::move(value);
+    m_attributes.set(SoundAttr::fine, std::move(value));
 }
 
-const std::optional<TimeOnly> &Sound::timeOnly() const noexcept
+OptRef<TimeOnly> Sound::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return m_attributes.get<TimeOnly>(SoundAttr::timeOnly);
 }
 
 void Sound::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    m_attributes.set(SoundAttr::timeOnly, std::move(value));
 }
 
-const std::optional<YesNo> &Sound::pizzicato() const noexcept
+OptRef<YesNo> Sound::pizzicato() const noexcept
 {
-    return m_pizzicato;
+    return m_attributes.get<YesNo>(SoundAttr::pizzicato);
 }
 
 void Sound::setPizzicato(std::optional<YesNo> value)
 {
-    m_pizzicato = std::move(value);
+    m_attributes.set(SoundAttr::pizzicato, std::move(value));
 }
 
-const std::optional<RotationDegrees> &Sound::pan() const noexcept
+OptRef<RotationDegrees> Sound::pan() const noexcept
 {
-    return m_pan;
+    return m_attributes.get<RotationDegrees>(SoundAttr::pan);
 }
 
 void Sound::setPan(std::optional<RotationDegrees> value)
 {
-    m_pan = std::move(value);
+    m_attributes.set(SoundAttr::pan, std::move(value));
 }
 
-const std::optional<RotationDegrees> &Sound::elevation() const noexcept
+OptRef<RotationDegrees> Sound::elevation() const noexcept
 {
-    return m_elevation;
+    return m_attributes.get<RotationDegrees>(SoundAttr::elevation);
 }
 
 void Sound::setElevation(std::optional<RotationDegrees> value)
 {
-    m_elevation = std::move(value);
+    m_attributes.set(SoundAttr::elevation, std::move(value));
 }
 
-const std::optional<YesNoNumber> &Sound::damperPedal() const noexcept
+OptRef<YesNoNumber> Sound::damperPedal() const noexcept
 {
-    return m_damperPedal;
+    return m_attributes.get<YesNoNumber>(SoundAttr::damperPedal);
 }
 
 void Sound::setDamperPedal(std::optional<YesNoNumber> value)
 {
-    m_damperPedal = std::move(value);
+    m_attributes.set(SoundAttr::damperPedal, std::move(value));
 }
 
-const std::optional<YesNoNumber> &Sound::softPedal() const noexcept
+OptRef<YesNoNumber> Sound::softPedal() const noexcept
 {
-    return m_softPedal;
+    return m_attributes.get<YesNoNumber>(SoundAttr::softPedal);
 }
 
 void Sound::setSoftPedal(std::optional<YesNoNumber> value)
 {
-    m_softPedal = std::move(value);
+    m_attributes.set(SoundAttr::softPedal, std::move(value));
 }
 
-const std::optional<YesNoNumber> &Sound::sostenutoPedal() const noexcept
+OptRef<YesNoNumber> Sound::sostenutoPedal() const noexcept
 {
-    return m_sostenutoPedal;
+    return m_attributes.get<YesNoNumber>(SoundAttr::sostenutoPedal);
 }
 
 void Sound::setSostenutoPedal(std::optional<YesNoNumber> value)
 {
-    m_sostenutoPedal = std::move(value);
+    m_attributes.set(SoundAttr::sostenutoPedal, std::move(value));
 }
 
-const std::optional<Token> &Sound::id() const noexcept
+OptRef<Token> Sound::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(SoundAttr::id);
 }
 
 void Sound::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(SoundAttr::id, std::move(value));
 }
 
 std::span<const SoundGroup> Sound::group() const noexcept

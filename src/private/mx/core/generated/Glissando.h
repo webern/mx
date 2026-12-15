@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -14,6 +15,7 @@
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,6 +29,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class GlissandoAttr : std::uint32_t;
+bool attributeOpsGlissando(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Glissando and slide types both indicate rapidly moving from one pitch to the other so that
 /// individual notes are not discerned. A glissando sounds the distinct notes in between the two
 /// pitches and defaults to a wavy line. The optional text is printed alongside the line.
@@ -35,54 +40,41 @@ class Glissando final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<LineType> &lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;
     void setLineType(std::optional<LineType> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept MX_LIFETIMEBOUND;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept MX_LIFETIMEBOUND;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);
     bool operator==(const Glissando &other) const = default;
 
   private:
+    AttributeSet<GlissandoAttr, &attributeOpsGlissando> m_attributes;
     StartStop m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<LineType> m_lineType;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
     std::string m_value{};
 };
 

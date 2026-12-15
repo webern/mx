@@ -11,44 +11,69 @@
 namespace mx::core
 {
 
-const std::optional<AboveBelow> &Direction::placement() const noexcept
+// The optional attributes of Direction, numbered in schema order.
+enum class DirectionAttr : std::uint32_t
 {
-    return m_placement;
+    placement,
+    directive,
+    system,
+    id,
+};
+
+bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<DirectionAttr>(bit))
+    {
+    case DirectionAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case DirectionAttr::directive:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case DirectionAttr::system:
+        return attributeSlotOp<SystemRelation>(op, to, from);
+    case DirectionAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<AboveBelow> Direction::placement() const noexcept
+{
+    return m_attributes.get<AboveBelow>(DirectionAttr::placement);
 }
 
 void Direction::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(DirectionAttr::placement, std::move(value));
 }
 
-const std::optional<YesNo> &Direction::directive() const noexcept
+OptRef<YesNo> Direction::directive() const noexcept
 {
-    return m_directive;
+    return m_attributes.get<YesNo>(DirectionAttr::directive);
 }
 
 void Direction::setDirective(std::optional<YesNo> value)
 {
-    m_directive = std::move(value);
+    m_attributes.set(DirectionAttr::directive, std::move(value));
 }
 
-const std::optional<SystemRelation> &Direction::system() const noexcept
+OptRef<SystemRelation> Direction::system() const noexcept
 {
-    return m_system;
+    return m_attributes.get<SystemRelation>(DirectionAttr::system);
 }
 
 void Direction::setSystem(std::optional<SystemRelation> value)
 {
-    m_system = std::move(value);
+    m_attributes.set(DirectionAttr::system, std::move(value));
 }
 
-const std::optional<Token> &Direction::id() const noexcept
+OptRef<Token> Direction::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(DirectionAttr::id);
 }
 
 void Direction::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(DirectionAttr::id, std::move(value));
 }
 
 std::span<const DirectionType> Direction::directionType() const noexcept

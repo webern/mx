@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/ShowFrets.h"
@@ -12,6 +13,7 @@
 #include "mx/core/generated/StaffType.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,6 +29,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class StaffDetailsAttr : std::uint32_t;
+bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The staff-details element is used to indicate different types of staves. The optional number
 /// attribute specifies the staff number from top to bottom on the system, as with clef. The
 /// print-object attribute is used to indicate when a staff is not printed in a part, usually in
@@ -38,13 +43,13 @@ class ParseContext;
 class StaffDetails final
 {
   public:
-    const std::optional<StaffNumber> &number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    const std::optional<ShowFrets> &showFrets() const noexcept;
+    OptRef<ShowFrets> showFrets() const noexcept MX_LIFETIMEBOUND;
     void setShowFrets(std::optional<ShowFrets> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<YesNo> &printSpacing() const noexcept;
+    OptRef<YesNo> printSpacing() const noexcept MX_LIFETIMEBOUND;
     void setPrintSpacing(std::optional<YesNo> value);
     const std::optional<StaffType> &staffType() const noexcept;
     void setStaffType(std::optional<StaffType> value);
@@ -60,10 +65,7 @@ class StaffDetails final
     bool operator==(const StaffDetails &other) const = default;
 
   private:
-    std::optional<StaffNumber> m_number;
-    std::optional<ShowFrets> m_showFrets;
-    std::optional<YesNo> m_printObject;
-    std::optional<YesNo> m_printSpacing;
+    AttributeSet<StaffDetailsAttr, &attributeOpsStaffDetails> m_attributes;
     std::optional<StaffType> m_staffType;
     BoxedOptional<StaffDetailsGroup> m_group;
     std::vector<StaffTuning> m_staffTuning;

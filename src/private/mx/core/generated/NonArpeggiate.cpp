@@ -11,6 +11,43 @@
 namespace mx::core
 {
 
+// The optional attributes of NonArpeggiate, numbered in schema order.
+enum class NonArpeggiateAttr : std::uint32_t
+{
+    number,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    color,
+    id,
+};
+
+bool attributeOpsNonArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<NonArpeggiateAttr>(bit))
+    {
+    case NonArpeggiateAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case NonArpeggiateAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NonArpeggiateAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NonArpeggiateAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NonArpeggiateAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case NonArpeggiateAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case NonArpeggiateAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case NonArpeggiateAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const TopBottom &NonArpeggiate::type() const noexcept
 {
     return m_type;
@@ -21,84 +58,84 @@ void NonArpeggiate::setType(TopBottom value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &NonArpeggiate::number() const noexcept
+OptRef<NumberLevel> NonArpeggiate::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(NonArpeggiateAttr::number);
 }
 
 void NonArpeggiate::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::number, std::move(value));
 }
 
-const std::optional<Tenths> &NonArpeggiate::defaultX() const noexcept
+OptRef<Tenths> NonArpeggiate::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultX);
 }
 
 void NonArpeggiate::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &NonArpeggiate::defaultY() const noexcept
+OptRef<Tenths> NonArpeggiate::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultY);
 }
 
 void NonArpeggiate::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &NonArpeggiate::relativeX() const noexcept
+OptRef<Tenths> NonArpeggiate::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeX);
 }
 
 void NonArpeggiate::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &NonArpeggiate::relativeY() const noexcept
+OptRef<Tenths> NonArpeggiate::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeY);
 }
 
 void NonArpeggiate::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &NonArpeggiate::placement() const noexcept
+OptRef<AboveBelow> NonArpeggiate::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(NonArpeggiateAttr::placement);
 }
 
 void NonArpeggiate::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::placement, std::move(value));
 }
 
-const std::optional<Color> &NonArpeggiate::color() const noexcept
+OptRef<Color> NonArpeggiate::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(NonArpeggiateAttr::color);
 }
 
 void NonArpeggiate::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::color, std::move(value));
 }
 
-const std::optional<Token> &NonArpeggiate::id() const noexcept
+OptRef<Token> NonArpeggiate::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(NonArpeggiateAttr::id);
 }
 
 void NonArpeggiate::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(NonArpeggiateAttr::id, std::move(value));
 }
 
 NonArpeggiate parseNonArpeggiate(mx::xml::Node el, const ParseContext &context)

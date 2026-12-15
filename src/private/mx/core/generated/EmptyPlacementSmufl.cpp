@@ -11,114 +11,160 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &EmptyPlacementSmufl::defaultX() const noexcept
+// The optional attributes of EmptyPlacementSmufl, numbered in schema order.
+enum class EmptyPlacementSmuflAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+    smufl,
+};
+
+bool attributeOpsEmptyPlacementSmufl(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<EmptyPlacementSmuflAttr>(bit))
+    {
+    case EmptyPlacementSmuflAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementSmuflAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementSmuflAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementSmuflAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case EmptyPlacementSmuflAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case EmptyPlacementSmuflAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case EmptyPlacementSmuflAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case EmptyPlacementSmuflAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case EmptyPlacementSmuflAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case EmptyPlacementSmuflAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case EmptyPlacementSmuflAttr::smufl:
+        return attributeSlotOp<SmuflGlyphName>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> EmptyPlacementSmufl::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::defaultX);
 }
 
 void EmptyPlacementSmufl::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacementSmufl::defaultY() const noexcept
+OptRef<Tenths> EmptyPlacementSmufl::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::defaultY);
 }
 
 void EmptyPlacementSmufl::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacementSmufl::relativeX() const noexcept
+OptRef<Tenths> EmptyPlacementSmufl::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::relativeX);
 }
 
 void EmptyPlacementSmufl::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &EmptyPlacementSmufl::relativeY() const noexcept
+OptRef<Tenths> EmptyPlacementSmufl::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::relativeY);
 }
 
 void EmptyPlacementSmufl::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &EmptyPlacementSmufl::fontFamily() const noexcept
+OptRef<FontFamily> EmptyPlacementSmufl::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(EmptyPlacementSmuflAttr::fontFamily);
 }
 
 void EmptyPlacementSmufl::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &EmptyPlacementSmufl::fontStyle() const noexcept
+OptRef<FontStyle> EmptyPlacementSmufl::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(EmptyPlacementSmuflAttr::fontStyle);
 }
 
 void EmptyPlacementSmufl::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &EmptyPlacementSmufl::fontSize() const noexcept
+OptRef<FontSize> EmptyPlacementSmufl::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(EmptyPlacementSmuflAttr::fontSize);
 }
 
 void EmptyPlacementSmufl::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &EmptyPlacementSmufl::fontWeight() const noexcept
+OptRef<FontWeight> EmptyPlacementSmufl::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(EmptyPlacementSmuflAttr::fontWeight);
 }
 
 void EmptyPlacementSmufl::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &EmptyPlacementSmufl::color() const noexcept
+OptRef<Color> EmptyPlacementSmufl::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(EmptyPlacementSmuflAttr::color);
 }
 
 void EmptyPlacementSmufl::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &EmptyPlacementSmufl::placement() const noexcept
+OptRef<AboveBelow> EmptyPlacementSmufl::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(EmptyPlacementSmuflAttr::placement);
 }
 
 void EmptyPlacementSmufl::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::placement, std::move(value));
 }
 
-const std::optional<SmuflGlyphName> &EmptyPlacementSmufl::smufl() const noexcept
+OptRef<SmuflGlyphName> EmptyPlacementSmufl::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflGlyphName>(EmptyPlacementSmuflAttr::smufl);
 }
 
 void EmptyPlacementSmufl::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(EmptyPlacementSmuflAttr::smufl, std::move(value));
 }
 
 EmptyPlacementSmufl parseEmptyPlacementSmufl(mx::xml::Node el, const ParseContext &context)

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -15,6 +16,7 @@
 #include "mx/core/generated/TimeOnly.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,6 +31,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class LyricAttr : std::uint32_t;
+bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The lyric type represents text underlays for lyrics. Two text elements that are not separated by
 /// an elision element are part of the same syllable, but may have different text formatting. The
@@ -45,29 +50,29 @@ class ParseContext;
 class Lyric final
 {
   public:
-    const std::optional<NameToken> &number() const noexcept;
+    OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    const std::optional<std::string> &name() const noexcept;
+    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<std::string> value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    const std::optional<LeftCenterRight> &justify() const noexcept;
+    OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
     void setJustify(std::optional<LeftCenterRight> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const LyricChoice &choice() const noexcept;
     void setChoice(LyricChoice value);
@@ -80,18 +85,7 @@ class Lyric final
     bool operator==(const Lyric &other) const = default;
 
   private:
-    std::optional<NameToken> m_number;
-    std::optional<std::string> m_name;
-    std::optional<TimeOnly> m_timeOnly;
-    std::optional<LeftCenterRight> m_justify;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<AboveBelow> m_placement;
-    std::optional<Color> m_color;
-    std::optional<YesNo> m_printObject;
-    std::optional<Token> m_id;
+    AttributeSet<LyricAttr, &attributeOpsLyric> m_attributes;
     LyricChoice m_choice{};
     bool m_endLine{false};
     bool m_endParagraph{false};

@@ -11,54 +11,82 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &Stem::defaultX() const noexcept
+// The optional attributes of Stem, numbered in schema order.
+enum class StemAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+};
+
+bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<StemAttr>(bit))
+    {
+    case StemAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StemAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StemAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StemAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case StemAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> Stem::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(StemAttr::defaultX);
 }
 
 void Stem::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(StemAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Stem::defaultY() const noexcept
+OptRef<Tenths> Stem::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(StemAttr::defaultY);
 }
 
 void Stem::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(StemAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Stem::relativeX() const noexcept
+OptRef<Tenths> Stem::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(StemAttr::relativeX);
 }
 
 void Stem::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(StemAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Stem::relativeY() const noexcept
+OptRef<Tenths> Stem::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(StemAttr::relativeY);
 }
 
 void Stem::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(StemAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &Stem::color() const noexcept
+OptRef<Color> Stem::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(StemAttr::color);
 }
 
 void Stem::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(StemAttr::color, std::move(value));
 }
 
 const StemValue &Stem::value() const noexcept

@@ -11,64 +11,95 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &Print::staffSpacing() const noexcept
+// The optional attributes of Print, numbered in schema order.
+enum class PrintAttr : std::uint32_t
 {
-    return m_staffSpacing;
+    staffSpacing,
+    newSystem,
+    newPage,
+    blankPage,
+    pageNumber,
+    id,
+};
+
+bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PrintAttr>(bit))
+    {
+    case PrintAttr::staffSpacing:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case PrintAttr::newSystem:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case PrintAttr::newPage:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case PrintAttr::blankPage:
+        return attributeSlotOp<PositiveInteger>(op, to, from);
+    case PrintAttr::pageNumber:
+        return attributeSlotOp<std::string>(op, to, from);
+    case PrintAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> Print::staffSpacing() const noexcept
+{
+    return m_attributes.get<Tenths>(PrintAttr::staffSpacing);
 }
 
 void Print::setStaffSpacing(std::optional<Tenths> value)
 {
-    m_staffSpacing = std::move(value);
+    m_attributes.set(PrintAttr::staffSpacing, std::move(value));
 }
 
-const std::optional<YesNo> &Print::newSystem() const noexcept
+OptRef<YesNo> Print::newSystem() const noexcept
 {
-    return m_newSystem;
+    return m_attributes.get<YesNo>(PrintAttr::newSystem);
 }
 
 void Print::setNewSystem(std::optional<YesNo> value)
 {
-    m_newSystem = std::move(value);
+    m_attributes.set(PrintAttr::newSystem, std::move(value));
 }
 
-const std::optional<YesNo> &Print::newPage() const noexcept
+OptRef<YesNo> Print::newPage() const noexcept
 {
-    return m_newPage;
+    return m_attributes.get<YesNo>(PrintAttr::newPage);
 }
 
 void Print::setNewPage(std::optional<YesNo> value)
 {
-    m_newPage = std::move(value);
+    m_attributes.set(PrintAttr::newPage, std::move(value));
 }
 
-const std::optional<PositiveInteger> &Print::blankPage() const noexcept
+OptRef<PositiveInteger> Print::blankPage() const noexcept
 {
-    return m_blankPage;
+    return m_attributes.get<PositiveInteger>(PrintAttr::blankPage);
 }
 
 void Print::setBlankPage(std::optional<PositiveInteger> value)
 {
-    m_blankPage = std::move(value);
+    m_attributes.set(PrintAttr::blankPage, std::move(value));
 }
 
-const std::optional<std::string> &Print::pageNumber() const noexcept
+OptRef<std::string> Print::pageNumber() const noexcept
 {
-    return m_pageNumber;
+    return m_attributes.get<std::string>(PrintAttr::pageNumber);
 }
 
 void Print::setPageNumber(std::optional<std::string> value)
 {
-    m_pageNumber = std::move(value);
+    m_attributes.set(PrintAttr::pageNumber, std::move(value));
 }
 
-const std::optional<Token> &Print::id() const noexcept
+OptRef<Token> Print::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(PrintAttr::id);
 }
 
 void Print::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(PrintAttr::id, std::move(value));
 }
 
 const LayoutGroup &Print::layout() const noexcept

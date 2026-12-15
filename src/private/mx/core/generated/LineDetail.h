@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/LineType.h"
 #include "mx/core/generated/StaffLine.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,6 +23,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class LineDetailAttr : std::uint32_t;
+bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// If the staff-lines element is present, the appearance of each line may be individually specified
 /// with a line-detail type. Staff lines are numbered from bottom to top. The print-object attribute
 /// allows lines to be hidden within a staff. This is used in special situations such as a
@@ -33,22 +38,19 @@ class LineDetail final
   public:
     const StaffLine &line() const noexcept;
     void setLine(StaffLine value);
-    const std::optional<Tenths> &width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<LineType> &lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;
     void setLineType(std::optional<LineType> value);
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     bool operator==(const LineDetail &other) const = default;
 
   private:
+    AttributeSet<LineDetailAttr, &attributeOpsLineDetail> m_attributes;
     StaffLine m_line{};
-    std::optional<Tenths> m_width;
-    std::optional<Color> m_color;
-    std::optional<LineType> m_lineType;
-    std::optional<YesNo> m_printObject;
 };
 
 LineDetail parseLineDetail(mx::xml::Node el, const ParseContext &context);

@@ -11,44 +11,69 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &StaffDetails::number() const noexcept
+// The optional attributes of StaffDetails, numbered in schema order.
+enum class StaffDetailsAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    showFrets,
+    printObject,
+    printSpacing,
+};
+
+bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<StaffDetailsAttr>(bit))
+    {
+    case StaffDetailsAttr::number:
+        return attributeSlotOp<StaffNumber>(op, to, from);
+    case StaffDetailsAttr::showFrets:
+        return attributeSlotOp<ShowFrets>(op, to, from);
+    case StaffDetailsAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case StaffDetailsAttr::printSpacing:
+        return attributeSlotOp<YesNo>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<StaffNumber> StaffDetails::number() const noexcept
+{
+    return m_attributes.get<StaffNumber>(StaffDetailsAttr::number);
 }
 
 void StaffDetails::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(StaffDetailsAttr::number, std::move(value));
 }
 
-const std::optional<ShowFrets> &StaffDetails::showFrets() const noexcept
+OptRef<ShowFrets> StaffDetails::showFrets() const noexcept
 {
-    return m_showFrets;
+    return m_attributes.get<ShowFrets>(StaffDetailsAttr::showFrets);
 }
 
 void StaffDetails::setShowFrets(std::optional<ShowFrets> value)
 {
-    m_showFrets = std::move(value);
+    m_attributes.set(StaffDetailsAttr::showFrets, std::move(value));
 }
 
-const std::optional<YesNo> &StaffDetails::printObject() const noexcept
+OptRef<YesNo> StaffDetails::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(StaffDetailsAttr::printObject);
 }
 
 void StaffDetails::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(StaffDetailsAttr::printObject, std::move(value));
 }
 
-const std::optional<YesNo> &StaffDetails::printSpacing() const noexcept
+OptRef<YesNo> StaffDetails::printSpacing() const noexcept
 {
-    return m_printSpacing;
+    return m_attributes.get<YesNo>(StaffDetailsAttr::printSpacing);
 }
 
 void StaffDetails::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_printSpacing = std::move(value);
+    m_attributes.set(StaffDetailsAttr::printSpacing, std::move(value));
 }
 
 const std::optional<StaffType> &StaffDetails::staffType() const noexcept

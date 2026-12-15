@@ -11,6 +11,73 @@
 namespace mx::core
 {
 
+// The optional attributes of Slur, numbered in schema order.
+enum class SlurAttr : std::uint32_t
+{
+    number,
+    lineType,
+    dashLength,
+    spaceLength,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    orientation,
+    bezierX,
+    bezierY,
+    bezierX2,
+    bezierY2,
+    bezierOffset,
+    bezierOffset2,
+    color,
+    id,
+};
+
+bool attributeOpsSlur(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<SlurAttr>(bit))
+    {
+    case SlurAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case SlurAttr::lineType:
+        return attributeSlotOp<LineType>(op, to, from);
+    case SlurAttr::dashLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::spaceLength:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case SlurAttr::orientation:
+        return attributeSlotOp<OverUnder>(op, to, from);
+    case SlurAttr::bezierX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::bezierY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::bezierX2:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::bezierY2:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case SlurAttr::bezierOffset:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case SlurAttr::bezierOffset2:
+        return attributeSlotOp<Divisions>(op, to, from);
+    case SlurAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case SlurAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const StartStopContinue &Slur::type() const noexcept
 {
     return m_type;
@@ -21,184 +88,184 @@ void Slur::setType(StartStopContinue value)
     m_type = std::move(value);
 }
 
-const std::optional<NumberLevel> &Slur::number() const noexcept
+OptRef<NumberLevel> Slur::number() const noexcept
 {
-    return m_number;
+    return m_attributes.get<NumberLevel>(SlurAttr::number);
 }
 
 void Slur::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(SlurAttr::number, std::move(value));
 }
 
-const std::optional<LineType> &Slur::lineType() const noexcept
+OptRef<LineType> Slur::lineType() const noexcept
 {
-    return m_lineType;
+    return m_attributes.get<LineType>(SlurAttr::lineType);
 }
 
 void Slur::setLineType(std::optional<LineType> value)
 {
-    m_lineType = std::move(value);
+    m_attributes.set(SlurAttr::lineType, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::dashLength() const noexcept
+OptRef<Tenths> Slur::dashLength() const noexcept
 {
-    return m_dashLength;
+    return m_attributes.get<Tenths>(SlurAttr::dashLength);
 }
 
 void Slur::setDashLength(std::optional<Tenths> value)
 {
-    m_dashLength = std::move(value);
+    m_attributes.set(SlurAttr::dashLength, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::spaceLength() const noexcept
+OptRef<Tenths> Slur::spaceLength() const noexcept
 {
-    return m_spaceLength;
+    return m_attributes.get<Tenths>(SlurAttr::spaceLength);
 }
 
 void Slur::setSpaceLength(std::optional<Tenths> value)
 {
-    m_spaceLength = std::move(value);
+    m_attributes.set(SlurAttr::spaceLength, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::defaultX() const noexcept
+OptRef<Tenths> Slur::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(SlurAttr::defaultX);
 }
 
 void Slur::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(SlurAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::defaultY() const noexcept
+OptRef<Tenths> Slur::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(SlurAttr::defaultY);
 }
 
 void Slur::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(SlurAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::relativeX() const noexcept
+OptRef<Tenths> Slur::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(SlurAttr::relativeX);
 }
 
 void Slur::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(SlurAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::relativeY() const noexcept
+OptRef<Tenths> Slur::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(SlurAttr::relativeY);
 }
 
 void Slur::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(SlurAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &Slur::placement() const noexcept
+OptRef<AboveBelow> Slur::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(SlurAttr::placement);
 }
 
 void Slur::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(SlurAttr::placement, std::move(value));
 }
 
-const std::optional<OverUnder> &Slur::orientation() const noexcept
+OptRef<OverUnder> Slur::orientation() const noexcept
 {
-    return m_orientation;
+    return m_attributes.get<OverUnder>(SlurAttr::orientation);
 }
 
 void Slur::setOrientation(std::optional<OverUnder> value)
 {
-    m_orientation = std::move(value);
+    m_attributes.set(SlurAttr::orientation, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::bezierX() const noexcept
+OptRef<Tenths> Slur::bezierX() const noexcept
 {
-    return m_bezierX;
+    return m_attributes.get<Tenths>(SlurAttr::bezierX);
 }
 
 void Slur::setBezierX(std::optional<Tenths> value)
 {
-    m_bezierX = std::move(value);
+    m_attributes.set(SlurAttr::bezierX, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::bezierY() const noexcept
+OptRef<Tenths> Slur::bezierY() const noexcept
 {
-    return m_bezierY;
+    return m_attributes.get<Tenths>(SlurAttr::bezierY);
 }
 
 void Slur::setBezierY(std::optional<Tenths> value)
 {
-    m_bezierY = std::move(value);
+    m_attributes.set(SlurAttr::bezierY, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::bezierX2() const noexcept
+OptRef<Tenths> Slur::bezierX2() const noexcept
 {
-    return m_bezierX2;
+    return m_attributes.get<Tenths>(SlurAttr::bezierX2);
 }
 
 void Slur::setBezierX2(std::optional<Tenths> value)
 {
-    m_bezierX2 = std::move(value);
+    m_attributes.set(SlurAttr::bezierX2, std::move(value));
 }
 
-const std::optional<Tenths> &Slur::bezierY2() const noexcept
+OptRef<Tenths> Slur::bezierY2() const noexcept
 {
-    return m_bezierY2;
+    return m_attributes.get<Tenths>(SlurAttr::bezierY2);
 }
 
 void Slur::setBezierY2(std::optional<Tenths> value)
 {
-    m_bezierY2 = std::move(value);
+    m_attributes.set(SlurAttr::bezierY2, std::move(value));
 }
 
-const std::optional<Divisions> &Slur::bezierOffset() const noexcept
+OptRef<Divisions> Slur::bezierOffset() const noexcept
 {
-    return m_bezierOffset;
+    return m_attributes.get<Divisions>(SlurAttr::bezierOffset);
 }
 
 void Slur::setBezierOffset(std::optional<Divisions> value)
 {
-    m_bezierOffset = std::move(value);
+    m_attributes.set(SlurAttr::bezierOffset, std::move(value));
 }
 
-const std::optional<Divisions> &Slur::bezierOffset2() const noexcept
+OptRef<Divisions> Slur::bezierOffset2() const noexcept
 {
-    return m_bezierOffset2;
+    return m_attributes.get<Divisions>(SlurAttr::bezierOffset2);
 }
 
 void Slur::setBezierOffset2(std::optional<Divisions> value)
 {
-    m_bezierOffset2 = std::move(value);
+    m_attributes.set(SlurAttr::bezierOffset2, std::move(value));
 }
 
-const std::optional<Color> &Slur::color() const noexcept
+OptRef<Color> Slur::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(SlurAttr::color);
 }
 
 void Slur::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(SlurAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Slur::id() const noexcept
+OptRef<Token> Slur::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(SlurAttr::id);
 }
 
 void Slur::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(SlurAttr::id, std::move(value));
 }
 
 Slur parseSlur(mx::xml::Node el, const ParseContext &context)

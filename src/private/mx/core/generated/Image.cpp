@@ -11,6 +11,46 @@
 namespace mx::core
 {
 
+// The optional attributes of Image, numbered in schema order.
+enum class ImageAttr : std::uint32_t
+{
+    height,
+    width,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<ImageAttr>(bit))
+    {
+    case ImageAttr::height:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::width:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ImageAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case ImageAttr::valign:
+        return attributeSlotOp<ValignImage>(op, to, from);
+    case ImageAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
 const std::string &Image::source() const noexcept
 {
     return m_source;
@@ -31,94 +71,94 @@ void Image::setType(std::string value)
     m_type = std::move(value);
 }
 
-const std::optional<Tenths> &Image::height() const noexcept
+OptRef<Tenths> Image::height() const noexcept
 {
-    return m_height;
+    return m_attributes.get<Tenths>(ImageAttr::height);
 }
 
 void Image::setHeight(std::optional<Tenths> value)
 {
-    m_height = std::move(value);
+    m_attributes.set(ImageAttr::height, std::move(value));
 }
 
-const std::optional<Tenths> &Image::width() const noexcept
+OptRef<Tenths> Image::width() const noexcept
 {
-    return m_width;
+    return m_attributes.get<Tenths>(ImageAttr::width);
 }
 
 void Image::setWidth(std::optional<Tenths> value)
 {
-    m_width = std::move(value);
+    m_attributes.set(ImageAttr::width, std::move(value));
 }
 
-const std::optional<Tenths> &Image::defaultX() const noexcept
+OptRef<Tenths> Image::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(ImageAttr::defaultX);
 }
 
 void Image::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(ImageAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Image::defaultY() const noexcept
+OptRef<Tenths> Image::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(ImageAttr::defaultY);
 }
 
 void Image::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(ImageAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Image::relativeX() const noexcept
+OptRef<Tenths> Image::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(ImageAttr::relativeX);
 }
 
 void Image::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(ImageAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Image::relativeY() const noexcept
+OptRef<Tenths> Image::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(ImageAttr::relativeY);
 }
 
 void Image::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(ImageAttr::relativeY, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Image::halign() const noexcept
+OptRef<LeftCenterRight> Image::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(ImageAttr::halign);
 }
 
 void Image::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(ImageAttr::halign, std::move(value));
 }
 
-const std::optional<ValignImage> &Image::valign() const noexcept
+OptRef<ValignImage> Image::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<ValignImage>(ImageAttr::valign);
 }
 
 void Image::setValign(std::optional<ValignImage> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(ImageAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &Image::id() const noexcept
+OptRef<Token> Image::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(ImageAttr::id);
 }
 
 void Image::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(ImageAttr::id, std::move(value));
 }
 
 Image parseImage(mx::xml::Node el, const ParseContext &context)

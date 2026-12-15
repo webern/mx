@@ -11,34 +11,56 @@
 namespace mx::core
 {
 
-const std::optional<TipDirection> &Stick::tip() const noexcept
+// The optional attributes of Stick, numbered in schema order.
+enum class StickAttr : std::uint32_t
 {
-    return m_tip;
+    tip,
+    parentheses,
+    dashedCircle,
+};
+
+bool attributeOpsStick(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<StickAttr>(bit))
+    {
+    case StickAttr::tip:
+        return attributeSlotOp<TipDirection>(op, to, from);
+    case StickAttr::parentheses:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case StickAttr::dashedCircle:
+        return attributeSlotOp<YesNo>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<TipDirection> Stick::tip() const noexcept
+{
+    return m_attributes.get<TipDirection>(StickAttr::tip);
 }
 
 void Stick::setTip(std::optional<TipDirection> value)
 {
-    m_tip = std::move(value);
+    m_attributes.set(StickAttr::tip, std::move(value));
 }
 
-const std::optional<YesNo> &Stick::parentheses() const noexcept
+OptRef<YesNo> Stick::parentheses() const noexcept
 {
-    return m_parentheses;
+    return m_attributes.get<YesNo>(StickAttr::parentheses);
 }
 
 void Stick::setParentheses(std::optional<YesNo> value)
 {
-    m_parentheses = std::move(value);
+    m_attributes.set(StickAttr::parentheses, std::move(value));
 }
 
-const std::optional<YesNo> &Stick::dashedCircle() const noexcept
+OptRef<YesNo> Stick::dashedCircle() const noexcept
 {
-    return m_dashedCircle;
+    return m_attributes.get<YesNo>(StickAttr::dashedCircle);
 }
 
 void Stick::setDashedCircle(std::optional<YesNo> value)
 {
-    m_dashedCircle = std::move(value);
+    m_attributes.set(StickAttr::dashedCircle, std::move(value));
 }
 
 const StickType &Stick::stickType() const noexcept

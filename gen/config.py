@@ -75,6 +75,10 @@ class TargetSection:
     # them carry PlateRef.inline, which a target may use to store them in
     # place rather than behind a pointer.
     inline_types: tuple[str, ...] = ()
+    # A complex type with at least this many optional attributes is marked
+    # ComplexPlate.attribute_set, which a target may use to store only the
+    # attributes that are present. None marks no type.
+    attribute_set_min: int | None = None
 
 
 @dataclass
@@ -265,7 +269,10 @@ def _check_keys(table: dict, allowed: set[str], where: str) -> None:
 def _target(t: dict) -> TargetSection:
     _check_keys(
         t,
-        {"symbol-prefix", "inheritance", "variant-scope", "promote-primitives", "inline-types"},
+        {
+            "symbol-prefix", "inheritance", "variant-scope", "promote-primitives",
+            "inline-types", "attribute-set-min",
+        },
         "target",
     )
     section = TargetSection(
@@ -276,6 +283,7 @@ def _target(t: dict) -> TargetSection:
             t.get("promote-primitives", []), "target.promote-primitives"
         ),
         inline_types=_string_list(t.get("inline-types", []), "target.inline-types"),
+        attribute_set_min=_optional_count(t, "attribute-set-min", "target"),
     )
     if section.variant_scope not in ("bare", "composed"):
         raise ConfigError(
@@ -300,6 +308,17 @@ def _string_list(value, where: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
         raise ConfigError(f"[{where}] must be an array of strings")
     return tuple(value)
+
+
+def _optional_count(table: dict, key: str, where: str) -> int | None:
+    """A whole number of at least 1, or None when the key is absent. TOML's
+    true and false are ints to Python, so they are ruled out by name."""
+    value = table.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        raise ConfigError(f"[{where}] {key} must be a whole number of at least 1")
+    return value
 
 
 def _naming(t: dict) -> NamingSection:

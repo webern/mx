@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LeftCenterRight.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/ValignImage.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,6 +23,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class ImageAttr : std::uint32_t;
+bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The image type is used to include graphical images in a score.
 class Image final
 {
@@ -29,38 +34,30 @@ class Image final
     void setSource(std::string value);
     const std::string &type() const noexcept;
     void setType(std::string value);
-    const std::optional<Tenths> &height() const noexcept;
+    OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
     void setHeight(std::optional<Tenths> value);
-    const std::optional<Tenths> &width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<ValignImage> &valign() const noexcept;
+    OptRef<ValignImage> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<ValignImage> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool operator==(const Image &other) const = default;
 
   private:
+    AttributeSet<ImageAttr, &attributeOpsImage> m_attributes;
     std::string m_source{};
     std::string m_type{};
-    std::optional<Tenths> m_height;
-    std::optional<Tenths> m_width;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<ValignImage> m_valign;
-    std::optional<Token> m_id;
 };
 
 Image parseImage(mx::xml::Node el, const ParseContext &context);

@@ -11,44 +11,69 @@
 namespace mx::core
 {
 
-const std::optional<FontFamily> &EmptyFont::fontFamily() const noexcept
+// The optional attributes of EmptyFont, numbered in schema order.
+enum class EmptyFontAttr : std::uint32_t
 {
-    return m_fontFamily;
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+};
+
+bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<EmptyFontAttr>(bit))
+    {
+    case EmptyFontAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case EmptyFontAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case EmptyFontAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case EmptyFontAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<FontFamily> EmptyFont::fontFamily() const noexcept
+{
+    return m_attributes.get<FontFamily>(EmptyFontAttr::fontFamily);
 }
 
 void EmptyFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(EmptyFontAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &EmptyFont::fontStyle() const noexcept
+OptRef<FontStyle> EmptyFont::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(EmptyFontAttr::fontStyle);
 }
 
 void EmptyFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(EmptyFontAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &EmptyFont::fontSize() const noexcept
+OptRef<FontSize> EmptyFont::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(EmptyFontAttr::fontSize);
 }
 
 void EmptyFont::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(EmptyFontAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &EmptyFont::fontWeight() const noexcept
+OptRef<FontWeight> EmptyFont::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(EmptyFontAttr::fontWeight);
 }
 
 void EmptyFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(EmptyFontAttr::fontWeight, std::move(value));
 }
 
 EmptyFont parseEmptyFont(mx::xml::Node el, const ParseContext &context)

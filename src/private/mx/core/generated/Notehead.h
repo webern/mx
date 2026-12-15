@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,6 +25,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class NoteheadAttr : std::uint32_t;
+bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The notehead type indicates shapes other than the open and closed ovals associated with note
 /// durations. The smufl attribute can be used to specify a particular notehead, allowing application
@@ -37,35 +42,28 @@ class ParseContext;
 class Notehead final
 {
   public:
-    const std::optional<YesNo> &filled() const noexcept;
+    OptRef<YesNo> filled() const noexcept MX_LIFETIMEBOUND;
     void setFilled(std::optional<YesNo> value);
-    const std::optional<YesNo> &parentheses() const noexcept;
+    OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
     void setParentheses(std::optional<YesNo> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<SmuflGlyphName> &smufl() const noexcept;
+    OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
     const NoteheadValue &value() const noexcept;
     void setValue(NoteheadValue value);
     bool operator==(const Notehead &other) const = default;
 
   private:
-    std::optional<YesNo> m_filled;
-    std::optional<YesNo> m_parentheses;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<SmuflGlyphName> m_smufl;
+    AttributeSet<NoteheadAttr, &attributeOpsNotehead> m_attributes;
     NoteheadValue m_value{};
 };
 

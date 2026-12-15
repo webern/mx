@@ -11,6 +11,34 @@
 namespace mx::core
 {
 
+// The optional attributes of PartLink, numbered in schema order.
+enum class PartLinkAttr : std::uint32_t
+{
+    xlinkType,
+    xlinkRole,
+    xlinkTitle,
+    xlinkShow,
+    xlinkActuate,
+};
+
+bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<PartLinkAttr>(bit))
+    {
+    case PartLinkAttr::xlinkType:
+        return attributeSlotOp<TypeType>(op, to, from);
+    case PartLinkAttr::xlinkRole:
+        return attributeSlotOp<std::string>(op, to, from);
+    case PartLinkAttr::xlinkTitle:
+        return attributeSlotOp<std::string>(op, to, from);
+    case PartLinkAttr::xlinkShow:
+        return attributeSlotOp<ShowType>(op, to, from);
+    case PartLinkAttr::xlinkActuate:
+        return attributeSlotOp<ActuateType>(op, to, from);
+    }
+    return true;
+}
+
 const std::string &PartLink::xlinkHref() const noexcept
 {
     return m_xlinkHref;
@@ -21,54 +49,54 @@ void PartLink::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-const std::optional<TypeType> &PartLink::xlinkType() const noexcept
+OptRef<TypeType> PartLink::xlinkType() const noexcept
 {
-    return m_xlinkType;
+    return m_attributes.get<TypeType>(PartLinkAttr::xlinkType);
 }
 
 void PartLink::setXlinkType(std::optional<TypeType> value)
 {
-    m_xlinkType = std::move(value);
+    m_attributes.set(PartLinkAttr::xlinkType, std::move(value));
 }
 
-const std::optional<std::string> &PartLink::xlinkRole() const noexcept
+OptRef<std::string> PartLink::xlinkRole() const noexcept
 {
-    return m_xlinkRole;
+    return m_attributes.get<std::string>(PartLinkAttr::xlinkRole);
 }
 
 void PartLink::setXlinkRole(std::optional<std::string> value)
 {
-    m_xlinkRole = std::move(value);
+    m_attributes.set(PartLinkAttr::xlinkRole, std::move(value));
 }
 
-const std::optional<std::string> &PartLink::xlinkTitle() const noexcept
+OptRef<std::string> PartLink::xlinkTitle() const noexcept
 {
-    return m_xlinkTitle;
+    return m_attributes.get<std::string>(PartLinkAttr::xlinkTitle);
 }
 
 void PartLink::setXlinkTitle(std::optional<std::string> value)
 {
-    m_xlinkTitle = std::move(value);
+    m_attributes.set(PartLinkAttr::xlinkTitle, std::move(value));
 }
 
-const std::optional<ShowType> &PartLink::xlinkShow() const noexcept
+OptRef<ShowType> PartLink::xlinkShow() const noexcept
 {
-    return m_xlinkShow;
+    return m_attributes.get<ShowType>(PartLinkAttr::xlinkShow);
 }
 
 void PartLink::setXlinkShow(std::optional<ShowType> value)
 {
-    m_xlinkShow = std::move(value);
+    m_attributes.set(PartLinkAttr::xlinkShow, std::move(value));
 }
 
-const std::optional<ActuateType> &PartLink::xlinkActuate() const noexcept
+OptRef<ActuateType> PartLink::xlinkActuate() const noexcept
 {
-    return m_xlinkActuate;
+    return m_attributes.get<ActuateType>(PartLinkAttr::xlinkActuate);
 }
 
 void PartLink::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_xlinkActuate = std::move(value);
+    m_attributes.set(PartLinkAttr::xlinkActuate, std::move(value));
 }
 
 std::span<const InstrumentLink> PartLink::instrumentLink() const noexcept

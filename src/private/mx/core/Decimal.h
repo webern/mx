@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "mx/core/AttributeSlots.h"
+
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -95,5 +97,9 @@ class Decimal
     // A std::string is at least 4-byte aligned, so a pointer is never odd.
     std::uintptr_t m_spelling{0};
 };
+
+/// A Decimal holds at most a pointer to a string on the heap, and no pointer
+/// into itself, so its bytes can be moved.
+template <> inline constexpr bool kAttributeRelocatable<Decimal> = true;
 
 } // namespace mx::core

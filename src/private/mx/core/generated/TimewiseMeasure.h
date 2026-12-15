@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/TimewisePart.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -26,6 +28,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class TimewiseMeasureAttr : std::uint32_t;
+bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
 class TimewiseMeasure final
@@ -33,15 +38,15 @@ class TimewiseMeasure final
   public:
     const std::string &number() const noexcept;
     void setNumber(std::string value);
-    const std::optional<MeasureText> &text() const noexcept;
+    OptRef<MeasureText> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<MeasureText> value);
-    const std::optional<YesNo> &implicit() const noexcept;
+    OptRef<YesNo> implicit() const noexcept MX_LIFETIMEBOUND;
     void setImplicit(std::optional<YesNo> value);
-    const std::optional<YesNo> &nonControlling() const noexcept;
+    OptRef<YesNo> nonControlling() const noexcept MX_LIFETIMEBOUND;
     void setNonControlling(std::optional<YesNo> value);
-    const std::optional<Tenths> &width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const TimewisePart> part() const noexcept;
     void addPart(TimewisePart value);
@@ -49,12 +54,8 @@ class TimewiseMeasure final
     bool operator==(const TimewiseMeasure &other) const = default;
 
   private:
+    AttributeSet<TimewiseMeasureAttr, &attributeOpsTimewiseMeasure> m_attributes;
     std::string m_number{};
-    std::optional<MeasureText> m_text;
-    std::optional<YesNo> m_implicit;
-    std::optional<YesNo> m_nonControlling;
-    std::optional<Tenths> m_width;
-    std::optional<Token> m_id;
     OneOrMore<TimewisePart> m_part;
 };
 

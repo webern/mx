@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &BreathMark::defaultX() const noexcept
+// The optional attributes of BreathMark, numbered in schema order.
+enum class BreathMarkAttr : std::uint32_t
 {
-    return m_defaultX;
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+};
+
+bool attributeOpsBreathMark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BreathMarkAttr>(bit))
+    {
+    case BreathMarkAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BreathMarkAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BreathMarkAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BreathMarkAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BreathMarkAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case BreathMarkAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case BreathMarkAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case BreathMarkAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case BreathMarkAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case BreathMarkAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> BreathMark::defaultX() const noexcept
+{
+    return m_attributes.get<Tenths>(BreathMarkAttr::defaultX);
 }
 
 void BreathMark::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(BreathMarkAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &BreathMark::defaultY() const noexcept
+OptRef<Tenths> BreathMark::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(BreathMarkAttr::defaultY);
 }
 
 void BreathMark::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(BreathMarkAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &BreathMark::relativeX() const noexcept
+OptRef<Tenths> BreathMark::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(BreathMarkAttr::relativeX);
 }
 
 void BreathMark::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(BreathMarkAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &BreathMark::relativeY() const noexcept
+OptRef<Tenths> BreathMark::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(BreathMarkAttr::relativeY);
 }
 
 void BreathMark::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(BreathMarkAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &BreathMark::fontFamily() const noexcept
+OptRef<FontFamily> BreathMark::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(BreathMarkAttr::fontFamily);
 }
 
 void BreathMark::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(BreathMarkAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &BreathMark::fontStyle() const noexcept
+OptRef<FontStyle> BreathMark::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(BreathMarkAttr::fontStyle);
 }
 
 void BreathMark::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(BreathMarkAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &BreathMark::fontSize() const noexcept
+OptRef<FontSize> BreathMark::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(BreathMarkAttr::fontSize);
 }
 
 void BreathMark::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(BreathMarkAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &BreathMark::fontWeight() const noexcept
+OptRef<FontWeight> BreathMark::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(BreathMarkAttr::fontWeight);
 }
 
 void BreathMark::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(BreathMarkAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &BreathMark::color() const noexcept
+OptRef<Color> BreathMark::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(BreathMarkAttr::color);
 }
 
 void BreathMark::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(BreathMarkAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &BreathMark::placement() const noexcept
+OptRef<AboveBelow> BreathMark::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(BreathMarkAttr::placement);
 }
 
 void BreathMark::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(BreathMarkAttr::placement, std::move(value));
 }
 
 const BreathMarkValue &BreathMark::value() const noexcept

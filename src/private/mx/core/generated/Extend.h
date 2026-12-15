@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,33 +21,31 @@ namespace mx::core
 
 class ParseContext;
 
+enum class ExtendAttr : std::uint32_t;
+bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The extend type represents lyric word extension / melisma lines as well as figured bass
 /// extensions. The optional type and position attributes are added in Version 3.0 to provide better
 /// formatting control.
 class Extend final
 {
   public:
-    const std::optional<StartStopContinue> &type() const noexcept;
+    OptRef<StartStopContinue> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<StartStopContinue> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     bool operator==(const Extend &other) const = default;
 
   private:
-    std::optional<StartStopContinue> m_type;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
+    AttributeSet<ExtendAttr, &attributeOpsExtend> m_attributes;
 };
 
 Extend parseExtend(mx::xml::Node el, const ParseContext &context);

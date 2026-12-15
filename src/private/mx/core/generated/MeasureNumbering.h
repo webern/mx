@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -15,6 +16,7 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,6 +29,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class MeasureNumberingAttr : std::uint32_t;
+bool attributeOpsMeasureNumbering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The measure-numbering type describes how frequently measure numbers are displayed on this part.
 /// The text attribute from the measure element is used for display, or the number attribute if the
@@ -44,56 +49,42 @@ class ParseContext;
 class MeasureNumbering final
 {
   public:
-    const std::optional<SystemRelationNumber> &system() const noexcept;
+    OptRef<SystemRelationNumber> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelationNumber> value);
-    const std::optional<StaffNumber> &staff() const noexcept;
+    OptRef<StaffNumber> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<StaffNumber> value);
-    const std::optional<YesNo> &multipleRestAlways() const noexcept;
+    OptRef<YesNo> multipleRestAlways() const noexcept MX_LIFETIMEBOUND;
     void setMultipleRestAlways(std::optional<YesNo> value);
-    const std::optional<YesNo> &multipleRestRange() const noexcept;
+    OptRef<YesNo> multipleRestRange() const noexcept MX_LIFETIMEBOUND;
     void setMultipleRestRange(std::optional<YesNo> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<Valign> &valign() const noexcept;
+    OptRef<Valign> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<Valign> value);
     const MeasureNumberingValue &value() const noexcept;
     void setValue(MeasureNumberingValue value);
     bool operator==(const MeasureNumbering &other) const = default;
 
   private:
-    std::optional<SystemRelationNumber> m_system;
-    std::optional<StaffNumber> m_staff;
-    std::optional<YesNo> m_multipleRestAlways;
-    std::optional<YesNo> m_multipleRestRange;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<Valign> m_valign;
+    AttributeSet<MeasureNumberingAttr, &attributeOpsMeasureNumbering> m_attributes;
     MeasureNumberingValue m_value{};
 };
 

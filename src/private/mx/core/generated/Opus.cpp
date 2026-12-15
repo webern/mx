@@ -11,6 +11,34 @@
 namespace mx::core
 {
 
+// The optional attributes of Opus, numbered in schema order.
+enum class OpusAttr : std::uint32_t
+{
+    xlinkType,
+    xlinkRole,
+    xlinkTitle,
+    xlinkShow,
+    xlinkActuate,
+};
+
+bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<OpusAttr>(bit))
+    {
+    case OpusAttr::xlinkType:
+        return attributeSlotOp<TypeType>(op, to, from);
+    case OpusAttr::xlinkRole:
+        return attributeSlotOp<std::string>(op, to, from);
+    case OpusAttr::xlinkTitle:
+        return attributeSlotOp<std::string>(op, to, from);
+    case OpusAttr::xlinkShow:
+        return attributeSlotOp<ShowType>(op, to, from);
+    case OpusAttr::xlinkActuate:
+        return attributeSlotOp<ActuateType>(op, to, from);
+    }
+    return true;
+}
+
 const std::string &Opus::xlinkHref() const noexcept
 {
     return m_xlinkHref;
@@ -21,54 +49,54 @@ void Opus::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-const std::optional<TypeType> &Opus::xlinkType() const noexcept
+OptRef<TypeType> Opus::xlinkType() const noexcept
 {
-    return m_xlinkType;
+    return m_attributes.get<TypeType>(OpusAttr::xlinkType);
 }
 
 void Opus::setXlinkType(std::optional<TypeType> value)
 {
-    m_xlinkType = std::move(value);
+    m_attributes.set(OpusAttr::xlinkType, std::move(value));
 }
 
-const std::optional<std::string> &Opus::xlinkRole() const noexcept
+OptRef<std::string> Opus::xlinkRole() const noexcept
 {
-    return m_xlinkRole;
+    return m_attributes.get<std::string>(OpusAttr::xlinkRole);
 }
 
 void Opus::setXlinkRole(std::optional<std::string> value)
 {
-    m_xlinkRole = std::move(value);
+    m_attributes.set(OpusAttr::xlinkRole, std::move(value));
 }
 
-const std::optional<std::string> &Opus::xlinkTitle() const noexcept
+OptRef<std::string> Opus::xlinkTitle() const noexcept
 {
-    return m_xlinkTitle;
+    return m_attributes.get<std::string>(OpusAttr::xlinkTitle);
 }
 
 void Opus::setXlinkTitle(std::optional<std::string> value)
 {
-    m_xlinkTitle = std::move(value);
+    m_attributes.set(OpusAttr::xlinkTitle, std::move(value));
 }
 
-const std::optional<ShowType> &Opus::xlinkShow() const noexcept
+OptRef<ShowType> Opus::xlinkShow() const noexcept
 {
-    return m_xlinkShow;
+    return m_attributes.get<ShowType>(OpusAttr::xlinkShow);
 }
 
 void Opus::setXlinkShow(std::optional<ShowType> value)
 {
-    m_xlinkShow = std::move(value);
+    m_attributes.set(OpusAttr::xlinkShow, std::move(value));
 }
 
-const std::optional<ActuateType> &Opus::xlinkActuate() const noexcept
+OptRef<ActuateType> Opus::xlinkActuate() const noexcept
 {
-    return m_xlinkActuate;
+    return m_attributes.get<ActuateType>(OpusAttr::xlinkActuate);
 }
 
 void Opus::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_xlinkActuate = std::move(value);
+    m_attributes.set(OpusAttr::xlinkActuate, std::move(value));
 }
 
 Opus parseOpus(mx::xml::Node el, const ParseContext &context)

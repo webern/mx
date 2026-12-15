@@ -2,10 +2,12 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,6 +21,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class OpusAttr : std::uint32_t;
+bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The opus type represents a link to a MusicXML opus document that composes multiple MusicXML
 /// scores into a collection.
 class Opus final
@@ -26,25 +31,21 @@ class Opus final
   public:
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    const std::optional<TypeType> &xlinkType() const noexcept;
+    OptRef<TypeType> xlinkType() const noexcept MX_LIFETIMEBOUND;
     void setXlinkType(std::optional<TypeType> value);
-    const std::optional<std::string> &xlinkRole() const noexcept;
+    OptRef<std::string> xlinkRole() const noexcept MX_LIFETIMEBOUND;
     void setXlinkRole(std::optional<std::string> value);
-    const std::optional<std::string> &xlinkTitle() const noexcept;
+    OptRef<std::string> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
     void setXlinkTitle(std::optional<std::string> value);
-    const std::optional<ShowType> &xlinkShow() const noexcept;
+    OptRef<ShowType> xlinkShow() const noexcept MX_LIFETIMEBOUND;
     void setXlinkShow(std::optional<ShowType> value);
-    const std::optional<ActuateType> &xlinkActuate() const noexcept;
+    OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
     void setXlinkActuate(std::optional<ActuateType> value);
     bool operator==(const Opus &other) const = default;
 
   private:
+    AttributeSet<OpusAttr, &attributeOpsOpus> m_attributes;
     std::string m_xlinkHref{};
-    std::optional<TypeType> m_xlinkType;
-    std::optional<std::string> m_xlinkRole;
-    std::optional<std::string> m_xlinkTitle;
-    std::optional<ShowType> m_xlinkShow;
-    std::optional<ActuateType> m_xlinkActuate;
 };
 
 Opus parseOpus(mx::xml::Node el, const ParseContext &context);

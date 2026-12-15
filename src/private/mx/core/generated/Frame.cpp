@@ -11,114 +11,160 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &Frame::height() const noexcept
+// The optional attributes of Frame, numbered in schema order.
+enum class FrameAttr : std::uint32_t
 {
-    return m_height;
+    height,
+    width,
+    unplayed,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    color,
+    halign,
+    valign,
+    id,
+};
+
+bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<FrameAttr>(bit))
+    {
+    case FrameAttr::height:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::width:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::unplayed:
+        return attributeSlotOp<std::string>(op, to, from);
+    case FrameAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case FrameAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case FrameAttr::halign:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case FrameAttr::valign:
+        return attributeSlotOp<ValignImage>(op, to, from);
+    case FrameAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<Tenths> Frame::height() const noexcept
+{
+    return m_attributes.get<Tenths>(FrameAttr::height);
 }
 
 void Frame::setHeight(std::optional<Tenths> value)
 {
-    m_height = std::move(value);
+    m_attributes.set(FrameAttr::height, std::move(value));
 }
 
-const std::optional<Tenths> &Frame::width() const noexcept
+OptRef<Tenths> Frame::width() const noexcept
 {
-    return m_width;
+    return m_attributes.get<Tenths>(FrameAttr::width);
 }
 
 void Frame::setWidth(std::optional<Tenths> value)
 {
-    m_width = std::move(value);
+    m_attributes.set(FrameAttr::width, std::move(value));
 }
 
-const std::optional<std::string> &Frame::unplayed() const noexcept
+OptRef<std::string> Frame::unplayed() const noexcept
 {
-    return m_unplayed;
+    return m_attributes.get<std::string>(FrameAttr::unplayed);
 }
 
 void Frame::setUnplayed(std::optional<std::string> value)
 {
-    m_unplayed = std::move(value);
+    m_attributes.set(FrameAttr::unplayed, std::move(value));
 }
 
-const std::optional<Tenths> &Frame::defaultX() const noexcept
+OptRef<Tenths> Frame::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(FrameAttr::defaultX);
 }
 
 void Frame::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(FrameAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Frame::defaultY() const noexcept
+OptRef<Tenths> Frame::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(FrameAttr::defaultY);
 }
 
 void Frame::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(FrameAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Frame::relativeX() const noexcept
+OptRef<Tenths> Frame::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(FrameAttr::relativeX);
 }
 
 void Frame::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(FrameAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Frame::relativeY() const noexcept
+OptRef<Tenths> Frame::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(FrameAttr::relativeY);
 }
 
 void Frame::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(FrameAttr::relativeY, std::move(value));
 }
 
-const std::optional<Color> &Frame::color() const noexcept
+OptRef<Color> Frame::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(FrameAttr::color);
 }
 
 void Frame::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(FrameAttr::color, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Frame::halign() const noexcept
+OptRef<LeftCenterRight> Frame::halign() const noexcept
 {
-    return m_halign;
+    return m_attributes.get<LeftCenterRight>(FrameAttr::halign);
 }
 
 void Frame::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_halign = std::move(value);
+    m_attributes.set(FrameAttr::halign, std::move(value));
 }
 
-const std::optional<ValignImage> &Frame::valign() const noexcept
+OptRef<ValignImage> Frame::valign() const noexcept
 {
-    return m_valign;
+    return m_attributes.get<ValignImage>(FrameAttr::valign);
 }
 
 void Frame::setValign(std::optional<ValignImage> value)
 {
-    m_valign = std::move(value);
+    m_attributes.set(FrameAttr::valign, std::move(value));
 }
 
-const std::optional<Token> &Frame::id() const noexcept
+OptRef<Token> Frame::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(FrameAttr::id);
 }
 
 void Frame::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(FrameAttr::id, std::move(value));
 }
 
 const PositiveInteger &Frame::frameStrings() const noexcept

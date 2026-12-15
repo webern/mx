@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<NumberLevel> &Arpeggiate::number() const noexcept
+// The optional attributes of Arpeggiate, numbered in schema order.
+enum class ArpeggiateAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    direction,
+    unbroken,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    color,
+    id,
+};
+
+bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<ArpeggiateAttr>(bit))
+    {
+    case ArpeggiateAttr::number:
+        return attributeSlotOp<NumberLevel>(op, to, from);
+    case ArpeggiateAttr::direction:
+        return attributeSlotOp<UpDown>(op, to, from);
+    case ArpeggiateAttr::unbroken:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case ArpeggiateAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ArpeggiateAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ArpeggiateAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ArpeggiateAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case ArpeggiateAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case ArpeggiateAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case ArpeggiateAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<NumberLevel> Arpeggiate::number() const noexcept
+{
+    return m_attributes.get<NumberLevel>(ArpeggiateAttr::number);
 }
 
 void Arpeggiate::setNumber(std::optional<NumberLevel> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(ArpeggiateAttr::number, std::move(value));
 }
 
-const std::optional<UpDown> &Arpeggiate::direction() const noexcept
+OptRef<UpDown> Arpeggiate::direction() const noexcept
 {
-    return m_direction;
+    return m_attributes.get<UpDown>(ArpeggiateAttr::direction);
 }
 
 void Arpeggiate::setDirection(std::optional<UpDown> value)
 {
-    m_direction = std::move(value);
+    m_attributes.set(ArpeggiateAttr::direction, std::move(value));
 }
 
-const std::optional<YesNo> &Arpeggiate::unbroken() const noexcept
+OptRef<YesNo> Arpeggiate::unbroken() const noexcept
 {
-    return m_unbroken;
+    return m_attributes.get<YesNo>(ArpeggiateAttr::unbroken);
 }
 
 void Arpeggiate::setUnbroken(std::optional<YesNo> value)
 {
-    m_unbroken = std::move(value);
+    m_attributes.set(ArpeggiateAttr::unbroken, std::move(value));
 }
 
-const std::optional<Tenths> &Arpeggiate::defaultX() const noexcept
+OptRef<Tenths> Arpeggiate::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(ArpeggiateAttr::defaultX);
 }
 
 void Arpeggiate::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(ArpeggiateAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Arpeggiate::defaultY() const noexcept
+OptRef<Tenths> Arpeggiate::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(ArpeggiateAttr::defaultY);
 }
 
 void Arpeggiate::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(ArpeggiateAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Arpeggiate::relativeX() const noexcept
+OptRef<Tenths> Arpeggiate::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(ArpeggiateAttr::relativeX);
 }
 
 void Arpeggiate::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(ArpeggiateAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Arpeggiate::relativeY() const noexcept
+OptRef<Tenths> Arpeggiate::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(ArpeggiateAttr::relativeY);
 }
 
 void Arpeggiate::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(ArpeggiateAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &Arpeggiate::placement() const noexcept
+OptRef<AboveBelow> Arpeggiate::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(ArpeggiateAttr::placement);
 }
 
 void Arpeggiate::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(ArpeggiateAttr::placement, std::move(value));
 }
 
-const std::optional<Color> &Arpeggiate::color() const noexcept
+OptRef<Color> Arpeggiate::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(ArpeggiateAttr::color);
 }
 
 void Arpeggiate::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(ArpeggiateAttr::color, std::move(value));
 }
 
-const std::optional<Token> &Arpeggiate::id() const noexcept
+OptRef<Token> Arpeggiate::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(ArpeggiateAttr::id);
 }
 
 void Arpeggiate::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(ArpeggiateAttr::id, std::move(value));
 }
 
 Arpeggiate parseArpeggiate(mx::xml::Node el, const ParseContext &context)

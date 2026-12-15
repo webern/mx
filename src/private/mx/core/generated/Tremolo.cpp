@@ -11,124 +11,173 @@
 namespace mx::core
 {
 
-const std::optional<TremoloType> &Tremolo::type() const noexcept
+// The optional attributes of Tremolo, numbered in schema order.
+enum class TremoloAttr : std::uint32_t
 {
-    return m_type;
+    type,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    placement,
+    smufl,
+};
+
+bool attributeOpsTremolo(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<TremoloAttr>(bit))
+    {
+    case TremoloAttr::type:
+        return attributeSlotOp<TremoloType>(op, to, from);
+    case TremoloAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TremoloAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TremoloAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TremoloAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case TremoloAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case TremoloAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case TremoloAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case TremoloAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case TremoloAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case TremoloAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case TremoloAttr::smufl:
+        return attributeSlotOp<SmuflGlyphName>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<TremoloType> Tremolo::type() const noexcept
+{
+    return m_attributes.get<TremoloType>(TremoloAttr::type);
 }
 
 void Tremolo::setType(std::optional<TremoloType> value)
 {
-    m_type = std::move(value);
+    m_attributes.set(TremoloAttr::type, std::move(value));
 }
 
-const std::optional<Tenths> &Tremolo::defaultX() const noexcept
+OptRef<Tenths> Tremolo::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(TremoloAttr::defaultX);
 }
 
 void Tremolo::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(TremoloAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Tremolo::defaultY() const noexcept
+OptRef<Tenths> Tremolo::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(TremoloAttr::defaultY);
 }
 
 void Tremolo::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(TremoloAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Tremolo::relativeX() const noexcept
+OptRef<Tenths> Tremolo::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(TremoloAttr::relativeX);
 }
 
 void Tremolo::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(TremoloAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Tremolo::relativeY() const noexcept
+OptRef<Tenths> Tremolo::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(TremoloAttr::relativeY);
 }
 
 void Tremolo::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(TremoloAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Tremolo::fontFamily() const noexcept
+OptRef<FontFamily> Tremolo::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(TremoloAttr::fontFamily);
 }
 
 void Tremolo::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(TremoloAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Tremolo::fontStyle() const noexcept
+OptRef<FontStyle> Tremolo::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(TremoloAttr::fontStyle);
 }
 
 void Tremolo::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(TremoloAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Tremolo::fontSize() const noexcept
+OptRef<FontSize> Tremolo::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(TremoloAttr::fontSize);
 }
 
 void Tremolo::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(TremoloAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Tremolo::fontWeight() const noexcept
+OptRef<FontWeight> Tremolo::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(TremoloAttr::fontWeight);
 }
 
 void Tremolo::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(TremoloAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Tremolo::color() const noexcept
+OptRef<Color> Tremolo::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(TremoloAttr::color);
 }
 
 void Tremolo::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(TremoloAttr::color, std::move(value));
 }
 
-const std::optional<AboveBelow> &Tremolo::placement() const noexcept
+OptRef<AboveBelow> Tremolo::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(TremoloAttr::placement);
 }
 
 void Tremolo::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(TremoloAttr::placement, std::move(value));
 }
 
-const std::optional<SmuflGlyphName> &Tremolo::smufl() const noexcept
+OptRef<SmuflGlyphName> Tremolo::smufl() const noexcept
 {
-    return m_smufl;
+    return m_attributes.get<SmuflGlyphName>(TremoloAttr::smufl);
 }
 
 void Tremolo::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    m_attributes.set(TremoloAttr::smufl, std::move(value));
 }
 
 const TremoloMarks &Tremolo::value() const noexcept

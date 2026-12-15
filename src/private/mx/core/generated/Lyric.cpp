@@ -11,124 +11,173 @@
 namespace mx::core
 {
 
-const std::optional<NameToken> &Lyric::number() const noexcept
+// The optional attributes of Lyric, numbered in schema order.
+enum class LyricAttr : std::uint32_t
 {
-    return m_number;
+    number,
+    name,
+    timeOnly,
+    justify,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    placement,
+    color,
+    printObject,
+    id,
+};
+
+bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<LyricAttr>(bit))
+    {
+    case LyricAttr::number:
+        return attributeSlotOp<NameToken>(op, to, from);
+    case LyricAttr::name:
+        return attributeSlotOp<std::string>(op, to, from);
+    case LyricAttr::timeOnly:
+        return attributeSlotOp<TimeOnly>(op, to, from);
+    case LyricAttr::justify:
+        return attributeSlotOp<LeftCenterRight>(op, to, from);
+    case LyricAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LyricAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LyricAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LyricAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LyricAttr::placement:
+        return attributeSlotOp<AboveBelow>(op, to, from);
+    case LyricAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case LyricAttr::printObject:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case LyricAttr::id:
+        return attributeSlotOp<Token>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<NameToken> Lyric::number() const noexcept
+{
+    return m_attributes.get<NameToken>(LyricAttr::number);
 }
 
 void Lyric::setNumber(std::optional<NameToken> value)
 {
-    m_number = std::move(value);
+    m_attributes.set(LyricAttr::number, std::move(value));
 }
 
-const std::optional<std::string> &Lyric::name() const noexcept
+OptRef<std::string> Lyric::name() const noexcept
 {
-    return m_name;
+    return m_attributes.get<std::string>(LyricAttr::name);
 }
 
 void Lyric::setName(std::optional<std::string> value)
 {
-    m_name = std::move(value);
+    m_attributes.set(LyricAttr::name, std::move(value));
 }
 
-const std::optional<TimeOnly> &Lyric::timeOnly() const noexcept
+OptRef<TimeOnly> Lyric::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return m_attributes.get<TimeOnly>(LyricAttr::timeOnly);
 }
 
 void Lyric::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    m_attributes.set(LyricAttr::timeOnly, std::move(value));
 }
 
-const std::optional<LeftCenterRight> &Lyric::justify() const noexcept
+OptRef<LeftCenterRight> Lyric::justify() const noexcept
 {
-    return m_justify;
+    return m_attributes.get<LeftCenterRight>(LyricAttr::justify);
 }
 
 void Lyric::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_justify = std::move(value);
+    m_attributes.set(LyricAttr::justify, std::move(value));
 }
 
-const std::optional<Tenths> &Lyric::defaultX() const noexcept
+OptRef<Tenths> Lyric::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(LyricAttr::defaultX);
 }
 
 void Lyric::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(LyricAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Lyric::defaultY() const noexcept
+OptRef<Tenths> Lyric::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(LyricAttr::defaultY);
 }
 
 void Lyric::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(LyricAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Lyric::relativeX() const noexcept
+OptRef<Tenths> Lyric::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(LyricAttr::relativeX);
 }
 
 void Lyric::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(LyricAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Lyric::relativeY() const noexcept
+OptRef<Tenths> Lyric::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(LyricAttr::relativeY);
 }
 
 void Lyric::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(LyricAttr::relativeY, std::move(value));
 }
 
-const std::optional<AboveBelow> &Lyric::placement() const noexcept
+OptRef<AboveBelow> Lyric::placement() const noexcept
 {
-    return m_placement;
+    return m_attributes.get<AboveBelow>(LyricAttr::placement);
 }
 
 void Lyric::setPlacement(std::optional<AboveBelow> value)
 {
-    m_placement = std::move(value);
+    m_attributes.set(LyricAttr::placement, std::move(value));
 }
 
-const std::optional<Color> &Lyric::color() const noexcept
+OptRef<Color> Lyric::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(LyricAttr::color);
 }
 
 void Lyric::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(LyricAttr::color, std::move(value));
 }
 
-const std::optional<YesNo> &Lyric::printObject() const noexcept
+OptRef<YesNo> Lyric::printObject() const noexcept
 {
-    return m_printObject;
+    return m_attributes.get<YesNo>(LyricAttr::printObject);
 }
 
 void Lyric::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    m_attributes.set(LyricAttr::printObject, std::move(value));
 }
 
-const std::optional<Token> &Lyric::id() const noexcept
+OptRef<Token> Lyric::id() const noexcept
 {
-    return m_id;
+    return m_attributes.get<Token>(LyricAttr::id);
 }
 
 void Lyric::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    m_attributes.set(LyricAttr::id, std::move(value));
 }
 
 const LyricChoice &Lyric::choice() const noexcept

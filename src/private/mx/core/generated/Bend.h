@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/generated/BendChoice.h"
 #include "mx/core/generated/BendShape.h"
@@ -17,6 +18,7 @@
 #include "mx/core/generated/TrillBeats.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -32,6 +34,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class BendAttr : std::uint32_t;
+bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The bend type is used in guitar notation and tablature. A single note with a bend and release
 /// will contain two bend elements: the first to represent the bend and the second to represent the
 /// release. The shape attribute distinguishes between the angled bend symbols commonly used in
@@ -42,33 +47,33 @@ class ParseContext;
 class Bend final
 {
   public:
-    const std::optional<BendShape> &shape() const noexcept;
+    OptRef<BendShape> shape() const noexcept MX_LIFETIMEBOUND;
     void setShape(std::optional<BendShape> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<FontFamily> &fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
-    const std::optional<FontStyle> &fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
     void setFontStyle(std::optional<FontStyle> value);
-    const std::optional<FontSize> &fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept MX_LIFETIMEBOUND;
     void setFontSize(std::optional<FontSize> value);
-    const std::optional<FontWeight> &fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<YesNo> &accelerate() const noexcept;
+    OptRef<YesNo> accelerate() const noexcept MX_LIFETIMEBOUND;
     void setAccelerate(std::optional<YesNo> value);
-    const std::optional<TrillBeats> &beats() const noexcept;
+    OptRef<TrillBeats> beats() const noexcept MX_LIFETIMEBOUND;
     void setBeats(std::optional<TrillBeats> value);
-    const std::optional<Percent> &firstBeat() const noexcept;
+    OptRef<Percent> firstBeat() const noexcept MX_LIFETIMEBOUND;
     void setFirstBeat(std::optional<Percent> value);
-    const std::optional<Percent> &lastBeat() const noexcept;
+    OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
     const Semitones &bendAlter() const noexcept;
     void setBendAlter(Semitones value);
@@ -79,20 +84,7 @@ class Bend final
     bool operator==(const Bend &other) const = default;
 
   private:
-    std::optional<BendShape> m_shape;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<FontFamily> m_fontFamily;
-    std::optional<FontStyle> m_fontStyle;
-    std::optional<FontSize> m_fontSize;
-    std::optional<FontWeight> m_fontWeight;
-    std::optional<Color> m_color;
-    std::optional<YesNo> m_accelerate;
-    std::optional<TrillBeats> m_beats;
-    std::optional<Percent> m_firstBeat;
-    std::optional<Percent> m_lastBeat;
+    AttributeSet<BendAttr, &attributeOpsBend> m_attributes;
     Semitones m_bendAlter{};
     BoxedOptional<BendChoice> m_choice;
     BoxedOptional<PlacementText> m_withBar;

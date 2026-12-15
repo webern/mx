@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -14,6 +15,7 @@
 #include "mx/core/generated/TupletPortion.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,6 +30,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class TupletAttr : std::uint32_t;
+bool attributeOpsTuplet(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// A tuplet element is present when a tuplet is to be displayed graphically, in addition to the
 /// sound data provided by the time-modification elements. The number attribute is used to
@@ -49,27 +54,27 @@ class Tuplet final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<YesNo> &bracket() const noexcept;
+    OptRef<YesNo> bracket() const noexcept MX_LIFETIMEBOUND;
     void setBracket(std::optional<YesNo> value);
-    const std::optional<ShowTuplet> &showNumber() const noexcept;
+    OptRef<ShowTuplet> showNumber() const noexcept MX_LIFETIMEBOUND;
     void setShowNumber(std::optional<ShowTuplet> value);
-    const std::optional<ShowTuplet> &showType() const noexcept;
+    OptRef<ShowTuplet> showType() const noexcept MX_LIFETIMEBOUND;
     void setShowType(std::optional<ShowTuplet> value);
-    const std::optional<LineShape> &lineShape() const noexcept;
+    OptRef<LineShape> lineShape() const noexcept MX_LIFETIMEBOUND;
     void setLineShape(std::optional<LineShape> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<AboveBelow> &placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const BoxedOptional<TupletPortion> &tupletActual() const noexcept;
     void setTupletActual(BoxedOptional<TupletPortion> value);
@@ -78,18 +83,8 @@ class Tuplet final
     bool operator==(const Tuplet &other) const = default;
 
   private:
+    AttributeSet<TupletAttr, &attributeOpsTuplet> m_attributes;
     StartStop m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<YesNo> m_bracket;
-    std::optional<ShowTuplet> m_showNumber;
-    std::optional<ShowTuplet> m_showType;
-    std::optional<LineShape> m_lineShape;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<AboveBelow> m_placement;
-    std::optional<Token> m_id;
     BoxedOptional<TupletPortion> m_tupletActual;
     BoxedOptional<TupletPortion> m_tupletNormal;
 };

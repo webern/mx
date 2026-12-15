@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -15,6 +16,7 @@
 #include "mx/core/generated/YesNo.h"
 #include "mx/core/generated/YesNoNumber.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,6 +31,9 @@ namespace mx::core
 {
 
 class ParseContext;
+
+enum class SoundAttr : std::uint32_t;
+bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
 
 /// The sound element contains general playback parameters. They can stand alone within a
 /// part/measure, or be a component element within a direction. Tempo is expressed in quarter notes
@@ -73,41 +78,41 @@ class ParseContext;
 class Sound final
 {
   public:
-    const std::optional<NonNegativeDecimal> &tempo() const noexcept;
+    OptRef<NonNegativeDecimal> tempo() const noexcept MX_LIFETIMEBOUND;
     void setTempo(std::optional<NonNegativeDecimal> value);
-    const std::optional<NonNegativeDecimal> &dynamics() const noexcept;
+    OptRef<NonNegativeDecimal> dynamics() const noexcept MX_LIFETIMEBOUND;
     void setDynamics(std::optional<NonNegativeDecimal> value);
-    const std::optional<YesNo> &dacapo() const noexcept;
+    OptRef<YesNo> dacapo() const noexcept MX_LIFETIMEBOUND;
     void setDacapo(std::optional<YesNo> value);
-    const std::optional<std::string> &segno() const noexcept;
+    OptRef<std::string> segno() const noexcept MX_LIFETIMEBOUND;
     void setSegno(std::optional<std::string> value);
-    const std::optional<std::string> &dalsegno() const noexcept;
+    OptRef<std::string> dalsegno() const noexcept MX_LIFETIMEBOUND;
     void setDalsegno(std::optional<std::string> value);
-    const std::optional<std::string> &coda() const noexcept;
+    OptRef<std::string> coda() const noexcept MX_LIFETIMEBOUND;
     void setCoda(std::optional<std::string> value);
-    const std::optional<std::string> &tocoda() const noexcept;
+    OptRef<std::string> tocoda() const noexcept MX_LIFETIMEBOUND;
     void setTocoda(std::optional<std::string> value);
-    const std::optional<Divisions> &divisions() const noexcept;
+    OptRef<Divisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<Divisions> value);
-    const std::optional<YesNo> &forwardRepeat() const noexcept;
+    OptRef<YesNo> forwardRepeat() const noexcept MX_LIFETIMEBOUND;
     void setForwardRepeat(std::optional<YesNo> value);
-    const std::optional<std::string> &fine() const noexcept;
+    OptRef<std::string> fine() const noexcept MX_LIFETIMEBOUND;
     void setFine(std::optional<std::string> value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    const std::optional<YesNo> &pizzicato() const noexcept;
+    OptRef<YesNo> pizzicato() const noexcept MX_LIFETIMEBOUND;
     void setPizzicato(std::optional<YesNo> value);
-    const std::optional<RotationDegrees> &pan() const noexcept;
+    OptRef<RotationDegrees> pan() const noexcept MX_LIFETIMEBOUND;
     void setPan(std::optional<RotationDegrees> value);
-    const std::optional<RotationDegrees> &elevation() const noexcept;
+    OptRef<RotationDegrees> elevation() const noexcept MX_LIFETIMEBOUND;
     void setElevation(std::optional<RotationDegrees> value);
-    const std::optional<YesNoNumber> &damperPedal() const noexcept;
+    OptRef<YesNoNumber> damperPedal() const noexcept MX_LIFETIMEBOUND;
     void setDamperPedal(std::optional<YesNoNumber> value);
-    const std::optional<YesNoNumber> &softPedal() const noexcept;
+    OptRef<YesNoNumber> softPedal() const noexcept MX_LIFETIMEBOUND;
     void setSoftPedal(std::optional<YesNoNumber> value);
-    const std::optional<YesNoNumber> &sostenutoPedal() const noexcept;
+    OptRef<YesNoNumber> sostenutoPedal() const noexcept MX_LIFETIMEBOUND;
     void setSostenutoPedal(std::optional<YesNoNumber> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const SoundGroup> group() const noexcept;
     void addGroup(SoundGroup value);
@@ -119,24 +124,7 @@ class Sound final
     bool operator==(const Sound &other) const = default;
 
   private:
-    std::optional<NonNegativeDecimal> m_tempo;
-    std::optional<NonNegativeDecimal> m_dynamics;
-    std::optional<YesNo> m_dacapo;
-    std::optional<std::string> m_segno;
-    std::optional<std::string> m_dalsegno;
-    std::optional<std::string> m_coda;
-    std::optional<std::string> m_tocoda;
-    std::optional<Divisions> m_divisions;
-    std::optional<YesNo> m_forwardRepeat;
-    std::optional<std::string> m_fine;
-    std::optional<TimeOnly> m_timeOnly;
-    std::optional<YesNo> m_pizzicato;
-    std::optional<RotationDegrees> m_pan;
-    std::optional<RotationDegrees> m_elevation;
-    std::optional<YesNoNumber> m_damperPedal;
-    std::optional<YesNoNumber> m_softPedal;
-    std::optional<YesNoNumber> m_sostenutoPedal;
-    std::optional<Token> m_id;
+    AttributeSet<SoundAttr, &attributeOpsSound> m_attributes;
     std::vector<SoundGroup> m_group;
     BoxedOptional<Swing> m_swing;
     std::optional<Offset> m_offset;

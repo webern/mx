@@ -11,104 +11,147 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &RootStep::text() const noexcept
+// The optional attributes of RootStep, numbered in schema order.
+enum class RootStepAttr : std::uint32_t
 {
-    return m_text;
+    text,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+};
+
+bool attributeOpsRootStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<RootStepAttr>(bit))
+    {
+    case RootStepAttr::text:
+        return attributeSlotOp<std::string>(op, to, from);
+    case RootStepAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case RootStepAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case RootStepAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case RootStepAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case RootStepAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case RootStepAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case RootStepAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case RootStepAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case RootStepAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<std::string> RootStep::text() const noexcept
+{
+    return m_attributes.get<std::string>(RootStepAttr::text);
 }
 
 void RootStep::setText(std::optional<std::string> value)
 {
-    m_text = std::move(value);
+    m_attributes.set(RootStepAttr::text, std::move(value));
 }
 
-const std::optional<Tenths> &RootStep::defaultX() const noexcept
+OptRef<Tenths> RootStep::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(RootStepAttr::defaultX);
 }
 
 void RootStep::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(RootStepAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &RootStep::defaultY() const noexcept
+OptRef<Tenths> RootStep::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(RootStepAttr::defaultY);
 }
 
 void RootStep::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(RootStepAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &RootStep::relativeX() const noexcept
+OptRef<Tenths> RootStep::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(RootStepAttr::relativeX);
 }
 
 void RootStep::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(RootStepAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &RootStep::relativeY() const noexcept
+OptRef<Tenths> RootStep::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(RootStepAttr::relativeY);
 }
 
 void RootStep::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(RootStepAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &RootStep::fontFamily() const noexcept
+OptRef<FontFamily> RootStep::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(RootStepAttr::fontFamily);
 }
 
 void RootStep::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(RootStepAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &RootStep::fontStyle() const noexcept
+OptRef<FontStyle> RootStep::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(RootStepAttr::fontStyle);
 }
 
 void RootStep::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(RootStepAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &RootStep::fontSize() const noexcept
+OptRef<FontSize> RootStep::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(RootStepAttr::fontSize);
 }
 
 void RootStep::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(RootStepAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &RootStep::fontWeight() const noexcept
+OptRef<FontWeight> RootStep::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(RootStepAttr::fontWeight);
 }
 
 void RootStep::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(RootStepAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &RootStep::color() const noexcept
+OptRef<Color> RootStep::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(RootStepAttr::color);
 }
 
 void RootStep::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(RootStepAttr::color, std::move(value));
 }
 
 const Step &RootStep::value() const noexcept

@@ -11,14 +11,63 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &Link::name() const noexcept
+// The optional attributes of Link, numbered in schema order.
+enum class LinkAttr : std::uint32_t
 {
-    return m_name;
+    name,
+    xlinkType,
+    xlinkRole,
+    xlinkTitle,
+    xlinkShow,
+    xlinkActuate,
+    element,
+    position,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+};
+
+bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<LinkAttr>(bit))
+    {
+    case LinkAttr::name:
+        return attributeSlotOp<std::string>(op, to, from);
+    case LinkAttr::xlinkType:
+        return attributeSlotOp<TypeType>(op, to, from);
+    case LinkAttr::xlinkRole:
+        return attributeSlotOp<std::string>(op, to, from);
+    case LinkAttr::xlinkTitle:
+        return attributeSlotOp<std::string>(op, to, from);
+    case LinkAttr::xlinkShow:
+        return attributeSlotOp<ShowType>(op, to, from);
+    case LinkAttr::xlinkActuate:
+        return attributeSlotOp<ActuateType>(op, to, from);
+    case LinkAttr::element:
+        return attributeSlotOp<NameToken>(op, to, from);
+    case LinkAttr::position:
+        return attributeSlotOp<PositiveInteger>(op, to, from);
+    case LinkAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LinkAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LinkAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case LinkAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<std::string> Link::name() const noexcept
+{
+    return m_attributes.get<std::string>(LinkAttr::name);
 }
 
 void Link::setName(std::optional<std::string> value)
 {
-    m_name = std::move(value);
+    m_attributes.set(LinkAttr::name, std::move(value));
 }
 
 const std::string &Link::xlinkHref() const noexcept
@@ -31,114 +80,114 @@ void Link::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-const std::optional<TypeType> &Link::xlinkType() const noexcept
+OptRef<TypeType> Link::xlinkType() const noexcept
 {
-    return m_xlinkType;
+    return m_attributes.get<TypeType>(LinkAttr::xlinkType);
 }
 
 void Link::setXlinkType(std::optional<TypeType> value)
 {
-    m_xlinkType = std::move(value);
+    m_attributes.set(LinkAttr::xlinkType, std::move(value));
 }
 
-const std::optional<std::string> &Link::xlinkRole() const noexcept
+OptRef<std::string> Link::xlinkRole() const noexcept
 {
-    return m_xlinkRole;
+    return m_attributes.get<std::string>(LinkAttr::xlinkRole);
 }
 
 void Link::setXlinkRole(std::optional<std::string> value)
 {
-    m_xlinkRole = std::move(value);
+    m_attributes.set(LinkAttr::xlinkRole, std::move(value));
 }
 
-const std::optional<std::string> &Link::xlinkTitle() const noexcept
+OptRef<std::string> Link::xlinkTitle() const noexcept
 {
-    return m_xlinkTitle;
+    return m_attributes.get<std::string>(LinkAttr::xlinkTitle);
 }
 
 void Link::setXlinkTitle(std::optional<std::string> value)
 {
-    m_xlinkTitle = std::move(value);
+    m_attributes.set(LinkAttr::xlinkTitle, std::move(value));
 }
 
-const std::optional<ShowType> &Link::xlinkShow() const noexcept
+OptRef<ShowType> Link::xlinkShow() const noexcept
 {
-    return m_xlinkShow;
+    return m_attributes.get<ShowType>(LinkAttr::xlinkShow);
 }
 
 void Link::setXlinkShow(std::optional<ShowType> value)
 {
-    m_xlinkShow = std::move(value);
+    m_attributes.set(LinkAttr::xlinkShow, std::move(value));
 }
 
-const std::optional<ActuateType> &Link::xlinkActuate() const noexcept
+OptRef<ActuateType> Link::xlinkActuate() const noexcept
 {
-    return m_xlinkActuate;
+    return m_attributes.get<ActuateType>(LinkAttr::xlinkActuate);
 }
 
 void Link::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_xlinkActuate = std::move(value);
+    m_attributes.set(LinkAttr::xlinkActuate, std::move(value));
 }
 
-const std::optional<NameToken> &Link::element() const noexcept
+OptRef<NameToken> Link::element() const noexcept
 {
-    return m_element;
+    return m_attributes.get<NameToken>(LinkAttr::element);
 }
 
 void Link::setElement(std::optional<NameToken> value)
 {
-    m_element = std::move(value);
+    m_attributes.set(LinkAttr::element, std::move(value));
 }
 
-const std::optional<PositiveInteger> &Link::position() const noexcept
+OptRef<PositiveInteger> Link::position() const noexcept
 {
-    return m_position;
+    return m_attributes.get<PositiveInteger>(LinkAttr::position);
 }
 
 void Link::setPosition(std::optional<PositiveInteger> value)
 {
-    m_position = std::move(value);
+    m_attributes.set(LinkAttr::position, std::move(value));
 }
 
-const std::optional<Tenths> &Link::defaultX() const noexcept
+OptRef<Tenths> Link::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(LinkAttr::defaultX);
 }
 
 void Link::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(LinkAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Link::defaultY() const noexcept
+OptRef<Tenths> Link::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(LinkAttr::defaultY);
 }
 
 void Link::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(LinkAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Link::relativeX() const noexcept
+OptRef<Tenths> Link::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(LinkAttr::relativeX);
 }
 
 void Link::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(LinkAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Link::relativeY() const noexcept
+OptRef<Tenths> Link::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(LinkAttr::relativeY);
 }
 
 void Link::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(LinkAttr::relativeY, std::move(value));
 }
 
 Link parseLink(mx::xml::Node el, const ParseContext &context)

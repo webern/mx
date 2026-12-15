@@ -715,6 +715,10 @@ class _Builder:
         if plate.base is not None:
             srefs.append(plate.base)
         plate.structural_deps = _dep_refs(srefs)
+        minimum = self.cfg.target.attribute_set_min
+        plate.attribute_set = (
+            minimum is not None and plate.optional_attribute_count() >= minimum
+        )
         return plate
 
     # ----- group, choice, and synthesized content plates --------------------- #

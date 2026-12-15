@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
@@ -11,6 +12,7 @@
 #include "mx/core/generated/WedgeType.h"
 #include "mx/core/generated/YesNo.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,6 +26,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class WedgeAttr : std::uint32_t;
+bool attributeOpsWedge(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The wedge type represents crescendo and diminuendo wedge symbols. The type attribute is crescendo
 /// for the start of a wedge that is closed at the left side, and diminuendo for the start of a wedge
 /// that is closed on the right side. Spread values are measured in tenths; those at the start of a
@@ -36,46 +41,35 @@ class Wedge final
   public:
     const WedgeType &type() const noexcept;
     void setType(WedgeType value);
-    const std::optional<NumberLevel> &number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const std::optional<Tenths> &spread() const noexcept;
+    OptRef<Tenths> spread() const noexcept MX_LIFETIMEBOUND;
     void setSpread(std::optional<Tenths> value);
-    const std::optional<YesNo> &niente() const noexcept;
+    OptRef<YesNo> niente() const noexcept MX_LIFETIMEBOUND;
     void setNiente(std::optional<YesNo> value);
-    const std::optional<LineType> &lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;
     void setLineType(std::optional<LineType> value);
-    const std::optional<Tenths> &dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept MX_LIFETIMEBOUND;
     void setDashLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept MX_LIFETIMEBOUND;
     void setSpaceLength(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool operator==(const Wedge &other) const = default;
 
   private:
+    AttributeSet<WedgeAttr, &attributeOpsWedge> m_attributes;
     WedgeType m_type{};
-    std::optional<NumberLevel> m_number;
-    std::optional<Tenths> m_spread;
-    std::optional<YesNo> m_niente;
-    std::optional<LineType> m_lineType;
-    std::optional<Tenths> m_dashLength;
-    std::optional<Tenths> m_spaceLength;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
-    std::optional<Token> m_id;
 };
 
 Wedge parseWedge(mx::xml::Node el, const ParseContext &context);

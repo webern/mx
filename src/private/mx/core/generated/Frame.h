@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
@@ -14,6 +15,7 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/ValignImage.h"
 
+#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,6 +31,9 @@ namespace mx::core
 
 class ParseContext;
 
+enum class FrameAttr : std::uint32_t;
+bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+
 /// The frame type represents a frame or fretboard diagram used together with a chord symbol. The
 /// representation is based on the NIFF guitar grid with additional information. The frame type's
 /// unplayed attribute indicates what to display above a string that has no associated frame-note
@@ -39,27 +44,27 @@ class ParseContext;
 class Frame final
 {
   public:
-    const std::optional<Tenths> &height() const noexcept;
+    OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
     void setHeight(std::optional<Tenths> value);
-    const std::optional<Tenths> &width() const noexcept;
+    OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    const std::optional<std::string> &unplayed() const noexcept;
+    OptRef<std::string> unplayed() const noexcept MX_LIFETIMEBOUND;
     void setUnplayed(std::optional<std::string> value);
-    const std::optional<Tenths> &defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
-    const std::optional<Tenths> &defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
     void setDefaultY(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept MX_LIFETIMEBOUND;
     void setRelativeX(std::optional<Tenths> value);
-    const std::optional<Tenths> &relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const std::optional<LeftCenterRight> &halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept MX_LIFETIMEBOUND;
     void setHalign(std::optional<LeftCenterRight> value);
-    const std::optional<ValignImage> &valign() const noexcept;
+    OptRef<ValignImage> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<ValignImage> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const PositiveInteger &frameStrings() const noexcept;
     void setFrameStrings(PositiveInteger value);
@@ -73,17 +78,7 @@ class Frame final
     bool operator==(const Frame &other) const = default;
 
   private:
-    std::optional<Tenths> m_height;
-    std::optional<Tenths> m_width;
-    std::optional<std::string> m_unplayed;
-    std::optional<Tenths> m_defaultX;
-    std::optional<Tenths> m_defaultY;
-    std::optional<Tenths> m_relativeX;
-    std::optional<Tenths> m_relativeY;
-    std::optional<Color> m_color;
-    std::optional<LeftCenterRight> m_halign;
-    std::optional<ValignImage> m_valign;
-    std::optional<Token> m_id;
+    AttributeSet<FrameAttr, &attributeOpsFrame> m_attributes;
     PositiveInteger m_frameStrings{};
     PositiveInteger m_frameFrets{};
     BoxedOptional<FirstFret> m_firstFret;

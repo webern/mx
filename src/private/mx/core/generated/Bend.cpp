@@ -11,144 +11,199 @@
 namespace mx::core
 {
 
-const std::optional<BendShape> &Bend::shape() const noexcept
+// The optional attributes of Bend, numbered in schema order.
+enum class BendAttr : std::uint32_t
 {
-    return m_shape;
+    shape,
+    defaultX,
+    defaultY,
+    relativeX,
+    relativeY,
+    fontFamily,
+    fontStyle,
+    fontSize,
+    fontWeight,
+    color,
+    accelerate,
+    beats,
+    firstBeat,
+    lastBeat,
+};
+
+bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<BendAttr>(bit))
+    {
+    case BendAttr::shape:
+        return attributeSlotOp<BendShape>(op, to, from);
+    case BendAttr::defaultX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BendAttr::defaultY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BendAttr::relativeX:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BendAttr::relativeY:
+        return attributeSlotOp<Tenths>(op, to, from);
+    case BendAttr::fontFamily:
+        return attributeSlotOp<FontFamily>(op, to, from);
+    case BendAttr::fontStyle:
+        return attributeSlotOp<FontStyle>(op, to, from);
+    case BendAttr::fontSize:
+        return attributeSlotOp<FontSize>(op, to, from);
+    case BendAttr::fontWeight:
+        return attributeSlotOp<FontWeight>(op, to, from);
+    case BendAttr::color:
+        return attributeSlotOp<Color>(op, to, from);
+    case BendAttr::accelerate:
+        return attributeSlotOp<YesNo>(op, to, from);
+    case BendAttr::beats:
+        return attributeSlotOp<TrillBeats>(op, to, from);
+    case BendAttr::firstBeat:
+        return attributeSlotOp<Percent>(op, to, from);
+    case BendAttr::lastBeat:
+        return attributeSlotOp<Percent>(op, to, from);
+    }
+    return true;
+}
+
+OptRef<BendShape> Bend::shape() const noexcept
+{
+    return m_attributes.get<BendShape>(BendAttr::shape);
 }
 
 void Bend::setShape(std::optional<BendShape> value)
 {
-    m_shape = std::move(value);
+    m_attributes.set(BendAttr::shape, std::move(value));
 }
 
-const std::optional<Tenths> &Bend::defaultX() const noexcept
+OptRef<Tenths> Bend::defaultX() const noexcept
 {
-    return m_defaultX;
+    return m_attributes.get<Tenths>(BendAttr::defaultX);
 }
 
 void Bend::setDefaultX(std::optional<Tenths> value)
 {
-    m_defaultX = std::move(value);
+    m_attributes.set(BendAttr::defaultX, std::move(value));
 }
 
-const std::optional<Tenths> &Bend::defaultY() const noexcept
+OptRef<Tenths> Bend::defaultY() const noexcept
 {
-    return m_defaultY;
+    return m_attributes.get<Tenths>(BendAttr::defaultY);
 }
 
 void Bend::setDefaultY(std::optional<Tenths> value)
 {
-    m_defaultY = std::move(value);
+    m_attributes.set(BendAttr::defaultY, std::move(value));
 }
 
-const std::optional<Tenths> &Bend::relativeX() const noexcept
+OptRef<Tenths> Bend::relativeX() const noexcept
 {
-    return m_relativeX;
+    return m_attributes.get<Tenths>(BendAttr::relativeX);
 }
 
 void Bend::setRelativeX(std::optional<Tenths> value)
 {
-    m_relativeX = std::move(value);
+    m_attributes.set(BendAttr::relativeX, std::move(value));
 }
 
-const std::optional<Tenths> &Bend::relativeY() const noexcept
+OptRef<Tenths> Bend::relativeY() const noexcept
 {
-    return m_relativeY;
+    return m_attributes.get<Tenths>(BendAttr::relativeY);
 }
 
 void Bend::setRelativeY(std::optional<Tenths> value)
 {
-    m_relativeY = std::move(value);
+    m_attributes.set(BendAttr::relativeY, std::move(value));
 }
 
-const std::optional<FontFamily> &Bend::fontFamily() const noexcept
+OptRef<FontFamily> Bend::fontFamily() const noexcept
 {
-    return m_fontFamily;
+    return m_attributes.get<FontFamily>(BendAttr::fontFamily);
 }
 
 void Bend::setFontFamily(std::optional<FontFamily> value)
 {
-    m_fontFamily = std::move(value);
+    m_attributes.set(BendAttr::fontFamily, std::move(value));
 }
 
-const std::optional<FontStyle> &Bend::fontStyle() const noexcept
+OptRef<FontStyle> Bend::fontStyle() const noexcept
 {
-    return m_fontStyle;
+    return m_attributes.get<FontStyle>(BendAttr::fontStyle);
 }
 
 void Bend::setFontStyle(std::optional<FontStyle> value)
 {
-    m_fontStyle = std::move(value);
+    m_attributes.set(BendAttr::fontStyle, std::move(value));
 }
 
-const std::optional<FontSize> &Bend::fontSize() const noexcept
+OptRef<FontSize> Bend::fontSize() const noexcept
 {
-    return m_fontSize;
+    return m_attributes.get<FontSize>(BendAttr::fontSize);
 }
 
 void Bend::setFontSize(std::optional<FontSize> value)
 {
-    m_fontSize = std::move(value);
+    m_attributes.set(BendAttr::fontSize, std::move(value));
 }
 
-const std::optional<FontWeight> &Bend::fontWeight() const noexcept
+OptRef<FontWeight> Bend::fontWeight() const noexcept
 {
-    return m_fontWeight;
+    return m_attributes.get<FontWeight>(BendAttr::fontWeight);
 }
 
 void Bend::setFontWeight(std::optional<FontWeight> value)
 {
-    m_fontWeight = std::move(value);
+    m_attributes.set(BendAttr::fontWeight, std::move(value));
 }
 
-const std::optional<Color> &Bend::color() const noexcept
+OptRef<Color> Bend::color() const noexcept
 {
-    return m_color;
+    return m_attributes.get<Color>(BendAttr::color);
 }
 
 void Bend::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    m_attributes.set(BendAttr::color, std::move(value));
 }
 
-const std::optional<YesNo> &Bend::accelerate() const noexcept
+OptRef<YesNo> Bend::accelerate() const noexcept
 {
-    return m_accelerate;
+    return m_attributes.get<YesNo>(BendAttr::accelerate);
 }
 
 void Bend::setAccelerate(std::optional<YesNo> value)
 {
-    m_accelerate = std::move(value);
+    m_attributes.set(BendAttr::accelerate, std::move(value));
 }
 
-const std::optional<TrillBeats> &Bend::beats() const noexcept
+OptRef<TrillBeats> Bend::beats() const noexcept
 {
-    return m_beats;
+    return m_attributes.get<TrillBeats>(BendAttr::beats);
 }
 
 void Bend::setBeats(std::optional<TrillBeats> value)
 {
-    m_beats = std::move(value);
+    m_attributes.set(BendAttr::beats, std::move(value));
 }
 
-const std::optional<Percent> &Bend::firstBeat() const noexcept
+OptRef<Percent> Bend::firstBeat() const noexcept
 {
-    return m_firstBeat;
+    return m_attributes.get<Percent>(BendAttr::firstBeat);
 }
 
 void Bend::setFirstBeat(std::optional<Percent> value)
 {
-    m_firstBeat = std::move(value);
+    m_attributes.set(BendAttr::firstBeat, std::move(value));
 }
 
-const std::optional<Percent> &Bend::lastBeat() const noexcept
+OptRef<Percent> Bend::lastBeat() const noexcept
 {
-    return m_lastBeat;
+    return m_attributes.get<Percent>(BendAttr::lastBeat);
 }
 
 void Bend::setLastBeat(std::optional<Percent> value)
 {
-    m_lastBeat = std::move(value);
+    m_attributes.set(BendAttr::lastBeat, std::move(value));
 }
 
 const Semitones &Bend::bendAlter() const noexcept

@@ -35,15 +35,21 @@ promote-primitives = ["positive_integer", "non_negative_integer"]
 # An optional child element, group or choice is stored behind a pointer
 # (BoxedOptional), because most are absent and many are large. The types
 # listed here are 24 bytes or less, so a pointer and a heap allocation would
-# cost more than holding them in place; they stay std::optional. Check sizes
-# again when a type grows.
+# cost more than holding them in place; they stay std::optional. "stem" is the
+# exception at 48 bytes: most notes have one, so holding it in place saves many
+# allocations for a little more memory. Check sizes again when a type grows.
 inline-types = [
     "bar-style-color", "barre", "cancel", "display-step-octave-group", "double",
     "encoding", "group-barline", "harmonic-choice", "harmonic-choice-2",
     "measure-layout", "metronome-tied", "miscellaneous", "note-type",
-    "numeral-key", "offset", "part-clef", "time-modification",
+    "numeral-key", "offset", "part-clef", "stem", "time-modification",
     "virtual-instrument-data-group-choice",
 ]
+# A class with at least this many optional attributes keeps them in an
+# AttributeSet, which uses memory only for the attributes that are present.
+# The set itself takes some room, so a class with only a few of them keeps a
+# std::optional member for each.
+attribute-set-min = 3
 
 [vars]
 # Freeform, passed verbatim to this target's templates.
@@ -92,6 +98,9 @@ positive_integer     = "int"
 non_negative_integer = "int"
 
 [reserved]
+# The templates name the attribute enumeration of a class {{ident}}Attr.
+type-suffixes = ["Attr"]
+
 # C++ keywords (including alternative tokens) a generated identifier must not be.
 # "small" is also here though it is not a keyword: the Windows SDK's rpcndr.h
 # (pulled in transitively by windows.h) #defines it to `char`, which mangles

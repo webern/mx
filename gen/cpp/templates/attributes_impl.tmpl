@@ -1,3 +1,29 @@
+{{#attribute_set}}
+// The optional attributes of {{ident}}, numbered in schema order.
+enum class {{ident}}Attr : std::uint32_t
+{
+{{#attributes}}
+{{#is_optional}}
+    {{ident}},
+{{/is_optional}}
+{{/attributes}}
+};
+
+bool attributeOps{{ident}}(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
+{
+    switch (static_cast<{{ident}}Attr>(bit))
+    {
+{{#attributes}}
+{{#is_optional}}
+    case {{type.ident}}Attr::{{ident}}:
+        return attributeSlotOp<{{type_ref.ident}}>(op, to, from);
+{{/is_optional}}
+{{/attributes}}
+    }
+    return true;
+}
+
+{{/attribute_set}}
 {{#attributes}}
 {{#is_required}}
 const {{type_ref.ident}} &{{type.ident}}::{{ident}}() const noexcept
@@ -12,6 +38,19 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 
 {{/is_required}}
 {{#is_optional}}
+{{#type.attribute_set}}
+OptRef<{{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
+{
+    return m_attributes.get<{{type_ref.ident}}>({{type.ident}}Attr::{{ident}});
+}
+
+void {{type.ident}}::set{{name.pascal}}(std::optional<{{type_ref.ident}}> value)
+{
+    m_attributes.set({{type.ident}}Attr::{{ident}}, std::move(value));
+}
+
+{{/type.attribute_set}}
+{{^type.attribute_set}}
 const std::optional<{{type_ref.ident}}> &{{type.ident}}::{{ident}}() const noexcept
 {
     return m_{{ident}};
@@ -22,5 +61,6 @@ void {{type.ident}}::set{{name.pascal}}(std::optional<{{type_ref.ident}}> value)
     m_{{ident}} = std::move(value);
 }
 
+{{/type.attribute_set}}
 {{/is_optional}}
 {{/attributes}}
