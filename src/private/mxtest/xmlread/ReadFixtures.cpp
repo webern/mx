@@ -59,6 +59,9 @@
 //     FF FE 00 00   UTF-32LE
 //     00 00 FE FF   UTF-32BE
 //
+// The UTF-32LE mark begins with the two bytes of the UTF-16LE mark. A reader has to look for the longer
+// one first, or it would take UTF-32LE for UTF-16LE with a zero character at the start.
+//
 // An XML declaration is the first line, such as <?xml version="1.0" encoding="ISO-8859-1"?>. It seems
 // circular, because the line has to be read before its encoding is known. It works because an XML file
 // starts with <? and the first four bytes are enough to tell the families apart. 3C 00 3F 00 can only be

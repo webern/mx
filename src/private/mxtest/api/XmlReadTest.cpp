@@ -16,6 +16,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <istream>
@@ -100,7 +102,12 @@ std::string xmlReadDescribe(Result<MusicXml> read, const Diagnostics &diagnostic
     }
     if (!diagnostics.all().empty())
     {
-        return "read, but with diagnostics";
+        std::string out = "read, but with diagnostics:";
+        for (const Diagnostic &diagnostic : diagnostics.all())
+        {
+            out += " " + formatDiagnostic(diagnostic) + ";";
+        }
+        return out;
     }
     return xmlReadDescribe(score.workTitle, score.copyrightType, score.copyright, score.parts.front().name);
 }
@@ -254,8 +261,8 @@ TEST(contractSyntaxErrors, XmlRead)
 
 T_END
 
-// The accident cases hold results that are side effects of how the XML library is written. See
-// XmlReadClass::accident for what to do when a change to mx makes one of them fail.
+// The accident cases hold results that nobody chose. See XmlReadClass::accident for what to do when a change
+// to mx makes one of them fail.
 TEST(accidentText, XmlRead)
 {
     xmlReadCheckFixtures(XmlReadClass::accident, false);
@@ -266,6 +273,55 @@ T_END
 TEST(accidentSyntaxErrors, XmlRead)
 {
     xmlReadCheckFixtures(XmlReadClass::accident, true);
+}
+
+T_END
+
+// A stream that cannot seek is read in chunks, which are put together before the text is parsed. The
+// fixtures are too small to need a second chunk, so this one is about 100 KB, which takes several.
+//
+// The title is 25,000 different characters of four bytes each, so a chunk that is lost, repeated or out of
+// order changes it. It is read four times, with zero to three letters in front. That moves the characters by
+// one byte each time, so that in at least three of the reads each chunk ends inside a character.
+TEST(longTitleFromForwardOnlyStream, XmlRead)
+{
+    std::string characters;
+    for (std::uint32_t codePoint = 0x10000; codePoint < 0x10000 + 25000; ++codePoint)
+    {
+        characters.push_back(static_cast<char>(0xF0 | (codePoint >> 18)));
+        characters.push_back(static_cast<char>(0x80 | ((codePoint >> 12) & 0x3F)));
+        characters.push_back(static_cast<char>(0x80 | ((codePoint >> 6) & 0x3F)));
+        characters.push_back(static_cast<char>(0x80 | (codePoint & 0x3F)));
+    }
+
+    const std::string plain = xmlReadFixtureNamed("plain").bytes;
+    const std::string plainTitle = "<work-title>T</work-title>";
+    const auto titlePosition = plain.find(plainTitle);
+    REQUIRE(titlePosition != std::string::npos);
+
+    for (std::size_t shift = 0; shift < 4; ++shift)
+    {
+        INFO("letters in front: " << shift);
+        const std::string title = std::string(shift, 'x') + characters;
+        std::string bytes = plain;
+        bytes.replace(titlePosition, plainTitle.size(), "<work-title>" + title + "</work-title>");
+
+        XmlReadForwardOnlyBuffer buffer{bytes};
+        std::istream stream{&buffer};
+        auto read = MusicXml::fromStream(stream);
+        INFO((read.ok() ? std::string{"the XML was read"} : formatError(read.error())));
+        REQUIRE(read.ok());
+        const auto score = intoScore(std::move(read).value());
+        REQUIRE(score.ok());
+
+        // The titles are compared outside CHECK, which would print all of both.
+        const std::string &actual = score.value().workTitle;
+        const auto difference = std::mismatch(title.begin(), title.end(), actual.begin(), actual.end());
+        INFO("the titles agree for " << (difference.first - title.begin()) << " bytes");
+        CHECK(title.size() == actual.size());
+        const bool isSame = title == actual;
+        CHECK(isSame);
+    }
 }
 
 T_END

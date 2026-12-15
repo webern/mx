@@ -22,12 +22,12 @@ namespace mxtest
 // Why a result is what it is.
 enum class XmlReadClass
 {
-    // Behavior that callers can rely on: encodings are converted, entities are decoded, line ends are
-    // folded, and broken XML gives a certain error at a certain place.
+    // Behavior that mx means to keep. This includes being lenient with some imperfect files, such as one
+    // that uses an entity it does not declare, or one that declares UTF-16 but is written in UTF-8.
     contract,
 
-    // What happens today with input that is not well-formed XML, or that is not in the encoding it
-    // declares. The result is a side effect of how the XML library is written. It is recorded so that a
+    // A side effect of how the code is written, which nobody chose. The input is usually damaged or
+    // unusual, but it can be good XML that MusicXML has no use for. The result is recorded so that a
     // change to it gets noticed. If a change is an improvement, edit the expectation.
     accident,
 };
