@@ -100,6 +100,11 @@ class AttributeSlots final
         return has(bit) ? slots() + indexOf(bit) : nullptr;
     }
 
+    AttributeSlot *find(std::uint32_t bit) noexcept
+    {
+        return has(bit) ? slots() + indexOf(bit) : nullptr;
+    }
+
     /// Makes room for an attribute that is absent and returns its slot. The
     /// slot is uninitialized: the caller constructs the value in it, and that
     /// must not throw.

@@ -9,15 +9,16 @@
 //
 // The old core exposed attributes as public data members
 // (`attr.hasDefaultX` + `attr.defaultX`) and this header SFINAE-detected
-// them. The new core exposes member functions returning std::optional
-// (`el.defaultX()`, `el.setDefaultX(...)`), so detection is now a C++20
-// requires-expression. The call-site shape is preserved exactly:
+// them. The new core exposes member functions (`el.defaultX()`,
+// `el.setDefaultX(...)`), so detection is now a C++20 requires-expression. A
+// getter returns a std::optional or a core::OptionalRef, which reads the same
+// way. The call-site shape is preserved exactly:
 //
 //   if (checkHasDefaultX<T>(&el)) { x = checkDefaultX<T>(&el); }
 //   lookForAndSetHasDefaultX(true, &el);
 //   lookForAndSetDefaultX(1.0, &el);
 //
-// Semantics under std::optional (presence and value are one):
+// Semantics (presence and value are one):
 // - checkHas<Field>: true iff the element has the field and it is engaged.
 // - check<Field>: the value when engaged; the default otherwise.
 // - lookForAndSetHas<Field>(true): engages the field with its natural zero

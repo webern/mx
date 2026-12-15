@@ -156,19 +156,27 @@ template <typename Attr, auto Ops> class AttributeSet final
         return slot ? OptionalRef<T>{&attributeSlotValue<T>(*slot)} : OptionalRef<T>{};
     }
 
-    /// Sets the attribute, or removes it when `value` is empty.
+    /// Sets the attribute, or removes it when `value` is empty. If this throws,
+    /// the set is as it was before.
     template <typename T> void set(Attr attr, std::optional<T> value)
     {
+        static_assert(std::is_nothrow_move_constructible_v<T> && std::is_nothrow_move_assignable_v<T>);
         const std::uint32_t bit = static_cast<std::uint32_t>(attr);
-        m_slots.erase(bit, Ops);
         if (!value)
         {
+            m_slots.erase(bit, Ops);
+            return;
+        }
+        // A value that is already there is replaced where it is. The other
+        // slots do not move, and nothing is allocated.
+        if (AttributeSlot *const present = m_slots.find(bit))
+        {
+            attributeSlotValue<T>(*present) = std::move(*value);
             return;
         }
         // Anything that can throw happens before the slot is marked as used.
         if constexpr (kAttributeInPlace<T>)
         {
-            static_assert(std::is_nothrow_move_constructible_v<T>);
             AttributeSlot *const slot = m_slots.insert(bit, Ops);
             ::new (static_cast<void *>(slot->bytes)) T(std::move(*value));
         }

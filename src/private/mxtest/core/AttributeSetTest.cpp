@@ -20,6 +20,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 using namespace mx::core;
 
@@ -265,18 +266,66 @@ TEST(SettingAgainReplacesTheValue, AttributeSet)
     CHECK(attributeSetTestReads(set, AttributeSetTestAttr::counted, true));
 }
 
+TEST(OverwriteLeavesTheOtherAttributesAlone, AttributeSet)
+{
+    // With all five attributes the slots are on the heap. With two they are
+    // inline.
+    for (const bool onHeap : {true, false})
+    {
+        AttributeSetTestSet set = attributeSetTestFull();
+        if (!onHeap)
+        {
+            attributeSetTestRemove(set, AttributeSetTestAttr::color);
+            attributeSetTestRemove(set, AttributeSetTestAttr::tenths);
+            attributeSetTestRemove(set, AttributeSetTestAttr::counted);
+        }
+        const AttributeSetTestSet before{set};
+        const Decimal *const decimal = &set.get<Decimal>(AttributeSetTestAttr::decimal).value();
+        const FontFamily *const family = &set.get<FontFamily>(AttributeSetTestAttr::family).value();
+
+        // The addresses show that the slots were not moved.
+        set.set(AttributeSetTestAttr::decimal, std::optional<Decimal>{Decimal::parse("+2.500")});
+        CHECK(&set.get<Decimal>(AttributeSetTestAttr::decimal).value() == decimal);
+        CHECK_EQUAL(std::string{"+2.500"}, decimal->toString());
+        CHECK(&set.get<FontFamily>(AttributeSetTestAttr::family).value() == family);
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::family, true));
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::color, onHeap));
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::tenths, onHeap));
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::counted, onHeap));
+
+        attributeSetTestAdd(set, AttributeSetTestAttr::decimal);
+        set.set(AttributeSetTestAttr::family, std::optional<FontFamily>{FontFamily{{"Opus"}}});
+        CHECK_EQUAL(std::string{"Opus"}, set.get<FontFamily>(AttributeSetTestAttr::family)->toString());
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::decimal, true));
+        CHECK(&set.get<Decimal>(AttributeSetTestAttr::decimal).value() == decimal);
+
+        attributeSetTestAdd(set, AttributeSetTestAttr::family);
+        CHECK(set == before);
+    }
+}
+
 TEST(CopyAndMoveAreValues, AttributeSet)
 {
-    // Each count of attributes, from none to all, inline and on the heap.
-    for (auto end = kAttributeSetTestAttrs.begin();; ++end)
+    // Every combination of the attributes, so that each kind of value is
+    // copied and moved both inline and on the heap.
+    const std::uint32_t combinations = std::uint32_t{1} << kAttributeSetTestAttrs.size();
+    for (std::uint32_t combination = 0; combination < combinations; ++combination)
     {
-        AttributeSetTestSet original;
-        for (auto it = kAttributeSetTestAttrs.begin(); it != end; ++it)
+        std::vector<AttributeSetTestAttr> attrs;
+        for (std::uint32_t i = 0; i < kAttributeSetTestAttrs.size(); ++i)
         {
-            attributeSetTestAdd(original, *it);
+            if ((combination & (std::uint32_t{1} << i)) != 0)
+            {
+                attrs.push_back(kAttributeSetTestAttrs[i]);
+            }
+        }
+        AttributeSetTestSet original;
+        for (const AttributeSetTestAttr attr : attrs)
+        {
+            attributeSetTestAdd(original, attr);
         }
         const auto holds = [&](const AttributeSetTestSet &set) {
-            return attributeSetTestHolds(set, kAttributeSetTestAttrs.begin(), end);
+            return attributeSetTestHolds(set, attrs.begin(), attrs.end());
         };
 
         AttributeSetTestSet copy{original};
@@ -307,11 +356,6 @@ TEST(CopyAndMoveAreValues, AttributeSet)
         changed.set(AttributeSetTestAttr::family, std::optional<FontFamily>{FontFamily{{"Opus"}}});
         CHECK(holds(original));
         CHECK(changed != original);
-
-        if (end == kAttributeSetTestAttrs.end())
-        {
-            break;
-        }
     }
 }
 
