@@ -377,12 +377,12 @@ void Note::setTimeModification(std::optional<TimeModification> value)
     m_timeModification = std::move(value);
 }
 
-const BoxedOptional<Stem> &Note::stem() const noexcept
+const std::optional<Stem> &Note::stem() const noexcept
 {
     return m_stem;
 }
 
-void Note::setStem(BoxedOptional<Stem> value)
+void Note::setStem(std::optional<Stem> value)
 {
     m_stem = std::move(value);
 }

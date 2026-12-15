@@ -137,8 +137,8 @@ class Note final
     void setAccidental(BoxedOptional<Accidental> value);
     const std::optional<TimeModification> &timeModification() const noexcept;
     void setTimeModification(std::optional<TimeModification> value);
-    const BoxedOptional<Stem> &stem() const noexcept;
-    void setStem(BoxedOptional<Stem> value);
+    const std::optional<Stem> &stem() const noexcept;
+    void setStem(std::optional<Stem> value);
     const BoxedOptional<Notehead> &notehead() const noexcept;
     void setNotehead(BoxedOptional<Notehead> value);
     const BoxedOptional<NoteheadText> &noteheadText() const noexcept;
@@ -171,7 +171,7 @@ class Note final
     std::vector<EmptyPlacement> m_dot;
     BoxedOptional<Accidental> m_accidental;
     std::optional<TimeModification> m_timeModification;
-    BoxedOptional<Stem> m_stem;
+    std::optional<Stem> m_stem;
     BoxedOptional<Notehead> m_notehead;
     BoxedOptional<NoteheadText> m_noteheadText;
     std::optional<PositiveInteger> m_staff;
