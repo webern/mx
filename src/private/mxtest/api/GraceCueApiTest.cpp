@@ -274,7 +274,7 @@ TEST(cueNoteWithTieOpens, GraceCue)
     const auto &diagnostic = diagnostics.all().front();
     CHECK(Severity::warning == diagnostic.severity);
     CHECK(DiagnosticCode::droppedData == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/tie"}, diagnostic.location.xmlPath);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/tie[1]"}, diagnostic.location.xmlPath);
     CHECK_EQUAL(std::string{"element <tie> is not allowed here and was skipped"}, diagnostic.message);
 
     const auto score = getScore(document.value());

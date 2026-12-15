@@ -44,6 +44,14 @@ struct Location
 {
     // The path through the XML elements to where the error is, e.g.
     // /score-partwise/part[1]/measure[3]/note[2]
+    //
+    // Every element below the first one has a number in brackets, even when
+    // it is the only one of its kind. The number counts elements with the same
+    // name inside the same parent, starting from 1. So measure[3] is the third
+    // measure written in the part, whatever its measure number is, and its
+    // measureIndex would be 2. note[2] is the second <note> in the measure.
+    // MusicXML also uses <note> for rests and for each note of a chord, so
+    // those are counted too.
     std::string xmlPath;
 
     // Zero-based positions in the score. -1 means mx does not know.

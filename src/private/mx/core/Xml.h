@@ -59,8 +59,13 @@ void writeTextElement(xml::Node parent, const char *tag, std::string_view text);
 
 void setText(xml::Node el, std::string_view text);
 
-/// The slash path of a node for error messages, with 1-based ordinals among
-/// same-name siblings: /score-partwise/part[1]/measure[3]/note[2].
+/// The path of an element for errors and diagnostics, for example
+/// /score-partwise/part[1]/measure[3]/note[2]. Every element below the root
+/// has an index, even when it is the only one with its name. The index is 1
+/// plus the number of earlier sibling elements with the same name, so a path
+/// does not depend on what comes after the element. Names are compared and
+/// printed as the document spells them, including any prefix. The path of a
+/// node that is not an element is "/".
 std::string nodePath(xml::Node node);
 
 // Error throwers for the generated parsers (internal throw, converted to

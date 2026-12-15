@@ -150,33 +150,22 @@ std::string nodePath(xml::Node node)
     std::string path;
     for (xml::Node n = node; n && n.type() == xml::NodeType::element; n = n.parent())
     {
-        int ordinal = 1;
-        bool repeated = false;
-        for (xml::Node s = n.previousSibling(); s; s = s.previousSibling())
-        {
-            if (s.type() == xml::NodeType::element && std::string_view{s.name()} == n.name())
-            {
-                ++ordinal;
-                repeated = true;
-            }
-        }
-        if (!repeated)
-        {
-            for (xml::Node s = n.nextSibling(); s; s = s.nextSibling())
-            {
-                if (s.type() == xml::NodeType::element && std::string_view{s.name()} == n.name())
-                {
-                    repeated = true;
-                    break;
-                }
-            }
-        }
         std::string segment = "/";
         segment += n.name();
-        if (repeated)
+        const xml::Node parent = n.parent();
+        const bool isRoot = !parent || parent.type() != xml::NodeType::element;
+        if (!isRoot)
         {
+            int index = 1;
+            for (xml::Node s = previousElement(n); s; s = previousElement(s))
+            {
+                if (cursorIs(s, n.name()))
+                {
+                    ++index;
+                }
+            }
             segment += "[";
-            segment += formatInt(ordinal);
+            segment += formatInt(index);
             segment += "]";
         }
         path.insert(0, segment);

@@ -79,10 +79,10 @@ TEST(ReportsDuplicateId, IdIntegrity)
                                                                "<part id=\"P1\"><measure number=\"1\"/></part>"));
     CHECK_EQUAL(std::size_t{1}, diagnostics.size());
     CHECK(diagnostics.at(0).code == DiagnosticCode::duplicateId);
-    CHECK_EQUAL(std::string{"/score-partwise/part-list/score-part[2]"}, diagnostics.at(0).path);
-    CHECK(idIntegrityContains(diagnostics.at(0).message, "duplicate ID \"P1\""));
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, diagnostics.at(0).path);
     // The message names the element that got there first.
-    CHECK(idIntegrityContains(diagnostics.at(0).message, "score-part[1]"));
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; /score-partwise/part-list[1]/score-part[1] already uses it"},
+                diagnostics.at(0).message);
 }
 
 TEST(ReportsDuplicateAcrossElementKinds, IdIntegrity)
@@ -92,7 +92,7 @@ TEST(ReportsDuplicateAcrossElementKinds, IdIntegrity)
         idIntegrityScore(idIntegrityScorePart("P1"), "<part id=\"P1\"><measure id=\"P1\" number=\"1\"/></part>"));
     CHECK_EQUAL(std::size_t{1}, diagnostics.size());
     CHECK(diagnostics.at(0).code == DiagnosticCode::duplicateId);
-    CHECK(idIntegrityContains(diagnostics.at(0).path, "measure"));
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]"}, diagnostics.at(0).path);
 }
 
 TEST(ReportsCollisionMadeByRepair, IdIntegrity)
@@ -113,7 +113,7 @@ TEST(ReportsDanglingReference, IdIntegrity)
         idIntegrityScore(idIntegrityScorePart("P1"), "<part id=\"P9\"><measure number=\"1\"/></part>"));
     CHECK_EQUAL(std::size_t{1}, diagnostics.size());
     CHECK(diagnostics.at(0).code == DiagnosticCode::danglingIdReference);
-    CHECK_EQUAL(std::string{"/score-partwise/part"}, diagnostics.at(0).path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, diagnostics.at(0).path);
     CHECK(idIntegrityContains(diagnostics.at(0).message, "does not match an ID in the document"));
 }
 
@@ -157,6 +157,7 @@ TEST(WriteRenamesDuplicate, IdIntegrity)
                                                              "<part id=\"P1\"><measure number=\"1\"/></part>"));
     CHECK_EQUAL(std::size_t{1}, repaired.diagnostics.size());
     CHECK(repaired.diagnostics.at(0).code == DiagnosticCode::duplicateId);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, repaired.diagnostics.at(0).path);
     CHECK(idIntegrityContains(repaired.diagnostics.at(0).message, "renamed to \"P1-2\""));
     CHECK(idIntegrityContains(repaired.xml, "<score-part id=\"P1\">"));
     CHECK(idIntegrityContains(repaired.xml, "<score-part id=\"P1-2\">"));
@@ -180,6 +181,7 @@ TEST(WriteReportsDanglingReferenceWithoutChangingIt, IdIntegrity)
         idIntegrityScore(idIntegrityScorePart("P1"), "<part id=\"P9\"><measure number=\"1\"/></part>"));
     CHECK_EQUAL(std::size_t{1}, repaired.diagnostics.size());
     CHECK(repaired.diagnostics.at(0).code == DiagnosticCode::danglingIdReference);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, repaired.diagnostics.at(0).path);
     CHECK(idIntegrityContains(repaired.xml, "<part id=\"P9\">"));
 }
 
