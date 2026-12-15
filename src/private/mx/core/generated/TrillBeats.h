@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
 #include "mx/core/Lexical.h"
 
@@ -47,5 +48,9 @@ class TrillBeats final
   private:
     Decimal m_value{};
 };
+
+/// The only member is a Decimal, so this can be moved as a Decimal can.
+template <> inline constexpr bool kAttributeRelocatable<TrillBeats> = true;
+static_assert(kAttributeInPlace<TrillBeats>);
 
 } // namespace mx::core
