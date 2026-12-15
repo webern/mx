@@ -93,7 +93,7 @@ bool attributeOpsFormattedTextID(AttributeSlotOp op, std::uint32_t bit, Attribut
     return true;
 }
 
-OptionalRef<Language> FormattedTextID::xmlLang() const noexcept
+OptRef<Language> FormattedTextID::xmlLang() const noexcept
 {
     return m_attributes.get<Language>(FormattedTextIDAttr::xmlLang);
 }
@@ -103,7 +103,7 @@ void FormattedTextID::setXMLLang(std::optional<Language> value)
     m_attributes.set(FormattedTextIDAttr::xmlLang, std::move(value));
 }
 
-OptionalRef<XMLSpace> FormattedTextID::xmlSpace() const noexcept
+OptRef<XMLSpace> FormattedTextID::xmlSpace() const noexcept
 {
     return m_attributes.get<XMLSpace>(FormattedTextIDAttr::xmlSpace);
 }
@@ -113,7 +113,7 @@ void FormattedTextID::setXMLSpace(std::optional<XMLSpace> value)
     m_attributes.set(FormattedTextIDAttr::xmlSpace, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> FormattedTextID::justify() const noexcept
+OptRef<LeftCenterRight> FormattedTextID::justify() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(FormattedTextIDAttr::justify);
 }
@@ -123,7 +123,7 @@ void FormattedTextID::setJustify(std::optional<LeftCenterRight> value)
     m_attributes.set(FormattedTextIDAttr::justify, std::move(value));
 }
 
-OptionalRef<Tenths> FormattedTextID::defaultX() const noexcept
+OptRef<Tenths> FormattedTextID::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(FormattedTextIDAttr::defaultX);
 }
@@ -133,7 +133,7 @@ void FormattedTextID::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(FormattedTextIDAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> FormattedTextID::defaultY() const noexcept
+OptRef<Tenths> FormattedTextID::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(FormattedTextIDAttr::defaultY);
 }
@@ -143,7 +143,7 @@ void FormattedTextID::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(FormattedTextIDAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> FormattedTextID::relativeX() const noexcept
+OptRef<Tenths> FormattedTextID::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(FormattedTextIDAttr::relativeX);
 }
@@ -153,7 +153,7 @@ void FormattedTextID::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(FormattedTextIDAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> FormattedTextID::relativeY() const noexcept
+OptRef<Tenths> FormattedTextID::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(FormattedTextIDAttr::relativeY);
 }
@@ -163,7 +163,7 @@ void FormattedTextID::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(FormattedTextIDAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> FormattedTextID::fontFamily() const noexcept
+OptRef<FontFamily> FormattedTextID::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(FormattedTextIDAttr::fontFamily);
 }
@@ -173,7 +173,7 @@ void FormattedTextID::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(FormattedTextIDAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> FormattedTextID::fontStyle() const noexcept
+OptRef<FontStyle> FormattedTextID::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(FormattedTextIDAttr::fontStyle);
 }
@@ -183,7 +183,7 @@ void FormattedTextID::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(FormattedTextIDAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> FormattedTextID::fontSize() const noexcept
+OptRef<FontSize> FormattedTextID::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(FormattedTextIDAttr::fontSize);
 }
@@ -193,7 +193,7 @@ void FormattedTextID::setFontSize(std::optional<FontSize> value)
     m_attributes.set(FormattedTextIDAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> FormattedTextID::fontWeight() const noexcept
+OptRef<FontWeight> FormattedTextID::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(FormattedTextIDAttr::fontWeight);
 }
@@ -203,7 +203,7 @@ void FormattedTextID::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(FormattedTextIDAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> FormattedTextID::color() const noexcept
+OptRef<Color> FormattedTextID::color() const noexcept
 {
     return m_attributes.get<Color>(FormattedTextIDAttr::color);
 }
@@ -213,7 +213,7 @@ void FormattedTextID::setColor(std::optional<Color> value)
     m_attributes.set(FormattedTextIDAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> FormattedTextID::halign() const noexcept
+OptRef<LeftCenterRight> FormattedTextID::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(FormattedTextIDAttr::halign);
 }
@@ -223,7 +223,7 @@ void FormattedTextID::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(FormattedTextIDAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> FormattedTextID::valign() const noexcept
+OptRef<Valign> FormattedTextID::valign() const noexcept
 {
     return m_attributes.get<Valign>(FormattedTextIDAttr::valign);
 }
@@ -233,7 +233,7 @@ void FormattedTextID::setValign(std::optional<Valign> value)
     m_attributes.set(FormattedTextIDAttr::valign, std::move(value));
 }
 
-OptionalRef<NumberOfLines> FormattedTextID::underline() const noexcept
+OptRef<NumberOfLines> FormattedTextID::underline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(FormattedTextIDAttr::underline);
 }
@@ -243,7 +243,7 @@ void FormattedTextID::setUnderline(std::optional<NumberOfLines> value)
     m_attributes.set(FormattedTextIDAttr::underline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> FormattedTextID::overline() const noexcept
+OptRef<NumberOfLines> FormattedTextID::overline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(FormattedTextIDAttr::overline);
 }
@@ -253,7 +253,7 @@ void FormattedTextID::setOverline(std::optional<NumberOfLines> value)
     m_attributes.set(FormattedTextIDAttr::overline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> FormattedTextID::lineThrough() const noexcept
+OptRef<NumberOfLines> FormattedTextID::lineThrough() const noexcept
 {
     return m_attributes.get<NumberOfLines>(FormattedTextIDAttr::lineThrough);
 }
@@ -263,7 +263,7 @@ void FormattedTextID::setLineThrough(std::optional<NumberOfLines> value)
     m_attributes.set(FormattedTextIDAttr::lineThrough, std::move(value));
 }
 
-OptionalRef<RotationDegrees> FormattedTextID::rotation() const noexcept
+OptRef<RotationDegrees> FormattedTextID::rotation() const noexcept
 {
     return m_attributes.get<RotationDegrees>(FormattedTextIDAttr::rotation);
 }
@@ -273,7 +273,7 @@ void FormattedTextID::setRotation(std::optional<RotationDegrees> value)
     m_attributes.set(FormattedTextIDAttr::rotation, std::move(value));
 }
 
-OptionalRef<NumberOrNormal> FormattedTextID::letterSpacing() const noexcept
+OptRef<NumberOrNormal> FormattedTextID::letterSpacing() const noexcept
 {
     return m_attributes.get<NumberOrNormal>(FormattedTextIDAttr::letterSpacing);
 }
@@ -283,7 +283,7 @@ void FormattedTextID::setLetterSpacing(std::optional<NumberOrNormal> value)
     m_attributes.set(FormattedTextIDAttr::letterSpacing, std::move(value));
 }
 
-OptionalRef<NumberOrNormal> FormattedTextID::lineHeight() const noexcept
+OptRef<NumberOrNormal> FormattedTextID::lineHeight() const noexcept
 {
     return m_attributes.get<NumberOrNormal>(FormattedTextIDAttr::lineHeight);
 }
@@ -293,7 +293,7 @@ void FormattedTextID::setLineHeight(std::optional<NumberOrNormal> value)
     m_attributes.set(FormattedTextIDAttr::lineHeight, std::move(value));
 }
 
-OptionalRef<TextDirection> FormattedTextID::dir() const noexcept
+OptRef<TextDirection> FormattedTextID::dir() const noexcept
 {
     return m_attributes.get<TextDirection>(FormattedTextIDAttr::dir);
 }
@@ -303,7 +303,7 @@ void FormattedTextID::setDir(std::optional<TextDirection> value)
     m_attributes.set(FormattedTextIDAttr::dir, std::move(value));
 }
 
-OptionalRef<EnclosureShape> FormattedTextID::enclosure() const noexcept
+OptRef<EnclosureShape> FormattedTextID::enclosure() const noexcept
 {
     return m_attributes.get<EnclosureShape>(FormattedTextIDAttr::enclosure);
 }
@@ -313,7 +313,7 @@ void FormattedTextID::setEnclosure(std::optional<EnclosureShape> value)
     m_attributes.set(FormattedTextIDAttr::enclosure, std::move(value));
 }
 
-OptionalRef<Token> FormattedTextID::id() const noexcept
+OptRef<Token> FormattedTextID::id() const noexcept
 {
     return m_attributes.get<Token>(FormattedTextIDAttr::id);
 }

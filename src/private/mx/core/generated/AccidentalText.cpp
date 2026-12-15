@@ -93,7 +93,7 @@ bool attributeOpsAccidentalText(AttributeSlotOp op, std::uint32_t bit, Attribute
     return true;
 }
 
-OptionalRef<SmuflAccidentalGlyphName> AccidentalText::smufl() const noexcept
+OptRef<SmuflAccidentalGlyphName> AccidentalText::smufl() const noexcept
 {
     return m_attributes.get<SmuflAccidentalGlyphName>(AccidentalTextAttr::smufl);
 }
@@ -103,7 +103,7 @@ void AccidentalText::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
     m_attributes.set(AccidentalTextAttr::smufl, std::move(value));
 }
 
-OptionalRef<Language> AccidentalText::xmlLang() const noexcept
+OptRef<Language> AccidentalText::xmlLang() const noexcept
 {
     return m_attributes.get<Language>(AccidentalTextAttr::xmlLang);
 }
@@ -113,7 +113,7 @@ void AccidentalText::setXMLLang(std::optional<Language> value)
     m_attributes.set(AccidentalTextAttr::xmlLang, std::move(value));
 }
 
-OptionalRef<XMLSpace> AccidentalText::xmlSpace() const noexcept
+OptRef<XMLSpace> AccidentalText::xmlSpace() const noexcept
 {
     return m_attributes.get<XMLSpace>(AccidentalTextAttr::xmlSpace);
 }
@@ -123,7 +123,7 @@ void AccidentalText::setXMLSpace(std::optional<XMLSpace> value)
     m_attributes.set(AccidentalTextAttr::xmlSpace, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> AccidentalText::justify() const noexcept
+OptRef<LeftCenterRight> AccidentalText::justify() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(AccidentalTextAttr::justify);
 }
@@ -133,7 +133,7 @@ void AccidentalText::setJustify(std::optional<LeftCenterRight> value)
     m_attributes.set(AccidentalTextAttr::justify, std::move(value));
 }
 
-OptionalRef<Tenths> AccidentalText::defaultX() const noexcept
+OptRef<Tenths> AccidentalText::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(AccidentalTextAttr::defaultX);
 }
@@ -143,7 +143,7 @@ void AccidentalText::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(AccidentalTextAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> AccidentalText::defaultY() const noexcept
+OptRef<Tenths> AccidentalText::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(AccidentalTextAttr::defaultY);
 }
@@ -153,7 +153,7 @@ void AccidentalText::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(AccidentalTextAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> AccidentalText::relativeX() const noexcept
+OptRef<Tenths> AccidentalText::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(AccidentalTextAttr::relativeX);
 }
@@ -163,7 +163,7 @@ void AccidentalText::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(AccidentalTextAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> AccidentalText::relativeY() const noexcept
+OptRef<Tenths> AccidentalText::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(AccidentalTextAttr::relativeY);
 }
@@ -173,7 +173,7 @@ void AccidentalText::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(AccidentalTextAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> AccidentalText::fontFamily() const noexcept
+OptRef<FontFamily> AccidentalText::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(AccidentalTextAttr::fontFamily);
 }
@@ -183,7 +183,7 @@ void AccidentalText::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(AccidentalTextAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> AccidentalText::fontStyle() const noexcept
+OptRef<FontStyle> AccidentalText::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(AccidentalTextAttr::fontStyle);
 }
@@ -193,7 +193,7 @@ void AccidentalText::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(AccidentalTextAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> AccidentalText::fontSize() const noexcept
+OptRef<FontSize> AccidentalText::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(AccidentalTextAttr::fontSize);
 }
@@ -203,7 +203,7 @@ void AccidentalText::setFontSize(std::optional<FontSize> value)
     m_attributes.set(AccidentalTextAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> AccidentalText::fontWeight() const noexcept
+OptRef<FontWeight> AccidentalText::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(AccidentalTextAttr::fontWeight);
 }
@@ -213,7 +213,7 @@ void AccidentalText::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(AccidentalTextAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> AccidentalText::color() const noexcept
+OptRef<Color> AccidentalText::color() const noexcept
 {
     return m_attributes.get<Color>(AccidentalTextAttr::color);
 }
@@ -223,7 +223,7 @@ void AccidentalText::setColor(std::optional<Color> value)
     m_attributes.set(AccidentalTextAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> AccidentalText::halign() const noexcept
+OptRef<LeftCenterRight> AccidentalText::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(AccidentalTextAttr::halign);
 }
@@ -233,7 +233,7 @@ void AccidentalText::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(AccidentalTextAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> AccidentalText::valign() const noexcept
+OptRef<Valign> AccidentalText::valign() const noexcept
 {
     return m_attributes.get<Valign>(AccidentalTextAttr::valign);
 }
@@ -243,7 +243,7 @@ void AccidentalText::setValign(std::optional<Valign> value)
     m_attributes.set(AccidentalTextAttr::valign, std::move(value));
 }
 
-OptionalRef<NumberOfLines> AccidentalText::underline() const noexcept
+OptRef<NumberOfLines> AccidentalText::underline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(AccidentalTextAttr::underline);
 }
@@ -253,7 +253,7 @@ void AccidentalText::setUnderline(std::optional<NumberOfLines> value)
     m_attributes.set(AccidentalTextAttr::underline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> AccidentalText::overline() const noexcept
+OptRef<NumberOfLines> AccidentalText::overline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(AccidentalTextAttr::overline);
 }
@@ -263,7 +263,7 @@ void AccidentalText::setOverline(std::optional<NumberOfLines> value)
     m_attributes.set(AccidentalTextAttr::overline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> AccidentalText::lineThrough() const noexcept
+OptRef<NumberOfLines> AccidentalText::lineThrough() const noexcept
 {
     return m_attributes.get<NumberOfLines>(AccidentalTextAttr::lineThrough);
 }
@@ -273,7 +273,7 @@ void AccidentalText::setLineThrough(std::optional<NumberOfLines> value)
     m_attributes.set(AccidentalTextAttr::lineThrough, std::move(value));
 }
 
-OptionalRef<RotationDegrees> AccidentalText::rotation() const noexcept
+OptRef<RotationDegrees> AccidentalText::rotation() const noexcept
 {
     return m_attributes.get<RotationDegrees>(AccidentalTextAttr::rotation);
 }
@@ -283,7 +283,7 @@ void AccidentalText::setRotation(std::optional<RotationDegrees> value)
     m_attributes.set(AccidentalTextAttr::rotation, std::move(value));
 }
 
-OptionalRef<NumberOrNormal> AccidentalText::letterSpacing() const noexcept
+OptRef<NumberOrNormal> AccidentalText::letterSpacing() const noexcept
 {
     return m_attributes.get<NumberOrNormal>(AccidentalTextAttr::letterSpacing);
 }
@@ -293,7 +293,7 @@ void AccidentalText::setLetterSpacing(std::optional<NumberOrNormal> value)
     m_attributes.set(AccidentalTextAttr::letterSpacing, std::move(value));
 }
 
-OptionalRef<NumberOrNormal> AccidentalText::lineHeight() const noexcept
+OptRef<NumberOrNormal> AccidentalText::lineHeight() const noexcept
 {
     return m_attributes.get<NumberOrNormal>(AccidentalTextAttr::lineHeight);
 }
@@ -303,7 +303,7 @@ void AccidentalText::setLineHeight(std::optional<NumberOrNormal> value)
     m_attributes.set(AccidentalTextAttr::lineHeight, std::move(value));
 }
 
-OptionalRef<TextDirection> AccidentalText::dir() const noexcept
+OptRef<TextDirection> AccidentalText::dir() const noexcept
 {
     return m_attributes.get<TextDirection>(AccidentalTextAttr::dir);
 }
@@ -313,7 +313,7 @@ void AccidentalText::setDir(std::optional<TextDirection> value)
     m_attributes.set(AccidentalTextAttr::dir, std::move(value));
 }
 
-OptionalRef<EnclosureShape> AccidentalText::enclosure() const noexcept
+OptRef<EnclosureShape> AccidentalText::enclosure() const noexcept
 {
     return m_attributes.get<EnclosureShape>(AccidentalTextAttr::enclosure);
 }

@@ -37,11 +37,11 @@ class Sync final
   public:
     const SyncType &type() const noexcept;
     void setType(SyncType value);
-    OptionalRef<Milliseconds> latency() const noexcept;
+    OptRef<Milliseconds> latency() const noexcept;
     void setLatency(std::optional<Milliseconds> value);
-    OptionalRef<Token> player() const noexcept;
+    OptRef<Token> player() const noexcept;
     void setPlayer(std::optional<Token> value);
-    OptionalRef<TimeOnly> timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept;
     void setTimeOnly(std::optional<TimeOnly> value);
     bool operator==(const Sync &other) const = default;
 

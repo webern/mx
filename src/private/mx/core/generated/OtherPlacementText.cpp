@@ -57,7 +57,7 @@ bool attributeOpsOtherPlacementText(AttributeSlotOp op, std::uint32_t bit, Attri
     return true;
 }
 
-OptionalRef<Tenths> OtherPlacementText::defaultX() const noexcept
+OptRef<Tenths> OtherPlacementText::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherPlacementTextAttr::defaultX);
 }
@@ -67,7 +67,7 @@ void OtherPlacementText::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(OtherPlacementTextAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherPlacementText::defaultY() const noexcept
+OptRef<Tenths> OtherPlacementText::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherPlacementTextAttr::defaultY);
 }
@@ -77,7 +77,7 @@ void OtherPlacementText::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(OtherPlacementTextAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> OtherPlacementText::relativeX() const noexcept
+OptRef<Tenths> OtherPlacementText::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherPlacementTextAttr::relativeX);
 }
@@ -87,7 +87,7 @@ void OtherPlacementText::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(OtherPlacementTextAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherPlacementText::relativeY() const noexcept
+OptRef<Tenths> OtherPlacementText::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherPlacementTextAttr::relativeY);
 }
@@ -97,7 +97,7 @@ void OtherPlacementText::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(OtherPlacementTextAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> OtherPlacementText::fontFamily() const noexcept
+OptRef<FontFamily> OtherPlacementText::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(OtherPlacementTextAttr::fontFamily);
 }
@@ -107,7 +107,7 @@ void OtherPlacementText::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(OtherPlacementTextAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> OtherPlacementText::fontStyle() const noexcept
+OptRef<FontStyle> OtherPlacementText::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(OtherPlacementTextAttr::fontStyle);
 }
@@ -117,7 +117,7 @@ void OtherPlacementText::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(OtherPlacementTextAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> OtherPlacementText::fontSize() const noexcept
+OptRef<FontSize> OtherPlacementText::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(OtherPlacementTextAttr::fontSize);
 }
@@ -127,7 +127,7 @@ void OtherPlacementText::setFontSize(std::optional<FontSize> value)
     m_attributes.set(OtherPlacementTextAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> OtherPlacementText::fontWeight() const noexcept
+OptRef<FontWeight> OtherPlacementText::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(OtherPlacementTextAttr::fontWeight);
 }
@@ -137,7 +137,7 @@ void OtherPlacementText::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(OtherPlacementTextAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> OtherPlacementText::color() const noexcept
+OptRef<Color> OtherPlacementText::color() const noexcept
 {
     return m_attributes.get<Color>(OtherPlacementTextAttr::color);
 }
@@ -147,7 +147,7 @@ void OtherPlacementText::setColor(std::optional<Color> value)
     m_attributes.set(OtherPlacementTextAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> OtherPlacementText::placement() const noexcept
+OptRef<AboveBelow> OtherPlacementText::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(OtherPlacementTextAttr::placement);
 }
@@ -157,7 +157,7 @@ void OtherPlacementText::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(OtherPlacementTextAttr::placement, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> OtherPlacementText::smufl() const noexcept
+OptRef<SmuflGlyphName> OtherPlacementText::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(OtherPlacementTextAttr::smufl);
 }

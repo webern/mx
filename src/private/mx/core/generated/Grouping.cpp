@@ -43,7 +43,7 @@ void Grouping::setType(StartStopSingle value)
     m_type = std::move(value);
 }
 
-OptionalRef<std::string> Grouping::number() const noexcept
+OptRef<std::string> Grouping::number() const noexcept
 {
     return m_attributes.get<std::string>(GroupingAttr::number);
 }
@@ -53,7 +53,7 @@ void Grouping::setNumber(std::optional<std::string> value)
     m_attributes.set(GroupingAttr::number, std::move(value));
 }
 
-OptionalRef<std::string> Grouping::memberOf() const noexcept
+OptRef<std::string> Grouping::memberOf() const noexcept
 {
     return m_attributes.get<std::string>(GroupingAttr::memberOf);
 }
@@ -63,7 +63,7 @@ void Grouping::setMemberOf(std::optional<std::string> value)
     m_attributes.set(GroupingAttr::memberOf, std::move(value));
 }
 
-OptionalRef<Token> Grouping::id() const noexcept
+OptRef<Token> Grouping::id() const noexcept
 {
     return m_attributes.get<Token>(GroupingAttr::id);
 }

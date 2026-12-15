@@ -57,7 +57,7 @@ bool attributeOpsFermata(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<UprightInverted> Fermata::type() const noexcept
+OptRef<UprightInverted> Fermata::type() const noexcept
 {
     return m_attributes.get<UprightInverted>(FermataAttr::type);
 }
@@ -67,7 +67,7 @@ void Fermata::setType(std::optional<UprightInverted> value)
     m_attributes.set(FermataAttr::type, std::move(value));
 }
 
-OptionalRef<Tenths> Fermata::defaultX() const noexcept
+OptRef<Tenths> Fermata::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(FermataAttr::defaultX);
 }
@@ -77,7 +77,7 @@ void Fermata::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(FermataAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Fermata::defaultY() const noexcept
+OptRef<Tenths> Fermata::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(FermataAttr::defaultY);
 }
@@ -87,7 +87,7 @@ void Fermata::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(FermataAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Fermata::relativeX() const noexcept
+OptRef<Tenths> Fermata::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(FermataAttr::relativeX);
 }
@@ -97,7 +97,7 @@ void Fermata::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(FermataAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Fermata::relativeY() const noexcept
+OptRef<Tenths> Fermata::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(FermataAttr::relativeY);
 }
@@ -107,7 +107,7 @@ void Fermata::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(FermataAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Fermata::fontFamily() const noexcept
+OptRef<FontFamily> Fermata::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(FermataAttr::fontFamily);
 }
@@ -117,7 +117,7 @@ void Fermata::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(FermataAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Fermata::fontStyle() const noexcept
+OptRef<FontStyle> Fermata::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(FermataAttr::fontStyle);
 }
@@ -127,7 +127,7 @@ void Fermata::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(FermataAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Fermata::fontSize() const noexcept
+OptRef<FontSize> Fermata::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(FermataAttr::fontSize);
 }
@@ -137,7 +137,7 @@ void Fermata::setFontSize(std::optional<FontSize> value)
     m_attributes.set(FermataAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Fermata::fontWeight() const noexcept
+OptRef<FontWeight> Fermata::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(FermataAttr::fontWeight);
 }
@@ -147,7 +147,7 @@ void Fermata::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(FermataAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Fermata::color() const noexcept
+OptRef<Color> Fermata::color() const noexcept
 {
     return m_attributes.get<Color>(FermataAttr::color);
 }
@@ -157,7 +157,7 @@ void Fermata::setColor(std::optional<Color> value)
     m_attributes.set(FermataAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Fermata::id() const noexcept
+OptRef<Token> Fermata::id() const noexcept
 {
     return m_attributes.get<Token>(FermataAttr::id);
 }

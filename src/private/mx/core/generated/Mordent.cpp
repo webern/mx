@@ -33,7 +33,7 @@ bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<YesNo> Mordent::long_() const noexcept
+OptRef<YesNo> Mordent::long_() const noexcept
 {
     return m_attributes.get<YesNo>(MordentAttr::long_);
 }
@@ -43,7 +43,7 @@ void Mordent::setLong(std::optional<YesNo> value)
     m_attributes.set(MordentAttr::long_, std::move(value));
 }
 
-OptionalRef<AboveBelow> Mordent::approach() const noexcept
+OptRef<AboveBelow> Mordent::approach() const noexcept
 {
     return m_attributes.get<AboveBelow>(MordentAttr::approach);
 }
@@ -53,7 +53,7 @@ void Mordent::setApproach(std::optional<AboveBelow> value)
     m_attributes.set(MordentAttr::approach, std::move(value));
 }
 
-OptionalRef<AboveBelow> Mordent::departure() const noexcept
+OptRef<AboveBelow> Mordent::departure() const noexcept
 {
     return m_attributes.get<AboveBelow>(MordentAttr::departure);
 }

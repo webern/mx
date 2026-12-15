@@ -39,7 +39,7 @@ bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<BeamLevel> Beam::number() const noexcept
+OptRef<BeamLevel> Beam::number() const noexcept
 {
     return m_attributes.get<BeamLevel>(BeamAttr::number);
 }
@@ -49,7 +49,7 @@ void Beam::setNumber(std::optional<BeamLevel> value)
     m_attributes.set(BeamAttr::number, std::move(value));
 }
 
-OptionalRef<YesNo> Beam::repeater() const noexcept
+OptRef<YesNo> Beam::repeater() const noexcept
 {
     return m_attributes.get<YesNo>(BeamAttr::repeater);
 }
@@ -59,7 +59,7 @@ void Beam::setRepeater(std::optional<YesNo> value)
     m_attributes.set(BeamAttr::repeater, std::move(value));
 }
 
-OptionalRef<Fan> Beam::fan() const noexcept
+OptRef<Fan> Beam::fan() const noexcept
 {
     return m_attributes.get<Fan>(BeamAttr::fan);
 }
@@ -69,7 +69,7 @@ void Beam::setFan(std::optional<Fan> value)
     m_attributes.set(BeamAttr::fan, std::move(value));
 }
 
-OptionalRef<Color> Beam::color() const noexcept
+OptRef<Color> Beam::color() const noexcept
 {
     return m_attributes.get<Color>(BeamAttr::color);
 }
@@ -79,7 +79,7 @@ void Beam::setColor(std::optional<Color> value)
     m_attributes.set(BeamAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Beam::id() const noexcept
+OptRef<Token> Beam::id() const noexcept
 {
     return m_attributes.get<Token>(BeamAttr::id);
 }

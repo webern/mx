@@ -42,7 +42,7 @@ bool attributeOpsElision(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<SmuflLyricsGlyphName> Elision::smufl() const noexcept
+OptRef<SmuflLyricsGlyphName> Elision::smufl() const noexcept
 {
     return m_attributes.get<SmuflLyricsGlyphName>(ElisionAttr::smufl);
 }
@@ -52,7 +52,7 @@ void Elision::setSmufl(std::optional<SmuflLyricsGlyphName> value)
     m_attributes.set(ElisionAttr::smufl, std::move(value));
 }
 
-OptionalRef<FontFamily> Elision::fontFamily() const noexcept
+OptRef<FontFamily> Elision::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(ElisionAttr::fontFamily);
 }
@@ -62,7 +62,7 @@ void Elision::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(ElisionAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Elision::fontStyle() const noexcept
+OptRef<FontStyle> Elision::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(ElisionAttr::fontStyle);
 }
@@ -72,7 +72,7 @@ void Elision::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(ElisionAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Elision::fontSize() const noexcept
+OptRef<FontSize> Elision::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(ElisionAttr::fontSize);
 }
@@ -82,7 +82,7 @@ void Elision::setFontSize(std::optional<FontSize> value)
     m_attributes.set(ElisionAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Elision::fontWeight() const noexcept
+OptRef<FontWeight> Elision::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(ElisionAttr::fontWeight);
 }
@@ -92,7 +92,7 @@ void Elision::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(ElisionAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Elision::color() const noexcept
+OptRef<Color> Elision::color() const noexcept
 {
     return m_attributes.get<Color>(ElisionAttr::color);
 }

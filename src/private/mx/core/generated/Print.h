@@ -44,17 +44,17 @@ bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Print final
 {
   public:
-    OptionalRef<Tenths> staffSpacing() const noexcept;
+    OptRef<Tenths> staffSpacing() const noexcept;
     void setStaffSpacing(std::optional<Tenths> value);
-    OptionalRef<YesNo> newSystem() const noexcept;
+    OptRef<YesNo> newSystem() const noexcept;
     void setNewSystem(std::optional<YesNo> value);
-    OptionalRef<YesNo> newPage() const noexcept;
+    OptRef<YesNo> newPage() const noexcept;
     void setNewPage(std::optional<YesNo> value);
-    OptionalRef<PositiveInteger> blankPage() const noexcept;
+    OptRef<PositiveInteger> blankPage() const noexcept;
     void setBlankPage(std::optional<PositiveInteger> value);
-    OptionalRef<std::string> pageNumber() const noexcept;
+    OptRef<std::string> pageNumber() const noexcept;
     void setPageNumber(std::optional<std::string> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);

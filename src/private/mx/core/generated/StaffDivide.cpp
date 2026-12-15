@@ -70,7 +70,7 @@ void StaffDivide::setType(StaffDivideSymbol value)
     m_type = std::move(value);
 }
 
-OptionalRef<Tenths> StaffDivide::defaultX() const noexcept
+OptRef<Tenths> StaffDivide::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(StaffDivideAttr::defaultX);
 }
@@ -80,7 +80,7 @@ void StaffDivide::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(StaffDivideAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> StaffDivide::defaultY() const noexcept
+OptRef<Tenths> StaffDivide::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(StaffDivideAttr::defaultY);
 }
@@ -90,7 +90,7 @@ void StaffDivide::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(StaffDivideAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> StaffDivide::relativeX() const noexcept
+OptRef<Tenths> StaffDivide::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(StaffDivideAttr::relativeX);
 }
@@ -100,7 +100,7 @@ void StaffDivide::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(StaffDivideAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> StaffDivide::relativeY() const noexcept
+OptRef<Tenths> StaffDivide::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(StaffDivideAttr::relativeY);
 }
@@ -110,7 +110,7 @@ void StaffDivide::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(StaffDivideAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> StaffDivide::fontFamily() const noexcept
+OptRef<FontFamily> StaffDivide::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(StaffDivideAttr::fontFamily);
 }
@@ -120,7 +120,7 @@ void StaffDivide::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(StaffDivideAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> StaffDivide::fontStyle() const noexcept
+OptRef<FontStyle> StaffDivide::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(StaffDivideAttr::fontStyle);
 }
@@ -130,7 +130,7 @@ void StaffDivide::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(StaffDivideAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> StaffDivide::fontSize() const noexcept
+OptRef<FontSize> StaffDivide::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(StaffDivideAttr::fontSize);
 }
@@ -140,7 +140,7 @@ void StaffDivide::setFontSize(std::optional<FontSize> value)
     m_attributes.set(StaffDivideAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> StaffDivide::fontWeight() const noexcept
+OptRef<FontWeight> StaffDivide::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(StaffDivideAttr::fontWeight);
 }
@@ -150,7 +150,7 @@ void StaffDivide::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(StaffDivideAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> StaffDivide::color() const noexcept
+OptRef<Color> StaffDivide::color() const noexcept
 {
     return m_attributes.get<Color>(StaffDivideAttr::color);
 }
@@ -160,7 +160,7 @@ void StaffDivide::setColor(std::optional<Color> value)
     m_attributes.set(StaffDivideAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> StaffDivide::halign() const noexcept
+OptRef<LeftCenterRight> StaffDivide::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(StaffDivideAttr::halign);
 }
@@ -170,7 +170,7 @@ void StaffDivide::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(StaffDivideAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> StaffDivide::valign() const noexcept
+OptRef<Valign> StaffDivide::valign() const noexcept
 {
     return m_attributes.get<Valign>(StaffDivideAttr::valign);
 }
@@ -180,7 +180,7 @@ void StaffDivide::setValign(std::optional<Valign> value)
     m_attributes.set(StaffDivideAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> StaffDivide::id() const noexcept
+OptRef<Token> StaffDivide::id() const noexcept
 {
     return m_attributes.get<Token>(StaffDivideAttr::id);
 }

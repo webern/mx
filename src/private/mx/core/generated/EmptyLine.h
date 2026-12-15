@@ -36,35 +36,35 @@ bool attributeOpsEmptyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 class EmptyLine final
 {
   public:
-    OptionalRef<LineShape> lineShape() const noexcept;
+    OptRef<LineShape> lineShape() const noexcept;
     void setLineShape(std::optional<LineShape> value);
-    OptionalRef<LineType> lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept;
     void setLineType(std::optional<LineType> value);
-    OptionalRef<LineLength> lineLength() const noexcept;
+    OptRef<LineLength> lineLength() const noexcept;
     void setLineLength(std::optional<LineLength> value);
-    OptionalRef<Tenths> dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept;
     void setDashLength(std::optional<Tenths> value);
-    OptionalRef<Tenths> spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept;
     void setSpaceLength(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
     bool operator==(const EmptyLine &other) const = default;
 

@@ -4,7 +4,7 @@
 
 #include "mx/impl/SoundFunctions.h"
 #include "mx/core/Decimal.h"
-#include "mx/core/OptionalRef.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/InstrumentChange.h"
 #include "mx/core/generated/NonNegativeDecimal.h"
@@ -23,7 +23,7 @@ namespace mx
 {
 namespace impl
 {
-api::Bool soundFunctionsToApiBool(core::OptionalRef<core::YesNo> value)
+api::Bool soundFunctionsToApiBool(core::OptRef<core::YesNo> value)
 {
     if (!value.has_value())
     {

@@ -78,7 +78,7 @@ bool attributeOpsHorizontalTurn(AttributeSlotOp op, std::uint32_t bit, Attribute
     return true;
 }
 
-OptionalRef<YesNo> HorizontalTurn::slash() const noexcept
+OptRef<YesNo> HorizontalTurn::slash() const noexcept
 {
     return m_attributes.get<YesNo>(HorizontalTurnAttr::slash);
 }
@@ -88,7 +88,7 @@ void HorizontalTurn::setSlash(std::optional<YesNo> value)
     m_attributes.set(HorizontalTurnAttr::slash, std::move(value));
 }
 
-OptionalRef<Tenths> HorizontalTurn::defaultX() const noexcept
+OptRef<Tenths> HorizontalTurn::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HorizontalTurnAttr::defaultX);
 }
@@ -98,7 +98,7 @@ void HorizontalTurn::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HorizontalTurnAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> HorizontalTurn::defaultY() const noexcept
+OptRef<Tenths> HorizontalTurn::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HorizontalTurnAttr::defaultY);
 }
@@ -108,7 +108,7 @@ void HorizontalTurn::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HorizontalTurnAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> HorizontalTurn::relativeX() const noexcept
+OptRef<Tenths> HorizontalTurn::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HorizontalTurnAttr::relativeX);
 }
@@ -118,7 +118,7 @@ void HorizontalTurn::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HorizontalTurnAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> HorizontalTurn::relativeY() const noexcept
+OptRef<Tenths> HorizontalTurn::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HorizontalTurnAttr::relativeY);
 }
@@ -128,7 +128,7 @@ void HorizontalTurn::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HorizontalTurnAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> HorizontalTurn::fontFamily() const noexcept
+OptRef<FontFamily> HorizontalTurn::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HorizontalTurnAttr::fontFamily);
 }
@@ -138,7 +138,7 @@ void HorizontalTurn::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HorizontalTurnAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> HorizontalTurn::fontStyle() const noexcept
+OptRef<FontStyle> HorizontalTurn::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HorizontalTurnAttr::fontStyle);
 }
@@ -148,7 +148,7 @@ void HorizontalTurn::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HorizontalTurnAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> HorizontalTurn::fontSize() const noexcept
+OptRef<FontSize> HorizontalTurn::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HorizontalTurnAttr::fontSize);
 }
@@ -158,7 +158,7 @@ void HorizontalTurn::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HorizontalTurnAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> HorizontalTurn::fontWeight() const noexcept
+OptRef<FontWeight> HorizontalTurn::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HorizontalTurnAttr::fontWeight);
 }
@@ -168,7 +168,7 @@ void HorizontalTurn::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HorizontalTurnAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> HorizontalTurn::color() const noexcept
+OptRef<Color> HorizontalTurn::color() const noexcept
 {
     return m_attributes.get<Color>(HorizontalTurnAttr::color);
 }
@@ -178,7 +178,7 @@ void HorizontalTurn::setColor(std::optional<Color> value)
     m_attributes.set(HorizontalTurnAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> HorizontalTurn::placement() const noexcept
+OptRef<AboveBelow> HorizontalTurn::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HorizontalTurnAttr::placement);
 }
@@ -188,7 +188,7 @@ void HorizontalTurn::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HorizontalTurnAttr::placement, std::move(value));
 }
 
-OptionalRef<StartNote> HorizontalTurn::startNote() const noexcept
+OptRef<StartNote> HorizontalTurn::startNote() const noexcept
 {
     return m_attributes.get<StartNote>(HorizontalTurnAttr::startNote);
 }
@@ -198,7 +198,7 @@ void HorizontalTurn::setStartNote(std::optional<StartNote> value)
     m_attributes.set(HorizontalTurnAttr::startNote, std::move(value));
 }
 
-OptionalRef<TrillStep> HorizontalTurn::trillStep() const noexcept
+OptRef<TrillStep> HorizontalTurn::trillStep() const noexcept
 {
     return m_attributes.get<TrillStep>(HorizontalTurnAttr::trillStep);
 }
@@ -208,7 +208,7 @@ void HorizontalTurn::setTrillStep(std::optional<TrillStep> value)
     m_attributes.set(HorizontalTurnAttr::trillStep, std::move(value));
 }
 
-OptionalRef<TwoNoteTurn> HorizontalTurn::twoNoteTurn() const noexcept
+OptRef<TwoNoteTurn> HorizontalTurn::twoNoteTurn() const noexcept
 {
     return m_attributes.get<TwoNoteTurn>(HorizontalTurnAttr::twoNoteTurn);
 }
@@ -218,7 +218,7 @@ void HorizontalTurn::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
     m_attributes.set(HorizontalTurnAttr::twoNoteTurn, std::move(value));
 }
 
-OptionalRef<YesNo> HorizontalTurn::accelerate() const noexcept
+OptRef<YesNo> HorizontalTurn::accelerate() const noexcept
 {
     return m_attributes.get<YesNo>(HorizontalTurnAttr::accelerate);
 }
@@ -228,7 +228,7 @@ void HorizontalTurn::setAccelerate(std::optional<YesNo> value)
     m_attributes.set(HorizontalTurnAttr::accelerate, std::move(value));
 }
 
-OptionalRef<TrillBeats> HorizontalTurn::beats() const noexcept
+OptRef<TrillBeats> HorizontalTurn::beats() const noexcept
 {
     return m_attributes.get<TrillBeats>(HorizontalTurnAttr::beats);
 }
@@ -238,7 +238,7 @@ void HorizontalTurn::setBeats(std::optional<TrillBeats> value)
     m_attributes.set(HorizontalTurnAttr::beats, std::move(value));
 }
 
-OptionalRef<Percent> HorizontalTurn::secondBeat() const noexcept
+OptRef<Percent> HorizontalTurn::secondBeat() const noexcept
 {
     return m_attributes.get<Percent>(HorizontalTurnAttr::secondBeat);
 }
@@ -248,7 +248,7 @@ void HorizontalTurn::setSecondBeat(std::optional<Percent> value)
     m_attributes.set(HorizontalTurnAttr::secondBeat, std::move(value));
 }
 
-OptionalRef<Percent> HorizontalTurn::lastBeat() const noexcept
+OptRef<Percent> HorizontalTurn::lastBeat() const noexcept
 {
     return m_attributes.get<Percent>(HorizontalTurnAttr::lastBeat);
 }

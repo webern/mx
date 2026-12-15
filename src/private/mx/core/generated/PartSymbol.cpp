@@ -45,7 +45,7 @@ bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     return true;
 }
 
-OptionalRef<StaffNumber> PartSymbol::topStaff() const noexcept
+OptRef<StaffNumber> PartSymbol::topStaff() const noexcept
 {
     return m_attributes.get<StaffNumber>(PartSymbolAttr::topStaff);
 }
@@ -55,7 +55,7 @@ void PartSymbol::setTopStaff(std::optional<StaffNumber> value)
     m_attributes.set(PartSymbolAttr::topStaff, std::move(value));
 }
 
-OptionalRef<StaffNumber> PartSymbol::bottomStaff() const noexcept
+OptRef<StaffNumber> PartSymbol::bottomStaff() const noexcept
 {
     return m_attributes.get<StaffNumber>(PartSymbolAttr::bottomStaff);
 }
@@ -65,7 +65,7 @@ void PartSymbol::setBottomStaff(std::optional<StaffNumber> value)
     m_attributes.set(PartSymbolAttr::bottomStaff, std::move(value));
 }
 
-OptionalRef<Tenths> PartSymbol::defaultX() const noexcept
+OptRef<Tenths> PartSymbol::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(PartSymbolAttr::defaultX);
 }
@@ -75,7 +75,7 @@ void PartSymbol::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(PartSymbolAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> PartSymbol::defaultY() const noexcept
+OptRef<Tenths> PartSymbol::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(PartSymbolAttr::defaultY);
 }
@@ -85,7 +85,7 @@ void PartSymbol::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(PartSymbolAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> PartSymbol::relativeX() const noexcept
+OptRef<Tenths> PartSymbol::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(PartSymbolAttr::relativeX);
 }
@@ -95,7 +95,7 @@ void PartSymbol::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(PartSymbolAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> PartSymbol::relativeY() const noexcept
+OptRef<Tenths> PartSymbol::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(PartSymbolAttr::relativeY);
 }
@@ -105,7 +105,7 @@ void PartSymbol::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(PartSymbolAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> PartSymbol::color() const noexcept
+OptRef<Color> PartSymbol::color() const noexcept
 {
     return m_attributes.get<Color>(PartSymbolAttr::color);
 }

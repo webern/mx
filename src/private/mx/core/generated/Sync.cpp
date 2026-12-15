@@ -43,7 +43,7 @@ void Sync::setType(SyncType value)
     m_type = std::move(value);
 }
 
-OptionalRef<Milliseconds> Sync::latency() const noexcept
+OptRef<Milliseconds> Sync::latency() const noexcept
 {
     return m_attributes.get<Milliseconds>(SyncAttr::latency);
 }
@@ -53,7 +53,7 @@ void Sync::setLatency(std::optional<Milliseconds> value)
     m_attributes.set(SyncAttr::latency, std::move(value));
 }
 
-OptionalRef<Token> Sync::player() const noexcept
+OptRef<Token> Sync::player() const noexcept
 {
     return m_attributes.get<Token>(SyncAttr::player);
 }
@@ -63,7 +63,7 @@ void Sync::setPlayer(std::optional<Token> value)
     m_attributes.set(SyncAttr::player, std::move(value));
 }
 
-OptionalRef<TimeOnly> Sync::timeOnly() const noexcept
+OptRef<TimeOnly> Sync::timeOnly() const noexcept
 {
     return m_attributes.get<TimeOnly>(SyncAttr::timeOnly);
 }

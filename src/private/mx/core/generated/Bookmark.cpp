@@ -43,7 +43,7 @@ void Bookmark::setID(Token value)
     m_id = std::move(value);
 }
 
-OptionalRef<std::string> Bookmark::name() const noexcept
+OptRef<std::string> Bookmark::name() const noexcept
 {
     return m_attributes.get<std::string>(BookmarkAttr::name);
 }
@@ -53,7 +53,7 @@ void Bookmark::setName(std::optional<std::string> value)
     m_attributes.set(BookmarkAttr::name, std::move(value));
 }
 
-OptionalRef<NameToken> Bookmark::element() const noexcept
+OptRef<NameToken> Bookmark::element() const noexcept
 {
     return m_attributes.get<NameToken>(BookmarkAttr::element);
 }
@@ -63,7 +63,7 @@ void Bookmark::setElement(std::optional<NameToken> value)
     m_attributes.set(BookmarkAttr::element, std::move(value));
 }
 
-OptionalRef<PositiveInteger> Bookmark::position() const noexcept
+OptRef<PositiveInteger> Bookmark::position() const noexcept
 {
     return m_attributes.get<PositiveInteger>(BookmarkAttr::position);
 }

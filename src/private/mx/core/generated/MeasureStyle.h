@@ -45,19 +45,19 @@ bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSl
 class MeasureStyle final
 {
   public:
-    OptionalRef<StaffNumber> number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept;
     void setNumber(std::optional<StaffNumber> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const MeasureStyleChoice &choice() const noexcept;
     void setChoice(MeasureStyleChoice value);

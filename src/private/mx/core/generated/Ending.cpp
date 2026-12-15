@@ -86,7 +86,7 @@ void Ending::setType(StartStopDiscontinue value)
     m_type = std::move(value);
 }
 
-OptionalRef<Tenths> Ending::endLength() const noexcept
+OptRef<Tenths> Ending::endLength() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::endLength);
 }
@@ -96,7 +96,7 @@ void Ending::setEndLength(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::endLength, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::textX() const noexcept
+OptRef<Tenths> Ending::textX() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::textX);
 }
@@ -106,7 +106,7 @@ void Ending::setTextX(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::textX, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::textY() const noexcept
+OptRef<Tenths> Ending::textY() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::textY);
 }
@@ -116,7 +116,7 @@ void Ending::setTextY(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::textY, std::move(value));
 }
 
-OptionalRef<YesNo> Ending::printObject() const noexcept
+OptRef<YesNo> Ending::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(EndingAttr::printObject);
 }
@@ -126,7 +126,7 @@ void Ending::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(EndingAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::defaultX() const noexcept
+OptRef<Tenths> Ending::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::defaultX);
 }
@@ -136,7 +136,7 @@ void Ending::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::defaultY() const noexcept
+OptRef<Tenths> Ending::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::defaultY);
 }
@@ -146,7 +146,7 @@ void Ending::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::relativeX() const noexcept
+OptRef<Tenths> Ending::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::relativeX);
 }
@@ -156,7 +156,7 @@ void Ending::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Ending::relativeY() const noexcept
+OptRef<Tenths> Ending::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(EndingAttr::relativeY);
 }
@@ -166,7 +166,7 @@ void Ending::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(EndingAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Ending::fontFamily() const noexcept
+OptRef<FontFamily> Ending::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(EndingAttr::fontFamily);
 }
@@ -176,7 +176,7 @@ void Ending::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(EndingAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Ending::fontStyle() const noexcept
+OptRef<FontStyle> Ending::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(EndingAttr::fontStyle);
 }
@@ -186,7 +186,7 @@ void Ending::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(EndingAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Ending::fontSize() const noexcept
+OptRef<FontSize> Ending::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(EndingAttr::fontSize);
 }
@@ -196,7 +196,7 @@ void Ending::setFontSize(std::optional<FontSize> value)
     m_attributes.set(EndingAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Ending::fontWeight() const noexcept
+OptRef<FontWeight> Ending::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(EndingAttr::fontWeight);
 }
@@ -206,7 +206,7 @@ void Ending::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(EndingAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Ending::color() const noexcept
+OptRef<Color> Ending::color() const noexcept
 {
     return m_attributes.get<Color>(EndingAttr::color);
 }
@@ -216,7 +216,7 @@ void Ending::setColor(std::optional<Color> value)
     m_attributes.set(EndingAttr::color, std::move(value));
 }
 
-OptionalRef<SystemRelation> Ending::system() const noexcept
+OptRef<SystemRelation> Ending::system() const noexcept
 {
     return m_attributes.get<SystemRelation>(EndingAttr::system);
 }

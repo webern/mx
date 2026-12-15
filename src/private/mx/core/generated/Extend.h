@@ -30,17 +30,17 @@ bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to
 class Extend final
 {
   public:
-    OptionalRef<StartStopContinue> type() const noexcept;
+    OptRef<StartStopContinue> type() const noexcept;
     void setType(std::optional<StartStopContinue> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     bool operator==(const Extend &other) const = default;
 

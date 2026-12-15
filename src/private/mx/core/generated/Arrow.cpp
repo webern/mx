@@ -57,7 +57,7 @@ bool attributeOpsArrow(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-OptionalRef<Tenths> Arrow::defaultX() const noexcept
+OptRef<Tenths> Arrow::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(ArrowAttr::defaultX);
 }
@@ -67,7 +67,7 @@ void Arrow::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(ArrowAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Arrow::defaultY() const noexcept
+OptRef<Tenths> Arrow::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(ArrowAttr::defaultY);
 }
@@ -77,7 +77,7 @@ void Arrow::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(ArrowAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Arrow::relativeX() const noexcept
+OptRef<Tenths> Arrow::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(ArrowAttr::relativeX);
 }
@@ -87,7 +87,7 @@ void Arrow::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(ArrowAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Arrow::relativeY() const noexcept
+OptRef<Tenths> Arrow::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(ArrowAttr::relativeY);
 }
@@ -97,7 +97,7 @@ void Arrow::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(ArrowAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Arrow::fontFamily() const noexcept
+OptRef<FontFamily> Arrow::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(ArrowAttr::fontFamily);
 }
@@ -107,7 +107,7 @@ void Arrow::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(ArrowAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Arrow::fontStyle() const noexcept
+OptRef<FontStyle> Arrow::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(ArrowAttr::fontStyle);
 }
@@ -117,7 +117,7 @@ void Arrow::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(ArrowAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Arrow::fontSize() const noexcept
+OptRef<FontSize> Arrow::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(ArrowAttr::fontSize);
 }
@@ -127,7 +127,7 @@ void Arrow::setFontSize(std::optional<FontSize> value)
     m_attributes.set(ArrowAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Arrow::fontWeight() const noexcept
+OptRef<FontWeight> Arrow::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(ArrowAttr::fontWeight);
 }
@@ -137,7 +137,7 @@ void Arrow::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(ArrowAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Arrow::color() const noexcept
+OptRef<Color> Arrow::color() const noexcept
 {
     return m_attributes.get<Color>(ArrowAttr::color);
 }
@@ -147,7 +147,7 @@ void Arrow::setColor(std::optional<Color> value)
     m_attributes.set(ArrowAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Arrow::placement() const noexcept
+OptRef<AboveBelow> Arrow::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(ArrowAttr::placement);
 }
@@ -157,7 +157,7 @@ void Arrow::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(ArrowAttr::placement, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> Arrow::smufl() const noexcept
+OptRef<SmuflGlyphName> Arrow::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(ArrowAttr::smufl);
 }

@@ -11,7 +11,7 @@
 // (`attr.hasDefaultX` + `attr.defaultX`) and this header SFINAE-detected
 // them. The new core exposes member functions (`el.defaultX()`,
 // `el.setDefaultX(...)`), so detection is now a C++20 requires-expression. A
-// getter returns a std::optional or a core::OptionalRef, which reads the same
+// getter returns a std::optional or a core::OptRef, which reads the same
 // way. The call-site shape is preserved exactly:
 //
 //   if (checkHasDefaultX<T>(&el)) { x = checkDefaultX<T>(&el); }

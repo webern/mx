@@ -156,7 +156,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/NameToken.cpp
     ${PRIVATE_DIR}/mx/core/NameToken.h
     ${PRIVATE_DIR}/mx/core/OneOrMore.h
-    ${PRIVATE_DIR}/mx/core/OptionalRef.h
+    ${PRIVATE_DIR}/mx/core/OptRef.h
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Result.h

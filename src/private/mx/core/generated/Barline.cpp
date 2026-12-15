@@ -39,7 +39,7 @@ bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<RightLeftMiddle> Barline::location() const noexcept
+OptRef<RightLeftMiddle> Barline::location() const noexcept
 {
     return m_attributes.get<RightLeftMiddle>(BarlineAttr::location);
 }
@@ -49,7 +49,7 @@ void Barline::setLocation(std::optional<RightLeftMiddle> value)
     m_attributes.set(BarlineAttr::location, std::move(value));
 }
 
-OptionalRef<std::string> Barline::segnoSound() const noexcept
+OptRef<std::string> Barline::segnoSound() const noexcept
 {
     return m_attributes.get<std::string>(BarlineAttr::segnoSound);
 }
@@ -59,7 +59,7 @@ void Barline::setSegnoSound(std::optional<std::string> value)
     m_attributes.set(BarlineAttr::segnoSound, std::move(value));
 }
 
-OptionalRef<std::string> Barline::codaSound() const noexcept
+OptRef<std::string> Barline::codaSound() const noexcept
 {
     return m_attributes.get<std::string>(BarlineAttr::codaSound);
 }
@@ -69,7 +69,7 @@ void Barline::setCodaSound(std::optional<std::string> value)
     m_attributes.set(BarlineAttr::codaSound, std::move(value));
 }
 
-OptionalRef<Divisions> Barline::divisions() const noexcept
+OptRef<Divisions> Barline::divisions() const noexcept
 {
     return m_attributes.get<Divisions>(BarlineAttr::divisions);
 }
@@ -79,7 +79,7 @@ void Barline::setDivisions(std::optional<Divisions> value)
     m_attributes.set(BarlineAttr::divisions, std::move(value));
 }
 
-OptionalRef<Token> Barline::id() const noexcept
+OptRef<Token> Barline::id() const noexcept
 {
     return m_attributes.get<Token>(BarlineAttr::id);
 }

@@ -54,7 +54,7 @@ bool attributeOpsDirective(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<Language> Directive::xmlLang() const noexcept
+OptRef<Language> Directive::xmlLang() const noexcept
 {
     return m_attributes.get<Language>(DirectiveAttr::xmlLang);
 }
@@ -64,7 +64,7 @@ void Directive::setXMLLang(std::optional<Language> value)
     m_attributes.set(DirectiveAttr::xmlLang, std::move(value));
 }
 
-OptionalRef<Tenths> Directive::defaultX() const noexcept
+OptRef<Tenths> Directive::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(DirectiveAttr::defaultX);
 }
@@ -74,7 +74,7 @@ void Directive::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(DirectiveAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Directive::defaultY() const noexcept
+OptRef<Tenths> Directive::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(DirectiveAttr::defaultY);
 }
@@ -84,7 +84,7 @@ void Directive::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(DirectiveAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Directive::relativeX() const noexcept
+OptRef<Tenths> Directive::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(DirectiveAttr::relativeX);
 }
@@ -94,7 +94,7 @@ void Directive::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(DirectiveAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Directive::relativeY() const noexcept
+OptRef<Tenths> Directive::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(DirectiveAttr::relativeY);
 }
@@ -104,7 +104,7 @@ void Directive::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(DirectiveAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Directive::fontFamily() const noexcept
+OptRef<FontFamily> Directive::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(DirectiveAttr::fontFamily);
 }
@@ -114,7 +114,7 @@ void Directive::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(DirectiveAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Directive::fontStyle() const noexcept
+OptRef<FontStyle> Directive::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(DirectiveAttr::fontStyle);
 }
@@ -124,7 +124,7 @@ void Directive::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(DirectiveAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Directive::fontSize() const noexcept
+OptRef<FontSize> Directive::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(DirectiveAttr::fontSize);
 }
@@ -134,7 +134,7 @@ void Directive::setFontSize(std::optional<FontSize> value)
     m_attributes.set(DirectiveAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Directive::fontWeight() const noexcept
+OptRef<FontWeight> Directive::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(DirectiveAttr::fontWeight);
 }
@@ -144,7 +144,7 @@ void Directive::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(DirectiveAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Directive::color() const noexcept
+OptRef<Color> Directive::color() const noexcept
 {
     return m_attributes.get<Color>(DirectiveAttr::color);
 }

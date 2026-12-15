@@ -76,7 +76,7 @@ void OtherNotation::setType(StartStopSingle value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> OtherNotation::number() const noexcept
+OptRef<NumberLevel> OtherNotation::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(OtherNotationAttr::number);
 }
@@ -86,7 +86,7 @@ void OtherNotation::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(OtherNotationAttr::number, std::move(value));
 }
 
-OptionalRef<YesNo> OtherNotation::printObject() const noexcept
+OptRef<YesNo> OtherNotation::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(OtherNotationAttr::printObject);
 }
@@ -96,7 +96,7 @@ void OtherNotation::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(OtherNotationAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> OtherNotation::defaultX() const noexcept
+OptRef<Tenths> OtherNotation::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherNotationAttr::defaultX);
 }
@@ -106,7 +106,7 @@ void OtherNotation::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(OtherNotationAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherNotation::defaultY() const noexcept
+OptRef<Tenths> OtherNotation::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherNotationAttr::defaultY);
 }
@@ -116,7 +116,7 @@ void OtherNotation::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(OtherNotationAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> OtherNotation::relativeX() const noexcept
+OptRef<Tenths> OtherNotation::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherNotationAttr::relativeX);
 }
@@ -126,7 +126,7 @@ void OtherNotation::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(OtherNotationAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherNotation::relativeY() const noexcept
+OptRef<Tenths> OtherNotation::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherNotationAttr::relativeY);
 }
@@ -136,7 +136,7 @@ void OtherNotation::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(OtherNotationAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> OtherNotation::fontFamily() const noexcept
+OptRef<FontFamily> OtherNotation::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(OtherNotationAttr::fontFamily);
 }
@@ -146,7 +146,7 @@ void OtherNotation::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(OtherNotationAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> OtherNotation::fontStyle() const noexcept
+OptRef<FontStyle> OtherNotation::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(OtherNotationAttr::fontStyle);
 }
@@ -156,7 +156,7 @@ void OtherNotation::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(OtherNotationAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> OtherNotation::fontSize() const noexcept
+OptRef<FontSize> OtherNotation::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(OtherNotationAttr::fontSize);
 }
@@ -166,7 +166,7 @@ void OtherNotation::setFontSize(std::optional<FontSize> value)
     m_attributes.set(OtherNotationAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> OtherNotation::fontWeight() const noexcept
+OptRef<FontWeight> OtherNotation::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(OtherNotationAttr::fontWeight);
 }
@@ -176,7 +176,7 @@ void OtherNotation::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(OtherNotationAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> OtherNotation::color() const noexcept
+OptRef<Color> OtherNotation::color() const noexcept
 {
     return m_attributes.get<Color>(OtherNotationAttr::color);
 }
@@ -186,7 +186,7 @@ void OtherNotation::setColor(std::optional<Color> value)
     m_attributes.set(OtherNotationAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> OtherNotation::placement() const noexcept
+OptRef<AboveBelow> OtherNotation::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(OtherNotationAttr::placement);
 }
@@ -196,7 +196,7 @@ void OtherNotation::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(OtherNotationAttr::placement, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> OtherNotation::smufl() const noexcept
+OptRef<SmuflGlyphName> OtherNotation::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(OtherNotationAttr::smufl);
 }
@@ -206,7 +206,7 @@ void OtherNotation::setSmufl(std::optional<SmuflGlyphName> value)
     m_attributes.set(OtherNotationAttr::smufl, std::move(value));
 }
 
-OptionalRef<Token> OtherNotation::id() const noexcept
+OptRef<Token> OtherNotation::id() const noexcept
 {
     return m_attributes.get<Token>(OtherNotationAttr::id);
 }

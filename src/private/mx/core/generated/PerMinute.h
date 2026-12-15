@@ -32,13 +32,13 @@ bool attributeOpsPerMinute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 class PerMinute final
 {
   public:
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);

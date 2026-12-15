@@ -61,7 +61,7 @@ void Dashes::setType(StartStopContinue value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Dashes::number() const noexcept
+OptRef<NumberLevel> Dashes::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(DashesAttr::number);
 }
@@ -71,7 +71,7 @@ void Dashes::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(DashesAttr::number, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::dashLength() const noexcept
+OptRef<Tenths> Dashes::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::dashLength);
 }
@@ -81,7 +81,7 @@ void Dashes::setDashLength(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::spaceLength() const noexcept
+OptRef<Tenths> Dashes::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::spaceLength);
 }
@@ -91,7 +91,7 @@ void Dashes::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::defaultX() const noexcept
+OptRef<Tenths> Dashes::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::defaultX);
 }
@@ -101,7 +101,7 @@ void Dashes::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::defaultY() const noexcept
+OptRef<Tenths> Dashes::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::defaultY);
 }
@@ -111,7 +111,7 @@ void Dashes::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::relativeX() const noexcept
+OptRef<Tenths> Dashes::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::relativeX);
 }
@@ -121,7 +121,7 @@ void Dashes::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Dashes::relativeY() const noexcept
+OptRef<Tenths> Dashes::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(DashesAttr::relativeY);
 }
@@ -131,7 +131,7 @@ void Dashes::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(DashesAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> Dashes::color() const noexcept
+OptRef<Color> Dashes::color() const noexcept
 {
     return m_attributes.get<Color>(DashesAttr::color);
 }
@@ -141,7 +141,7 @@ void Dashes::setColor(std::optional<Color> value)
     m_attributes.set(DashesAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Dashes::id() const noexcept
+OptRef<Token> Dashes::id() const noexcept
 {
     return m_attributes.get<Token>(DashesAttr::id);
 }

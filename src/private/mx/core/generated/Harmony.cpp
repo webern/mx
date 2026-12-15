@@ -72,7 +72,7 @@ bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<HarmonyType> Harmony::type() const noexcept
+OptRef<HarmonyType> Harmony::type() const noexcept
 {
     return m_attributes.get<HarmonyType>(HarmonyAttr::type);
 }
@@ -82,7 +82,7 @@ void Harmony::setType(std::optional<HarmonyType> value)
     m_attributes.set(HarmonyAttr::type, std::move(value));
 }
 
-OptionalRef<YesNo> Harmony::printFrame() const noexcept
+OptRef<YesNo> Harmony::printFrame() const noexcept
 {
     return m_attributes.get<YesNo>(HarmonyAttr::printFrame);
 }
@@ -92,7 +92,7 @@ void Harmony::setPrintFrame(std::optional<YesNo> value)
     m_attributes.set(HarmonyAttr::printFrame, std::move(value));
 }
 
-OptionalRef<HarmonyArrangement> Harmony::arrangement() const noexcept
+OptRef<HarmonyArrangement> Harmony::arrangement() const noexcept
 {
     return m_attributes.get<HarmonyArrangement>(HarmonyAttr::arrangement);
 }
@@ -102,7 +102,7 @@ void Harmony::setArrangement(std::optional<HarmonyArrangement> value)
     m_attributes.set(HarmonyAttr::arrangement, std::move(value));
 }
 
-OptionalRef<YesNo> Harmony::printObject() const noexcept
+OptRef<YesNo> Harmony::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(HarmonyAttr::printObject);
 }
@@ -112,7 +112,7 @@ void Harmony::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(HarmonyAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> Harmony::defaultX() const noexcept
+OptRef<Tenths> Harmony::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAttr::defaultX);
 }
@@ -122,7 +122,7 @@ void Harmony::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HarmonyAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Harmony::defaultY() const noexcept
+OptRef<Tenths> Harmony::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAttr::defaultY);
 }
@@ -132,7 +132,7 @@ void Harmony::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HarmonyAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Harmony::relativeX() const noexcept
+OptRef<Tenths> Harmony::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAttr::relativeX);
 }
@@ -142,7 +142,7 @@ void Harmony::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HarmonyAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Harmony::relativeY() const noexcept
+OptRef<Tenths> Harmony::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAttr::relativeY);
 }
@@ -152,7 +152,7 @@ void Harmony::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HarmonyAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Harmony::fontFamily() const noexcept
+OptRef<FontFamily> Harmony::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HarmonyAttr::fontFamily);
 }
@@ -162,7 +162,7 @@ void Harmony::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HarmonyAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Harmony::fontStyle() const noexcept
+OptRef<FontStyle> Harmony::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HarmonyAttr::fontStyle);
 }
@@ -172,7 +172,7 @@ void Harmony::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HarmonyAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Harmony::fontSize() const noexcept
+OptRef<FontSize> Harmony::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HarmonyAttr::fontSize);
 }
@@ -182,7 +182,7 @@ void Harmony::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HarmonyAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Harmony::fontWeight() const noexcept
+OptRef<FontWeight> Harmony::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HarmonyAttr::fontWeight);
 }
@@ -192,7 +192,7 @@ void Harmony::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HarmonyAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Harmony::color() const noexcept
+OptRef<Color> Harmony::color() const noexcept
 {
     return m_attributes.get<Color>(HarmonyAttr::color);
 }
@@ -202,7 +202,7 @@ void Harmony::setColor(std::optional<Color> value)
     m_attributes.set(HarmonyAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Harmony::placement() const noexcept
+OptRef<AboveBelow> Harmony::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HarmonyAttr::placement);
 }
@@ -212,7 +212,7 @@ void Harmony::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HarmonyAttr::placement, std::move(value));
 }
 
-OptionalRef<SystemRelation> Harmony::system() const noexcept
+OptRef<SystemRelation> Harmony::system() const noexcept
 {
     return m_attributes.get<SystemRelation>(HarmonyAttr::system);
 }
@@ -222,7 +222,7 @@ void Harmony::setSystem(std::optional<SystemRelation> value)
     m_attributes.set(HarmonyAttr::system, std::move(value));
 }
 
-OptionalRef<Token> Harmony::id() const noexcept
+OptRef<Token> Harmony::id() const noexcept
 {
     return m_attributes.get<Token>(HarmonyAttr::id);
 }

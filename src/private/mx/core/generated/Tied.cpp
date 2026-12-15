@@ -88,7 +88,7 @@ void Tied::setType(TiedType value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Tied::number() const noexcept
+OptRef<NumberLevel> Tied::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(TiedAttr::number);
 }
@@ -98,7 +98,7 @@ void Tied::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(TiedAttr::number, std::move(value));
 }
 
-OptionalRef<LineType> Tied::lineType() const noexcept
+OptRef<LineType> Tied::lineType() const noexcept
 {
     return m_attributes.get<LineType>(TiedAttr::lineType);
 }
@@ -108,7 +108,7 @@ void Tied::setLineType(std::optional<LineType> value)
     m_attributes.set(TiedAttr::lineType, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::dashLength() const noexcept
+OptRef<Tenths> Tied::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::dashLength);
 }
@@ -118,7 +118,7 @@ void Tied::setDashLength(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::spaceLength() const noexcept
+OptRef<Tenths> Tied::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::spaceLength);
 }
@@ -128,7 +128,7 @@ void Tied::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::defaultX() const noexcept
+OptRef<Tenths> Tied::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::defaultX);
 }
@@ -138,7 +138,7 @@ void Tied::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::defaultY() const noexcept
+OptRef<Tenths> Tied::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::defaultY);
 }
@@ -148,7 +148,7 @@ void Tied::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::relativeX() const noexcept
+OptRef<Tenths> Tied::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::relativeX);
 }
@@ -158,7 +158,7 @@ void Tied::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::relativeY() const noexcept
+OptRef<Tenths> Tied::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::relativeY);
 }
@@ -168,7 +168,7 @@ void Tied::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::relativeY, std::move(value));
 }
 
-OptionalRef<AboveBelow> Tied::placement() const noexcept
+OptRef<AboveBelow> Tied::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(TiedAttr::placement);
 }
@@ -178,7 +178,7 @@ void Tied::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(TiedAttr::placement, std::move(value));
 }
 
-OptionalRef<OverUnder> Tied::orientation() const noexcept
+OptRef<OverUnder> Tied::orientation() const noexcept
 {
     return m_attributes.get<OverUnder>(TiedAttr::orientation);
 }
@@ -188,7 +188,7 @@ void Tied::setOrientation(std::optional<OverUnder> value)
     m_attributes.set(TiedAttr::orientation, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::bezierX() const noexcept
+OptRef<Tenths> Tied::bezierX() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::bezierX);
 }
@@ -198,7 +198,7 @@ void Tied::setBezierX(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::bezierX, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::bezierY() const noexcept
+OptRef<Tenths> Tied::bezierY() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::bezierY);
 }
@@ -208,7 +208,7 @@ void Tied::setBezierY(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::bezierY, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::bezierX2() const noexcept
+OptRef<Tenths> Tied::bezierX2() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::bezierX2);
 }
@@ -218,7 +218,7 @@ void Tied::setBezierX2(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::bezierX2, std::move(value));
 }
 
-OptionalRef<Tenths> Tied::bezierY2() const noexcept
+OptRef<Tenths> Tied::bezierY2() const noexcept
 {
     return m_attributes.get<Tenths>(TiedAttr::bezierY2);
 }
@@ -228,7 +228,7 @@ void Tied::setBezierY2(std::optional<Tenths> value)
     m_attributes.set(TiedAttr::bezierY2, std::move(value));
 }
 
-OptionalRef<Divisions> Tied::bezierOffset() const noexcept
+OptRef<Divisions> Tied::bezierOffset() const noexcept
 {
     return m_attributes.get<Divisions>(TiedAttr::bezierOffset);
 }
@@ -238,7 +238,7 @@ void Tied::setBezierOffset(std::optional<Divisions> value)
     m_attributes.set(TiedAttr::bezierOffset, std::move(value));
 }
 
-OptionalRef<Divisions> Tied::bezierOffset2() const noexcept
+OptRef<Divisions> Tied::bezierOffset2() const noexcept
 {
     return m_attributes.get<Divisions>(TiedAttr::bezierOffset2);
 }
@@ -248,7 +248,7 @@ void Tied::setBezierOffset2(std::optional<Divisions> value)
     m_attributes.set(TiedAttr::bezierOffset2, std::move(value));
 }
 
-OptionalRef<Color> Tied::color() const noexcept
+OptRef<Color> Tied::color() const noexcept
 {
     return m_attributes.get<Color>(TiedAttr::color);
 }
@@ -258,7 +258,7 @@ void Tied::setColor(std::optional<Color> value)
     m_attributes.set(TiedAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Tied::id() const noexcept
+OptRef<Token> Tied::id() const noexcept
 {
     return m_attributes.get<Token>(TiedAttr::id);
 }

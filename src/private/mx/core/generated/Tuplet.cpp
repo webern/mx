@@ -67,7 +67,7 @@ void Tuplet::setType(StartStop value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Tuplet::number() const noexcept
+OptRef<NumberLevel> Tuplet::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(TupletAttr::number);
 }
@@ -77,7 +77,7 @@ void Tuplet::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(TupletAttr::number, std::move(value));
 }
 
-OptionalRef<YesNo> Tuplet::bracket() const noexcept
+OptRef<YesNo> Tuplet::bracket() const noexcept
 {
     return m_attributes.get<YesNo>(TupletAttr::bracket);
 }
@@ -87,7 +87,7 @@ void Tuplet::setBracket(std::optional<YesNo> value)
     m_attributes.set(TupletAttr::bracket, std::move(value));
 }
 
-OptionalRef<ShowTuplet> Tuplet::showNumber() const noexcept
+OptRef<ShowTuplet> Tuplet::showNumber() const noexcept
 {
     return m_attributes.get<ShowTuplet>(TupletAttr::showNumber);
 }
@@ -97,7 +97,7 @@ void Tuplet::setShowNumber(std::optional<ShowTuplet> value)
     m_attributes.set(TupletAttr::showNumber, std::move(value));
 }
 
-OptionalRef<ShowTuplet> Tuplet::showType() const noexcept
+OptRef<ShowTuplet> Tuplet::showType() const noexcept
 {
     return m_attributes.get<ShowTuplet>(TupletAttr::showType);
 }
@@ -107,7 +107,7 @@ void Tuplet::setShowType(std::optional<ShowTuplet> value)
     m_attributes.set(TupletAttr::showType, std::move(value));
 }
 
-OptionalRef<LineShape> Tuplet::lineShape() const noexcept
+OptRef<LineShape> Tuplet::lineShape() const noexcept
 {
     return m_attributes.get<LineShape>(TupletAttr::lineShape);
 }
@@ -117,7 +117,7 @@ void Tuplet::setLineShape(std::optional<LineShape> value)
     m_attributes.set(TupletAttr::lineShape, std::move(value));
 }
 
-OptionalRef<Tenths> Tuplet::defaultX() const noexcept
+OptRef<Tenths> Tuplet::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(TupletAttr::defaultX);
 }
@@ -127,7 +127,7 @@ void Tuplet::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(TupletAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Tuplet::defaultY() const noexcept
+OptRef<Tenths> Tuplet::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(TupletAttr::defaultY);
 }
@@ -137,7 +137,7 @@ void Tuplet::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(TupletAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Tuplet::relativeX() const noexcept
+OptRef<Tenths> Tuplet::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(TupletAttr::relativeX);
 }
@@ -147,7 +147,7 @@ void Tuplet::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(TupletAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Tuplet::relativeY() const noexcept
+OptRef<Tenths> Tuplet::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(TupletAttr::relativeY);
 }
@@ -157,7 +157,7 @@ void Tuplet::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(TupletAttr::relativeY, std::move(value));
 }
 
-OptionalRef<AboveBelow> Tuplet::placement() const noexcept
+OptRef<AboveBelow> Tuplet::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(TupletAttr::placement);
 }
@@ -167,7 +167,7 @@ void Tuplet::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(TupletAttr::placement, std::move(value));
 }
 
-OptionalRef<Token> Tuplet::id() const noexcept
+OptRef<Token> Tuplet::id() const noexcept
 {
     return m_attributes.get<Token>(TupletAttr::id);
 }

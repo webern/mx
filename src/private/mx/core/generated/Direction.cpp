@@ -36,7 +36,7 @@ bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<AboveBelow> Direction::placement() const noexcept
+OptRef<AboveBelow> Direction::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(DirectionAttr::placement);
 }
@@ -46,7 +46,7 @@ void Direction::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(DirectionAttr::placement, std::move(value));
 }
 
-OptionalRef<YesNo> Direction::directive() const noexcept
+OptRef<YesNo> Direction::directive() const noexcept
 {
     return m_attributes.get<YesNo>(DirectionAttr::directive);
 }
@@ -56,7 +56,7 @@ void Direction::setDirective(std::optional<YesNo> value)
     m_attributes.set(DirectionAttr::directive, std::move(value));
 }
 
-OptionalRef<SystemRelation> Direction::system() const noexcept
+OptRef<SystemRelation> Direction::system() const noexcept
 {
     return m_attributes.get<SystemRelation>(DirectionAttr::system);
 }
@@ -66,7 +66,7 @@ void Direction::setSystem(std::optional<SystemRelation> value)
     m_attributes.set(DirectionAttr::system, std::move(value));
 }
 
-OptionalRef<Token> Direction::id() const noexcept
+OptRef<Token> Direction::id() const noexcept
 {
     return m_attributes.get<Token>(DirectionAttr::id);
 }

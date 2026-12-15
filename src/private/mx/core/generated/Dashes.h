@@ -33,23 +33,23 @@ class Dashes final
   public:
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
-    OptionalRef<NumberLevel> number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    OptionalRef<Tenths> dashLength() const noexcept;
+    OptRef<Tenths> dashLength() const noexcept;
     void setDashLength(std::optional<Tenths> value);
-    OptionalRef<Tenths> spaceLength() const noexcept;
+    OptRef<Tenths> spaceLength() const noexcept;
     void setSpaceLength(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Dashes &other) const = default;
 

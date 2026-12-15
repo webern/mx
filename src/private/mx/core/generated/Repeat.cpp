@@ -43,7 +43,7 @@ void Repeat::setDirection(BackwardForward value)
     m_direction = std::move(value);
 }
 
-OptionalRef<NonNegativeInteger> Repeat::times() const noexcept
+OptRef<NonNegativeInteger> Repeat::times() const noexcept
 {
     return m_attributes.get<NonNegativeInteger>(RepeatAttr::times);
 }
@@ -53,7 +53,7 @@ void Repeat::setTimes(std::optional<NonNegativeInteger> value)
     m_attributes.set(RepeatAttr::times, std::move(value));
 }
 
-OptionalRef<YesNo> Repeat::afterJump() const noexcept
+OptRef<YesNo> Repeat::afterJump() const noexcept
 {
     return m_attributes.get<YesNo>(RepeatAttr::afterJump);
 }
@@ -63,7 +63,7 @@ void Repeat::setAfterJump(std::optional<YesNo> value)
     m_attributes.set(RepeatAttr::afterJump, std::move(value));
 }
 
-OptionalRef<Winged> Repeat::winged() const noexcept
+OptRef<Winged> Repeat::winged() const noexcept
 {
     return m_attributes.get<Winged>(RepeatAttr::winged);
 }

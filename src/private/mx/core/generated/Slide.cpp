@@ -88,7 +88,7 @@ void Slide::setType(StartStop value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Slide::number() const noexcept
+OptRef<NumberLevel> Slide::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(SlideAttr::number);
 }
@@ -98,7 +98,7 @@ void Slide::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(SlideAttr::number, std::move(value));
 }
 
-OptionalRef<LineType> Slide::lineType() const noexcept
+OptRef<LineType> Slide::lineType() const noexcept
 {
     return m_attributes.get<LineType>(SlideAttr::lineType);
 }
@@ -108,7 +108,7 @@ void Slide::setLineType(std::optional<LineType> value)
     m_attributes.set(SlideAttr::lineType, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::dashLength() const noexcept
+OptRef<Tenths> Slide::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::dashLength);
 }
@@ -118,7 +118,7 @@ void Slide::setDashLength(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::spaceLength() const noexcept
+OptRef<Tenths> Slide::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::spaceLength);
 }
@@ -128,7 +128,7 @@ void Slide::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::defaultX() const noexcept
+OptRef<Tenths> Slide::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::defaultX);
 }
@@ -138,7 +138,7 @@ void Slide::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::defaultY() const noexcept
+OptRef<Tenths> Slide::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::defaultY);
 }
@@ -148,7 +148,7 @@ void Slide::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::relativeX() const noexcept
+OptRef<Tenths> Slide::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::relativeX);
 }
@@ -158,7 +158,7 @@ void Slide::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Slide::relativeY() const noexcept
+OptRef<Tenths> Slide::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(SlideAttr::relativeY);
 }
@@ -168,7 +168,7 @@ void Slide::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(SlideAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Slide::fontFamily() const noexcept
+OptRef<FontFamily> Slide::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(SlideAttr::fontFamily);
 }
@@ -178,7 +178,7 @@ void Slide::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(SlideAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Slide::fontStyle() const noexcept
+OptRef<FontStyle> Slide::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(SlideAttr::fontStyle);
 }
@@ -188,7 +188,7 @@ void Slide::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(SlideAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Slide::fontSize() const noexcept
+OptRef<FontSize> Slide::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(SlideAttr::fontSize);
 }
@@ -198,7 +198,7 @@ void Slide::setFontSize(std::optional<FontSize> value)
     m_attributes.set(SlideAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Slide::fontWeight() const noexcept
+OptRef<FontWeight> Slide::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(SlideAttr::fontWeight);
 }
@@ -208,7 +208,7 @@ void Slide::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(SlideAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Slide::color() const noexcept
+OptRef<Color> Slide::color() const noexcept
 {
     return m_attributes.get<Color>(SlideAttr::color);
 }
@@ -218,7 +218,7 @@ void Slide::setColor(std::optional<Color> value)
     m_attributes.set(SlideAttr::color, std::move(value));
 }
 
-OptionalRef<YesNo> Slide::accelerate() const noexcept
+OptRef<YesNo> Slide::accelerate() const noexcept
 {
     return m_attributes.get<YesNo>(SlideAttr::accelerate);
 }
@@ -228,7 +228,7 @@ void Slide::setAccelerate(std::optional<YesNo> value)
     m_attributes.set(SlideAttr::accelerate, std::move(value));
 }
 
-OptionalRef<TrillBeats> Slide::beats() const noexcept
+OptRef<TrillBeats> Slide::beats() const noexcept
 {
     return m_attributes.get<TrillBeats>(SlideAttr::beats);
 }
@@ -238,7 +238,7 @@ void Slide::setBeats(std::optional<TrillBeats> value)
     m_attributes.set(SlideAttr::beats, std::move(value));
 }
 
-OptionalRef<Percent> Slide::firstBeat() const noexcept
+OptRef<Percent> Slide::firstBeat() const noexcept
 {
     return m_attributes.get<Percent>(SlideAttr::firstBeat);
 }
@@ -248,7 +248,7 @@ void Slide::setFirstBeat(std::optional<Percent> value)
     m_attributes.set(SlideAttr::firstBeat, std::move(value));
 }
 
-OptionalRef<Percent> Slide::lastBeat() const noexcept
+OptRef<Percent> Slide::lastBeat() const noexcept
 {
     return m_attributes.get<Percent>(SlideAttr::lastBeat);
 }
@@ -258,7 +258,7 @@ void Slide::setLastBeat(std::optional<Percent> value)
     m_attributes.set(SlideAttr::lastBeat, std::move(value));
 }
 
-OptionalRef<Token> Slide::id() const noexcept
+OptRef<Token> Slide::id() const noexcept
 {
     return m_attributes.get<Token>(SlideAttr::id);
 }

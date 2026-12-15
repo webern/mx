@@ -38,13 +38,13 @@ class LineDetail final
   public:
     const StaffLine &line() const noexcept;
     void setLine(StaffLine value);
-    OptionalRef<Tenths> width() const noexcept;
+    OptRef<Tenths> width() const noexcept;
     void setWidth(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<LineType> lineType() const noexcept;
+    OptRef<LineType> lineType() const noexcept;
     void setLineType(std::optional<LineType> value);
-    OptionalRef<YesNo> printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept;
     void setPrintObject(std::optional<YesNo> value);
     bool operator==(const LineDetail &other) const = default;
 

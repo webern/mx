@@ -57,7 +57,7 @@ bool attributeOpsDegreeValue(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
     return true;
 }
 
-OptionalRef<DegreeSymbolValue> DegreeValue::symbol() const noexcept
+OptRef<DegreeSymbolValue> DegreeValue::symbol() const noexcept
 {
     return m_attributes.get<DegreeSymbolValue>(DegreeValueAttr::symbol);
 }
@@ -67,7 +67,7 @@ void DegreeValue::setSymbol(std::optional<DegreeSymbolValue> value)
     m_attributes.set(DegreeValueAttr::symbol, std::move(value));
 }
 
-OptionalRef<std::string> DegreeValue::text() const noexcept
+OptRef<std::string> DegreeValue::text() const noexcept
 {
     return m_attributes.get<std::string>(DegreeValueAttr::text);
 }
@@ -77,7 +77,7 @@ void DegreeValue::setText(std::optional<std::string> value)
     m_attributes.set(DegreeValueAttr::text, std::move(value));
 }
 
-OptionalRef<Tenths> DegreeValue::defaultX() const noexcept
+OptRef<Tenths> DegreeValue::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(DegreeValueAttr::defaultX);
 }
@@ -87,7 +87,7 @@ void DegreeValue::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(DegreeValueAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> DegreeValue::defaultY() const noexcept
+OptRef<Tenths> DegreeValue::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(DegreeValueAttr::defaultY);
 }
@@ -97,7 +97,7 @@ void DegreeValue::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(DegreeValueAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> DegreeValue::relativeX() const noexcept
+OptRef<Tenths> DegreeValue::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(DegreeValueAttr::relativeX);
 }
@@ -107,7 +107,7 @@ void DegreeValue::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(DegreeValueAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> DegreeValue::relativeY() const noexcept
+OptRef<Tenths> DegreeValue::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(DegreeValueAttr::relativeY);
 }
@@ -117,7 +117,7 @@ void DegreeValue::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(DegreeValueAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> DegreeValue::fontFamily() const noexcept
+OptRef<FontFamily> DegreeValue::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(DegreeValueAttr::fontFamily);
 }
@@ -127,7 +127,7 @@ void DegreeValue::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(DegreeValueAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> DegreeValue::fontStyle() const noexcept
+OptRef<FontStyle> DegreeValue::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(DegreeValueAttr::fontStyle);
 }
@@ -137,7 +137,7 @@ void DegreeValue::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(DegreeValueAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> DegreeValue::fontSize() const noexcept
+OptRef<FontSize> DegreeValue::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(DegreeValueAttr::fontSize);
 }
@@ -147,7 +147,7 @@ void DegreeValue::setFontSize(std::optional<FontSize> value)
     m_attributes.set(DegreeValueAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> DegreeValue::fontWeight() const noexcept
+OptRef<FontWeight> DegreeValue::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(DegreeValueAttr::fontWeight);
 }
@@ -157,7 +157,7 @@ void DegreeValue::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(DegreeValueAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> DegreeValue::color() const noexcept
+OptRef<Color> DegreeValue::color() const noexcept
 {
     return m_attributes.get<Color>(DegreeValueAttr::color);
 }

@@ -38,15 +38,15 @@ class TimewiseMeasure final
   public:
     const std::string &number() const noexcept;
     void setNumber(std::string value);
-    OptionalRef<MeasureText> text() const noexcept;
+    OptRef<MeasureText> text() const noexcept;
     void setText(std::optional<MeasureText> value);
-    OptionalRef<YesNo> implicit() const noexcept;
+    OptRef<YesNo> implicit() const noexcept;
     void setImplicit(std::optional<YesNo> value);
-    OptionalRef<YesNo> nonControlling() const noexcept;
+    OptRef<YesNo> nonControlling() const noexcept;
     void setNonControlling(std::optional<YesNo> value);
-    OptionalRef<Tenths> width() const noexcept;
+    OptRef<Tenths> width() const noexcept;
     void setWidth(std::optional<Tenths> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     std::span<const TimewisePart> part() const noexcept;
     void addPart(TimewisePart value);

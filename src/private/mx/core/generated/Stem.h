@@ -32,15 +32,15 @@ bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Stem final
 {
   public:
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     const StemValue &value() const noexcept;
     void setValue(StemValue value);

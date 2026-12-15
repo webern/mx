@@ -41,15 +41,15 @@ bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Beam final
 {
   public:
-    OptionalRef<BeamLevel> number() const noexcept;
+    OptRef<BeamLevel> number() const noexcept;
     void setNumber(std::optional<BeamLevel> value);
-    OptionalRef<YesNo> repeater() const noexcept;
+    OptRef<YesNo> repeater() const noexcept;
     void setRepeater(std::optional<YesNo> value);
-    OptionalRef<Fan> fan() const noexcept;
+    OptRef<Fan> fan() const noexcept;
     void setFan(std::optional<Fan> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const BeamValue &value() const noexcept;
     void setValue(BeamValue value);

@@ -54,7 +54,7 @@ bool attributeOpsString(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to
     return true;
 }
 
-OptionalRef<Tenths> String::defaultX() const noexcept
+OptRef<Tenths> String::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(StringAttr::defaultX);
 }
@@ -64,7 +64,7 @@ void String::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(StringAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> String::defaultY() const noexcept
+OptRef<Tenths> String::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(StringAttr::defaultY);
 }
@@ -74,7 +74,7 @@ void String::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(StringAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> String::relativeX() const noexcept
+OptRef<Tenths> String::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(StringAttr::relativeX);
 }
@@ -84,7 +84,7 @@ void String::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(StringAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> String::relativeY() const noexcept
+OptRef<Tenths> String::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(StringAttr::relativeY);
 }
@@ -94,7 +94,7 @@ void String::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(StringAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> String::fontFamily() const noexcept
+OptRef<FontFamily> String::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(StringAttr::fontFamily);
 }
@@ -104,7 +104,7 @@ void String::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(StringAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> String::fontStyle() const noexcept
+OptRef<FontStyle> String::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(StringAttr::fontStyle);
 }
@@ -114,7 +114,7 @@ void String::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(StringAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> String::fontSize() const noexcept
+OptRef<FontSize> String::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(StringAttr::fontSize);
 }
@@ -124,7 +124,7 @@ void String::setFontSize(std::optional<FontSize> value)
     m_attributes.set(StringAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> String::fontWeight() const noexcept
+OptRef<FontWeight> String::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(StringAttr::fontWeight);
 }
@@ -134,7 +134,7 @@ void String::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(StringAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> String::color() const noexcept
+OptRef<Color> String::color() const noexcept
 {
     return m_attributes.get<Color>(StringAttr::color);
 }
@@ -144,7 +144,7 @@ void String::setColor(std::optional<Color> value)
     m_attributes.set(StringAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> String::placement() const noexcept
+OptRef<AboveBelow> String::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(StringAttr::placement);
 }

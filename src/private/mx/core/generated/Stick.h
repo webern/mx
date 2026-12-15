@@ -36,11 +36,11 @@ bool attributeOpsStick(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Stick final
 {
   public:
-    OptionalRef<TipDirection> tip() const noexcept;
+    OptRef<TipDirection> tip() const noexcept;
     void setTip(std::optional<TipDirection> value);
-    OptionalRef<YesNo> parentheses() const noexcept;
+    OptRef<YesNo> parentheses() const noexcept;
     void setParentheses(std::optional<YesNo> value);
-    OptionalRef<YesNo> dashedCircle() const noexcept;
+    OptRef<YesNo> dashedCircle() const noexcept;
     void setDashedCircle(std::optional<YesNo> value);
     const StickType &stickType() const noexcept;
     void setStickType(StickType value);

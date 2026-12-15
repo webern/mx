@@ -75,7 +75,7 @@ bool attributeOpsEmptyTrillSound(AttributeSlotOp op, std::uint32_t bit, Attribut
     return true;
 }
 
-OptionalRef<Tenths> EmptyTrillSound::defaultX() const noexcept
+OptRef<Tenths> EmptyTrillSound::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyTrillSoundAttr::defaultX);
 }
@@ -85,7 +85,7 @@ void EmptyTrillSound::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(EmptyTrillSoundAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyTrillSound::defaultY() const noexcept
+OptRef<Tenths> EmptyTrillSound::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyTrillSoundAttr::defaultY);
 }
@@ -95,7 +95,7 @@ void EmptyTrillSound::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(EmptyTrillSoundAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyTrillSound::relativeX() const noexcept
+OptRef<Tenths> EmptyTrillSound::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyTrillSoundAttr::relativeX);
 }
@@ -105,7 +105,7 @@ void EmptyTrillSound::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(EmptyTrillSoundAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyTrillSound::relativeY() const noexcept
+OptRef<Tenths> EmptyTrillSound::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyTrillSoundAttr::relativeY);
 }
@@ -115,7 +115,7 @@ void EmptyTrillSound::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(EmptyTrillSoundAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> EmptyTrillSound::fontFamily() const noexcept
+OptRef<FontFamily> EmptyTrillSound::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(EmptyTrillSoundAttr::fontFamily);
 }
@@ -125,7 +125,7 @@ void EmptyTrillSound::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(EmptyTrillSoundAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> EmptyTrillSound::fontStyle() const noexcept
+OptRef<FontStyle> EmptyTrillSound::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(EmptyTrillSoundAttr::fontStyle);
 }
@@ -135,7 +135,7 @@ void EmptyTrillSound::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(EmptyTrillSoundAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> EmptyTrillSound::fontSize() const noexcept
+OptRef<FontSize> EmptyTrillSound::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(EmptyTrillSoundAttr::fontSize);
 }
@@ -145,7 +145,7 @@ void EmptyTrillSound::setFontSize(std::optional<FontSize> value)
     m_attributes.set(EmptyTrillSoundAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> EmptyTrillSound::fontWeight() const noexcept
+OptRef<FontWeight> EmptyTrillSound::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(EmptyTrillSoundAttr::fontWeight);
 }
@@ -155,7 +155,7 @@ void EmptyTrillSound::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(EmptyTrillSoundAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> EmptyTrillSound::color() const noexcept
+OptRef<Color> EmptyTrillSound::color() const noexcept
 {
     return m_attributes.get<Color>(EmptyTrillSoundAttr::color);
 }
@@ -165,7 +165,7 @@ void EmptyTrillSound::setColor(std::optional<Color> value)
     m_attributes.set(EmptyTrillSoundAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> EmptyTrillSound::placement() const noexcept
+OptRef<AboveBelow> EmptyTrillSound::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(EmptyTrillSoundAttr::placement);
 }
@@ -175,7 +175,7 @@ void EmptyTrillSound::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(EmptyTrillSoundAttr::placement, std::move(value));
 }
 
-OptionalRef<StartNote> EmptyTrillSound::startNote() const noexcept
+OptRef<StartNote> EmptyTrillSound::startNote() const noexcept
 {
     return m_attributes.get<StartNote>(EmptyTrillSoundAttr::startNote);
 }
@@ -185,7 +185,7 @@ void EmptyTrillSound::setStartNote(std::optional<StartNote> value)
     m_attributes.set(EmptyTrillSoundAttr::startNote, std::move(value));
 }
 
-OptionalRef<TrillStep> EmptyTrillSound::trillStep() const noexcept
+OptRef<TrillStep> EmptyTrillSound::trillStep() const noexcept
 {
     return m_attributes.get<TrillStep>(EmptyTrillSoundAttr::trillStep);
 }
@@ -195,7 +195,7 @@ void EmptyTrillSound::setTrillStep(std::optional<TrillStep> value)
     m_attributes.set(EmptyTrillSoundAttr::trillStep, std::move(value));
 }
 
-OptionalRef<TwoNoteTurn> EmptyTrillSound::twoNoteTurn() const noexcept
+OptRef<TwoNoteTurn> EmptyTrillSound::twoNoteTurn() const noexcept
 {
     return m_attributes.get<TwoNoteTurn>(EmptyTrillSoundAttr::twoNoteTurn);
 }
@@ -205,7 +205,7 @@ void EmptyTrillSound::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
     m_attributes.set(EmptyTrillSoundAttr::twoNoteTurn, std::move(value));
 }
 
-OptionalRef<YesNo> EmptyTrillSound::accelerate() const noexcept
+OptRef<YesNo> EmptyTrillSound::accelerate() const noexcept
 {
     return m_attributes.get<YesNo>(EmptyTrillSoundAttr::accelerate);
 }
@@ -215,7 +215,7 @@ void EmptyTrillSound::setAccelerate(std::optional<YesNo> value)
     m_attributes.set(EmptyTrillSoundAttr::accelerate, std::move(value));
 }
 
-OptionalRef<TrillBeats> EmptyTrillSound::beats() const noexcept
+OptRef<TrillBeats> EmptyTrillSound::beats() const noexcept
 {
     return m_attributes.get<TrillBeats>(EmptyTrillSoundAttr::beats);
 }
@@ -225,7 +225,7 @@ void EmptyTrillSound::setBeats(std::optional<TrillBeats> value)
     m_attributes.set(EmptyTrillSoundAttr::beats, std::move(value));
 }
 
-OptionalRef<Percent> EmptyTrillSound::secondBeat() const noexcept
+OptRef<Percent> EmptyTrillSound::secondBeat() const noexcept
 {
     return m_attributes.get<Percent>(EmptyTrillSoundAttr::secondBeat);
 }
@@ -235,7 +235,7 @@ void EmptyTrillSound::setSecondBeat(std::optional<Percent> value)
     m_attributes.set(EmptyTrillSoundAttr::secondBeat, std::move(value));
 }
 
-OptionalRef<Percent> EmptyTrillSound::lastBeat() const noexcept
+OptRef<Percent> EmptyTrillSound::lastBeat() const noexcept
 {
     return m_attributes.get<Percent>(EmptyTrillSoundAttr::lastBeat);
 }

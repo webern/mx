@@ -40,25 +40,25 @@ bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class Arpeggiate final
 {
   public:
-    OptionalRef<NumberLevel> number() const noexcept;
+    OptRef<NumberLevel> number() const noexcept;
     void setNumber(std::optional<NumberLevel> value);
-    OptionalRef<UpDown> direction() const noexcept;
+    OptRef<UpDown> direction() const noexcept;
     void setDirection(std::optional<UpDown> value);
-    OptionalRef<YesNo> unbroken() const noexcept;
+    OptRef<YesNo> unbroken() const noexcept;
     void setUnbroken(std::optional<YesNo> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Arpeggiate &other) const = default;
 

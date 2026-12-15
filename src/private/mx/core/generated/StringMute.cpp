@@ -70,7 +70,7 @@ void StringMute::setType(OnOff value)
     m_type = std::move(value);
 }
 
-OptionalRef<Tenths> StringMute::defaultX() const noexcept
+OptRef<Tenths> StringMute::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(StringMuteAttr::defaultX);
 }
@@ -80,7 +80,7 @@ void StringMute::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(StringMuteAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> StringMute::defaultY() const noexcept
+OptRef<Tenths> StringMute::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(StringMuteAttr::defaultY);
 }
@@ -90,7 +90,7 @@ void StringMute::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(StringMuteAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> StringMute::relativeX() const noexcept
+OptRef<Tenths> StringMute::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(StringMuteAttr::relativeX);
 }
@@ -100,7 +100,7 @@ void StringMute::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(StringMuteAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> StringMute::relativeY() const noexcept
+OptRef<Tenths> StringMute::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(StringMuteAttr::relativeY);
 }
@@ -110,7 +110,7 @@ void StringMute::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(StringMuteAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> StringMute::fontFamily() const noexcept
+OptRef<FontFamily> StringMute::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(StringMuteAttr::fontFamily);
 }
@@ -120,7 +120,7 @@ void StringMute::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(StringMuteAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> StringMute::fontStyle() const noexcept
+OptRef<FontStyle> StringMute::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(StringMuteAttr::fontStyle);
 }
@@ -130,7 +130,7 @@ void StringMute::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(StringMuteAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> StringMute::fontSize() const noexcept
+OptRef<FontSize> StringMute::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(StringMuteAttr::fontSize);
 }
@@ -140,7 +140,7 @@ void StringMute::setFontSize(std::optional<FontSize> value)
     m_attributes.set(StringMuteAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> StringMute::fontWeight() const noexcept
+OptRef<FontWeight> StringMute::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(StringMuteAttr::fontWeight);
 }
@@ -150,7 +150,7 @@ void StringMute::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(StringMuteAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> StringMute::color() const noexcept
+OptRef<Color> StringMute::color() const noexcept
 {
     return m_attributes.get<Color>(StringMuteAttr::color);
 }
@@ -160,7 +160,7 @@ void StringMute::setColor(std::optional<Color> value)
     m_attributes.set(StringMuteAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> StringMute::halign() const noexcept
+OptRef<LeftCenterRight> StringMute::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(StringMuteAttr::halign);
 }
@@ -170,7 +170,7 @@ void StringMute::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(StringMuteAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> StringMute::valign() const noexcept
+OptRef<Valign> StringMute::valign() const noexcept
 {
     return m_attributes.get<Valign>(StringMuteAttr::valign);
 }
@@ -180,7 +180,7 @@ void StringMute::setValign(std::optional<Valign> value)
     m_attributes.set(StringMuteAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> StringMute::id() const noexcept
+OptRef<Token> StringMute::id() const noexcept
 {
     return m_attributes.get<Token>(StringMuteAttr::id);
 }

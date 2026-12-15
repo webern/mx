@@ -8,7 +8,7 @@
 
 #include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
-#include "mx/core/OptionalRef.h"
+#include "mx/core/OptRef.h"
 
 #include <cstdint>
 #include <memory>
@@ -150,10 +150,10 @@ template <typename Attr, auto Ops> class AttributeSet final
     }
 
     /// The view is valid until this set is changed or destroyed.
-    template <typename T> OptionalRef<T> get(Attr attr) const noexcept
+    template <typename T> OptRef<T> get(Attr attr) const noexcept
     {
         const AttributeSlot *const slot = m_slots.find(static_cast<std::uint32_t>(attr));
-        return slot ? OptionalRef<T>{&attributeSlotValue<T>(*slot)} : OptionalRef<T>{};
+        return slot ? OptRef<T>{&attributeSlotValue<T>(*slot)} : OptRef<T>{};
     }
 
     /// Sets the attribute, or removes it when `value` is empty. If this throws,

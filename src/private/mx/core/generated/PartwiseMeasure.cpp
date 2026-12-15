@@ -49,7 +49,7 @@ void PartwiseMeasure::setNumber(std::string value)
     m_number = std::move(value);
 }
 
-OptionalRef<MeasureText> PartwiseMeasure::text() const noexcept
+OptRef<MeasureText> PartwiseMeasure::text() const noexcept
 {
     return m_attributes.get<MeasureText>(PartwiseMeasureAttr::text);
 }
@@ -59,7 +59,7 @@ void PartwiseMeasure::setText(std::optional<MeasureText> value)
     m_attributes.set(PartwiseMeasureAttr::text, std::move(value));
 }
 
-OptionalRef<YesNo> PartwiseMeasure::implicit() const noexcept
+OptRef<YesNo> PartwiseMeasure::implicit() const noexcept
 {
     return m_attributes.get<YesNo>(PartwiseMeasureAttr::implicit);
 }
@@ -69,7 +69,7 @@ void PartwiseMeasure::setImplicit(std::optional<YesNo> value)
     m_attributes.set(PartwiseMeasureAttr::implicit, std::move(value));
 }
 
-OptionalRef<YesNo> PartwiseMeasure::nonControlling() const noexcept
+OptRef<YesNo> PartwiseMeasure::nonControlling() const noexcept
 {
     return m_attributes.get<YesNo>(PartwiseMeasureAttr::nonControlling);
 }
@@ -79,7 +79,7 @@ void PartwiseMeasure::setNonControlling(std::optional<YesNo> value)
     m_attributes.set(PartwiseMeasureAttr::nonControlling, std::move(value));
 }
 
-OptionalRef<Tenths> PartwiseMeasure::width() const noexcept
+OptRef<Tenths> PartwiseMeasure::width() const noexcept
 {
     return m_attributes.get<Tenths>(PartwiseMeasureAttr::width);
 }
@@ -89,7 +89,7 @@ void PartwiseMeasure::setWidth(std::optional<Tenths> value)
     m_attributes.set(PartwiseMeasureAttr::width, std::move(value));
 }
 
-OptionalRef<Token> PartwiseMeasure::id() const noexcept
+OptRef<Token> PartwiseMeasure::id() const noexcept
 {
     return m_attributes.get<Token>(PartwiseMeasureAttr::id);
 }

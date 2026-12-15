@@ -82,7 +82,7 @@ void Pedal::setType(PedalType value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Pedal::number() const noexcept
+OptRef<NumberLevel> Pedal::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(PedalAttr::number);
 }
@@ -92,7 +92,7 @@ void Pedal::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(PedalAttr::number, std::move(value));
 }
 
-OptionalRef<YesNo> Pedal::line() const noexcept
+OptRef<YesNo> Pedal::line() const noexcept
 {
     return m_attributes.get<YesNo>(PedalAttr::line);
 }
@@ -102,7 +102,7 @@ void Pedal::setLine(std::optional<YesNo> value)
     m_attributes.set(PedalAttr::line, std::move(value));
 }
 
-OptionalRef<YesNo> Pedal::sign() const noexcept
+OptRef<YesNo> Pedal::sign() const noexcept
 {
     return m_attributes.get<YesNo>(PedalAttr::sign);
 }
@@ -112,7 +112,7 @@ void Pedal::setSign(std::optional<YesNo> value)
     m_attributes.set(PedalAttr::sign, std::move(value));
 }
 
-OptionalRef<YesNo> Pedal::abbreviated() const noexcept
+OptRef<YesNo> Pedal::abbreviated() const noexcept
 {
     return m_attributes.get<YesNo>(PedalAttr::abbreviated);
 }
@@ -122,7 +122,7 @@ void Pedal::setAbbreviated(std::optional<YesNo> value)
     m_attributes.set(PedalAttr::abbreviated, std::move(value));
 }
 
-OptionalRef<Tenths> Pedal::defaultX() const noexcept
+OptRef<Tenths> Pedal::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(PedalAttr::defaultX);
 }
@@ -132,7 +132,7 @@ void Pedal::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(PedalAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Pedal::defaultY() const noexcept
+OptRef<Tenths> Pedal::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(PedalAttr::defaultY);
 }
@@ -142,7 +142,7 @@ void Pedal::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(PedalAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Pedal::relativeX() const noexcept
+OptRef<Tenths> Pedal::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(PedalAttr::relativeX);
 }
@@ -152,7 +152,7 @@ void Pedal::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(PedalAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Pedal::relativeY() const noexcept
+OptRef<Tenths> Pedal::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(PedalAttr::relativeY);
 }
@@ -162,7 +162,7 @@ void Pedal::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(PedalAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Pedal::fontFamily() const noexcept
+OptRef<FontFamily> Pedal::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(PedalAttr::fontFamily);
 }
@@ -172,7 +172,7 @@ void Pedal::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(PedalAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Pedal::fontStyle() const noexcept
+OptRef<FontStyle> Pedal::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(PedalAttr::fontStyle);
 }
@@ -182,7 +182,7 @@ void Pedal::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(PedalAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Pedal::fontSize() const noexcept
+OptRef<FontSize> Pedal::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(PedalAttr::fontSize);
 }
@@ -192,7 +192,7 @@ void Pedal::setFontSize(std::optional<FontSize> value)
     m_attributes.set(PedalAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Pedal::fontWeight() const noexcept
+OptRef<FontWeight> Pedal::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(PedalAttr::fontWeight);
 }
@@ -202,7 +202,7 @@ void Pedal::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(PedalAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Pedal::color() const noexcept
+OptRef<Color> Pedal::color() const noexcept
 {
     return m_attributes.get<Color>(PedalAttr::color);
 }
@@ -212,7 +212,7 @@ void Pedal::setColor(std::optional<Color> value)
     m_attributes.set(PedalAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Pedal::halign() const noexcept
+OptRef<LeftCenterRight> Pedal::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(PedalAttr::halign);
 }
@@ -222,7 +222,7 @@ void Pedal::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(PedalAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> Pedal::valign() const noexcept
+OptRef<Valign> Pedal::valign() const noexcept
 {
     return m_attributes.get<Valign>(PedalAttr::valign);
 }
@@ -232,7 +232,7 @@ void Pedal::setValign(std::optional<Valign> value)
     m_attributes.set(PedalAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> Pedal::id() const noexcept
+OptRef<Token> Pedal::id() const noexcept
 {
     return m_attributes.get<Token>(PedalAttr::id);
 }

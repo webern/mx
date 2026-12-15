@@ -54,7 +54,7 @@ bool attributeOpsHole(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<Tenths> Hole::defaultX() const noexcept
+OptRef<Tenths> Hole::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HoleAttr::defaultX);
 }
@@ -64,7 +64,7 @@ void Hole::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HoleAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Hole::defaultY() const noexcept
+OptRef<Tenths> Hole::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HoleAttr::defaultY);
 }
@@ -74,7 +74,7 @@ void Hole::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HoleAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Hole::relativeX() const noexcept
+OptRef<Tenths> Hole::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HoleAttr::relativeX);
 }
@@ -84,7 +84,7 @@ void Hole::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HoleAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Hole::relativeY() const noexcept
+OptRef<Tenths> Hole::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HoleAttr::relativeY);
 }
@@ -94,7 +94,7 @@ void Hole::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HoleAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Hole::fontFamily() const noexcept
+OptRef<FontFamily> Hole::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HoleAttr::fontFamily);
 }
@@ -104,7 +104,7 @@ void Hole::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HoleAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Hole::fontStyle() const noexcept
+OptRef<FontStyle> Hole::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HoleAttr::fontStyle);
 }
@@ -114,7 +114,7 @@ void Hole::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HoleAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Hole::fontSize() const noexcept
+OptRef<FontSize> Hole::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HoleAttr::fontSize);
 }
@@ -124,7 +124,7 @@ void Hole::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HoleAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Hole::fontWeight() const noexcept
+OptRef<FontWeight> Hole::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HoleAttr::fontWeight);
 }
@@ -134,7 +134,7 @@ void Hole::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HoleAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Hole::color() const noexcept
+OptRef<Color> Hole::color() const noexcept
 {
     return m_attributes.get<Color>(HoleAttr::color);
 }
@@ -144,7 +144,7 @@ void Hole::setColor(std::optional<Color> value)
     m_attributes.set(HoleAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Hole::placement() const noexcept
+OptRef<AboveBelow> Hole::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HoleAttr::placement);
 }

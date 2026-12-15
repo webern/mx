@@ -49,7 +49,7 @@ void TimewiseMeasure::setNumber(std::string value)
     m_number = std::move(value);
 }
 
-OptionalRef<MeasureText> TimewiseMeasure::text() const noexcept
+OptRef<MeasureText> TimewiseMeasure::text() const noexcept
 {
     return m_attributes.get<MeasureText>(TimewiseMeasureAttr::text);
 }
@@ -59,7 +59,7 @@ void TimewiseMeasure::setText(std::optional<MeasureText> value)
     m_attributes.set(TimewiseMeasureAttr::text, std::move(value));
 }
 
-OptionalRef<YesNo> TimewiseMeasure::implicit() const noexcept
+OptRef<YesNo> TimewiseMeasure::implicit() const noexcept
 {
     return m_attributes.get<YesNo>(TimewiseMeasureAttr::implicit);
 }
@@ -69,7 +69,7 @@ void TimewiseMeasure::setImplicit(std::optional<YesNo> value)
     m_attributes.set(TimewiseMeasureAttr::implicit, std::move(value));
 }
 
-OptionalRef<YesNo> TimewiseMeasure::nonControlling() const noexcept
+OptRef<YesNo> TimewiseMeasure::nonControlling() const noexcept
 {
     return m_attributes.get<YesNo>(TimewiseMeasureAttr::nonControlling);
 }
@@ -79,7 +79,7 @@ void TimewiseMeasure::setNonControlling(std::optional<YesNo> value)
     m_attributes.set(TimewiseMeasureAttr::nonControlling, std::move(value));
 }
 
-OptionalRef<Tenths> TimewiseMeasure::width() const noexcept
+OptRef<Tenths> TimewiseMeasure::width() const noexcept
 {
     return m_attributes.get<Tenths>(TimewiseMeasureAttr::width);
 }
@@ -89,7 +89,7 @@ void TimewiseMeasure::setWidth(std::optional<Tenths> value)
     m_attributes.set(TimewiseMeasureAttr::width, std::move(value));
 }
 
-OptionalRef<Token> TimewiseMeasure::id() const noexcept
+OptRef<Token> TimewiseMeasure::id() const noexcept
 {
     return m_attributes.get<Token>(TimewiseMeasureAttr::id);
 }

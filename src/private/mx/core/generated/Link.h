@@ -34,31 +34,31 @@ bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Link final
 {
   public:
-    OptionalRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    OptionalRef<TypeType> xlinkType() const noexcept;
+    OptRef<TypeType> xlinkType() const noexcept;
     void setXlinkType(std::optional<TypeType> value);
-    OptionalRef<std::string> xlinkRole() const noexcept;
+    OptRef<std::string> xlinkRole() const noexcept;
     void setXlinkRole(std::optional<std::string> value);
-    OptionalRef<std::string> xlinkTitle() const noexcept;
+    OptRef<std::string> xlinkTitle() const noexcept;
     void setXlinkTitle(std::optional<std::string> value);
-    OptionalRef<ShowType> xlinkShow() const noexcept;
+    OptRef<ShowType> xlinkShow() const noexcept;
     void setXlinkShow(std::optional<ShowType> value);
-    OptionalRef<ActuateType> xlinkActuate() const noexcept;
+    OptRef<ActuateType> xlinkActuate() const noexcept;
     void setXlinkActuate(std::optional<ActuateType> value);
-    OptionalRef<NameToken> element() const noexcept;
+    OptRef<NameToken> element() const noexcept;
     void setElement(std::optional<NameToken> value);
-    OptionalRef<PositiveInteger> position() const noexcept;
+    OptRef<PositiveInteger> position() const noexcept;
     void setPosition(std::optional<PositiveInteger> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
     bool operator==(const Link &other) const = default;
 

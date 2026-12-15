@@ -35,19 +35,19 @@ bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class PartSymbol final
 {
   public:
-    OptionalRef<StaffNumber> topStaff() const noexcept;
+    OptRef<StaffNumber> topStaff() const noexcept;
     void setTopStaff(std::optional<StaffNumber> value);
-    OptionalRef<StaffNumber> bottomStaff() const noexcept;
+    OptRef<StaffNumber> bottomStaff() const noexcept;
     void setBottomStaff(std::optional<StaffNumber> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
     const GroupSymbolValue &value() const noexcept;
     void setValue(GroupSymbolValue value);

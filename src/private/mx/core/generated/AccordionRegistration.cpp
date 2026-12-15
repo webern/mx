@@ -60,7 +60,7 @@ bool attributeOpsAccordionRegistration(AttributeSlotOp op, std::uint32_t bit, At
     return true;
 }
 
-OptionalRef<Tenths> AccordionRegistration::defaultX() const noexcept
+OptRef<Tenths> AccordionRegistration::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(AccordionRegistrationAttr::defaultX);
 }
@@ -70,7 +70,7 @@ void AccordionRegistration::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(AccordionRegistrationAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> AccordionRegistration::defaultY() const noexcept
+OptRef<Tenths> AccordionRegistration::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(AccordionRegistrationAttr::defaultY);
 }
@@ -80,7 +80,7 @@ void AccordionRegistration::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(AccordionRegistrationAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> AccordionRegistration::relativeX() const noexcept
+OptRef<Tenths> AccordionRegistration::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(AccordionRegistrationAttr::relativeX);
 }
@@ -90,7 +90,7 @@ void AccordionRegistration::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(AccordionRegistrationAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> AccordionRegistration::relativeY() const noexcept
+OptRef<Tenths> AccordionRegistration::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(AccordionRegistrationAttr::relativeY);
 }
@@ -100,7 +100,7 @@ void AccordionRegistration::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(AccordionRegistrationAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> AccordionRegistration::fontFamily() const noexcept
+OptRef<FontFamily> AccordionRegistration::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(AccordionRegistrationAttr::fontFamily);
 }
@@ -110,7 +110,7 @@ void AccordionRegistration::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(AccordionRegistrationAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> AccordionRegistration::fontStyle() const noexcept
+OptRef<FontStyle> AccordionRegistration::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(AccordionRegistrationAttr::fontStyle);
 }
@@ -120,7 +120,7 @@ void AccordionRegistration::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(AccordionRegistrationAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> AccordionRegistration::fontSize() const noexcept
+OptRef<FontSize> AccordionRegistration::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(AccordionRegistrationAttr::fontSize);
 }
@@ -130,7 +130,7 @@ void AccordionRegistration::setFontSize(std::optional<FontSize> value)
     m_attributes.set(AccordionRegistrationAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> AccordionRegistration::fontWeight() const noexcept
+OptRef<FontWeight> AccordionRegistration::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(AccordionRegistrationAttr::fontWeight);
 }
@@ -140,7 +140,7 @@ void AccordionRegistration::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(AccordionRegistrationAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> AccordionRegistration::color() const noexcept
+OptRef<Color> AccordionRegistration::color() const noexcept
 {
     return m_attributes.get<Color>(AccordionRegistrationAttr::color);
 }
@@ -150,7 +150,7 @@ void AccordionRegistration::setColor(std::optional<Color> value)
     m_attributes.set(AccordionRegistrationAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> AccordionRegistration::halign() const noexcept
+OptRef<LeftCenterRight> AccordionRegistration::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(AccordionRegistrationAttr::halign);
 }
@@ -160,7 +160,7 @@ void AccordionRegistration::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(AccordionRegistrationAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> AccordionRegistration::valign() const noexcept
+OptRef<Valign> AccordionRegistration::valign() const noexcept
 {
     return m_attributes.get<Valign>(AccordionRegistrationAttr::valign);
 }
@@ -170,7 +170,7 @@ void AccordionRegistration::setValign(std::optional<Valign> value)
     m_attributes.set(AccordionRegistrationAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> AccordionRegistration::id() const noexcept
+OptRef<Token> AccordionRegistration::id() const noexcept
 {
     return m_attributes.get<Token>(AccordionRegistrationAttr::id);
 }

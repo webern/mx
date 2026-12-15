@@ -57,7 +57,7 @@ bool attributeOpsHarmonyAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSl
     return true;
 }
 
-OptionalRef<LeftRight> HarmonyAlter::location() const noexcept
+OptRef<LeftRight> HarmonyAlter::location() const noexcept
 {
     return m_attributes.get<LeftRight>(HarmonyAlterAttr::location);
 }
@@ -67,7 +67,7 @@ void HarmonyAlter::setLocation(std::optional<LeftRight> value)
     m_attributes.set(HarmonyAlterAttr::location, std::move(value));
 }
 
-OptionalRef<YesNo> HarmonyAlter::printObject() const noexcept
+OptRef<YesNo> HarmonyAlter::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(HarmonyAlterAttr::printObject);
 }
@@ -77,7 +77,7 @@ void HarmonyAlter::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(HarmonyAlterAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonyAlter::defaultX() const noexcept
+OptRef<Tenths> HarmonyAlter::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAlterAttr::defaultX);
 }
@@ -87,7 +87,7 @@ void HarmonyAlter::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HarmonyAlterAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonyAlter::defaultY() const noexcept
+OptRef<Tenths> HarmonyAlter::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAlterAttr::defaultY);
 }
@@ -97,7 +97,7 @@ void HarmonyAlter::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HarmonyAlterAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonyAlter::relativeX() const noexcept
+OptRef<Tenths> HarmonyAlter::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAlterAttr::relativeX);
 }
@@ -107,7 +107,7 @@ void HarmonyAlter::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HarmonyAlterAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonyAlter::relativeY() const noexcept
+OptRef<Tenths> HarmonyAlter::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonyAlterAttr::relativeY);
 }
@@ -117,7 +117,7 @@ void HarmonyAlter::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HarmonyAlterAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> HarmonyAlter::fontFamily() const noexcept
+OptRef<FontFamily> HarmonyAlter::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HarmonyAlterAttr::fontFamily);
 }
@@ -127,7 +127,7 @@ void HarmonyAlter::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HarmonyAlterAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> HarmonyAlter::fontStyle() const noexcept
+OptRef<FontStyle> HarmonyAlter::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HarmonyAlterAttr::fontStyle);
 }
@@ -137,7 +137,7 @@ void HarmonyAlter::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HarmonyAlterAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> HarmonyAlter::fontSize() const noexcept
+OptRef<FontSize> HarmonyAlter::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HarmonyAlterAttr::fontSize);
 }
@@ -147,7 +147,7 @@ void HarmonyAlter::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HarmonyAlterAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> HarmonyAlter::fontWeight() const noexcept
+OptRef<FontWeight> HarmonyAlter::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HarmonyAlterAttr::fontWeight);
 }
@@ -157,7 +157,7 @@ void HarmonyAlter::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HarmonyAlterAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> HarmonyAlter::color() const noexcept
+OptRef<Color> HarmonyAlter::color() const noexcept
 {
     return m_attributes.get<Color>(HarmonyAlterAttr::color);
 }

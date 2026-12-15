@@ -30,11 +30,11 @@ class Bookmark final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    OptionalRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
-    OptionalRef<NameToken> element() const noexcept;
+    OptRef<NameToken> element() const noexcept;
     void setElement(std::optional<NameToken> value);
-    OptionalRef<PositiveInteger> position() const noexcept;
+    OptRef<PositiveInteger> position() const noexcept;
     void setPosition(std::optional<PositiveInteger> value);
     bool operator==(const Bookmark &other) const = default;
 

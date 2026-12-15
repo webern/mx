@@ -49,7 +49,7 @@ void Opus::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-OptionalRef<TypeType> Opus::xlinkType() const noexcept
+OptRef<TypeType> Opus::xlinkType() const noexcept
 {
     return m_attributes.get<TypeType>(OpusAttr::xlinkType);
 }
@@ -59,7 +59,7 @@ void Opus::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(OpusAttr::xlinkType, std::move(value));
 }
 
-OptionalRef<std::string> Opus::xlinkRole() const noexcept
+OptRef<std::string> Opus::xlinkRole() const noexcept
 {
     return m_attributes.get<std::string>(OpusAttr::xlinkRole);
 }
@@ -69,7 +69,7 @@ void Opus::setXlinkRole(std::optional<std::string> value)
     m_attributes.set(OpusAttr::xlinkRole, std::move(value));
 }
 
-OptionalRef<std::string> Opus::xlinkTitle() const noexcept
+OptRef<std::string> Opus::xlinkTitle() const noexcept
 {
     return m_attributes.get<std::string>(OpusAttr::xlinkTitle);
 }
@@ -79,7 +79,7 @@ void Opus::setXlinkTitle(std::optional<std::string> value)
     m_attributes.set(OpusAttr::xlinkTitle, std::move(value));
 }
 
-OptionalRef<ShowType> Opus::xlinkShow() const noexcept
+OptRef<ShowType> Opus::xlinkShow() const noexcept
 {
     return m_attributes.get<ShowType>(OpusAttr::xlinkShow);
 }
@@ -89,7 +89,7 @@ void Opus::setXlinkShow(std::optional<ShowType> value)
     m_attributes.set(OpusAttr::xlinkShow, std::move(value));
 }
 
-OptionalRef<ActuateType> Opus::xlinkActuate() const noexcept
+OptRef<ActuateType> Opus::xlinkActuate() const noexcept
 {
     return m_attributes.get<ActuateType>(OpusAttr::xlinkActuate);
 }

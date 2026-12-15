@@ -63,7 +63,7 @@ bool attributeOpsCoda(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<SmuflCodaGlyphName> Coda::smufl() const noexcept
+OptRef<SmuflCodaGlyphName> Coda::smufl() const noexcept
 {
     return m_attributes.get<SmuflCodaGlyphName>(CodaAttr::smufl);
 }
@@ -73,7 +73,7 @@ void Coda::setSmufl(std::optional<SmuflCodaGlyphName> value)
     m_attributes.set(CodaAttr::smufl, std::move(value));
 }
 
-OptionalRef<Tenths> Coda::defaultX() const noexcept
+OptRef<Tenths> Coda::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(CodaAttr::defaultX);
 }
@@ -83,7 +83,7 @@ void Coda::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(CodaAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Coda::defaultY() const noexcept
+OptRef<Tenths> Coda::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(CodaAttr::defaultY);
 }
@@ -93,7 +93,7 @@ void Coda::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(CodaAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Coda::relativeX() const noexcept
+OptRef<Tenths> Coda::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(CodaAttr::relativeX);
 }
@@ -103,7 +103,7 @@ void Coda::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(CodaAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Coda::relativeY() const noexcept
+OptRef<Tenths> Coda::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(CodaAttr::relativeY);
 }
@@ -113,7 +113,7 @@ void Coda::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(CodaAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Coda::fontFamily() const noexcept
+OptRef<FontFamily> Coda::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(CodaAttr::fontFamily);
 }
@@ -123,7 +123,7 @@ void Coda::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(CodaAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Coda::fontStyle() const noexcept
+OptRef<FontStyle> Coda::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(CodaAttr::fontStyle);
 }
@@ -133,7 +133,7 @@ void Coda::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(CodaAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Coda::fontSize() const noexcept
+OptRef<FontSize> Coda::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(CodaAttr::fontSize);
 }
@@ -143,7 +143,7 @@ void Coda::setFontSize(std::optional<FontSize> value)
     m_attributes.set(CodaAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Coda::fontWeight() const noexcept
+OptRef<FontWeight> Coda::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(CodaAttr::fontWeight);
 }
@@ -153,7 +153,7 @@ void Coda::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(CodaAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Coda::color() const noexcept
+OptRef<Color> Coda::color() const noexcept
 {
     return m_attributes.get<Color>(CodaAttr::color);
 }
@@ -163,7 +163,7 @@ void Coda::setColor(std::optional<Color> value)
     m_attributes.set(CodaAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Coda::halign() const noexcept
+OptRef<LeftCenterRight> Coda::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(CodaAttr::halign);
 }
@@ -173,7 +173,7 @@ void Coda::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(CodaAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> Coda::valign() const noexcept
+OptRef<Valign> Coda::valign() const noexcept
 {
     return m_attributes.get<Valign>(CodaAttr::valign);
 }
@@ -183,7 +183,7 @@ void Coda::setValign(std::optional<Valign> value)
     m_attributes.set(CodaAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> Coda::id() const noexcept
+OptRef<Token> Coda::id() const noexcept
 {
     return m_attributes.get<Token>(CodaAttr::id);
 }

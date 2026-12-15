@@ -39,15 +39,15 @@ class PartLink final
   public:
     const std::string &xlinkHref() const noexcept;
     void setXlinkHref(std::string value);
-    OptionalRef<TypeType> xlinkType() const noexcept;
+    OptRef<TypeType> xlinkType() const noexcept;
     void setXlinkType(std::optional<TypeType> value);
-    OptionalRef<std::string> xlinkRole() const noexcept;
+    OptRef<std::string> xlinkRole() const noexcept;
     void setXlinkRole(std::optional<std::string> value);
-    OptionalRef<std::string> xlinkTitle() const noexcept;
+    OptRef<std::string> xlinkTitle() const noexcept;
     void setXlinkTitle(std::optional<std::string> value);
-    OptionalRef<ShowType> xlinkShow() const noexcept;
+    OptRef<ShowType> xlinkShow() const noexcept;
     void setXlinkShow(std::optional<ShowType> value);
-    OptionalRef<ActuateType> xlinkActuate() const noexcept;
+    OptRef<ActuateType> xlinkActuate() const noexcept;
     void setXlinkActuate(std::optional<ActuateType> value);
     std::span<const InstrumentLink> instrumentLink() const noexcept;
     void addInstrumentLink(InstrumentLink value);

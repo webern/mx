@@ -44,27 +44,27 @@ bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Frame final
 {
   public:
-    OptionalRef<Tenths> height() const noexcept;
+    OptRef<Tenths> height() const noexcept;
     void setHeight(std::optional<Tenths> value);
-    OptionalRef<Tenths> width() const noexcept;
+    OptRef<Tenths> width() const noexcept;
     void setWidth(std::optional<Tenths> value);
-    OptionalRef<std::string> unplayed() const noexcept;
+    OptRef<std::string> unplayed() const noexcept;
     void setUnplayed(std::optional<std::string> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<LeftCenterRight> halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept;
     void setHalign(std::optional<LeftCenterRight> value);
-    OptionalRef<ValignImage> valign() const noexcept;
+    OptRef<ValignImage> valign() const noexcept;
     void setValign(std::optional<ValignImage> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const PositiveInteger &frameStrings() const noexcept;
     void setFrameStrings(PositiveInteger value);

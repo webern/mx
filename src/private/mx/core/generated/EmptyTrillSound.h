@@ -39,39 +39,39 @@ bool attributeOpsEmptyTrillSound(AttributeSlotOp op, std::uint32_t bit, Attribut
 class EmptyTrillSound
 {
   public:
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    OptionalRef<StartNote> startNote() const noexcept;
+    OptRef<StartNote> startNote() const noexcept;
     void setStartNote(std::optional<StartNote> value);
-    OptionalRef<TrillStep> trillStep() const noexcept;
+    OptRef<TrillStep> trillStep() const noexcept;
     void setTrillStep(std::optional<TrillStep> value);
-    OptionalRef<TwoNoteTurn> twoNoteTurn() const noexcept;
+    OptRef<TwoNoteTurn> twoNoteTurn() const noexcept;
     void setTwoNoteTurn(std::optional<TwoNoteTurn> value);
-    OptionalRef<YesNo> accelerate() const noexcept;
+    OptRef<YesNo> accelerate() const noexcept;
     void setAccelerate(std::optional<YesNo> value);
-    OptionalRef<TrillBeats> beats() const noexcept;
+    OptRef<TrillBeats> beats() const noexcept;
     void setBeats(std::optional<TrillBeats> value);
-    OptionalRef<Percent> secondBeat() const noexcept;
+    OptRef<Percent> secondBeat() const noexcept;
     void setSecondBeat(std::optional<Percent> value);
-    OptionalRef<Percent> lastBeat() const noexcept;
+    OptRef<Percent> lastBeat() const noexcept;
     void setLastBeat(std::optional<Percent> value);
     bool operator==(const EmptyTrillSound &other) const = default;
 

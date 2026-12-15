@@ -60,7 +60,7 @@ bool attributeOpsKey(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, A
     return true;
 }
 
-OptionalRef<StaffNumber> Key::number() const noexcept
+OptRef<StaffNumber> Key::number() const noexcept
 {
     return m_attributes.get<StaffNumber>(KeyAttr::number);
 }
@@ -70,7 +70,7 @@ void Key::setNumber(std::optional<StaffNumber> value)
     m_attributes.set(KeyAttr::number, std::move(value));
 }
 
-OptionalRef<Tenths> Key::defaultX() const noexcept
+OptRef<Tenths> Key::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(KeyAttr::defaultX);
 }
@@ -80,7 +80,7 @@ void Key::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(KeyAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Key::defaultY() const noexcept
+OptRef<Tenths> Key::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(KeyAttr::defaultY);
 }
@@ -90,7 +90,7 @@ void Key::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(KeyAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Key::relativeX() const noexcept
+OptRef<Tenths> Key::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(KeyAttr::relativeX);
 }
@@ -100,7 +100,7 @@ void Key::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(KeyAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Key::relativeY() const noexcept
+OptRef<Tenths> Key::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(KeyAttr::relativeY);
 }
@@ -110,7 +110,7 @@ void Key::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(KeyAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Key::fontFamily() const noexcept
+OptRef<FontFamily> Key::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(KeyAttr::fontFamily);
 }
@@ -120,7 +120,7 @@ void Key::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(KeyAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Key::fontStyle() const noexcept
+OptRef<FontStyle> Key::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(KeyAttr::fontStyle);
 }
@@ -130,7 +130,7 @@ void Key::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(KeyAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Key::fontSize() const noexcept
+OptRef<FontSize> Key::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(KeyAttr::fontSize);
 }
@@ -140,7 +140,7 @@ void Key::setFontSize(std::optional<FontSize> value)
     m_attributes.set(KeyAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Key::fontWeight() const noexcept
+OptRef<FontWeight> Key::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(KeyAttr::fontWeight);
 }
@@ -150,7 +150,7 @@ void Key::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(KeyAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Key::color() const noexcept
+OptRef<Color> Key::color() const noexcept
 {
     return m_attributes.get<Color>(KeyAttr::color);
 }
@@ -160,7 +160,7 @@ void Key::setColor(std::optional<Color> value)
     m_attributes.set(KeyAttr::color, std::move(value));
 }
 
-OptionalRef<YesNo> Key::printObject() const noexcept
+OptRef<YesNo> Key::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(KeyAttr::printObject);
 }
@@ -170,7 +170,7 @@ void Key::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(KeyAttr::printObject, std::move(value));
 }
 
-OptionalRef<Token> Key::id() const noexcept
+OptRef<Token> Key::id() const noexcept
 {
     return m_attributes.get<Token>(KeyAttr::id);
 }

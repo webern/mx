@@ -54,7 +54,7 @@ bool attributeOpsGroupName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<Tenths> GroupName::defaultX() const noexcept
+OptRef<Tenths> GroupName::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(GroupNameAttr::defaultX);
 }
@@ -64,7 +64,7 @@ void GroupName::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(GroupNameAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> GroupName::defaultY() const noexcept
+OptRef<Tenths> GroupName::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(GroupNameAttr::defaultY);
 }
@@ -74,7 +74,7 @@ void GroupName::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(GroupNameAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> GroupName::relativeX() const noexcept
+OptRef<Tenths> GroupName::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(GroupNameAttr::relativeX);
 }
@@ -84,7 +84,7 @@ void GroupName::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(GroupNameAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> GroupName::relativeY() const noexcept
+OptRef<Tenths> GroupName::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(GroupNameAttr::relativeY);
 }
@@ -94,7 +94,7 @@ void GroupName::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(GroupNameAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> GroupName::fontFamily() const noexcept
+OptRef<FontFamily> GroupName::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(GroupNameAttr::fontFamily);
 }
@@ -104,7 +104,7 @@ void GroupName::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(GroupNameAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> GroupName::fontStyle() const noexcept
+OptRef<FontStyle> GroupName::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(GroupNameAttr::fontStyle);
 }
@@ -114,7 +114,7 @@ void GroupName::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(GroupNameAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> GroupName::fontSize() const noexcept
+OptRef<FontSize> GroupName::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(GroupNameAttr::fontSize);
 }
@@ -124,7 +124,7 @@ void GroupName::setFontSize(std::optional<FontSize> value)
     m_attributes.set(GroupNameAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> GroupName::fontWeight() const noexcept
+OptRef<FontWeight> GroupName::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(GroupNameAttr::fontWeight);
 }
@@ -134,7 +134,7 @@ void GroupName::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(GroupNameAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> GroupName::color() const noexcept
+OptRef<Color> GroupName::color() const noexcept
 {
     return m_attributes.get<Color>(GroupNameAttr::color);
 }
@@ -144,7 +144,7 @@ void GroupName::setColor(std::optional<Color> value)
     m_attributes.set(GroupNameAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> GroupName::justify() const noexcept
+OptRef<LeftCenterRight> GroupName::justify() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(GroupNameAttr::justify);
 }

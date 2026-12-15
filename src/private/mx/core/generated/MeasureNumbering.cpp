@@ -69,7 +69,7 @@ bool attributeOpsMeasureNumbering(AttributeSlotOp op, std::uint32_t bit, Attribu
     return true;
 }
 
-OptionalRef<SystemRelationNumber> MeasureNumbering::system() const noexcept
+OptRef<SystemRelationNumber> MeasureNumbering::system() const noexcept
 {
     return m_attributes.get<SystemRelationNumber>(MeasureNumberingAttr::system);
 }
@@ -79,7 +79,7 @@ void MeasureNumbering::setSystem(std::optional<SystemRelationNumber> value)
     m_attributes.set(MeasureNumberingAttr::system, std::move(value));
 }
 
-OptionalRef<StaffNumber> MeasureNumbering::staff() const noexcept
+OptRef<StaffNumber> MeasureNumbering::staff() const noexcept
 {
     return m_attributes.get<StaffNumber>(MeasureNumberingAttr::staff);
 }
@@ -89,7 +89,7 @@ void MeasureNumbering::setStaff(std::optional<StaffNumber> value)
     m_attributes.set(MeasureNumberingAttr::staff, std::move(value));
 }
 
-OptionalRef<YesNo> MeasureNumbering::multipleRestAlways() const noexcept
+OptRef<YesNo> MeasureNumbering::multipleRestAlways() const noexcept
 {
     return m_attributes.get<YesNo>(MeasureNumberingAttr::multipleRestAlways);
 }
@@ -99,7 +99,7 @@ void MeasureNumbering::setMultipleRestAlways(std::optional<YesNo> value)
     m_attributes.set(MeasureNumberingAttr::multipleRestAlways, std::move(value));
 }
 
-OptionalRef<YesNo> MeasureNumbering::multipleRestRange() const noexcept
+OptRef<YesNo> MeasureNumbering::multipleRestRange() const noexcept
 {
     return m_attributes.get<YesNo>(MeasureNumberingAttr::multipleRestRange);
 }
@@ -109,7 +109,7 @@ void MeasureNumbering::setMultipleRestRange(std::optional<YesNo> value)
     m_attributes.set(MeasureNumberingAttr::multipleRestRange, std::move(value));
 }
 
-OptionalRef<Tenths> MeasureNumbering::defaultX() const noexcept
+OptRef<Tenths> MeasureNumbering::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(MeasureNumberingAttr::defaultX);
 }
@@ -119,7 +119,7 @@ void MeasureNumbering::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(MeasureNumberingAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> MeasureNumbering::defaultY() const noexcept
+OptRef<Tenths> MeasureNumbering::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(MeasureNumberingAttr::defaultY);
 }
@@ -129,7 +129,7 @@ void MeasureNumbering::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(MeasureNumberingAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> MeasureNumbering::relativeX() const noexcept
+OptRef<Tenths> MeasureNumbering::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(MeasureNumberingAttr::relativeX);
 }
@@ -139,7 +139,7 @@ void MeasureNumbering::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(MeasureNumberingAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> MeasureNumbering::relativeY() const noexcept
+OptRef<Tenths> MeasureNumbering::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(MeasureNumberingAttr::relativeY);
 }
@@ -149,7 +149,7 @@ void MeasureNumbering::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(MeasureNumberingAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> MeasureNumbering::fontFamily() const noexcept
+OptRef<FontFamily> MeasureNumbering::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(MeasureNumberingAttr::fontFamily);
 }
@@ -159,7 +159,7 @@ void MeasureNumbering::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(MeasureNumberingAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> MeasureNumbering::fontStyle() const noexcept
+OptRef<FontStyle> MeasureNumbering::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(MeasureNumberingAttr::fontStyle);
 }
@@ -169,7 +169,7 @@ void MeasureNumbering::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(MeasureNumberingAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> MeasureNumbering::fontSize() const noexcept
+OptRef<FontSize> MeasureNumbering::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(MeasureNumberingAttr::fontSize);
 }
@@ -179,7 +179,7 @@ void MeasureNumbering::setFontSize(std::optional<FontSize> value)
     m_attributes.set(MeasureNumberingAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> MeasureNumbering::fontWeight() const noexcept
+OptRef<FontWeight> MeasureNumbering::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(MeasureNumberingAttr::fontWeight);
 }
@@ -189,7 +189,7 @@ void MeasureNumbering::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(MeasureNumberingAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> MeasureNumbering::color() const noexcept
+OptRef<Color> MeasureNumbering::color() const noexcept
 {
     return m_attributes.get<Color>(MeasureNumberingAttr::color);
 }
@@ -199,7 +199,7 @@ void MeasureNumbering::setColor(std::optional<Color> value)
     m_attributes.set(MeasureNumberingAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> MeasureNumbering::halign() const noexcept
+OptRef<LeftCenterRight> MeasureNumbering::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(MeasureNumberingAttr::halign);
 }
@@ -209,7 +209,7 @@ void MeasureNumbering::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(MeasureNumberingAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> MeasureNumbering::valign() const noexcept
+OptRef<Valign> MeasureNumbering::valign() const noexcept
 {
     return m_attributes.get<Valign>(MeasureNumberingAttr::valign);
 }

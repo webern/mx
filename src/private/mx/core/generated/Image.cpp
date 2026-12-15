@@ -71,7 +71,7 @@ void Image::setType(std::string value)
     m_type = std::move(value);
 }
 
-OptionalRef<Tenths> Image::height() const noexcept
+OptRef<Tenths> Image::height() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::height);
 }
@@ -81,7 +81,7 @@ void Image::setHeight(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::height, std::move(value));
 }
 
-OptionalRef<Tenths> Image::width() const noexcept
+OptRef<Tenths> Image::width() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::width);
 }
@@ -91,7 +91,7 @@ void Image::setWidth(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::width, std::move(value));
 }
 
-OptionalRef<Tenths> Image::defaultX() const noexcept
+OptRef<Tenths> Image::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::defaultX);
 }
@@ -101,7 +101,7 @@ void Image::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Image::defaultY() const noexcept
+OptRef<Tenths> Image::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::defaultY);
 }
@@ -111,7 +111,7 @@ void Image::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Image::relativeX() const noexcept
+OptRef<Tenths> Image::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::relativeX);
 }
@@ -121,7 +121,7 @@ void Image::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Image::relativeY() const noexcept
+OptRef<Tenths> Image::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(ImageAttr::relativeY);
 }
@@ -131,7 +131,7 @@ void Image::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(ImageAttr::relativeY, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Image::halign() const noexcept
+OptRef<LeftCenterRight> Image::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(ImageAttr::halign);
 }
@@ -141,7 +141,7 @@ void Image::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(ImageAttr::halign, std::move(value));
 }
 
-OptionalRef<ValignImage> Image::valign() const noexcept
+OptRef<ValignImage> Image::valign() const noexcept
 {
     return m_attributes.get<ValignImage>(ImageAttr::valign);
 }
@@ -151,7 +151,7 @@ void Image::setValign(std::optional<ValignImage> value)
     m_attributes.set(ImageAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> Image::id() const noexcept
+OptRef<Token> Image::id() const noexcept
 {
     return m_attributes.get<Token>(ImageAttr::id);
 }

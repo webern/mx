@@ -54,7 +54,7 @@ bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     return true;
 }
 
-OptionalRef<NumberLevel> Arpeggiate::number() const noexcept
+OptRef<NumberLevel> Arpeggiate::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(ArpeggiateAttr::number);
 }
@@ -64,7 +64,7 @@ void Arpeggiate::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(ArpeggiateAttr::number, std::move(value));
 }
 
-OptionalRef<UpDown> Arpeggiate::direction() const noexcept
+OptRef<UpDown> Arpeggiate::direction() const noexcept
 {
     return m_attributes.get<UpDown>(ArpeggiateAttr::direction);
 }
@@ -74,7 +74,7 @@ void Arpeggiate::setDirection(std::optional<UpDown> value)
     m_attributes.set(ArpeggiateAttr::direction, std::move(value));
 }
 
-OptionalRef<YesNo> Arpeggiate::unbroken() const noexcept
+OptRef<YesNo> Arpeggiate::unbroken() const noexcept
 {
     return m_attributes.get<YesNo>(ArpeggiateAttr::unbroken);
 }
@@ -84,7 +84,7 @@ void Arpeggiate::setUnbroken(std::optional<YesNo> value)
     m_attributes.set(ArpeggiateAttr::unbroken, std::move(value));
 }
 
-OptionalRef<Tenths> Arpeggiate::defaultX() const noexcept
+OptRef<Tenths> Arpeggiate::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(ArpeggiateAttr::defaultX);
 }
@@ -94,7 +94,7 @@ void Arpeggiate::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(ArpeggiateAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Arpeggiate::defaultY() const noexcept
+OptRef<Tenths> Arpeggiate::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(ArpeggiateAttr::defaultY);
 }
@@ -104,7 +104,7 @@ void Arpeggiate::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(ArpeggiateAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Arpeggiate::relativeX() const noexcept
+OptRef<Tenths> Arpeggiate::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(ArpeggiateAttr::relativeX);
 }
@@ -114,7 +114,7 @@ void Arpeggiate::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(ArpeggiateAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Arpeggiate::relativeY() const noexcept
+OptRef<Tenths> Arpeggiate::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(ArpeggiateAttr::relativeY);
 }
@@ -124,7 +124,7 @@ void Arpeggiate::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(ArpeggiateAttr::relativeY, std::move(value));
 }
 
-OptionalRef<AboveBelow> Arpeggiate::placement() const noexcept
+OptRef<AboveBelow> Arpeggiate::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(ArpeggiateAttr::placement);
 }
@@ -134,7 +134,7 @@ void Arpeggiate::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(ArpeggiateAttr::placement, std::move(value));
 }
 
-OptionalRef<Color> Arpeggiate::color() const noexcept
+OptRef<Color> Arpeggiate::color() const noexcept
 {
     return m_attributes.get<Color>(ArpeggiateAttr::color);
 }
@@ -144,7 +144,7 @@ void Arpeggiate::setColor(std::optional<Color> value)
     m_attributes.set(ArpeggiateAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Arpeggiate::id() const noexcept
+OptRef<Token> Arpeggiate::id() const noexcept
 {
     return m_attributes.get<Token>(ArpeggiateAttr::id);
 }

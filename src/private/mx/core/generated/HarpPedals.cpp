@@ -60,7 +60,7 @@ bool attributeOpsHarpPedals(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     return true;
 }
 
-OptionalRef<Tenths> HarpPedals::defaultX() const noexcept
+OptRef<Tenths> HarpPedals::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HarpPedalsAttr::defaultX);
 }
@@ -70,7 +70,7 @@ void HarpPedals::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HarpPedalsAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> HarpPedals::defaultY() const noexcept
+OptRef<Tenths> HarpPedals::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HarpPedalsAttr::defaultY);
 }
@@ -80,7 +80,7 @@ void HarpPedals::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HarpPedalsAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> HarpPedals::relativeX() const noexcept
+OptRef<Tenths> HarpPedals::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HarpPedalsAttr::relativeX);
 }
@@ -90,7 +90,7 @@ void HarpPedals::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HarpPedalsAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> HarpPedals::relativeY() const noexcept
+OptRef<Tenths> HarpPedals::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HarpPedalsAttr::relativeY);
 }
@@ -100,7 +100,7 @@ void HarpPedals::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HarpPedalsAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> HarpPedals::fontFamily() const noexcept
+OptRef<FontFamily> HarpPedals::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HarpPedalsAttr::fontFamily);
 }
@@ -110,7 +110,7 @@ void HarpPedals::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HarpPedalsAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> HarpPedals::fontStyle() const noexcept
+OptRef<FontStyle> HarpPedals::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HarpPedalsAttr::fontStyle);
 }
@@ -120,7 +120,7 @@ void HarpPedals::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HarpPedalsAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> HarpPedals::fontSize() const noexcept
+OptRef<FontSize> HarpPedals::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HarpPedalsAttr::fontSize);
 }
@@ -130,7 +130,7 @@ void HarpPedals::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HarpPedalsAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> HarpPedals::fontWeight() const noexcept
+OptRef<FontWeight> HarpPedals::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HarpPedalsAttr::fontWeight);
 }
@@ -140,7 +140,7 @@ void HarpPedals::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HarpPedalsAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> HarpPedals::color() const noexcept
+OptRef<Color> HarpPedals::color() const noexcept
 {
     return m_attributes.get<Color>(HarpPedalsAttr::color);
 }
@@ -150,7 +150,7 @@ void HarpPedals::setColor(std::optional<Color> value)
     m_attributes.set(HarpPedalsAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> HarpPedals::halign() const noexcept
+OptRef<LeftCenterRight> HarpPedals::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(HarpPedalsAttr::halign);
 }
@@ -160,7 +160,7 @@ void HarpPedals::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(HarpPedalsAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> HarpPedals::valign() const noexcept
+OptRef<Valign> HarpPedals::valign() const noexcept
 {
     return m_attributes.get<Valign>(HarpPedalsAttr::valign);
 }
@@ -170,7 +170,7 @@ void HarpPedals::setValign(std::optional<Valign> value)
     m_attributes.set(HarpPedalsAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> HarpPedals::id() const noexcept
+OptRef<Token> HarpPedals::id() const noexcept
 {
     return m_attributes.get<Token>(HarpPedalsAttr::id);
 }

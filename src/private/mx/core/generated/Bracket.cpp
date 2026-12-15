@@ -67,7 +67,7 @@ void Bracket::setType(StartStopContinue value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Bracket::number() const noexcept
+OptRef<NumberLevel> Bracket::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(BracketAttr::number);
 }
@@ -87,7 +87,7 @@ void Bracket::setLineEnd(LineEnd value)
     m_lineEnd = std::move(value);
 }
 
-OptionalRef<Tenths> Bracket::endLength() const noexcept
+OptRef<Tenths> Bracket::endLength() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::endLength);
 }
@@ -97,7 +97,7 @@ void Bracket::setEndLength(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::endLength, std::move(value));
 }
 
-OptionalRef<LineType> Bracket::lineType() const noexcept
+OptRef<LineType> Bracket::lineType() const noexcept
 {
     return m_attributes.get<LineType>(BracketAttr::lineType);
 }
@@ -107,7 +107,7 @@ void Bracket::setLineType(std::optional<LineType> value)
     m_attributes.set(BracketAttr::lineType, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::dashLength() const noexcept
+OptRef<Tenths> Bracket::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::dashLength);
 }
@@ -117,7 +117,7 @@ void Bracket::setDashLength(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::spaceLength() const noexcept
+OptRef<Tenths> Bracket::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::spaceLength);
 }
@@ -127,7 +127,7 @@ void Bracket::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::defaultX() const noexcept
+OptRef<Tenths> Bracket::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::defaultX);
 }
@@ -137,7 +137,7 @@ void Bracket::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::defaultY() const noexcept
+OptRef<Tenths> Bracket::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::defaultY);
 }
@@ -147,7 +147,7 @@ void Bracket::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::relativeX() const noexcept
+OptRef<Tenths> Bracket::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::relativeX);
 }
@@ -157,7 +157,7 @@ void Bracket::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Bracket::relativeY() const noexcept
+OptRef<Tenths> Bracket::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(BracketAttr::relativeY);
 }
@@ -167,7 +167,7 @@ void Bracket::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(BracketAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> Bracket::color() const noexcept
+OptRef<Color> Bracket::color() const noexcept
 {
     return m_attributes.get<Color>(BracketAttr::color);
 }
@@ -177,7 +177,7 @@ void Bracket::setColor(std::optional<Color> value)
     m_attributes.set(BracketAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Bracket::id() const noexcept
+OptRef<Token> Bracket::id() const noexcept
 {
     return m_attributes.get<Token>(BracketAttr::id);
 }

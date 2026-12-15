@@ -39,7 +39,7 @@ bool attributeOpsTupletDot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<FontFamily> TupletDot::fontFamily() const noexcept
+OptRef<FontFamily> TupletDot::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(TupletDotAttr::fontFamily);
 }
@@ -49,7 +49,7 @@ void TupletDot::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(TupletDotAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> TupletDot::fontStyle() const noexcept
+OptRef<FontStyle> TupletDot::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(TupletDotAttr::fontStyle);
 }
@@ -59,7 +59,7 @@ void TupletDot::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(TupletDotAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> TupletDot::fontSize() const noexcept
+OptRef<FontSize> TupletDot::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(TupletDotAttr::fontSize);
 }
@@ -69,7 +69,7 @@ void TupletDot::setFontSize(std::optional<FontSize> value)
     m_attributes.set(TupletDotAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> TupletDot::fontWeight() const noexcept
+OptRef<FontWeight> TupletDot::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(TupletDotAttr::fontWeight);
 }
@@ -79,7 +79,7 @@ void TupletDot::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(TupletDotAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> TupletDot::color() const noexcept
+OptRef<Color> TupletDot::color() const noexcept
 {
     return m_attributes.get<Color>(TupletDotAttr::color);
 }

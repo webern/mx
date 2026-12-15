@@ -42,7 +42,7 @@ bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to
     return true;
 }
 
-OptionalRef<StartStopContinue> Extend::type() const noexcept
+OptRef<StartStopContinue> Extend::type() const noexcept
 {
     return m_attributes.get<StartStopContinue>(ExtendAttr::type);
 }
@@ -52,7 +52,7 @@ void Extend::setType(std::optional<StartStopContinue> value)
     m_attributes.set(ExtendAttr::type, std::move(value));
 }
 
-OptionalRef<Tenths> Extend::defaultX() const noexcept
+OptRef<Tenths> Extend::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(ExtendAttr::defaultX);
 }
@@ -62,7 +62,7 @@ void Extend::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(ExtendAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Extend::defaultY() const noexcept
+OptRef<Tenths> Extend::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(ExtendAttr::defaultY);
 }
@@ -72,7 +72,7 @@ void Extend::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(ExtendAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Extend::relativeX() const noexcept
+OptRef<Tenths> Extend::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(ExtendAttr::relativeX);
 }
@@ -82,7 +82,7 @@ void Extend::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(ExtendAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Extend::relativeY() const noexcept
+OptRef<Tenths> Extend::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(ExtendAttr::relativeY);
 }
@@ -92,7 +92,7 @@ void Extend::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(ExtendAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> Extend::color() const noexcept
+OptRef<Color> Extend::color() const noexcept
 {
     return m_attributes.get<Color>(ExtendAttr::color);
 }

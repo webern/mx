@@ -42,7 +42,7 @@ bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<NameToken> LyricFont::number() const noexcept
+OptRef<NameToken> LyricFont::number() const noexcept
 {
     return m_attributes.get<NameToken>(LyricFontAttr::number);
 }
@@ -52,7 +52,7 @@ void LyricFont::setNumber(std::optional<NameToken> value)
     m_attributes.set(LyricFontAttr::number, std::move(value));
 }
 
-OptionalRef<std::string> LyricFont::name() const noexcept
+OptRef<std::string> LyricFont::name() const noexcept
 {
     return m_attributes.get<std::string>(LyricFontAttr::name);
 }
@@ -62,7 +62,7 @@ void LyricFont::setName(std::optional<std::string> value)
     m_attributes.set(LyricFontAttr::name, std::move(value));
 }
 
-OptionalRef<FontFamily> LyricFont::fontFamily() const noexcept
+OptRef<FontFamily> LyricFont::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(LyricFontAttr::fontFamily);
 }
@@ -72,7 +72,7 @@ void LyricFont::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(LyricFontAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> LyricFont::fontStyle() const noexcept
+OptRef<FontStyle> LyricFont::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(LyricFontAttr::fontStyle);
 }
@@ -82,7 +82,7 @@ void LyricFont::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(LyricFontAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> LyricFont::fontSize() const noexcept
+OptRef<FontSize> LyricFont::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(LyricFontAttr::fontSize);
 }
@@ -92,7 +92,7 @@ void LyricFont::setFontSize(std::optional<FontSize> value)
     m_attributes.set(LyricFontAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> LyricFont::fontWeight() const noexcept
+OptRef<FontWeight> LyricFont::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(LyricFontAttr::fontWeight);
 }

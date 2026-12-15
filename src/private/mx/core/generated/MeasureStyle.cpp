@@ -45,7 +45,7 @@ bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSl
     return true;
 }
 
-OptionalRef<StaffNumber> MeasureStyle::number() const noexcept
+OptRef<StaffNumber> MeasureStyle::number() const noexcept
 {
     return m_attributes.get<StaffNumber>(MeasureStyleAttr::number);
 }
@@ -55,7 +55,7 @@ void MeasureStyle::setNumber(std::optional<StaffNumber> value)
     m_attributes.set(MeasureStyleAttr::number, std::move(value));
 }
 
-OptionalRef<FontFamily> MeasureStyle::fontFamily() const noexcept
+OptRef<FontFamily> MeasureStyle::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(MeasureStyleAttr::fontFamily);
 }
@@ -65,7 +65,7 @@ void MeasureStyle::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(MeasureStyleAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> MeasureStyle::fontStyle() const noexcept
+OptRef<FontStyle> MeasureStyle::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(MeasureStyleAttr::fontStyle);
 }
@@ -75,7 +75,7 @@ void MeasureStyle::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(MeasureStyleAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> MeasureStyle::fontSize() const noexcept
+OptRef<FontSize> MeasureStyle::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(MeasureStyleAttr::fontSize);
 }
@@ -85,7 +85,7 @@ void MeasureStyle::setFontSize(std::optional<FontSize> value)
     m_attributes.set(MeasureStyleAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> MeasureStyle::fontWeight() const noexcept
+OptRef<FontWeight> MeasureStyle::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(MeasureStyleAttr::fontWeight);
 }
@@ -95,7 +95,7 @@ void MeasureStyle::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(MeasureStyleAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> MeasureStyle::color() const noexcept
+OptRef<Color> MeasureStyle::color() const noexcept
 {
     return m_attributes.get<Color>(MeasureStyleAttr::color);
 }
@@ -105,7 +105,7 @@ void MeasureStyle::setColor(std::optional<Color> value)
     m_attributes.set(MeasureStyleAttr::color, std::move(value));
 }
 
-OptionalRef<Token> MeasureStyle::id() const noexcept
+OptRef<Token> MeasureStyle::id() const noexcept
 {
     return m_attributes.get<Token>(MeasureStyleAttr::id);
 }

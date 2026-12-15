@@ -20,16 +20,16 @@ namespace mx::core
 /// element, or destroying it, ends the view, because setting one attribute
 /// can move the others. To keep a value longer, copy it or assign the view to
 /// a std::optional.
-template <typename T> class OptionalRef final
+template <typename T> class OptRef final
 {
   public:
     using value_type = T;
 
     /// An absent attribute.
-    OptionalRef() noexcept = default;
+    OptRef() noexcept = default;
 
     /// A view of `value`, or an absent attribute when it is nullptr.
-    explicit OptionalRef(const T *value) noexcept : m_value{value}
+    explicit OptRef(const T *value) noexcept : m_value{value}
     {
     }
 
@@ -71,22 +71,22 @@ template <typename T> class OptionalRef final
         return m_value ? std::optional<T>{*m_value} : std::nullopt;
     }
 
-    friend bool operator==(const OptionalRef &a, const OptionalRef &b)
+    friend bool operator==(const OptRef &a, const OptRef &b)
     {
         return a.m_value && b.m_value ? *a.m_value == *b.m_value : a.m_value == b.m_value;
     }
 
-    friend bool operator==(const OptionalRef &a, const std::optional<T> &b)
+    friend bool operator==(const OptRef &a, const std::optional<T> &b)
     {
-        return a == OptionalRef{b ? &*b : nullptr};
+        return a == OptRef{b ? &*b : nullptr};
     }
 
-    friend bool operator==(const OptionalRef &a, const T &b)
+    friend bool operator==(const OptRef &a, const T &b)
     {
         return a.m_value && *a.m_value == b;
     }
 
-    friend bool operator==(const OptionalRef &a, std::nullopt_t) noexcept
+    friend bool operator==(const OptRef &a, std::nullopt_t) noexcept
     {
         return !a.m_value;
     }

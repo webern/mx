@@ -50,29 +50,29 @@ bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Lyric final
 {
   public:
-    OptionalRef<NameToken> number() const noexcept;
+    OptRef<NameToken> number() const noexcept;
     void setNumber(std::optional<NameToken> value);
-    OptionalRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
-    OptionalRef<TimeOnly> timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept;
     void setTimeOnly(std::optional<TimeOnly> value);
-    OptionalRef<LeftCenterRight> justify() const noexcept;
+    OptRef<LeftCenterRight> justify() const noexcept;
     void setJustify(std::optional<LeftCenterRight> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<AboveBelow> placement() const noexcept;
+    OptRef<AboveBelow> placement() const noexcept;
     void setPlacement(std::optional<AboveBelow> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<YesNo> printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept;
     void setPrintObject(std::optional<YesNo> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     const LyricChoice &choice() const noexcept;
     void setChoice(LyricChoice value);

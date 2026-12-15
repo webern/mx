@@ -76,7 +76,7 @@ void OctaveShift::setType(UpDownStopContinue value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> OctaveShift::number() const noexcept
+OptRef<NumberLevel> OctaveShift::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(OctaveShiftAttr::number);
 }
@@ -86,7 +86,7 @@ void OctaveShift::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(OctaveShiftAttr::number, std::move(value));
 }
 
-OptionalRef<PositiveInteger> OctaveShift::size() const noexcept
+OptRef<PositiveInteger> OctaveShift::size() const noexcept
 {
     return m_attributes.get<PositiveInteger>(OctaveShiftAttr::size);
 }
@@ -96,7 +96,7 @@ void OctaveShift::setSize(std::optional<PositiveInteger> value)
     m_attributes.set(OctaveShiftAttr::size, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::dashLength() const noexcept
+OptRef<Tenths> OctaveShift::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::dashLength);
 }
@@ -106,7 +106,7 @@ void OctaveShift::setDashLength(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::spaceLength() const noexcept
+OptRef<Tenths> OctaveShift::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::spaceLength);
 }
@@ -116,7 +116,7 @@ void OctaveShift::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::defaultX() const noexcept
+OptRef<Tenths> OctaveShift::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::defaultX);
 }
@@ -126,7 +126,7 @@ void OctaveShift::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::defaultY() const noexcept
+OptRef<Tenths> OctaveShift::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::defaultY);
 }
@@ -136,7 +136,7 @@ void OctaveShift::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::relativeX() const noexcept
+OptRef<Tenths> OctaveShift::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::relativeX);
 }
@@ -146,7 +146,7 @@ void OctaveShift::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> OctaveShift::relativeY() const noexcept
+OptRef<Tenths> OctaveShift::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(OctaveShiftAttr::relativeY);
 }
@@ -156,7 +156,7 @@ void OctaveShift::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(OctaveShiftAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> OctaveShift::fontFamily() const noexcept
+OptRef<FontFamily> OctaveShift::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(OctaveShiftAttr::fontFamily);
 }
@@ -166,7 +166,7 @@ void OctaveShift::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(OctaveShiftAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> OctaveShift::fontStyle() const noexcept
+OptRef<FontStyle> OctaveShift::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(OctaveShiftAttr::fontStyle);
 }
@@ -176,7 +176,7 @@ void OctaveShift::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(OctaveShiftAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> OctaveShift::fontSize() const noexcept
+OptRef<FontSize> OctaveShift::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(OctaveShiftAttr::fontSize);
 }
@@ -186,7 +186,7 @@ void OctaveShift::setFontSize(std::optional<FontSize> value)
     m_attributes.set(OctaveShiftAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> OctaveShift::fontWeight() const noexcept
+OptRef<FontWeight> OctaveShift::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(OctaveShiftAttr::fontWeight);
 }
@@ -196,7 +196,7 @@ void OctaveShift::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(OctaveShiftAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> OctaveShift::color() const noexcept
+OptRef<Color> OctaveShift::color() const noexcept
 {
     return m_attributes.get<Color>(OctaveShiftAttr::color);
 }
@@ -206,7 +206,7 @@ void OctaveShift::setColor(std::optional<Color> value)
     m_attributes.set(OctaveShiftAttr::color, std::move(value));
 }
 
-OptionalRef<Token> OctaveShift::id() const noexcept
+OptRef<Token> OctaveShift::id() const noexcept
 {
     return m_attributes.get<Token>(OctaveShiftAttr::id);
 }

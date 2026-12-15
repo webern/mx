@@ -39,7 +39,7 @@ bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<Tenths> Stem::defaultX() const noexcept
+OptRef<Tenths> Stem::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(StemAttr::defaultX);
 }
@@ -49,7 +49,7 @@ void Stem::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(StemAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Stem::defaultY() const noexcept
+OptRef<Tenths> Stem::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(StemAttr::defaultY);
 }
@@ -59,7 +59,7 @@ void Stem::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(StemAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Stem::relativeX() const noexcept
+OptRef<Tenths> Stem::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(StemAttr::relativeX);
 }
@@ -69,7 +69,7 @@ void Stem::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(StemAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Stem::relativeY() const noexcept
+OptRef<Tenths> Stem::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(StemAttr::relativeY);
 }
@@ -79,7 +79,7 @@ void Stem::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(StemAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> Stem::color() const noexcept
+OptRef<Color> Stem::color() const noexcept
 {
     return m_attributes.get<Color>(StemAttr::color);
 }

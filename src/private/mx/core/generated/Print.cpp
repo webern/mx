@@ -42,7 +42,7 @@ bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-OptionalRef<Tenths> Print::staffSpacing() const noexcept
+OptRef<Tenths> Print::staffSpacing() const noexcept
 {
     return m_attributes.get<Tenths>(PrintAttr::staffSpacing);
 }
@@ -52,7 +52,7 @@ void Print::setStaffSpacing(std::optional<Tenths> value)
     m_attributes.set(PrintAttr::staffSpacing, std::move(value));
 }
 
-OptionalRef<YesNo> Print::newSystem() const noexcept
+OptRef<YesNo> Print::newSystem() const noexcept
 {
     return m_attributes.get<YesNo>(PrintAttr::newSystem);
 }
@@ -62,7 +62,7 @@ void Print::setNewSystem(std::optional<YesNo> value)
     m_attributes.set(PrintAttr::newSystem, std::move(value));
 }
 
-OptionalRef<YesNo> Print::newPage() const noexcept
+OptRef<YesNo> Print::newPage() const noexcept
 {
     return m_attributes.get<YesNo>(PrintAttr::newPage);
 }
@@ -72,7 +72,7 @@ void Print::setNewPage(std::optional<YesNo> value)
     m_attributes.set(PrintAttr::newPage, std::move(value));
 }
 
-OptionalRef<PositiveInteger> Print::blankPage() const noexcept
+OptRef<PositiveInteger> Print::blankPage() const noexcept
 {
     return m_attributes.get<PositiveInteger>(PrintAttr::blankPage);
 }
@@ -82,7 +82,7 @@ void Print::setBlankPage(std::optional<PositiveInteger> value)
     m_attributes.set(PrintAttr::blankPage, std::move(value));
 }
 
-OptionalRef<std::string> Print::pageNumber() const noexcept
+OptRef<std::string> Print::pageNumber() const noexcept
 {
     return m_attributes.get<std::string>(PrintAttr::pageNumber);
 }
@@ -92,7 +92,7 @@ void Print::setPageNumber(std::optional<std::string> value)
     m_attributes.set(PrintAttr::pageNumber, std::move(value));
 }
 
-OptionalRef<Token> Print::id() const noexcept
+OptRef<Token> Print::id() const noexcept
 {
     return m_attributes.get<Token>(PrintAttr::id);
 }

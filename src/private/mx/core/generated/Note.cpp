@@ -87,7 +87,7 @@ bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<YesNo> Note::printLeger() const noexcept
+OptRef<YesNo> Note::printLeger() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::printLeger);
 }
@@ -97,7 +97,7 @@ void Note::setPrintLeger(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::printLeger, std::move(value));
 }
 
-OptionalRef<NonNegativeDecimal> Note::dynamics() const noexcept
+OptRef<NonNegativeDecimal> Note::dynamics() const noexcept
 {
     return m_attributes.get<NonNegativeDecimal>(NoteAttr::dynamics);
 }
@@ -107,7 +107,7 @@ void Note::setDynamics(std::optional<NonNegativeDecimal> value)
     m_attributes.set(NoteAttr::dynamics, std::move(value));
 }
 
-OptionalRef<NonNegativeDecimal> Note::endDynamics() const noexcept
+OptRef<NonNegativeDecimal> Note::endDynamics() const noexcept
 {
     return m_attributes.get<NonNegativeDecimal>(NoteAttr::endDynamics);
 }
@@ -117,7 +117,7 @@ void Note::setEndDynamics(std::optional<NonNegativeDecimal> value)
     m_attributes.set(NoteAttr::endDynamics, std::move(value));
 }
 
-OptionalRef<Divisions> Note::attack() const noexcept
+OptRef<Divisions> Note::attack() const noexcept
 {
     return m_attributes.get<Divisions>(NoteAttr::attack);
 }
@@ -127,7 +127,7 @@ void Note::setAttack(std::optional<Divisions> value)
     m_attributes.set(NoteAttr::attack, std::move(value));
 }
 
-OptionalRef<Divisions> Note::release() const noexcept
+OptRef<Divisions> Note::release() const noexcept
 {
     return m_attributes.get<Divisions>(NoteAttr::release);
 }
@@ -137,7 +137,7 @@ void Note::setRelease(std::optional<Divisions> value)
     m_attributes.set(NoteAttr::release, std::move(value));
 }
 
-OptionalRef<TimeOnly> Note::timeOnly() const noexcept
+OptRef<TimeOnly> Note::timeOnly() const noexcept
 {
     return m_attributes.get<TimeOnly>(NoteAttr::timeOnly);
 }
@@ -147,7 +147,7 @@ void Note::setTimeOnly(std::optional<TimeOnly> value)
     m_attributes.set(NoteAttr::timeOnly, std::move(value));
 }
 
-OptionalRef<YesNo> Note::pizzicato() const noexcept
+OptRef<YesNo> Note::pizzicato() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::pizzicato);
 }
@@ -157,7 +157,7 @@ void Note::setPizzicato(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::pizzicato, std::move(value));
 }
 
-OptionalRef<Tenths> Note::defaultX() const noexcept
+OptRef<Tenths> Note::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(NoteAttr::defaultX);
 }
@@ -167,7 +167,7 @@ void Note::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(NoteAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Note::defaultY() const noexcept
+OptRef<Tenths> Note::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(NoteAttr::defaultY);
 }
@@ -177,7 +177,7 @@ void Note::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(NoteAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Note::relativeX() const noexcept
+OptRef<Tenths> Note::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(NoteAttr::relativeX);
 }
@@ -187,7 +187,7 @@ void Note::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(NoteAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Note::relativeY() const noexcept
+OptRef<Tenths> Note::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(NoteAttr::relativeY);
 }
@@ -197,7 +197,7 @@ void Note::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(NoteAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Note::fontFamily() const noexcept
+OptRef<FontFamily> Note::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(NoteAttr::fontFamily);
 }
@@ -207,7 +207,7 @@ void Note::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(NoteAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Note::fontStyle() const noexcept
+OptRef<FontStyle> Note::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(NoteAttr::fontStyle);
 }
@@ -217,7 +217,7 @@ void Note::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(NoteAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Note::fontSize() const noexcept
+OptRef<FontSize> Note::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(NoteAttr::fontSize);
 }
@@ -227,7 +227,7 @@ void Note::setFontSize(std::optional<FontSize> value)
     m_attributes.set(NoteAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Note::fontWeight() const noexcept
+OptRef<FontWeight> Note::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(NoteAttr::fontWeight);
 }
@@ -237,7 +237,7 @@ void Note::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(NoteAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Note::color() const noexcept
+OptRef<Color> Note::color() const noexcept
 {
     return m_attributes.get<Color>(NoteAttr::color);
 }
@@ -247,7 +247,7 @@ void Note::setColor(std::optional<Color> value)
     m_attributes.set(NoteAttr::color, std::move(value));
 }
 
-OptionalRef<YesNo> Note::printDot() const noexcept
+OptRef<YesNo> Note::printDot() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::printDot);
 }
@@ -257,7 +257,7 @@ void Note::setPrintDot(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::printDot, std::move(value));
 }
 
-OptionalRef<YesNo> Note::printLyric() const noexcept
+OptRef<YesNo> Note::printLyric() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::printLyric);
 }
@@ -267,7 +267,7 @@ void Note::setPrintLyric(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::printLyric, std::move(value));
 }
 
-OptionalRef<YesNo> Note::printObject() const noexcept
+OptRef<YesNo> Note::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::printObject);
 }
@@ -277,7 +277,7 @@ void Note::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::printObject, std::move(value));
 }
 
-OptionalRef<YesNo> Note::printSpacing() const noexcept
+OptRef<YesNo> Note::printSpacing() const noexcept
 {
     return m_attributes.get<YesNo>(NoteAttr::printSpacing);
 }
@@ -287,7 +287,7 @@ void Note::setPrintSpacing(std::optional<YesNo> value)
     m_attributes.set(NoteAttr::printSpacing, std::move(value));
 }
 
-OptionalRef<Token> Note::id() const noexcept
+OptRef<Token> Note::id() const noexcept
 {
     return m_attributes.get<Token>(NoteAttr::id);
 }

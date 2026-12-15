@@ -54,7 +54,7 @@ bool attributeOpsHandbell(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptionalRef<Tenths> Handbell::defaultX() const noexcept
+OptRef<Tenths> Handbell::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HandbellAttr::defaultX);
 }
@@ -64,7 +64,7 @@ void Handbell::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HandbellAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Handbell::defaultY() const noexcept
+OptRef<Tenths> Handbell::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HandbellAttr::defaultY);
 }
@@ -74,7 +74,7 @@ void Handbell::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HandbellAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Handbell::relativeX() const noexcept
+OptRef<Tenths> Handbell::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HandbellAttr::relativeX);
 }
@@ -84,7 +84,7 @@ void Handbell::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HandbellAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Handbell::relativeY() const noexcept
+OptRef<Tenths> Handbell::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HandbellAttr::relativeY);
 }
@@ -94,7 +94,7 @@ void Handbell::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HandbellAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Handbell::fontFamily() const noexcept
+OptRef<FontFamily> Handbell::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HandbellAttr::fontFamily);
 }
@@ -104,7 +104,7 @@ void Handbell::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HandbellAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Handbell::fontStyle() const noexcept
+OptRef<FontStyle> Handbell::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HandbellAttr::fontStyle);
 }
@@ -114,7 +114,7 @@ void Handbell::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HandbellAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Handbell::fontSize() const noexcept
+OptRef<FontSize> Handbell::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HandbellAttr::fontSize);
 }
@@ -124,7 +124,7 @@ void Handbell::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HandbellAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Handbell::fontWeight() const noexcept
+OptRef<FontWeight> Handbell::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HandbellAttr::fontWeight);
 }
@@ -134,7 +134,7 @@ void Handbell::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HandbellAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Handbell::color() const noexcept
+OptRef<Color> Handbell::color() const noexcept
 {
     return m_attributes.get<Color>(HandbellAttr::color);
 }
@@ -144,7 +144,7 @@ void Handbell::setColor(std::optional<Color> value)
     m_attributes.set(HandbellAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Handbell::placement() const noexcept
+OptRef<AboveBelow> Handbell::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HandbellAttr::placement);
 }

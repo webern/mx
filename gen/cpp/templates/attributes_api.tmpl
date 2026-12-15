@@ -5,7 +5,7 @@
 {{/is_required}}
 {{#is_optional}}
 {{#type.attribute_set}}
-    OptionalRef<{{type_ref.ident}}> {{ident}}() const noexcept;
+    OptRef<{{type_ref.ident}}> {{ident}}() const noexcept;
 {{/type.attribute_set}}
 {{^type.attribute_set}}
     const std::optional<{{type_ref.ident}}> &{{ident}}() const noexcept;

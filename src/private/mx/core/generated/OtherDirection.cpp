@@ -66,7 +66,7 @@ bool attributeOpsOtherDirection(AttributeSlotOp op, std::uint32_t bit, Attribute
     return true;
 }
 
-OptionalRef<YesNo> OtherDirection::printObject() const noexcept
+OptRef<YesNo> OtherDirection::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(OtherDirectionAttr::printObject);
 }
@@ -76,7 +76,7 @@ void OtherDirection::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(OtherDirectionAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> OtherDirection::defaultX() const noexcept
+OptRef<Tenths> OtherDirection::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherDirectionAttr::defaultX);
 }
@@ -86,7 +86,7 @@ void OtherDirection::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(OtherDirectionAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherDirection::defaultY() const noexcept
+OptRef<Tenths> OtherDirection::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherDirectionAttr::defaultY);
 }
@@ -96,7 +96,7 @@ void OtherDirection::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(OtherDirectionAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> OtherDirection::relativeX() const noexcept
+OptRef<Tenths> OtherDirection::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(OtherDirectionAttr::relativeX);
 }
@@ -106,7 +106,7 @@ void OtherDirection::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(OtherDirectionAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> OtherDirection::relativeY() const noexcept
+OptRef<Tenths> OtherDirection::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(OtherDirectionAttr::relativeY);
 }
@@ -116,7 +116,7 @@ void OtherDirection::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(OtherDirectionAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> OtherDirection::fontFamily() const noexcept
+OptRef<FontFamily> OtherDirection::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(OtherDirectionAttr::fontFamily);
 }
@@ -126,7 +126,7 @@ void OtherDirection::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(OtherDirectionAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> OtherDirection::fontStyle() const noexcept
+OptRef<FontStyle> OtherDirection::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(OtherDirectionAttr::fontStyle);
 }
@@ -136,7 +136,7 @@ void OtherDirection::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(OtherDirectionAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> OtherDirection::fontSize() const noexcept
+OptRef<FontSize> OtherDirection::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(OtherDirectionAttr::fontSize);
 }
@@ -146,7 +146,7 @@ void OtherDirection::setFontSize(std::optional<FontSize> value)
     m_attributes.set(OtherDirectionAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> OtherDirection::fontWeight() const noexcept
+OptRef<FontWeight> OtherDirection::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(OtherDirectionAttr::fontWeight);
 }
@@ -156,7 +156,7 @@ void OtherDirection::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(OtherDirectionAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> OtherDirection::color() const noexcept
+OptRef<Color> OtherDirection::color() const noexcept
 {
     return m_attributes.get<Color>(OtherDirectionAttr::color);
 }
@@ -166,7 +166,7 @@ void OtherDirection::setColor(std::optional<Color> value)
     m_attributes.set(OtherDirectionAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> OtherDirection::halign() const noexcept
+OptRef<LeftCenterRight> OtherDirection::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(OtherDirectionAttr::halign);
 }
@@ -176,7 +176,7 @@ void OtherDirection::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(OtherDirectionAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> OtherDirection::valign() const noexcept
+OptRef<Valign> OtherDirection::valign() const noexcept
 {
     return m_attributes.get<Valign>(OtherDirectionAttr::valign);
 }
@@ -186,7 +186,7 @@ void OtherDirection::setValign(std::optional<Valign> value)
     m_attributes.set(OtherDirectionAttr::valign, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> OtherDirection::smufl() const noexcept
+OptRef<SmuflGlyphName> OtherDirection::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(OtherDirectionAttr::smufl);
 }
@@ -196,7 +196,7 @@ void OtherDirection::setSmufl(std::optional<SmuflGlyphName> value)
     m_attributes.set(OtherDirectionAttr::smufl, std::move(value));
 }
 
-OptionalRef<Token> OtherDirection::id() const noexcept
+OptRef<Token> OtherDirection::id() const noexcept
 {
     return m_attributes.get<Token>(OtherDirectionAttr::id);
 }

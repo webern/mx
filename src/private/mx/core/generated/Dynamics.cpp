@@ -75,7 +75,7 @@ bool attributeOpsDynamics(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptionalRef<Tenths> Dynamics::defaultX() const noexcept
+OptRef<Tenths> Dynamics::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(DynamicsAttr::defaultX);
 }
@@ -85,7 +85,7 @@ void Dynamics::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(DynamicsAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Dynamics::defaultY() const noexcept
+OptRef<Tenths> Dynamics::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(DynamicsAttr::defaultY);
 }
@@ -95,7 +95,7 @@ void Dynamics::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(DynamicsAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Dynamics::relativeX() const noexcept
+OptRef<Tenths> Dynamics::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(DynamicsAttr::relativeX);
 }
@@ -105,7 +105,7 @@ void Dynamics::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(DynamicsAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Dynamics::relativeY() const noexcept
+OptRef<Tenths> Dynamics::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(DynamicsAttr::relativeY);
 }
@@ -115,7 +115,7 @@ void Dynamics::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(DynamicsAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Dynamics::fontFamily() const noexcept
+OptRef<FontFamily> Dynamics::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(DynamicsAttr::fontFamily);
 }
@@ -125,7 +125,7 @@ void Dynamics::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(DynamicsAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Dynamics::fontStyle() const noexcept
+OptRef<FontStyle> Dynamics::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(DynamicsAttr::fontStyle);
 }
@@ -135,7 +135,7 @@ void Dynamics::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(DynamicsAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Dynamics::fontSize() const noexcept
+OptRef<FontSize> Dynamics::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(DynamicsAttr::fontSize);
 }
@@ -145,7 +145,7 @@ void Dynamics::setFontSize(std::optional<FontSize> value)
     m_attributes.set(DynamicsAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Dynamics::fontWeight() const noexcept
+OptRef<FontWeight> Dynamics::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(DynamicsAttr::fontWeight);
 }
@@ -155,7 +155,7 @@ void Dynamics::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(DynamicsAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Dynamics::color() const noexcept
+OptRef<Color> Dynamics::color() const noexcept
 {
     return m_attributes.get<Color>(DynamicsAttr::color);
 }
@@ -165,7 +165,7 @@ void Dynamics::setColor(std::optional<Color> value)
     m_attributes.set(DynamicsAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Dynamics::halign() const noexcept
+OptRef<LeftCenterRight> Dynamics::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(DynamicsAttr::halign);
 }
@@ -175,7 +175,7 @@ void Dynamics::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(DynamicsAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> Dynamics::valign() const noexcept
+OptRef<Valign> Dynamics::valign() const noexcept
 {
     return m_attributes.get<Valign>(DynamicsAttr::valign);
 }
@@ -185,7 +185,7 @@ void Dynamics::setValign(std::optional<Valign> value)
     m_attributes.set(DynamicsAttr::valign, std::move(value));
 }
 
-OptionalRef<AboveBelow> Dynamics::placement() const noexcept
+OptRef<AboveBelow> Dynamics::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(DynamicsAttr::placement);
 }
@@ -195,7 +195,7 @@ void Dynamics::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(DynamicsAttr::placement, std::move(value));
 }
 
-OptionalRef<NumberOfLines> Dynamics::underline() const noexcept
+OptRef<NumberOfLines> Dynamics::underline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(DynamicsAttr::underline);
 }
@@ -205,7 +205,7 @@ void Dynamics::setUnderline(std::optional<NumberOfLines> value)
     m_attributes.set(DynamicsAttr::underline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> Dynamics::overline() const noexcept
+OptRef<NumberOfLines> Dynamics::overline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(DynamicsAttr::overline);
 }
@@ -215,7 +215,7 @@ void Dynamics::setOverline(std::optional<NumberOfLines> value)
     m_attributes.set(DynamicsAttr::overline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> Dynamics::lineThrough() const noexcept
+OptRef<NumberOfLines> Dynamics::lineThrough() const noexcept
 {
     return m_attributes.get<NumberOfLines>(DynamicsAttr::lineThrough);
 }
@@ -225,7 +225,7 @@ void Dynamics::setLineThrough(std::optional<NumberOfLines> value)
     m_attributes.set(DynamicsAttr::lineThrough, std::move(value));
 }
 
-OptionalRef<EnclosureShape> Dynamics::enclosure() const noexcept
+OptRef<EnclosureShape> Dynamics::enclosure() const noexcept
 {
     return m_attributes.get<EnclosureShape>(DynamicsAttr::enclosure);
 }
@@ -235,7 +235,7 @@ void Dynamics::setEnclosure(std::optional<EnclosureShape> value)
     m_attributes.set(DynamicsAttr::enclosure, std::move(value));
 }
 
-OptionalRef<Token> Dynamics::id() const noexcept
+OptRef<Token> Dynamics::id() const noexcept
 {
     return m_attributes.get<Token>(DynamicsAttr::id);
 }

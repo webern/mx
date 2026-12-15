@@ -42,21 +42,21 @@ bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 class Notehead final
 {
   public:
-    OptionalRef<YesNo> filled() const noexcept;
+    OptRef<YesNo> filled() const noexcept;
     void setFilled(std::optional<YesNo> value);
-    OptionalRef<YesNo> parentheses() const noexcept;
+    OptRef<YesNo> parentheses() const noexcept;
     void setParentheses(std::optional<YesNo> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<SmuflGlyphName> smufl() const noexcept;
+    OptRef<SmuflGlyphName> smufl() const noexcept;
     void setSmufl(std::optional<SmuflGlyphName> value);
     const NoteheadValue &value() const noexcept;
     void setValue(NoteheadValue value);

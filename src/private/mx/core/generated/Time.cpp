@@ -72,7 +72,7 @@ bool attributeOpsTime(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<StaffNumber> Time::number() const noexcept
+OptRef<StaffNumber> Time::number() const noexcept
 {
     return m_attributes.get<StaffNumber>(TimeAttr::number);
 }
@@ -82,7 +82,7 @@ void Time::setNumber(std::optional<StaffNumber> value)
     m_attributes.set(TimeAttr::number, std::move(value));
 }
 
-OptionalRef<TimeSymbol> Time::symbol() const noexcept
+OptRef<TimeSymbol> Time::symbol() const noexcept
 {
     return m_attributes.get<TimeSymbol>(TimeAttr::symbol);
 }
@@ -92,7 +92,7 @@ void Time::setSymbol(std::optional<TimeSymbol> value)
     m_attributes.set(TimeAttr::symbol, std::move(value));
 }
 
-OptionalRef<TimeSeparator> Time::separator() const noexcept
+OptRef<TimeSeparator> Time::separator() const noexcept
 {
     return m_attributes.get<TimeSeparator>(TimeAttr::separator);
 }
@@ -102,7 +102,7 @@ void Time::setSeparator(std::optional<TimeSeparator> value)
     m_attributes.set(TimeAttr::separator, std::move(value));
 }
 
-OptionalRef<Tenths> Time::defaultX() const noexcept
+OptRef<Tenths> Time::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(TimeAttr::defaultX);
 }
@@ -112,7 +112,7 @@ void Time::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(TimeAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Time::defaultY() const noexcept
+OptRef<Tenths> Time::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(TimeAttr::defaultY);
 }
@@ -122,7 +122,7 @@ void Time::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(TimeAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Time::relativeX() const noexcept
+OptRef<Tenths> Time::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(TimeAttr::relativeX);
 }
@@ -132,7 +132,7 @@ void Time::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(TimeAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Time::relativeY() const noexcept
+OptRef<Tenths> Time::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(TimeAttr::relativeY);
 }
@@ -142,7 +142,7 @@ void Time::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(TimeAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Time::fontFamily() const noexcept
+OptRef<FontFamily> Time::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(TimeAttr::fontFamily);
 }
@@ -152,7 +152,7 @@ void Time::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(TimeAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Time::fontStyle() const noexcept
+OptRef<FontStyle> Time::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(TimeAttr::fontStyle);
 }
@@ -162,7 +162,7 @@ void Time::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(TimeAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Time::fontSize() const noexcept
+OptRef<FontSize> Time::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(TimeAttr::fontSize);
 }
@@ -172,7 +172,7 @@ void Time::setFontSize(std::optional<FontSize> value)
     m_attributes.set(TimeAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Time::fontWeight() const noexcept
+OptRef<FontWeight> Time::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(TimeAttr::fontWeight);
 }
@@ -182,7 +182,7 @@ void Time::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(TimeAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Time::color() const noexcept
+OptRef<Color> Time::color() const noexcept
 {
     return m_attributes.get<Color>(TimeAttr::color);
 }
@@ -192,7 +192,7 @@ void Time::setColor(std::optional<Color> value)
     m_attributes.set(TimeAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Time::halign() const noexcept
+OptRef<LeftCenterRight> Time::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(TimeAttr::halign);
 }
@@ -202,7 +202,7 @@ void Time::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(TimeAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> Time::valign() const noexcept
+OptRef<Valign> Time::valign() const noexcept
 {
     return m_attributes.get<Valign>(TimeAttr::valign);
 }
@@ -212,7 +212,7 @@ void Time::setValign(std::optional<Valign> value)
     m_attributes.set(TimeAttr::valign, std::move(value));
 }
 
-OptionalRef<YesNo> Time::printObject() const noexcept
+OptRef<YesNo> Time::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(TimeAttr::printObject);
 }
@@ -222,7 +222,7 @@ void Time::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(TimeAttr::printObject, std::move(value));
 }
 
-OptionalRef<Token> Time::id() const noexcept
+OptRef<Token> Time::id() const noexcept
 {
     return m_attributes.get<Token>(TimeAttr::id);
 }

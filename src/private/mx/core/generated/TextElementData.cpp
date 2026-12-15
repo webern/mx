@@ -60,7 +60,7 @@ bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, Attribut
     return true;
 }
 
-OptionalRef<Language> TextElementData::xmlLang() const noexcept
+OptRef<Language> TextElementData::xmlLang() const noexcept
 {
     return m_attributes.get<Language>(TextElementDataAttr::xmlLang);
 }
@@ -70,7 +70,7 @@ void TextElementData::setXMLLang(std::optional<Language> value)
     m_attributes.set(TextElementDataAttr::xmlLang, std::move(value));
 }
 
-OptionalRef<FontFamily> TextElementData::fontFamily() const noexcept
+OptRef<FontFamily> TextElementData::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(TextElementDataAttr::fontFamily);
 }
@@ -80,7 +80,7 @@ void TextElementData::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(TextElementDataAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> TextElementData::fontStyle() const noexcept
+OptRef<FontStyle> TextElementData::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(TextElementDataAttr::fontStyle);
 }
@@ -90,7 +90,7 @@ void TextElementData::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(TextElementDataAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> TextElementData::fontSize() const noexcept
+OptRef<FontSize> TextElementData::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(TextElementDataAttr::fontSize);
 }
@@ -100,7 +100,7 @@ void TextElementData::setFontSize(std::optional<FontSize> value)
     m_attributes.set(TextElementDataAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> TextElementData::fontWeight() const noexcept
+OptRef<FontWeight> TextElementData::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(TextElementDataAttr::fontWeight);
 }
@@ -110,7 +110,7 @@ void TextElementData::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(TextElementDataAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> TextElementData::color() const noexcept
+OptRef<Color> TextElementData::color() const noexcept
 {
     return m_attributes.get<Color>(TextElementDataAttr::color);
 }
@@ -120,7 +120,7 @@ void TextElementData::setColor(std::optional<Color> value)
     m_attributes.set(TextElementDataAttr::color, std::move(value));
 }
 
-OptionalRef<NumberOfLines> TextElementData::underline() const noexcept
+OptRef<NumberOfLines> TextElementData::underline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(TextElementDataAttr::underline);
 }
@@ -130,7 +130,7 @@ void TextElementData::setUnderline(std::optional<NumberOfLines> value)
     m_attributes.set(TextElementDataAttr::underline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> TextElementData::overline() const noexcept
+OptRef<NumberOfLines> TextElementData::overline() const noexcept
 {
     return m_attributes.get<NumberOfLines>(TextElementDataAttr::overline);
 }
@@ -140,7 +140,7 @@ void TextElementData::setOverline(std::optional<NumberOfLines> value)
     m_attributes.set(TextElementDataAttr::overline, std::move(value));
 }
 
-OptionalRef<NumberOfLines> TextElementData::lineThrough() const noexcept
+OptRef<NumberOfLines> TextElementData::lineThrough() const noexcept
 {
     return m_attributes.get<NumberOfLines>(TextElementDataAttr::lineThrough);
 }
@@ -150,7 +150,7 @@ void TextElementData::setLineThrough(std::optional<NumberOfLines> value)
     m_attributes.set(TextElementDataAttr::lineThrough, std::move(value));
 }
 
-OptionalRef<RotationDegrees> TextElementData::rotation() const noexcept
+OptRef<RotationDegrees> TextElementData::rotation() const noexcept
 {
     return m_attributes.get<RotationDegrees>(TextElementDataAttr::rotation);
 }
@@ -160,7 +160,7 @@ void TextElementData::setRotation(std::optional<RotationDegrees> value)
     m_attributes.set(TextElementDataAttr::rotation, std::move(value));
 }
 
-OptionalRef<NumberOrNormal> TextElementData::letterSpacing() const noexcept
+OptRef<NumberOrNormal> TextElementData::letterSpacing() const noexcept
 {
     return m_attributes.get<NumberOrNormal>(TextElementDataAttr::letterSpacing);
 }
@@ -170,7 +170,7 @@ void TextElementData::setLetterSpacing(std::optional<NumberOrNormal> value)
     m_attributes.set(TextElementDataAttr::letterSpacing, std::move(value));
 }
 
-OptionalRef<TextDirection> TextElementData::dir() const noexcept
+OptRef<TextDirection> TextElementData::dir() const noexcept
 {
     return m_attributes.get<TextDirection>(TextElementDataAttr::dir);
 }

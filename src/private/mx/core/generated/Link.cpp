@@ -60,7 +60,7 @@ bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<std::string> Link::name() const noexcept
+OptRef<std::string> Link::name() const noexcept
 {
     return m_attributes.get<std::string>(LinkAttr::name);
 }
@@ -80,7 +80,7 @@ void Link::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-OptionalRef<TypeType> Link::xlinkType() const noexcept
+OptRef<TypeType> Link::xlinkType() const noexcept
 {
     return m_attributes.get<TypeType>(LinkAttr::xlinkType);
 }
@@ -90,7 +90,7 @@ void Link::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(LinkAttr::xlinkType, std::move(value));
 }
 
-OptionalRef<std::string> Link::xlinkRole() const noexcept
+OptRef<std::string> Link::xlinkRole() const noexcept
 {
     return m_attributes.get<std::string>(LinkAttr::xlinkRole);
 }
@@ -100,7 +100,7 @@ void Link::setXlinkRole(std::optional<std::string> value)
     m_attributes.set(LinkAttr::xlinkRole, std::move(value));
 }
 
-OptionalRef<std::string> Link::xlinkTitle() const noexcept
+OptRef<std::string> Link::xlinkTitle() const noexcept
 {
     return m_attributes.get<std::string>(LinkAttr::xlinkTitle);
 }
@@ -110,7 +110,7 @@ void Link::setXlinkTitle(std::optional<std::string> value)
     m_attributes.set(LinkAttr::xlinkTitle, std::move(value));
 }
 
-OptionalRef<ShowType> Link::xlinkShow() const noexcept
+OptRef<ShowType> Link::xlinkShow() const noexcept
 {
     return m_attributes.get<ShowType>(LinkAttr::xlinkShow);
 }
@@ -120,7 +120,7 @@ void Link::setXlinkShow(std::optional<ShowType> value)
     m_attributes.set(LinkAttr::xlinkShow, std::move(value));
 }
 
-OptionalRef<ActuateType> Link::xlinkActuate() const noexcept
+OptRef<ActuateType> Link::xlinkActuate() const noexcept
 {
     return m_attributes.get<ActuateType>(LinkAttr::xlinkActuate);
 }
@@ -130,7 +130,7 @@ void Link::setXlinkActuate(std::optional<ActuateType> value)
     m_attributes.set(LinkAttr::xlinkActuate, std::move(value));
 }
 
-OptionalRef<NameToken> Link::element() const noexcept
+OptRef<NameToken> Link::element() const noexcept
 {
     return m_attributes.get<NameToken>(LinkAttr::element);
 }
@@ -140,7 +140,7 @@ void Link::setElement(std::optional<NameToken> value)
     m_attributes.set(LinkAttr::element, std::move(value));
 }
 
-OptionalRef<PositiveInteger> Link::position() const noexcept
+OptRef<PositiveInteger> Link::position() const noexcept
 {
     return m_attributes.get<PositiveInteger>(LinkAttr::position);
 }
@@ -150,7 +150,7 @@ void Link::setPosition(std::optional<PositiveInteger> value)
     m_attributes.set(LinkAttr::position, std::move(value));
 }
 
-OptionalRef<Tenths> Link::defaultX() const noexcept
+OptRef<Tenths> Link::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(LinkAttr::defaultX);
 }
@@ -160,7 +160,7 @@ void Link::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(LinkAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Link::defaultY() const noexcept
+OptRef<Tenths> Link::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(LinkAttr::defaultY);
 }
@@ -170,7 +170,7 @@ void Link::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(LinkAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Link::relativeX() const noexcept
+OptRef<Tenths> Link::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(LinkAttr::relativeX);
 }
@@ -180,7 +180,7 @@ void Link::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(LinkAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Link::relativeY() const noexcept
+OptRef<Tenths> Link::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(LinkAttr::relativeY);
 }

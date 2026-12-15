@@ -54,7 +54,7 @@ bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<std::string> Inversion::text() const noexcept
+OptRef<std::string> Inversion::text() const noexcept
 {
     return m_attributes.get<std::string>(InversionAttr::text);
 }
@@ -64,7 +64,7 @@ void Inversion::setText(std::optional<std::string> value)
     m_attributes.set(InversionAttr::text, std::move(value));
 }
 
-OptionalRef<Tenths> Inversion::defaultX() const noexcept
+OptRef<Tenths> Inversion::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(InversionAttr::defaultX);
 }
@@ -74,7 +74,7 @@ void Inversion::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(InversionAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Inversion::defaultY() const noexcept
+OptRef<Tenths> Inversion::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(InversionAttr::defaultY);
 }
@@ -84,7 +84,7 @@ void Inversion::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(InversionAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Inversion::relativeX() const noexcept
+OptRef<Tenths> Inversion::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(InversionAttr::relativeX);
 }
@@ -94,7 +94,7 @@ void Inversion::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(InversionAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Inversion::relativeY() const noexcept
+OptRef<Tenths> Inversion::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(InversionAttr::relativeY);
 }
@@ -104,7 +104,7 @@ void Inversion::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(InversionAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Inversion::fontFamily() const noexcept
+OptRef<FontFamily> Inversion::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(InversionAttr::fontFamily);
 }
@@ -114,7 +114,7 @@ void Inversion::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(InversionAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Inversion::fontStyle() const noexcept
+OptRef<FontStyle> Inversion::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(InversionAttr::fontStyle);
 }
@@ -124,7 +124,7 @@ void Inversion::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(InversionAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Inversion::fontSize() const noexcept
+OptRef<FontSize> Inversion::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(InversionAttr::fontSize);
 }
@@ -134,7 +134,7 @@ void Inversion::setFontSize(std::optional<FontSize> value)
     m_attributes.set(InversionAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Inversion::fontWeight() const noexcept
+OptRef<FontWeight> Inversion::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(InversionAttr::fontWeight);
 }
@@ -144,7 +144,7 @@ void Inversion::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(InversionAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Inversion::color() const noexcept
+OptRef<Color> Inversion::color() const noexcept
 {
     return m_attributes.get<Color>(InversionAttr::color);
 }

@@ -39,7 +39,7 @@ bool attributeOpsGroupSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
     return true;
 }
 
-OptionalRef<Tenths> GroupSymbol::defaultX() const noexcept
+OptRef<Tenths> GroupSymbol::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(GroupSymbolAttr::defaultX);
 }
@@ -49,7 +49,7 @@ void GroupSymbol::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(GroupSymbolAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> GroupSymbol::defaultY() const noexcept
+OptRef<Tenths> GroupSymbol::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(GroupSymbolAttr::defaultY);
 }
@@ -59,7 +59,7 @@ void GroupSymbol::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(GroupSymbolAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> GroupSymbol::relativeX() const noexcept
+OptRef<Tenths> GroupSymbol::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(GroupSymbolAttr::relativeX);
 }
@@ -69,7 +69,7 @@ void GroupSymbol::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(GroupSymbolAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> GroupSymbol::relativeY() const noexcept
+OptRef<Tenths> GroupSymbol::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(GroupSymbolAttr::relativeY);
 }
@@ -79,7 +79,7 @@ void GroupSymbol::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(GroupSymbolAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> GroupSymbol::color() const noexcept
+OptRef<Color> GroupSymbol::color() const noexcept
 {
     return m_attributes.get<Color>(GroupSymbolAttr::color);
 }

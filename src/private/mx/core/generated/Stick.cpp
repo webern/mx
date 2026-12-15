@@ -33,7 +33,7 @@ bool attributeOpsStick(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-OptionalRef<TipDirection> Stick::tip() const noexcept
+OptRef<TipDirection> Stick::tip() const noexcept
 {
     return m_attributes.get<TipDirection>(StickAttr::tip);
 }
@@ -43,7 +43,7 @@ void Stick::setTip(std::optional<TipDirection> value)
     m_attributes.set(StickAttr::tip, std::move(value));
 }
 
-OptionalRef<YesNo> Stick::parentheses() const noexcept
+OptRef<YesNo> Stick::parentheses() const noexcept
 {
     return m_attributes.get<YesNo>(StickAttr::parentheses);
 }
@@ -53,7 +53,7 @@ void Stick::setParentheses(std::optional<YesNo> value)
     m_attributes.set(StickAttr::parentheses, std::move(value));
 }
 
-OptionalRef<YesNo> Stick::dashedCircle() const noexcept
+OptRef<YesNo> Stick::dashedCircle() const noexcept
 {
     return m_attributes.get<YesNo>(StickAttr::dashedCircle);
 }

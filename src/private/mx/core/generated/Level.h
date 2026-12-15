@@ -35,15 +35,15 @@ bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Level final
 {
   public:
-    OptionalRef<YesNo> reference() const noexcept;
+    OptRef<YesNo> reference() const noexcept;
     void setReference(std::optional<YesNo> value);
-    OptionalRef<StartStopSingle> type() const noexcept;
+    OptRef<StartStopSingle> type() const noexcept;
     void setType(std::optional<StartStopSingle> value);
-    OptionalRef<YesNo> parentheses() const noexcept;
+    OptRef<YesNo> parentheses() const noexcept;
     void setParentheses(std::optional<YesNo> value);
-    OptionalRef<YesNo> bracket() const noexcept;
+    OptRef<YesNo> bracket() const noexcept;
     void setBracket(std::optional<YesNo> value);
-    OptionalRef<SymbolSize> size() const noexcept;
+    OptRef<SymbolSize> size() const noexcept;
     void setSize(std::optional<SymbolSize> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);

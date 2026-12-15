@@ -49,7 +49,7 @@ void PartLink::setXlinkHref(std::string value)
     m_xlinkHref = std::move(value);
 }
 
-OptionalRef<TypeType> PartLink::xlinkType() const noexcept
+OptRef<TypeType> PartLink::xlinkType() const noexcept
 {
     return m_attributes.get<TypeType>(PartLinkAttr::xlinkType);
 }
@@ -59,7 +59,7 @@ void PartLink::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(PartLinkAttr::xlinkType, std::move(value));
 }
 
-OptionalRef<std::string> PartLink::xlinkRole() const noexcept
+OptRef<std::string> PartLink::xlinkRole() const noexcept
 {
     return m_attributes.get<std::string>(PartLinkAttr::xlinkRole);
 }
@@ -69,7 +69,7 @@ void PartLink::setXlinkRole(std::optional<std::string> value)
     m_attributes.set(PartLinkAttr::xlinkRole, std::move(value));
 }
 
-OptionalRef<std::string> PartLink::xlinkTitle() const noexcept
+OptRef<std::string> PartLink::xlinkTitle() const noexcept
 {
     return m_attributes.get<std::string>(PartLinkAttr::xlinkTitle);
 }
@@ -79,7 +79,7 @@ void PartLink::setXlinkTitle(std::optional<std::string> value)
     m_attributes.set(PartLinkAttr::xlinkTitle, std::move(value));
 }
 
-OptionalRef<ShowType> PartLink::xlinkShow() const noexcept
+OptRef<ShowType> PartLink::xlinkShow() const noexcept
 {
     return m_attributes.get<ShowType>(PartLinkAttr::xlinkShow);
 }
@@ -89,7 +89,7 @@ void PartLink::setXlinkShow(std::optional<ShowType> value)
     m_attributes.set(PartLinkAttr::xlinkShow, std::move(value));
 }
 
-OptionalRef<ActuateType> PartLink::xlinkActuate() const noexcept
+OptRef<ActuateType> PartLink::xlinkActuate() const noexcept
 {
     return m_attributes.get<ActuateType>(PartLinkAttr::xlinkActuate);
 }

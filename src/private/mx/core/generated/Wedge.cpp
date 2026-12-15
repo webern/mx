@@ -70,7 +70,7 @@ void Wedge::setType(WedgeType value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Wedge::number() const noexcept
+OptRef<NumberLevel> Wedge::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(WedgeAttr::number);
 }
@@ -80,7 +80,7 @@ void Wedge::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(WedgeAttr::number, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::spread() const noexcept
+OptRef<Tenths> Wedge::spread() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::spread);
 }
@@ -90,7 +90,7 @@ void Wedge::setSpread(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::spread, std::move(value));
 }
 
-OptionalRef<YesNo> Wedge::niente() const noexcept
+OptRef<YesNo> Wedge::niente() const noexcept
 {
     return m_attributes.get<YesNo>(WedgeAttr::niente);
 }
@@ -100,7 +100,7 @@ void Wedge::setNiente(std::optional<YesNo> value)
     m_attributes.set(WedgeAttr::niente, std::move(value));
 }
 
-OptionalRef<LineType> Wedge::lineType() const noexcept
+OptRef<LineType> Wedge::lineType() const noexcept
 {
     return m_attributes.get<LineType>(WedgeAttr::lineType);
 }
@@ -110,7 +110,7 @@ void Wedge::setLineType(std::optional<LineType> value)
     m_attributes.set(WedgeAttr::lineType, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::dashLength() const noexcept
+OptRef<Tenths> Wedge::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::dashLength);
 }
@@ -120,7 +120,7 @@ void Wedge::setDashLength(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::spaceLength() const noexcept
+OptRef<Tenths> Wedge::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::spaceLength);
 }
@@ -130,7 +130,7 @@ void Wedge::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::defaultX() const noexcept
+OptRef<Tenths> Wedge::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::defaultX);
 }
@@ -140,7 +140,7 @@ void Wedge::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::defaultY() const noexcept
+OptRef<Tenths> Wedge::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::defaultY);
 }
@@ -150,7 +150,7 @@ void Wedge::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::relativeX() const noexcept
+OptRef<Tenths> Wedge::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::relativeX);
 }
@@ -160,7 +160,7 @@ void Wedge::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Wedge::relativeY() const noexcept
+OptRef<Tenths> Wedge::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(WedgeAttr::relativeY);
 }
@@ -170,7 +170,7 @@ void Wedge::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(WedgeAttr::relativeY, std::move(value));
 }
 
-OptionalRef<Color> Wedge::color() const noexcept
+OptRef<Color> Wedge::color() const noexcept
 {
     return m_attributes.get<Color>(WedgeAttr::color);
 }
@@ -180,7 +180,7 @@ void Wedge::setColor(std::optional<Color> value)
     m_attributes.set(WedgeAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Wedge::id() const noexcept
+OptRef<Token> Wedge::id() const noexcept
 {
     return m_attributes.get<Token>(WedgeAttr::id);
 }

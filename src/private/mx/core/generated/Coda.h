@@ -37,31 +37,31 @@ bool attributeOpsCoda(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Coda final
 {
   public:
-    OptionalRef<SmuflCodaGlyphName> smufl() const noexcept;
+    OptRef<SmuflCodaGlyphName> smufl() const noexcept;
     void setSmufl(std::optional<SmuflCodaGlyphName> value);
-    OptionalRef<Tenths> defaultX() const noexcept;
+    OptRef<Tenths> defaultX() const noexcept;
     void setDefaultX(std::optional<Tenths> value);
-    OptionalRef<Tenths> defaultY() const noexcept;
+    OptRef<Tenths> defaultY() const noexcept;
     void setDefaultY(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeX() const noexcept;
+    OptRef<Tenths> relativeX() const noexcept;
     void setRelativeX(std::optional<Tenths> value);
-    OptionalRef<Tenths> relativeY() const noexcept;
+    OptRef<Tenths> relativeY() const noexcept;
     void setRelativeY(std::optional<Tenths> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<LeftCenterRight> halign() const noexcept;
+    OptRef<LeftCenterRight> halign() const noexcept;
     void setHalign(std::optional<LeftCenterRight> value);
-    OptionalRef<Valign> valign() const noexcept;
+    OptRef<Valign> valign() const noexcept;
     void setValign(std::optional<Valign> value);
-    OptionalRef<Token> id() const noexcept;
+    OptRef<Token> id() const noexcept;
     void setID(std::optional<Token> value);
     bool operator==(const Coda &other) const = default;
 

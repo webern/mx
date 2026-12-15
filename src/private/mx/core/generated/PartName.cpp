@@ -57,7 +57,7 @@ bool attributeOpsPartName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptionalRef<Tenths> PartName::defaultX() const noexcept
+OptRef<Tenths> PartName::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(PartNameAttr::defaultX);
 }
@@ -67,7 +67,7 @@ void PartName::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(PartNameAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> PartName::defaultY() const noexcept
+OptRef<Tenths> PartName::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(PartNameAttr::defaultY);
 }
@@ -77,7 +77,7 @@ void PartName::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(PartNameAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> PartName::relativeX() const noexcept
+OptRef<Tenths> PartName::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(PartNameAttr::relativeX);
 }
@@ -87,7 +87,7 @@ void PartName::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(PartNameAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> PartName::relativeY() const noexcept
+OptRef<Tenths> PartName::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(PartNameAttr::relativeY);
 }
@@ -97,7 +97,7 @@ void PartName::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(PartNameAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> PartName::fontFamily() const noexcept
+OptRef<FontFamily> PartName::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(PartNameAttr::fontFamily);
 }
@@ -107,7 +107,7 @@ void PartName::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(PartNameAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> PartName::fontStyle() const noexcept
+OptRef<FontStyle> PartName::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(PartNameAttr::fontStyle);
 }
@@ -117,7 +117,7 @@ void PartName::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(PartNameAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> PartName::fontSize() const noexcept
+OptRef<FontSize> PartName::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(PartNameAttr::fontSize);
 }
@@ -127,7 +127,7 @@ void PartName::setFontSize(std::optional<FontSize> value)
     m_attributes.set(PartNameAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> PartName::fontWeight() const noexcept
+OptRef<FontWeight> PartName::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(PartNameAttr::fontWeight);
 }
@@ -137,7 +137,7 @@ void PartName::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(PartNameAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> PartName::color() const noexcept
+OptRef<Color> PartName::color() const noexcept
 {
     return m_attributes.get<Color>(PartNameAttr::color);
 }
@@ -147,7 +147,7 @@ void PartName::setColor(std::optional<Color> value)
     m_attributes.set(PartNameAttr::color, std::move(value));
 }
 
-OptionalRef<YesNo> PartName::printObject() const noexcept
+OptRef<YesNo> PartName::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(PartNameAttr::printObject);
 }
@@ -157,7 +157,7 @@ void PartName::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(PartNameAttr::printObject, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> PartName::justify() const noexcept
+OptRef<LeftCenterRight> PartName::justify() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(PartNameAttr::justify);
 }

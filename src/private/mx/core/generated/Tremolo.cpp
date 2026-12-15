@@ -60,7 +60,7 @@ bool attributeOpsTremolo(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     return true;
 }
 
-OptionalRef<TremoloType> Tremolo::type() const noexcept
+OptRef<TremoloType> Tremolo::type() const noexcept
 {
     return m_attributes.get<TremoloType>(TremoloAttr::type);
 }
@@ -70,7 +70,7 @@ void Tremolo::setType(std::optional<TremoloType> value)
     m_attributes.set(TremoloAttr::type, std::move(value));
 }
 
-OptionalRef<Tenths> Tremolo::defaultX() const noexcept
+OptRef<Tenths> Tremolo::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(TremoloAttr::defaultX);
 }
@@ -80,7 +80,7 @@ void Tremolo::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(TremoloAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Tremolo::defaultY() const noexcept
+OptRef<Tenths> Tremolo::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(TremoloAttr::defaultY);
 }
@@ -90,7 +90,7 @@ void Tremolo::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(TremoloAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Tremolo::relativeX() const noexcept
+OptRef<Tenths> Tremolo::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(TremoloAttr::relativeX);
 }
@@ -100,7 +100,7 @@ void Tremolo::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(TremoloAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Tremolo::relativeY() const noexcept
+OptRef<Tenths> Tremolo::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(TremoloAttr::relativeY);
 }
@@ -110,7 +110,7 @@ void Tremolo::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(TremoloAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Tremolo::fontFamily() const noexcept
+OptRef<FontFamily> Tremolo::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(TremoloAttr::fontFamily);
 }
@@ -120,7 +120,7 @@ void Tremolo::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(TremoloAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Tremolo::fontStyle() const noexcept
+OptRef<FontStyle> Tremolo::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(TremoloAttr::fontStyle);
 }
@@ -130,7 +130,7 @@ void Tremolo::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(TremoloAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Tremolo::fontSize() const noexcept
+OptRef<FontSize> Tremolo::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(TremoloAttr::fontSize);
 }
@@ -140,7 +140,7 @@ void Tremolo::setFontSize(std::optional<FontSize> value)
     m_attributes.set(TremoloAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Tremolo::fontWeight() const noexcept
+OptRef<FontWeight> Tremolo::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(TremoloAttr::fontWeight);
 }
@@ -150,7 +150,7 @@ void Tremolo::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(TremoloAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Tremolo::color() const noexcept
+OptRef<Color> Tremolo::color() const noexcept
 {
     return m_attributes.get<Color>(TremoloAttr::color);
 }
@@ -160,7 +160,7 @@ void Tremolo::setColor(std::optional<Color> value)
     m_attributes.set(TremoloAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Tremolo::placement() const noexcept
+OptRef<AboveBelow> Tremolo::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(TremoloAttr::placement);
 }
@@ -170,7 +170,7 @@ void Tremolo::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(TremoloAttr::placement, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> Tremolo::smufl() const noexcept
+OptRef<SmuflGlyphName> Tremolo::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(TremoloAttr::smufl);
 }

@@ -31,17 +31,17 @@ bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 class LyricFont final
 {
   public:
-    OptionalRef<NameToken> number() const noexcept;
+    OptRef<NameToken> number() const noexcept;
     void setNumber(std::optional<NameToken> value);
-    OptionalRef<std::string> name() const noexcept;
+    OptRef<std::string> name() const noexcept;
     void setName(std::optional<std::string> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
     bool operator==(const LyricFont &other) const = default;
 

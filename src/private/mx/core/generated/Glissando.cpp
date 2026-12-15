@@ -76,7 +76,7 @@ void Glissando::setType(StartStop value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> Glissando::number() const noexcept
+OptRef<NumberLevel> Glissando::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(GlissandoAttr::number);
 }
@@ -86,7 +86,7 @@ void Glissando::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(GlissandoAttr::number, std::move(value));
 }
 
-OptionalRef<LineType> Glissando::lineType() const noexcept
+OptRef<LineType> Glissando::lineType() const noexcept
 {
     return m_attributes.get<LineType>(GlissandoAttr::lineType);
 }
@@ -96,7 +96,7 @@ void Glissando::setLineType(std::optional<LineType> value)
     m_attributes.set(GlissandoAttr::lineType, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::dashLength() const noexcept
+OptRef<Tenths> Glissando::dashLength() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::dashLength);
 }
@@ -106,7 +106,7 @@ void Glissando::setDashLength(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::dashLength, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::spaceLength() const noexcept
+OptRef<Tenths> Glissando::spaceLength() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::spaceLength);
 }
@@ -116,7 +116,7 @@ void Glissando::setSpaceLength(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::spaceLength, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::defaultX() const noexcept
+OptRef<Tenths> Glissando::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::defaultX);
 }
@@ -126,7 +126,7 @@ void Glissando::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::defaultY() const noexcept
+OptRef<Tenths> Glissando::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::defaultY);
 }
@@ -136,7 +136,7 @@ void Glissando::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::relativeX() const noexcept
+OptRef<Tenths> Glissando::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::relativeX);
 }
@@ -146,7 +146,7 @@ void Glissando::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Glissando::relativeY() const noexcept
+OptRef<Tenths> Glissando::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(GlissandoAttr::relativeY);
 }
@@ -156,7 +156,7 @@ void Glissando::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(GlissandoAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Glissando::fontFamily() const noexcept
+OptRef<FontFamily> Glissando::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(GlissandoAttr::fontFamily);
 }
@@ -166,7 +166,7 @@ void Glissando::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(GlissandoAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Glissando::fontStyle() const noexcept
+OptRef<FontStyle> Glissando::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(GlissandoAttr::fontStyle);
 }
@@ -176,7 +176,7 @@ void Glissando::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(GlissandoAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Glissando::fontSize() const noexcept
+OptRef<FontSize> Glissando::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(GlissandoAttr::fontSize);
 }
@@ -186,7 +186,7 @@ void Glissando::setFontSize(std::optional<FontSize> value)
     m_attributes.set(GlissandoAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Glissando::fontWeight() const noexcept
+OptRef<FontWeight> Glissando::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(GlissandoAttr::fontWeight);
 }
@@ -196,7 +196,7 @@ void Glissando::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(GlissandoAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Glissando::color() const noexcept
+OptRef<Color> Glissando::color() const noexcept
 {
     return m_attributes.get<Color>(GlissandoAttr::color);
 }
@@ -206,7 +206,7 @@ void Glissando::setColor(std::optional<Color> value)
     m_attributes.set(GlissandoAttr::color, std::move(value));
 }
 
-OptionalRef<Token> Glissando::id() const noexcept
+OptRef<Token> Glissando::id() const noexcept
 {
     return m_attributes.get<Token>(GlissandoAttr::id);
 }

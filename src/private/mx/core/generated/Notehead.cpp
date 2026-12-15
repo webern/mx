@@ -48,7 +48,7 @@ bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptionalRef<YesNo> Notehead::filled() const noexcept
+OptRef<YesNo> Notehead::filled() const noexcept
 {
     return m_attributes.get<YesNo>(NoteheadAttr::filled);
 }
@@ -58,7 +58,7 @@ void Notehead::setFilled(std::optional<YesNo> value)
     m_attributes.set(NoteheadAttr::filled, std::move(value));
 }
 
-OptionalRef<YesNo> Notehead::parentheses() const noexcept
+OptRef<YesNo> Notehead::parentheses() const noexcept
 {
     return m_attributes.get<YesNo>(NoteheadAttr::parentheses);
 }
@@ -68,7 +68,7 @@ void Notehead::setParentheses(std::optional<YesNo> value)
     m_attributes.set(NoteheadAttr::parentheses, std::move(value));
 }
 
-OptionalRef<FontFamily> Notehead::fontFamily() const noexcept
+OptRef<FontFamily> Notehead::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(NoteheadAttr::fontFamily);
 }
@@ -78,7 +78,7 @@ void Notehead::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(NoteheadAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Notehead::fontStyle() const noexcept
+OptRef<FontStyle> Notehead::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(NoteheadAttr::fontStyle);
 }
@@ -88,7 +88,7 @@ void Notehead::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(NoteheadAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Notehead::fontSize() const noexcept
+OptRef<FontSize> Notehead::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(NoteheadAttr::fontSize);
 }
@@ -98,7 +98,7 @@ void Notehead::setFontSize(std::optional<FontSize> value)
     m_attributes.set(NoteheadAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Notehead::fontWeight() const noexcept
+OptRef<FontWeight> Notehead::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(NoteheadAttr::fontWeight);
 }
@@ -108,7 +108,7 @@ void Notehead::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(NoteheadAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Notehead::color() const noexcept
+OptRef<Color> Notehead::color() const noexcept
 {
     return m_attributes.get<Color>(NoteheadAttr::color);
 }
@@ -118,7 +118,7 @@ void Notehead::setColor(std::optional<Color> value)
     m_attributes.set(NoteheadAttr::color, std::move(value));
 }
 
-OptionalRef<SmuflGlyphName> Notehead::smufl() const noexcept
+OptRef<SmuflGlyphName> Notehead::smufl() const noexcept
 {
     return m_attributes.get<SmuflGlyphName>(NoteheadAttr::smufl);
 }

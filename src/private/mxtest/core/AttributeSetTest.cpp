@@ -3,7 +3,7 @@
 // Distributed under the MIT License
 
 // Tests for the storage of optional attributes: AttributeSet, and the
-// OptionalRef view that reads from it.
+// OptRef view that reads from it.
 
 #include "cpul/cpulTestHarness.h"
 
@@ -210,7 +210,7 @@ TEST(AbsentAttributeReadsAsTheDefault, AttributeSet)
 {
     const AttributeSetTestSet set;
     CHECK(attributeSetTestHolds(set, kAttributeSetTestAttrs.begin(), kAttributeSetTestAttrs.begin()));
-    const OptionalRef<Tenths> absent = set.get<Tenths>(AttributeSetTestAttr::tenths);
+    const OptRef<Tenths> absent = set.get<Tenths>(AttributeSetTestAttr::tenths);
     CHECK(!absent);
     CHECK(!absent.has_value());
     CHECK(*absent == Tenths{});
@@ -430,11 +430,11 @@ TEST(CopyThatThrowsLeavesNothingBehind, AttributeSet)
     CHECK_EQUAL(before, AttributeSetTestCounted::alive);
 }
 
-TEST(ReadsLikeStdOptional, OptionalRef)
+TEST(ReadsLikeStdOptional, OptRef)
 {
     const Tenths five{Decimal{5.0}};
-    const OptionalRef<Tenths> present{&five};
-    const OptionalRef<Tenths> absent;
+    const OptRef<Tenths> present{&five};
+    const OptRef<Tenths> absent;
 
     CHECK(present);
     CHECK(present.has_value());
@@ -450,21 +450,21 @@ TEST(ReadsLikeStdOptional, OptionalRef)
     const std::optional<Tenths> copiedAbsent = absent;
     CHECK(!copiedAbsent.has_value());
 
-    static_assert(!std::is_convertible_v<OptionalRef<Tenths>, bool>);
+    static_assert(!std::is_convertible_v<OptRef<Tenths>, bool>);
 }
 
-TEST(ComparesLikeStdOptional, OptionalRef)
+TEST(ComparesLikeStdOptional, OptRef)
 {
     const Tenths five{Decimal{5.0}};
     const Tenths alsoFive{Decimal{5.0}};
     const Tenths six{Decimal{6.0}};
-    const OptionalRef<Tenths> present{&five};
-    const OptionalRef<Tenths> absent;
+    const OptRef<Tenths> present{&five};
+    const OptRef<Tenths> absent;
 
-    CHECK(present == OptionalRef<Tenths>{&alsoFive});
-    CHECK(present != OptionalRef<Tenths>{&six});
+    CHECK(present == OptRef<Tenths>{&alsoFive});
+    CHECK(present != OptRef<Tenths>{&six});
     CHECK(present != absent);
-    CHECK(absent == OptionalRef<Tenths>{});
+    CHECK(absent == OptRef<Tenths>{});
 
     CHECK(present == std::optional<Tenths>{five});
     CHECK(std::optional<Tenths>{five} == present);

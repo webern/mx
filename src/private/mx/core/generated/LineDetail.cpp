@@ -46,7 +46,7 @@ void LineDetail::setLine(StaffLine value)
     m_line = std::move(value);
 }
 
-OptionalRef<Tenths> LineDetail::width() const noexcept
+OptRef<Tenths> LineDetail::width() const noexcept
 {
     return m_attributes.get<Tenths>(LineDetailAttr::width);
 }
@@ -56,7 +56,7 @@ void LineDetail::setWidth(std::optional<Tenths> value)
     m_attributes.set(LineDetailAttr::width, std::move(value));
 }
 
-OptionalRef<Color> LineDetail::color() const noexcept
+OptRef<Color> LineDetail::color() const noexcept
 {
     return m_attributes.get<Color>(LineDetailAttr::color);
 }
@@ -66,7 +66,7 @@ void LineDetail::setColor(std::optional<Color> value)
     m_attributes.set(LineDetailAttr::color, std::move(value));
 }
 
-OptionalRef<LineType> LineDetail::lineType() const noexcept
+OptRef<LineType> LineDetail::lineType() const noexcept
 {
     return m_attributes.get<LineType>(LineDetailAttr::lineType);
 }
@@ -76,7 +76,7 @@ void LineDetail::setLineType(std::optional<LineType> value)
     m_attributes.set(LineDetailAttr::lineType, std::move(value));
 }
 
-OptionalRef<YesNo> LineDetail::printObject() const noexcept
+OptRef<YesNo> LineDetail::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(LineDetailAttr::printObject);
 }

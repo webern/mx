@@ -60,7 +60,7 @@ bool attributeOpsEmptyPrintStyleAlignID(AttributeSlotOp op, std::uint32_t bit, A
     return true;
 }
 
-OptionalRef<Tenths> EmptyPrintStyleAlignID::defaultX() const noexcept
+OptRef<Tenths> EmptyPrintStyleAlignID::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::defaultX);
 }
@@ -70,7 +70,7 @@ void EmptyPrintStyleAlignID::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyPrintStyleAlignID::defaultY() const noexcept
+OptRef<Tenths> EmptyPrintStyleAlignID::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::defaultY);
 }
@@ -80,7 +80,7 @@ void EmptyPrintStyleAlignID::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyPrintStyleAlignID::relativeX() const noexcept
+OptRef<Tenths> EmptyPrintStyleAlignID::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::relativeX);
 }
@@ -90,7 +90,7 @@ void EmptyPrintStyleAlignID::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> EmptyPrintStyleAlignID::relativeY() const noexcept
+OptRef<Tenths> EmptyPrintStyleAlignID::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::relativeY);
 }
@@ -100,7 +100,7 @@ void EmptyPrintStyleAlignID::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> EmptyPrintStyleAlignID::fontFamily() const noexcept
+OptRef<FontFamily> EmptyPrintStyleAlignID::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(EmptyPrintStyleAlignIDAttr::fontFamily);
 }
@@ -110,7 +110,7 @@ void EmptyPrintStyleAlignID::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> EmptyPrintStyleAlignID::fontStyle() const noexcept
+OptRef<FontStyle> EmptyPrintStyleAlignID::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(EmptyPrintStyleAlignIDAttr::fontStyle);
 }
@@ -120,7 +120,7 @@ void EmptyPrintStyleAlignID::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> EmptyPrintStyleAlignID::fontSize() const noexcept
+OptRef<FontSize> EmptyPrintStyleAlignID::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(EmptyPrintStyleAlignIDAttr::fontSize);
 }
@@ -130,7 +130,7 @@ void EmptyPrintStyleAlignID::setFontSize(std::optional<FontSize> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> EmptyPrintStyleAlignID::fontWeight() const noexcept
+OptRef<FontWeight> EmptyPrintStyleAlignID::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(EmptyPrintStyleAlignIDAttr::fontWeight);
 }
@@ -140,7 +140,7 @@ void EmptyPrintStyleAlignID::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> EmptyPrintStyleAlignID::color() const noexcept
+OptRef<Color> EmptyPrintStyleAlignID::color() const noexcept
 {
     return m_attributes.get<Color>(EmptyPrintStyleAlignIDAttr::color);
 }
@@ -150,7 +150,7 @@ void EmptyPrintStyleAlignID::setColor(std::optional<Color> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> EmptyPrintStyleAlignID::halign() const noexcept
+OptRef<LeftCenterRight> EmptyPrintStyleAlignID::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(EmptyPrintStyleAlignIDAttr::halign);
 }
@@ -160,7 +160,7 @@ void EmptyPrintStyleAlignID::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> EmptyPrintStyleAlignID::valign() const noexcept
+OptRef<Valign> EmptyPrintStyleAlignID::valign() const noexcept
 {
     return m_attributes.get<Valign>(EmptyPrintStyleAlignIDAttr::valign);
 }
@@ -170,7 +170,7 @@ void EmptyPrintStyleAlignID::setValign(std::optional<Valign> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::valign, std::move(value));
 }
 
-OptionalRef<Token> EmptyPrintStyleAlignID::id() const noexcept
+OptRef<Token> EmptyPrintStyleAlignID::id() const noexcept
 {
     return m_attributes.get<Token>(EmptyPrintStyleAlignIDAttr::id);
 }

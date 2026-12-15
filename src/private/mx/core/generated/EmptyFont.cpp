@@ -36,7 +36,7 @@ bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<FontFamily> EmptyFont::fontFamily() const noexcept
+OptRef<FontFamily> EmptyFont::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(EmptyFontAttr::fontFamily);
 }
@@ -46,7 +46,7 @@ void EmptyFont::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(EmptyFontAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> EmptyFont::fontStyle() const noexcept
+OptRef<FontStyle> EmptyFont::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(EmptyFontAttr::fontStyle);
 }
@@ -56,7 +56,7 @@ void EmptyFont::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(EmptyFontAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> EmptyFont::fontSize() const noexcept
+OptRef<FontSize> EmptyFont::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(EmptyFontAttr::fontSize);
 }
@@ -66,7 +66,7 @@ void EmptyFont::setFontSize(std::optional<FontSize> value)
     m_attributes.set(EmptyFontAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> EmptyFont::fontWeight() const noexcept
+OptRef<FontWeight> EmptyFont::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(EmptyFontAttr::fontWeight);
 }

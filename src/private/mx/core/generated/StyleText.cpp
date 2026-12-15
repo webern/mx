@@ -51,7 +51,7 @@ bool attributeOpsStyleText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptionalRef<Tenths> StyleText::defaultX() const noexcept
+OptRef<Tenths> StyleText::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(StyleTextAttr::defaultX);
 }
@@ -61,7 +61,7 @@ void StyleText::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(StyleTextAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> StyleText::defaultY() const noexcept
+OptRef<Tenths> StyleText::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(StyleTextAttr::defaultY);
 }
@@ -71,7 +71,7 @@ void StyleText::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(StyleTextAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> StyleText::relativeX() const noexcept
+OptRef<Tenths> StyleText::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(StyleTextAttr::relativeX);
 }
@@ -81,7 +81,7 @@ void StyleText::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(StyleTextAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> StyleText::relativeY() const noexcept
+OptRef<Tenths> StyleText::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(StyleTextAttr::relativeY);
 }
@@ -91,7 +91,7 @@ void StyleText::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(StyleTextAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> StyleText::fontFamily() const noexcept
+OptRef<FontFamily> StyleText::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(StyleTextAttr::fontFamily);
 }
@@ -101,7 +101,7 @@ void StyleText::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(StyleTextAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> StyleText::fontStyle() const noexcept
+OptRef<FontStyle> StyleText::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(StyleTextAttr::fontStyle);
 }
@@ -111,7 +111,7 @@ void StyleText::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(StyleTextAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> StyleText::fontSize() const noexcept
+OptRef<FontSize> StyleText::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(StyleTextAttr::fontSize);
 }
@@ -121,7 +121,7 @@ void StyleText::setFontSize(std::optional<FontSize> value)
     m_attributes.set(StyleTextAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> StyleText::fontWeight() const noexcept
+OptRef<FontWeight> StyleText::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(StyleTextAttr::fontWeight);
 }
@@ -131,7 +131,7 @@ void StyleText::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(StyleTextAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> StyleText::color() const noexcept
+OptRef<Color> StyleText::color() const noexcept
 {
     return m_attributes.get<Color>(StyleTextAttr::color);
 }

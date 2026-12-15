@@ -54,7 +54,7 @@ bool attributeOpsHarmonMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     return true;
 }
 
-OptionalRef<Tenths> HarmonMute::defaultX() const noexcept
+OptRef<Tenths> HarmonMute::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonMuteAttr::defaultX);
 }
@@ -64,7 +64,7 @@ void HarmonMute::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HarmonMuteAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonMute::defaultY() const noexcept
+OptRef<Tenths> HarmonMute::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonMuteAttr::defaultY);
 }
@@ -74,7 +74,7 @@ void HarmonMute::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HarmonMuteAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonMute::relativeX() const noexcept
+OptRef<Tenths> HarmonMute::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonMuteAttr::relativeX);
 }
@@ -84,7 +84,7 @@ void HarmonMute::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HarmonMuteAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> HarmonMute::relativeY() const noexcept
+OptRef<Tenths> HarmonMute::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonMuteAttr::relativeY);
 }
@@ -94,7 +94,7 @@ void HarmonMute::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HarmonMuteAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> HarmonMute::fontFamily() const noexcept
+OptRef<FontFamily> HarmonMute::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HarmonMuteAttr::fontFamily);
 }
@@ -104,7 +104,7 @@ void HarmonMute::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HarmonMuteAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> HarmonMute::fontStyle() const noexcept
+OptRef<FontStyle> HarmonMute::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HarmonMuteAttr::fontStyle);
 }
@@ -114,7 +114,7 @@ void HarmonMute::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HarmonMuteAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> HarmonMute::fontSize() const noexcept
+OptRef<FontSize> HarmonMute::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HarmonMuteAttr::fontSize);
 }
@@ -124,7 +124,7 @@ void HarmonMute::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HarmonMuteAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> HarmonMute::fontWeight() const noexcept
+OptRef<FontWeight> HarmonMute::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HarmonMuteAttr::fontWeight);
 }
@@ -134,7 +134,7 @@ void HarmonMute::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HarmonMuteAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> HarmonMute::color() const noexcept
+OptRef<Color> HarmonMute::color() const noexcept
 {
     return m_attributes.get<Color>(HarmonMuteAttr::color);
 }
@@ -144,7 +144,7 @@ void HarmonMute::setColor(std::optional<Color> value)
     m_attributes.set(HarmonMuteAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> HarmonMute::placement() const noexcept
+OptRef<AboveBelow> HarmonMute::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HarmonMuteAttr::placement);
 }

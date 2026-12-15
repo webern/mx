@@ -57,7 +57,7 @@ bool attributeOpsHarmonic(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptionalRef<YesNo> Harmonic::printObject() const noexcept
+OptRef<YesNo> Harmonic::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(HarmonicAttr::printObject);
 }
@@ -67,7 +67,7 @@ void Harmonic::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(HarmonicAttr::printObject, std::move(value));
 }
 
-OptionalRef<Tenths> Harmonic::defaultX() const noexcept
+OptRef<Tenths> Harmonic::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonicAttr::defaultX);
 }
@@ -77,7 +77,7 @@ void Harmonic::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(HarmonicAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Harmonic::defaultY() const noexcept
+OptRef<Tenths> Harmonic::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonicAttr::defaultY);
 }
@@ -87,7 +87,7 @@ void Harmonic::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(HarmonicAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Harmonic::relativeX() const noexcept
+OptRef<Tenths> Harmonic::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonicAttr::relativeX);
 }
@@ -97,7 +97,7 @@ void Harmonic::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(HarmonicAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Harmonic::relativeY() const noexcept
+OptRef<Tenths> Harmonic::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(HarmonicAttr::relativeY);
 }
@@ -107,7 +107,7 @@ void Harmonic::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(HarmonicAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Harmonic::fontFamily() const noexcept
+OptRef<FontFamily> Harmonic::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(HarmonicAttr::fontFamily);
 }
@@ -117,7 +117,7 @@ void Harmonic::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(HarmonicAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Harmonic::fontStyle() const noexcept
+OptRef<FontStyle> Harmonic::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(HarmonicAttr::fontStyle);
 }
@@ -127,7 +127,7 @@ void Harmonic::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(HarmonicAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Harmonic::fontSize() const noexcept
+OptRef<FontSize> Harmonic::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(HarmonicAttr::fontSize);
 }
@@ -137,7 +137,7 @@ void Harmonic::setFontSize(std::optional<FontSize> value)
     m_attributes.set(HarmonicAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Harmonic::fontWeight() const noexcept
+OptRef<FontWeight> Harmonic::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(HarmonicAttr::fontWeight);
 }
@@ -147,7 +147,7 @@ void Harmonic::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(HarmonicAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Harmonic::color() const noexcept
+OptRef<Color> Harmonic::color() const noexcept
 {
     return m_attributes.get<Color>(HarmonicAttr::color);
 }
@@ -157,7 +157,7 @@ void Harmonic::setColor(std::optional<Color> value)
     m_attributes.set(HarmonicAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Harmonic::placement() const noexcept
+OptRef<AboveBelow> Harmonic::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(HarmonicAttr::placement);
 }

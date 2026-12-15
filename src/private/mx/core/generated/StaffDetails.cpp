@@ -36,7 +36,7 @@ bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSl
     return true;
 }
 
-OptionalRef<StaffNumber> StaffDetails::number() const noexcept
+OptRef<StaffNumber> StaffDetails::number() const noexcept
 {
     return m_attributes.get<StaffNumber>(StaffDetailsAttr::number);
 }
@@ -46,7 +46,7 @@ void StaffDetails::setNumber(std::optional<StaffNumber> value)
     m_attributes.set(StaffDetailsAttr::number, std::move(value));
 }
 
-OptionalRef<ShowFrets> StaffDetails::showFrets() const noexcept
+OptRef<ShowFrets> StaffDetails::showFrets() const noexcept
 {
     return m_attributes.get<ShowFrets>(StaffDetailsAttr::showFrets);
 }
@@ -56,7 +56,7 @@ void StaffDetails::setShowFrets(std::optional<ShowFrets> value)
     m_attributes.set(StaffDetailsAttr::showFrets, std::move(value));
 }
 
-OptionalRef<YesNo> StaffDetails::printObject() const noexcept
+OptRef<YesNo> StaffDetails::printObject() const noexcept
 {
     return m_attributes.get<YesNo>(StaffDetailsAttr::printObject);
 }
@@ -66,7 +66,7 @@ void StaffDetails::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(StaffDetailsAttr::printObject, std::move(value));
 }
 
-OptionalRef<YesNo> StaffDetails::printSpacing() const noexcept
+OptRef<YesNo> StaffDetails::printSpacing() const noexcept
 {
     return m_attributes.get<YesNo>(StaffDetailsAttr::printSpacing);
 }

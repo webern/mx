@@ -36,7 +36,7 @@ bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-OptionalRef<Percent> Grace::stealTimePrevious() const noexcept
+OptRef<Percent> Grace::stealTimePrevious() const noexcept
 {
     return m_attributes.get<Percent>(GraceAttr::stealTimePrevious);
 }
@@ -46,7 +46,7 @@ void Grace::setStealTimePrevious(std::optional<Percent> value)
     m_attributes.set(GraceAttr::stealTimePrevious, std::move(value));
 }
 
-OptionalRef<Percent> Grace::stealTimeFollowing() const noexcept
+OptRef<Percent> Grace::stealTimeFollowing() const noexcept
 {
     return m_attributes.get<Percent>(GraceAttr::stealTimeFollowing);
 }
@@ -56,7 +56,7 @@ void Grace::setStealTimeFollowing(std::optional<Percent> value)
     m_attributes.set(GraceAttr::stealTimeFollowing, std::move(value));
 }
 
-OptionalRef<Divisions> Grace::makeTime() const noexcept
+OptRef<Divisions> Grace::makeTime() const noexcept
 {
     return m_attributes.get<Divisions>(GraceAttr::makeTime);
 }
@@ -66,7 +66,7 @@ void Grace::setMakeTime(std::optional<Divisions> value)
     m_attributes.set(GraceAttr::makeTime, std::move(value));
 }
 
-OptionalRef<YesNo> Grace::slash() const noexcept
+OptRef<YesNo> Grace::slash() const noexcept
 {
     return m_attributes.get<YesNo>(GraceAttr::slash);
 }

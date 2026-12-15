@@ -72,7 +72,7 @@ bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptionalRef<YesNo> Kind::useSymbols() const noexcept
+OptRef<YesNo> Kind::useSymbols() const noexcept
 {
     return m_attributes.get<YesNo>(KindAttr::useSymbols);
 }
@@ -82,7 +82,7 @@ void Kind::setUseSymbols(std::optional<YesNo> value)
     m_attributes.set(KindAttr::useSymbols, std::move(value));
 }
 
-OptionalRef<std::string> Kind::text() const noexcept
+OptRef<std::string> Kind::text() const noexcept
 {
     return m_attributes.get<std::string>(KindAttr::text);
 }
@@ -92,7 +92,7 @@ void Kind::setText(std::optional<std::string> value)
     m_attributes.set(KindAttr::text, std::move(value));
 }
 
-OptionalRef<YesNo> Kind::stackDegrees() const noexcept
+OptRef<YesNo> Kind::stackDegrees() const noexcept
 {
     return m_attributes.get<YesNo>(KindAttr::stackDegrees);
 }
@@ -102,7 +102,7 @@ void Kind::setStackDegrees(std::optional<YesNo> value)
     m_attributes.set(KindAttr::stackDegrees, std::move(value));
 }
 
-OptionalRef<YesNo> Kind::parenthesesDegrees() const noexcept
+OptRef<YesNo> Kind::parenthesesDegrees() const noexcept
 {
     return m_attributes.get<YesNo>(KindAttr::parenthesesDegrees);
 }
@@ -112,7 +112,7 @@ void Kind::setParenthesesDegrees(std::optional<YesNo> value)
     m_attributes.set(KindAttr::parenthesesDegrees, std::move(value));
 }
 
-OptionalRef<YesNo> Kind::bracketDegrees() const noexcept
+OptRef<YesNo> Kind::bracketDegrees() const noexcept
 {
     return m_attributes.get<YesNo>(KindAttr::bracketDegrees);
 }
@@ -122,7 +122,7 @@ void Kind::setBracketDegrees(std::optional<YesNo> value)
     m_attributes.set(KindAttr::bracketDegrees, std::move(value));
 }
 
-OptionalRef<Tenths> Kind::defaultX() const noexcept
+OptRef<Tenths> Kind::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(KindAttr::defaultX);
 }
@@ -132,7 +132,7 @@ void Kind::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(KindAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Kind::defaultY() const noexcept
+OptRef<Tenths> Kind::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(KindAttr::defaultY);
 }
@@ -142,7 +142,7 @@ void Kind::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(KindAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Kind::relativeX() const noexcept
+OptRef<Tenths> Kind::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(KindAttr::relativeX);
 }
@@ -152,7 +152,7 @@ void Kind::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(KindAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Kind::relativeY() const noexcept
+OptRef<Tenths> Kind::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(KindAttr::relativeY);
 }
@@ -162,7 +162,7 @@ void Kind::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(KindAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Kind::fontFamily() const noexcept
+OptRef<FontFamily> Kind::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(KindAttr::fontFamily);
 }
@@ -172,7 +172,7 @@ void Kind::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(KindAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Kind::fontStyle() const noexcept
+OptRef<FontStyle> Kind::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(KindAttr::fontStyle);
 }
@@ -182,7 +182,7 @@ void Kind::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(KindAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Kind::fontSize() const noexcept
+OptRef<FontSize> Kind::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(KindAttr::fontSize);
 }
@@ -192,7 +192,7 @@ void Kind::setFontSize(std::optional<FontSize> value)
     m_attributes.set(KindAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Kind::fontWeight() const noexcept
+OptRef<FontWeight> Kind::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(KindAttr::fontWeight);
 }
@@ -202,7 +202,7 @@ void Kind::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(KindAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Kind::color() const noexcept
+OptRef<Color> Kind::color() const noexcept
 {
     return m_attributes.get<Color>(KindAttr::color);
 }
@@ -212,7 +212,7 @@ void Kind::setColor(std::optional<Color> value)
     m_attributes.set(KindAttr::color, std::move(value));
 }
 
-OptionalRef<LeftCenterRight> Kind::halign() const noexcept
+OptRef<LeftCenterRight> Kind::halign() const noexcept
 {
     return m_attributes.get<LeftCenterRight>(KindAttr::halign);
 }
@@ -222,7 +222,7 @@ void Kind::setHalign(std::optional<LeftCenterRight> value)
     m_attributes.set(KindAttr::halign, std::move(value));
 }
 
-OptionalRef<Valign> Kind::valign() const noexcept
+OptRef<Valign> Kind::valign() const noexcept
 {
     return m_attributes.get<Valign>(KindAttr::valign);
 }

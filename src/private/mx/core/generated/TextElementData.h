@@ -37,29 +37,29 @@ bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, Attribut
 class TextElementData final
 {
   public:
-    OptionalRef<Language> xmlLang() const noexcept;
+    OptRef<Language> xmlLang() const noexcept;
     void setXMLLang(std::optional<Language> value);
-    OptionalRef<FontFamily> fontFamily() const noexcept;
+    OptRef<FontFamily> fontFamily() const noexcept;
     void setFontFamily(std::optional<FontFamily> value);
-    OptionalRef<FontStyle> fontStyle() const noexcept;
+    OptRef<FontStyle> fontStyle() const noexcept;
     void setFontStyle(std::optional<FontStyle> value);
-    OptionalRef<FontSize> fontSize() const noexcept;
+    OptRef<FontSize> fontSize() const noexcept;
     void setFontSize(std::optional<FontSize> value);
-    OptionalRef<FontWeight> fontWeight() const noexcept;
+    OptRef<FontWeight> fontWeight() const noexcept;
     void setFontWeight(std::optional<FontWeight> value);
-    OptionalRef<Color> color() const noexcept;
+    OptRef<Color> color() const noexcept;
     void setColor(std::optional<Color> value);
-    OptionalRef<NumberOfLines> underline() const noexcept;
+    OptRef<NumberOfLines> underline() const noexcept;
     void setUnderline(std::optional<NumberOfLines> value);
-    OptionalRef<NumberOfLines> overline() const noexcept;
+    OptRef<NumberOfLines> overline() const noexcept;
     void setOverline(std::optional<NumberOfLines> value);
-    OptionalRef<NumberOfLines> lineThrough() const noexcept;
+    OptRef<NumberOfLines> lineThrough() const noexcept;
     void setLineThrough(std::optional<NumberOfLines> value);
-    OptionalRef<RotationDegrees> rotation() const noexcept;
+    OptRef<RotationDegrees> rotation() const noexcept;
     void setRotation(std::optional<RotationDegrees> value);
-    OptionalRef<NumberOrNormal> letterSpacing() const noexcept;
+    OptRef<NumberOrNormal> letterSpacing() const noexcept;
     void setLetterSpacing(std::optional<NumberOrNormal> value);
-    OptionalRef<TextDirection> dir() const noexcept;
+    OptRef<TextDirection> dir() const noexcept;
     void setDir(std::optional<TextDirection> value);
     const std::string &value() const noexcept;
     void setValue(std::string value);

@@ -58,7 +58,7 @@ void NonArpeggiate::setType(TopBottom value)
     m_type = std::move(value);
 }
 
-OptionalRef<NumberLevel> NonArpeggiate::number() const noexcept
+OptRef<NumberLevel> NonArpeggiate::number() const noexcept
 {
     return m_attributes.get<NumberLevel>(NonArpeggiateAttr::number);
 }
@@ -68,7 +68,7 @@ void NonArpeggiate::setNumber(std::optional<NumberLevel> value)
     m_attributes.set(NonArpeggiateAttr::number, std::move(value));
 }
 
-OptionalRef<Tenths> NonArpeggiate::defaultX() const noexcept
+OptRef<Tenths> NonArpeggiate::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultX);
 }
@@ -78,7 +78,7 @@ void NonArpeggiate::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(NonArpeggiateAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> NonArpeggiate::defaultY() const noexcept
+OptRef<Tenths> NonArpeggiate::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultY);
 }
@@ -88,7 +88,7 @@ void NonArpeggiate::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(NonArpeggiateAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> NonArpeggiate::relativeX() const noexcept
+OptRef<Tenths> NonArpeggiate::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeX);
 }
@@ -98,7 +98,7 @@ void NonArpeggiate::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(NonArpeggiateAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> NonArpeggiate::relativeY() const noexcept
+OptRef<Tenths> NonArpeggiate::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeY);
 }
@@ -108,7 +108,7 @@ void NonArpeggiate::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(NonArpeggiateAttr::relativeY, std::move(value));
 }
 
-OptionalRef<AboveBelow> NonArpeggiate::placement() const noexcept
+OptRef<AboveBelow> NonArpeggiate::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(NonArpeggiateAttr::placement);
 }
@@ -118,7 +118,7 @@ void NonArpeggiate::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(NonArpeggiateAttr::placement, std::move(value));
 }
 
-OptionalRef<Color> NonArpeggiate::color() const noexcept
+OptRef<Color> NonArpeggiate::color() const noexcept
 {
     return m_attributes.get<Color>(NonArpeggiateAttr::color);
 }
@@ -128,7 +128,7 @@ void NonArpeggiate::setColor(std::optional<Color> value)
     m_attributes.set(NonArpeggiateAttr::color, std::move(value));
 }
 
-OptionalRef<Token> NonArpeggiate::id() const noexcept
+OptRef<Token> NonArpeggiate::id() const noexcept
 {
     return m_attributes.get<Token>(NonArpeggiateAttr::id);
 }

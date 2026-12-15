@@ -39,7 +39,7 @@ bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-OptionalRef<YesNo> Level::reference() const noexcept
+OptRef<YesNo> Level::reference() const noexcept
 {
     return m_attributes.get<YesNo>(LevelAttr::reference);
 }
@@ -49,7 +49,7 @@ void Level::setReference(std::optional<YesNo> value)
     m_attributes.set(LevelAttr::reference, std::move(value));
 }
 
-OptionalRef<StartStopSingle> Level::type() const noexcept
+OptRef<StartStopSingle> Level::type() const noexcept
 {
     return m_attributes.get<StartStopSingle>(LevelAttr::type);
 }
@@ -59,7 +59,7 @@ void Level::setType(std::optional<StartStopSingle> value)
     m_attributes.set(LevelAttr::type, std::move(value));
 }
 
-OptionalRef<YesNo> Level::parentheses() const noexcept
+OptRef<YesNo> Level::parentheses() const noexcept
 {
     return m_attributes.get<YesNo>(LevelAttr::parentheses);
 }
@@ -69,7 +69,7 @@ void Level::setParentheses(std::optional<YesNo> value)
     m_attributes.set(LevelAttr::parentheses, std::move(value));
 }
 
-OptionalRef<YesNo> Level::bracket() const noexcept
+OptRef<YesNo> Level::bracket() const noexcept
 {
     return m_attributes.get<YesNo>(LevelAttr::bracket);
 }
@@ -79,7 +79,7 @@ void Level::setBracket(std::optional<YesNo> value)
     m_attributes.set(LevelAttr::bracket, std::move(value));
 }
 
-OptionalRef<SymbolSize> Level::size() const noexcept
+OptRef<SymbolSize> Level::size() const noexcept
 {
     return m_attributes.get<SymbolSize>(LevelAttr::size);
 }

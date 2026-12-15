@@ -57,7 +57,7 @@ bool attributeOpsTap(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, A
     return true;
 }
 
-OptionalRef<TapHand> Tap::hand() const noexcept
+OptRef<TapHand> Tap::hand() const noexcept
 {
     return m_attributes.get<TapHand>(TapAttr::hand);
 }
@@ -67,7 +67,7 @@ void Tap::setHand(std::optional<TapHand> value)
     m_attributes.set(TapAttr::hand, std::move(value));
 }
 
-OptionalRef<Tenths> Tap::defaultX() const noexcept
+OptRef<Tenths> Tap::defaultX() const noexcept
 {
     return m_attributes.get<Tenths>(TapAttr::defaultX);
 }
@@ -77,7 +77,7 @@ void Tap::setDefaultX(std::optional<Tenths> value)
     m_attributes.set(TapAttr::defaultX, std::move(value));
 }
 
-OptionalRef<Tenths> Tap::defaultY() const noexcept
+OptRef<Tenths> Tap::defaultY() const noexcept
 {
     return m_attributes.get<Tenths>(TapAttr::defaultY);
 }
@@ -87,7 +87,7 @@ void Tap::setDefaultY(std::optional<Tenths> value)
     m_attributes.set(TapAttr::defaultY, std::move(value));
 }
 
-OptionalRef<Tenths> Tap::relativeX() const noexcept
+OptRef<Tenths> Tap::relativeX() const noexcept
 {
     return m_attributes.get<Tenths>(TapAttr::relativeX);
 }
@@ -97,7 +97,7 @@ void Tap::setRelativeX(std::optional<Tenths> value)
     m_attributes.set(TapAttr::relativeX, std::move(value));
 }
 
-OptionalRef<Tenths> Tap::relativeY() const noexcept
+OptRef<Tenths> Tap::relativeY() const noexcept
 {
     return m_attributes.get<Tenths>(TapAttr::relativeY);
 }
@@ -107,7 +107,7 @@ void Tap::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(TapAttr::relativeY, std::move(value));
 }
 
-OptionalRef<FontFamily> Tap::fontFamily() const noexcept
+OptRef<FontFamily> Tap::fontFamily() const noexcept
 {
     return m_attributes.get<FontFamily>(TapAttr::fontFamily);
 }
@@ -117,7 +117,7 @@ void Tap::setFontFamily(std::optional<FontFamily> value)
     m_attributes.set(TapAttr::fontFamily, std::move(value));
 }
 
-OptionalRef<FontStyle> Tap::fontStyle() const noexcept
+OptRef<FontStyle> Tap::fontStyle() const noexcept
 {
     return m_attributes.get<FontStyle>(TapAttr::fontStyle);
 }
@@ -127,7 +127,7 @@ void Tap::setFontStyle(std::optional<FontStyle> value)
     m_attributes.set(TapAttr::fontStyle, std::move(value));
 }
 
-OptionalRef<FontSize> Tap::fontSize() const noexcept
+OptRef<FontSize> Tap::fontSize() const noexcept
 {
     return m_attributes.get<FontSize>(TapAttr::fontSize);
 }
@@ -137,7 +137,7 @@ void Tap::setFontSize(std::optional<FontSize> value)
     m_attributes.set(TapAttr::fontSize, std::move(value));
 }
 
-OptionalRef<FontWeight> Tap::fontWeight() const noexcept
+OptRef<FontWeight> Tap::fontWeight() const noexcept
 {
     return m_attributes.get<FontWeight>(TapAttr::fontWeight);
 }
@@ -147,7 +147,7 @@ void Tap::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(TapAttr::fontWeight, std::move(value));
 }
 
-OptionalRef<Color> Tap::color() const noexcept
+OptRef<Color> Tap::color() const noexcept
 {
     return m_attributes.get<Color>(TapAttr::color);
 }
@@ -157,7 +157,7 @@ void Tap::setColor(std::optional<Color> value)
     m_attributes.set(TapAttr::color, std::move(value));
 }
 
-OptionalRef<AboveBelow> Tap::placement() const noexcept
+OptRef<AboveBelow> Tap::placement() const noexcept
 {
     return m_attributes.get<AboveBelow>(TapAttr::placement);
 }

@@ -39,7 +39,7 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {{/is_required}}
 {{#is_optional}}
 {{#type.attribute_set}}
-OptionalRef<{{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
+OptRef<{{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
 {
     return m_attributes.get<{{type_ref.ident}}>({{type.ident}}Attr::{{ident}});
 }
