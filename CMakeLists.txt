@@ -236,7 +236,8 @@ if(MX_CORE_DEV)
     # against a normalized, fixup-adjusted form of the input. The harness
     # does its own DOM work with mxpugi (linked here on purpose, whatever
     # MX_XML_BACKEND says) and hands mx::core XML text, the way a consumer
-    # with a different XML backend would.
+    # with a different XML backend would. A few chosen files run once more
+    # from their bytes on disk.
     # Fixer applies .fixup.xml sidecars; cpul is the Catch test runner
     # (main); the import/ helpers normalize whitespace, decimals,
     # comma-separated-text spacing, and attribute order.
@@ -298,6 +299,7 @@ if(MX_API)
     file(GLOB_RECURSE SRC_MXTEST_FILE ${PRIVATE_DIR}/mxtest/file/*.cpp ${PRIVATE_DIR}/mxtest/file/*.h)
     file(GLOB_RECURSE SRC_MXTEST_IMPL ${PRIVATE_DIR}/mxtest/impl/*.cpp ${PRIVATE_DIR}/mxtest/impl/*.h)
     file(GLOB_RECURSE SRC_MXTEST_IMPORT ${PRIVATE_DIR}/mxtest/import/*.cpp ${PRIVATE_DIR}/mxtest/import/*.h)
+    file(GLOB_RECURSE SRC_MXTEST_XMLREAD ${PRIVATE_DIR}/mxtest/xmlread/*.cpp ${PRIVATE_DIR}/mxtest/xmlread/*.h)
     file(GLOB_RECURSE SRC_CPUL_API ${PRIVATE_DIR}/cpul/*.cpp ${PRIVATE_DIR}/cpul/*.h)
     # The round-trip comparison pieces that the unit tests exercise directly.
     # mxtest/apiroundtrip holds normalizations that only the mx::api round-trip harness uses; the
@@ -328,6 +330,7 @@ if(MX_API)
         ${SRC_MXTEST_FILE}
         ${SRC_MXTEST_IMPL}
         ${SRC_MXTEST_IMPORT}
+        ${SRC_MXTEST_XMLREAD}
         ${SRC_MXTEST_COMPARE}
         ${SRC_MXTEST_GENERATED_SCORE}
         ${SRC_CPUL_API})

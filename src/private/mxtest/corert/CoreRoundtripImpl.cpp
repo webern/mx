@@ -123,6 +123,17 @@ bool crossFromCore(const mx::xml::Document &from, mxpugi::xml_document &to)
     return static_cast<bool>(to.load_string(ss.str().c_str(), mxpugi::parse_default | mxpugi::parse_doctype));
 }
 
+// Gives mx the bytes of the file without mxpugi having touched them. The
+// file is opened in binary mode so that Windows does not change its line
+// ends.
+bool loadRawBytes(const std::string &path, mx::xml::Document &to)
+{
+    std::ifstream file(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << file.rdbuf();
+    return file.is_open() && static_cast<bool>(to.loadString(ss.str()));
+}
+
 bool declaredVersionExceeds(const mxpugi::xml_document &doc)
 {
     mxpugi::xml_node root = doc.document_element();
@@ -183,7 +194,7 @@ std::string toTestName(const std::string &absolutePath)
     return rel.generic_string();
 }
 
-CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath)
+CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath, CoreRoundtripInput inputMode)
 {
     CoreRoundtripResult r;
     try
@@ -209,14 +220,27 @@ CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath)
             return r;
         }
 
-        // 3. Pin the root version to the harness baseline, cross to the
-        //    core's side of the XML seam as text, then parse.
-        setRootMusicXmlVersion(inputDoc, kMusicXmlVersionBaseline);
+        // 3. Load the input on the core's side of the XML seam, then parse.
+        //    Saved text has its root version set to the harness baseline
+        //    first. Raw bytes keep the version they declare, and the
+        //    normalization below sets the baseline on both sides.
         mx::xml::Document coreInput;
-        if (!crossToCore(inputDoc, coreInput))
+        if (inputMode == CoreRoundtripInput::rawBytes)
         {
-            r.message = "failed to reload the input on the core side of the XML seam";
-            return r;
+            if (!loadRawBytes(absoluteInputPath, coreInput))
+            {
+                r.message = "failed to load the raw bytes of the input on the core side of the XML seam";
+                return r;
+            }
+        }
+        else
+        {
+            setRootMusicXmlVersion(inputDoc, kMusicXmlVersionBaseline);
+            if (!crossToCore(inputDoc, coreInput))
+            {
+                r.message = "failed to reload the input on the core side of the XML seam";
+                return r;
+            }
         }
         auto parsed = mx::core::parse(coreInput, mx::core::ParseContext{});
         if (!parsed)

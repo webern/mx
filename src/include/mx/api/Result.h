@@ -64,8 +64,10 @@ struct Location
     // ScoreData::ticksPerQuarter describes. -1 means mx does not know.
     int tickTimePosition = -1;
 
-    // How many bytes into the raw XML the error is. This is set when the XML
-    // itself could not be parsed. -1 means mx does not know.
+    // How many bytes into the XML the error is. This is set when the XML itself
+    // could not be parsed. The bytes are counted after the text is converted to
+    // UTF-8, so this is the position in the file only when the file is UTF-8.
+    // -1 means mx does not know.
     long long byteOffset = -1;
 };
 
