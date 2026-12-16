@@ -104,9 +104,10 @@ jobs:
       - name: All C++ suites (core roundtrip + unit, api mxtest + examples + roundtrip + well-formed)
         run: make test-all
 
-      # mx compiles pugixml under its private mxpugi namespace; no built
-      # archive may export a global pugi:: symbol (issue #478).
-      - name: "Symbol check (no global pugi:: symbols)"
+      # mx reads and writes XML without an XML library, so that a consumer can
+      # link any pugixml (issue #478). Neither libmx nor libmx_core may have a
+      # symbol of pugixml.
+      - name: "Symbol check (no pugixml in mx)"
         run: make symbol-check
 
   # mx::api cross-compiled to WebAssembly via the pinned mx-sdk emsdk install
@@ -151,7 +152,7 @@ jobs:
       - name: mx::api under Node (wasm)
         run: make wasm-test
 
-  # mx built against a stock pugixml instead of its private copy
+  # mx built to read and write through a stock pugixml instead of by itself
   # (MX_XML_BACKEND=pugixml, issue #478). cmake/backend-pugixml fetches
   # pugixml 1.16, adds mx as a subdirectory, runs the core suites, and checks
   # that libmx_core.a references pugi:: and does not hold an mxpugi:: symbol. The
@@ -221,7 +222,7 @@ jobs:
       - name: api suite (mxtest + examples)
         run: make api-test
 
-      - name: "Symbol check (no global pugi:: symbols)"
+      - name: "Symbol check (no pugixml in mx)"
         run: make symbol-check
 
       - name: api corpus round-trip (regression mode)

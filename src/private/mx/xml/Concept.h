@@ -9,13 +9,10 @@
 // - For writing, a Writer class that satisfies XmlWriter. It receives a
 //   document piece by piece and produces the text.
 //
-// There is a third concept, XmlBackend, for the Backend struct that the handles
-// in mx/xml/Xml.h forward to. They give access to a whole tree in any order. mx
-// does not use them any more, and only its pugixml adapter has the struct.
-//
-// The pugixml adapter in pugixml/Backend.h is the one mx ships. A build that
-// prefers another XML library supplies the two types in a header of its own
-// and points MX_XML_BACKEND_HEADER at it. See docs/ai/design/xml-backend.md.
+// mx ships two backends: its own text reader and text writer (text/Backend.h),
+// which is the default, and one over pugixml (pugixml/Backend.h). A build that
+// prefers another XML library supplies the two types in a header of its own and
+// points MX_XML_BACKEND_HEADER at it. See docs/ai/design/xml-backend.md.
 
 #pragma once
 
@@ -25,25 +22,9 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <type_traits>
 
 namespace mx::xml
 {
-
-/// The kinds of node an XML tree holds. mx::core reads the elements and their
-/// text, and skips every other kind.
-enum class NodeType
-{
-    null,
-    document,
-    element,
-    pcdata,
-    cdata,
-    comment,
-    processingInstruction,
-    declaration,
-    doctype,
-};
 
 /// Why a load failed. mx::api tells the file-level failures apart from a
 /// document that would not parse, so those are the only distinctions made;
@@ -270,62 +251,5 @@ concept XmlReader = std::default_initializable<R> && requires(R &reader, const R
 
     { constReader.error() } -> std::same_as<const ParseResult &>;
 };
-
-/// What a backend provides for the handles in mx/xml/Xml.h. The three handle
-/// types and the static functions below are the whole of it.
-///
-/// NodeHandle and AttributeHandle are small values that refer into a tree a
-/// DocumentHandle owns: copying one copies the reference, not the node, and
-/// a default-constructed handle is the null handle (nodeIsNull /
-/// attributeIsNull return true for it). A DocumentHandle starts out as an
-/// empty document, is never copied, and can be moved.
-///
-/// Strings come back as `const char *` owned by the tree, never null (the
-/// empty string stands for "none"), and stay valid until the document is
-/// loaded again or destroyed.
-template <typename B>
-concept XmlBackend =
-    std::is_trivially_copyable_v<typename B::NodeHandle> && std::default_initializable<typename B::NodeHandle> &&
-    std::equality_comparable<typename B::NodeHandle> && std::is_trivially_copyable_v<typename B::AttributeHandle> &&
-    std::default_initializable<typename B::AttributeHandle> && std::equality_comparable<typename B::AttributeHandle> &&
-    std::default_initializable<typename B::DocumentHandle> &&
-    std::is_move_constructible_v<typename B::DocumentHandle> && std::is_move_assignable_v<typename B::DocumentHandle> &&
-    requires(const typename B::NodeHandle node, const typename B::AttributeHandle attribute,
-             typename B::DocumentHandle &document, const typename B::DocumentHandle &constDocument, const char *name,
-             std::string_view view, std::istream &in) {
-        // Nodes.
-        { B::nodeIsNull(node) } -> std::same_as<bool>;
-        { B::nodeType(node) } -> std::same_as<NodeType>;
-        // An element's tag; "" for the other kinds.
-        { B::nodeName(node) } -> std::same_as<const char *>;
-        // The text of a pcdata, cdata, comment or doctype node; "" for an element.
-        { B::nodeValue(node) } -> std::same_as<const char *>;
-        // An element's direct text: the value of its first pcdata or cdata child, "" when there is none.
-        { B::nodeText(node) } -> std::same_as<const char *>;
-        { B::firstChild(node) } -> std::same_as<typename B::NodeHandle>;
-        { B::nextSibling(node) } -> std::same_as<typename B::NodeHandle>;
-        { B::previousSibling(node) } -> std::same_as<typename B::NodeHandle>;
-        { B::parent(node) } -> std::same_as<typename B::NodeHandle>;
-        // The first child element with this tag, or null.
-        { B::child(node, name) } -> std::same_as<typename B::NodeHandle>;
-        { B::attribute(node, name) } -> std::same_as<typename B::AttributeHandle>;
-        { B::firstAttribute(node) } -> std::same_as<typename B::AttributeHandle>;
-
-        // Attributes.
-        { B::attributeIsNull(attribute) } -> std::same_as<bool>;
-        { B::attributeName(attribute) } -> std::same_as<const char *>;
-        { B::attributeValue(attribute) } -> std::same_as<const char *>;
-        { B::nextAttribute(attribute) } -> std::same_as<typename B::AttributeHandle>;
-
-        // Documents.
-        // The document node: the parent of the declaration, the doctype and the root element.
-        { B::root(constDocument) } -> std::same_as<typename B::NodeHandle>;
-        // The root element, or null when the document has none.
-        { B::documentElement(constDocument) } -> std::same_as<typename B::NodeHandle>;
-        // Each load replaces the tree.
-        { B::loadFile(document, name) } -> std::same_as<ParseResult>;
-        { B::loadString(document, view) } -> std::same_as<ParseResult>;
-        { B::load(document, in) } -> std::same_as<ParseResult>;
-    };
 
 } // namespace mx::xml

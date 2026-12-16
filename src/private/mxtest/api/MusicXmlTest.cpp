@@ -114,7 +114,7 @@ TEST(clone, MusicXml)
 
 T_END
 
-// intoScore takes the document by value: the underlying tree is freed when
+// intoScore takes the document by value: the document is freed when
 // the function returns, and the call site must spell std::move.
 TEST(intoScoreConsumesDocument, MusicXml)
 {

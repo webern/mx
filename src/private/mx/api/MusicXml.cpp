@@ -446,8 +446,8 @@ Result<ScoreData> intoScore(MusicXml document)
 
 Result<ScoreData> intoScore(MusicXml document, Diagnostics &diagnostics)
 {
-    // the parameter owns the document; its destructor frees the underlying
-    // tree when this function returns
+    // the parameter owns the document; its destructor frees the memory when
+    // this function returns
     return getScore(document, diagnostics);
 }
 } // namespace api

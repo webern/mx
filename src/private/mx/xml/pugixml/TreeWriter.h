@@ -6,8 +6,7 @@
 // piece by piece: it can only save a tree that is complete. So this writer
 // builds a tree from the calls it receives and saves the tree in finish().
 //
-// Other builds compile it too, but only the tests use it there: they compare
-// TextWriter with it.
+// In other builds only the tests have it: they compare TextWriter with it.
 
 #pragma once
 

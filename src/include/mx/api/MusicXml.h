@@ -144,9 +144,9 @@ Result<ScoreData> getScore(const MusicXml &document);
 //     auto score = getScore(document, diagnostics);
 Result<ScoreData> getScore(const MusicXml &document, Diagnostics &diagnostics);
 
-// Reads the score out of the document and consumes it: the underlying tree
-// is freed when this function returns rather than when your MusicXml binding
-// goes out of scope. Pass the document with std::move, or hand over the
+// Reads the score out of the document and consumes it: the memory of the
+// document is freed when this function returns rather than when your MusicXml
+// binding goes out of scope. Pass the document with std::move, or hand over the
 // Result's value directly.
 Result<ScoreData> intoScore(MusicXml document);
 

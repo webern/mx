@@ -32,6 +32,8 @@ let mxSourceTarget: Target = .target(
         "private/mxtest",
         "private/mxbench",
         "private/mx/examples",
+        "private/mx/xml/pugixml",
+        "private/mxpugi",
     ],
     publicHeadersPath: "include",
     cxxSettings: [

@@ -3,9 +3,9 @@ project(mx CXX)
 
 # The mx::core C++ typed model: the generated src/private/mx/core (emitted by
 # `python3 -m gen gen/cpp/config.toml`, committed) + its hand-written runtime
-# + the mx::xml seam over the XML library (src/private/mx/xml, backed by mx's
-# private copy of pugixml, mxpugi, unless MX_XML_BACKEND says otherwise), plus
-# the corert/unit test binaries.
+# + the mx::xml layer that reads and writes XML text (src/private/mx/xml; it
+# does not use an XML library unless MX_XML_BACKEND says so), plus the
+# corert/unit test binaries.
 # See AGENTS.md and docs/ai/design/xml-backend.md.
 
 set(CMAKE_CXX_STANDARD 20)
@@ -40,26 +40,28 @@ if(MX_BENCH AND NOT MX_API)
     message(FATAL_ERROR "MX_BENCH=ON needs MX_API=ON: mxbench measures the mx library.")
 endif()
 
-# Which XML library sits behind the mx::xml seam (docs/ai/design/xml-backend.md).
-#   vendored  mx reads with its private copy of pugixml, compiled under the
-#             mxpugi namespace, and writes with its own code. Always the
-#             default; nothing to install and no pugi:: symbol.
-#   pugixml   the consumer's own pugixml. MX_PUGIXML_TARGET names its CMake
-#             target, which must exist before add_subdirectory(mx). mx's
-#             pugixml adapter then includes "pugixml.hpp" and uses the pugi
-#             namespace.
-#   custom    a backend the consumer wrote: MX_XML_BACKEND_HEADER is the
-#             include path of a header that defines mx::xml::Reader and
+# What mx reads and writes XML text with (docs/ai/design/xml-backend.md).
+#   text      mx's own reader and writer. The default. They do not use an XML
+#             library, so there is nothing to install and nothing to link.
+#   pugixml   your own pugixml, for reading and for writing. It keeps the
+#             whole document in memory as a tree, which takes several times as
+#             much memory as the text. MX_PUGIXML_TARGET names its CMake
+#             target, which must exist before add_subdirectory(mx). mx includes
+#             "pugixml.hpp" and uses the pugi namespace.
+#   custom    a reader and a writer that you wrote. MX_XML_BACKEND_HEADER is
+#             the include path of a header that defines mx::xml::Reader and
 #             mx::xml::Writer. They satisfy the XmlReader and XmlWriter
 #             concepts (src/private/mx/xml/Concept.h).
 #             MX_XML_BACKEND_TARGET is the CMake target that carries that
 #             header's include directory, its sources and the XML library it
-#             links. mx's pugixml adapter is not compiled.
-# In every mode the test binaries link mxpugi for their own DOM work and hand
-# mx::core XML text, so they work whichever backend mx::core uses.
-set(MX_XML_BACKEND "vendored" CACHE STRING
-    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Reader and mx::xml::Writer, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
-set_property(CACHE MX_XML_BACKEND PROPERTY STRINGS vendored pugixml custom)
+#             links.
+# `vendored` is an old name of the default and means the same as `text`. Build
+# trees that were configured with it keep working.
+# The test binaries link mx's copy of pugixml (mxpugi) in every mode. They use
+# it to look at XML, and give mx::core XML text, so they work in every mode too.
+set(MX_XML_BACKEND "text" CACHE STRING
+    "What mx reads and writes XML with: text (mx's own reader and writer, no XML library), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Reader and mx::xml::Writer, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
+set_property(CACHE MX_XML_BACKEND PROPERTY STRINGS text pugixml custom)
 set(MX_PUGIXML_TARGET "pugixml" CACHE STRING
     "MX_XML_BACKEND=pugixml: the CMake target of your pugixml (upstream pugixml's CMake defines `pugixml`).")
 set(MX_XML_BACKEND_HEADER "" CACHE STRING
@@ -68,6 +70,13 @@ set(MX_XML_BACKEND_TARGET "" CACHE STRING
     "MX_XML_BACKEND=custom: the CMake target that provides that header's include directory, its sources and the XML library.")
 
 if(MX_XML_BACKEND STREQUAL "vendored")
+    # Only this run uses the new name. The cache keeps the old one, so an older
+    # commit of mx can still configure the same build tree.
+    message(STATUS "${PROJECT_NAME}: MX_XML_BACKEND=vendored is an old name for text")
+    set(MX_XML_BACKEND "text")
+endif()
+
+if(MX_XML_BACKEND STREQUAL "text")
     # Nothing to check.
 elseif(MX_XML_BACKEND STREQUAL "pugixml")
     if(NOT TARGET "${MX_PUGIXML_TARGET}")
@@ -94,7 +103,7 @@ elseif(MX_XML_BACKEND STREQUAL "custom")
     endif()
 else()
     message(FATAL_ERROR
-        "MX_XML_BACKEND=\"${MX_XML_BACKEND}\" is not one of: vendored, pugixml, custom.")
+        "MX_XML_BACKEND=\"${MX_XML_BACKEND}\" is not one of: text, pugixml, custom.")
 endif()
 message(STATUS "${PROJECT_NAME}: MX_XML_BACKEND=${MX_XML_BACKEND}")
 
@@ -114,21 +123,14 @@ endif()
 set(PRIVATE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/private")
 set(PUBLIC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/include")
 
-# mxpugi: the XML library behind mx::core's XML seam in the default
-# (vendored) mode (mx::core uses pugixml directly). It is pugixml, vendored at
-# src/private/mxpugi by scripts/vendor_pugixml.py with its namespace renamed
-# from `pugi` to `mxpugi` (stock pugiconfig). The private copy exists so that
-# mx does not define any `pugi::` symbol: a consumer that links its own
-# pugixml does not get duplicates from mx. Only the adapter in
-# src/private/mx/xml/pugixml includes it; the rest of mx::core sees mx::xml
-# (docs/ai/design/xml-backend.md). The test binaries use it in every mode, so
-# the target always exists; in the other modes it is left out of `all` and
-# only builds when a test binary asks for it (building just `mx` skips it).
-add_library(mxpugi STATIC ${PRIVATE_DIR}/mxpugi/mxpugi.cpp)
+# mxpugi: pugixml for the test binaries. It is not a part of mx. The tests look
+# at XML with it, and compare mx's own reader and writer with it. It is vendored
+# at src/private/mxpugi by scripts/vendor_pugixml.py, which renames its namespace
+# from `pugi` to `mxpugi`, so that a test binary can link a stock pugixml as
+# well. That happens with MX_XML_BACKEND=pugixml.
+# It is left out of `all`, so it is only compiled when a test binary needs it.
+add_library(mxpugi STATIC EXCLUDE_FROM_ALL ${PRIVATE_DIR}/mxpugi/mxpugi.cpp)
 target_include_directories(mxpugi PUBLIC ${PRIVATE_DIR})
-if(NOT MX_XML_BACKEND STREQUAL "vendored")
-    set_target_properties(mxpugi PROPERTIES EXCLUDE_FROM_ALL ON)
-endif()
 
 # mx_core: the generated C++ typed model plus its hand-written runtime
 # (src/private/mx/core) and the mx::xml seam (src/private/mx/xml). The generated
@@ -171,7 +173,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Xml.h
     ${PRIVATE_DIR}/mx/xml/Backend.h
     ${PRIVATE_DIR}/mx/xml/Concept.h
-    ${PRIVATE_DIR}/mx/xml/Xml.h
+    ${PRIVATE_DIR}/mx/xml/text/Backend.h
     ${PRIVATE_DIR}/mx/xml/text/TextInput.cpp
     ${PRIVATE_DIR}/mx/xml/text/TextInput.h
     ${PRIVATE_DIR}/mx/xml/text/TextReader.cpp
@@ -179,10 +181,8 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/xml/text/TextWriter.cpp
     ${PRIVATE_DIR}/mx/xml/text/TextWriter.h
     ${PRIVATE_DIR}/mx/xml/text/Utf8.h)
-# The pugixml adapter includes pugixml, so a custom backend leaves it out.
-if(NOT MX_XML_BACKEND STREQUAL "custom")
+if(MX_XML_BACKEND STREQUAL "pugixml")
     list(APPEND MX_CORE_RUNTIME_SOURCES
-        ${PRIVATE_DIR}/mx/xml/pugixml/Backend.cpp
         ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h
         ${PRIVATE_DIR}/mx/xml/pugixml/Pugixml.h
         ${PRIVATE_DIR}/mx/xml/pugixml/TreeReader.cpp
@@ -220,23 +220,30 @@ add_dependencies(mx_core mx_git_sha)
 target_include_directories(mx_core PUBLIC ${PRIVATE_DIR})
 target_compile_features(mx_core PUBLIC cxx_std_20)
 
-# The backend chosen above. The link and the definitions are PUBLIC because
-# mx::core's headers include mx/xml/Backend.h, so everything that compiles against
-# mx_core (the mx library, the tests, a consumer) has to see the same backend.
-if(MX_XML_BACKEND STREQUAL "vendored")
-    target_link_libraries(mx_core PUBLIC mxpugi)
-elseif(MX_XML_BACKEND STREQUAL "pugixml")
+# The backend chosen above. Nothing is needed for `text`. The link and the
+# definitions are PUBLIC because mx::core's headers include mx/xml/Backend.h, so
+# everything that compiles against mx_core (the mx library, the tests, a
+# consumer) has to see the same backend.
+if(MX_XML_BACKEND STREQUAL "pugixml")
     target_link_libraries(mx_core PUBLIC ${MX_PUGIXML_TARGET})
-    # MX_XML_PUGI_TREE_WRITER makes this mode write through pugixml as well. Without it mx writes with
-    # its own TextWriter (see mx/xml/pugixml/Backend.h).
     target_compile_definitions(mx_core PUBLIC
-        MX_XML_PUGI_TREE_WRITER
+        "MX_XML_BACKEND_HEADER=\"mx/xml/pugixml/Backend.h\""
         MX_XML_PUGI_NAMESPACE=pugi
         "MX_XML_PUGI_HEADER=\"pugixml.hpp\"")
-else()
+elseif(MX_XML_BACKEND STREQUAL "custom")
     target_link_libraries(mx_core PUBLIC ${MX_XML_BACKEND_TARGET})
     target_compile_definitions(mx_core PUBLIC
         "MX_XML_BACKEND_HEADER=\"${MX_XML_BACKEND_HEADER}\"")
+endif()
+
+# TreeWriterTest.cpp and XmlWriterParityTest.cpp test the writer of the pugixml
+# backend. mx_core only has that writer with MX_XML_BACKEND=pugixml. In the other
+# modes the test binaries compile it themselves, against mxpugi.
+set(SRC_MXTEST_TREE_WRITER "")
+if(NOT MX_XML_BACKEND STREQUAL "pugixml")
+    set(SRC_MXTEST_TREE_WRITER
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
 endif()
 
 # mx_core unit tests (clamping, factories, structural value shapes,
@@ -245,7 +252,7 @@ endif()
 if(MX_CORE_GENERATED_SOURCES)
     file(GLOB_RECURSE SRC_MXTEST_CORE ${PRIVATE_DIR}/mxtest/core/*.cpp ${PRIVATE_DIR}/mxtest/core/*.h)
     file(GLOB_RECURSE SRC_CPUL_CORE ${PRIVATE_DIR}/cpul/*.cpp ${PRIVATE_DIR}/cpul/*.h)
-    add_executable(mxtest-core ${SRC_MXTEST_CORE} ${SRC_CPUL_CORE})
+    add_executable(mxtest-core ${SRC_MXTEST_CORE} ${SRC_MXTEST_TREE_WRITER} ${SRC_CPUL_CORE})
     target_include_directories(mxtest-core PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest-core mx_core mxpugi)
 endif()
@@ -342,15 +349,6 @@ if(MX_API)
     set(SRC_MXTEST_GENERATED_SCORE
         ${PRIVATE_DIR}/mxbench/GeneratedScore.cpp
         ${PRIVATE_DIR}/mxbench/GeneratedScore.h)
-
-    # XmlWriterParityTest.cpp uses the pugixml adapter's writer. With a custom backend mx_core does
-    # not have the adapter, so mxtest compiles that writer itself, against mxpugi.
-    set(SRC_MXTEST_TREE_WRITER "")
-    if(MX_XML_BACKEND STREQUAL "custom")
-        set(SRC_MXTEST_TREE_WRITER
-            ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
-            ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
-    endif()
 
     find_package(Threads)
     add_executable(mxtest

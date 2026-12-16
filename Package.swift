@@ -17,12 +17,13 @@ import PackageDescription
 // from source is the same build a sibling checkout gets.
 
 // SPM globs every C++ translation unit under `src` (all of which live in
-// `src/private`), minus the Catch2 runner, the test suites, and the example
-// programs -- the only files carrying their own main(). The public surface
-// is the mx::api headers under `src/include`; `src/private` is added to the
-// internal header search path so the model can include `mx/core/...` and
-// `mxpugi/mxpugi.hpp` (mx's private copy of pugixml), the same include root
-// the CMake build exposes.
+// `src/private`), minus two groups. The Catch2 runner, the test suites, mxbench
+// and the example programs are the only files carrying their own main(). The
+// tests' copy of pugixml (`mxpugi`) and the pugixml backend, which uses it, are
+// not a part of mx: exclude both or neither, or the link fails. The public
+// surface is the mx::api headers under `src/include`; `src/private` is added to
+// the internal header search path so the model can include `mx/core/...`, the
+// same include root the CMake build exposes.
 let mxTarget: Target = .target(
     name: "Mx",
     path: "src",
@@ -31,6 +32,8 @@ let mxTarget: Target = .target(
         "private/mxtest",
         "private/mxbench",
         "private/mx/examples",
+        "private/mx/xml/pugixml",
+        "private/mxpugi",
     ],
     publicHeadersPath: "include",
     cxxSettings: [
