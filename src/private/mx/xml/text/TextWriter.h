@@ -24,6 +24,11 @@ namespace mx::xml
 /// text collects in a buffer that goes to the stream each time it is full, so
 /// a write that stops halfway may already have sent part of the document.
 ///
+/// Calls that come out of order are not handled. mx::core::Emitter asserts the
+/// order in a debug build. In a release build the text is malformed, such as
+/// an attribute in the middle of an element's text, and ending an element when
+/// none is open is undefined behavior.
+///
 /// The text is the same, byte for byte, as what mx's copy of pugixml writes for
 /// the same document. XmlWriterParityTest.cpp compares the two.
 class TextWriter

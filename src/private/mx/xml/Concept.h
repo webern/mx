@@ -99,8 +99,10 @@ struct WriteOptions
 /// piece by piece, in document order, and the text goes to the std::ostream
 /// the writer was constructed with.
 ///
-/// What a writer can rely on. mx::core::Emitter asserts the rules about the
-/// order of the calls.
+/// What a writer can rely on. Only a mistake in mx's own code can break these
+/// rules, never a score or a file, so a writer does not have to handle calls
+/// that come out of order. mx::core::Emitter, which makes the calls, asserts
+/// the order in a debug build. A release build does not check it.
 ///
 /// - `declaration` is called at most once and before anything else. `doctype`
 ///   is called at most once, before the first element.

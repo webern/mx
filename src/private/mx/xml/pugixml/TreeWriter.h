@@ -23,6 +23,13 @@ namespace mx::xml
 
 /// Satisfies XmlWriter, which documents the order the calls have to come in.
 /// Nothing reaches the stream before finish().
+///
+/// Calls that come out of order stop a debug build at an assert. A release
+/// build adds the node to the tree wherever pugixml allows it, so the text can
+/// be malformed while finish() returns true: a second root element, for example,
+/// is written after the first. Where pugixml does not allow the node, as for an
+/// attribute without an element, the call throws std::bad_alloc, because
+/// pugixml reports that in the same way as running out of memory.
 class TreeWriter
 {
   public:
