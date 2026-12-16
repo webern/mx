@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Identification.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,64 +88,64 @@ void Identification::setMiscellaneous(std::optional<Miscellaneous> value)
     m_miscellaneous = std::move(value);
 }
 
-Identification parseIdentification(mx::xml::Node el, const ParseContext &context)
+Identification parseIdentification(Cursor &in, const ParseContext &context)
 {
     Identification out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseIdentificationContent(out, el, context);
+    parseIdentificationContent(out, in, context);
     return out;
 }
 
-void parseIdentificationContent(Identification &out, mx::xml::Node el, const ParseContext &context)
+void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "creator"))
+    in.descend();
+    while (in.is("creator"))
     {
-        out.addCreator(parseTypedText(cursor, context));
-        cursor = nextElement(cursor);
+        out.addCreator(parseTypedText(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "rights"))
+    while (in.is("rights"))
     {
-        out.addRights(parseTypedText(cursor, context));
-        cursor = nextElement(cursor);
+        out.addRights(parseTypedText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "encoding"))
+    if (in.is("encoding"))
     {
-        out.setEncoding(parseEncoding(cursor, context));
-        cursor = nextElement(cursor);
+        out.setEncoding(parseEncoding(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "source"))
+    if (in.is("source"))
     {
-        out.setSource(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setSource(std::string{in.text()});
+        in.next();
     }
-    while (cursorIs(cursor, "relation"))
+    while (in.is("relation"))
     {
-        out.addRelation(parseTypedText(cursor, context));
-        cursor = nextElement(cursor);
+        out.addRelation(parseTypedText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "miscellaneous"))
+    if (in.is("miscellaneous"))
     {
-        out.setMiscellaneous(parseMiscellaneous(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMiscellaneous(parseMiscellaneous(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "creator") || cursorIs(cursor, "rights") || cursorIs(cursor, "encoding") ||
-            cursorIs(cursor, "source") || cursorIs(cursor, "relation") || cursorIs(cursor, "miscellaneous"))
+        if (in.is("creator") || in.is("rights") || in.is("encoding") || in.is("source") || in.is("relation") ||
+            in.is("miscellaneous"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag)

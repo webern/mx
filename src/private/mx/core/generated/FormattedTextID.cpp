@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FormattedTextID.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -334,124 +335,125 @@ void FormattedTextID::setValue(std::string value)
     m_value = std::move(value);
 }
 
-FormattedTextID parseFormattedTextID(mx::xml::Node el, const ParseContext &context)
+FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context)
 {
     FormattedTextID out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "xml:lang")
+        if (a.name == "xml:lang")
         {
-            out.setXMLLang(parseValue<Language>(a.value(), context, el, "xml:lang"));
+            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
         }
-        else if (aname == "xml:space")
+        else if (a.name == "xml:space")
         {
-            out.setXMLSpace(parseValue<XMLSpace>(a.value(), context, el, "xml:space"));
+            out.setXMLSpace(parseValue<XMLSpace>(a.value, context, in, "xml:space"));
         }
-        else if (aname == "justify")
+        else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value(), context, el, "justify"));
+            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "underline")
+        else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value(), context, el, "underline"));
+            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
-        else if (aname == "overline")
+        else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value(), context, el, "overline"));
+            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
-        else if (aname == "line-through")
+        else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value(), context, el, "line-through"));
+            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
-        else if (aname == "rotation")
+        else if (a.name == "rotation")
         {
-            out.setRotation(parseValue<RotationDegrees>(a.value(), context, el, "rotation"));
+            out.setRotation(parseValue<RotationDegrees>(a.value, context, in, "rotation"));
         }
-        else if (aname == "letter-spacing")
+        else if (a.name == "letter-spacing")
         {
-            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value(), context, el, "letter-spacing"));
+            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
         }
-        else if (aname == "line-height")
+        else if (a.name == "line-height")
         {
-            out.setLineHeight(parseValue<NumberOrNormal>(a.value(), context, el, "line-height"));
+            out.setLineHeight(parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
         }
-        else if (aname == "dir")
+        else if (a.name == "dir")
         {
-            out.setDir(parseValue<TextDirection>(a.value(), context, el, "dir"));
+            out.setDir(parseValue<TextDirection>(a.value, context, in, "dir"));
         }
-        else if (aname == "enclosure")
+        else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value(), context, el, "enclosure"));
+            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseFormattedTextIDContent(out, el, context);
+    parseFormattedTextIDContent(out, in, context);
     return out;
 }
 
-void parseFormattedTextIDContent(FormattedTextID &out, mx::xml::Node el, const ParseContext &context)
+void parseFormattedTextIDContent(FormattedTextID &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag)

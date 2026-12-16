@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -70,9 +66,12 @@ class Fingering final
     std::string m_value{};
 };
 
-Fingering parseFingering(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Fingering parseFingering(Cursor &in, const ParseContext &context);
 
-void parseFingeringContent(Fingering &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFingeringContent(Fingering &out, Cursor &in, const ParseContext &context);
 
 void serializeFingering(const Fingering &v, Emitter &out, const char *tag);
 

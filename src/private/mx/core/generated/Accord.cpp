@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Accord.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,48 +33,48 @@ void Accord::setTuning(TuningGroup value)
     m_tuning = std::move(value);
 }
 
-Accord parseAccord(mx::xml::Node el, const ParseContext &context)
+Accord parseAccord(Cursor &in, const ParseContext &context)
 {
     Accord out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "string")
+        if (a.name == "string")
         {
-            out.setString(parseValue<StringNumber>(a.value(), context, el, "string"));
+            out.setString(parseValue<StringNumber>(a.value, context, in, "string"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccordContent(out, el, context);
+    parseAccordContent(out, in, context);
     return out;
 }
 
-void parseAccordContent(Accord &out, mx::xml::Node el, const ParseContext &context)
+void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "tuning-step")))
+    in.descend();
+    if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(el, cursor, context));
+        out.setTuning(parseTuningGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "tuning-step");
+        throwMissingElement(in, "tuning-step");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "tuning-step") || cursorIs(cursor, "tuning-alter") || cursorIs(cursor, "tuning-octave"))
+        if (in.is("tuning-step") || in.is("tuning-alter") || in.is("tuning-octave"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeAccord(const Accord &v, Emitter &out, const char *tag)

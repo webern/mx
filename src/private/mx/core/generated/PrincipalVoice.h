@@ -20,14 +20,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -81,9 +77,12 @@ class PrincipalVoice final
     std::string m_value{};
 };
 
-PrincipalVoice parsePrincipalVoice(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context);
 
-void parsePrincipalVoiceContent(PrincipalVoice &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePrincipalVoiceContent(PrincipalVoice &out, Cursor &in, const ParseContext &context);
 
 void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *tag);
 

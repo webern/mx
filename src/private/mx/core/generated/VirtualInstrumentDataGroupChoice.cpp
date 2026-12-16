@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,26 +28,25 @@ VirtualInstrumentDataGroupChoice VirtualInstrumentDataGroupChoice::ensemble(Posi
     return VirtualInstrumentDataGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-VirtualInstrumentDataGroupChoice parseVirtualInstrumentDataGroupChoice(mx::xml::Node el, mx::xml::Node &cursor,
-                                                                       const ParseContext &context)
+VirtualInstrumentDataGroupChoice parseVirtualInstrumentDataGroupChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "solo")))
+    if ((in.is("solo")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return VirtualInstrumentDataGroupChoice::solo(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ensemble")))
+    if ((in.is("ensemble")))
     {
-        PositiveIntegerOrEmpty value = parseValue<PositiveIntegerOrEmpty>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        PositiveIntegerOrEmpty value = parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr);
+        in.next();
         return VirtualInstrumentDataGroupChoice::ensemble(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "solo");
+    throwMissingElement(in, "solo");
 }
 
 void serializeVirtualInstrumentDataGroupChoice(const VirtualInstrumentDataGroupChoice &v, Emitter &out)

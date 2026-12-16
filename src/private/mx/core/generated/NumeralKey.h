@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -46,9 +42,12 @@ class NumeralKey final
     NumeralMode m_numeralMode{};
 };
 
-NumeralKey parseNumeralKey(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context);
 
-void parseNumeralKeyContent(NumeralKey &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &context);
 
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag);
 

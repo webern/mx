@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Swing.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,47 +33,46 @@ void Swing::setSwingStyle(std::optional<std::string> value)
     m_swingStyle = std::move(value);
 }
 
-Swing parseSwing(mx::xml::Node el, const ParseContext &context)
+Swing parseSwing(Cursor &in, const ParseContext &context)
 {
     Swing out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseSwingContent(out, el, context);
+    parseSwingContent(out, in, context);
     return out;
 }
 
-void parseSwingContent(Swing &out, mx::xml::Node el, const ParseContext &context)
+void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "straight") || cursorIs(cursor, "first")))
+    in.descend();
+    if ((in.is("straight") || in.is("first")))
     {
-        out.setChoice(parseSwingChoice(el, cursor, context));
+        out.setChoice(parseSwingChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "straight");
+        throwMissingElement(in, "straight");
     }
-    if (cursorIs(cursor, "swing-style"))
+    if (in.is("swing-style"))
     {
-        out.setSwingStyle(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setSwingStyle(std::string{in.text()});
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "straight") || cursorIs(cursor, "first") || cursorIs(cursor, "second") ||
-            cursorIs(cursor, "swing-type") || cursorIs(cursor, "swing-style"))
+        if (in.is("straight") || in.is("first") || in.is("second") || in.is("swing-type") || in.is("swing-style"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSwing(const Swing &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -13,22 +14,24 @@ namespace {{vars.namespace}}
 {
 
 {{>attributes_impl}}
-{{ident}} parse{{ident}}(mx::xml::Node el, const ParseContext &context)
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
     {{ident}} out;
 {{>attributes_parse}}
-    parse{{ident}}Content(out, el, context);
+    parse{{ident}}Content(out, in, context);
     return out;
 }
 
-void parse{{ident}}Content({{ident}} &out, mx::xml::Node el, const ParseContext &context)
+void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)

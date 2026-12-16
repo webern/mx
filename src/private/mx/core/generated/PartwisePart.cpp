@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartwisePart.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,57 +38,57 @@ void PartwisePart::setMeasure(OneOrMore<PartwiseMeasure> value)
     m_measure = std::move(value);
 }
 
-PartwisePart parsePartwisePart(mx::xml::Node el, const ParseContext &context)
+PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
 {
     PartwisePart out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parsePartwisePartContent(out, el, context);
+    parsePartwisePartContent(out, in, context);
     return out;
 }
 
-void parsePartwisePartContent(PartwisePart &out, mx::xml::Node el, const ParseContext &context)
+void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!cursorIs(cursor, "measure"))
+    in.descend();
+    if (!in.is("measure"))
     {
-        throwMissingOrMisplaced(el, cursor, "measure");
+        throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<PartwiseMeasure>{parsePartwiseMeasure(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "measure"))
+    out.setMeasure(OneOrMore<PartwiseMeasure>{parsePartwiseMeasure(in, context)});
+    in.next();
+    while (in.is("measure"))
     {
-        out.addMeasure(parsePartwiseMeasure(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMeasure(parsePartwiseMeasure(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "measure"))
+        if (in.is("measure"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag)

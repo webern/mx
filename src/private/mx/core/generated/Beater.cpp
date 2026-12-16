@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Beater.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Beater::setValue(BeaterValue value)
     m_value = std::move(value);
 }
 
-Beater parseBeater(mx::xml::Node el, const ParseContext &context)
+Beater parseBeater(Cursor &in, const ParseContext &context)
 {
     Beater out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "tip")
+        if (a.name == "tip")
         {
-            out.setTip(parseValue<TipDirection>(a.value(), context, el, "tip"));
+            out.setTip(parseValue<TipDirection>(a.value, context, in, "tip"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeaterContent(out, el, context);
+    parseBeaterContent(out, in, context);
     return out;
 }
 
-void parseBeaterContent(Beater &out, mx::xml::Node el, const ParseContext &context)
+void parseBeaterContent(Beater &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<BeaterValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<BeaterValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBeater(const Beater &v, Emitter &out, const char *tag)

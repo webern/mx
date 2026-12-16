@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Grace.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -77,49 +78,50 @@ void Grace::setSlash(std::optional<YesNo> value)
     m_attributes.set(GraceAttr::slash, std::move(value));
 }
 
-Grace parseGrace(mx::xml::Node el, const ParseContext &context)
+Grace parseGrace(Cursor &in, const ParseContext &context)
 {
     Grace out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "steal-time-previous")
+        if (a.name == "steal-time-previous")
         {
-            out.setStealTimePrevious(parseValue<Percent>(a.value(), context, el, "steal-time-previous"));
+            out.setStealTimePrevious(parseValue<Percent>(a.value, context, in, "steal-time-previous"));
         }
-        else if (aname == "steal-time-following")
+        else if (a.name == "steal-time-following")
         {
-            out.setStealTimeFollowing(parseValue<Percent>(a.value(), context, el, "steal-time-following"));
+            out.setStealTimeFollowing(parseValue<Percent>(a.value, context, in, "steal-time-following"));
         }
-        else if (aname == "make-time")
+        else if (a.name == "make-time")
         {
-            out.setMakeTime(parseValue<Divisions>(a.value(), context, el, "make-time"));
+            out.setMakeTime(parseValue<Divisions>(a.value, context, in, "make-time"));
         }
-        else if (aname == "slash")
+        else if (a.name == "slash")
         {
-            out.setSlash(parseValue<YesNo>(a.value(), context, el, "slash"));
+            out.setSlash(parseValue<YesNo>(a.value, context, in, "slash"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseGraceContent(out, el, context);
+    parseGraceContent(out, in, context);
     return out;
 }
 
-void parseGraceContent(Grace &out, mx::xml::Node el, const ParseContext &context)
+void parseGraceContent(Grace &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGrace(const Grace &v, Emitter &out, const char *tag)

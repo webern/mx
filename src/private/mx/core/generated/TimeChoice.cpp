@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,23 +28,23 @@ TimeChoice TimeChoice::senzaMisura(std::string value)
     return TimeChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-TimeChoice parseTimeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TimeChoice parseTimeChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "beats")))
+    if ((in.is("beats")))
     {
-        return TimeChoice::group(parseTimeChoiceGroup(el, cursor, context));
+        return TimeChoice::group(parseTimeChoiceGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "senza-misura")))
+    if ((in.is("senza-misura")))
     {
-        std::string value = std::string{childText(cursor)};
-        cursor = nextElement(cursor);
+        std::string value = std::string{in.text()};
+        in.next();
         return TimeChoice::senzaMisura(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "beats");
+    throwMissingElement(in, "beats");
 }
 
 void serializeTimeChoice(const TimeChoice &v, Emitter &out)

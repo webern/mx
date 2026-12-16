@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArrowChoiceGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,28 +43,28 @@ void ArrowChoiceGroup::setArrowhead(bool value) noexcept
     m_arrowhead = value;
 }
 
-ArrowChoiceGroup parseArrowChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
 {
     ArrowChoiceGroup out;
-    if (cursorIs(cursor, "arrow-direction"))
+    if (in.is("arrow-direction"))
     {
-        out.setArrowDirection(parseValue<ArrowDirection>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setArrowDirection(parseValue<ArrowDirection>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "arrow-direction");
+        throwMissingOrMisplaced(in, "arrow-direction");
     }
-    if (cursorIs(cursor, "arrow-style"))
+    if (in.is("arrow-style"))
     {
-        out.setArrowStyle(parseValue<ArrowStyle>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setArrowStyle(parseValue<ArrowStyle>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "arrowhead"))
+    if (in.is("arrowhead"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setArrowhead(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
     return out;
 }

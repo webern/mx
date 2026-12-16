@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LeftRightMarginsGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,26 @@ void LeftRightMarginsGroup::setRightMargin(Tenths value)
     m_rightMargin = std::move(value);
 }
 
-LeftRightMarginsGroup parseLeftRightMarginsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext &context)
 {
     LeftRightMarginsGroup out;
-    if (cursorIs(cursor, "left-margin"))
+    if (in.is("left-margin"))
     {
-        out.setLeftMargin(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setLeftMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "left-margin");
+        throwMissingOrMisplaced(in, "left-margin");
     }
-    if (cursorIs(cursor, "right-margin"))
+    if (in.is("right-margin"))
     {
-        out.setRightMargin(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setRightMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "right-margin");
+        throwMissingOrMisplaced(in, "right-margin");
     }
     return out;
 }

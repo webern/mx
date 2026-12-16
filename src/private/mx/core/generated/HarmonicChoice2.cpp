@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonicChoice2.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,31 +33,31 @@ HarmonicChoice2 HarmonicChoice2::soundingPitch(Empty value)
     return HarmonicChoice2{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-HarmonicChoice2 parseHarmonicChoice2(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+HarmonicChoice2 parseHarmonicChoice2(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "base-pitch")))
+    if ((in.is("base-pitch")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return HarmonicChoice2::basePitch(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "touching-pitch")))
+    if ((in.is("touching-pitch")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return HarmonicChoice2::touchingPitch(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sounding-pitch")))
+    if ((in.is("sounding-pitch")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return HarmonicChoice2::soundingPitch(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "base-pitch");
+    throwMissingElement(in, "base-pitch");
 }
 
 void serializeHarmonicChoice2(const HarmonicChoice2 &v, Emitter &out)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MiscellaneousField.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,42 +33,43 @@ void MiscellaneousField::setValue(std::string value)
     m_value = std::move(value);
 }
 
-MiscellaneousField parseMiscellaneousField(mx::xml::Node el, const ParseContext &context)
+MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context)
 {
     MiscellaneousField out;
     bool seen_name = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "name")
+        if (a.name == "name")
         {
             seen_name = true;
-            out.setName(std::string{a.value()});
+            out.setName(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_name)
     {
-        throwMissingAttribute(el, "name");
+        throwMissingAttribute(in, "name");
     }
-    parseMiscellaneousFieldContent(out, el, context);
+    parseMiscellaneousFieldContent(out, in, context);
     return out;
 }
 
-void parseMiscellaneousFieldContent(MiscellaneousField &out, mx::xml::Node el, const ParseContext &context)
+void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag)

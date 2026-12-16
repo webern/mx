@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureLayout.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,38 +23,38 @@ void MeasureLayout::setMeasureDistance(std::optional<Tenths> value)
     m_measureDistance = std::move(value);
 }
 
-MeasureLayout parseMeasureLayout(mx::xml::Node el, const ParseContext &context)
+MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
 {
     MeasureLayout out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseMeasureLayoutContent(out, el, context);
+    parseMeasureLayoutContent(out, in, context);
     return out;
 }
 
-void parseMeasureLayoutContent(MeasureLayout &out, mx::xml::Node el, const ParseContext &context)
+void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "measure-distance"))
+    in.descend();
+    if (in.is("measure-distance"))
     {
-        out.setMeasureDistance(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMeasureDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "measure-distance"))
+        if (in.is("measure-distance"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag)

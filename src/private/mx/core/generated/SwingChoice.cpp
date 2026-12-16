@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SwingChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,23 +28,23 @@ SwingChoice SwingChoice::group(SwingChoiceGroup value)
     return SwingChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-SwingChoice parseSwingChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+SwingChoice parseSwingChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "straight")))
+    if ((in.is("straight")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return SwingChoice::straight(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "first")))
+    if ((in.is("first")))
     {
-        return SwingChoice::group(parseSwingChoiceGroup(el, cursor, context));
+        return SwingChoice::group(parseSwingChoiceGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "straight");
+    throwMissingElement(in, "straight");
 }
 
 void serializeSwingChoice(const SwingChoice &v, Emitter &out)

@@ -13,14 +13,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -54,9 +50,12 @@ class LineDetail final
     StaffLine m_line{};
 };
 
-LineDetail parseLineDetail(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+LineDetail parseLineDetail(Cursor &in, const ParseContext &context);
 
-void parseLineDetailContent(LineDetail &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseLineDetailContent(LineDetail &out, Cursor &in, const ParseContext &context);
 
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag);
 

@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class KeyOctave final
     Octave m_value{};
 };
 
-KeyOctave parseKeyOctave(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context);
 
-void parseKeyOctaveContent(KeyOctave &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseKeyOctaveContent(KeyOctave &out, Cursor &in, const ParseContext &context);
 
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag);
 

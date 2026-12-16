@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -51,9 +47,12 @@ class PageLayout final
     std::vector<PageMargins> m_pageMargins;
 };
 
-PageLayout parsePageLayout(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PageLayout parsePageLayout(Cursor &in, const ParseContext &context);
 
-void parsePageLayoutContent(PageLayout &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context);
 
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag);
 

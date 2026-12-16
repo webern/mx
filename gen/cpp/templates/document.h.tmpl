@@ -12,17 +12,14 @@
 #include <cassert>
 #include <iosfwd>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
-
-namespace mx::xml
-{
-class Document;
-}
 
 namespace {{vars.namespace}}
 {
 
+class Cursor;
 class ParseContext;
 
 /// An attribute of the root element that the MusicXML schema does not
@@ -93,10 +90,26 @@ private:
     std::vector<RootExtraAttribute> m_rootExtraAttributes;
 };
 
-/// The parse error boundary: strict on names and structure,
-/// lenient on values; a root declaring a version newer than
-/// SupportedMusicXMLVersion is rejected with unsupportedVersion.
-Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context);
+/// These read a document from a file, from text, or from the rest of a stream.
+/// They are strict about the names and the order of elements and attributes, and
+/// lenient about values. A value that is not valid is replaced, and the handler
+/// in `context` is told about it. At the end it is also told about the problems
+/// with ids (see Cursor::finish).
+///
+/// The error is
+/// - unreadableInput when the file or the stream cannot be read,
+/// - malformedXml when the input is not XML,
+/// - unsupportedVersion when the root states a version newer than
+///   SupportedMusicXMLVersion,
+/// - invalidDocument when the root is not one of the roots of Document,
+/// - one of the other codes when the document breaks a rule of the schema.
+Result<Document> parseFile(const char *path, const ParseContext &context);
+Result<Document> parseString(std::string_view text, const ParseContext &context);
+Result<Document> parseStream(std::istream &stream, const ParseContext &context);
+
+/// What the functions above do once the input is open: `in` has just been
+/// opened, without an error. It cannot be used again afterwards.
+Result<Document> parse(Cursor &in);
 
 /// Writes the document as text to `out`: the XML declaration, the matching
 /// DOCTYPE, and the root with its preserved extra attributes and its content.

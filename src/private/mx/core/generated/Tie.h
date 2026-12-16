@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class Tie final
     std::optional<TimeOnly> m_timeOnly;
 };
 
-Tie parseTie(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Tie parseTie(Cursor &in, const ParseContext &context);
 
-void parseTieContent(Tie &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTieContent(Tie &out, Cursor &in, const ParseContext &context);
 
 void serializeTie(const Tie &v, Emitter &out, const char *tag);
 

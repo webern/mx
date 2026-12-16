@@ -4,7 +4,7 @@
 
 #include "mx/core/ParseContext.h"
 
-#include "mx/core/Xml.h"
+#include "mx/core/Cursor.h"
 
 #include <utility>
 
@@ -23,8 +23,8 @@ void ParseContext::report(Diagnostic diagnostic) const
     }
 }
 
-Diagnostic valueRepairDiagnostic(ValueParseOutcome outcome, xml::Node el, const char *attribute, std::string_view text,
-                                 std::string_view replacement)
+Diagnostic valueRepairDiagnostic(ValueParseOutcome outcome, const Cursor &in, const char *attribute,
+                                 std::string_view text, std::string_view replacement)
 {
     const bool invalid = outcome == ValueParseOutcome::invalid;
     std::string message = invalid ? "invalid value \"" : "value \"";
@@ -39,67 +39,68 @@ Diagnostic valueRepairDiagnostic(ValueParseOutcome outcome, xml::Node el, const 
     message += invalid ? "; using \"" : " adjusted to \"";
     message += replacement;
     message += "\"";
-    return Diagnostic{invalid ? DiagnosticCode::invalidValue : DiagnosticCode::valueAdjusted, nodePath(el),
+    return Diagnostic{invalid ? DiagnosticCode::invalidValue : DiagnosticCode::valueAdjusted, in.path(),
                       std::move(message)};
 }
 
-void reportValueRepair(const ParseContext &context, ValueParseOutcome outcome, xml::Node el, const char *attribute,
+void reportValueRepair(const ParseContext &context, ValueParseOutcome outcome, const Cursor &in, const char *attribute,
                        std::string_view text, std::string_view replacement)
 {
-    context.report(valueRepairDiagnostic(outcome, el, attribute, text, replacement));
+    context.report(valueRepairDiagnostic(outcome, in, attribute, text, replacement));
 }
 
-void reportIdRepair(const ParseContext &context, ValueParseOutcome outcome, xml::Node el, const char *attribute,
+void reportIdRepair(const ParseContext &context, ValueParseOutcome outcome, const Cursor &in, const char *attribute,
                     std::string_view text, std::string_view replacement)
 {
-    Diagnostic diagnostic = valueRepairDiagnostic(outcome, el, attribute, text, replacement);
+    Diagnostic diagnostic = valueRepairDiagnostic(outcome, in, attribute, text, replacement);
     diagnostic.message += "; the repaired ID may duplicate another ID in the document";
     context.report(std::move(diagnostic));
 }
 
-void reportAttributeDefaulted(const ParseContext &context, xml::Node el, const char *attribute, std::string_view value)
+void reportAttributeDefaulted(const ParseContext &context, const Cursor &in, const char *attribute,
+                              std::string_view value)
 {
     std::string message = "missing attribute \"";
     message += attribute;
     message += "\"; using \"";
     message += value;
     message += "\"";
-    context.report(Diagnostic{DiagnosticCode::missingValueDefaulted, nodePath(el), std::move(message)});
+    context.report(Diagnostic{DiagnosticCode::missingValueDefaulted, in.path(), std::move(message)});
 }
 
-void reportElementSkipped(const ParseContext &context, xml::Node el)
+void reportElementSkipped(const ParseContext &context, const Cursor &in)
 {
     std::string message = "element <";
-    message += el.name();
+    message += in.name();
     message += "> is not allowed here and was skipped";
-    context.report(Diagnostic{DiagnosticCode::droppedData, nodePath(el), std::move(message)});
+    context.report(Diagnostic{DiagnosticCode::droppedData, in.path(), std::move(message)});
 }
 
-void skipElements(xml::Node &cursor, const char *tag, const ParseContext &context)
+void skipElements(Cursor &in, const char *tag, const ParseContext &context)
 {
-    while (cursorIs(cursor, tag))
+    while (in.is(tag))
     {
-        reportElementSkipped(context, cursor);
-        cursor = nextElement(cursor);
+        reportElementSkipped(context, in);
+        in.next();
     }
 }
 
-int parseIntegerValue(std::string_view text, const ParseContext &context, xml::Node el, const char *attribute)
+int parseIntegerValue(std::string_view text, const ParseContext &context, const Cursor &in, const char *attribute)
 {
     int value = 0;
     if (!tryParseInt(text, value))
     {
-        reportValueRepair(context, ValueParseOutcome::invalid, el, attribute, text, formatInt(value));
+        reportValueRepair(context, ValueParseOutcome::invalid, in, attribute, text, formatInt(value));
     }
     return value;
 }
 
-Decimal parseDecimalValue(std::string_view text, const ParseContext &context, xml::Node el, const char *attribute)
+Decimal parseDecimalValue(std::string_view text, const ParseContext &context, const Cursor &in, const char *attribute)
 {
     Decimal value;
     if (!Decimal::tryParse(text, value))
     {
-        reportValueRepair(context, ValueParseOutcome::invalid, el, attribute, text, value.toString());
+        reportValueRepair(context, ValueParseOutcome::invalid, in, attribute, text, value.toString());
     }
     return value;
 }

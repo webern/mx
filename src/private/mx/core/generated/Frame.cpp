@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Frame.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -213,115 +214,114 @@ void Frame::setFrameNote(OneOrMore<FrameNote> value)
     m_frameNote = std::move(value);
 }
 
-Frame parseFrame(mx::xml::Node el, const ParseContext &context)
+Frame parseFrame(Cursor &in, const ParseContext &context)
 {
     Frame out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "height")
+        if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value(), context, el, "height"));
+            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
         }
-        else if (aname == "width")
+        else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value(), context, el, "width"));
+            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
         }
-        else if (aname == "unplayed")
+        else if (a.name == "unplayed")
         {
-            out.setUnplayed(std::string{a.value()});
+            out.setUnplayed(std::string{a.value});
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseFrameContent(out, el, context);
+    parseFrameContent(out, in, context);
     return out;
 }
 
-void parseFrameContent(Frame &out, mx::xml::Node el, const ParseContext &context)
+void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "frame-strings"))
+    in.descend();
+    if (in.is("frame-strings"))
     {
-        out.setFrameStrings(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setFrameStrings(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "frame-strings");
+        throwMissingOrMisplaced(in, "frame-strings");
     }
-    if (cursorIs(cursor, "frame-frets"))
+    if (in.is("frame-frets"))
     {
-        out.setFrameFrets(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setFrameFrets(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "frame-frets");
+        throwMissingOrMisplaced(in, "frame-frets");
     }
-    if (cursorIs(cursor, "first-fret"))
+    if (in.is("first-fret"))
     {
-        out.setFirstFret(parseFirstFret(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFirstFret(parseFirstFret(in, context));
+        in.next();
     }
-    if (!cursorIs(cursor, "frame-note"))
+    if (!in.is("frame-note"))
     {
-        throwMissingOrMisplaced(el, cursor, "frame-note");
+        throwMissingOrMisplaced(in, "frame-note");
     }
-    out.setFrameNote(OneOrMore<FrameNote>{parseFrameNote(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "frame-note"))
+    out.setFrameNote(OneOrMore<FrameNote>{parseFrameNote(in, context)});
+    in.next();
+    while (in.is("frame-note"))
     {
-        out.addFrameNote(parseFrameNote(cursor, context));
-        cursor = nextElement(cursor);
+        out.addFrameNote(parseFrameNote(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "frame-strings") || cursorIs(cursor, "frame-frets") || cursorIs(cursor, "first-fret") ||
-            cursorIs(cursor, "frame-note"))
+        if (in.is("frame-strings") || in.is("frame-frets") || in.is("first-fret") || in.is("frame-note"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFrame(const Frame &v, Emitter &out, const char *tag)

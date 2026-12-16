@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Appearance.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,59 +88,59 @@ void Appearance::setOtherAppearance(std::vector<OtherAppearance> value)
     m_otherAppearance = std::move(value);
 }
 
-Appearance parseAppearance(mx::xml::Node el, const ParseContext &context)
+Appearance parseAppearance(Cursor &in, const ParseContext &context)
 {
     Appearance out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseAppearanceContent(out, el, context);
+    parseAppearanceContent(out, in, context);
     return out;
 }
 
-void parseAppearanceContent(Appearance &out, mx::xml::Node el, const ParseContext &context)
+void parseAppearanceContent(Appearance &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "line-width"))
+    in.descend();
+    while (in.is("line-width"))
     {
-        out.addLineWidth(parseLineWidth(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLineWidth(parseLineWidth(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "note-size"))
+    while (in.is("note-size"))
     {
-        out.addNoteSize(parseNoteSize(cursor, context));
-        cursor = nextElement(cursor);
+        out.addNoteSize(parseNoteSize(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "distance"))
+    while (in.is("distance"))
     {
-        out.addDistance(parseDistance(cursor, context));
-        cursor = nextElement(cursor);
+        out.addDistance(parseDistance(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "glyph"))
+    while (in.is("glyph"))
     {
-        out.addGlyph(parseGlyph(cursor, context));
-        cursor = nextElement(cursor);
+        out.addGlyph(parseGlyph(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "other-appearance"))
+    while (in.is("other-appearance"))
     {
-        out.addOtherAppearance(parseOtherAppearance(cursor, context));
-        cursor = nextElement(cursor);
+        out.addOtherAppearance(parseOtherAppearance(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "line-width") || cursorIs(cursor, "note-size") || cursorIs(cursor, "distance") ||
-            cursorIs(cursor, "glyph") || cursorIs(cursor, "other-appearance"))
+        if (in.is("line-width") || in.is("note-size") || in.is("distance") || in.is("glyph") ||
+            in.is("other-appearance"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeAppearance(const Appearance &v, Emitter &out, const char *tag)

@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,12 @@ class Cancel final
     Fifths m_value{};
 };
 
-Cancel parseCancel(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Cancel parseCancel(Cursor &in, const ParseContext &context);
 
-void parseCancelContent(Cancel &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseCancelContent(Cancel &out, Cursor &in, const ParseContext &context);
 
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag);
 

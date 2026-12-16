@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeModificationGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,22 @@ void TimeModificationGroup::setNormalDot(std::vector<Empty> value)
     m_normalDot = std::move(value);
 }
 
-TimeModificationGroup parseTimeModificationGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext &context)
 {
     TimeModificationGroup out;
-    if (cursorIs(cursor, "normal-type"))
+    if (in.is("normal-type"))
     {
-        out.setNormalType(parseValue<NoteTypeValue>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setNormalType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "normal-type");
+        throwMissingOrMisplaced(in, "normal-type");
     }
-    while (cursorIs(cursor, "normal-dot"))
+    while (in.is("normal-dot"))
     {
-        out.addNormalDot(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.addNormalDot(parseEmpty(in, context));
+        in.next();
     }
     return out;
 }

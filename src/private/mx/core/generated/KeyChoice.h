@@ -10,14 +10,10 @@
 #include <variant>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -82,9 +78,9 @@ class KeyChoice final
     Storage m_value;
 };
 
-/// Consumes one alternative starting at `cursor` (which advances); `el` is
-/// the enclosing element, for error paths.
-KeyChoice parseKeyChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes one alternative. `in` starts on its first element, and ends on the
+/// first sibling after it, or at the end.
+KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
 
 void serializeKeyChoice(const KeyChoice &v, Emitter &out);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Pitch.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,56 +43,56 @@ void Pitch::setOctave(Octave value)
     m_octave = std::move(value);
 }
 
-Pitch parsePitch(mx::xml::Node el, const ParseContext &context)
+Pitch parsePitch(Cursor &in, const ParseContext &context)
 {
     Pitch out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePitchContent(out, el, context);
+    parsePitchContent(out, in, context);
     return out;
 }
 
-void parsePitchContent(Pitch &out, mx::xml::Node el, const ParseContext &context)
+void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "step"))
+    in.descend();
+    if (in.is("step"))
     {
-        out.setStep(parseValue<Step>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStep(parseValue<Step>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "step");
+        throwMissingOrMisplaced(in, "step");
     }
-    if (cursorIs(cursor, "alter"))
+    if (in.is("alter"))
     {
-        out.setAlter(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "octave"))
+    if (in.is("octave"))
     {
-        out.setOctave(parseValue<Octave>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "octave");
+        throwMissingOrMisplaced(in, "octave");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "step") || cursorIs(cursor, "alter") || cursorIs(cursor, "octave"))
+        if (in.is("step") || in.is("alter") || in.is("octave"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePitch(const Pitch &v, Emitter &out, const char *tag)

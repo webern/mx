@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreTimewise.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -47,63 +48,61 @@ void ScoreTimewise::setMeasure(OneOrMore<TimewiseMeasure> value)
     m_measure = std::move(value);
 }
 
-ScoreTimewise parseScoreTimewise(mx::xml::Node el, const ParseContext &context)
+ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
 {
     ScoreTimewise out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "version")
+        if (a.name == "version")
         {
-            out.setVersion(std::string{a.value()});
+            out.setVersion(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseScoreTimewiseContent(out, el, context);
+    parseScoreTimewiseContent(out, in, context);
     return out;
 }
 
-void parseScoreTimewiseContent(ScoreTimewise &out, mx::xml::Node el, const ParseContext &context)
+void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "work") || cursorIs(cursor, "movement-number") ||
-                   cursorIs(cursor, "movement-title") || cursorIs(cursor, "identification") ||
-                   cursorIs(cursor, "defaults") || cursorIs(cursor, "credit") || cursorIs(cursor, "part-list")))
+    in.descend();
+    if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
+         in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(el, cursor, context));
+        out.setScoreHeader(parseScoreHeaderGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "work");
+        throwMissingElement(in, "work");
     }
-    if (!cursorIs(cursor, "measure"))
+    if (!in.is("measure"))
     {
-        throwMissingOrMisplaced(el, cursor, "measure");
+        throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<TimewiseMeasure>{parseTimewiseMeasure(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "measure"))
+    out.setMeasure(OneOrMore<TimewiseMeasure>{parseTimewiseMeasure(in, context)});
+    in.next();
+    while (in.is("measure"))
     {
-        out.addMeasure(parseTimewiseMeasure(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMeasure(parseTimewiseMeasure(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "work") || cursorIs(cursor, "movement-number") || cursorIs(cursor, "movement-title") ||
-            cursorIs(cursor, "identification") || cursorIs(cursor, "defaults") || cursorIs(cursor, "credit") ||
-            cursorIs(cursor, "part-list") || cursorIs(cursor, "measure"))
+        if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
+            in.is("defaults") || in.is("credit") || in.is("part-list") || in.is("measure"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)

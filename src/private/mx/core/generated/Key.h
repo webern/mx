@@ -23,14 +23,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -83,9 +79,12 @@ class Key final
     std::vector<KeyOctave> m_keyOctave;
 };
 
-Key parseKey(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Key parseKey(Cursor &in, const ParseContext &context);
 
-void parseKeyContent(Key &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseKeyContent(Key &out, Cursor &in, const ParseContext &context);
 
 void serializeKey(const Key &v, Emitter &out, const char *tag);
 

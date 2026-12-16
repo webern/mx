@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Opus.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -100,63 +101,64 @@ void Opus::setXlinkActuate(std::optional<ActuateType> value)
     m_attributes.set(OpusAttr::xlinkActuate, std::move(value));
 }
 
-Opus parseOpus(mx::xml::Node el, const ParseContext &context)
+Opus parseOpus(Cursor &in, const ParseContext &context)
 {
     Opus out;
     bool seen_xlinkHref = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "xlink:href")
+        if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value()});
+            out.setXlinkHref(std::string{a.value});
         }
-        else if (aname == "xlink:type")
+        else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value(), context, el, "xlink:type"));
+            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
-        else if (aname == "xlink:role")
+        else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value()});
+            out.setXlinkRole(std::string{a.value});
         }
-        else if (aname == "xlink:title")
+        else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value()});
+            out.setXlinkTitle(std::string{a.value});
         }
-        else if (aname == "xlink:show")
+        else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value(), context, el, "xlink:show"));
+            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
-        else if (aname == "xlink:actuate")
+        else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value(), context, el, "xlink:actuate"));
+            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_xlinkHref)
     {
-        throwMissingAttribute(el, "xlink:href");
+        throwMissingAttribute(in, "xlink:href");
     }
-    parseOpusContent(out, el, context);
+    parseOpusContent(out, in, context);
     return out;
 }
 
-void parseOpusContent(Opus &out, mx::xml::Node el, const ParseContext &context)
+void parseOpusContent(Opus &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeOpus(const Opus &v, Emitter &out, const char *tag)

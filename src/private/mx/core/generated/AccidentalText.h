@@ -25,14 +25,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -99,9 +95,12 @@ class AccidentalText final
     AccidentalValue m_value{};
 };
 
-AccidentalText parseAccidentalText(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context);
 
-void parseAccidentalTextContent(AccidentalText &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseAccidentalTextContent(AccidentalText &out, Cursor &in, const ParseContext &context);
 
 void serializeAccidentalText(const AccidentalText &v, Emitter &out, const char *tag);
 

@@ -11,14 +11,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -52,9 +48,12 @@ class Stem final
     StemValue m_value{};
 };
 
-Stem parseStem(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Stem parseStem(Cursor &in, const ParseContext &context);
 
-void parseStemContent(Stem &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseStemContent(Stem &out, Cursor &in, const ParseContext &context);
 
 void serializeStem(const Stem &v, Emitter &out, const char *tag);
 

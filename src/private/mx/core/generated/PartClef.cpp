@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartClef.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,41 +23,41 @@ void PartClef::setClef(ClefGroup value)
     m_clef = std::move(value);
 }
 
-PartClef parsePartClef(mx::xml::Node el, const ParseContext &context)
+PartClef parsePartClef(Cursor &in, const ParseContext &context)
 {
     PartClef out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePartClefContent(out, el, context);
+    parsePartClefContent(out, in, context);
     return out;
 }
 
-void parsePartClefContent(PartClef &out, mx::xml::Node el, const ParseContext &context)
+void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "sign")))
+    in.descend();
+    if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(el, cursor, context));
+        out.setClef(parseClefGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "sign");
+        throwMissingElement(in, "sign");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "sign") || cursorIs(cursor, "line") || cursorIs(cursor, "clef-octave-change"))
+        if (in.is("sign") || in.is("line") || in.is("clef-octave-change"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag)

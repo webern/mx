@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Ornaments.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,54 +38,51 @@ void Ornaments::setGroup(std::vector<OrnamentsGroup> value)
     m_group = std::move(value);
 }
 
-Ornaments parseOrnaments(mx::xml::Node el, const ParseContext &context)
+Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
 {
     Ornaments out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseOrnamentsContent(out, el, context);
+    parseOrnamentsContent(out, in, context);
     return out;
 }
 
-void parseOrnamentsContent(Ornaments &out, mx::xml::Node el, const ParseContext &context)
+void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "trill-mark") || cursorIs(cursor, "turn") || cursorIs(cursor, "delayed-turn") ||
-                      cursorIs(cursor, "inverted-turn") || cursorIs(cursor, "delayed-inverted-turn") ||
-                      cursorIs(cursor, "vertical-turn") || cursorIs(cursor, "inverted-vertical-turn") ||
-                      cursorIs(cursor, "shake") || cursorIs(cursor, "wavy-line") || cursorIs(cursor, "mordent") ||
-                      cursorIs(cursor, "inverted-mordent") || cursorIs(cursor, "schleifer") ||
-                      cursorIs(cursor, "tremolo") || cursorIs(cursor, "haydn") || cursorIs(cursor, "other-ornament")))
+    in.descend();
+    while ((in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
+            in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
+            in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") ||
+            in.is("schleifer") || in.is("tremolo") || in.is("haydn") || in.is("other-ornament")))
     {
-        out.addGroup(parseOrnamentsGroup(el, cursor, context));
+        out.addGroup(parseOrnamentsGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "trill-mark") || cursorIs(cursor, "turn") || cursorIs(cursor, "delayed-turn") ||
-            cursorIs(cursor, "inverted-turn") || cursorIs(cursor, "delayed-inverted-turn") ||
-            cursorIs(cursor, "vertical-turn") || cursorIs(cursor, "inverted-vertical-turn") ||
-            cursorIs(cursor, "shake") || cursorIs(cursor, "wavy-line") || cursorIs(cursor, "mordent") ||
-            cursorIs(cursor, "inverted-mordent") || cursorIs(cursor, "schleifer") || cursorIs(cursor, "tremolo") ||
-            cursorIs(cursor, "haydn") || cursorIs(cursor, "other-ornament") || cursorIs(cursor, "accidental-mark"))
+        if (in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
+            in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
+            in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") ||
+            in.is("schleifer") || in.is("tremolo") || in.is("haydn") || in.is("other-ornament") ||
+            in.is("accidental-mark"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag)

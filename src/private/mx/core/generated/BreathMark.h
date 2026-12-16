@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -63,9 +59,12 @@ class BreathMark final
     BreathMarkValue m_value{};
 };
 
-BreathMark parseBreathMark(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+BreathMark parseBreathMark(Cursor &in, const ParseContext &context);
 
-void parseBreathMarkContent(BreathMark &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBreathMarkContent(BreathMark &out, Cursor &in, const ParseContext &context);
 
 void serializeBreathMark(const BreathMark &v, Emitter &out, const char *tag);
 

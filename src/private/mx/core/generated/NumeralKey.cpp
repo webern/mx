@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NumeralKey.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,58 +43,58 @@ void NumeralKey::setNumeralMode(NumeralMode value)
     m_numeralMode = std::move(value);
 }
 
-NumeralKey parseNumeralKey(mx::xml::Node el, const ParseContext &context)
+NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
 {
     NumeralKey out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-object")
+        if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNumeralKeyContent(out, el, context);
+    parseNumeralKeyContent(out, in, context);
     return out;
 }
 
-void parseNumeralKeyContent(NumeralKey &out, mx::xml::Node el, const ParseContext &context)
+void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "numeral-fifths"))
+    in.descend();
+    if (in.is("numeral-fifths"))
     {
-        out.setNumeralFifths(parseValue<Fifths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setNumeralFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "numeral-fifths");
+        throwMissingOrMisplaced(in, "numeral-fifths");
     }
-    if (cursorIs(cursor, "numeral-mode"))
+    if (in.is("numeral-mode"))
     {
-        out.setNumeralMode(parseValue<NumeralMode>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setNumeralMode(parseValue<NumeralMode>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "numeral-mode");
+        throwMissingOrMisplaced(in, "numeral-mode");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "numeral-fifths") || cursorIs(cursor, "numeral-mode"))
+        if (in.is("numeral-fifths") || in.is("numeral-mode"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)

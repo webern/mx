@@ -8,7 +8,6 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Version.h"
-#include "mx/xml/Xml.h"
 #include "mxtest/corert/Compare.h"
 #include "mxtest/corert/Fixer.h"
 #include "mxtest/file/PathRoot.h"
@@ -23,6 +22,7 @@
 #include <optional>
 #include <sstream>
 #include <string_view>
+#include <utility>
 
 namespace mxtest
 {
@@ -102,29 +102,28 @@ std::string saveToString(const mxpugi::xml_document &doc)
     return ss.str();
 }
 
-// The harness does its own DOM work with mxpugi, and mx::core reads an
-// mx::xml::Document. The input crosses between the two as XML text, never by
-// casting one tree into the other. That is what a consumer who builds mx
-// against a different XML library would do, so the test stays honest about
-// the seam. The crossing is written raw (no indentation) so that it does not
-// add whitespace-only text to the tree.
-
-bool crossToCore(const mxpugi::xml_document &from, mx::xml::Document &to)
+// The harness does its own DOM work with mxpugi, and mx::core reads text. The
+// text is raw (no indentation) so that it does not have whitespace that was not
+// in the tree.
+std::string saveRaw(const mxpugi::xml_document &doc)
 {
     std::ostringstream ss;
-    from.save(ss, "", mxpugi::format_raw);
-    return static_cast<bool>(to.loadString(ss.str()));
+    doc.save(ss, "", mxpugi::format_raw);
+    return ss.str();
 }
 
-// Gives mx the bytes of the file without mxpugi having touched them. The
-// file is opened in binary mode so that Windows does not change its line
-// ends.
-bool loadRawBytes(const std::string &path, mx::xml::Document &to)
+// The bytes of the file without mxpugi having touched them. The file is opened
+// in binary mode so that Windows does not change its line ends.
+std::optional<std::string> readRawBytes(const std::string &path)
 {
     std::ifstream file(path, std::ios::binary);
     std::ostringstream ss;
     ss << file.rdbuf();
-    return file.is_open() && static_cast<bool>(to.loadString(ss.str()));
+    if (!file.is_open())
+    {
+        return std::nullopt;
+    }
+    return ss.str();
 }
 
 bool declaredVersionExceeds(const mxpugi::xml_document &doc)
@@ -213,29 +212,27 @@ CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath, CoreR
             return r;
         }
 
-        // 3. Load the input on the core's side of the XML seam, then parse.
-        //    Saved text has its root version set to the harness baseline
-        //    first. Raw bytes keep the version they declare, and the
-        //    normalization below sets the baseline on both sides.
-        mx::xml::Document coreInput;
+        // 3. Parse the input with mx::core. Saved text has its root version set
+        //    to the harness baseline first. Raw bytes keep the version they
+        //    declare, and the normalization below sets the baseline on both
+        //    sides.
+        std::string coreInput;
         if (inputMode == CoreRoundtripInput::rawBytes)
         {
-            if (!loadRawBytes(absoluteInputPath, coreInput))
+            std::optional<std::string> bytes = readRawBytes(absoluteInputPath);
+            if (!bytes)
             {
-                r.message = "failed to load the raw bytes of the input on the core side of the XML seam";
+                r.message = "failed to read the raw bytes of the input";
                 return r;
             }
+            coreInput = std::move(*bytes);
         }
         else
         {
             setRootMusicXmlVersion(inputDoc, kMusicXmlVersionBaseline);
-            if (!crossToCore(inputDoc, coreInput))
-            {
-                r.message = "failed to reload the input on the core side of the XML seam";
-                return r;
-            }
+            coreInput = saveRaw(inputDoc);
         }
-        auto parsed = mx::core::parse(coreInput, mx::core::ParseContext{});
+        auto parsed = mx::core::parseString(coreInput, mx::core::ParseContext{});
         if (!parsed)
         {
             r.message = "parse failed [" + parsed.error().path + "] " + parsed.error().message;

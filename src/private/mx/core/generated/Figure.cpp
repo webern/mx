@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Figure.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -62,58 +63,58 @@ void Figure::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-Figure parseFigure(mx::xml::Node el, const ParseContext &context)
+Figure parseFigure(Cursor &in, const ParseContext &context)
 {
     Figure out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseFigureContent(out, el, context);
+    parseFigureContent(out, in, context);
     return out;
 }
 
-void parseFigureContent(Figure &out, mx::xml::Node el, const ParseContext &context)
+void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "prefix"))
+    in.descend();
+    if (in.is("prefix"))
     {
-        out.setPrefix(parseStyleText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPrefix(parseStyleText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "figure-number"))
+    if (in.is("figure-number"))
     {
-        out.setFigureNumber(parseStyleText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFigureNumber(parseStyleText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "suffix"))
+    if (in.is("suffix"))
     {
-        out.setSuffix(parseStyleText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSuffix(parseStyleText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "extend"))
+    if (in.is("extend"))
     {
-        out.setExtend(parseExtend(cursor, context));
-        cursor = nextElement(cursor);
+        out.setExtend(parseExtend(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "prefix") || cursorIs(cursor, "figure-number") || cursorIs(cursor, "suffix") ||
-            cursorIs(cursor, "extend") || cursorIs(cursor, "footnote") || cursorIs(cursor, "level"))
+        if (in.is("prefix") || in.is("figure-number") || in.is("suffix") || in.is("extend") || in.is("footnote") ||
+            in.is("level"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFigure(const Figure &v, Emitter &out, const char *tag)

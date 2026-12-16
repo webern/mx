@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffDetails.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -132,77 +133,77 @@ void StaffDetails::setStaffSize(BoxedOptional<StaffSize> value)
     m_staffSize = std::move(value);
 }
 
-StaffDetails parseStaffDetails(mx::xml::Node el, const ParseContext &context)
+StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
 {
     StaffDetails out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
         }
-        else if (aname == "show-frets")
+        else if (a.name == "show-frets")
         {
-            out.setShowFrets(parseValue<ShowFrets>(a.value(), context, el, "show-frets"));
+            out.setShowFrets(parseValue<ShowFrets>(a.value, context, in, "show-frets"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "print-spacing")
+        else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value(), context, el, "print-spacing"));
+            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffDetailsContent(out, el, context);
+    parseStaffDetailsContent(out, in, context);
     return out;
 }
 
-void parseStaffDetailsContent(StaffDetails &out, mx::xml::Node el, const ParseContext &context)
+void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "staff-type"))
+    in.descend();
+    if (in.is("staff-type"))
     {
-        out.setStaffType(parseValue<StaffType>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaffType(parseValue<StaffType>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "staff-lines")))
+    if ((in.is("staff-lines")))
     {
-        out.setGroup(parseStaffDetailsGroup(el, cursor, context));
+        out.setGroup(parseStaffDetailsGroup(in, context));
     }
-    while (cursorIs(cursor, "staff-tuning"))
+    while (in.is("staff-tuning"))
     {
-        out.addStaffTuning(parseStaffTuning(cursor, context));
-        cursor = nextElement(cursor);
+        out.addStaffTuning(parseStaffTuning(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "capo"))
+    if (in.is("capo"))
     {
-        out.setCapo(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setCapo(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "staff-size"))
+    if (in.is("staff-size"))
     {
-        out.setStaffSize(parseStaffSize(cursor, context));
-        cursor = nextElement(cursor);
+        out.setStaffSize(parseStaffSize(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "staff-type") || cursorIs(cursor, "staff-lines") || cursorIs(cursor, "line-detail") ||
-            cursorIs(cursor, "staff-tuning") || cursorIs(cursor, "capo") || cursorIs(cursor, "staff-size"))
+        if (in.is("staff-type") || in.is("staff-lines") || in.is("line-detail") || in.is("staff-tuning") ||
+            in.is("capo") || in.is("staff-size"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)

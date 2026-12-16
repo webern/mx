@@ -9,14 +9,10 @@
 #include <variant>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -94,9 +90,9 @@ class HarmonicChoice2 final
     Storage m_value;
 };
 
-/// Consumes one alternative starting at `cursor` (which advances); `el` is
-/// the enclosing element, for error paths.
-HarmonicChoice2 parseHarmonicChoice2(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes one alternative. `in` starts on its first element, and ends on the
+/// first sibling after it, or at the end.
+HarmonicChoice2 parseHarmonicChoice2(Cursor &in, const ParseContext &context);
 
 void serializeHarmonicChoice2(const HarmonicChoice2 &v, Emitter &out);
 

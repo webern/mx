@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonyChordGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -67,40 +68,40 @@ void HarmonyChordGroup::setDegree(std::vector<Degree> value)
     m_degree = std::move(value);
 }
 
-HarmonyChordGroup parseHarmonyChordGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context)
 {
     HarmonyChordGroup out;
-    if (cursor && (cursorIs(cursor, "root") || cursorIs(cursor, "numeral") || cursorIs(cursor, "function")))
+    if ((in.is("root") || in.is("numeral") || in.is("function")))
     {
-        out.setChoice(parseHarmonyChordGroupChoice(el, cursor, context));
+        out.setChoice(parseHarmonyChordGroupChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "root");
+        throwMissingElement(in, "root");
     }
-    if (cursorIs(cursor, "kind"))
+    if (in.is("kind"))
     {
-        out.setKind(parseKind(cursor, context));
-        cursor = nextElement(cursor);
+        out.setKind(parseKind(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "kind");
+        throwMissingOrMisplaced(in, "kind");
     }
-    if (cursorIs(cursor, "inversion"))
+    if (in.is("inversion"))
     {
-        out.setInversion(parseInversion(cursor, context));
-        cursor = nextElement(cursor);
+        out.setInversion(parseInversion(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "bass"))
+    if (in.is("bass"))
     {
-        out.setBass(parseBass(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBass(parseBass(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "degree"))
+    while (in.is("degree"))
     {
-        out.addDegree(parseDegree(cursor, context));
-        cursor = nextElement(cursor);
+        out.addDegree(parseDegree(in, context));
+        in.next();
     }
     return out;
 }

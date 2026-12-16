@@ -24,14 +24,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -91,9 +87,12 @@ class Bend final
     BoxedOptional<PlacementText> m_withBar;
 };
 
-Bend parseBend(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Bend parseBend(Cursor &in, const ParseContext &context);
 
-void parseBendContent(Bend &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBendContent(Bend &out, Cursor &in, const ParseContext &context);
 
 void serializeBend(const Bend &v, Emitter &out, const char *tag);
 

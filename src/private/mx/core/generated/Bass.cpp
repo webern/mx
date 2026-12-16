@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bass.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,59 +53,59 @@ void Bass::setBassAlter(BoxedOptional<HarmonyAlter> value)
     m_bassAlter = std::move(value);
 }
 
-Bass parseBass(mx::xml::Node el, const ParseContext &context)
+Bass parseBass(Cursor &in, const ParseContext &context)
 {
     Bass out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "arrangement")
+        if (a.name == "arrangement")
         {
-            out.setArrangement(parseValue<HarmonyArrangement>(a.value(), context, el, "arrangement"));
+            out.setArrangement(parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBassContent(out, el, context);
+    parseBassContent(out, in, context);
     return out;
 }
 
-void parseBassContent(Bass &out, mx::xml::Node el, const ParseContext &context)
+void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "bass-separator"))
+    in.descend();
+    if (in.is("bass-separator"))
     {
-        out.setBassSeparator(parseStyleText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBassSeparator(parseStyleText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "bass-step"))
+    if (in.is("bass-step"))
     {
-        out.setBassStep(parseBassStep(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBassStep(parseBassStep(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "bass-step");
+        throwMissingOrMisplaced(in, "bass-step");
     }
-    if (cursorIs(cursor, "bass-alter"))
+    if (in.is("bass-alter"))
     {
-        out.setBassAlter(parseHarmonyAlter(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBassAlter(parseHarmonyAlter(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "bass-separator") || cursorIs(cursor, "bass-step") || cursorIs(cursor, "bass-alter"))
+        if (in.is("bass-separator") || in.is("bass-step") || in.is("bass-alter"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBass(const Bass &v, Emitter &out, const char *tag)

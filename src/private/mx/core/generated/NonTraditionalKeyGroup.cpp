@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NonTraditionalKeyGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,31 +43,31 @@ void NonTraditionalKeyGroup::setKeyAccidental(BoxedOptional<KeyAccidental> value
     m_keyAccidental = std::move(value);
 }
 
-NonTraditionalKeyGroup parseNonTraditionalKeyGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
     NonTraditionalKeyGroup out;
-    if (cursorIs(cursor, "key-step"))
+    if (in.is("key-step"))
     {
-        out.setKeyStep(parseValue<Step>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setKeyStep(parseValue<Step>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "key-step");
+        throwMissingOrMisplaced(in, "key-step");
     }
-    if (cursorIs(cursor, "key-alter"))
+    if (in.is("key-alter"))
     {
-        out.setKeyAlter(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setKeyAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "key-alter");
+        throwMissingOrMisplaced(in, "key-alter");
     }
-    if (cursorIs(cursor, "key-accidental"))
+    if (in.is("key-accidental"))
     {
-        out.setKeyAccidental(parseKeyAccidental(cursor, context));
-        cursor = nextElement(cursor);
+        out.setKeyAccidental(parseKeyAccidental(in, context));
+        in.next();
     }
     return out;
 }

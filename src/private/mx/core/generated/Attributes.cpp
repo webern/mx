@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Attributes.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -162,95 +163,94 @@ void Attributes::setMeasureStyle(std::vector<MeasureStyle> value)
     m_measureStyle = std::move(value);
 }
 
-Attributes parseAttributes(mx::xml::Node el, const ParseContext &context)
+Attributes parseAttributes(Cursor &in, const ParseContext &context)
 {
     Attributes out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseAttributesContent(out, el, context);
+    parseAttributesContent(out, in, context);
     return out;
 }
 
-void parseAttributesContent(Attributes &out, mx::xml::Node el, const ParseContext &context)
+void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    in.descend();
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursorIs(cursor, "divisions"))
+    if (in.is("divisions"))
     {
-        out.setDivisions(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDivisions(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
     }
-    while (cursorIs(cursor, "key"))
+    while (in.is("key"))
     {
-        out.addKey(parseKey(cursor, context));
-        cursor = nextElement(cursor);
+        out.addKey(parseKey(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "time"))
+    while (in.is("time"))
     {
-        out.addTime(parseTime(cursor, context));
-        cursor = nextElement(cursor);
+        out.addTime(parseTime(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "staves"))
+    if (in.is("staves"))
     {
-        out.setStaves(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaves(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "part-symbol"))
+    if (in.is("part-symbol"))
     {
-        out.setPartSymbol(parsePartSymbol(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartSymbol(parsePartSymbol(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "instruments"))
+    if (in.is("instruments"))
     {
-        out.setInstruments(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setInstruments(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    while (cursorIs(cursor, "clef"))
+    while (in.is("clef"))
     {
-        out.addClef(parseClef(cursor, context));
-        cursor = nextElement(cursor);
+        out.addClef(parseClef(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "staff-details"))
+    while (in.is("staff-details"))
     {
-        out.addStaffDetails(parseStaffDetails(cursor, context));
-        cursor = nextElement(cursor);
+        out.addStaffDetails(parseStaffDetails(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "transpose") || cursorIs(cursor, "for-part")))
+    if ((in.is("transpose") || in.is("for-part")))
     {
-        out.setChoice(parseAttributesChoice(el, cursor, context));
+        out.setChoice(parseAttributesChoice(in, context));
     }
-    while (cursorIs(cursor, "directive"))
+    while (in.is("directive"))
     {
-        out.addDirective(parseDirective(cursor, context));
-        cursor = nextElement(cursor);
+        out.addDirective(parseDirective(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "measure-style"))
+    while (in.is("measure-style"))
     {
-        out.addMeasureStyle(parseMeasureStyle(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMeasureStyle(parseMeasureStyle(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "divisions") ||
-            cursorIs(cursor, "key") || cursorIs(cursor, "time") || cursorIs(cursor, "staves") ||
-            cursorIs(cursor, "part-symbol") || cursorIs(cursor, "instruments") || cursorIs(cursor, "clef") ||
-            cursorIs(cursor, "staff-details") || cursorIs(cursor, "transpose") || cursorIs(cursor, "for-part") ||
-            cursorIs(cursor, "directive") || cursorIs(cursor, "measure-style"))
+        if (in.is("footnote") || in.is("level") || in.is("divisions") || in.is("key") || in.is("time") ||
+            in.is("staves") || in.is("part-symbol") || in.is("instruments") || in.is("clef") ||
+            in.is("staff-details") || in.is("transpose") || in.is("for-part") || in.is("directive") ||
+            in.is("measure-style"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)

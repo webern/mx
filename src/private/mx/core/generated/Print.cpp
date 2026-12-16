@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Print.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -153,87 +154,85 @@ void Print::setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value)
     m_partAbbreviationDisplay = std::move(value);
 }
 
-Print parsePrint(mx::xml::Node el, const ParseContext &context)
+Print parsePrint(Cursor &in, const ParseContext &context)
 {
     Print out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "staff-spacing")
+        if (a.name == "staff-spacing")
         {
-            out.setStaffSpacing(parseValue<Tenths>(a.value(), context, el, "staff-spacing"));
+            out.setStaffSpacing(parseValue<Tenths>(a.value, context, in, "staff-spacing"));
         }
-        else if (aname == "new-system")
+        else if (a.name == "new-system")
         {
-            out.setNewSystem(parseValue<YesNo>(a.value(), context, el, "new-system"));
+            out.setNewSystem(parseValue<YesNo>(a.value, context, in, "new-system"));
         }
-        else if (aname == "new-page")
+        else if (a.name == "new-page")
         {
-            out.setNewPage(parseValue<YesNo>(a.value(), context, el, "new-page"));
+            out.setNewPage(parseValue<YesNo>(a.value, context, in, "new-page"));
         }
-        else if (aname == "blank-page")
+        else if (a.name == "blank-page")
         {
-            out.setBlankPage(parseValue<PositiveInteger>(a.value(), context, el, "blank-page"));
+            out.setBlankPage(parseValue<PositiveInteger>(a.value, context, in, "blank-page"));
         }
-        else if (aname == "page-number")
+        else if (a.name == "page-number")
         {
-            out.setPageNumber(std::string{a.value()});
+            out.setPageNumber(std::string{a.value});
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePrintContent(out, el, context);
+    parsePrintContent(out, in, context);
     return out;
 }
 
-void parsePrintContent(Print &out, mx::xml::Node el, const ParseContext &context)
+void parsePrintContent(Print &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor &&
-        (cursorIs(cursor, "page-layout") || cursorIs(cursor, "system-layout") || cursorIs(cursor, "staff-layout")))
+    in.descend();
+    if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(el, cursor, context));
+        out.setLayout(parseLayoutGroup(in, context));
     }
-    if (cursorIs(cursor, "measure-layout"))
+    if (in.is("measure-layout"))
     {
-        out.setMeasureLayout(parseMeasureLayout(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMeasureLayout(parseMeasureLayout(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "measure-numbering"))
+    if (in.is("measure-numbering"))
     {
-        out.setMeasureNumbering(parseMeasureNumbering(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMeasureNumbering(parseMeasureNumbering(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-name-display"))
+    if (in.is("part-name-display"))
     {
-        out.setPartNameDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartNameDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-abbreviation-display"))
+    if (in.is("part-abbreviation-display"))
     {
-        out.setPartAbbreviationDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartAbbreviationDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "page-layout") || cursorIs(cursor, "system-layout") || cursorIs(cursor, "staff-layout") ||
-            cursorIs(cursor, "measure-layout") || cursorIs(cursor, "measure-numbering") ||
-            cursorIs(cursor, "part-name-display") || cursorIs(cursor, "part-abbreviation-display"))
+        if (in.is("page-layout") || in.is("system-layout") || in.is("staff-layout") || in.is("measure-layout") ||
+            in.is("measure-numbering") || in.is("part-name-display") || in.is("part-abbreviation-display"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePrint(const Print &v, Emitter &out, const char *tag)

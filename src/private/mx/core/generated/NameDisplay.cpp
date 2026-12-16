@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NameDisplay.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,44 +38,44 @@ void NameDisplay::setChoice(std::vector<NameDisplayChoice> value)
     m_choice = std::move(value);
 }
 
-NameDisplay parseNameDisplay(mx::xml::Node el, const ParseContext &context)
+NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
 {
     NameDisplay out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-object")
+        if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNameDisplayContent(out, el, context);
+    parseNameDisplayContent(out, in, context);
     return out;
 }
 
-void parseNameDisplayContent(NameDisplay &out, mx::xml::Node el, const ParseContext &context)
+void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "display-text") || cursorIs(cursor, "accidental-text")))
+    in.descend();
+    while ((in.is("display-text") || in.is("accidental-text")))
     {
-        out.addChoice(parseNameDisplayChoice(el, cursor, context));
+        out.addChoice(parseNameDisplayChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "display-text") || cursorIs(cursor, "accidental-text"))
+        if (in.is("display-text") || in.is("accidental-text"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)

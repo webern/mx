@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -46,9 +42,12 @@ class MeasureRepeat final
     PositiveIntegerOrEmpty m_value{};
 };
 
-MeasureRepeat parseMeasureRepeat(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context);
 
-void parseMeasureRepeatContent(MeasureRepeat &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag);
 

@@ -8,10 +8,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/ParseContext.h"
-#include "mx/core/Xml.h"
 #include "mx/core/generated/Document.h"
-
-#include "mx/xml/Xml.h"
 
 #include <string>
 #include <utility>
@@ -47,10 +44,8 @@ inline std::string importDiagnosticsNote(const std::string &octave, const std::s
 inline ImportDiagnosticsParse importDiagnosticsParse(const std::string &xml)
 {
     ImportDiagnosticsParse out;
-    mx::xml::Document doc;
-    CHECK(doc.loadString(xml.c_str()));
     const ParseContext context{[&out](const Diagnostic &diagnostic) { out.diagnostics.push_back(diagnostic); }};
-    auto result = parse(doc, context);
+    auto result = parseString(xml, context);
     out.ok = result.ok();
     if (result.ok())
     {
@@ -216,9 +211,7 @@ TEST(SilentParseProducesTheSameDocument, ImportDiagnostics)
     REQUIRE(reported.ok);
     CHECK(!reported.diagnostics.empty());
 
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString(xml.c_str()));
-    const auto silent = parse(doc, ParseContext{});
+    const auto silent = parseString(xml, ParseContext{});
     REQUIRE(silent.ok());
     CHECK(silent.value() == reported.document);
 }
@@ -346,12 +339,10 @@ TEST(TieOnNormalNoteIsKeptAndNotReported, ImportDiagnostics)
 
 TEST(OtherOutOfOrderNoteElementStillFails, ImportDiagnostics)
 {
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString(importDiagnosticsScore("", "<note><pitch><step>C</step><octave>4</octave></pitch>"
-                                                      "<duration>1</duration><type>quarter</type><voice>1</voice>"
-                                                      "</note>")
-                               .c_str()));
-    const auto result = parse(doc, ParseContext{});
+    const auto result =
+        parseString(importDiagnosticsScore("", "<note><pitch><step>C</step><octave>4</octave></pitch>"
+                                               "<duration>1</duration><type>quarter</type><voice>1</voice></note>"),
+                    ParseContext{});
     REQUIRE(!result.ok());
     CHECK(ErrorCode::wrongElementOrder == result.error().code);
     CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/voice[1]"}, result.error().path);
@@ -381,17 +372,6 @@ TEST(PathIndexIgnoresText, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/pitch[1]/octave[1]"},
                 parsed.diagnostics[0].path);
-}
-
-TEST(PathOfANodeThatIsNotAnElementIsASlash, ImportDiagnostics)
-{
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString("<measure>text</measure>"));
-    const mx::xml::Node text = doc.documentElement().firstChild();
-    REQUIRE(mx::xml::NodeType::pcdata == text.type());
-    CHECK_EQUAL(std::string{"/"}, nodePath(mx::xml::Node{}));
-    CHECK_EQUAL(std::string{"/"}, nodePath(doc.root()));
-    CHECK_EQUAL(std::string{"/"}, nodePath(text));
 }
 
 TEST(PathIndexIsNotTheMeasureNumber, ImportDiagnostics)

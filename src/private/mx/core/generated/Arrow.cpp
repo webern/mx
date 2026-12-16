@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Arrow.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -178,89 +179,88 @@ void Arrow::setChoice(ArrowChoice value)
     m_choice = std::move(value);
 }
 
-Arrow parseArrow(mx::xml::Node el, const ParseContext &context)
+Arrow parseArrow(Cursor &in, const ParseContext &context)
 {
     Arrow out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "smufl")
+        else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseArrowContent(out, el, context);
+    parseArrowContent(out, in, context);
     return out;
 }
 
-void parseArrowContent(Arrow &out, mx::xml::Node el, const ParseContext &context)
+void parseArrowContent(Arrow &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "arrow-direction") || cursorIs(cursor, "circular-arrow")))
+    in.descend();
+    if ((in.is("arrow-direction") || in.is("circular-arrow")))
     {
-        out.setChoice(parseArrowChoice(el, cursor, context));
+        out.setChoice(parseArrowChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "arrow-direction");
+        throwMissingElement(in, "arrow-direction");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "arrow-direction") || cursorIs(cursor, "arrow-style") || cursorIs(cursor, "arrowhead") ||
-            cursorIs(cursor, "circular-arrow"))
+        if (in.is("arrow-direction") || in.is("arrow-style") || in.is("arrowhead") || in.is("circular-arrow"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeArrow(const Arrow &v, Emitter &out, const char *tag)

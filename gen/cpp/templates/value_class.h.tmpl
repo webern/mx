@@ -23,14 +23,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace {{vars.namespace}}
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -55,9 +51,12 @@ private:
 {{/value}}
 };
 
-{{ident}} parse{{ident}}(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
 
-void parse{{ident}}Content({{ident}} &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context);
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag);
 

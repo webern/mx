@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureStyle.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -126,74 +127,72 @@ void MeasureStyle::setChoice(MeasureStyleChoice value)
     m_choice = std::move(value);
 }
 
-MeasureStyle parseMeasureStyle(mx::xml::Node el, const ParseContext &context)
+MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
 {
     MeasureStyle out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseMeasureStyleContent(out, el, context);
+    parseMeasureStyleContent(out, in, context);
     return out;
 }
 
-void parseMeasureStyleContent(MeasureStyle &out, mx::xml::Node el, const ParseContext &context)
+void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "multiple-rest") || cursorIs(cursor, "measure-repeat") ||
-                   cursorIs(cursor, "beat-repeat") || cursorIs(cursor, "slash")))
+    in.descend();
+    if ((in.is("multiple-rest") || in.is("measure-repeat") || in.is("beat-repeat") || in.is("slash")))
     {
-        out.setChoice(parseMeasureStyleChoice(el, cursor, context));
+        out.setChoice(parseMeasureStyleChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "multiple-rest");
+        throwMissingElement(in, "multiple-rest");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "multiple-rest") || cursorIs(cursor, "measure-repeat") ||
-            cursorIs(cursor, "beat-repeat") || cursorIs(cursor, "slash"))
+        if (in.is("multiple-rest") || in.is("measure-repeat") || in.is("beat-repeat") || in.is("slash"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag)

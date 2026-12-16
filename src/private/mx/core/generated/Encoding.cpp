@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Encoding.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,40 +28,39 @@ void Encoding::setChoice(std::vector<EncodingChoice> value)
     m_choice = std::move(value);
 }
 
-Encoding parseEncoding(mx::xml::Node el, const ParseContext &context)
+Encoding parseEncoding(Cursor &in, const ParseContext &context)
 {
     Encoding out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseEncodingContent(out, el, context);
+    parseEncodingContent(out, in, context);
     return out;
 }
 
-void parseEncodingContent(Encoding &out, mx::xml::Node el, const ParseContext &context)
+void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor &&
-           (cursorIs(cursor, "encoding-date") || cursorIs(cursor, "encoder") || cursorIs(cursor, "software") ||
-            cursorIs(cursor, "encoding-description") || cursorIs(cursor, "supports")))
+    in.descend();
+    while ((in.is("encoding-date") || in.is("encoder") || in.is("software") || in.is("encoding-description") ||
+            in.is("supports")))
     {
-        out.addChoice(parseEncodingChoice(el, cursor, context));
+        out.addChoice(parseEncodingChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "encoding-date") || cursorIs(cursor, "encoder") || cursorIs(cursor, "software") ||
-            cursorIs(cursor, "encoding-description") || cursorIs(cursor, "supports"))
+        if (in.is("encoding-date") || in.is("encoder") || in.is("software") || in.is("encoding-description") ||
+            in.is("supports"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bend.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -237,111 +238,110 @@ void Bend::setWithBar(BoxedOptional<PlacementText> value)
     m_withBar = std::move(value);
 }
 
-Bend parseBend(mx::xml::Node el, const ParseContext &context)
+Bend parseBend(Cursor &in, const ParseContext &context)
 {
     Bend out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "shape")
+        if (a.name == "shape")
         {
-            out.setShape(parseValue<BendShape>(a.value(), context, el, "shape"));
+            out.setShape(parseValue<BendShape>(a.value, context, in, "shape"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "accelerate")
+        else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value(), context, el, "accelerate"));
+            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
-        else if (aname == "beats")
+        else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value(), context, el, "beats"));
+            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
-        else if (aname == "first-beat")
+        else if (a.name == "first-beat")
         {
-            out.setFirstBeat(parseValue<Percent>(a.value(), context, el, "first-beat"));
+            out.setFirstBeat(parseValue<Percent>(a.value, context, in, "first-beat"));
         }
-        else if (aname == "last-beat")
+        else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value(), context, el, "last-beat"));
+            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBendContent(out, el, context);
+    parseBendContent(out, in, context);
     return out;
 }
 
-void parseBendContent(Bend &out, mx::xml::Node el, const ParseContext &context)
+void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "bend-alter"))
+    in.descend();
+    if (in.is("bend-alter"))
     {
-        out.setBendAlter(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setBendAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "bend-alter");
+        throwMissingOrMisplaced(in, "bend-alter");
     }
-    if (cursor && (cursorIs(cursor, "pre-bend") || cursorIs(cursor, "release")))
+    if ((in.is("pre-bend") || in.is("release")))
     {
-        out.setChoice(parseBendChoice(el, cursor, context));
+        out.setChoice(parseBendChoice(in, context));
     }
-    if (cursorIs(cursor, "with-bar"))
+    if (in.is("with-bar"))
     {
-        out.setWithBar(parsePlacementText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setWithBar(parsePlacementText(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "bend-alter") || cursorIs(cursor, "pre-bend") || cursorIs(cursor, "release") ||
-            cursorIs(cursor, "with-bar"))
+        if (in.is("bend-alter") || in.is("pre-bend") || in.is("release") || in.is("with-bar"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBend(const Bend &v, Emitter &out, const char *tag)

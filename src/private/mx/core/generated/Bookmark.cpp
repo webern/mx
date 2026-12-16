@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bookmark.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -74,55 +75,56 @@ void Bookmark::setPosition(std::optional<PositiveInteger> value)
     m_attributes.set(BookmarkAttr::position, std::move(value));
 }
 
-Bookmark parseBookmark(mx::xml::Node el, const ParseContext &context)
+Bookmark parseBookmark(Cursor &in, const ParseContext &context)
 {
     Bookmark out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
-        else if (aname == "name")
+        else if (a.name == "name")
         {
-            out.setName(std::string{a.value()});
+            out.setName(std::string{a.value});
         }
-        else if (aname == "element")
+        else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value(), context, el, "element"));
+            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
         }
-        else if (aname == "position")
+        else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value(), context, el, "position"));
+            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseBookmarkContent(out, el, context);
+    parseBookmarkContent(out, in, context);
     return out;
 }
 
-void parseBookmarkContent(Bookmark &out, mx::xml::Node el, const ParseContext &context)
+void parseBookmarkContent(Bookmark &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)

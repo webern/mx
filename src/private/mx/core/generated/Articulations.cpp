@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Articulations.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,55 +38,50 @@ void Articulations::setChoice(std::vector<ArticulationsChoice> value)
     m_choice = std::move(value);
 }
 
-Articulations parseArticulations(mx::xml::Node el, const ParseContext &context)
+Articulations parseArticulations(Cursor &in, const ParseContext &context)
 {
     Articulations out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseArticulationsContent(out, el, context);
+    parseArticulationsContent(out, in, context);
     return out;
 }
 
-void parseArticulationsContent(Articulations &out, mx::xml::Node el, const ParseContext &context)
+void parseArticulationsContent(Articulations &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor &&
-           (cursorIs(cursor, "accent") || cursorIs(cursor, "strong-accent") || cursorIs(cursor, "staccato") ||
-            cursorIs(cursor, "tenuto") || cursorIs(cursor, "detached-legato") || cursorIs(cursor, "staccatissimo") ||
-            cursorIs(cursor, "spiccato") || cursorIs(cursor, "scoop") || cursorIs(cursor, "plop") ||
-            cursorIs(cursor, "doit") || cursorIs(cursor, "falloff") || cursorIs(cursor, "breath-mark") ||
-            cursorIs(cursor, "caesura") || cursorIs(cursor, "stress") || cursorIs(cursor, "unstress") ||
-            cursorIs(cursor, "soft-accent") || cursorIs(cursor, "other-articulation")))
+    in.descend();
+    while ((in.is("accent") || in.is("strong-accent") || in.is("staccato") || in.is("tenuto") ||
+            in.is("detached-legato") || in.is("staccatissimo") || in.is("spiccato") || in.is("scoop") ||
+            in.is("plop") || in.is("doit") || in.is("falloff") || in.is("breath-mark") || in.is("caesura") ||
+            in.is("stress") || in.is("unstress") || in.is("soft-accent") || in.is("other-articulation")))
     {
-        out.addChoice(parseArticulationsChoice(el, cursor, context));
+        out.addChoice(parseArticulationsChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "accent") || cursorIs(cursor, "strong-accent") || cursorIs(cursor, "staccato") ||
-            cursorIs(cursor, "tenuto") || cursorIs(cursor, "detached-legato") || cursorIs(cursor, "staccatissimo") ||
-            cursorIs(cursor, "spiccato") || cursorIs(cursor, "scoop") || cursorIs(cursor, "plop") ||
-            cursorIs(cursor, "doit") || cursorIs(cursor, "falloff") || cursorIs(cursor, "breath-mark") ||
-            cursorIs(cursor, "caesura") || cursorIs(cursor, "stress") || cursorIs(cursor, "unstress") ||
-            cursorIs(cursor, "soft-accent") || cursorIs(cursor, "other-articulation"))
+        if (in.is("accent") || in.is("strong-accent") || in.is("staccato") || in.is("tenuto") ||
+            in.is("detached-legato") || in.is("staccatissimo") || in.is("spiccato") || in.is("scoop") ||
+            in.is("plop") || in.is("doit") || in.is("falloff") || in.is("breath-mark") || in.is("caesura") ||
+            in.is("stress") || in.is("unstress") || in.is("soft-accent") || in.is("other-articulation"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag)

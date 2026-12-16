@@ -23,14 +23,10 @@
 #include <variant>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -270,9 +266,9 @@ class MusicDataChoice final
     Storage m_value;
 };
 
-/// Consumes one alternative starting at `cursor` (which advances); `el` is
-/// the enclosing element, for error paths.
-MusicDataChoice parseMusicDataChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes one alternative. `in` starts on its first element, and ends on the
+/// first sibling after it, or at the end.
+MusicDataChoice parseMusicDataChoice(Cursor &in, const ParseContext &context);
 
 void serializeMusicDataChoice(const MusicDataChoice &v, Emitter &out);
 

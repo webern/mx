@@ -17,14 +17,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -67,10 +63,12 @@ class EmptyPrintObjectStyleAlign final
     AttributeSet<EmptyPrintObjectStyleAlignAttr, &attributeOpsEmptyPrintObjectStyleAlign> m_attributes;
 };
 
-EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const ParseContext &context);
 
-void parseEmptyPrintObjectStyleAlignContent(EmptyPrintObjectStyleAlign &out, mx::xml::Node el,
-                                            const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseEmptyPrintObjectStyleAlignContent(EmptyPrintObjectStyleAlign &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyPrintObjectStyleAlign(const EmptyPrintObjectStyleAlign &v, Emitter &out, const char *tag);
 

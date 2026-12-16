@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FiguredBass.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -294,129 +295,128 @@ void FiguredBass::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-FiguredBass parseFiguredBass(mx::xml::Node el, const ParseContext &context)
+FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
 {
     FiguredBass out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "parentheses")
+        if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value(), context, el, "parentheses"));
+            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "print-dot")
+        else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value(), context, el, "print-dot"));
+            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
-        else if (aname == "print-lyric")
+        else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value(), context, el, "print-lyric"));
+            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "print-spacing")
+        else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value(), context, el, "print-spacing"));
+            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseFiguredBassContent(out, el, context);
+    parseFiguredBassContent(out, in, context);
     return out;
 }
 
-void parseFiguredBassContent(FiguredBass &out, mx::xml::Node el, const ParseContext &context)
+void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!cursorIs(cursor, "figure"))
+    in.descend();
+    if (!in.is("figure"))
     {
-        throwMissingOrMisplaced(el, cursor, "figure");
+        throwMissingOrMisplaced(in, "figure");
     }
-    out.setFigure(OneOrMore<Figure>{parseFigure(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "figure"))
+    out.setFigure(OneOrMore<Figure>{parseFigure(in, context)});
+    in.next();
+    while (in.is("figure"))
     {
-        out.addFigure(parseFigure(cursor, context));
-        cursor = nextElement(cursor);
+        out.addFigure(parseFigure(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "duration"))
+    if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "figure") || cursorIs(cursor, "duration") || cursorIs(cursor, "footnote") ||
-            cursorIs(cursor, "level"))
+        if (in.is("figure") || in.is("duration") || in.is("footnote") || in.is("level"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag)

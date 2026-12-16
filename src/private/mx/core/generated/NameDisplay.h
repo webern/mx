@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class NameDisplay final
     std::vector<NameDisplayChoice> m_choice;
 };
 
-NameDisplay parseNameDisplay(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context);
 
-void parseNameDisplayContent(NameDisplay &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &context);
 
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag);
 

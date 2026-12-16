@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OrnamentsGroupChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -92,103 +93,103 @@ OrnamentsGroupChoice OrnamentsGroupChoice::otherOrnament(OtherPlacementText valu
     return OrnamentsGroupChoice{Storage{std::in_place_index<14>, std::move(value)}};
 }
 
-OrnamentsGroupChoice parseOrnamentsGroupChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+OrnamentsGroupChoice parseOrnamentsGroupChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "trill-mark")))
+    if ((in.is("trill-mark")))
     {
-        EmptyTrillSound value = parseEmptyTrillSound(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyTrillSound value = parseEmptyTrillSound(in, context);
+        in.next();
         return OrnamentsGroupChoice::trillMark(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "turn")))
+    if ((in.is("turn")))
     {
-        HorizontalTurn value = parseHorizontalTurn(cursor, context);
-        cursor = nextElement(cursor);
+        HorizontalTurn value = parseHorizontalTurn(in, context);
+        in.next();
         return OrnamentsGroupChoice::turn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "delayed-turn")))
+    if ((in.is("delayed-turn")))
     {
-        HorizontalTurn value = parseHorizontalTurn(cursor, context);
-        cursor = nextElement(cursor);
+        HorizontalTurn value = parseHorizontalTurn(in, context);
+        in.next();
         return OrnamentsGroupChoice::delayedTurn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "inverted-turn")))
+    if ((in.is("inverted-turn")))
     {
-        HorizontalTurn value = parseHorizontalTurn(cursor, context);
-        cursor = nextElement(cursor);
+        HorizontalTurn value = parseHorizontalTurn(in, context);
+        in.next();
         return OrnamentsGroupChoice::invertedTurn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "delayed-inverted-turn")))
+    if ((in.is("delayed-inverted-turn")))
     {
-        HorizontalTurn value = parseHorizontalTurn(cursor, context);
-        cursor = nextElement(cursor);
+        HorizontalTurn value = parseHorizontalTurn(in, context);
+        in.next();
         return OrnamentsGroupChoice::delayedInvertedTurn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "vertical-turn")))
+    if ((in.is("vertical-turn")))
     {
-        EmptyTrillSound value = parseEmptyTrillSound(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyTrillSound value = parseEmptyTrillSound(in, context);
+        in.next();
         return OrnamentsGroupChoice::verticalTurn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "inverted-vertical-turn")))
+    if ((in.is("inverted-vertical-turn")))
     {
-        EmptyTrillSound value = parseEmptyTrillSound(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyTrillSound value = parseEmptyTrillSound(in, context);
+        in.next();
         return OrnamentsGroupChoice::invertedVerticalTurn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "shake")))
+    if ((in.is("shake")))
     {
-        EmptyTrillSound value = parseEmptyTrillSound(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyTrillSound value = parseEmptyTrillSound(in, context);
+        in.next();
         return OrnamentsGroupChoice::shake(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "wavy-line")))
+    if ((in.is("wavy-line")))
     {
-        WavyLine value = parseWavyLine(cursor, context);
-        cursor = nextElement(cursor);
+        WavyLine value = parseWavyLine(in, context);
+        in.next();
         return OrnamentsGroupChoice::wavyLine(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "mordent")))
+    if ((in.is("mordent")))
     {
-        Mordent value = parseMordent(cursor, context);
-        cursor = nextElement(cursor);
+        Mordent value = parseMordent(in, context);
+        in.next();
         return OrnamentsGroupChoice::mordent(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "inverted-mordent")))
+    if ((in.is("inverted-mordent")))
     {
-        Mordent value = parseMordent(cursor, context);
-        cursor = nextElement(cursor);
+        Mordent value = parseMordent(in, context);
+        in.next();
         return OrnamentsGroupChoice::invertedMordent(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "schleifer")))
+    if ((in.is("schleifer")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return OrnamentsGroupChoice::schleifer(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "tremolo")))
+    if ((in.is("tremolo")))
     {
-        Tremolo value = parseTremolo(cursor, context);
-        cursor = nextElement(cursor);
+        Tremolo value = parseTremolo(in, context);
+        in.next();
         return OrnamentsGroupChoice::tremolo(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "haydn")))
+    if ((in.is("haydn")))
     {
-        EmptyTrillSound value = parseEmptyTrillSound(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyTrillSound value = parseEmptyTrillSound(in, context);
+        in.next();
         return OrnamentsGroupChoice::haydn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-ornament")))
+    if ((in.is("other-ornament")))
     {
-        OtherPlacementText value = parseOtherPlacementText(cursor, context);
-        cursor = nextElement(cursor);
+        OtherPlacementText value = parseOtherPlacementText(in, context);
+        in.next();
         return OrnamentsGroupChoice::otherOrnament(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "trill-mark");
+    throwMissingElement(in, "trill-mark");
 }
 
 void serializeOrnamentsGroupChoice(const OrnamentsGroupChoice &v, Emitter &out)

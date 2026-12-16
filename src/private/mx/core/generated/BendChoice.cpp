@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BendChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,25 +28,25 @@ BendChoice BendChoice::release(Release value)
     return BendChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-BendChoice parseBendChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+BendChoice parseBendChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "pre-bend")))
+    if ((in.is("pre-bend")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return BendChoice::preBend(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "release")))
+    if ((in.is("release")))
     {
-        Release value = parseRelease(cursor, context);
-        cursor = nextElement(cursor);
+        Release value = parseRelease(in, context);
+        in.next();
         return BendChoice::release(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "pre-bend");
+    throwMissingElement(in, "pre-bend");
 }
 
 void serializeBendChoice(const BendChoice &v, Emitter &out)

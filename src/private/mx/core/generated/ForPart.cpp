@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ForPart.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,58 +53,58 @@ void ForPart::setPartTranspose(PartTranspose value)
     m_partTranspose = std::move(value);
 }
 
-ForPart parseForPart(mx::xml::Node el, const ParseContext &context)
+ForPart parseForPart(Cursor &in, const ParseContext &context)
 {
     ForPart out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseForPartContent(out, el, context);
+    parseForPartContent(out, in, context);
     return out;
 }
 
-void parseForPartContent(ForPart &out, mx::xml::Node el, const ParseContext &context)
+void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "part-clef"))
+    in.descend();
+    if (in.is("part-clef"))
     {
-        out.setPartClef(parsePartClef(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartClef(parsePartClef(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-transpose"))
+    if (in.is("part-transpose"))
     {
-        out.setPartTranspose(parsePartTranspose(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartTranspose(parsePartTranspose(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "part-transpose");
+        throwMissingOrMisplaced(in, "part-transpose");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "part-clef") || cursorIs(cursor, "part-transpose"))
+        if (in.is("part-clef") || in.is("part-transpose"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag)

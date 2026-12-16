@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Scaling.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,51 +33,51 @@ void Scaling::setTenths(Tenths value)
     m_tenths = std::move(value);
 }
 
-Scaling parseScaling(mx::xml::Node el, const ParseContext &context)
+Scaling parseScaling(Cursor &in, const ParseContext &context)
 {
     Scaling out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseScalingContent(out, el, context);
+    parseScalingContent(out, in, context);
     return out;
 }
 
-void parseScalingContent(Scaling &out, mx::xml::Node el, const ParseContext &context)
+void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "millimeters"))
+    in.descend();
+    if (in.is("millimeters"))
     {
-        out.setMillimeters(parseValue<Millimeters>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMillimeters(parseValue<Millimeters>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "millimeters");
+        throwMissingOrMisplaced(in, "millimeters");
     }
-    if (cursorIs(cursor, "tenths"))
+    if (in.is("tenths"))
     {
-        out.setTenths(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTenths(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "tenths");
+        throwMissingOrMisplaced(in, "tenths");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "millimeters") || cursorIs(cursor, "tenths"))
+        if (in.is("millimeters") || in.is("tenths"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag)

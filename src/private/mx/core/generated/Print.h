@@ -20,14 +20,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -78,9 +74,12 @@ class Print final
     BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
 };
 
-Print parsePrint(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Print parsePrint(Cursor &in, const ParseContext &context);
 
-void parsePrintContent(Print &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePrintContent(Print &out, Cursor &in, const ParseContext &context);
 
 void serializePrint(const Print &v, Emitter &out, const char *tag);
 

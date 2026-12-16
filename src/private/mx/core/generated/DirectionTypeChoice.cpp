@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DirectionTypeChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -132,179 +133,179 @@ DirectionTypeChoice DirectionTypeChoice::otherDirection(OtherDirection value)
     return DirectionTypeChoice{Storage{std::in_place_index<22>, std::move(value)}};
 }
 
-DirectionTypeChoice parseDirectionTypeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "rehearsal")))
+    if ((in.is("rehearsal")))
     {
-        OneOrMore<FormattedTextID> items{parseFormattedTextID(cursor, context)};
-        cursor = nextElement(cursor);
-        while (cursor && (cursorIs(cursor, "rehearsal")))
+        OneOrMore<FormattedTextID> items{parseFormattedTextID(in, context)};
+        in.next();
+        while ((in.is("rehearsal")))
         {
-            items.add(parseFormattedTextID(cursor, context));
-            cursor = nextElement(cursor);
+            items.add(parseFormattedTextID(in, context));
+            in.next();
         }
         return DirectionTypeChoice::rehearsal(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "segno")))
+    if ((in.is("segno")))
     {
-        OneOrMore<Segno> items{parseSegno(cursor, context)};
-        cursor = nextElement(cursor);
-        while (cursor && (cursorIs(cursor, "segno")))
+        OneOrMore<Segno> items{parseSegno(in, context)};
+        in.next();
+        while ((in.is("segno")))
         {
-            items.add(parseSegno(cursor, context));
-            cursor = nextElement(cursor);
+            items.add(parseSegno(in, context));
+            in.next();
         }
         return DirectionTypeChoice::segno(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "coda")))
+    if ((in.is("coda")))
     {
-        OneOrMore<Coda> items{parseCoda(cursor, context)};
-        cursor = nextElement(cursor);
-        while (cursor && (cursorIs(cursor, "coda")))
+        OneOrMore<Coda> items{parseCoda(in, context)};
+        in.next();
+        while ((in.is("coda")))
         {
-            items.add(parseCoda(cursor, context));
-            cursor = nextElement(cursor);
+            items.add(parseCoda(in, context));
+            in.next();
         }
         return DirectionTypeChoice::coda(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "words") || cursorIs(cursor, "symbol")))
+    if ((in.is("words") || in.is("symbol")))
     {
-        OneOrMore<DirectionTypeChoiceChoice> items{parseDirectionTypeChoiceChoice(el, cursor, context)};
-        while (cursor && (cursorIs(cursor, "words") || cursorIs(cursor, "symbol")))
+        OneOrMore<DirectionTypeChoiceChoice> items{parseDirectionTypeChoiceChoice(in, context)};
+        while ((in.is("words") || in.is("symbol")))
         {
-            items.add(parseDirectionTypeChoiceChoice(el, cursor, context));
+            items.add(parseDirectionTypeChoiceChoice(in, context));
         }
         return DirectionTypeChoice::choice(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "wedge")))
+    if ((in.is("wedge")))
     {
-        Wedge value = parseWedge(cursor, context);
-        cursor = nextElement(cursor);
+        Wedge value = parseWedge(in, context);
+        in.next();
         return DirectionTypeChoice::wedge(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "dynamics")))
+    if ((in.is("dynamics")))
     {
-        OneOrMore<Dynamics> items{parseDynamics(cursor, context)};
-        cursor = nextElement(cursor);
-        while (cursor && (cursorIs(cursor, "dynamics")))
+        OneOrMore<Dynamics> items{parseDynamics(in, context)};
+        in.next();
+        while ((in.is("dynamics")))
         {
-            items.add(parseDynamics(cursor, context));
-            cursor = nextElement(cursor);
+            items.add(parseDynamics(in, context));
+            in.next();
         }
         return DirectionTypeChoice::dynamics(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "dashes")))
+    if ((in.is("dashes")))
     {
-        Dashes value = parseDashes(cursor, context);
-        cursor = nextElement(cursor);
+        Dashes value = parseDashes(in, context);
+        in.next();
         return DirectionTypeChoice::dashes(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "bracket")))
+    if ((in.is("bracket")))
     {
-        Bracket value = parseBracket(cursor, context);
-        cursor = nextElement(cursor);
+        Bracket value = parseBracket(in, context);
+        in.next();
         return DirectionTypeChoice::bracket(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pedal")))
+    if ((in.is("pedal")))
     {
-        Pedal value = parsePedal(cursor, context);
-        cursor = nextElement(cursor);
+        Pedal value = parsePedal(in, context);
+        in.next();
         return DirectionTypeChoice::pedal(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "metronome")))
+    if ((in.is("metronome")))
     {
-        Metronome value = parseMetronome(cursor, context);
-        cursor = nextElement(cursor);
+        Metronome value = parseMetronome(in, context);
+        in.next();
         return DirectionTypeChoice::metronome(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "octave-shift")))
+    if ((in.is("octave-shift")))
     {
-        OctaveShift value = parseOctaveShift(cursor, context);
-        cursor = nextElement(cursor);
+        OctaveShift value = parseOctaveShift(in, context);
+        in.next();
         return DirectionTypeChoice::octaveShift(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "harp-pedals")))
+    if ((in.is("harp-pedals")))
     {
-        HarpPedals value = parseHarpPedals(cursor, context);
-        cursor = nextElement(cursor);
+        HarpPedals value = parseHarpPedals(in, context);
+        in.next();
         return DirectionTypeChoice::harpPedals(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "damp")))
+    if ((in.is("damp")))
     {
-        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(in, context);
+        in.next();
         return DirectionTypeChoice::damp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "damp-all")))
+    if ((in.is("damp-all")))
     {
-        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(in, context);
+        in.next();
         return DirectionTypeChoice::dampAll(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "eyeglasses")))
+    if ((in.is("eyeglasses")))
     {
-        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPrintStyleAlignID value = parseEmptyPrintStyleAlignID(in, context);
+        in.next();
         return DirectionTypeChoice::eyeglasses(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "string-mute")))
+    if ((in.is("string-mute")))
     {
-        StringMute value = parseStringMute(cursor, context);
-        cursor = nextElement(cursor);
+        StringMute value = parseStringMute(in, context);
+        in.next();
         return DirectionTypeChoice::stringMute(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "scordatura")))
+    if ((in.is("scordatura")))
     {
-        Scordatura value = parseScordatura(cursor, context);
-        cursor = nextElement(cursor);
+        Scordatura value = parseScordatura(in, context);
+        in.next();
         return DirectionTypeChoice::scordatura(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "image")))
+    if ((in.is("image")))
     {
-        Image value = parseImage(cursor, context);
-        cursor = nextElement(cursor);
+        Image value = parseImage(in, context);
+        in.next();
         return DirectionTypeChoice::image(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "principal-voice")))
+    if ((in.is("principal-voice")))
     {
-        PrincipalVoice value = parsePrincipalVoice(cursor, context);
-        cursor = nextElement(cursor);
+        PrincipalVoice value = parsePrincipalVoice(in, context);
+        in.next();
         return DirectionTypeChoice::principalVoice(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "percussion")))
+    if ((in.is("percussion")))
     {
-        OneOrMore<Percussion> items{parsePercussion(cursor, context)};
-        cursor = nextElement(cursor);
-        while (cursor && (cursorIs(cursor, "percussion")))
+        OneOrMore<Percussion> items{parsePercussion(in, context)};
+        in.next();
+        while ((in.is("percussion")))
         {
-            items.add(parsePercussion(cursor, context));
-            cursor = nextElement(cursor);
+            items.add(parsePercussion(in, context));
+            in.next();
         }
         return DirectionTypeChoice::percussion(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "accordion-registration")))
+    if ((in.is("accordion-registration")))
     {
-        AccordionRegistration value = parseAccordionRegistration(cursor, context);
-        cursor = nextElement(cursor);
+        AccordionRegistration value = parseAccordionRegistration(in, context);
+        in.next();
         return DirectionTypeChoice::accordionRegistration(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "staff-divide")))
+    if ((in.is("staff-divide")))
     {
-        StaffDivide value = parseStaffDivide(cursor, context);
-        cursor = nextElement(cursor);
+        StaffDivide value = parseStaffDivide(in, context);
+        in.next();
         return DirectionTypeChoice::staffDivide(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-direction")))
+    if ((in.is("other-direction")))
     {
-        OtherDirection value = parseOtherDirection(cursor, context);
-        cursor = nextElement(cursor);
+        OtherDirection value = parseOtherDirection(in, context);
+        in.next();
         return DirectionTypeChoice::otherDirection(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "rehearsal");
+    throwMissingElement(in, "rehearsal");
 }
 
 void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out)

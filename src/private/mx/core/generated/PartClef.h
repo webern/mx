@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class PartClef final
     ClefGroup m_clef{};
 };
 
-PartClef parsePartClef(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartClef parsePartClef(Cursor &in, const ParseContext &context);
 
-void parsePartClefContent(PartClef &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context);
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherAppearance.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,42 +33,43 @@ void OtherAppearance::setValue(std::string value)
     m_value = std::move(value);
 }
 
-OtherAppearance parseOtherAppearance(mx::xml::Node el, const ParseContext &context)
+OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
 {
     OtherAppearance out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value()});
+            out.setType(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseOtherAppearanceContent(out, el, context);
+    parseOtherAppearanceContent(out, in, context);
     return out;
 }
 
-void parseOtherAppearanceContent(OtherAppearance &out, mx::xml::Node el, const ParseContext &context)
+void parseOtherAppearanceContent(OtherAppearance &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag)

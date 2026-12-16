@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TuningGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,31 +43,31 @@ void TuningGroup::setTuningOctave(Octave value)
     m_tuningOctave = std::move(value);
 }
 
-TuningGroup parseTuningGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
 {
     TuningGroup out;
-    if (cursorIs(cursor, "tuning-step"))
+    if (in.is("tuning-step"))
     {
-        out.setTuningStep(parseValue<Step>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTuningStep(parseValue<Step>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "tuning-step");
+        throwMissingOrMisplaced(in, "tuning-step");
     }
-    if (cursorIs(cursor, "tuning-alter"))
+    if (in.is("tuning-alter"))
     {
-        out.setTuningAlter(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTuningAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "tuning-octave"))
+    if (in.is("tuning-octave"))
     {
-        out.setTuningOctave(parseValue<Octave>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTuningOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "tuning-octave");
+        throwMissingOrMisplaced(in, "tuning-octave");
     }
     return out;
 }

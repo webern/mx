@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -41,9 +37,12 @@ class Technical final
     std::vector<TechnicalChoice> m_choice;
 };
 
-Technical parseTechnical(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Technical parseTechnical(Cursor &in, const ParseContext &context);
 
-void parseTechnicalContent(Technical &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &context);
 
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag);
 

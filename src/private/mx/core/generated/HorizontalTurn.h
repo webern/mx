@@ -21,14 +21,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -83,9 +79,12 @@ class HorizontalTurn final
     AttributeSet<HorizontalTurnAttr, &attributeOpsHorizontalTurn> m_attributes;
 };
 
-HorizontalTurn parseHorizontalTurn(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context);
 
-void parseHorizontalTurnContent(HorizontalTurn &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHorizontalTurnContent(HorizontalTurn &out, Cursor &in, const ParseContext &context);
 
 void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Instrument.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,43 +23,44 @@ void Instrument::setID(Token value)
     m_id = std::move(value);
 }
 
-Instrument parseInstrument(mx::xml::Node el, const ParseContext &context)
+Instrument parseInstrument(Cursor &in, const ParseContext &context)
 {
     Instrument out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseInstrumentContent(out, el, context);
+    parseInstrumentContent(out, in, context);
     return out;
 }
 
-void parseInstrumentContent(Instrument &out, mx::xml::Node el, const ParseContext &context)
+void parseInstrumentContent(Instrument &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeInstrument(const Instrument &v, Emitter &out, const char *tag)

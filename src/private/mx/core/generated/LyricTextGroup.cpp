@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricTextGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -57,31 +58,31 @@ void LyricTextGroup::setExtend(BoxedOptional<Extend> value)
     m_extend = std::move(value);
 }
 
-LyricTextGroup parseLyricTextGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
 {
     LyricTextGroup out;
-    if (cursorIs(cursor, "syllabic"))
+    if (in.is("syllabic"))
     {
-        out.setSyllabic(parseValue<Syllabic>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSyllabic(parseValue<Syllabic>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "text"))
+    if (in.is("text"))
     {
-        out.setText(parseTextElementData(cursor, context));
-        cursor = nextElement(cursor);
+        out.setText(parseTextElementData(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "text");
+        throwMissingOrMisplaced(in, "text");
     }
-    while (cursor && (cursorIs(cursor, "elision") || cursorIs(cursor, "text")))
+    while ((in.is("elision") || in.is("text")))
     {
-        out.addLyricSyllableGroup(parseLyricSyllableGroup(el, cursor, context));
+        out.addLyricSyllableGroup(parseLyricSyllableGroup(in, context));
     }
-    if (cursorIs(cursor, "extend"))
+    if (in.is("extend"))
     {
-        out.setExtend(parseExtend(cursor, context));
-        cursor = nextElement(cursor);
+        out.setExtend(parseExtend(in, context));
+        in.next();
     }
     return out;
 }

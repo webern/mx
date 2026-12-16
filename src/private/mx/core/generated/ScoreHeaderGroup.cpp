@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreHeaderGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,47 +88,47 @@ void ScoreHeaderGroup::setPartList(PartList value)
     m_partList = std::move(value);
 }
 
-ScoreHeaderGroup parseScoreHeaderGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
 {
     ScoreHeaderGroup out;
-    if (cursorIs(cursor, "work"))
+    if (in.is("work"))
     {
-        out.setWork(parseWork(cursor, context));
-        cursor = nextElement(cursor);
+        out.setWork(parseWork(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "movement-number"))
+    if (in.is("movement-number"))
     {
-        out.setMovementNumber(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setMovementNumber(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "movement-title"))
+    if (in.is("movement-title"))
     {
-        out.setMovementTitle(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setMovementTitle(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "identification"))
+    if (in.is("identification"))
     {
-        out.setIdentification(parseIdentification(cursor, context));
-        cursor = nextElement(cursor);
+        out.setIdentification(parseIdentification(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "defaults"))
+    if (in.is("defaults"))
     {
-        out.setDefaults(parseDefaults(cursor, context));
-        cursor = nextElement(cursor);
+        out.setDefaults(parseDefaults(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "credit"))
+    while (in.is("credit"))
     {
-        out.addCredit(parseCredit(cursor, context));
-        cursor = nextElement(cursor);
+        out.addCredit(parseCredit(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-list"))
+    if (in.is("part-list"))
     {
-        out.setPartList(parsePartList(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartList(parsePartList(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "part-list");
+        throwMissingOrMisplaced(in, "part-list");
     }
     return out;
 }

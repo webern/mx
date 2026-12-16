@@ -20,14 +20,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -89,9 +85,12 @@ class MeasureNumbering final
     MeasureNumberingValue m_value{};
 };
 
-MeasureNumbering parseMeasureNumbering(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context);
 
-void parseMeasureNumberingContent(MeasureNumbering &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMeasureNumberingContent(MeasureNumbering &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag);
 

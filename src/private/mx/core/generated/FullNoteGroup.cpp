@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FullNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,22 +33,22 @@ void FullNoteGroup::setChoice(FullNoteGroupChoice value)
     m_choice = std::move(value);
 }
 
-FullNoteGroup parseFullNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
 {
     FullNoteGroup out;
-    if (cursorIs(cursor, "chord"))
+    if (in.is("chord"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setChord(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") || cursorIs(cursor, "rest")))
+    if ((in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseFullNoteGroupChoice(el, cursor, context));
+        out.setChoice(parseFullNoteGroupChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "pitch");
+        throwMissingElement(in, "pitch");
     }
     return out;
 }

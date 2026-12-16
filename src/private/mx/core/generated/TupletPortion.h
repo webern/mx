@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -47,9 +43,12 @@ class TupletPortion final
     std::vector<TupletDot> m_tupletDot;
 };
 
-TupletPortion parseTupletPortion(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context);
 
-void parseTupletPortionContent(TupletPortion &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context);
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag);
 

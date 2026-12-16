@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -39,9 +35,12 @@ class NoteSize final
     NonNegativeDecimal m_value{};
 };
 
-NoteSize parseNoteSize(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+NoteSize parseNoteSize(Cursor &in, const ParseContext &context);
 
-void parseNoteSizeContent(NoteSize &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseNoteSizeContent(NoteSize &out, Cursor &in, const ParseContext &context);
 
 void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag);
 

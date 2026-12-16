@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Lyric.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -221,112 +222,109 @@ void Lyric::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-Lyric parseLyric(mx::xml::Node el, const ParseContext &context)
+Lyric parseLyric(Cursor &in, const ParseContext &context)
 {
     Lyric out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
         }
-        else if (aname == "name")
+        else if (a.name == "name")
         {
-            out.setName(std::string{a.value()});
+            out.setName(std::string{a.value});
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
-        else if (aname == "justify")
+        else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value(), context, el, "justify"));
+            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseLyricContent(out, el, context);
+    parseLyricContent(out, in, context);
     return out;
 }
 
-void parseLyricContent(Lyric &out, mx::xml::Node el, const ParseContext &context)
+void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "syllabic") || cursorIs(cursor, "text") || cursorIs(cursor, "extend") ||
-                   cursorIs(cursor, "laughing") || cursorIs(cursor, "humming")))
+    in.descend();
+    if ((in.is("syllabic") || in.is("text") || in.is("extend") || in.is("laughing") || in.is("humming")))
     {
-        out.setChoice(parseLyricChoice(el, cursor, context));
+        out.setChoice(parseLyricChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "syllabic");
+        throwMissingElement(in, "syllabic");
     }
-    if (cursorIs(cursor, "end-line"))
+    if (in.is("end-line"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setEndLine(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursorIs(cursor, "end-paragraph"))
+    if (in.is("end-paragraph"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setEndParagraph(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "syllabic") || cursorIs(cursor, "text") || cursorIs(cursor, "elision") ||
-            cursorIs(cursor, "extend") || cursorIs(cursor, "laughing") || cursorIs(cursor, "humming") ||
-            cursorIs(cursor, "end-line") || cursorIs(cursor, "end-paragraph") || cursorIs(cursor, "footnote") ||
-            cursorIs(cursor, "level"))
+        if (in.is("syllabic") || in.is("text") || in.is("elision") || in.is("extend") || in.is("laughing") ||
+            in.is("humming") || in.is("end-line") || in.is("end-paragraph") || in.is("footnote") || in.is("level"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Listening.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,47 +38,47 @@ void Listening::setOffset(std::optional<Offset> value)
     m_offset = std::move(value);
 }
 
-Listening parseListening(mx::xml::Node el, const ParseContext &context)
+Listening parseListening(Cursor &in, const ParseContext &context)
 {
     Listening out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseListeningContent(out, el, context);
+    parseListeningContent(out, in, context);
     return out;
 }
 
-void parseListeningContent(Listening &out, mx::xml::Node el, const ParseContext &context)
+void parseListeningContent(Listening &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!(cursor && (cursorIs(cursor, "sync") || cursorIs(cursor, "other-listening"))))
+    in.descend();
+    if (!((in.is("sync") || in.is("other-listening"))))
     {
-        throwMissingElement(el, "sync");
+        throwMissingElement(in, "sync");
     }
-    out.setChoice(OneOrMore<ListeningChoice>{parseListeningChoice(el, cursor, context)});
-    while (cursor && (cursorIs(cursor, "sync") || cursorIs(cursor, "other-listening")))
+    out.setChoice(OneOrMore<ListeningChoice>{parseListeningChoice(in, context)});
+    while ((in.is("sync") || in.is("other-listening")))
     {
-        out.addChoice(parseListeningChoice(el, cursor, context));
+        out.addChoice(parseListeningChoice(in, context));
     }
-    if (cursorIs(cursor, "offset"))
+    if (in.is("offset"))
     {
-        out.setOffset(parseOffset(cursor, context));
-        cursor = nextElement(cursor);
+        out.setOffset(parseOffset(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "sync") || cursorIs(cursor, "other-listening") || cursorIs(cursor, "offset"))
+        if (in.is("sync") || in.is("other-listening") || in.is("offset"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeListening(const Listening &v, Emitter &out, const char *tag)

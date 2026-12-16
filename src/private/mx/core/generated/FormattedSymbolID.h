@@ -24,14 +24,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -94,9 +90,12 @@ class FormattedSymbolID final
     SmuflGlyphName m_value{};
 };
 
-FormattedSymbolID parseFormattedSymbolID(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context);
 
-void parseFormattedSymbolIDContent(FormattedSymbolID &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFormattedSymbolIDContent(FormattedSymbolID &out, Cursor &in, const ParseContext &context);
 
 void serializeFormattedSymbolID(const FormattedSymbolID &v, Emitter &out, const char *tag);
 

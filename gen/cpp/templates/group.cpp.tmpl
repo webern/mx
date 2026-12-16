@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -13,7 +14,7 @@ namespace {{vars.namespace}}
 {
 
 {{>fields_impl}}
-{{ident}} parse{{ident}}(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
     {{ident}} out;
 {{>fields_parse}}

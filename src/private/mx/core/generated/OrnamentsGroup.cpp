@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OrnamentsGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,26 +38,24 @@ void OrnamentsGroup::setAccidentalMark(std::vector<AccidentalMark> value)
     m_accidentalMark = std::move(value);
 }
 
-OrnamentsGroup parseOrnamentsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context)
 {
     OrnamentsGroup out;
-    if (cursor && (cursorIs(cursor, "trill-mark") || cursorIs(cursor, "turn") || cursorIs(cursor, "delayed-turn") ||
-                   cursorIs(cursor, "inverted-turn") || cursorIs(cursor, "delayed-inverted-turn") ||
-                   cursorIs(cursor, "vertical-turn") || cursorIs(cursor, "inverted-vertical-turn") ||
-                   cursorIs(cursor, "shake") || cursorIs(cursor, "wavy-line") || cursorIs(cursor, "mordent") ||
-                   cursorIs(cursor, "inverted-mordent") || cursorIs(cursor, "schleifer") ||
-                   cursorIs(cursor, "tremolo") || cursorIs(cursor, "haydn") || cursorIs(cursor, "other-ornament")))
+    if ((in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
+         in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
+         in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") || in.is("schleifer") ||
+         in.is("tremolo") || in.is("haydn") || in.is("other-ornament")))
     {
-        out.setChoice(parseOrnamentsGroupChoice(el, cursor, context));
+        out.setChoice(parseOrnamentsGroupChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "trill-mark");
+        throwMissingElement(in, "trill-mark");
     }
-    while (cursorIs(cursor, "accidental-mark"))
+    while (in.is("accidental-mark"))
     {
-        out.addAccidentalMark(parseAccidentalMark(cursor, context));
-        cursor = nextElement(cursor);
+        out.addAccidentalMark(parseAccidentalMark(in, context));
+        in.next();
     }
     return out;
 }

@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class OtherListening final
     std::string m_value{};
 };
 
-OtherListening parseOtherListening(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+OtherListening parseOtherListening(Cursor &in, const ParseContext &context);
 
-void parseOtherListeningContent(OtherListening &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag);
 

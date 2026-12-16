@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoiceGroupChoiceGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,21 @@ void MetronomeChoiceGroupChoiceGroup::setBeatUnitTied(std::vector<BeatUnitTied> 
     m_beatUnitTied = std::move(value);
 }
 
-MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor,
-                                                                     const ParseContext &context)
+MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in, const ParseContext &context)
 {
     MetronomeChoiceGroupChoiceGroup out;
-    if (cursor && (cursorIs(cursor, "beat-unit")))
+    if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(el, cursor, context));
+        out.setBeatUnit(parseBeatUnitGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "beat-unit");
+        throwMissingElement(in, "beat-unit");
     }
-    while (cursorIs(cursor, "beat-unit-tied"))
+    while (in.is("beat-unit-tied"))
     {
-        out.addBeatUnitTied(parseBeatUnitTied(cursor, context));
-        cursor = nextElement(cursor);
+        out.addBeatUnitTied(parseBeatUnitTied(in, context));
+        in.next();
     }
     return out;
 }

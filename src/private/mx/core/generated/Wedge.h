@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -73,9 +69,12 @@ class Wedge final
     WedgeType m_type{};
 };
 
-Wedge parseWedge(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Wedge parseWedge(Cursor &in, const ParseContext &context);
 
-void parseWedgeContent(Wedge &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseWedgeContent(Wedge &out, Cursor &in, const ParseContext &context);
 
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag);
 

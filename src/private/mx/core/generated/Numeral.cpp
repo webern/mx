@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Numeral.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,52 +43,52 @@ void Numeral::setNumeralKey(std::optional<NumeralKey> value)
     m_numeralKey = std::move(value);
 }
 
-Numeral parseNumeral(mx::xml::Node el, const ParseContext &context)
+Numeral parseNumeral(Cursor &in, const ParseContext &context)
 {
     Numeral out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseNumeralContent(out, el, context);
+    parseNumeralContent(out, in, context);
     return out;
 }
 
-void parseNumeralContent(Numeral &out, mx::xml::Node el, const ParseContext &context)
+void parseNumeralContent(Numeral &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "numeral-root"))
+    in.descend();
+    if (in.is("numeral-root"))
     {
-        out.setNumeralRoot(parseNumeralRoot(cursor, context));
-        cursor = nextElement(cursor);
+        out.setNumeralRoot(parseNumeralRoot(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "numeral-root");
+        throwMissingOrMisplaced(in, "numeral-root");
     }
-    if (cursorIs(cursor, "numeral-alter"))
+    if (in.is("numeral-alter"))
     {
-        out.setNumeralAlter(parseHarmonyAlter(cursor, context));
-        cursor = nextElement(cursor);
+        out.setNumeralAlter(parseHarmonyAlter(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "numeral-key"))
+    if (in.is("numeral-key"))
     {
-        out.setNumeralKey(parseNumeralKey(cursor, context));
-        cursor = nextElement(cursor);
+        out.setNumeralKey(parseNumeralKey(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "numeral-root") || cursorIs(cursor, "numeral-alter") || cursorIs(cursor, "numeral-key"))
+        if (in.is("numeral-root") || in.is("numeral-alter") || in.is("numeral-key"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNumeral(const Numeral &v, Emitter &out, const char *tag)

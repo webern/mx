@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricSyllableGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,21 +33,21 @@ void LyricSyllableGroup::setText(TextElementData value)
     m_text = std::move(value);
 }
 
-LyricSyllableGroup parseLyricSyllableGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &context)
 {
     LyricSyllableGroup out;
-    if (cursor && (cursorIs(cursor, "elision")))
+    if ((in.is("elision")))
     {
-        out.setElisionSyllabicGroup(parseElisionSyllabicGroup(el, cursor, context));
+        out.setElisionSyllabicGroup(parseElisionSyllabicGroup(in, context));
     }
-    if (cursorIs(cursor, "text"))
+    if (in.is("text"))
     {
-        out.setText(parseTextElementData(cursor, context));
-        cursor = nextElement(cursor);
+        out.setText(parseTextElementData(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "text");
+        throwMissingOrMisplaced(in, "text");
     }
     return out;
 }

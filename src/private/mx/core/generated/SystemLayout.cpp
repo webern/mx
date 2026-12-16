@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemLayout.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,54 +53,54 @@ void SystemLayout::setSystemDividers(BoxedOptional<SystemDividers> value)
     m_systemDividers = std::move(value);
 }
 
-SystemLayout parseSystemLayout(mx::xml::Node el, const ParseContext &context)
+SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
 {
     SystemLayout out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseSystemLayoutContent(out, el, context);
+    parseSystemLayoutContent(out, in, context);
     return out;
 }
 
-void parseSystemLayoutContent(SystemLayout &out, mx::xml::Node el, const ParseContext &context)
+void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "system-margins"))
+    in.descend();
+    if (in.is("system-margins"))
     {
-        out.setSystemMargins(parseSystemMargins(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSystemMargins(parseSystemMargins(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "system-distance"))
+    if (in.is("system-distance"))
     {
-        out.setSystemDistance(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "top-system-distance"))
+    if (in.is("top-system-distance"))
     {
-        out.setTopSystemDistance(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTopSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "system-dividers"))
+    if (in.is("system-dividers"))
     {
-        out.setSystemDividers(parseSystemDividers(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSystemDividers(parseSystemDividers(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "system-margins") || cursorIs(cursor, "system-distance") ||
-            cursorIs(cursor, "top-system-distance") || cursorIs(cursor, "system-dividers"))
+        if (in.is("system-margins") || in.is("system-distance") || in.is("top-system-distance") ||
+            in.is("system-dividers"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)

@@ -4,60 +4,14 @@
 
 #include "mx/core/Xml.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
-#include "mx/core/Lexical.h"
 
 #include <utility>
 
 namespace mx::core
 {
-
-xml::Node firstElement(xml::Node parent)
-{
-    for (xml::Node n = parent.firstChild(); n; n = n.nextSibling())
-    {
-        if (n.type() == xml::NodeType::element)
-        {
-            return n;
-        }
-    }
-    return {};
-}
-
-xml::Node nextElement(xml::Node node)
-{
-    for (xml::Node n = node.nextSibling(); n; n = n.nextSibling())
-    {
-        if (n.type() == xml::NodeType::element)
-        {
-            return n;
-        }
-    }
-    return {};
-}
-
-xml::Node previousElement(xml::Node node)
-{
-    for (xml::Node n = node.previousSibling(); n; n = n.previousSibling())
-    {
-        if (n.type() == xml::NodeType::element)
-        {
-            return n;
-        }
-    }
-    return {};
-}
-
-bool cursorIs(xml::Node node, std::string_view name)
-{
-    return node && std::string_view{node.name()} == name;
-}
-
-const char *childText(xml::Node el)
-{
-    return el.text();
-}
 
 bool isNamespaceDecl(std::string_view attribute_name)
 {
@@ -148,41 +102,12 @@ void setText(Emitter &out, std::string_view text)
     out.text(text);
 }
 
-std::string nodePath(xml::Node node)
+[[noreturn]] void throwUnknownElement(const Cursor &in)
 {
-    std::string path;
-    for (xml::Node n = node; n && n.type() == xml::NodeType::element; n = n.parent())
-    {
-        std::string segment = "/";
-        segment += n.name();
-        const xml::Node parent = n.parent();
-        const bool isRoot = !parent || parent.type() != xml::NodeType::element;
-        if (!isRoot)
-        {
-            int index = 1;
-            for (xml::Node s = previousElement(n); s; s = previousElement(s))
-            {
-                if (cursorIs(s, n.name()))
-                {
-                    ++index;
-                }
-            }
-            segment += "[";
-            segment += formatInt(index);
-            segment += "]";
-        }
-        path.insert(0, segment);
-    }
-    return path.empty() ? "/" : path;
+    throw ParseError{Error{ErrorCode::unknownElement, in.path(), "unknown element <" + std::string{in.name()} + ">"}};
 }
 
-[[noreturn]] void throwUnknownElement(xml::Node el)
-{
-    throw ParseError{
-        Error{ErrorCode::unknownElement, nodePath(el), std::string{"unknown element <"} + el.name() + ">"}};
-}
-
-[[noreturn]] void throwMisplacedElement(xml::Node el)
+[[noreturn]] void throwMisplacedElement(const Cursor &in)
 {
     // The parent's schema allows this element name, so the problem is where it sits. Either it is
     // truly out of order, or an earlier element picked a form of the parent that does not include
@@ -190,68 +115,72 @@ std::string nodePath(xml::Node node)
     // message names the element before it to help the reader see what ruled it out. That is the
     // element before it in the document, which may be one the parser skipped, such as a <tie>
     // dropped from a note.
-    const std::string name = el.name();
-    const std::string parent = el.parent().name();
+    const std::string name{in.name()};
+    const std::string parent{in.parentName()};
+    const std::string previous{in.previousName()};
     std::string message = "element <" + name + "> ";
-    const xml::Node previous = previousElement(el);
-    if (!previous)
+    if (previous.empty())
     {
         message +=
             "cannot come first in <" + parent + ">; <" + parent + "> allows <" + name + "> elsewhere, but not here";
     }
-    else if (std::string_view{previous.name()} == name)
+    else if (previous == name)
     {
         message += "cannot follow another <" + name + "> in <" + parent + ">; <" + parent +
                    "> does not allow another <" + name + "> here";
     }
     else
     {
-        message += std::string{"cannot come after <"} + previous.name() + "> in <" + parent + ">; <" + parent +
-                   "> allows <" + name + "> elsewhere, but not here given the elements before it";
+        message += "cannot come after <" + previous + "> in <" + parent + ">; <" + parent + "> allows <" + name +
+                   "> elsewhere, but not here given the elements before it";
     }
-    throw ParseError{Error{ErrorCode::wrongElementOrder, nodePath(el), std::move(message)}};
+    throw ParseError{Error{ErrorCode::wrongElementOrder, in.path(), std::move(message)}};
 }
 
-[[noreturn]] void throwUnknownAttribute(xml::Node el, const char *attribute_name)
+[[noreturn]] void throwUnknownAttribute(const Cursor &in, std::string_view attribute_name)
 {
-    throw ParseError{Error{ErrorCode::unknownAttribute, nodePath(el),
-                           std::string{"unknown attribute \""} + attribute_name + "\" on <" + el.name() + ">"}};
+    throw ParseError{
+        Error{ErrorCode::unknownAttribute, in.path(),
+              "unknown attribute \"" + std::string{attribute_name} + "\" on <" + std::string{in.name()} + ">"}};
 }
 
-[[noreturn]] void throwMissingElement(xml::Node parent, const char *missing)
+[[noreturn]] void throwMissingAttribute(const Cursor &in, const char *attribute_name)
 {
-    throw ParseError{Error{ErrorCode::missingRequiredElement, nodePath(parent),
-                           std::string{"missing required element <"} + missing + "> in <" + parent.name() + ">"}};
+    throw ParseError{Error{ErrorCode::missingRequiredAttribute, in.path(),
+                           std::string{"missing required attribute \""} + attribute_name + "\" on <" +
+                               std::string{in.name()} + ">"}};
 }
 
-[[noreturn]] void throwMissingOrMisplaced(xml::Node parent, xml::Node cursor, const char *missing)
+[[noreturn]] void throwTooManyElements(const Cursor &in)
 {
-    for (xml::Node n = cursor; n; n = n.nextSibling())
+    throw ParseError{
+        Error{ErrorCode::tooManyElements, in.path(), "too many <" + std::string{in.name()} + "> elements"}};
+}
+
+[[noreturn]] void throwMissingElement(const Cursor &in, const char *missing)
+{
+    throw ParseError{
+        Error{ErrorCode::missingRequiredElement, in.parentPath(),
+              std::string{"missing required element <"} + missing + "> in <" + std::string{in.parentName()} + ">"}};
+}
+
+[[noreturn]] void throwMissingOrMisplaced(Cursor &in, const char *missing)
+{
+    const std::string found{in.name()};
+    while (in.atElement())
     {
-        if (n.type() == xml::NodeType::element && std::string_view{n.name()} == missing)
+        in.next();
+        if (in.is(missing))
         {
             // The required element is here, but later than the parser expected it. The message
             // names what the parser found where it expected the missing element; the path points
             // at the missing element.
-            throw ParseError{Error{ErrorCode::wrongElementOrder, nodePath(n),
-                                   std::string{"expected <"} + missing + "> in <" + parent.name() + "> but found <" +
-                                       cursor.name() + ">; <" + missing + "> appears later"}};
+            throw ParseError{Error{ErrorCode::wrongElementOrder, in.path(),
+                                   std::string{"expected <"} + missing + "> in <" + std::string{in.parentName()} +
+                                       "> but found <" + found + ">; <" + missing + "> appears later"}};
         }
     }
-    throwMissingElement(parent, missing);
-}
-
-[[noreturn]] void throwMissingAttribute(xml::Node el, const char *attribute_name)
-{
-    throw ParseError{
-        Error{ErrorCode::missingRequiredAttribute, nodePath(el),
-              std::string{"missing required attribute \""} + attribute_name + "\" on <" + el.name() + ">"}};
-}
-
-[[noreturn]] void throwTooManyElements(xml::Node el)
-{
-    throw ParseError{
-        Error{ErrorCode::tooManyElements, nodePath(el), std::string{"too many <"} + el.name() + "> elements"}};
+    throwMissingElement(in, missing);
 }
 
 } // namespace mx::core

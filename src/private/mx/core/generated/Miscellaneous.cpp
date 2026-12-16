@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Miscellaneous.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,38 +28,38 @@ void Miscellaneous::setMiscellaneousField(std::vector<MiscellaneousField> value)
     m_miscellaneousField = std::move(value);
 }
 
-Miscellaneous parseMiscellaneous(mx::xml::Node el, const ParseContext &context)
+Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
 {
     Miscellaneous out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseMiscellaneousContent(out, el, context);
+    parseMiscellaneousContent(out, in, context);
     return out;
 }
 
-void parseMiscellaneousContent(Miscellaneous &out, mx::xml::Node el, const ParseContext &context)
+void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "miscellaneous-field"))
+    in.descend();
+    while (in.is("miscellaneous-field"))
     {
-        out.addMiscellaneousField(parseMiscellaneousField(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMiscellaneousField(parseMiscellaneousField(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "miscellaneous-field"))
+        if (in.is("miscellaneous-field"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TypedText.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void TypedText::setValue(std::string value)
     m_value = std::move(value);
 }
 
-TypedText parseTypedText(mx::xml::Node el, const ParseContext &context)
+TypedText parseTypedText(Cursor &in, const ParseContext &context)
 {
     TypedText out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
-            out.setType(std::string{a.value()});
+            out.setType(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseTypedTextContent(out, el, context);
+    parseTypedTextContent(out, in, context);
     return out;
 }
 
-void parseTypedTextContent(TypedText &out, mx::xml::Node el, const ParseContext &context)
+void parseTypedTextContent(TypedText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag)

@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class Play final
     std::vector<PlayChoice> m_choice;
 };
 
-Play parsePlay(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Play parsePlay(Cursor &in, const ParseContext &context);
 
-void parsePlayContent(Play &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePlayContent(Play &out, Cursor &in, const ParseContext &context);
 
 void serializePlay(const Play &v, Emitter &out, const char *tag);
 

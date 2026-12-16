@@ -10,6 +10,7 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/OneOrMore.h"
@@ -27,8 +28,6 @@
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/Pitch.h"
 #include "mx/core/generated/Step.h"
-
-#include "mx/xml/Xml.h"
 
 #include <optional>
 #include <sstream>
@@ -53,11 +52,11 @@ inline std::string shapeTestToXml(const Pitch &p)
 
 inline ErrorCode shapeTestParsePitchExpectingError(const char *xml)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString(xml));
+    Cursor in{ParseContext{}};
+    CHECK(in.openString(xml));
     try
     {
-        parsePitch(doc.documentElement(), ParseContext{});
+        parsePitch(in, in.context());
     }
     catch (const ParseError &e)
     {
@@ -281,12 +280,13 @@ TEST(BoxedChoiceValueSemantics, Shapes)
 TEST(MisplacedFirstElementMessage, Shapes)
 {
     // With no element before it, the message says the element cannot come first.
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString("<pitch><octave>4</octave></pitch>"));
+    Cursor in{ParseContext{}};
+    REQUIRE(in.openString("<pitch><octave>4</octave></pitch>"));
+    in.descend();
     std::string message;
     try
     {
-        throwMisplacedElement(firstElement(doc.documentElement()));
+        throwMisplacedElement(in);
     }
     catch (const ParseError &e)
     {
@@ -315,9 +315,9 @@ TEST(StrictStructureParse, Shapes)
     CHECK(shapeTestParsePitchExpectingError("<pitch><step>C</step><step>D</step><octave>4</octave></pitch>") ==
           ErrorCode::wrongElementOrder);
     // A round trip of valid input parses cleanly (values lenient).
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<pitch><step>G</step><alter>-1</alter><octave>11</octave></pitch>"));
-    const Pitch p = parsePitch(doc.documentElement(), ParseContext{});
+    Cursor in{ParseContext{}};
+    CHECK(in.openString("<pitch><step>G</step><alter>-1</alter><octave>11</octave></pitch>"));
+    const Pitch p = parsePitch(in, in.context());
     CHECK(p.step() == Step::g());
     CHECK_EQUAL(9, p.octave().value()); // out-of-range value clamps
 }

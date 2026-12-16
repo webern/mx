@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/InstrumentChange.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,52 +33,50 @@ void InstrumentChange::setVirtualInstrumentData(VirtualInstrumentDataGroup value
     m_virtualInstrumentData = std::move(value);
 }
 
-InstrumentChange parseInstrumentChange(mx::xml::Node el, const ParseContext &context)
+InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
 {
     InstrumentChange out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseInstrumentChangeContent(out, el, context);
+    parseInstrumentChangeContent(out, in, context);
     return out;
 }
 
-void parseInstrumentChangeContent(InstrumentChange &out, mx::xml::Node el, const ParseContext &context)
+void parseInstrumentChangeContent(InstrumentChange &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "instrument-sound") || cursorIs(cursor, "solo") || cursorIs(cursor, "ensemble") ||
-                   cursorIs(cursor, "virtual-instrument")))
+    in.descend();
+    if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))
     {
-        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(el, cursor, context));
+        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "instrument-sound") || cursorIs(cursor, "solo") || cursorIs(cursor, "ensemble") ||
-            cursorIs(cursor, "virtual-instrument"))
+        if (in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag)

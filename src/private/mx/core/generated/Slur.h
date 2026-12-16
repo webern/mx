@@ -18,14 +18,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -83,9 +79,12 @@ class Slur final
     StartStopContinue m_type{};
 };
 
-Slur parseSlur(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Slur parseSlur(Cursor &in, const ParseContext &context);
 
-void parseSlurContent(Slur &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSlurContent(Slur &out, Cursor &in, const ParseContext &context);
 
 void serializeSlur(const Slur &v, Emitter &out, const char *tag);
 

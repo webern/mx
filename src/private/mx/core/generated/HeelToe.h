@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -34,7 +30,9 @@ class HeelToe : public EmptyPlacement
     std::optional<YesNo> m_substitution;
 };
 
-HeelToe parseHeelToe(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+HeelToe parseHeelToe(Cursor &in, const ParseContext &context);
 
 void serializeHeelToe(const HeelToe &v, Emitter &out, const char *tag);
 

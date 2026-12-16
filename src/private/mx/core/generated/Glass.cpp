@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Glass.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Glass::setValue(GlassValue value)
     m_value = std::move(value);
 }
 
-Glass parseGlass(mx::xml::Node el, const ParseContext &context)
+Glass parseGlass(Cursor &in, const ParseContext &context)
 {
     Glass out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "smufl")
+        if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseGlassContent(out, el, context);
+    parseGlassContent(out, in, context);
     return out;
 }
 
-void parseGlassContent(Glass &out, mx::xml::Node el, const ParseContext &context)
+void parseGlassContent(Glass &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<GlassValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<GlassValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGlass(const Glass &v, Emitter &out, const char *tag)

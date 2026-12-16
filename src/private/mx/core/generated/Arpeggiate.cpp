@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Arpeggiate.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -155,73 +156,74 @@ void Arpeggiate::setID(std::optional<Token> value)
     m_attributes.set(ArpeggiateAttr::id, std::move(value));
 }
 
-Arpeggiate parseArpeggiate(mx::xml::Node el, const ParseContext &context)
+Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
 {
     Arpeggiate out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "direction")
+        else if (a.name == "direction")
         {
-            out.setDirection(parseValue<UpDown>(a.value(), context, el, "direction"));
+            out.setDirection(parseValue<UpDown>(a.value, context, in, "direction"));
         }
-        else if (aname == "unbroken")
+        else if (a.name == "unbroken")
         {
-            out.setUnbroken(parseValue<YesNo>(a.value(), context, el, "unbroken"));
+            out.setUnbroken(parseValue<YesNo>(a.value, context, in, "unbroken"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseArpeggiateContent(out, el, context);
+    parseArpeggiateContent(out, in, context);
     return out;
 }
 
-void parseArpeggiateContent(Arpeggiate &out, mx::xml::Node el, const ParseContext &context)
+void parseArpeggiateContent(Arpeggiate &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag)

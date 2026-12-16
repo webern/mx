@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AllMarginsGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,34 +43,34 @@ void AllMarginsGroup::setBottomMargin(Tenths value)
     m_bottomMargin = std::move(value);
 }
 
-AllMarginsGroup parseAllMarginsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
 {
     AllMarginsGroup out;
-    if (cursor && (cursorIs(cursor, "left-margin")))
+    if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(el, cursor, context));
+        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "left-margin");
+        throwMissingElement(in, "left-margin");
     }
-    if (cursorIs(cursor, "top-margin"))
+    if (in.is("top-margin"))
     {
-        out.setTopMargin(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
-    }
-    else
-    {
-        throwMissingOrMisplaced(el, cursor, "top-margin");
-    }
-    if (cursorIs(cursor, "bottom-margin"))
-    {
-        out.setBottomMargin(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTopMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "bottom-margin");
+        throwMissingOrMisplaced(in, "top-margin");
+    }
+    if (in.is("bottom-margin"))
+    {
+        out.setBottomMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
+    }
+    else
+    {
+        throwMissingOrMisplaced(in, "bottom-margin");
     }
     return out;
 }

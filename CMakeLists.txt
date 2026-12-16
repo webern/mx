@@ -49,21 +49,22 @@ endif()
 #             pugixml adapter then includes "pugixml.hpp" and uses the pugi
 #             namespace.
 #   custom    a backend the consumer wrote: MX_XML_BACKEND_HEADER is the
-#             include path of a header that defines mx::xml::Backend, which
-#             reads, and mx::xml::Writer, which writes. They satisfy the
-#             XmlBackend and XmlWriter concepts (src/private/mx/xml/Concept.h).
+#             include path of a header that defines mx::xml::Reader,
+#             mx::xml::Writer and mx::xml::Backend. They satisfy the XmlReader,
+#             XmlWriter and XmlBackend concepts
+#             (src/private/mx/xml/Concept.h).
 #             MX_XML_BACKEND_TARGET is the CMake target that carries that
 #             header's include directory, its sources and the XML library it
 #             links. mx's pugixml adapter is not compiled.
 # In every mode the test binaries link mxpugi for their own DOM work and hand
 # mx::core XML text, so they work whichever backend mx::core uses.
 set(MX_XML_BACKEND "vendored" CACHE STRING
-    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Backend and mx::xml::Writer, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
+    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Reader, mx::xml::Writer and mx::xml::Backend, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
 set_property(CACHE MX_XML_BACKEND PROPERTY STRINGS vendored pugixml custom)
 set(MX_PUGIXML_TARGET "pugixml" CACHE STRING
     "MX_XML_BACKEND=pugixml: the CMake target of your pugixml (upstream pugixml's CMake defines `pugixml`).")
 set(MX_XML_BACKEND_HEADER "" CACHE STRING
-    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Backend and mx::xml::Writer, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
+    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Reader, mx::xml::Writer and mx::xml::Backend, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
 set(MX_XML_BACKEND_TARGET "" CACHE STRING
     "MX_XML_BACKEND=custom: the CMake target that provides that header's include directory, its sources and the XML library.")
 
@@ -131,13 +132,13 @@ if(NOT MX_XML_BACKEND STREQUAL "vendored")
 endif()
 
 # mx_core: the generated C++ typed model plus its hand-written runtime
-# (Decimal, Result, Error, Lexical, ParseContext, Token, NameToken, Language,
-# OneOrMore, AttributeSet, Xml) and the mx::xml seam (src/private/mx/xml: the
-# value handles in Xml.h, the backend concepts, and the pugixml adapter). The
-# generated per-type sources live in
-# src/private/mx/core/generated/
-# (their own directory, so generator-owned code is recognizable at a glance)
-# and arrive via sources.cmake (emitted by `python3 -m gen gen/cpp/config.toml`).
+# (Cursor, Emitter, Decimal, Result, Error, Lexical, ParseContext, Token,
+# NameToken, Language, OneOrMore, AttributeSet, Xml) and the mx::xml seam
+# (src/private/mx/xml: the backend concepts, the pugixml adapter, and the value
+# handles in Xml.h). The generated per-type sources live in
+# src/private/mx/core/generated/ (their own directory, so generator-owned code is
+# recognizable at a glance) and arrive via sources.cmake (emitted by
+# `python3 -m gen gen/cpp/config.toml`).
 set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Attribution.cpp
     ${PRIVATE_DIR}/mx/core/Attribution.h
@@ -146,6 +147,8 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/AttributeSlots.h
     ${PRIVATE_DIR}/mx/core/Box.h
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
+    ${PRIVATE_DIR}/mx/core/Cursor.cpp
+    ${PRIVATE_DIR}/mx/core/Cursor.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
     ${PRIVATE_DIR}/mx/core/Decimal.h
     ${PRIVATE_DIR}/mx/core/Diagnostic.h
@@ -217,7 +220,7 @@ target_include_directories(mx_core PUBLIC ${PRIVATE_DIR})
 target_compile_features(mx_core PUBLIC cxx_std_20)
 
 # The backend chosen above. The link and the definitions are PUBLIC because
-# mx::core's headers include mx/xml/Xml.h, so everything that compiles against
+# mx::core's headers include mx/xml/Backend.h, so everything that compiles against
 # mx_core (the mx library, the tests, a consumer) has to see the same backend.
 if(MX_XML_BACKEND STREQUAL "vendored")
     target_link_libraries(mx_core PUBLIC mxpugi)

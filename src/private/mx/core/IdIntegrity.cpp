@@ -4,15 +4,9 @@
 
 #include "mx/core/IdIntegrity.h"
 
-#include "mx/core/Lexical.h"
-#include "mx/core/Token.h"
-#include "mx/core/Xml.h"
-
-#include <map>
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include <utility>
 
 namespace mx::core
 {
@@ -106,12 +100,10 @@ const IdAttribute kIdAttributes[] = {
     {"wait", "player", kIdRefers, "player"},
 };
 
-using IdDefinitions = std::map<std::string, xml::Node>;
-
 // An element name is enough to classify: no MusicXML element declares an
 // identity attribute one way in one place and the other way somewhere else.
 // IdSchemaDriftTest checks that against the schema.
-const IdAttribute *classifyIdAttribute(const char *elementName)
+const IdAttribute *classifyIdAttribute(std::string_view elementName)
 {
     static const std::unordered_map<std::string_view, const IdAttribute *> byName = [] {
         std::unordered_map<std::string_view, const IdAttribute *> out;
@@ -121,7 +113,7 @@ const IdAttribute *classifyIdAttribute(const char *elementName)
         }
         return out;
     }();
-    const auto found = byName.find(std::string_view{elementName});
+    const auto found = byName.find(elementName);
     return found == byName.end() ? nullptr : found->second;
 }
 
@@ -145,83 +137,9 @@ std::string danglingIdMessage(const IdAttribute &reference, std::string_view val
     return message;
 }
 
-/// The value the parsed document will hold.
-std::string repairedIdValue(const char *text)
-{
-    return Token::parse(text).value();
-}
-
-/// Visits every element carrying an identity attribute, in document order.
-template <typename Fn> void forEachIdAttribute(xml::Node node, const Fn &fn)
-{
-    for (xml::Node child = node.firstChild(); child; child = child.nextSibling())
-    {
-        if (child.type() != xml::NodeType::element)
-        {
-            continue;
-        }
-        if (const IdAttribute *entry = classifyIdAttribute(child.name()))
-        {
-            if (xml::Attribute attribute = child.attribute(entry->attribute))
-            {
-                fn(child, attribute, *entry);
-            }
-        }
-        forEachIdAttribute(child, fn);
-    }
-}
-
-void reportDanglingIdReferences(xml::Node root, const IdDefinitions &definitions, const DiagnosticHandler &handler)
-{
-    forEachIdAttribute(root, [&](xml::Node el, xml::Attribute attribute, const IdAttribute &entry) {
-        if (entry.kind != IdAttributeKind::reference)
-        {
-            return;
-        }
-        const std::string value = repairedIdValue(attribute.value());
-        const auto found = definitions.find(value);
-        const char *foundElement = found == definitions.end() ? nullptr : found->second.name();
-        if (!foundElement || std::string_view{foundElement} != entry.target)
-        {
-            handler(Diagnostic{DiagnosticCode::danglingIdReference, nodePath(el),
-                               danglingIdMessage(entry, value, foundElement)});
-        }
-    });
-}
-
 std::span<const IdAttribute> idAttributes()
 {
     return std::span<const IdAttribute>{kIdAttributes};
-}
-
-void checkIds(const xml::Document &doc, const DiagnosticHandler &handler)
-{
-    if (!handler)
-    {
-        // Reading changes nothing, so there is nothing to do when nobody is
-        // listening.
-        return;
-    }
-
-    IdDefinitions definitions;
-    forEachIdAttribute(doc.root(), [&](xml::Node el, xml::Attribute attribute, const IdAttribute &entry) {
-        if (entry.kind != IdAttributeKind::definition)
-        {
-            return;
-        }
-        const auto [found, inserted] = definitions.emplace(repairedIdValue(attribute.value()), el);
-        if (!inserted)
-        {
-            std::string message = "duplicate ID \"";
-            message += found->first;
-            message += "\"; ";
-            message += nodePath(found->second);
-            message += " already uses it";
-            handler(Diagnostic{DiagnosticCode::duplicateId, nodePath(el), std::move(message)});
-        }
-    });
-
-    reportDanglingIdReferences(doc.root(), definitions, handler);
 }
 
 } // namespace mx::core

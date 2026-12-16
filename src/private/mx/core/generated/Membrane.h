@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -35,9 +31,12 @@ class Membrane final
     MembraneValue m_value{};
 };
 
-Membrane parseMembrane(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Membrane parseMembrane(Cursor &in, const ParseContext &context);
 
-void parseMembraneContent(Membrane &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMembraneContent(Membrane &out, Cursor &in, const ParseContext &context);
 
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag);
 

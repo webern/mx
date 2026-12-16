@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class KeyAccidental final
     AccidentalValue m_value{};
 };
 
-KeyAccidental parseKeyAccidental(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context);
 
-void parseKeyAccidentalContent(KeyAccidental &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseKeyAccidentalContent(KeyAccidental &out, Cursor &in, const ParseContext &context);
 
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag);
 

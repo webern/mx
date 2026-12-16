@@ -7,14 +7,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -31,9 +27,12 @@ class Timpani final
     std::optional<SmuflPictogramGlyphName> m_smufl;
 };
 
-Timpani parseTimpani(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Timpani parseTimpani(Cursor &in, const ParseContext &context);
 
-void parseTimpaniContent(Timpani &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTimpaniContent(Timpani &out, Cursor &in, const ParseContext &context);
 
 void serializeTimpani(const Timpani &v, Emitter &out, const char *tag);
 

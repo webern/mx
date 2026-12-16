@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Slash.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,58 +53,58 @@ void Slash::setSlash(BoxedOptional<SlashGroup> value)
     m_slash = std::move(value);
 }
 
-Slash parseSlash(mx::xml::Node el, const ParseContext &context)
+Slash parseSlash(Cursor &in, const ParseContext &context)
 {
     Slash out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "use-dots")
+        else if (a.name == "use-dots")
         {
-            out.setUseDots(parseValue<YesNo>(a.value(), context, el, "use-dots"));
+            out.setUseDots(parseValue<YesNo>(a.value, context, in, "use-dots"));
         }
-        else if (aname == "use-stems")
+        else if (a.name == "use-stems")
         {
-            out.setUseStems(parseValue<YesNo>(a.value(), context, el, "use-stems"));
+            out.setUseStems(parseValue<YesNo>(a.value, context, in, "use-stems"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseSlashContent(out, el, context);
+    parseSlashContent(out, in, context);
     return out;
 }
 
-void parseSlashContent(Slash &out, mx::xml::Node el, const ParseContext &context)
+void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "slash-type") || cursorIs(cursor, "except-voice")))
+    in.descend();
+    if ((in.is("slash-type") || in.is("except-voice")))
     {
-        out.setSlash(parseSlashGroup(el, cursor, context));
+        out.setSlash(parseSlashGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "slash-type") || cursorIs(cursor, "slash-dot") || cursorIs(cursor, "except-voice"))
+        if (in.is("slash-type") || in.is("slash-dot") || in.is("except-voice"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag)

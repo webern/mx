@@ -25,14 +25,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -100,9 +96,12 @@ class Dynamics final
     std::vector<DynamicsChoice> m_choice;
 };
 
-Dynamics parseDynamics(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Dynamics parseDynamics(Cursor &in, const ParseContext &context);
 
-void parseDynamicsContent(Dynamics &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDynamicsContent(Dynamics &out, Cursor &in, const ParseContext &context);
 
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag);
 

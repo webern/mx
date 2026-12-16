@@ -20,14 +20,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -79,9 +75,12 @@ class WavyLine final
     StartStopContinue m_type{};
 };
 
-WavyLine parseWavyLine(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+WavyLine parseWavyLine(Cursor &in, const ParseContext &context);
 
-void parseWavyLineContent(WavyLine &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseWavyLineContent(WavyLine &out, Cursor &in, const ParseContext &context);
 
 void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag);
 

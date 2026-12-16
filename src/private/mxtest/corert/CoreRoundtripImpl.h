@@ -49,9 +49,8 @@ enum class CoreRoundtripInput
 };
 
 // Run the per-file core roundtrip flow: load via mxpugi and check the
-// declared version; hand the input, in the form that inputMode says, to an
-// mx::xml::Document and mx::core::parse it; serialize back into an
-// mx::xml::Document and reload its text in mxpugi; normalize both the
+// declared version; parse the input with mx::core, in the form that inputMode
+// says; serialize it back to text and load that in mxpugi; normalize both the
 // actual and a fresh-loaded expected; apply fixups to the expected;
 // depth-first compare. Does not throw.
 CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath, CoreRoundtripInput inputMode);

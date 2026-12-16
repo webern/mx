@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AttributesChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,33 +28,33 @@ AttributesChoice AttributesChoice::forPart(std::vector<ForPart> value)
     return AttributesChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-AttributesChoice parseAttributesChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "transpose")))
+    if ((in.is("transpose")))
     {
         std::vector<Transpose> items;
-        while (cursor && (cursorIs(cursor, "transpose")))
+        while ((in.is("transpose")))
         {
-            items.push_back(parseTranspose(cursor, context));
-            cursor = nextElement(cursor);
+            items.push_back(parseTranspose(in, context));
+            in.next();
         }
         return AttributesChoice::transpose(std::move(items));
     }
-    if (cursor && (cursorIs(cursor, "for-part")))
+    if ((in.is("for-part")))
     {
         std::vector<ForPart> items;
-        while (cursor && (cursorIs(cursor, "for-part")))
+        while ((in.is("for-part")))
         {
-            items.push_back(parseForPart(cursor, context));
-            cursor = nextElement(cursor);
+            items.push_back(parseForPart(in, context));
+            in.next();
         }
         return AttributesChoice::forPart(std::move(items));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "transpose");
+    throwMissingElement(in, "transpose");
 }
 
 void serializeAttributesChoice(const AttributesChoice &v, Emitter &out)

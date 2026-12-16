@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonyChordGroupChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,32 +33,31 @@ HarmonyChordGroupChoice HarmonyChordGroupChoice::function(StyleText value)
     return HarmonyChordGroupChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-HarmonyChordGroupChoice parseHarmonyChordGroupChoice(mx::xml::Node el, mx::xml::Node &cursor,
-                                                     const ParseContext &context)
+HarmonyChordGroupChoice parseHarmonyChordGroupChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "root")))
+    if ((in.is("root")))
     {
-        Root value = parseRoot(cursor, context);
-        cursor = nextElement(cursor);
+        Root value = parseRoot(in, context);
+        in.next();
         return HarmonyChordGroupChoice::root(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "numeral")))
+    if ((in.is("numeral")))
     {
-        Numeral value = parseNumeral(cursor, context);
-        cursor = nextElement(cursor);
+        Numeral value = parseNumeral(in, context);
+        in.next();
         return HarmonyChordGroupChoice::numeral(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "function")))
+    if ((in.is("function")))
     {
-        StyleText value = parseStyleText(cursor, context);
-        cursor = nextElement(cursor);
+        StyleText value = parseStyleText(in, context);
+        in.next();
         return HarmonyChordGroupChoice::function(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "root");
+    throwMissingElement(in, "root");
 }
 
 void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, Emitter &out)

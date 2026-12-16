@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Interchangeable.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -57,58 +58,58 @@ void Interchangeable::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
     m_timeSignature = std::move(value);
 }
 
-Interchangeable parseInterchangeable(mx::xml::Node el, const ParseContext &context)
+Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
 {
     Interchangeable out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "symbol")
+        if (a.name == "symbol")
         {
-            out.setSymbol(parseValue<TimeSymbol>(a.value(), context, el, "symbol"));
+            out.setSymbol(parseValue<TimeSymbol>(a.value, context, in, "symbol"));
         }
-        else if (aname == "separator")
+        else if (a.name == "separator")
         {
-            out.setSeparator(parseValue<TimeSeparator>(a.value(), context, el, "separator"));
+            out.setSeparator(parseValue<TimeSeparator>(a.value, context, in, "separator"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseInterchangeableContent(out, el, context);
+    parseInterchangeableContent(out, in, context);
     return out;
 }
 
-void parseInterchangeableContent(Interchangeable &out, mx::xml::Node el, const ParseContext &context)
+void parseInterchangeableContent(Interchangeable &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "time-relation"))
+    in.descend();
+    if (in.is("time-relation"))
     {
-        out.setTimeRelation(parseValue<TimeRelation>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setTimeRelation(parseValue<TimeRelation>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (!(cursor && (cursorIs(cursor, "beats"))))
+    if (!((in.is("beats"))))
     {
-        throwMissingElement(el, "beats");
+        throwMissingElement(in, "beats");
     }
-    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(el, cursor, context)});
-    while (cursor && (cursorIs(cursor, "beats")))
+    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(in, context)});
+    while ((in.is("beats")))
     {
-        out.addTimeSignature(parseTimeSignatureGroup(el, cursor, context));
+        out.addTimeSignature(parseTimeSignatureGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "time-relation") || cursorIs(cursor, "beats") || cursorIs(cursor, "beat-type"))
+        if (in.is("time-relation") || in.is("beats") || in.is("beat-type"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag)

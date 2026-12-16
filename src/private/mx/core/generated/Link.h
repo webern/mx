@@ -15,14 +15,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class Link final
     std::string m_xlinkHref{};
 };
 
-Link parseLink(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Link parseLink(Cursor &in, const ParseContext &context);
 
-void parseLinkContent(Link &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseLinkContent(Link &out, Cursor &in, const ParseContext &context);
 
 void serializeLink(const Link &v, Emitter &out, const char *tag);
 

@@ -10,14 +10,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -42,7 +38,9 @@ class MetronomeTuplet : public TimeModification
     std::optional<ShowTuplet> m_showNumber;
 };
 
-MetronomeTuplet parseMetronomeTuplet(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context);
 
 void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char *tag);
 

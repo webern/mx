@@ -17,14 +17,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -73,9 +69,12 @@ class HammerOnPullOff final
     std::string m_value{};
 };
 
-HammerOnPullOff parseHammerOnPullOff(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context);
 
-void parseHammerOnPullOffContent(HammerOnPullOff &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHammerOnPullOffContent(HammerOnPullOff &out, Cursor &in, const ParseContext &context);
 
 void serializeHammerOnPullOff(const HammerOnPullOff &v, Emitter &out, const char *tag);
 

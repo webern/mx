@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Empty.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -9,30 +10,31 @@
 namespace mx::core
 {
 
-Empty parseEmpty(mx::xml::Node el, const ParseContext &context)
+Empty parseEmpty(Cursor &in, const ParseContext &context)
 {
     Empty out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseEmptyContent(out, el, context);
+    parseEmptyContent(out, in, context);
     return out;
 }
 
-void parseEmptyContent(Empty &out, mx::xml::Node el, const ParseContext &context)
+void parseEmptyContent(Empty &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeEmpty(const Empty &v, Emitter &out, const char *tag)

@@ -13,14 +13,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -61,9 +57,12 @@ class Image final
     std::string m_type{};
 };
 
-Image parseImage(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Image parseImage(Cursor &in, const ParseContext &context);
 
-void parseImageContent(Image &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseImageContent(Image &out, Cursor &in, const ParseContext &context);
 
 void serializeImage(const Image &v, Emitter &out, const char *tag);
 

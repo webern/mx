@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Pitched.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Pitched::setValue(PitchedValue value)
     m_value = std::move(value);
 }
 
-Pitched parsePitched(mx::xml::Node el, const ParseContext &context)
+Pitched parsePitched(Cursor &in, const ParseContext &context)
 {
     Pitched out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "smufl")
+        if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePitchedContent(out, el, context);
+    parsePitchedContent(out, in, context);
     return out;
 }
 
-void parsePitchedContent(Pitched &out, mx::xml::Node el, const ParseContext &context)
+void parsePitchedContent(Pitched &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<PitchedValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<PitchedValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePitched(const Pitched &v, Emitter &out, const char *tag)

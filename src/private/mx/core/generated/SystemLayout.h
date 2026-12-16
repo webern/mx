@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -62,9 +58,12 @@ class SystemLayout final
     BoxedOptional<SystemDividers> m_systemDividers;
 };
 
-SystemLayout parseSystemLayout(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context);
 
-void parseSystemLayoutContent(SystemLayout &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context);
 
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag);
 

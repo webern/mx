@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Backup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,46 +33,46 @@ void Backup::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-Backup parseBackup(mx::xml::Node el, const ParseContext &context)
+Backup parseBackup(Cursor &in, const ParseContext &context)
 {
     Backup out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseBackupContent(out, el, context);
+    parseBackupContent(out, in, context);
     return out;
 }
 
-void parseBackupContent(Backup &out, mx::xml::Node el, const ParseContext &context)
+void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "duration"))
+    in.descend();
+    if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "duration");
+        throwMissingOrMisplaced(in, "duration");
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "duration") || cursorIs(cursor, "footnote") || cursorIs(cursor, "level"))
+        if (in.is("duration") || in.is("footnote") || in.is("level"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBackup(const Backup &v, Emitter &out, const char *tag)

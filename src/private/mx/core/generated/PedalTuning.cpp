@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PedalTuning.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,51 +33,51 @@ void PedalTuning::setPedalAlter(Semitones value)
     m_pedalAlter = std::move(value);
 }
 
-PedalTuning parsePedalTuning(mx::xml::Node el, const ParseContext &context)
+PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)
 {
     PedalTuning out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePedalTuningContent(out, el, context);
+    parsePedalTuningContent(out, in, context);
     return out;
 }
 
-void parsePedalTuningContent(PedalTuning &out, mx::xml::Node el, const ParseContext &context)
+void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "pedal-step"))
+    in.descend();
+    if (in.is("pedal-step"))
     {
-        out.setPedalStep(parseValue<Step>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setPedalStep(parseValue<Step>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "pedal-step");
+        throwMissingOrMisplaced(in, "pedal-step");
     }
-    if (cursorIs(cursor, "pedal-alter"))
+    if (in.is("pedal-alter"))
     {
-        out.setPedalAlter(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setPedalAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "pedal-alter");
+        throwMissingOrMisplaced(in, "pedal-alter");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "pedal-step") || cursorIs(cursor, "pedal-alter"))
+        if (in.is("pedal-step") || in.is("pedal-alter"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag)

@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -59,9 +55,12 @@ class StyleText final
     std::string m_value{};
 };
 
-StyleText parseStyleText(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+StyleText parseStyleText(Cursor &in, const ParseContext &context);
 
-void parseStyleTextContent(StyleText &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseStyleTextContent(StyleText &out, Cursor &in, const ParseContext &context);
 
 void serializeStyleText(const StyleText &v, Emitter &out, const char *tag);
 

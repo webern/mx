@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class ScorePartwise final
     OneOrMore<PartwisePart> m_part;
 };
 
-ScorePartwise parseScorePartwise(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context);
 
-void parseScorePartwiseContent(ScorePartwise &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContext &context);
 
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrument.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,43 +33,43 @@ void VirtualInstrument::setVirtualName(std::optional<std::string> value)
     m_virtualName = std::move(value);
 }
 
-VirtualInstrument parseVirtualInstrument(mx::xml::Node el, const ParseContext &context)
+VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context)
 {
     VirtualInstrument out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseVirtualInstrumentContent(out, el, context);
+    parseVirtualInstrumentContent(out, in, context);
     return out;
 }
 
-void parseVirtualInstrumentContent(VirtualInstrument &out, mx::xml::Node el, const ParseContext &context)
+void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "virtual-library"))
+    in.descend();
+    if (in.is("virtual-library"))
     {
-        out.setVirtualLibrary(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setVirtualLibrary(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "virtual-name"))
+    if (in.is("virtual-name"))
     {
-        out.setVirtualName(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setVirtualName(std::string{in.text()});
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "virtual-library") || cursorIs(cursor, "virtual-name"))
+        if (in.is("virtual-library") || in.is("virtual-name"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag)

@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -50,9 +46,12 @@ class Bass final
     BoxedOptional<HarmonyAlter> m_bassAlter;
 };
 
-Bass parseBass(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Bass parseBass(Cursor &in, const ParseContext &context);
 
-void parseBassContent(Bass &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBassContent(Bass &out, Cursor &in, const ParseContext &context);
 
 void serializeBass(const Bass &v, Emitter &out, const char *tag);
 

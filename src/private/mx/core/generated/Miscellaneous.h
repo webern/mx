@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,12 @@ class Miscellaneous final
     std::vector<MiscellaneousField> m_miscellaneousField;
 };
 
-Miscellaneous parseMiscellaneous(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context);
 
-void parseMiscellaneousContent(Miscellaneous &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContext &context);
 
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag);
 

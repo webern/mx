@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Scordatura.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,51 +38,51 @@ void Scordatura::setAccord(OneOrMore<Accord> value)
     m_accord = std::move(value);
 }
 
-Scordatura parseScordatura(mx::xml::Node el, const ParseContext &context)
+Scordatura parseScordatura(Cursor &in, const ParseContext &context)
 {
     Scordatura out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseScordaturaContent(out, el, context);
+    parseScordaturaContent(out, in, context);
     return out;
 }
 
-void parseScordaturaContent(Scordatura &out, mx::xml::Node el, const ParseContext &context)
+void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!cursorIs(cursor, "accord"))
+    in.descend();
+    if (!in.is("accord"))
     {
-        throwMissingOrMisplaced(el, cursor, "accord");
+        throwMissingOrMisplaced(in, "accord");
     }
-    out.setAccord(OneOrMore<Accord>{parseAccord(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "accord"))
+    out.setAccord(OneOrMore<Accord>{parseAccord(in, context)});
+    in.next();
+    while (in.is("accord"))
     {
-        out.addAccord(parseAccord(cursor, context));
-        cursor = nextElement(cursor);
+        out.addAccord(parseAccord(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "accord"))
+        if (in.is("accord"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)

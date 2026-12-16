@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class Pitch final
     Octave m_octave{};
 };
 
-Pitch parsePitch(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Pitch parsePitch(Cursor &in, const ParseContext &context);
 
-void parsePitchContent(Pitch &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context);
 
 void serializePitch(const Pitch &v, Emitter &out, const char *tag);
 

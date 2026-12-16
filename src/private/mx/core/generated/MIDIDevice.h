@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class MIDIDevice final
     std::string m_value{};
 };
 
-MIDIDevice parseMIDIDevice(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context);
 
-void parseMIDIDeviceContent(MIDIDevice &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context);
 
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag);
 

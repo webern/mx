@@ -18,14 +18,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -82,9 +78,12 @@ class ScorePart final
     std::vector<ScorePartMIDIGroup> m_midiGroup;
 };
 
-ScorePart parseScorePart(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+ScorePart parseScorePart(Cursor &in, const ParseContext &context);
 
-void parseScorePartContent(ScorePart &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &context);
 
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag);
 

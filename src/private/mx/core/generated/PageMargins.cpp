@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageMargins.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,49 +33,48 @@ void PageMargins::setAllMargins(AllMarginsGroup value)
     m_allMargins = std::move(value);
 }
 
-PageMargins parsePageMargins(mx::xml::Node el, const ParseContext &context)
+PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
 {
     PageMargins out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
-            out.setType(parseValue<MarginType>(a.value(), context, el, "type"));
+            out.setType(parseValue<MarginType>(a.value, context, in, "type"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePageMarginsContent(out, el, context);
+    parsePageMarginsContent(out, in, context);
     return out;
 }
 
-void parsePageMarginsContent(PageMargins &out, mx::xml::Node el, const ParseContext &context)
+void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "left-margin")))
+    in.descend();
+    if ((in.is("left-margin")))
     {
-        out.setAllMargins(parseAllMarginsGroup(el, cursor, context));
+        out.setAllMargins(parseAllMarginsGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "left-margin");
+        throwMissingElement(in, "left-margin");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "left-margin") || cursorIs(cursor, "right-margin") || cursorIs(cursor, "top-margin") ||
-            cursorIs(cursor, "bottom-margin"))
+        if (in.is("left-margin") || in.is("right-margin") || in.is("top-margin") || in.is("bottom-margin"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)

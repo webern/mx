@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -64,9 +60,12 @@ class Caesura final
     CaesuraValue m_value{};
 };
 
-Caesura parseCaesura(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Caesura parseCaesura(Cursor &in, const ParseContext &context);
 
-void parseCaesuraContent(Caesura &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseCaesuraContent(Caesura &out, Cursor &in, const ParseContext &context);
 
 void serializeCaesura(const Caesura &v, Emitter &out, const char *tag);
 

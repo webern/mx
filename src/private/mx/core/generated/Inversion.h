@@ -15,14 +15,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -64,9 +60,12 @@ class Inversion final
     NonNegativeInteger m_value{};
 };
 
-Inversion parseInversion(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Inversion parseInversion(Cursor &in, const ParseContext &context);
 
-void parseInversionContent(Inversion &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseInversionContent(Inversion &out, Cursor &in, const ParseContext &context);
 
 void serializeInversion(const Inversion &v, Emitter &out, const char *tag);
 

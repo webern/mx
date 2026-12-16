@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Notations.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -57,62 +58,58 @@ void Notations::setChoice(std::vector<NotationsChoice> value)
     m_choice = std::move(value);
 }
 
-Notations parseNotations(mx::xml::Node el, const ParseContext &context)
+Notations parseNotations(Cursor &in, const ParseContext &context)
 {
     Notations out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-object")
+        if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNotationsContent(out, el, context);
+    parseNotationsContent(out, in, context);
     return out;
 }
 
-void parseNotationsContent(Notations &out, mx::xml::Node el, const ParseContext &context)
+void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    in.descend();
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    while (cursor &&
-           (cursorIs(cursor, "tied") || cursorIs(cursor, "slur") || cursorIs(cursor, "tuplet") ||
-            cursorIs(cursor, "glissando") || cursorIs(cursor, "slide") || cursorIs(cursor, "ornaments") ||
-            cursorIs(cursor, "technical") || cursorIs(cursor, "articulations") || cursorIs(cursor, "dynamics") ||
-            cursorIs(cursor, "fermata") || cursorIs(cursor, "arpeggiate") || cursorIs(cursor, "non-arpeggiate") ||
-            cursorIs(cursor, "accidental-mark") || cursorIs(cursor, "other-notation")))
+    while ((in.is("tied") || in.is("slur") || in.is("tuplet") || in.is("glissando") || in.is("slide") ||
+            in.is("ornaments") || in.is("technical") || in.is("articulations") || in.is("dynamics") ||
+            in.is("fermata") || in.is("arpeggiate") || in.is("non-arpeggiate") || in.is("accidental-mark") ||
+            in.is("other-notation")))
     {
-        out.addChoice(parseNotationsChoice(el, cursor, context));
+        out.addChoice(parseNotationsChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "tied") ||
-            cursorIs(cursor, "slur") || cursorIs(cursor, "tuplet") || cursorIs(cursor, "glissando") ||
-            cursorIs(cursor, "slide") || cursorIs(cursor, "ornaments") || cursorIs(cursor, "technical") ||
-            cursorIs(cursor, "articulations") || cursorIs(cursor, "dynamics") || cursorIs(cursor, "fermata") ||
-            cursorIs(cursor, "arpeggiate") || cursorIs(cursor, "non-arpeggiate") ||
-            cursorIs(cursor, "accidental-mark") || cursorIs(cursor, "other-notation"))
+        if (in.is("footnote") || in.is("level") || in.is("tied") || in.is("slur") || in.is("tuplet") ||
+            in.is("glissando") || in.is("slide") || in.is("ornaments") || in.is("technical") ||
+            in.is("articulations") || in.is("dynamics") || in.is("fermata") || in.is("arpeggiate") ||
+            in.is("non-arpeggiate") || in.is("accidental-mark") || in.is("other-notation"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNotations(const Notations &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffDetailsGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,22 @@ void StaffDetailsGroup::setLineDetail(std::vector<LineDetail> value)
     m_lineDetail = std::move(value);
 }
 
-StaffDetailsGroup parseStaffDetailsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context)
 {
     StaffDetailsGroup out;
-    if (cursorIs(cursor, "staff-lines"))
+    if (in.is("staff-lines"))
     {
-        out.setStaffLines(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaffLines(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "staff-lines");
+        throwMissingOrMisplaced(in, "staff-lines");
     }
-    while (cursorIs(cursor, "line-detail"))
+    while (in.is("line-detail"))
     {
-        out.addLineDetail(parseLineDetail(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLineDetail(parseLineDetail(in, context));
+        in.next();
     }
     return out;
 }

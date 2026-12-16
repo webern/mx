@@ -22,14 +22,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -90,9 +86,12 @@ class Slide final
     std::string m_value{};
 };
 
-Slide parseSlide(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Slide parseSlide(Cursor &in, const ParseContext &context);
 
-void parseSlideContent(Slide &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context);
 
 void serializeSlide(const Slide &v, Emitter &out, const char *tag);
 

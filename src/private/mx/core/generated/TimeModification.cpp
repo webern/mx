@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeModification.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,56 +43,55 @@ void TimeModification::setGroup(BoxedOptional<TimeModificationGroup> value)
     m_group = std::move(value);
 }
 
-TimeModification parseTimeModification(mx::xml::Node el, const ParseContext &context)
+TimeModification parseTimeModification(Cursor &in, const ParseContext &context)
 {
     TimeModification out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseTimeModificationContent(out, el, context);
+    parseTimeModificationContent(out, in, context);
     return out;
 }
 
-void parseTimeModificationContent(TimeModification &out, mx::xml::Node el, const ParseContext &context)
+void parseTimeModificationContent(TimeModification &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "actual-notes"))
+    in.descend();
+    if (in.is("actual-notes"))
     {
-        out.setActualNotes(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setActualNotes(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "actual-notes");
+        throwMissingOrMisplaced(in, "actual-notes");
     }
-    if (cursorIs(cursor, "normal-notes"))
+    if (in.is("normal-notes"))
     {
-        out.setNormalNotes(parseValue<NonNegativeInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setNormalNotes(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "normal-notes");
+        throwMissingOrMisplaced(in, "normal-notes");
     }
-    if (cursor && (cursorIs(cursor, "normal-type")))
+    if ((in.is("normal-type")))
     {
-        out.setGroup(parseTimeModificationGroup(el, cursor, context));
+        out.setGroup(parseTimeModificationGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "actual-notes") || cursorIs(cursor, "normal-notes") || cursorIs(cursor, "normal-type") ||
-            cursorIs(cursor, "normal-dot"))
+        if (in.is("actual-notes") || in.is("normal-notes") || in.is("normal-type") || in.is("normal-dot"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag)

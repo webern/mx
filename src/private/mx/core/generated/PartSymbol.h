@@ -12,14 +12,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -59,9 +55,12 @@ class PartSymbol final
     GroupSymbolValue m_value{};
 };
 
-PartSymbol parsePartSymbol(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context);
 
-void parsePartSymbolContent(PartSymbol &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context);
 
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag);
 

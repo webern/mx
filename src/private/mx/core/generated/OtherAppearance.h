@@ -5,14 +5,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -33,9 +29,12 @@ class OtherAppearance final
     std::string m_value{};
 };
 
-OtherAppearance parseOtherAppearance(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context);
 
-void parseOtherAppearanceContent(OtherAppearance &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseOtherAppearanceContent(OtherAppearance &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag);
 

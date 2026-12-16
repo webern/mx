@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -53,9 +49,12 @@ class ScoreInstrument final
     VirtualInstrumentDataGroup m_virtualInstrumentData{};
 };
 
-ScoreInstrument parseScoreInstrument(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context);
 
-void parseScoreInstrumentContent(ScoreInstrument &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseContext &context);
 
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag);
 

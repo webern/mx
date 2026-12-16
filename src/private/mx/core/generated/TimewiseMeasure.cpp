@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimewiseMeasure.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -115,77 +116,77 @@ void TimewiseMeasure::setPart(OneOrMore<TimewisePart> value)
     m_part = std::move(value);
 }
 
-TimewiseMeasure parseTimewiseMeasure(mx::xml::Node el, const ParseContext &context)
+TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
 {
     TimewiseMeasure out;
     bool seen_number = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(std::string{a.value()});
+            out.setNumber(std::string{a.value});
         }
-        else if (aname == "text")
+        else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value(), context, el, "text"));
+            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
         }
-        else if (aname == "implicit")
+        else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value(), context, el, "implicit"));
+            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
         }
-        else if (aname == "non-controlling")
+        else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value(), context, el, "non-controlling"));
+            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
-        else if (aname == "width")
+        else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value(), context, el, "width"));
+            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_number)
     {
-        throwMissingAttribute(el, "number");
+        throwMissingAttribute(in, "number");
     }
-    parseTimewiseMeasureContent(out, el, context);
+    parseTimewiseMeasureContent(out, in, context);
     return out;
 }
 
-void parseTimewiseMeasureContent(TimewiseMeasure &out, mx::xml::Node el, const ParseContext &context)
+void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!cursorIs(cursor, "part"))
+    in.descend();
+    if (!in.is("part"))
     {
-        throwMissingOrMisplaced(el, cursor, "part");
+        throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<TimewisePart>{parseTimewisePart(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "part"))
+    out.setPart(OneOrMore<TimewisePart>{parseTimewisePart(in, context)});
+    in.next();
+    while (in.is("part"))
     {
-        out.addPart(parseTimewisePart(cursor, context));
-        cursor = nextElement(cursor);
+        out.addPart(parseTimewisePart(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "part"))
+        if (in.is("part"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag)

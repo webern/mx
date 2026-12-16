@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartSymbol.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -126,60 +127,61 @@ void PartSymbol::setValue(GroupSymbolValue value)
     m_value = std::move(value);
 }
 
-PartSymbol parsePartSymbol(mx::xml::Node el, const ParseContext &context)
+PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
 {
     PartSymbol out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "top-staff")
+        if (a.name == "top-staff")
         {
-            out.setTopStaff(parseValue<StaffNumber>(a.value(), context, el, "top-staff"));
+            out.setTopStaff(parseValue<StaffNumber>(a.value, context, in, "top-staff"));
         }
-        else if (aname == "bottom-staff")
+        else if (a.name == "bottom-staff")
         {
-            out.setBottomStaff(parseValue<StaffNumber>(a.value(), context, el, "bottom-staff"));
+            out.setBottomStaff(parseValue<StaffNumber>(a.value, context, in, "bottom-staff"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePartSymbolContent(out, el, context);
+    parsePartSymbolContent(out, in, context);
     return out;
 }
 
-void parsePartSymbolContent(PartSymbol &out, mx::xml::Node el, const ParseContext &context)
+void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<GroupSymbolValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag)

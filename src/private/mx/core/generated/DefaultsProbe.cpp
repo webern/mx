@@ -2,10 +2,10 @@
 
 #include "mx/core/generated/DefaultsProbe.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/ParseContext.h"
-#include "mx/core/Xml.h"
 #include "mx/core/generated/Accidental.h"
 #include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/AccidentalText.h"
@@ -321,1578 +321,349 @@ namespace mx::core
 
 void roundTripDefaults()
 {
-    // Runs a serializer and loads the text it wrote into a tree, which is what
-    // the parsers read.
-    const auto reload = [](const auto &write) {
+    // Opens the text that `write` writes.
+    const auto open = [](Cursor &in, const auto &write) {
         std::ostringstream text;
         Emitter out{text, SerializeOptions{}, DiagnosticHandler{}};
         write(out);
         out.finish();
-        mx::xml::Document doc;
-        if (!doc.loadString(text.str()))
+        if (!in.openString(text.str()))
         {
             throw ParseError{Error{ErrorCode::invalidDocument, "/", "a default value did not serialize as XML"}};
         }
-        return doc;
     };
 
-    // A complex type writes its own element. A group only writes children, so
-    // it needs an element to write them into.
-    const auto writeElement = [&reload]<typename T>(void (*serialize)(const T &, Emitter &, const char *)) {
-        return reload([serialize](Emitter &out) { serialize(T{}, out, "probe"); });
+    // A complex type reads and writes a whole element. A group reads and writes
+    // only children, so it needs an element around them.
+    const auto element = [&open]<typename T>(void (*serialize)(const T &, Emitter &, const char *),
+                                             T (*parse)(Cursor &, const ParseContext &)) {
+        Cursor in{ParseContext{}};
+        open(in, [serialize](Emitter &out) { serialize(T{}, out, "probe"); });
+        parse(in, in.context());
     };
-    const auto writeGroup = [&reload]<typename T>(void (*serialize)(const T &, Emitter &)) {
-        return reload([serialize](Emitter &out) {
+    const auto group = [&open]<typename T>(void (*serialize)(const T &, Emitter &),
+                                           T (*parse)(Cursor &, const ParseContext &)) {
+        Cursor in{ParseContext{}};
+        open(in, [serialize](Emitter &out) {
             out.start("probe");
             serialize(T{}, out);
             out.end();
         });
+        in.descend();
+        // The default of some groups does not have any children.
+        if (in.atElement())
+        {
+            parse(in, in.context());
+        }
     };
 
-    {
-        const mx::xml::Document doc = writeElement(serializeAccidental);
-        parseAccidental(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAccidentalMark);
-        parseAccidentalMark(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAccidentalText);
-        parseAccidentalText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAccord);
-        parseAccord(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmpty);
-        parseEmpty(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAccordionRegistration);
-        parseAccordionRegistration(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDistance);
-        parseDistance(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGlyph);
-        parseGlyph(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLineWidth);
-        parseLineWidth(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNoteSize);
-        parseNoteSize(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherAppearance);
-        parseOtherAppearance(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAppearance);
-        parseAppearance(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeArpeggiate);
-        parseArpeggiate(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeArrow);
-        parseArrow(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBreathMark);
-        parseBreathMark(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeCaesura);
-        parseCaesura(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyLine);
-        parseEmptyLine(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyPlacement);
-        parseEmptyPlacement(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherPlacementText);
-        parseOtherPlacementText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStrongAccent);
-        parseStrongAccent(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeArticulations);
-        parseArticulations(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAssess);
-        parseAssess(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeClef);
-        parseClef(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDirective);
-        parseDirective(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartClef);
-        parsePartClef(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDouble);
-        parseDouble(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartTranspose);
-        parsePartTranspose(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeForPart);
-        parseForPart(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFormattedText);
-        parseFormattedText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeCancel);
-        parseCancel(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeKeyAccidental);
-        parseKeyAccidental(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeKeyOctave);
-        parseKeyOctave(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeKey);
-        parseKey(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLevel);
-        parseLevel(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBeatRepeat);
-        parseBeatRepeat(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMeasureRepeat);
-        parseMeasureRepeat(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMultipleRest);
-        parseMultipleRest(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSlash);
-        parseSlash(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMeasureStyle);
-        parseMeasureStyle(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartSymbol);
-        parsePartSymbol(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLineDetail);
-        parseLineDetail(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStaffSize);
-        parseStaffSize(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStaffTuning);
-        parseStaffTuning(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStaffDetails);
-        parseStaffDetails(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeInterchangeable);
-        parseInterchangeable(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTime);
-        parseTime(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTranspose);
-        parseTranspose(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeAttributes);
-        parseAttributes(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBackup);
-        parseBackup(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBarStyleColor);
-        parseBarStyleColor(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeCoda);
-        parseCoda(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEnding);
-        parseEnding(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFermata);
-        parseFermata(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeRepeat);
-        parseRepeat(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSegno);
-        parseSegno(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeWavyLine);
-        parseWavyLine(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBarline);
-        parseBarline(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBarre);
-        parseBarre(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBassStep);
-        parseBassStep(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarmonyAlter);
-        parseHarmonyAlter(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStyleText);
-        parseStyleText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBass);
-        parseBass(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBeam);
-        parseBeam(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBeatUnitTied);
-        parseBeatUnitTied(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBeater);
-        parseBeater(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePlacementText);
-        parsePlacementText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeRelease);
-        parseRelease(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBend);
-        parseBend(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBookmark);
-        parseBookmark(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeBracket);
-        parseBracket(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFormattedSymbolID);
-        parseFormattedSymbolID(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFormattedTextID);
-        parseFormattedTextID(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeImage);
-        parseImage(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLink);
-        parseLink(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeCredit);
-        parseCredit(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDashes);
-        parseDashes(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyFont);
-        parseEmptyFont(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLyricFont);
-        parseLyricFont(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLyricLanguage);
-        parseLyricLanguage(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePageMargins);
-        parsePageMargins(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePageLayout);
-        parsePageLayout(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScaling);
-        parseScaling(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStaffLayout);
-        parseStaffLayout(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyPrintObjectStyleAlign);
-        parseEmptyPrintObjectStyleAlign(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSystemDividers);
-        parseSystemDividers(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSystemMargins);
-        parseSystemMargins(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSystemLayout);
-        parseSystemLayout(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDefaults);
-        parseDefaults(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDegreeAlter);
-        parseDegreeAlter(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDegreeType);
-        parseDegreeType(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDegreeValue);
-        parseDegreeValue(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDegree);
-        parseDegree(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherText);
-        parseOtherText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDynamics);
-        parseDynamics(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyPrintStyleAlignID);
-        parseEmptyPrintStyleAlignID(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePedalTuning);
-        parsePedalTuning(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarpPedals);
-        parseHarpPedals(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetronomeBeam);
-        parseMetronomeBeam(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetronomeTied);
-        parseMetronomeTied(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTimeModification);
-        parseTimeModification(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetronomeTuplet);
-        parseMetronomeTuplet(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetronomeNote);
-        parseMetronomeNote(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePerMinute);
-        parsePerMinute(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetronome);
-        parseMetronome(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOctaveShift);
-        parseOctaveShift(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherDirection);
-        parseOtherDirection(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePedal);
-        parsePedal(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEffect);
-        parseEffect(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGlass);
-        parseGlass(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMembrane);
-        parseMembrane(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMetal);
-        parseMetal(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePitched);
-        parsePitched(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStick);
-        parseStick(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTimpani);
-        parseTimpani(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeWood);
-        parseWood(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePercussion);
-        parsePercussion(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePrincipalVoice);
-        parsePrincipalVoice(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScordatura);
-        parseScordatura(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStaffDivide);
-        parseStaffDivide(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStringMute);
-        parseStringMute(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeWedge);
-        parseWedge(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDirectionType);
-        parseDirectionType(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOffset);
-        parseOffset(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherListening);
-        parseOtherListening(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSync);
-        parseSync(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeListening);
-        parseListening(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeVirtualInstrument);
-        parseVirtualInstrument(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeInstrumentChange);
-        parseInstrumentChange(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMIDIDevice);
-        parseMIDIDevice(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMIDIInstrument);
-        parseMIDIInstrument(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherPlay);
-        parseOtherPlay(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePlay);
-        parsePlay(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSwing);
-        parseSwing(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSound);
-        parseSound(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeDirection);
-        parseDirection(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeElision);
-        parseElision(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyPlacementSmufl);
-        parseEmptyPlacementSmufl(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEmptyTrillSound);
-        parseEmptyTrillSound(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSupports);
-        parseSupports(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTypedText);
-        parseTypedText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeEncoding);
-        parseEncoding(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeExtend);
-        parseExtend(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFeature);
-        parseFeature(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFigure);
-        parseFigure(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFiguredBass);
-        parseFiguredBass(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFingering);
-        parseFingering(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFirstFret);
-        parseFirstFret(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeForward);
-        parseForward(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFret);
-        parseFret(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeString);
-        parseString(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFrameNote);
-        parseFrameNote(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeFrame);
-        parseFrame(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGlissando);
-        parseGlissando(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGrace);
-        parseGrace(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGroupBarline);
-        parseGroupBarline(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGroupName);
-        parseGroupName(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGroupSymbol);
-        parseGroupSymbol(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeGrouping);
-        parseGrouping(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHammerOnPullOff);
-        parseHammerOnPullOff(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHandbell);
-        parseHandbell(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarmonClosed);
-        parseHarmonClosed(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarmonMute);
-        parseHarmonMute(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarmonic);
-        parseHarmonic(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeInversion);
-        parseInversion(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeKind);
-        parseKind(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNumeralKey);
-        parseNumeralKey(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNumeralRoot);
-        parseNumeralRoot(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNumeral);
-        parseNumeral(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeRootStep);
-        parseRootStep(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeRoot);
-        parseRoot(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHarmony);
-        parseHarmony(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHeelToe);
-        parseHeelToe(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHoleClosed);
-        parseHoleClosed(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHole);
-        parseHole(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeHorizontalTurn);
-        parseHorizontalTurn(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMiscellaneousField);
-        parseMiscellaneousField(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMiscellaneous);
-        parseMiscellaneous(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeIdentification);
-        parseIdentification(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeInstrument);
-        parseInstrument(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeInstrumentLink);
-        parseInstrumentLink(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeWait);
-        parseWait(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeListen);
-        parseListen(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTextElementData);
-        parseTextElementData(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeLyric);
-        parseLyric(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMeasureLayout);
-        parseMeasureLayout(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMeasureNumbering);
-        parseMeasureNumbering(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeMordent);
-        parseMordent(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNameDisplay);
-        parseNameDisplay(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNonArpeggiate);
-        parseNonArpeggiate(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTremolo);
-        parseTremolo(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOrnaments);
-        parseOrnaments(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOtherNotation);
-        parseOtherNotation(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSlide);
-        parseSlide(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeSlur);
-        parseSlur(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTap);
-        parseTap(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTechnical);
-        parseTechnical(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTied);
-        parseTied(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTupletDot);
-        parseTupletDot(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTupletNumber);
-        parseTupletNumber(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTupletType);
-        parseTupletType(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTupletPortion);
-        parseTupletPortion(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTuplet);
-        parseTuplet(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNotations);
-        parseNotations(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNoteType);
-        parseNoteType(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNotehead);
-        parseNotehead(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNoteheadText);
-        parseNoteheadText(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePitch);
-        parsePitch(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeRest);
-        parseRest(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeStem);
-        parseStem(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTie);
-        parseTie(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeUnpitched);
-        parseUnpitched(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeNote);
-        parseNote(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeOpus);
-        parseOpus(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartGroup);
-        parsePartGroup(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartLink);
-        parsePartLink(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartName);
-        parsePartName(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePlayer);
-        parsePlayer(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScoreInstrument);
-        parseScoreInstrument(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScorePart);
-        parseScorePart(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartList);
-        parsePartList(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePrint);
-        parsePrint(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartwiseMeasure);
-        parsePartwiseMeasure(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializePartwisePart);
-        parsePartwisePart(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeWork);
-        parseWork(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScorePartwise);
-        parseScorePartwise(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTimewisePart);
-        parseTimewisePart(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeTimewiseMeasure);
-        parseTimewiseMeasure(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeElement(serializeScoreTimewise);
-        parseScoreTimewise(doc.documentElement(), ParseContext{});
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTuningGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTuningGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeClefGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseClefGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTransposeGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTransposeGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTraditionalKeyGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTraditionalKeyGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNonTraditionalKeyGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNonTraditionalKeyGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeSlashGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseSlashGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTimeSignatureGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTimeSignatureGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeEditorialGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseEditorialGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeBeatUnitGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseBeatUnitGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeAllMarginsGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseAllMarginsGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeLeftRightMarginsGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseLeftRightMarginsGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeLayoutGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseLayoutGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeVirtualInstrumentDataGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseVirtualInstrumentDataGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeEditorialVoiceDirectionGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseEditorialVoiceDirectionGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeEditorialVoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseEditorialVoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeHarmonyChordGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseHarmonyChordGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeDisplayStepOctaveGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseDisplayStepOctaveGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeFullNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseFullNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMusicDataChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMusicDataChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeScoreHeaderGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseScoreHeaderGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeArrowChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseArrowChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeArrowChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseArrowChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeArticulationsChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseArticulationsChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeKeyChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseKeyChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeSlashGroupGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseSlashGroupGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMeasureStyleChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMeasureStyleChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeStaffDetailsGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseStaffDetailsGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTimeChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTimeChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTimeChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTimeChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeAttributesChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseAttributesChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeBendChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseBendChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCreditChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCreditChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCreditChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCreditChoiceGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCreditChoiceGroupGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCreditChoiceGroupGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializePageLayoutGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parsePageLayoutGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeDynamicsChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseDynamicsChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTimeModificationGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTimeModificationGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoiceGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroupChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoiceGroupChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup2);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoiceGroup2(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup2Group);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseMetronomeChoiceGroup2Group(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializePercussionChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parsePercussionChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeDirectionTypeChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseDirectionTypeChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeDirectionTypeChoiceChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseDirectionTypeChoiceChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeListeningChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseListeningChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeVirtualInstrumentDataGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseVirtualInstrumentDataGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializePlayChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parsePlayChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeSwingChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseSwingChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeSwingChoiceGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseSwingChoiceGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeSoundGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseSoundGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeEncodingChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseEncodingChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeHarmonicChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseHarmonicChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeHarmonicChoice2);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseHarmonicChoice2(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeHarmonyChordGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseHarmonyChordGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeListenChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseListenChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeLyricChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseLyricChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeLyricTextGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseLyricTextGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeLyricSyllableGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseLyricSyllableGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeElisionSyllabicGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseElisionSyllabicGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNameDisplayChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNameDisplayChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeOrnamentsGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseOrnamentsGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeOrnamentsGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseOrnamentsGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeTechnicalChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseTechnicalChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNotationsChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNotationsChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNoteheadTextChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNoteheadTextChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNoteChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNoteChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeGraceNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseGraceNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeGraceNoteChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseGraceNoteChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeGraceNormalNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseGraceNormalNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeFullNoteGroupChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseFullNoteGroupChoice(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeGraceCueNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseGraceCueNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeCueNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseCueNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeNormalNoteGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseNormalNoteGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializeScorePartMIDIGroup);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parseScorePartMIDIGroup(el, cursor, ParseContext{});
-        }
-    }
-    {
-        const mx::xml::Document doc = writeGroup(serializePartListChoice);
-        const mx::xml::Node el = doc.documentElement();
-        if (mx::xml::Node cursor = firstElement(el))
-        {
-            parsePartListChoice(el, cursor, ParseContext{});
-        }
-    }
+    element(serializeAccidental, parseAccidental);
+    element(serializeAccidentalMark, parseAccidentalMark);
+    element(serializeAccidentalText, parseAccidentalText);
+    element(serializeAccord, parseAccord);
+    element(serializeEmpty, parseEmpty);
+    element(serializeAccordionRegistration, parseAccordionRegistration);
+    element(serializeDistance, parseDistance);
+    element(serializeGlyph, parseGlyph);
+    element(serializeLineWidth, parseLineWidth);
+    element(serializeNoteSize, parseNoteSize);
+    element(serializeOtherAppearance, parseOtherAppearance);
+    element(serializeAppearance, parseAppearance);
+    element(serializeArpeggiate, parseArpeggiate);
+    element(serializeArrow, parseArrow);
+    element(serializeBreathMark, parseBreathMark);
+    element(serializeCaesura, parseCaesura);
+    element(serializeEmptyLine, parseEmptyLine);
+    element(serializeEmptyPlacement, parseEmptyPlacement);
+    element(serializeOtherPlacementText, parseOtherPlacementText);
+    element(serializeStrongAccent, parseStrongAccent);
+    element(serializeArticulations, parseArticulations);
+    element(serializeAssess, parseAssess);
+    element(serializeClef, parseClef);
+    element(serializeDirective, parseDirective);
+    element(serializePartClef, parsePartClef);
+    element(serializeDouble, parseDouble);
+    element(serializePartTranspose, parsePartTranspose);
+    element(serializeForPart, parseForPart);
+    element(serializeFormattedText, parseFormattedText);
+    element(serializeCancel, parseCancel);
+    element(serializeKeyAccidental, parseKeyAccidental);
+    element(serializeKeyOctave, parseKeyOctave);
+    element(serializeKey, parseKey);
+    element(serializeLevel, parseLevel);
+    element(serializeBeatRepeat, parseBeatRepeat);
+    element(serializeMeasureRepeat, parseMeasureRepeat);
+    element(serializeMultipleRest, parseMultipleRest);
+    element(serializeSlash, parseSlash);
+    element(serializeMeasureStyle, parseMeasureStyle);
+    element(serializePartSymbol, parsePartSymbol);
+    element(serializeLineDetail, parseLineDetail);
+    element(serializeStaffSize, parseStaffSize);
+    element(serializeStaffTuning, parseStaffTuning);
+    element(serializeStaffDetails, parseStaffDetails);
+    element(serializeInterchangeable, parseInterchangeable);
+    element(serializeTime, parseTime);
+    element(serializeTranspose, parseTranspose);
+    element(serializeAttributes, parseAttributes);
+    element(serializeBackup, parseBackup);
+    element(serializeBarStyleColor, parseBarStyleColor);
+    element(serializeCoda, parseCoda);
+    element(serializeEnding, parseEnding);
+    element(serializeFermata, parseFermata);
+    element(serializeRepeat, parseRepeat);
+    element(serializeSegno, parseSegno);
+    element(serializeWavyLine, parseWavyLine);
+    element(serializeBarline, parseBarline);
+    element(serializeBarre, parseBarre);
+    element(serializeBassStep, parseBassStep);
+    element(serializeHarmonyAlter, parseHarmonyAlter);
+    element(serializeStyleText, parseStyleText);
+    element(serializeBass, parseBass);
+    element(serializeBeam, parseBeam);
+    element(serializeBeatUnitTied, parseBeatUnitTied);
+    element(serializeBeater, parseBeater);
+    element(serializePlacementText, parsePlacementText);
+    element(serializeRelease, parseRelease);
+    element(serializeBend, parseBend);
+    element(serializeBookmark, parseBookmark);
+    element(serializeBracket, parseBracket);
+    element(serializeFormattedSymbolID, parseFormattedSymbolID);
+    element(serializeFormattedTextID, parseFormattedTextID);
+    element(serializeImage, parseImage);
+    element(serializeLink, parseLink);
+    element(serializeCredit, parseCredit);
+    element(serializeDashes, parseDashes);
+    element(serializeEmptyFont, parseEmptyFont);
+    element(serializeLyricFont, parseLyricFont);
+    element(serializeLyricLanguage, parseLyricLanguage);
+    element(serializePageMargins, parsePageMargins);
+    element(serializePageLayout, parsePageLayout);
+    element(serializeScaling, parseScaling);
+    element(serializeStaffLayout, parseStaffLayout);
+    element(serializeEmptyPrintObjectStyleAlign, parseEmptyPrintObjectStyleAlign);
+    element(serializeSystemDividers, parseSystemDividers);
+    element(serializeSystemMargins, parseSystemMargins);
+    element(serializeSystemLayout, parseSystemLayout);
+    element(serializeDefaults, parseDefaults);
+    element(serializeDegreeAlter, parseDegreeAlter);
+    element(serializeDegreeType, parseDegreeType);
+    element(serializeDegreeValue, parseDegreeValue);
+    element(serializeDegree, parseDegree);
+    element(serializeOtherText, parseOtherText);
+    element(serializeDynamics, parseDynamics);
+    element(serializeEmptyPrintStyleAlignID, parseEmptyPrintStyleAlignID);
+    element(serializePedalTuning, parsePedalTuning);
+    element(serializeHarpPedals, parseHarpPedals);
+    element(serializeMetronomeBeam, parseMetronomeBeam);
+    element(serializeMetronomeTied, parseMetronomeTied);
+    element(serializeTimeModification, parseTimeModification);
+    element(serializeMetronomeTuplet, parseMetronomeTuplet);
+    element(serializeMetronomeNote, parseMetronomeNote);
+    element(serializePerMinute, parsePerMinute);
+    element(serializeMetronome, parseMetronome);
+    element(serializeOctaveShift, parseOctaveShift);
+    element(serializeOtherDirection, parseOtherDirection);
+    element(serializePedal, parsePedal);
+    element(serializeEffect, parseEffect);
+    element(serializeGlass, parseGlass);
+    element(serializeMembrane, parseMembrane);
+    element(serializeMetal, parseMetal);
+    element(serializePitched, parsePitched);
+    element(serializeStick, parseStick);
+    element(serializeTimpani, parseTimpani);
+    element(serializeWood, parseWood);
+    element(serializePercussion, parsePercussion);
+    element(serializePrincipalVoice, parsePrincipalVoice);
+    element(serializeScordatura, parseScordatura);
+    element(serializeStaffDivide, parseStaffDivide);
+    element(serializeStringMute, parseStringMute);
+    element(serializeWedge, parseWedge);
+    element(serializeDirectionType, parseDirectionType);
+    element(serializeOffset, parseOffset);
+    element(serializeOtherListening, parseOtherListening);
+    element(serializeSync, parseSync);
+    element(serializeListening, parseListening);
+    element(serializeVirtualInstrument, parseVirtualInstrument);
+    element(serializeInstrumentChange, parseInstrumentChange);
+    element(serializeMIDIDevice, parseMIDIDevice);
+    element(serializeMIDIInstrument, parseMIDIInstrument);
+    element(serializeOtherPlay, parseOtherPlay);
+    element(serializePlay, parsePlay);
+    element(serializeSwing, parseSwing);
+    element(serializeSound, parseSound);
+    element(serializeDirection, parseDirection);
+    element(serializeElision, parseElision);
+    element(serializeEmptyPlacementSmufl, parseEmptyPlacementSmufl);
+    element(serializeEmptyTrillSound, parseEmptyTrillSound);
+    element(serializeSupports, parseSupports);
+    element(serializeTypedText, parseTypedText);
+    element(serializeEncoding, parseEncoding);
+    element(serializeExtend, parseExtend);
+    element(serializeFeature, parseFeature);
+    element(serializeFigure, parseFigure);
+    element(serializeFiguredBass, parseFiguredBass);
+    element(serializeFingering, parseFingering);
+    element(serializeFirstFret, parseFirstFret);
+    element(serializeForward, parseForward);
+    element(serializeFret, parseFret);
+    element(serializeString, parseString);
+    element(serializeFrameNote, parseFrameNote);
+    element(serializeFrame, parseFrame);
+    element(serializeGlissando, parseGlissando);
+    element(serializeGrace, parseGrace);
+    element(serializeGroupBarline, parseGroupBarline);
+    element(serializeGroupName, parseGroupName);
+    element(serializeGroupSymbol, parseGroupSymbol);
+    element(serializeGrouping, parseGrouping);
+    element(serializeHammerOnPullOff, parseHammerOnPullOff);
+    element(serializeHandbell, parseHandbell);
+    element(serializeHarmonClosed, parseHarmonClosed);
+    element(serializeHarmonMute, parseHarmonMute);
+    element(serializeHarmonic, parseHarmonic);
+    element(serializeInversion, parseInversion);
+    element(serializeKind, parseKind);
+    element(serializeNumeralKey, parseNumeralKey);
+    element(serializeNumeralRoot, parseNumeralRoot);
+    element(serializeNumeral, parseNumeral);
+    element(serializeRootStep, parseRootStep);
+    element(serializeRoot, parseRoot);
+    element(serializeHarmony, parseHarmony);
+    element(serializeHeelToe, parseHeelToe);
+    element(serializeHoleClosed, parseHoleClosed);
+    element(serializeHole, parseHole);
+    element(serializeHorizontalTurn, parseHorizontalTurn);
+    element(serializeMiscellaneousField, parseMiscellaneousField);
+    element(serializeMiscellaneous, parseMiscellaneous);
+    element(serializeIdentification, parseIdentification);
+    element(serializeInstrument, parseInstrument);
+    element(serializeInstrumentLink, parseInstrumentLink);
+    element(serializeWait, parseWait);
+    element(serializeListen, parseListen);
+    element(serializeTextElementData, parseTextElementData);
+    element(serializeLyric, parseLyric);
+    element(serializeMeasureLayout, parseMeasureLayout);
+    element(serializeMeasureNumbering, parseMeasureNumbering);
+    element(serializeMordent, parseMordent);
+    element(serializeNameDisplay, parseNameDisplay);
+    element(serializeNonArpeggiate, parseNonArpeggiate);
+    element(serializeTremolo, parseTremolo);
+    element(serializeOrnaments, parseOrnaments);
+    element(serializeOtherNotation, parseOtherNotation);
+    element(serializeSlide, parseSlide);
+    element(serializeSlur, parseSlur);
+    element(serializeTap, parseTap);
+    element(serializeTechnical, parseTechnical);
+    element(serializeTied, parseTied);
+    element(serializeTupletDot, parseTupletDot);
+    element(serializeTupletNumber, parseTupletNumber);
+    element(serializeTupletType, parseTupletType);
+    element(serializeTupletPortion, parseTupletPortion);
+    element(serializeTuplet, parseTuplet);
+    element(serializeNotations, parseNotations);
+    element(serializeNoteType, parseNoteType);
+    element(serializeNotehead, parseNotehead);
+    element(serializeNoteheadText, parseNoteheadText);
+    element(serializePitch, parsePitch);
+    element(serializeRest, parseRest);
+    element(serializeStem, parseStem);
+    element(serializeTie, parseTie);
+    element(serializeUnpitched, parseUnpitched);
+    element(serializeNote, parseNote);
+    element(serializeOpus, parseOpus);
+    element(serializePartGroup, parsePartGroup);
+    element(serializePartLink, parsePartLink);
+    element(serializePartName, parsePartName);
+    element(serializePlayer, parsePlayer);
+    element(serializeScoreInstrument, parseScoreInstrument);
+    element(serializeScorePart, parseScorePart);
+    element(serializePartList, parsePartList);
+    element(serializePrint, parsePrint);
+    element(serializePartwiseMeasure, parsePartwiseMeasure);
+    element(serializePartwisePart, parsePartwisePart);
+    element(serializeWork, parseWork);
+    element(serializeScorePartwise, parseScorePartwise);
+    element(serializeTimewisePart, parseTimewisePart);
+    element(serializeTimewiseMeasure, parseTimewiseMeasure);
+    element(serializeScoreTimewise, parseScoreTimewise);
+    group(serializeTuningGroup, parseTuningGroup);
+    group(serializeClefGroup, parseClefGroup);
+    group(serializeTransposeGroup, parseTransposeGroup);
+    group(serializeTraditionalKeyGroup, parseTraditionalKeyGroup);
+    group(serializeNonTraditionalKeyGroup, parseNonTraditionalKeyGroup);
+    group(serializeSlashGroup, parseSlashGroup);
+    group(serializeTimeSignatureGroup, parseTimeSignatureGroup);
+    group(serializeEditorialGroup, parseEditorialGroup);
+    group(serializeBeatUnitGroup, parseBeatUnitGroup);
+    group(serializeAllMarginsGroup, parseAllMarginsGroup);
+    group(serializeLeftRightMarginsGroup, parseLeftRightMarginsGroup);
+    group(serializeLayoutGroup, parseLayoutGroup);
+    group(serializeVirtualInstrumentDataGroup, parseVirtualInstrumentDataGroup);
+    group(serializeEditorialVoiceDirectionGroup, parseEditorialVoiceDirectionGroup);
+    group(serializeEditorialVoiceGroup, parseEditorialVoiceGroup);
+    group(serializeHarmonyChordGroup, parseHarmonyChordGroup);
+    group(serializeDisplayStepOctaveGroup, parseDisplayStepOctaveGroup);
+    group(serializeFullNoteGroup, parseFullNoteGroup);
+    group(serializeMusicDataChoice, parseMusicDataChoice);
+    group(serializeScoreHeaderGroup, parseScoreHeaderGroup);
+    group(serializeArrowChoice, parseArrowChoice);
+    group(serializeArrowChoiceGroup, parseArrowChoiceGroup);
+    group(serializeArticulationsChoice, parseArticulationsChoice);
+    group(serializeKeyChoice, parseKeyChoice);
+    group(serializeSlashGroupGroup, parseSlashGroupGroup);
+    group(serializeMeasureStyleChoice, parseMeasureStyleChoice);
+    group(serializeStaffDetailsGroup, parseStaffDetailsGroup);
+    group(serializeTimeChoice, parseTimeChoice);
+    group(serializeTimeChoiceGroup, parseTimeChoiceGroup);
+    group(serializeAttributesChoice, parseAttributesChoice);
+    group(serializeBendChoice, parseBendChoice);
+    group(serializeCreditChoice, parseCreditChoice);
+    group(serializeCreditChoiceGroup, parseCreditChoiceGroup);
+    group(serializeCreditChoiceGroupChoice, parseCreditChoiceGroupChoice);
+    group(serializeCreditChoiceGroupGroup, parseCreditChoiceGroupGroup);
+    group(serializeCreditChoiceGroupGroupChoice, parseCreditChoiceGroupGroupChoice);
+    group(serializePageLayoutGroup, parsePageLayoutGroup);
+    group(serializeDynamicsChoice, parseDynamicsChoice);
+    group(serializeTimeModificationGroup, parseTimeModificationGroup);
+    group(serializeMetronomeChoice, parseMetronomeChoice);
+    group(serializeMetronomeChoiceGroup, parseMetronomeChoiceGroup);
+    group(serializeMetronomeChoiceGroupChoice, parseMetronomeChoiceGroupChoice);
+    group(serializeMetronomeChoiceGroupChoiceGroup, parseMetronomeChoiceGroupChoiceGroup);
+    group(serializeMetronomeChoiceGroup2, parseMetronomeChoiceGroup2);
+    group(serializeMetronomeChoiceGroup2Group, parseMetronomeChoiceGroup2Group);
+    group(serializePercussionChoice, parsePercussionChoice);
+    group(serializeDirectionTypeChoice, parseDirectionTypeChoice);
+    group(serializeDirectionTypeChoiceChoice, parseDirectionTypeChoiceChoice);
+    group(serializeListeningChoice, parseListeningChoice);
+    group(serializeVirtualInstrumentDataGroupChoice, parseVirtualInstrumentDataGroupChoice);
+    group(serializePlayChoice, parsePlayChoice);
+    group(serializeSwingChoice, parseSwingChoice);
+    group(serializeSwingChoiceGroup, parseSwingChoiceGroup);
+    group(serializeSoundGroup, parseSoundGroup);
+    group(serializeEncodingChoice, parseEncodingChoice);
+    group(serializeHarmonicChoice, parseHarmonicChoice);
+    group(serializeHarmonicChoice2, parseHarmonicChoice2);
+    group(serializeHarmonyChordGroupChoice, parseHarmonyChordGroupChoice);
+    group(serializeListenChoice, parseListenChoice);
+    group(serializeLyricChoice, parseLyricChoice);
+    group(serializeLyricTextGroup, parseLyricTextGroup);
+    group(serializeLyricSyllableGroup, parseLyricSyllableGroup);
+    group(serializeElisionSyllabicGroup, parseElisionSyllabicGroup);
+    group(serializeNameDisplayChoice, parseNameDisplayChoice);
+    group(serializeOrnamentsGroup, parseOrnamentsGroup);
+    group(serializeOrnamentsGroupChoice, parseOrnamentsGroupChoice);
+    group(serializeTechnicalChoice, parseTechnicalChoice);
+    group(serializeNotationsChoice, parseNotationsChoice);
+    group(serializeNoteheadTextChoice, parseNoteheadTextChoice);
+    group(serializeNoteChoice, parseNoteChoice);
+    group(serializeGraceNoteGroup, parseGraceNoteGroup);
+    group(serializeGraceNoteChoice, parseGraceNoteChoice);
+    group(serializeGraceNormalNoteGroup, parseGraceNormalNoteGroup);
+    group(serializeFullNoteGroupChoice, parseFullNoteGroupChoice);
+    group(serializeGraceCueNoteGroup, parseGraceCueNoteGroup);
+    group(serializeCueNoteGroup, parseCueNoteGroup);
+    group(serializeNormalNoteGroup, parseNormalNoteGroup);
+    group(serializeScorePartMIDIGroup, parseScorePartMIDIGroup);
+    group(serializePartListChoice, parsePartListChoice);
 }
 
 } // namespace mx::core

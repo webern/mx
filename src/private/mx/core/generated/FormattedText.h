@@ -23,14 +23,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -94,9 +90,12 @@ class FormattedText final
     std::string m_value{};
 };
 
-FormattedText parseFormattedText(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+FormattedText parseFormattedText(Cursor &in, const ParseContext &context);
 
-void parseFormattedTextContent(FormattedText &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFormattedTextContent(FormattedText &out, Cursor &in, const ParseContext &context);
 
 void serializeFormattedText(const FormattedText &v, Emitter &out, const char *tag);
 

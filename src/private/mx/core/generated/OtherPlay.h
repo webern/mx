@@ -5,14 +5,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -32,9 +28,12 @@ class OtherPlay final
     std::string m_value{};
 };
 
-OtherPlay parseOtherPlay(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context);
 
-void parseOtherPlayContent(OtherPlay &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseOtherPlayContent(OtherPlay &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag);
 

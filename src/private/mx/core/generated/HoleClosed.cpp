@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HoleClosed.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void HoleClosed::setValue(HoleClosedValue value)
     m_value = std::move(value);
 }
 
-HoleClosed parseHoleClosed(mx::xml::Node el, const ParseContext &context)
+HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
 {
     HoleClosed out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "location")
+        if (a.name == "location")
         {
-            out.setLocation(parseValue<HoleClosedLocation>(a.value(), context, el, "location"));
+            out.setLocation(parseValue<HoleClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseHoleClosedContent(out, el, context);
+    parseHoleClosedContent(out, in, context);
     return out;
 }
 
-void parseHoleClosedContent(HoleClosed &out, mx::xml::Node el, const ParseContext &context)
+void parseHoleClosedContent(HoleClosed &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<HoleClosedValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<HoleClosedValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)

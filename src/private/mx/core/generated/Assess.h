@@ -10,14 +10,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -45,9 +41,12 @@ class Assess final
     std::optional<TimeOnly> m_timeOnly;
 };
 
-Assess parseAssess(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Assess parseAssess(Cursor &in, const ParseContext &context);
 
-void parseAssessContent(Assess &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseAssessContent(Assess &out, Cursor &in, const ParseContext &context);
 
 void serializeAssess(const Assess &v, Emitter &out, const char *tag);
 

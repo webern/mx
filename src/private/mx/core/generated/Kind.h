@@ -18,14 +18,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -95,9 +91,12 @@ class Kind final
     KindValue m_value{};
 };
 
-Kind parseKind(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Kind parseKind(Cursor &in, const ParseContext &context);
 
-void parseKindContent(Kind &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseKindContent(Kind &out, Cursor &in, const ParseContext &context);
 
 void serializeKind(const Kind &v, Emitter &out, const char *tag);
 

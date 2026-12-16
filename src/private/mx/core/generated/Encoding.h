@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -39,9 +35,12 @@ class Encoding final
     std::vector<EncodingChoice> m_choice;
 };
 
-Encoding parseEncoding(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Encoding parseEncoding(Cursor &in, const ParseContext &context);
 
-void parseEncodingContent(Encoding &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context);
 
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag);
 

@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -50,9 +46,12 @@ class Listening final
     std::optional<Offset> m_offset;
 };
 
-Listening parseListening(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Listening parseListening(Cursor &in, const ParseContext &context);
 
-void parseListeningContent(Listening &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseListeningContent(Listening &out, Cursor &in, const ParseContext &context);
 
 void serializeListening(const Listening &v, Emitter &out, const char *tag);
 

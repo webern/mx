@@ -13,14 +13,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -51,9 +47,12 @@ class Sync final
     SyncType m_type{};
 };
 
-Sync parseSync(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Sync parseSync(Cursor &in, const ParseContext &context);
 
-void parseSyncContent(Sync &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSyncContent(Sync &out, Cursor &in, const ParseContext &context);
 
 void serializeSync(const Sync &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Degree.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,67 +53,67 @@ void Degree::setDegreeType(DegreeType value)
     m_degreeType = std::move(value);
 }
 
-Degree parseDegree(mx::xml::Node el, const ParseContext &context)
+Degree parseDegree(Cursor &in, const ParseContext &context)
 {
     Degree out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-object")
+        if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseDegreeContent(out, el, context);
+    parseDegreeContent(out, in, context);
     return out;
 }
 
-void parseDegreeContent(Degree &out, mx::xml::Node el, const ParseContext &context)
+void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "degree-value"))
+    in.descend();
+    if (in.is("degree-value"))
     {
-        out.setDegreeValue(parseDegreeValue(cursor, context));
-        cursor = nextElement(cursor);
+        out.setDegreeValue(parseDegreeValue(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "degree-value");
+        throwMissingOrMisplaced(in, "degree-value");
     }
-    if (cursorIs(cursor, "degree-alter"))
+    if (in.is("degree-alter"))
     {
-        out.setDegreeAlter(parseDegreeAlter(cursor, context));
-        cursor = nextElement(cursor);
-    }
-    else
-    {
-        throwMissingOrMisplaced(el, cursor, "degree-alter");
-    }
-    if (cursorIs(cursor, "degree-type"))
-    {
-        out.setDegreeType(parseDegreeType(cursor, context));
-        cursor = nextElement(cursor);
+        out.setDegreeAlter(parseDegreeAlter(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "degree-type");
+        throwMissingOrMisplaced(in, "degree-alter");
     }
-    if (cursor)
+    if (in.is("degree-type"))
     {
-        if (cursorIs(cursor, "degree-value") || cursorIs(cursor, "degree-alter") || cursorIs(cursor, "degree-type"))
+        out.setDegreeType(parseDegreeType(in, context));
+        in.next();
+    }
+    else
+    {
+        throwMissingOrMisplaced(in, "degree-type");
+    }
+    if (in.atElement())
+    {
+        if (in.is("degree-value") || in.is("degree-alter") || in.is("degree-type"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDegree(const Degree &v, Emitter &out, const char *tag)

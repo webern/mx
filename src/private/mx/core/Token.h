@@ -39,6 +39,9 @@ class Token final
         return m_value;
     }
 
+    /// True when the text is a non-empty NCName, so it does not need a repair.
+    static bool isValid(std::string_view text) noexcept;
+
     /// Strict: a non-empty NCName.
     static bool tryParse(std::string_view text, Token &out);
 

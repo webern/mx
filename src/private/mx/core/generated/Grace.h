@@ -11,14 +11,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -48,9 +44,12 @@ class Grace final
     AttributeSet<GraceAttr, &attributeOpsGrace> m_attributes;
 };
 
-Grace parseGrace(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Grace parseGrace(Cursor &in, const ParseContext &context);
 
-void parseGraceContent(Grace &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseGraceContent(Grace &out, Cursor &in, const ParseContext &context);
 
 void serializeGrace(const Grace &v, Emitter &out, const char *tag);
 

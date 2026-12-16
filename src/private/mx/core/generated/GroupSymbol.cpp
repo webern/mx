@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GroupSymbol.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -100,52 +101,53 @@ void GroupSymbol::setValue(GroupSymbolValue value)
     m_value = std::move(value);
 }
 
-GroupSymbol parseGroupSymbol(mx::xml::Node el, const ParseContext &context)
+GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context)
 {
     GroupSymbol out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseGroupSymbolContent(out, el, context);
+    parseGroupSymbolContent(out, in, context);
     return out;
 }
 
-void parseGroupSymbolContent(GroupSymbol &out, mx::xml::Node el, const ParseContext &context)
+void parseGroupSymbolContent(GroupSymbol &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<GroupSymbolValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag)

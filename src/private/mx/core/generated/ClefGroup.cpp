@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ClefGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,27 +43,27 @@ void ClefGroup::setClefOctaveChange(std::optional<int> value)
     m_clefOctaveChange = std::move(value);
 }
 
-ClefGroup parseClefGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)
 {
     ClefGroup out;
-    if (cursorIs(cursor, "sign"))
+    if (in.is("sign"))
     {
-        out.setSign(parseValue<ClefSign>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSign(parseValue<ClefSign>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "sign");
+        throwMissingOrMisplaced(in, "sign");
     }
-    if (cursorIs(cursor, "line"))
+    if (in.is("line"))
     {
-        out.setLine(parseValue<StaffLinePosition>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setLine(parseValue<StaffLinePosition>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "clef-octave-change"))
+    if (in.is("clef-octave-change"))
     {
-        out.setClefOctaveChange(parseIntegerValue(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setClefOctaveChange(parseIntegerValue(in.text(), context, in, nullptr));
+        in.next();
     }
     return out;
 }

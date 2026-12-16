@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemDividers.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,51 +33,51 @@ void SystemDividers::setRightDivider(EmptyPrintObjectStyleAlign value)
     m_rightDivider = std::move(value);
 }
 
-SystemDividers parseSystemDividers(mx::xml::Node el, const ParseContext &context)
+SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
 {
     SystemDividers out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseSystemDividersContent(out, el, context);
+    parseSystemDividersContent(out, in, context);
     return out;
 }
 
-void parseSystemDividersContent(SystemDividers &out, mx::xml::Node el, const ParseContext &context)
+void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "left-divider"))
+    in.descend();
+    if (in.is("left-divider"))
     {
-        out.setLeftDivider(parseEmptyPrintObjectStyleAlign(cursor, context));
-        cursor = nextElement(cursor);
+        out.setLeftDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "left-divider");
+        throwMissingOrMisplaced(in, "left-divider");
     }
-    if (cursorIs(cursor, "right-divider"))
+    if (in.is("right-divider"))
     {
-        out.setRightDivider(parseEmptyPrintObjectStyleAlign(cursor, context));
-        cursor = nextElement(cursor);
+        out.setRightDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "right-divider");
+        throwMissingOrMisplaced(in, "right-divider");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "left-divider") || cursorIs(cursor, "right-divider"))
+        if (in.is("left-divider") || in.is("right-divider"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag)

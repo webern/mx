@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Supports.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,61 +53,62 @@ void Supports::setValue(std::optional<std::string> value)
     m_value = std::move(value);
 }
 
-Supports parseSupports(mx::xml::Node el, const ParseContext &context)
+Supports parseSupports(Cursor &in, const ParseContext &context)
 {
     Supports out;
     bool seen_type = false;
     bool seen_element = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value(), context, el, "type"));
+            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
         }
-        else if (aname == "element")
+        else if (a.name == "element")
         {
             seen_element = true;
-            out.setElement(parseValue<NameToken>(a.value(), context, el, "element"));
+            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
         }
-        else if (aname == "attribute")
+        else if (a.name == "attribute")
         {
-            out.setAttribute(parseValue<NameToken>(a.value(), context, el, "attribute"));
+            out.setAttribute(parseValue<NameToken>(a.value, context, in, "attribute"));
         }
-        else if (aname == "value")
+        else if (a.name == "value")
         {
-            out.setValue(std::string{a.value()});
+            out.setValue(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
     if (!seen_element)
     {
-        throwMissingAttribute(el, "element");
+        throwMissingAttribute(in, "element");
     }
-    parseSupportsContent(out, el, context);
+    parseSupportsContent(out, in, context);
     return out;
 }
 
-void parseSupportsContent(Supports &out, mx::xml::Node el, const ParseContext &context)
+void parseSupportsContent(Supports &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSupports(const Supports &v, Emitter &out, const char *tag)

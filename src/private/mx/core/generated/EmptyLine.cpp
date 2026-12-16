@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EmptyLine.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -220,93 +221,94 @@ void EmptyLine::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(EmptyLineAttr::placement, std::move(value));
 }
 
-EmptyLine parseEmptyLine(mx::xml::Node el, const ParseContext &context)
+EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context)
 {
     EmptyLine out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "line-shape")
+        if (a.name == "line-shape")
         {
-            out.setLineShape(parseValue<LineShape>(a.value(), context, el, "line-shape"));
+            out.setLineShape(parseValue<LineShape>(a.value, context, in, "line-shape"));
         }
-        else if (aname == "line-type")
+        else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value(), context, el, "line-type"));
+            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
         }
-        else if (aname == "line-length")
+        else if (a.name == "line-length")
         {
-            out.setLineLength(parseValue<LineLength>(a.value(), context, el, "line-length"));
+            out.setLineLength(parseValue<LineLength>(a.value, context, in, "line-length"));
         }
-        else if (aname == "dash-length")
+        else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value(), context, el, "dash-length"));
+            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
-        else if (aname == "space-length")
+        else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value(), context, el, "space-length"));
+            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseEmptyLineContent(out, el, context);
+    parseEmptyLineContent(out, in, context);
     return out;
 }
 
-void parseEmptyLineContent(EmptyLine &out, mx::xml::Node el, const ParseContext &context)
+void parseEmptyLineContent(EmptyLine &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag)

@@ -9,6 +9,7 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -16,7 +17,6 @@
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Version.h"
 
-#include "mx/xml/Xml.h"
 #include "mxpugi/mxpugi.hpp"
 
 #include <algorithm>
@@ -30,9 +30,7 @@ using namespace mx::core;
 
 inline Error documentTestParseExpectingError(const char *xml)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString(xml));
-    auto result = parse(doc, ParseContext{});
+    auto result = parseString(xml, ParseContext{});
     CHECK(!result.ok());
     if (result.ok())
     {
@@ -194,16 +192,15 @@ TEST(RepairsOutOfVocabularyXmlAndXlinkAttributes, Document)
     // reported, the same leniency every other value type applies -- a
     // document-level REFUSAL would turn a 3.x file into an unparseable one.
     std::vector<Diagnostic> diagnostics;
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise version=\"4.0\">"
-                         "<credit page=\"1\">"
-                         "<link xlink:href=\"http://x\" xlink:type=\"bogus\" xlink:show=\"sometimes\"/>"
-                         "<credit-words xml:lang=\"not a language\" xml:space=\"sometimes\">Hello</credit-words>"
-                         "</credit>"
-                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>"));
+    const std::string xml = "<score-partwise version=\"4.0\">"
+                            "<credit page=\"1\">"
+                            "<link xlink:href=\"http://x\" xlink:type=\"bogus\" xlink:show=\"sometimes\"/>"
+                            "<credit-words xml:lang=\"not a language\" xml:space=\"sometimes\">Hello</credit-words>"
+                            "</credit>"
+                            "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                            "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>";
     const ParseContext context{[&diagnostics](const Diagnostic &diagnostic) { diagnostics.push_back(diagnostic); }};
-    auto result = parse(doc, context);
+    auto result = parseString(xml, context);
     CHECK(result.ok());
 
     const auto reported = [&diagnostics](const std::string &message) {
@@ -223,9 +220,8 @@ TEST(RepairsOutOfVocabularyXmlAndXlinkAttributes, Document)
 
 TEST(RejectsNewerVersion, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise version=\"5.0\"/>"));
-    auto result = parse(doc, ParseContext{});
+    const std::string xml = "<score-partwise version=\"5.0\"/>";
+    auto result = parseString(xml, ParseContext{});
     CHECK(!result.ok());
     CHECK(result.error().code == ErrorCode::unsupportedVersion);
     // The root is the one element without an index.
@@ -241,8 +237,9 @@ TEST(RejectsUnknownRoot, Document)
 
 TEST(RejectsDocumentWithoutARoot, Document)
 {
-    const mx::xml::Document doc;
-    const auto result = parse(doc, ParseContext{});
+    // Opening such a document fails, so only a Cursor that was not opened gets this far.
+    Cursor in{ParseContext{}};
+    const auto result = parse(in);
     REQUIRE(!result.ok());
     CHECK(result.error().code == ErrorCode::invalidDocument);
     CHECK_EQUAL(std::string{"/"}, result.error().path);
@@ -273,14 +270,10 @@ inline mxpugi::xml_node documentTestWrittenRoot(const Document &document, mxpugi
 
 TEST(RoundTripMinimalScore, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString(kDocumentTestMinimalScore));
-    auto parsed = parse(doc, ParseContext{});
+    auto parsed = parseString(kDocumentTestMinimalScore, ParseContext{});
     CHECK(parsed.ok());
     CHECK(parsed.value().isScorePartwise());
-    mx::xml::Document out;
-    CHECK(out.loadString(documentTestSerialize(parsed.value())));
-    auto reparsed = parse(out, ParseContext{});
+    auto reparsed = parseString(documentTestSerialize(parsed.value()), ParseContext{});
     CHECK(reparsed.ok());
     CHECK(parsed.value() == reparsed.value());
 }
@@ -295,11 +288,10 @@ TEST(SerializeReportsAFailedStream, Document)
 
 TEST(RootNamespacePreserved, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"3.0\">"
-                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>"));
-    auto parsed = parse(doc, ParseContext{});
+    const std::string xml = "<score-partwise xmlns:xlink=\"http://www.w3.org/1999/xlink\" version=\"3.0\">"
+                            "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                            "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>";
+    auto parsed = parseString(xml, ParseContext{});
     CHECK(parsed.ok());
     CHECK_EQUAL(std::size_t{1}, parsed.value().rootExtraAttributes().size());
     mxpugi::xml_document out;
@@ -312,22 +304,19 @@ TEST(RootNamespacePreserved, Document)
 // writes them back (#580).
 TEST(RootSchemaLocationPreserved, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise version=\"4.0\""
-                         " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
-                         " xsi:noNamespaceSchemaLocation=\"http://www.musicxml.org/xsd/musicxml.xsd\">"
-                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>"));
-    auto parsed = parse(doc, ParseContext{});
+    const std::string xml = "<score-partwise version=\"4.0\""
+                            " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+                            " xsi:noNamespaceSchemaLocation=\"http://www.musicxml.org/xsd/musicxml.xsd\">"
+                            "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                            "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>";
+    auto parsed = parseString(xml, ParseContext{});
     CHECK(parsed.ok());
     CHECK_EQUAL(std::size_t{2}, parsed.value().rootExtraAttributes().size());
     mxpugi::xml_document out;
     const mxpugi::xml_attribute location =
         documentTestWrittenRoot(parsed.value(), out).attribute("xsi:noNamespaceSchemaLocation");
     CHECK_EQUAL(std::string{"http://www.musicxml.org/xsd/musicxml.xsd"}, std::string{location.value()});
-    mx::xml::Document again;
-    CHECK(again.loadString(documentTestSerialize(parsed.value())));
-    auto reparsed = parse(again, ParseContext{});
+    auto reparsed = parseString(documentTestSerialize(parsed.value()), ParseContext{});
     CHECK(reparsed.ok());
     CHECK(parsed.value() == reparsed.value());
 }
@@ -337,18 +326,17 @@ TEST(RootSchemaLocationPreserved, Document)
 // (<attributes>), and an empty element (<chord/>).
 TEST(InnerSchemaLocationAccepted, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise version=\"4.0\""
-                         " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
-                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\" xsi:noNamespaceSchemaLocation=\"musicxml.xsd\">"
-                         "<attributes xsi:schemaLocation=\"http://example.com/ns example.xsd\">"
-                         "<divisions>1</divisions></attributes>"
-                         "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
-                         "<note><chord xsi:noNamespaceSchemaLocation=\"musicxml.xsd\"/>"
-                         "<pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>"
-                         "</measure></part></score-partwise>"));
-    auto parsed = parse(doc, ParseContext{});
+    const std::string xml = "<score-partwise version=\"4.0\""
+                            " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+                            "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                            "<part id=\"P1\"><measure number=\"1\" xsi:noNamespaceSchemaLocation=\"musicxml.xsd\">"
+                            "<attributes xsi:schemaLocation=\"http://example.com/ns example.xsd\">"
+                            "<divisions>1</divisions></attributes>"
+                            "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
+                            "<note><chord xsi:noNamespaceSchemaLocation=\"musicxml.xsd\"/>"
+                            "<pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note>"
+                            "</measure></part></score-partwise>";
+    auto parsed = parseString(xml, ParseContext{});
     CHECK(parsed.ok());
     mxpugi::xml_document out;
     const mxpugi::xml_node measure = documentTestWrittenRoot(parsed.value(), out).child("part").child("measure");
@@ -360,16 +348,15 @@ TEST(InnerSchemaLocationAccepted, Document)
 // nillable elements, so xsi:nil is never valid.
 TEST(OtherSchemaInstanceAttributeRejected, Document)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString("<score-partwise version=\"4.0\""
-                         " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
-                         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
-                         "<part id=\"P1\"><measure number=\"1\">"
-                         "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
-                         "<note><chord xsi:nil=\"true\"/><pitch><step>E</step><octave>4</octave></pitch>"
-                         "<duration>1</duration></note>"
-                         "</measure></part></score-partwise>"));
-    auto parsed = parse(doc, ParseContext{});
+    const std::string xml = "<score-partwise version=\"4.0\""
+                            " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+                            "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+                            "<part id=\"P1\"><measure number=\"1\">"
+                            "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note>"
+                            "<note><chord xsi:nil=\"true\"/><pitch><step>E</step><octave>4</octave></pitch>"
+                            "<duration>1</duration></note>"
+                            "</measure></part></score-partwise>";
+    auto parsed = parseString(xml, ParseContext{});
     CHECK(!parsed.ok());
 }
 

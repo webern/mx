@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageLayout.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,45 +43,45 @@ void PageLayout::clearPageMargins() noexcept
     m_pageMargins.clear();
 }
 
-PageLayout parsePageLayout(mx::xml::Node el, const ParseContext &context)
+PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
 {
     PageLayout out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePageLayoutContent(out, el, context);
+    parsePageLayoutContent(out, in, context);
     return out;
 }
 
-void parsePageLayoutContent(PageLayout &out, mx::xml::Node el, const ParseContext &context)
+void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "page-height")))
+    in.descend();
+    if ((in.is("page-height")))
     {
-        out.setGroup(parsePageLayoutGroup(el, cursor, context));
+        out.setGroup(parsePageLayoutGroup(in, context));
     }
-    while (cursorIs(cursor, "page-margins"))
+    while (in.is("page-margins"))
     {
-        if (!out.addPageMargins(parsePageMargins(cursor, context)))
+        if (!out.addPageMargins(parsePageMargins(in, context)))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "page-height") || cursorIs(cursor, "page-width") || cursorIs(cursor, "page-margins"))
+        if (in.is("page-height") || in.is("page-width") || in.is("page-margins"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)

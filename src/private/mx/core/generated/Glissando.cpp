@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Glissando.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -227,98 +228,99 @@ void Glissando::setValue(std::string value)
     m_value = std::move(value);
 }
 
-Glissando parseGlissando(mx::xml::Node el, const ParseContext &context)
+Glissando parseGlissando(Cursor &in, const ParseContext &context)
 {
     Glissando out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "line-type")
+        else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value(), context, el, "line-type"));
+            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
         }
-        else if (aname == "dash-length")
+        else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value(), context, el, "dash-length"));
+            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
-        else if (aname == "space-length")
+        else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value(), context, el, "space-length"));
+            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseGlissandoContent(out, el, context);
+    parseGlissandoContent(out, in, context);
     return out;
 }
 
-void parseGlissandoContent(Glissando &out, mx::xml::Node el, const ParseContext &context)
+void parseGlissandoContent(Glissando &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGlissando(const Glissando &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Metal.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Metal::setValue(MetalValue value)
     m_value = std::move(value);
 }
 
-Metal parseMetal(mx::xml::Node el, const ParseContext &context)
+Metal parseMetal(Cursor &in, const ParseContext &context)
 {
     Metal out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "smufl")
+        if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetalContent(out, el, context);
+    parseMetalContent(out, in, context);
     return out;
 }
 
-void parseMetalContent(Metal &out, mx::xml::Node el, const ParseContext &context)
+void parseMetalContent(Metal &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<MetalValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<MetalValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMetal(const Metal &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Sound.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -294,125 +295,123 @@ void Sound::setOffset(std::optional<Offset> value)
     m_offset = std::move(value);
 }
 
-Sound parseSound(mx::xml::Node el, const ParseContext &context)
+Sound parseSound(Cursor &in, const ParseContext &context)
 {
     Sound out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "tempo")
+        if (a.name == "tempo")
         {
-            out.setTempo(parseValue<NonNegativeDecimal>(a.value(), context, el, "tempo"));
+            out.setTempo(parseValue<NonNegativeDecimal>(a.value, context, in, "tempo"));
         }
-        else if (aname == "dynamics")
+        else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value(), context, el, "dynamics"));
+            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
-        else if (aname == "dacapo")
+        else if (a.name == "dacapo")
         {
-            out.setDacapo(parseValue<YesNo>(a.value(), context, el, "dacapo"));
+            out.setDacapo(parseValue<YesNo>(a.value, context, in, "dacapo"));
         }
-        else if (aname == "segno")
+        else if (a.name == "segno")
         {
-            out.setSegno(std::string{a.value()});
+            out.setSegno(std::string{a.value});
         }
-        else if (aname == "dalsegno")
+        else if (a.name == "dalsegno")
         {
-            out.setDalsegno(std::string{a.value()});
+            out.setDalsegno(std::string{a.value});
         }
-        else if (aname == "coda")
+        else if (a.name == "coda")
         {
-            out.setCoda(std::string{a.value()});
+            out.setCoda(std::string{a.value});
         }
-        else if (aname == "tocoda")
+        else if (a.name == "tocoda")
         {
-            out.setTocoda(std::string{a.value()});
+            out.setTocoda(std::string{a.value});
         }
-        else if (aname == "divisions")
+        else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value(), context, el, "divisions"));
+            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
         }
-        else if (aname == "forward-repeat")
+        else if (a.name == "forward-repeat")
         {
-            out.setForwardRepeat(parseValue<YesNo>(a.value(), context, el, "forward-repeat"));
+            out.setForwardRepeat(parseValue<YesNo>(a.value, context, in, "forward-repeat"));
         }
-        else if (aname == "fine")
+        else if (a.name == "fine")
         {
-            out.setFine(std::string{a.value()});
+            out.setFine(std::string{a.value});
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
-        else if (aname == "pizzicato")
+        else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value(), context, el, "pizzicato"));
+            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
-        else if (aname == "pan")
+        else if (a.name == "pan")
         {
-            out.setPan(parseValue<RotationDegrees>(a.value(), context, el, "pan"));
+            out.setPan(parseValue<RotationDegrees>(a.value, context, in, "pan"));
         }
-        else if (aname == "elevation")
+        else if (a.name == "elevation")
         {
-            out.setElevation(parseValue<RotationDegrees>(a.value(), context, el, "elevation"));
+            out.setElevation(parseValue<RotationDegrees>(a.value, context, in, "elevation"));
         }
-        else if (aname == "damper-pedal")
+        else if (a.name == "damper-pedal")
         {
-            out.setDamperPedal(parseValue<YesNoNumber>(a.value(), context, el, "damper-pedal"));
+            out.setDamperPedal(parseValue<YesNoNumber>(a.value, context, in, "damper-pedal"));
         }
-        else if (aname == "soft-pedal")
+        else if (a.name == "soft-pedal")
         {
-            out.setSoftPedal(parseValue<YesNoNumber>(a.value(), context, el, "soft-pedal"));
+            out.setSoftPedal(parseValue<YesNoNumber>(a.value, context, in, "soft-pedal"));
         }
-        else if (aname == "sostenuto-pedal")
+        else if (a.name == "sostenuto-pedal")
         {
-            out.setSostenutoPedal(parseValue<YesNoNumber>(a.value(), context, el, "sostenuto-pedal"));
+            out.setSostenutoPedal(parseValue<YesNoNumber>(a.value, context, in, "sostenuto-pedal"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseSoundContent(out, el, context);
+    parseSoundContent(out, in, context);
     return out;
 }
 
-void parseSoundContent(Sound &out, mx::xml::Node el, const ParseContext &context)
+void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "instrument-change") || cursorIs(cursor, "midi-device") ||
-                      cursorIs(cursor, "midi-instrument") || cursorIs(cursor, "play")))
+    in.descend();
+    while ((in.is("instrument-change") || in.is("midi-device") || in.is("midi-instrument") || in.is("play")))
     {
-        out.addGroup(parseSoundGroup(el, cursor, context));
+        out.addGroup(parseSoundGroup(in, context));
     }
-    if (cursorIs(cursor, "swing"))
+    if (in.is("swing"))
     {
-        out.setSwing(parseSwing(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSwing(parseSwing(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "offset"))
+    if (in.is("offset"))
     {
-        out.setOffset(parseOffset(cursor, context));
-        cursor = nextElement(cursor);
+        out.setOffset(parseOffset(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "instrument-change") || cursorIs(cursor, "midi-device") ||
-            cursorIs(cursor, "midi-instrument") || cursorIs(cursor, "play") || cursorIs(cursor, "swing") ||
-            cursorIs(cursor, "offset"))
+        if (in.is("instrument-change") || in.is("midi-device") || in.is("midi-instrument") || in.is("play") ||
+            in.is("swing") || in.is("offset"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSound(const Sound &v, Emitter &out, const char *tag)

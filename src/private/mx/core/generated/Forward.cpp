@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Forward.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,52 +43,51 @@ void Forward::setStaff(std::optional<PositiveInteger> value)
     m_staff = std::move(value);
 }
 
-Forward parseForward(mx::xml::Node el, const ParseContext &context)
+Forward parseForward(Cursor &in, const ParseContext &context)
 {
     Forward out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseForwardContent(out, el, context);
+    parseForwardContent(out, in, context);
     return out;
 }
 
-void parseForwardContent(Forward &out, mx::xml::Node el, const ParseContext &context)
+void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "duration"))
+    in.descend();
+    if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "duration");
+        throwMissingOrMisplaced(in, "duration");
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "voice")))
+    if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(el, cursor, context));
+        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
     }
-    if (cursorIs(cursor, "staff"))
+    if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "duration") || cursorIs(cursor, "footnote") || cursorIs(cursor, "level") ||
-            cursorIs(cursor, "voice") || cursorIs(cursor, "staff"))
+        if (in.is("duration") || in.is("footnote") || in.is("level") || in.is("voice") || in.is("staff"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeForward(const Forward &v, Emitter &out, const char *tag)

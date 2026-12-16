@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Tuplet.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -198,100 +199,100 @@ void Tuplet::setTupletNormal(BoxedOptional<TupletPortion> value)
     m_tupletNormal = std::move(value);
 }
 
-Tuplet parseTuplet(mx::xml::Node el, const ParseContext &context)
+Tuplet parseTuplet(Cursor &in, const ParseContext &context)
 {
     Tuplet out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "bracket")
+        else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value(), context, el, "bracket"));
+            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
         }
-        else if (aname == "show-number")
+        else if (a.name == "show-number")
         {
-            out.setShowNumber(parseValue<ShowTuplet>(a.value(), context, el, "show-number"));
+            out.setShowNumber(parseValue<ShowTuplet>(a.value, context, in, "show-number"));
         }
-        else if (aname == "show-type")
+        else if (a.name == "show-type")
         {
-            out.setShowType(parseValue<ShowTuplet>(a.value(), context, el, "show-type"));
+            out.setShowType(parseValue<ShowTuplet>(a.value, context, in, "show-type"));
         }
-        else if (aname == "line-shape")
+        else if (a.name == "line-shape")
         {
-            out.setLineShape(parseValue<LineShape>(a.value(), context, el, "line-shape"));
+            out.setLineShape(parseValue<LineShape>(a.value, context, in, "line-shape"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseTupletContent(out, el, context);
+    parseTupletContent(out, in, context);
     return out;
 }
 
-void parseTupletContent(Tuplet &out, mx::xml::Node el, const ParseContext &context)
+void parseTupletContent(Tuplet &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "tuplet-actual"))
+    in.descend();
+    if (in.is("tuplet-actual"))
     {
-        out.setTupletActual(parseTupletPortion(cursor, context));
-        cursor = nextElement(cursor);
+        out.setTupletActual(parseTupletPortion(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "tuplet-normal"))
+    if (in.is("tuplet-normal"))
     {
-        out.setTupletNormal(parseTupletPortion(cursor, context));
-        cursor = nextElement(cursor);
+        out.setTupletNormal(parseTupletPortion(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "tuplet-actual") || cursorIs(cursor, "tuplet-normal"))
+        if (in.is("tuplet-actual") || in.is("tuplet-normal"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)

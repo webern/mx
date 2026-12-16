@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FullNoteGroupChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,31 +33,31 @@ FullNoteGroupChoice FullNoteGroupChoice::rest(Rest value)
     return FullNoteGroupChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-FullNoteGroupChoice parseFullNoteGroupChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "pitch")))
+    if ((in.is("pitch")))
     {
-        Pitch value = parsePitch(cursor, context);
-        cursor = nextElement(cursor);
+        Pitch value = parsePitch(in, context);
+        in.next();
         return FullNoteGroupChoice::pitch(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "unpitched")))
+    if ((in.is("unpitched")))
     {
-        Unpitched value = parseUnpitched(cursor, context);
-        cursor = nextElement(cursor);
+        Unpitched value = parseUnpitched(in, context);
+        in.next();
         return FullNoteGroupChoice::unpitched(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "rest")))
+    if ((in.is("rest")))
     {
-        Rest value = parseRest(cursor, context);
-        cursor = nextElement(cursor);
+        Rest value = parseRest(in, context);
+        in.next();
         return FullNoteGroupChoice::rest(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "pitch");
+    throwMissingElement(in, "pitch");
 }
 
 void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out)

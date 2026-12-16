@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EditorialGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,18 +33,18 @@ void EditorialGroup::setLevel(BoxedOptional<Level> value)
     m_level = std::move(value);
 }
 
-EditorialGroup parseEditorialGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context)
 {
     EditorialGroup out;
-    if (cursorIs(cursor, "footnote"))
+    if (in.is("footnote"))
     {
-        out.setFootnote(parseFormattedText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFootnote(parseFormattedText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "level"))
+    if (in.is("level"))
     {
-        out.setLevel(parseLevel(cursor, context));
-        cursor = nextElement(cursor);
+        out.setLevel(parseLevel(in, context));
+        in.next();
     }
     return out;
 }

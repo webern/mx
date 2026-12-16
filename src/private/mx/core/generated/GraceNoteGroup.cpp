@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,25 @@ void GraceNoteGroup::setGraceNoteChoice(GraceNoteChoice value)
     m_graceNoteChoice = std::move(value);
 }
 
-GraceNoteGroup parseGraceNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
 {
     GraceNoteGroup out;
-    if (cursorIs(cursor, "grace"))
+    if (in.is("grace"))
     {
-        out.setGrace(parseGrace(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGrace(parseGrace(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "grace");
+        throwMissingOrMisplaced(in, "grace");
     }
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest") || cursorIs(cursor, "cue")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest") || in.is("cue")))
     {
-        out.setGraceNoteChoice(parseGraceNoteChoice(el, cursor, context));
+        out.setGraceNoteChoice(parseGraceNoteChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "chord");
+        throwMissingElement(in, "chord");
     }
     return out;
 }

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ElisionSyllabicGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,22 +33,22 @@ void ElisionSyllabicGroup::setSyllabic(std::optional<Syllabic> value)
     m_syllabic = std::move(value);
 }
 
-ElisionSyllabicGroup parseElisionSyllabicGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &context)
 {
     ElisionSyllabicGroup out;
-    if (cursorIs(cursor, "elision"))
+    if (in.is("elision"))
     {
-        out.setElision(parseElision(cursor, context));
-        cursor = nextElement(cursor);
+        out.setElision(parseElision(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "elision");
+        throwMissingOrMisplaced(in, "elision");
     }
-    if (cursorIs(cursor, "syllabic"))
+    if (in.is("syllabic"))
     {
-        out.setSyllabic(parseValue<Syllabic>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSyllabic(parseValue<Syllabic>(in.text(), context, in, nullptr));
+        in.next();
     }
     return out;
 }

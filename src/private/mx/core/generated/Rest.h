@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -41,9 +37,12 @@ class Rest final
     std::optional<DisplayStepOctaveGroup> m_displayStepOctave;
 };
 
-Rest parseRest(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Rest parseRest(Cursor &in, const ParseContext &context);
 
-void parseRestContent(Rest &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseRestContent(Rest &out, Cursor &in, const ParseContext &context);
 
 void serializeRest(const Rest &v, Emitter &out, const char *tag);
 

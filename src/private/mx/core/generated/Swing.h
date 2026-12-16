@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -51,9 +47,12 @@ class Swing final
     std::optional<std::string> m_swingStyle;
 };
 
-Swing parseSwing(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Swing parseSwing(Cursor &in, const ParseContext &context);
 
-void parseSwingContent(Swing &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context);
 
 void serializeSwing(const Swing &v, Emitter &out, const char *tag);
 

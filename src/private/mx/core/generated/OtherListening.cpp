@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherListening.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,50 +53,51 @@ void OtherListening::setValue(std::string value)
     m_value = std::move(value);
 }
 
-OtherListening parseOtherListening(mx::xml::Node el, const ParseContext &context)
+OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
 {
     OtherListening out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value()});
+            out.setType(std::string{a.value});
         }
-        else if (aname == "player")
+        else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value(), context, el, "player"));
+            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseOtherListeningContent(out, el, context);
+    parseOtherListeningContent(out, in, context);
     return out;
 }
 
-void parseOtherListeningContent(OtherListening &out, mx::xml::Node el, const ParseContext &context)
+void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag)

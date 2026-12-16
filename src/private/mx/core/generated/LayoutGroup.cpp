@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LayoutGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -47,23 +48,23 @@ void LayoutGroup::setStaffLayout(std::vector<StaffLayout> value)
     m_staffLayout = std::move(value);
 }
 
-LayoutGroup parseLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+LayoutGroup parseLayoutGroup(Cursor &in, const ParseContext &context)
 {
     LayoutGroup out;
-    if (cursorIs(cursor, "page-layout"))
+    if (in.is("page-layout"))
     {
-        out.setPageLayout(parsePageLayout(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPageLayout(parsePageLayout(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "system-layout"))
+    if (in.is("system-layout"))
     {
-        out.setSystemLayout(parseSystemLayout(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSystemLayout(parseSystemLayout(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "staff-layout"))
+    while (in.is("staff-layout"))
     {
-        out.addStaffLayout(parseStaffLayout(cursor, context));
-        cursor = nextElement(cursor);
+        out.addStaffLayout(parseStaffLayout(in, context));
+        in.next();
     }
     return out;
 }

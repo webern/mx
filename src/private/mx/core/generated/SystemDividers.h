@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class SystemDividers final
     EmptyPrintObjectStyleAlign m_rightDivider{};
 };
 
-SystemDividers parseSystemDividers(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context);
 
-void parseSystemDividersContent(SystemDividers &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context);
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag);
 

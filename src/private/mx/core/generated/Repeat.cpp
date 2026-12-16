@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Repeat.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -74,55 +75,56 @@ void Repeat::setWinged(std::optional<Winged> value)
     m_attributes.set(RepeatAttr::winged, std::move(value));
 }
 
-Repeat parseRepeat(mx::xml::Node el, const ParseContext &context)
+Repeat parseRepeat(Cursor &in, const ParseContext &context)
 {
     Repeat out;
     bool seen_direction = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "direction")
+        if (a.name == "direction")
         {
             seen_direction = true;
-            out.setDirection(parseValue<BackwardForward>(a.value(), context, el, "direction"));
+            out.setDirection(parseValue<BackwardForward>(a.value, context, in, "direction"));
         }
-        else if (aname == "times")
+        else if (a.name == "times")
         {
-            out.setTimes(parseValue<NonNegativeInteger>(a.value(), context, el, "times"));
+            out.setTimes(parseValue<NonNegativeInteger>(a.value, context, in, "times"));
         }
-        else if (aname == "after-jump")
+        else if (a.name == "after-jump")
         {
-            out.setAfterJump(parseValue<YesNo>(a.value(), context, el, "after-jump"));
+            out.setAfterJump(parseValue<YesNo>(a.value, context, in, "after-jump"));
         }
-        else if (aname == "winged")
+        else if (a.name == "winged")
         {
-            out.setWinged(parseValue<Winged>(a.value(), context, el, "winged"));
+            out.setWinged(parseValue<Winged>(a.value, context, in, "winged"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_direction)
     {
-        throwMissingAttribute(el, "direction");
+        throwMissingAttribute(in, "direction");
     }
-    parseRepeatContent(out, el, context);
+    parseRepeatContent(out, in, context);
     return out;
 }
 
-void parseRepeatContent(Repeat &out, mx::xml::Node el, const ParseContext &context)
+void parseRepeatContent(Repeat &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeRepeat(const Repeat &v, Emitter &out, const char *tag)

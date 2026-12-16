@@ -15,14 +15,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -64,9 +60,12 @@ class RootStep final
     Step m_value{};
 };
 
-RootStep parseRootStep(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+RootStep parseRootStep(Cursor &in, const ParseContext &context);
 
-void parseRootStepContent(RootStep &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseRootStepContent(RootStep &out, Cursor &in, const ParseContext &context);
 
 void serializeRootStep(const RootStep &v, Emitter &out, const char *tag);
 

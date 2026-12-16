@@ -23,14 +23,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -92,9 +88,12 @@ class Clef final
     ClefGroup m_clef{};
 };
 
-Clef parseClef(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Clef parseClef(Cursor &in, const ParseContext &context);
 
-void parseClefContent(Clef &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseClefContent(Clef &out, Cursor &in, const ParseContext &context);
 
 void serializeClef(const Clef &v, Emitter &out, const char *tag);
 

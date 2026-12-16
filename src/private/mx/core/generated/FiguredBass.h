@@ -27,14 +27,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -102,9 +98,12 @@ class FiguredBass final
     EditorialGroup m_editorial{};
 };
 
-FiguredBass parseFiguredBass(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context);
 
-void parseFiguredBassContent(FiguredBass &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &context);
 
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag);
 

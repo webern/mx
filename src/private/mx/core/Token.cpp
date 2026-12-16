@@ -63,7 +63,7 @@ void Token::repair()
     m_value = std::move(cleaned);
 }
 
-bool Token::tryParse(std::string_view text, Token &out)
+bool Token::isValid(std::string_view text) noexcept
 {
     if (text.empty() || !tokenIsNameStart(text.front()))
     {
@@ -75,6 +75,15 @@ bool Token::tryParse(std::string_view text, Token &out)
         {
             return false;
         }
+    }
+    return true;
+}
+
+bool Token::tryParse(std::string_view text, Token &out)
+{
+    if (!isValid(text))
+    {
+        return false;
     }
     out = Token{std::string{text}};
     return true;

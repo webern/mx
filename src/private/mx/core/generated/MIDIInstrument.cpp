@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MIDIInstrument.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -102,88 +103,87 @@ void MIDIInstrument::setElevation(std::optional<RotationDegrees> value)
     m_elevation = std::move(value);
 }
 
-MIDIInstrument parseMIDIInstrument(mx::xml::Node el, const ParseContext &context)
+MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
 {
     MIDIInstrument out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseMIDIInstrumentContent(out, el, context);
+    parseMIDIInstrumentContent(out, in, context);
     return out;
 }
 
-void parseMIDIInstrumentContent(MIDIInstrument &out, mx::xml::Node el, const ParseContext &context)
+void parseMIDIInstrumentContent(MIDIInstrument &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "midi-channel"))
+    in.descend();
+    if (in.is("midi-channel"))
     {
-        out.setMIDIChannel(parseValue<MIDI16>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMIDIChannel(parseValue<MIDI16>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "midi-name"))
+    if (in.is("midi-name"))
     {
-        out.setMIDIName(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setMIDIName(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "midi-bank"))
+    if (in.is("midi-bank"))
     {
-        out.setMIDIBank(parseValue<MIDI16384>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMIDIBank(parseValue<MIDI16384>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "midi-program"))
+    if (in.is("midi-program"))
     {
-        out.setMIDIProgram(parseValue<MIDI128>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMIDIProgram(parseValue<MIDI128>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "midi-unpitched"))
+    if (in.is("midi-unpitched"))
     {
-        out.setMIDIUnpitched(parseValue<MIDI128>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMIDIUnpitched(parseValue<MIDI128>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "volume"))
+    if (in.is("volume"))
     {
-        out.setVolume(parseValue<Percent>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setVolume(parseValue<Percent>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "pan"))
+    if (in.is("pan"))
     {
-        out.setPan(parseValue<RotationDegrees>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setPan(parseValue<RotationDegrees>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "elevation"))
+    if (in.is("elevation"))
     {
-        out.setElevation(parseValue<RotationDegrees>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setElevation(parseValue<RotationDegrees>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "midi-channel") || cursorIs(cursor, "midi-name") || cursorIs(cursor, "midi-bank") ||
-            cursorIs(cursor, "midi-program") || cursorIs(cursor, "midi-unpitched") || cursorIs(cursor, "volume") ||
-            cursorIs(cursor, "pan") || cursorIs(cursor, "elevation"))
+        if (in.is("midi-channel") || in.is("midi-name") || in.is("midi-bank") || in.is("midi-program") ||
+            in.is("midi-unpitched") || in.is("volume") || in.is("pan") || in.is("elevation"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Dynamics.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -261,123 +262,116 @@ void Dynamics::setChoice(std::vector<DynamicsChoice> value)
     m_choice = std::move(value);
 }
 
-Dynamics parseDynamics(mx::xml::Node el, const ParseContext &context)
+Dynamics parseDynamics(Cursor &in, const ParseContext &context)
 {
     Dynamics out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "underline")
+        else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value(), context, el, "underline"));
+            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
-        else if (aname == "overline")
+        else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value(), context, el, "overline"));
+            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
-        else if (aname == "line-through")
+        else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value(), context, el, "line-through"));
+            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
-        else if (aname == "enclosure")
+        else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value(), context, el, "enclosure"));
+            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseDynamicsContent(out, el, context);
+    parseDynamicsContent(out, in, context);
     return out;
 }
 
-void parseDynamicsContent(Dynamics &out, mx::xml::Node el, const ParseContext &context)
+void parseDynamicsContent(Dynamics &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor &&
-           (cursorIs(cursor, "p") || cursorIs(cursor, "pp") || cursorIs(cursor, "ppp") || cursorIs(cursor, "pppp") ||
-            cursorIs(cursor, "ppppp") || cursorIs(cursor, "pppppp") || cursorIs(cursor, "f") ||
-            cursorIs(cursor, "ff") || cursorIs(cursor, "fff") || cursorIs(cursor, "ffff") ||
-            cursorIs(cursor, "fffff") || cursorIs(cursor, "ffffff") || cursorIs(cursor, "mp") ||
-            cursorIs(cursor, "mf") || cursorIs(cursor, "sf") || cursorIs(cursor, "sfp") || cursorIs(cursor, "sfpp") ||
-            cursorIs(cursor, "fp") || cursorIs(cursor, "rf") || cursorIs(cursor, "rfz") || cursorIs(cursor, "sfz") ||
-            cursorIs(cursor, "sffz") || cursorIs(cursor, "fz") || cursorIs(cursor, "n") || cursorIs(cursor, "pf") ||
-            cursorIs(cursor, "sfzp") || cursorIs(cursor, "other-dynamics")))
+    in.descend();
+    while ((in.is("p") || in.is("pp") || in.is("ppp") || in.is("pppp") || in.is("ppppp") || in.is("pppppp") ||
+            in.is("f") || in.is("ff") || in.is("fff") || in.is("ffff") || in.is("fffff") || in.is("ffffff") ||
+            in.is("mp") || in.is("mf") || in.is("sf") || in.is("sfp") || in.is("sfpp") || in.is("fp") || in.is("rf") ||
+            in.is("rfz") || in.is("sfz") || in.is("sffz") || in.is("fz") || in.is("n") || in.is("pf") ||
+            in.is("sfzp") || in.is("other-dynamics")))
     {
-        out.addChoice(parseDynamicsChoice(el, cursor, context));
+        out.addChoice(parseDynamicsChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "p") || cursorIs(cursor, "pp") || cursorIs(cursor, "ppp") || cursorIs(cursor, "pppp") ||
-            cursorIs(cursor, "ppppp") || cursorIs(cursor, "pppppp") || cursorIs(cursor, "f") ||
-            cursorIs(cursor, "ff") || cursorIs(cursor, "fff") || cursorIs(cursor, "ffff") ||
-            cursorIs(cursor, "fffff") || cursorIs(cursor, "ffffff") || cursorIs(cursor, "mp") ||
-            cursorIs(cursor, "mf") || cursorIs(cursor, "sf") || cursorIs(cursor, "sfp") || cursorIs(cursor, "sfpp") ||
-            cursorIs(cursor, "fp") || cursorIs(cursor, "rf") || cursorIs(cursor, "rfz") || cursorIs(cursor, "sfz") ||
-            cursorIs(cursor, "sffz") || cursorIs(cursor, "fz") || cursorIs(cursor, "n") || cursorIs(cursor, "pf") ||
-            cursorIs(cursor, "sfzp") || cursorIs(cursor, "other-dynamics"))
+        if (in.is("p") || in.is("pp") || in.is("ppp") || in.is("pppp") || in.is("ppppp") || in.is("pppppp") ||
+            in.is("f") || in.is("ff") || in.is("fff") || in.is("ffff") || in.is("fffff") || in.is("ffffff") ||
+            in.is("mp") || in.is("mf") || in.is("sf") || in.is("sfp") || in.is("sfpp") || in.is("fp") || in.is("rf") ||
+            in.is("rfz") || in.is("sfz") || in.is("sffz") || in.is("fz") || in.is("n") || in.is("pf") ||
+            in.is("sfzp") || in.is("other-dynamics"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag)

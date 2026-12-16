@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/KeyOctave.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,46 +43,47 @@ void KeyOctave::setValue(Octave value)
     m_value = std::move(value);
 }
 
-KeyOctave parseKeyOctave(mx::xml::Node el, const ParseContext &context)
+KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
 {
     KeyOctave out;
     bool seen_number = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(parseValue<PositiveInteger>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<PositiveInteger>(a.value, context, in, "number"));
         }
-        else if (aname == "cancel")
+        else if (a.name == "cancel")
         {
-            out.setCancel(parseValue<YesNo>(a.value(), context, el, "cancel"));
+            out.setCancel(parseValue<YesNo>(a.value, context, in, "cancel"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_number)
     {
-        throwMissingAttribute(el, "number");
+        throwMissingAttribute(in, "number");
     }
-    parseKeyOctaveContent(out, el, context);
+    parseKeyOctaveContent(out, in, context);
     return out;
 }
 
-void parseKeyOctaveContent(KeyOctave &out, mx::xml::Node el, const ParseContext &context)
+void parseKeyOctaveContent(KeyOctave &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<Octave>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<Octave>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)

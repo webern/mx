@@ -9,7 +9,7 @@
 
 #include "cpul/cpulTestHarness.h"
 
-#include "mx/xml/Xml.h"
+#include "mx/xml/Backend.h"
 
 #include <ios>
 #include <ostream>

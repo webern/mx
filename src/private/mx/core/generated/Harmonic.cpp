@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Harmonic.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -188,90 +189,89 @@ void Harmonic::setChoice2(std::optional<HarmonicChoice2> value)
     m_choice2 = std::move(value);
 }
 
-Harmonic parseHarmonic(mx::xml::Node el, const ParseContext &context)
+Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
 {
     Harmonic out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-object")
+        if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonicContent(out, el, context);
+    parseHarmonicContent(out, in, context);
     return out;
 }
 
-void parseHarmonicContent(Harmonic &out, mx::xml::Node el, const ParseContext &context)
+void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "natural") || cursorIs(cursor, "artificial")))
+    in.descend();
+    if ((in.is("natural") || in.is("artificial")))
     {
-        out.setChoice(parseHarmonicChoice(el, cursor, context));
+        out.setChoice(parseHarmonicChoice(in, context));
     }
-    if (cursor &&
-        (cursorIs(cursor, "base-pitch") || cursorIs(cursor, "touching-pitch") || cursorIs(cursor, "sounding-pitch")))
+    if ((in.is("base-pitch") || in.is("touching-pitch") || in.is("sounding-pitch")))
     {
-        out.setChoice2(parseHarmonicChoice2(el, cursor, context));
+        out.setChoice2(parseHarmonicChoice2(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "natural") || cursorIs(cursor, "artificial") || cursorIs(cursor, "base-pitch") ||
-            cursorIs(cursor, "touching-pitch") || cursorIs(cursor, "sounding-pitch"))
+        if (in.is("natural") || in.is("artificial") || in.is("base-pitch") || in.is("touching-pitch") ||
+            in.is("sounding-pitch"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag)

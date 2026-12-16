@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EncodingChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,43 +43,43 @@ EncodingChoice EncodingChoice::supports(Supports value)
     return EncodingChoice{Storage{std::in_place_index<4>, std::move(value)}};
 }
 
-EncodingChoice parseEncodingChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+EncodingChoice parseEncodingChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "encoding-date")))
+    if ((in.is("encoding-date")))
     {
-        YyyyMmDd value = parseValue<YyyyMmDd>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        YyyyMmDd value = parseValue<YyyyMmDd>(in.text(), context, in, nullptr);
+        in.next();
         return EncodingChoice::encodingDate(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "encoder")))
+    if ((in.is("encoder")))
     {
-        TypedText value = parseTypedText(cursor, context);
-        cursor = nextElement(cursor);
+        TypedText value = parseTypedText(in, context);
+        in.next();
         return EncodingChoice::encoder(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "software")))
+    if ((in.is("software")))
     {
-        std::string value = std::string{childText(cursor)};
-        cursor = nextElement(cursor);
+        std::string value = std::string{in.text()};
+        in.next();
         return EncodingChoice::software(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "encoding-description")))
+    if ((in.is("encoding-description")))
     {
-        std::string value = std::string{childText(cursor)};
-        cursor = nextElement(cursor);
+        std::string value = std::string{in.text()};
+        in.next();
         return EncodingChoice::encodingDescription(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "supports")))
+    if ((in.is("supports")))
     {
-        Supports value = parseSupports(cursor, context);
-        cursor = nextElement(cursor);
+        Supports value = parseSupports(in, context);
+        in.next();
         return EncodingChoice::supports(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "encoding-date");
+    throwMissingElement(in, "encoding-date");
 }
 
 void serializeEncodingChoice(const EncodingChoice &v, Emitter &out)

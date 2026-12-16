@@ -19,14 +19,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -79,9 +75,12 @@ class Glissando final
     std::string m_value{};
 };
 
-Glissando parseGlissando(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Glissando parseGlissando(Cursor &in, const ParseContext &context);
 
-void parseGlissandoContent(Glissando &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseGlissandoContent(Glissando &out, Cursor &in, const ParseContext &context);
 
 void serializeGlissando(const Glissando &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BarStyleColor.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void BarStyleColor::setValue(BarStyle value)
     m_value = std::move(value);
 }
 
-BarStyleColor parseBarStyleColor(mx::xml::Node el, const ParseContext &context)
+BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
 {
     BarStyleColor out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "color")
+        if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarStyleColorContent(out, el, context);
+    parseBarStyleColorContent(out, in, context);
     return out;
 }
 
-void parseBarStyleColorContent(BarStyleColor &out, mx::xml::Node el, const ParseContext &context)
+void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<BarStyle>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<BarStyle>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)

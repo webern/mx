@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Assess.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,51 +43,52 @@ void Assess::setTimeOnly(std::optional<TimeOnly> value)
     m_timeOnly = std::move(value);
 }
 
-Assess parseAssess(mx::xml::Node el, const ParseContext &context)
+Assess parseAssess(Cursor &in, const ParseContext &context)
 {
     Assess out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value(), context, el, "type"));
+            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
         }
-        else if (aname == "player")
+        else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value(), context, el, "player"));
+            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseAssessContent(out, el, context);
+    parseAssessContent(out, in, context);
     return out;
 }
 
-void parseAssessContent(Assess &out, mx::xml::Node el, const ParseContext &context)
+void parseAssessContent(Assess &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeAssess(const Assess &v, Emitter &out, const char *tag)

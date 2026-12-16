@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CreditChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,23 +28,23 @@ CreditChoice CreditChoice::group(CreditChoiceGroup value)
     return CreditChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-CreditChoice parseCreditChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+CreditChoice parseCreditChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "credit-image")))
+    if ((in.is("credit-image")))
     {
-        Image value = parseImage(cursor, context);
-        cursor = nextElement(cursor);
+        Image value = parseImage(in, context);
+        in.next();
         return CreditChoice::creditImage(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "credit-words") || cursorIs(cursor, "credit-symbol")))
+    if ((in.is("credit-words") || in.is("credit-symbol")))
     {
-        return CreditChoice::group(parseCreditChoiceGroup(el, cursor, context));
+        return CreditChoice::group(parseCreditChoiceGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "credit-image");
+    throwMissingElement(in, "credit-image");
 }
 
 void serializeCreditChoice(const CreditChoice &v, Emitter &out)
