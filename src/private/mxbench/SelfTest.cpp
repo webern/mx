@@ -6,8 +6,7 @@
 
 #include "mx/api/Diagnostics.h"
 #include "mx/api/MusicXml.h"
-#include "mx/core/ParseContext.h"
-#include "mx/core/generated/Document.h"
+#include "mx/xml/Backend.h"
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/AllocationStacks.h"
 #include "mxbench/GeneratedScore.h"
@@ -276,9 +275,10 @@ void selfTestObserverHook(SelfTestReport &report)
     report.checkTotals(totals, selfTestTotals(2, 30, 30, 30), "the observer's own allocations are not counted");
 }
 
-// Parses the test score and checks that the counter sees the memory of the reader
-// and of the document, and sees all of it being freed. A document takes more
-// memory than its text.
+// Opens the test score with the reader alone, and checks that the counter sees the
+// memory of the reader. Every reader that mx has keeps the text or more than it. A
+// parse would not show a reader that is not counted, because the document takes
+// more memory than the text.
 void selfTestXmlBackend(SelfTestReport &report, bool xmlBackendCounted)
 {
     if (!xmlBackendCounted)
@@ -287,21 +287,19 @@ void selfTestXmlBackend(SelfTestReport &report, bool xmlBackendCounted)
         return;
     }
     const std::string text = kSelfTestMusicXml;
-    // The first parse also pays for one-time setup, which stays allocated.
-    static_cast<void>(mx::core::parseString(text, mx::core::ParseContext{}));
-
     AllocationScope scope;
-    AllocationTotals parsed;
+    AllocationTotals opened;
     bool ok = false;
     {
-        const auto document = mx::core::parseString(text, mx::core::ParseContext{});
-        ok = document.ok();
-        parsed = scope.finish();
+        mx::xml::Reader reader;
+        ok = static_cast<bool>(reader.openString(text));
+        opened = scope.finish();
     }
     const AllocationTotals destroyed = scope.finish();
-    report.check(ok, "the test score can be parsed");
-    report.check(parsed.peakLiveBytes >= text.size(), "the allocations of a parse are counted");
-    report.check(destroyed.retainedBytes == 0, "the frees of a parse are counted");
+    report.check(ok, "the reader opens the test score");
+    report.check(opened.retainedBytes >= static_cast<std::int64_t>(text.size()),
+                 "the reader's allocations are counted");
+    report.check(destroyed.retainedBytes == 0, "the reader's frees are counted");
 }
 
 void selfTestStepsRepeat(SelfTestReport &report, const std::string &subjectName)
