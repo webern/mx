@@ -147,6 +147,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
     ${PRIVATE_DIR}/mx/core/Decimal.h
+    ${PRIVATE_DIR}/mx/core/Diagnostic.h
     ${PRIVATE_DIR}/mx/core/Emitter.cpp
     ${PRIVATE_DIR}/mx/core/Emitter.h
     ${PRIVATE_DIR}/mx/core/Error.h
@@ -163,6 +164,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Result.h
+    ${PRIVATE_DIR}/mx/core/SerializeOptions.h
     ${PRIVATE_DIR}/mx/core/Token.cpp
     ${PRIVATE_DIR}/mx/core/Token.h
     ${PRIVATE_DIR}/mx/core/Xml.cpp

@@ -198,15 +198,93 @@ TEST(RenameSkipsAnIdThatIsTaken, Emitter)
     CHECK_EQUAL(std::string{"/measure/note[3] duplicate ID \"P1\"; renamed to \"P1-3\""}, messages.at(0));
 }
 
-TEST(RenameCanTakeAnIdThatComesLater, Emitter)
+TEST(RenameWithoutDocumentEventsCanTakeALaterId, Emitter)
 {
-    // The second note is written before the Emitter can know about the third,
-    // so it is the third that has to give way.
+    // emitterTestIds does not give the Emitter any DocumentEvents, so it cannot
+    // know about the third note when it writes the second. The third is the one
+    // that has to give way.
     std::vector<std::string> messages;
     CHECK_EQUAL(std::string{"P1 P1-2 P1-2-2"}, emitterTestIds({"P1", "P1", "P1-2"}, messages));
     REQUIRE(messages.size() == 2);
     CHECK_EQUAL(std::string{"/measure/note[2] duplicate ID \"P1\"; renamed to \"P1-2\""}, messages.at(0));
     CHECK_EQUAL(std::string{"/measure/note[3] duplicate ID \"P1-2\"; renamed to \"P1-2-2\""}, messages.at(1));
+}
+
+TEST(RenameWithDocumentEventsAvoidsLaterIds, Emitter)
+{
+    int calls = 0;
+    const DocumentEvents events = [&calls](Emitter &out) {
+        ++calls;
+        out.declaration("1.0", "UTF-8", "no");
+        out.addRootAttribute("xmlns:a", "b");
+        out.doctype("measure");
+        out.start("measure");
+        for (const char *id : {"N", "N", "N-2", "N"})
+        {
+            out.start("note");
+            out.attribute("id", id);
+            // Neither of these is the id of an element.
+            emitterTestElement(out, "staff", "id", "N-3");
+            writeTextElement(out, "voice", "N-4");
+            out.end();
+        }
+        out.end();
+    };
+    std::ostringstream stream;
+    SerializeOptions options;
+    options.write.flags = mx::xml::SaveFlags::raw;
+    Emitter out{stream, options, DiagnosticHandler{}, events};
+    events(out);
+    CHECK(out.finish());
+
+    const auto note = [](const std::string &id) {
+        return "<note id=\"" + id + "\"><staff id=\"N-3\"/><voice>N-4</voice></note>";
+    };
+    CHECK_EQUAL("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?><!DOCTYPE measure>"
+                "<measure xmlns:a=\"b\">" +
+                    note("N") + note("N-3") + note("N-2") + note("N-4") + "</measure>",
+                stream.str());
+    // Once to write, and once to collect the ids, although there are two
+    // duplicates.
+    CHECK_EQUAL(2, calls);
+}
+
+TEST(DocumentEventsAreNotNeededWithoutADuplicate, Emitter)
+{
+    int calls = 0;
+    const DocumentEvents events = [&calls](Emitter &out) {
+        ++calls;
+        out.start("measure");
+        emitterTestElement(out, "note", "id", "N");
+        emitterTestElement(out, "note", "id", "N-2");
+        out.end();
+    };
+    std::ostringstream stream;
+    Emitter out{stream, SerializeOptions{}, DiagnosticHandler{}, events};
+    events(out);
+    CHECK(out.finish());
+    CHECK_EQUAL(1, calls);
+}
+
+TEST(OtherAttributesOfAnElementWithAnIdAreNotIds, Emitter)
+{
+    const auto result = emitterTestRun({}, [](Emitter &out) {
+        out.start("measure");
+        for (const char *id : {"N", "M"})
+        {
+            out.start("note");
+            out.attribute("release", "N");
+            out.attribute("id", id);
+            out.end();
+        }
+        // The id of a <part> is a reference to a <score-part>.
+        emitterTestElement(out, "part", "x", "N");
+        out.end();
+    });
+    CHECK_EQUAL(std::string{"<measure><note release=\"N\" id=\"N\"/><note release=\"N\" id=\"M\"/><part x=\"N\"/>"
+                            "</measure>"},
+                result.xml);
+    CHECK_EQUAL(std::size_t{0}, result.diagnostics.size());
 }
 
 TEST(RenamesWithoutAHandler, Emitter)

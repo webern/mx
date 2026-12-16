@@ -52,8 +52,13 @@ generated serializers -> Emitter -> Writer -> text
                          ids and their diagnostics
 ```
 
-An event that has gone to the writer cannot be changed, so the Emitter does all of this in one pass,
-while the document goes by. `SerializeOptions` says which parts of it a caller wants.
+An event that has gone to the writer cannot be changed, so the Emitter does all of this while the
+document goes by. `SerializeOptions` chooses the version on the root and whether the stamp is added.
+
+The ids are not a choice. Two elements with the same id would make the document invalid, so
+`serialize` always gives the second one a new id. The new id must not be one that a later element
+already has. When the Emitter finds the first duplicate, it therefore goes through the document once
+more, without writing, to collect every id. A document without duplicates is gone through once.
 
 The signatures that matter are
 
@@ -132,9 +137,8 @@ the Docker and CMake overhead included in the wall time:
 
 The Release numbers were taken on a loaded machine and the after-number also includes the harness
 now crossing the seam by text twice per file; the bare Release test binary ran in 6.5 s wall with
-three runs within 0.3 s of each other. In the Release `libmx_core.a`, seven symbols are defined in
-`mx::xml`: the five stream and file functions of the pugixml adapter plus its two mapping helpers.
-Every handle forwarder was inlined away.
+three runs within 0.3 s of each other. The Release `libmx_core.a` has the adapter's loaders
+and `TreeWriter` as functions of their own, while nearly every handle forwarder is inlined away.
 
 ### Test strategy
 

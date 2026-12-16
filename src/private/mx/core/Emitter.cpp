@@ -36,30 +36,63 @@ bool emitterIsOneOf(const char *tag, std::initializer_list<std::string_view> nam
     return false;
 }
 
-Emitter::Emitter(std::ostream &out, const SerializeOptions &options, const DiagnosticHandler &handler)
+bool emitterIsIdAttribute(const IdAttribute *idAttribute, const char *name)
+{
+    return idAttribute && std::string_view{name} == idAttribute->attribute;
+}
+
+Emitter::Emitter(std::ostream &out, const SerializeOptions &options, const DiagnosticHandler &handler,
+                 const DocumentEvents &events)
     : m_handler{handler}, m_rootVersion{options.rootVersion}, m_stampAttribution{options.stampAttribution},
-      m_writer{out, options.write}
+      m_events{events}, m_writer{std::in_place, out, options.write}
+{
+}
+
+// Each event function returns early when m_collectedIds is set. start() and
+// attribute() are the only ones that have something to do then.
+Emitter::Emitter(IdSet &collectedIds) : m_stampAttribution{false}, m_collectedIds{&collectedIds}
 {
 }
 
 void Emitter::declaration(std::string_view version, std::string_view encoding, std::string_view standalone)
 {
-    m_writer.declaration(version, encoding, standalone);
+    if (m_collectedIds)
+    {
+        return;
+    }
+    assert(m_progress == Progress::nothing && "the declaration comes before everything else, and once");
+    m_progress = Progress::declaration;
+    m_writer->declaration(version, encoding, standalone);
 }
 
 void Emitter::doctype(std::string_view text)
 {
-    m_writer.doctype(text);
+    if (m_collectedIds)
+    {
+        return;
+    }
+    assert(m_progress < Progress::doctype && "the doctype comes before the root, and once");
+    m_progress = Progress::doctype;
+    m_writer->doctype(text);
 }
 
 void Emitter::addRootAttribute(const char *name, std::string_view value)
 {
-    assert(m_elements.empty() && "the root has already started");
+    if (m_collectedIds)
+    {
+        return;
+    }
+    assert(m_progress < Progress::rootStarted && "the root has already started");
     m_rootAttributes.push_back(RootAttribute{name, value});
 }
 
 void Emitter::start(const char *tag)
 {
+    if (m_collectedIds)
+    {
+        m_collectedElement = classifyIdAttribute(tag);
+        return;
+    }
     if (m_stampAttribution)
     {
         if (stampHoldsBack(tag))
@@ -73,18 +106,29 @@ void Emitter::start(const char *tag)
 
 void Emitter::attribute(const char *name, std::string_view value)
 {
+    if (m_collectedIds)
+    {
+        // An element's attributes come before its children, so they belong to
+        // the element that started last.
+        if (emitterIsIdAttribute(m_collectedElement, name) && m_collectedElement->kind == IdAttributeKind::definition)
+        {
+            m_collectedIds->emplace(value);
+        }
+        return;
+    }
     assert(m_depth > 0 && "an attribute needs an open element");
     assert(m_heldSoftware == HeldSoftware::none && "<software> does not have attributes");
+    assert(m_elements[m_depth - 1].content == Content::none && "attributes come before text and children");
 
     if (m_rootTagOpen && m_rootVersion && std::string_view{name} == "version")
     {
         m_rootVersionWritten = true;
-        m_writer.attribute(name, *m_rootVersion);
+        m_writer->attribute(name, *m_rootVersion);
         return;
     }
 
     const IdAttribute *idAttribute = m_elements[m_depth - 1].idAttribute;
-    if (idAttribute && std::string_view{name} == idAttribute->attribute)
+    if (emitterIsIdAttribute(idAttribute, name))
     {
         if (idAttribute->kind == IdAttributeKind::definition)
         {
@@ -95,11 +139,16 @@ void Emitter::attribute(const char *name, std::string_view value)
             referToId(*idAttribute, value);
         }
     }
-    m_writer.attribute(name, value);
+    m_writer->attribute(name, value);
 }
 
 void Emitter::text(std::string_view value)
 {
+    if (m_collectedIds)
+    {
+        return;
+    }
+    assert(m_heldSoftware != HeldSoftware::discarded && "an element has one text");
     if (m_heldSoftware == HeldSoftware::waitingForText)
     {
         if (value.starts_with(kMxSoftwareMarker))
@@ -114,6 +163,10 @@ void Emitter::text(std::string_view value)
 
 void Emitter::end()
 {
+    if (m_collectedIds)
+    {
+        return;
+    }
     if (m_heldSoftware == HeldSoftware::discarded)
     {
         m_heldSoftware = HeldSoftware::none;
@@ -133,7 +186,10 @@ void Emitter::end()
 
 bool Emitter::finish()
 {
+    assert(!m_collectedIds && "DocumentEvents must not call finish()");
     assert(m_depth == 0 && "an element is still open");
+    assert(m_progress != Progress::finished && "finish() is called once");
+    m_progress = Progress::finished;
 
     // A reference can come before the id it names: <score-part> has its
     // <part-link> elements before its <score-instrument> elements. So a
@@ -148,7 +204,7 @@ bool Emitter::finish()
                                  danglingIdMessage(*reference.attribute, reference.value, foundElement)});
         }
     }
-    return m_writer.finish();
+    return m_writer->finish();
 }
 
 // The stamp. mx puts its own <software> last in the <encoding> of the score's
@@ -272,14 +328,22 @@ void Emitter::startElement(const char *tag)
 {
     const bool isRoot = m_depth == 0;
     int index = 1;
-    if (!isRoot)
+    if (isRoot)
+    {
+        assert(m_progress < Progress::rootStarted && "a document has one root");
+        m_progress = Progress::rootStarted;
+    }
+    else
     {
         finishRootTag();
+        OpenElement &parent = m_elements[m_depth - 1];
+        assert(parent.content != Content::text && "an element with text does not have children");
+        parent.content = Content::children;
 
         // The index is only for the paths in diagnostics.
         if (m_handler)
         {
-            index = countChild(m_elements[m_depth - 1].children, tag);
+            index = countChild(parent.children, tag);
         }
     }
 
@@ -291,10 +355,11 @@ void Emitter::startElement(const char *tag)
     element.name = tag;
     element.index = index;
     element.idAttribute = classifyIdAttribute(tag);
+    element.content = Content::none;
     element.children.clear();
     ++m_depth;
 
-    m_writer.startElement(tag);
+    m_writer->startElement(tag);
     m_rootTagOpen = isRoot;
 }
 
@@ -302,15 +367,22 @@ void Emitter::writeText(std::string_view value)
 {
     assert(m_depth > 0 && "text needs an open element");
     finishRootTag();
-    m_writer.text(value);
+    OpenElement &element = m_elements[m_depth - 1];
+    assert(element.content == Content::none && "an element has either one text or children");
+    element.content = Content::text;
+    m_writer->text(value);
 }
 
 void Emitter::endElement()
 {
     assert(m_depth > 0 && "there is no open element to end");
     finishRootTag();
-    m_writer.endElement();
+    m_writer->endElement();
     --m_depth;
+    if (m_depth == 0)
+    {
+        m_progress = Progress::rootEnded;
+    }
 }
 
 // Counts one more child named `tag` and returns how many there are. An element
@@ -355,14 +427,13 @@ void Emitter::finishRootTag()
     }
     if (m_rootVersion && !m_rootVersionWritten)
     {
-        m_writer.attribute("version", *m_rootVersion);
+        m_writer->attribute("version", *m_rootVersion);
     }
 }
 
 // The id to write for an element whose id is `value`. The first element with an
-// id keeps it. A later one gets the first of value-2, value-3, ... that has not
-// been written. mx cannot know which ids are still to come, so if a later
-// element already has the new id, that element is the one renamed next.
+// id keeps it. A later one gets the first of value-2, value-3, ... that no other
+// element has.
 //
 // The result is valid for as long as the Emitter is.
 std::string_view Emitter::defineId(const IdAttribute &attribute, std::string_view value)
@@ -373,11 +444,12 @@ std::string_view Emitter::defineId(const IdAttribute &attribute, std::string_vie
         return first->first;
     }
 
+    collectIdsOfDocument();
     std::string replacement;
     for (int suffix = 2;; ++suffix)
     {
         replacement = first->first + "-" + formatInt(suffix);
-        if (m_ids.find(replacement) == m_ids.end())
+        if (!isIdTaken(replacement))
         {
             break;
         }
@@ -388,6 +460,25 @@ std::string_view Emitter::defineId(const IdAttribute &attribute, std::string_vie
                              "duplicate ID \"" + first->first + "\"; renamed to \"" + replacement + "\""});
     }
     return m_ids.emplace(std::move(replacement), &attribute).first->first;
+}
+
+// Goes through the document once more to find the ids that are still to come.
+// Only a duplicate id needs them, so most documents are gone through once.
+void Emitter::collectIdsOfDocument()
+{
+    if (!m_events || m_idsOfDocumentCollected)
+    {
+        return;
+    }
+    m_idsOfDocumentCollected = true;
+    Emitter collector{m_idsOfDocument};
+    m_events(collector);
+}
+
+// m_ids also has the new ids that were made up for earlier duplicates.
+bool Emitter::isIdTaken(const std::string &id) const
+{
+    return m_ids.find(id) != m_ids.end() || m_idsOfDocument.find(id) != m_idsOfDocument.end();
 }
 
 // Remembers a reference to look up in finish(), unless the id it names has

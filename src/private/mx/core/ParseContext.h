@@ -7,37 +7,15 @@
 #pragma once
 
 #include "mx/core/Decimal.h"
+#include "mx/core/Diagnostic.h"
 #include "mx/core/Lexical.h"
 #include "mx/xml/Xml.h"
 
-#include <functional>
 #include <string>
 #include <string_view>
 
 namespace mx::core
 {
-
-/// What a diagnostic is about: the repairs the lenient parsers make on
-/// import, and the document-wide ID rules no single value can enforce. The
-/// document is usable either way; a diagnostic says what was found.
-enum class DiagnosticCode
-{
-    invalidValue,
-    valueAdjusted,
-    missingValueDefaulted,
-    duplicateId,
-    danglingIdReference,
-    droppedData,
-};
-
-struct Diagnostic
-{
-    DiagnosticCode code;
-    std::string path; // e.g. /score-partwise/part[1]/measure[3]/note[2]
-    std::string message;
-};
-
-using DiagnosticHandler = std::function<void(const Diagnostic &)>;
 
 /// Passed down through the generated parsers so they can report repairs. A
 /// default-constructed context discards every report.

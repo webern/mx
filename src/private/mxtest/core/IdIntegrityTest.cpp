@@ -174,19 +174,42 @@ TEST(WriteRenamesDuplicate, IdIntegrity)
     CHECK(idIntegrityContains(written.xml, "<part id=\"P1\">"));
 }
 
-TEST(WriteRenamesAnIdThatWasGivenToADuplicate, IdIntegrity)
+TEST(WriteRenameSkipsAnIdUsedLater, IdIntegrity)
 {
-    // The document is written from start to end, so the second part is given
-    // "P1-2" before the third part, which had that id all along, is seen.
     const auto written = idIntegrityWrite(
         idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") + idIntegrityScorePart("P1-2"),
                          "<part id=\"P1\"><measure number=\"1\"/></part>"));
-    REQUIRE(written.diagnostics.size() == 2);
-    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-2\""}, written.diagnostics.at(0).message);
-    CHECK_EQUAL(std::string{"duplicate ID \"P1-2\"; renamed to \"P1-2-2\""}, written.diagnostics.at(1).message);
+    REQUIRE(written.diagnostics.size() == 1);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-3\""}, written.diagnostics.at(0).message);
     CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1\">"));
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-3\">"));
     CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-2\">"));
-    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-2-2\">"));
+}
+
+TEST(WriteRenameLeavesEveryPartWithItsOwnMusic, IdIntegrity)
+{
+    // The second "P1" must not become "P1-2", because <part id="P1-2"> has the
+    // music of the tuba.
+    const std::string tuba = "<score-part id=\"P1-2\"><part-name>Tuba</part-name></score-part>";
+    const std::string tubaMusic = "<part id=\"P1-2\"><measure number=\"7\"/></part>";
+    const auto written =
+        idIntegrityWrite(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") + tuba,
+                                          "<part id=\"P1\"><measure number=\"1\"/></part>" + tubaMusic));
+    CHECK_EQUAL(std::size_t{1}, written.diagnostics.size());
+    CHECK(idIntegrityContains(written.xml, tuba));
+    CHECK(idIntegrityContains(written.xml, tubaMusic));
+}
+
+TEST(WriteRenamesSeveralDuplicatesToDifferentIds, IdIntegrity)
+{
+    // "P1-2" is taken by an instrument, which is another kind of element.
+    const auto written =
+        idIntegrityWrite(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") +
+                                              idIntegrityScorePart("P1") + idIntegrityInstrumentPart("P2", "P1-2"),
+                                          "<part id=\"P1\"><measure number=\"1\"/></part>"));
+    REQUIRE(written.diagnostics.size() == 2);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-3\""}, written.diagnostics.at(0).message);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-4\""}, written.diagnostics.at(1).message);
 }
 
 TEST(WriteReportsDanglingReferenceWithoutChangingIt, IdIntegrity)

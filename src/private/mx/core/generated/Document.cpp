@@ -64,27 +64,30 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
 
 bool serialize(const Document &d, std::ostream &out, const SerializeOptions &options, const DiagnosticHandler &handler)
 {
-    Emitter emitter{out, options, handler};
-    emitter.declaration("1.0", "UTF-8", "no");
-    for (const auto &a : d.rootExtraAttributes())
-    {
-        // Only non-schema attributes are written back: anything else in the
-        // list would be an unknown attribute on the root.
-        if (isNonSchemaAttribute(a.name))
+    const auto events = [&d](Emitter &emitter) {
+        emitter.declaration("1.0", "UTF-8", "no");
+        for (const auto &a : d.rootExtraAttributes())
         {
-            emitter.addRootAttribute(a.name.c_str(), a.value);
+            // Only non-schema attributes are written back: anything else in the
+            // list would be an unknown attribute on the root.
+            if (isNonSchemaAttribute(a.name))
+            {
+                emitter.addRootAttribute(a.name.c_str(), a.value);
+            }
         }
-    }
-    if (d.isScorePartwise())
-    {
-        emitter.doctype(DoctypeScorePartwise);
-        serializeScorePartwise(d.asScorePartwise(), emitter, "score-partwise");
-    }
-    else if (d.isScoreTimewise())
-    {
-        emitter.doctype(DoctypeScoreTimewise);
-        serializeScoreTimewise(d.asScoreTimewise(), emitter, "score-timewise");
-    }
+        if (d.isScorePartwise())
+        {
+            emitter.doctype(DoctypeScorePartwise);
+            serializeScorePartwise(d.asScorePartwise(), emitter, "score-partwise");
+        }
+        else if (d.isScoreTimewise())
+        {
+            emitter.doctype(DoctypeScoreTimewise);
+            serializeScoreTimewise(d.asScoreTimewise(), emitter, "score-timewise");
+        }
+    };
+    Emitter emitter{out, options, handler, events};
+    events(emitter);
     return emitter.finish();
 }
 

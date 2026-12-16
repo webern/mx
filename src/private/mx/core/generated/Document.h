@@ -2,8 +2,9 @@
 
 #pragma once
 
-#include "mx/core/Emitter.h"
+#include "mx/core/Diagnostic.h"
 #include "mx/core/Result.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/generated/ScorePartwise.h"
 #include "mx/core/generated/ScoreTimewise.h"
 
@@ -118,6 +119,8 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
 /// here: when several elements have the same id, the first one keeps it and
 /// the others are given new ones. `handler` is told about each renamed id, and
 /// about each reference that does not name an id of the right kind of element.
+/// It is called while the document is being gone through, so it must not change,
+/// move or destroy the document.
 bool serialize(const Document &d, std::ostream &out, const SerializeOptions &options = {},
                const DiagnosticHandler &handler = {});
 

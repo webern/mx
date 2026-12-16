@@ -63,24 +63,27 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
 
 bool serialize(const Document &d, std::ostream &out, const SerializeOptions &options, const DiagnosticHandler &handler)
 {
-    Emitter emitter{out, options, handler};
-    emitter.declaration("1.0", "UTF-8", "no");
-    for (const auto &a : d.rootExtraAttributes())
-    {
-        // Only non-schema attributes are written back: anything else in the
-        // list would be an unknown attribute on the root.
-        if (isNonSchemaAttribute(a.name))
+    const auto events = [&d](Emitter &emitter) {
+        emitter.declaration("1.0", "UTF-8", "no");
+        for (const auto &a : d.rootExtraAttributes())
         {
-            emitter.addRootAttribute(a.name.c_str(), a.value);
+            // Only non-schema attributes are written back: anything else in the
+            // list would be an unknown attribute on the root.
+            if (isNonSchemaAttribute(a.name))
+            {
+                emitter.addRootAttribute(a.name.c_str(), a.value);
+            }
         }
-    }
 {{#roots}}
-    {{#is_first}}if{{/is_first}}{{^is_first}}else if{{/is_first}} (d.is{{ident}}())
-    {
-        emitter.doctype(Doctype{{ident}});
-        serialize{{ident}}(d.as{{ident}}(), emitter, {{name.wire_q}});
-    }
+        {{#is_first}}if{{/is_first}}{{^is_first}}else if{{/is_first}} (d.is{{ident}}())
+        {
+            emitter.doctype(Doctype{{ident}});
+            serialize{{ident}}(d.as{{ident}}(), emitter, {{name.wire_q}});
+        }
 {{/roots}}
+    };
+    Emitter emitter{out, options, handler, events};
+    events(emitter);
     return emitter.finish();
 }
 
