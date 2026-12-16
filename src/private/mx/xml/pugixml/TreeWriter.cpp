@@ -111,7 +111,10 @@ bool TreeWriter::finish()
     // A buffered stream may accept every byte and fail only when they go to
     // their destination.
     m_out.flush();
-    return !m_out.fail();
+
+    // Not only fail(): a stream that has been read to its end has just eofbit
+    // set, and it ignores what is written to it too.
+    return m_out.good();
 }
 
 } // namespace mx::xml

@@ -172,6 +172,22 @@ TEST(FinishReportsAStreamThatHadFailed, XmlWriter)
     CHECK_EQUAL(std::string{}, out.str());
 }
 
+// Reading the number reaches the end of the stream. That sets eofbit, and the
+// stream ignores writes from then on, although fail() is still false.
+TEST(FinishReportsAStreamThatWasReadToItsEnd, XmlWriter)
+{
+    std::stringstream stream{"42"};
+    int number = 0;
+    stream >> number;
+    CHECK(stream.eof());
+    CHECK(!stream.fail());
+    Writer writer{stream, WriteOptions{}};
+    writer.startElement("pitch");
+    writer.endElement();
+    CHECK(!writer.finish());
+    CHECK_EQUAL(std::string{"42"}, stream.str());
+}
+
 // Refuses every byte, like a full disk.
 class XmlWriterTestRefusingBuffer : public std::streambuf
 {
@@ -212,4 +228,19 @@ TEST(FinishFlushesTheStream, XmlWriter)
     writer.endElement();
     CHECK(!writer.finish());
     CHECK_EQUAL(std::string{"<pitch />\n"}, buffer.str());
+}
+
+// This is what happens when an exception ends a write early. The document is
+// complete, so that a destructor that calls finish() would write the rest of it.
+TEST(DoesNotWriteWhenItIsDestroyed, XmlWriter)
+{
+    std::ostringstream out;
+    std::string beforeDestruction;
+    {
+        Writer writer{out, WriteOptions{}};
+        writer.startElement("pitch");
+        writer.endElement();
+        beforeDestruction = out.str();
+    }
+    CHECK_EQUAL(beforeDestruction, out.str());
 }

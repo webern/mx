@@ -93,7 +93,7 @@ core::ParseContext parseContextReportingTo(Diagnostics &diagnostics)
     return core::ParseContext{handlerReportingTo(diagnostics)};
 }
 
-// Writes the document to the stream and returns false when the stream failed.
+// Writes the document to the stream and returns false when the stream did not take it.
 //
 // mx's data model is MusicXML 4.0, so every write states version="4.0" on the
 // root element, whatever version a parsed document declared. The owned

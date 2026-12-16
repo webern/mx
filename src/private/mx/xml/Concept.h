@@ -99,13 +99,15 @@ struct WriteOptions
 /// piece by piece, in document order, and the text goes to the std::ostream
 /// the writer was constructed with.
 ///
-/// What a writer can rely on. mx::core::Emitter asserts the rules about the
-/// order of the calls.
+/// What a writer can rely on. Only a mistake in mx's own code can break these
+/// rules, never a score or a file, so a writer does not have to handle calls
+/// that come out of order. mx::core::Emitter, which makes the calls, asserts
+/// the order in a debug build. A release build does not check it.
 ///
 /// - `declaration` is called at most once and before anything else. `doctype`
 ///   is called at most once, before the first element.
 /// - Elements are properly nested, and there is at most one top-level element.
-///   Without any element, as without any other call, nothing is written.
+///   When nothing is called before `finish`, nothing is written.
 /// - An element's attributes come before its content.
 /// - An element has either one text or child elements, never both.
 /// - An element's name stays valid until that element ends. Every other
@@ -144,8 +146,10 @@ concept XmlWriter = std::constructible_from<W, std::ostream &, WriteOptions> &&
                         { writer.text(text) } -> std::same_as<void>;
                         // Ends the innermost element that is still open.
                         { writer.endElement() } -> std::same_as<void>;
-                        // Writes whatever is left and flushes the stream. Returns false when the
-                        // stream is in a failed state, even if it failed before the writer had it.
+                        // Writes whatever is left and flushes the stream. Returns true only when the
+                        // stream is good() after that. A stream ignores what is written to it once it
+                        // has failed or has been read to its end, even if that was before the writer
+                        // had it.
                         { writer.finish() } -> std::same_as<bool>;
                     };
 

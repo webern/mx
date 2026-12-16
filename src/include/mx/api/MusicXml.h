@@ -80,13 +80,18 @@ class MusicXml
     Result<void> writeToFile(const std::string &filePath, Diagnostics &diagnostics) const;
 
     // Writes the document to a character stream and flushes it. If the stream
-    // fails, the result is an ioError, and some of the document may already
-    // have been written.
+    // fails, the result is an ioError. After any error, some of the document
+    // may already have been written.
+    //
+    // A stream that has been read to its end does not accept writes, so it
+    // gives an ioError too. This can happen with a std::stringstream. Call
+    // clear() on it first.
     Result<void> writeToStream(std::ostream &stream) const;
 
     // Writes the document to a character stream and reports what had to be
-    // adjusted to keep the output valid. If the stream fails, the result is
-    // an ioError, and some of the document may already have been written.
+    // adjusted to keep the output valid. If the stream fails or has been read
+    // to its end, the result is an ioError, as described above. After any
+    // error, some of the document may already have been written.
     Result<void> writeToStream(std::ostream &stream, Diagnostics &diagnostics) const;
 
     // This is an escape hatch in case mx::api does not do what you need and

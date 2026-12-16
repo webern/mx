@@ -77,6 +77,11 @@ does not have a way to write them.
 Strings are not checked in any other way. If a string in `ScoreData` is not valid UTF-8, its bytes
 are written as they are, and the file is not well-formed XML. Another program may refuse to read it.
 
+mx sends the text to the file or stream in pieces. When a write returns an error, the first part of
+the document may already be there. `writeToFile` empties an existing file before it writes, so a
+write that fails later does not leave the old content. To keep the old file until the new one is
+complete, write to another path and rename that file after the write succeeds.
+
 ## What you can rely on
 
 We mean to keep the encoding rules, the handling of text, and the errors for broken XML. That mx

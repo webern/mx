@@ -2,9 +2,12 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The writer of the pugixml backend. pugixml cannot write XML piece by piece:
-// it can only save a tree that is complete. So this writer builds a tree from
-// the calls it receives and saves the tree in finish().
+// The writer of a build with MX_XML_BACKEND=pugixml. pugixml cannot write XML
+// piece by piece: it can only save a tree that is complete. So this writer
+// builds a tree from the calls it receives and saves the tree in finish().
+//
+// Other builds compile it too, but only the tests use it there: they compare
+// TextWriter with it.
 
 #pragma once
 
@@ -20,6 +23,13 @@ namespace mx::xml
 
 /// Satisfies XmlWriter, which documents the order the calls have to come in.
 /// Nothing reaches the stream before finish().
+///
+/// Calls that come out of order stop a debug build at an assert. A release
+/// build adds the node to the tree wherever pugixml allows it, so the text can
+/// be malformed while finish() returns true: a second root element, for example,
+/// is written after the first. Where pugixml does not allow the node, as for an
+/// attribute without an element, the call throws std::bad_alloc, because
+/// pugixml reports that in the same way as running out of memory.
 class TreeWriter
 {
   public:
