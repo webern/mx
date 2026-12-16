@@ -37,7 +37,7 @@ mx/
   src/private/mxtest/core/       <- mx::core unit tests (small)
   src/private/mxtest/corert/     <- core roundtrip test over the test corpus
   src/private/mxtest/import/     <- normalization shared by corert and api tests
-  src/private/mxtest/api/        <- mx::api tests (XmlReadTest's inputs are in mxtest/xmlread/)
+  src/private/mxtest/api/        <- tests for the mx::api layer
   src/private/mxtest/impl/       <- tests for the mx::impl layer
   src/private/mxtest/file/       <- file-walking infrastructure for the mx::api tests
   src/private/cpul/              <- vendored Catch2 test runner
@@ -91,11 +91,6 @@ defer fixing the `mx::impl` integration until you are ready.
 2. For each file: Load the XML into a DOM, make certain expected alterations, parse it with
    `mx::core`, serialize it back to XML, normalize the output, and compare the two DOMs.
 3. Report pass/fail per file.
-
-The C++ suite runs each file twice. The case named for the file gives `mx::core` the text that the
-harness saves from its DOM, which is always plain UTF-8. The case with ` (raw)` after the name gives
-it the bytes on disk, so mx also has to handle the file's encoding, comments and line ends.
-`ARGS='[raw]'` runs the raw cases alone.
 
 ## Generator (`gen/`)
 
