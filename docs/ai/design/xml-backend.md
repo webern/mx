@@ -102,17 +102,17 @@ document with two problems, one in the XML and one in the MusicXML:
 
 | Reader | Finds a syntax error | What mx reports |
 |---|---|---|
-| `TextReader` | when it gets there | usually the problem that comes first in the document |
+| `TextReader` | when it gets there | the first problem that it meets |
 | `TreeReader` | when it is opened | always the syntax error |
 
-With `TextReader` there are places where a syntax error is reported although another problem comes
-before it. The `Cursor` goes on to the end of the document before it reports a root element that is
-not MusicXML, or a version that is too new. When an element misses a child, it goes on to the end of
-that element, because the message says whether the child comes later. In both cases a syntax error
-on the way is reported instead.
+With `TextReader`, mx sometimes has to read further before it can report a problem, and then a syntax
+error on the way is reported instead. For a root element that is not MusicXML, or a version that is
+too new, the `Cursor` goes on to the end of the document, so that a file that is not well-formed XML
+is always reported as that.
 
 Diagnostics about repairs that mx made before it came to the syntax error stay in the caller's
-`Diagnostics`. Findings about ids need the whole document, so there are none when a read fails.
+`Diagnostics`. Duplicate ids and references that do not name an id are only known at the end of the
+document, so they are not reported when a read fails.
 
 ### Writing in one pass
 
