@@ -46,7 +46,15 @@ inline constexpr GeneratedScoreParameters kPinnedScoreParameters{33, 18};
 inline constexpr std::size_t kPinnedScoreSize = 1017243;
 inline constexpr std::uint64_t kPinnedScoreHash = 17006058603334970566ULL;
 
-// FNV-1a, a hash that is simple enough to be the same everywhere.
+// Turns text of any length into one 64-bit number. The same text always gives
+// the same number, and a change of even one character almost certainly gives a
+// different one. A test can keep this number, together with the size, instead
+// of a copy of a large text, to check that the text has not changed. It cannot
+// say what changed.
+//
+// The method is the published hash FNV-1a. It is used here because std::hash
+// can give a different number with each compiler and standard library. It is
+// not secure, so do not use it to protect anything.
 std::uint64_t generatedScoreHash(std::string_view text);
 
 // The name a generated score has in results and on the command line, such

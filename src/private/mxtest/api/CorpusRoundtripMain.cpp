@@ -755,16 +755,52 @@ bool writeCorpusFileBothWays(const std::string &absolutePath, const std::filesys
     return writeCorpusFile(remade.value(), outDir / "score" / relPath) && documentWritten;
 }
 
+void printUsage(const char *program)
+{
+    std::cerr << "usage:\n"
+              << "  " << program << " regression <dataRoot> <baselineFile>\n"
+              << "  " << program << " discovery  <dataRoot> [--dump <dir>]\n"
+              << "  " << program << " write      <dataRoot> <outDir>\n"
+              << R"(
+Reads MusicXML files with mx::api and writes them again.
+
+modes:
+  regression  Reads and writes each file in <baselineFile>, and compares the
+              result with the original. These files are known to pass. Exits
+              with 1 if any of them fails. 'make api-roundtrip' runs this.
+  discovery   Does the same for every score in <dataRoot> and prints the result
+              for each. Exits with 0 even when files fail. Use it to find files
+              that can be added to <baselineFile>.
+  write       Writes every score in <dataRoot> to <outDir> and does not compare
+              anything. Exits with 1 if a file cannot be read or written.
+              'make api-wellformed' runs this, then checks that the written
+              files are well-formed XML.
+
+arguments:
+  <dataRoot>      The directory that holds the MusicXML files, which is data/ in
+                  the mx repository. It is searched with its subdirectories, for
+                  files that end in .xml or .musicxml. Files that are not scores
+                  for this test, such as those with an .invalid marker, are left
+                  out.
+  <baselineFile>  A text file with one path on each line, relative to <dataRoot>.
+                  Empty lines and lines that start with # are ignored. The one
+                  in use is src/private/mxtest/api/roundtrip-baseline.txt.
+  <outDir>        Where to put the written files. Each score is written twice, to
+                  the same relative path in two subdirectories: doc/ has the
+                  document as it was read, and score/ has the document made from
+                  its ScoreData.
+  --dump <dir>    For each file that fails, also save to <dir> the two documents
+                  that were compared.
+)";
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
 {
     if (argc < 3)
     {
-        std::cerr << "usage:\n"
-                  << "  " << argv[0] << " regression <dataRoot> <baselineFile>\n"
-                  << "  " << argv[0] << " discovery  <dataRoot> [--dump <dir>]\n"
-                  << "  " << argv[0] << " write      <dataRoot> <outDir>\n";
+        printUsage(argv[0]);
         return 2;
     }
 
