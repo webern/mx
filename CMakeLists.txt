@@ -181,6 +181,8 @@ if(NOT MX_XML_BACKEND STREQUAL "custom")
         ${PRIVATE_DIR}/mx/xml/pugixml/Backend.cpp
         ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h
         ${PRIVATE_DIR}/mx/xml/pugixml/Pugixml.h
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeReader.cpp
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeReader.h
         ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
         ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
 endif()
