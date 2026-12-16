@@ -14,6 +14,7 @@
 #include "mx/core/Xml.h"
 #include "mx/core/generated/Document.h"
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -166,6 +167,49 @@ TEST(MissingOrMisplacedReportsAnAbsentElement, Cursor)
         CHECK_EQUAL(std::string{"/a/pitch[1]"}, error.path);
         CHECK_EQUAL(std::string{"missing required element <step> in <pitch>"}, error.message);
     }
+}
+
+TEST(MissingOrMisplacedCountsOnlyTheElementItFinds, Cursor)
+{
+    // A <step> has gone by already, so the later one is the second.
+    Cursor in{ParseContext{}};
+    REQUIRE(in.openString("<a><step/><b/><c/><b/><step/><step/></a>"));
+    in.descend();
+    in.next();
+    const Error error = cursorTestError([&in] { throwMissingOrMisplaced(in, "step"); });
+    CHECK(error.code == ErrorCode::wrongElementOrder);
+    CHECK_EQUAL(std::string{"/a/step[2]"}, error.path);
+}
+
+// How long it takes to find out that a <pitch> with 100,000 children does not
+// have a <step>. The children have the same name, or all have different ones.
+inline std::chrono::duration<double> cursorTestTimeWithoutStep(bool differentNames)
+{
+    std::string children;
+    for (int i = 0; i < 100000; ++i)
+    {
+        // Starting at 1,000,000 gives every name the same length.
+        children += "<e" + std::to_string(1000000 + (differentNames ? i : 0)) + "/>";
+    }
+    const std::string xml = cursorTestScore(cursorTestScorePart("P1"), "<note><pitch>" + children + "</pitch></note>");
+    const auto start = std::chrono::steady_clock::now();
+    const auto parsed = parseString(xml, ParseContext{});
+    const std::chrono::duration<double> time = std::chrono::steady_clock::now() - start;
+    REQUIRE(!parsed.ok());
+    CHECK(parsed.error().code == ErrorCode::missingRequiredElement);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/pitch[1]"}, parsed.error().path);
+    return time;
+}
+
+TEST(ManyDifferentNamesAreNotSlowerThanOne, Cursor)
+{
+    // The two documents have the same size and should take about the same time.
+    // If each name were compared with all the names before it, the second one
+    // would take hundreds of times as long. The limit is far from both, so that a
+    // busy machine does not make the test fail.
+    const auto sameName = cursorTestTimeWithoutStep(false);
+    const auto differentNames = cursorTestTimeWithoutStep(true);
+    CHECK(differentNames < 50 * sameName);
 }
 
 TEST(IdFindingsComeAfterTheRepairsAndDuplicatesComeFirst, Cursor)

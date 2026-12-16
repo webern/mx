@@ -123,6 +123,17 @@ class Cursor
     /// has not been read of the current element is passed over.
     void next();
 
+    /// Only for the error that a parser throws when a required element is
+    /// missing: goes forward to the next sibling with this name, or to the end,
+    /// and returns true when there is one. At the end, it stays there.
+    ///
+    /// The siblings on the way have not been checked, so each of them can have
+    /// another name. They are passed over without being counted, which would take
+    /// a long time for a great many names. After this call, name(), path() and
+    /// the functions about the parent are right, but previousName() and the paths
+    /// of later siblings can be wrong, so the parse has to end.
+    bool findLater(std::string_view name);
+
     /// Only at the end: closes the innermost open element, which becomes the
     /// current element again. After that, only its name and path can be asked
     /// for, and next() goes on.

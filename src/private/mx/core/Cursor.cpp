@@ -85,6 +85,23 @@ void Cursor::next()
     arrive();
 }
 
+bool Cursor::findLater(std::string_view name)
+{
+    assert(m_place != Place::notOpened && "there is no element to start from");
+    if (!atElement())
+    {
+        return false;
+    }
+    do
+    {
+        m_reader.next();
+    } while (m_reader.atElement() && m_reader.name() != name);
+    // None of the siblings passed over has this name, so counting this one as
+    // the next child gives it the right index.
+    arrive();
+    return atElement();
+}
+
 void Cursor::ascend()
 {
     assert(m_place == Place::atEnd && "some of the children have not gone by");
@@ -213,8 +230,14 @@ void Cursor::openDocumentOrElement(std::string_view name, int index)
 }
 
 // Returns where the entry for `name` is, after adding one with a count of 0 if
-// there was none. An element has only a handful of different child names, so a
-// linear search is fast.
+// there was none.
+//
+// The linear search is fast because `children` stays short, whatever is in the
+// document. The generated parsers go on to the next child only after one that the
+// schema allows, and throw at the first one that it does not. So there are only
+// names from the schema here, a few dozen at most, and one other. Code that moves
+// over children without checking their names must not count them here, or the time
+// grows with the square of the number of names. findLater() is an example.
 std::size_t Cursor::childEntry(std::vector<ChildCount> &children, std::string_view name)
 {
     for (std::size_t i = 0; i < children.size(); ++i)

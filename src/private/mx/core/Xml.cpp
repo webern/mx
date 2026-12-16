@@ -167,18 +167,14 @@ void setText(Emitter &out, std::string_view text)
 [[noreturn]] void throwMissingOrMisplaced(Cursor &in, const char *missing)
 {
     const std::string found{in.name()};
-    while (in.atElement())
+    if (in.findLater(missing))
     {
-        in.next();
-        if (in.is(missing))
-        {
-            // The required element is here, but later than the parser expected it. The message
-            // names what the parser found where it expected the missing element; the path points
-            // at the missing element.
-            throw ParseError{Error{ErrorCode::wrongElementOrder, in.path(),
-                                   std::string{"expected <"} + missing + "> in <" + std::string{in.parentName()} +
-                                       "> but found <" + found + ">; <" + missing + "> appears later"}};
-        }
+        // The required element is here, but later than the parser expected it. The message
+        // names what the parser found where it expected the missing element; the path points
+        // at the missing element.
+        throw ParseError{Error{ErrorCode::wrongElementOrder, in.path(),
+                               std::string{"expected <"} + missing + "> in <" + std::string{in.parentName()} +
+                                   "> but found <" + found + ">; <" + missing + "> appears later"}};
     }
     throwMissingElement(in, missing);
 }
