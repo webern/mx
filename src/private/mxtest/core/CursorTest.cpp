@@ -319,3 +319,106 @@ TEST(InputThatCannotBeReadOrIsNotXml, Cursor)
     CHECK_EQUAL(std::string{}, malformed.error().path);
     CHECK_EQUAL(std::ptrdiff_t{59}, malformed.error().offset);
 }
+
+// A reader can go through the text while mx parses it, or parse all of it when
+// it is opened. The first kind finds a syntax error only after mx has seen what
+// comes before it. Most of the tests below have the same result with both kinds.
+// The others ask this function which kind this build has.
+inline bool cursorTestReaderFindsErrorsLate()
+{
+    mx::xml::Reader reader;
+    return static_cast<bool>(reader.openString("<a></b>"));
+}
+
+inline void cursorTestExpectSyntaxError(const std::string &xml, std::ptrdiff_t offset)
+{
+    INFO(xml);
+    const auto parsed = parseString(xml, ParseContext{});
+    REQUIRE(!parsed.ok());
+    CHECK(parsed.error().code == ErrorCode::malformedXml);
+    CHECK_EQUAL(std::string{"Start-end tags mismatch"}, parsed.error().message);
+    CHECK_EQUAL(std::string{}, parsed.error().path);
+    CHECK_EQUAL(offset, parsed.error().offset);
+}
+
+TEST(ASyntaxErrorIsReportedInsteadOfAnUnknownRoot, Cursor)
+{
+    // Inside the root, and after it.
+    cursorTestExpectSyntaxError("<concerto><a></concerto>", 15);
+    cursorTestExpectSyntaxError("<concerto/><a>", 13);
+}
+
+TEST(ASyntaxErrorIsReportedInsteadOfANewerVersion, Cursor)
+{
+    cursorTestExpectSyntaxError("<score-partwise version=\"99.0\"><a></score-partwise>", 36);
+    cursorTestExpectSyntaxError("<score-partwise version=\"99.0\"/><a>", 34);
+}
+
+TEST(ASyntaxErrorBeforeASchemaErrorIsReported, Cursor)
+{
+    // <step> does not have an end tag. Because of that, the <octave> is missing
+    // as well.
+    const std::string xml = cursorTestScore(cursorTestScorePart("P1"), "<note><pitch><step>C</pitch></note><banana/>");
+    cursorTestExpectSyntaxError(xml, static_cast<std::ptrdiff_t>(xml.find("pitch></note>")));
+}
+
+TEST(ASchemaErrorBeforeASyntaxErrorIsReported, Cursor)
+{
+    const std::string xml = cursorTestScore(cursorTestScorePart("P1"), "<banana/><note></rest>");
+    if (!cursorTestReaderFindsErrorsLate())
+    {
+        cursorTestExpectSyntaxError(xml, static_cast<std::ptrdiff_t>(xml.find("rest>")));
+        return;
+    }
+    const auto parsed = parseString(xml, ParseContext{});
+    REQUIRE(!parsed.ok());
+    CHECK(parsed.error().code == ErrorCode::unknownElement);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/banana[1]"}, parsed.error().path);
+}
+
+TEST(ASyntaxErrorIsFoundWhileLookingForAMissingElement, Cursor)
+{
+    // <step> has to come before <octave>. The message says whether it comes
+    // later, so mx goes on to the end of <pitch>, and finds the syntax error.
+    const std::string xml =
+        cursorTestScore(cursorTestScorePart("P1"), "<note><pitch><octave>4</octave></banana></note>");
+    cursorTestExpectSyntaxError(xml, static_cast<std::ptrdiff_t>(xml.find("banana>")));
+}
+
+TEST(AValueWithASyntaxErrorIsNotRepaired, Cursor)
+{
+    // The comment does not have an end, so the text of <step> is not known. An
+    // empty <step> would be repaired, and that would be reported.
+    const auto found = cursorTestDiagnostics(
+        cursorTestScore(cursorTestScorePart("P1"), "<note><pitch><step><!--</step><octave>4</octave></pitch></note>"));
+    REQUIRE(found.size() == 1);
+    CHECK_EQUAL(std::string{": error: Error parsing comment"}, found[0]);
+}
+
+TEST(RepairsBeforeASyntaxErrorAreReported, Cursor)
+{
+    const auto found = cursorTestDiagnostics(cursorTestScore(
+        cursorTestScorePart("P1"), "<note><pitch><step>C</step><octave>12</octave></pitch><duration>1</note>"));
+    std::vector<std::string> expected;
+    if (cursorTestReaderFindsErrorsLate())
+    {
+        expected.push_back(
+            "/score-partwise/part[1]/measure[1]/note[1]/pitch[1]/octave[1]: value \"12\" adjusted to \"9\"");
+    }
+    expected.push_back(": error: Start-end tags mismatch");
+    CHECK(expected == found);
+}
+
+TEST(ADocumentWithASyntaxErrorHasNoIdFindings, Cursor)
+{
+    // Two parts have the same id. The syntax error is in the score, and after
+    // its end tag.
+    const std::string scoreParts = cursorTestScorePart("P1") + cursorTestScorePart("P1");
+    for (const std::string &xml : {cursorTestScore(scoreParts, "</note>"), cursorTestScore(scoreParts, "") + "<a>"})
+    {
+        INFO(xml);
+        const auto found = cursorTestDiagnostics(xml);
+        REQUIRE(found.size() == 1);
+        CHECK_EQUAL(std::string{": error: Start-end tags mismatch"}, found[0]);
+    }
+}
