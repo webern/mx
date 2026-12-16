@@ -108,10 +108,9 @@ both so the comparison is canonical-against-canonical. The pipeline lives in
 1. Pin the root `version` attribute to the harness baseline (`3.0`).
 2. Strip whitespace-only text nodes from every element. Pretty-printing indentation is not content
    (MusicXML has no mixed content), and the rule is applied to both sides, so it stays symmetric.
-3. Fold line ends in text nodes to LF. An XML parser does this to raw text on input. The harness
-   reads back what `mx` wrote as text (see `docs/ai/design/xml-backend.md`), so a CR that a file
-   spells as `&#xd;` survives on the expected side only. This is so whether `mx` was given the text
-   the harness saved or the raw bytes of the file. Both sides fold.
+3. Fold line ends in text nodes to LF. An XML parser does this to raw text on input, and the
+   harness reads back what `mx` wrote as text (see `docs/ai/design/xml-backend.md`), so a CR that a
+   file spells as `&#xd;` survives on the expected side only. Both sides fold.
 4. Strip trailing zeros from decimal fields: `mx` serializes the shortest round-trip form, so a
    trailing-zero decimal like `40.00000` in a source file would otherwise mismatch. The field list
    lives in `DecimalFields.h`.

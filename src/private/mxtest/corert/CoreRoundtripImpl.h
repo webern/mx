@@ -38,9 +38,9 @@ std::string toTestName(const std::string &absolutePath);
 // What the harness gives mx::core to parse.
 enum class CoreRoundtripInput
 {
-    // The text that mxpugi writes after loading the file. It is always UTF-8
-    // without a byte-order mark, comments or CR line ends, whatever the file
-    // has.
+    // The text that mxpugi writes after loading the file. It is always UTF-8,
+    // and it has lost the byte-order mark, the comments and the line ends of
+    // the file.
     savedText,
 
     // The bytes of the file, as they are on disk. This way mx has to find the

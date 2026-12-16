@@ -236,8 +236,8 @@ if(MX_CORE_DEV)
     # against a normalized, fixup-adjusted form of the input. The harness
     # does its own DOM work with mxpugi (linked here on purpose, whatever
     # MX_XML_BACKEND says) and hands mx::core XML text, the way a consumer
-    # with a different XML backend would. Each file runs twice: once as the
-    # text mxpugi saves, and once as the bytes on disk.
+    # with a different XML backend would. A few chosen files run once more
+    # from their bytes on disk.
     # Fixer applies .fixup.xml sidecars; cpul is the Catch test runner
     # (main); the import/ helpers normalize whitespace, decimals,
     # comma-separated-text spacing, and attribute order.

@@ -116,10 +116,11 @@ load the string into an `mx::xml::Document`, call the core, serialize into an `m
 save that to a string, load it back into mxpugi. The corert harness does exactly this
 (`CoreRoundtripImpl.cpp`, steps 3 and 4).
 
-The text that mxpugi saves is always UTF-8 without a byte-order mark, comments or CR line ends. To
-test that mx can read the files as they are, corert runs each one a second time and loads its raw
-bytes into the `mx::xml::Document`. `XmlReadTest.cpp` does the same through `mx::api` for small
-inputs with other encodings, unusual text and broken XML.
+The text that mxpugi saves is always UTF-8, and it has lost the byte-order mark, the comments and
+the line ends of the file. To test that mx can read files as they are, corert has a short list of
+files whose bytes are unusual in some way (`kRawFiles` in `CoreRoundtripTest.cpp`). Each of these
+has a second case that loads its raw bytes into the `mx::xml::Document`. `XmlReadTest.cpp` reads raw
+bytes through `mx::api`, for small inputs with other encodings, unusual text and broken XML.
 
 A test that only needs the core's view of a document uses
 `mx::xml::Document` directly. Test code uses one or the other and never casts between them, which is
