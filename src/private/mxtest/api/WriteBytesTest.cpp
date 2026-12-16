@@ -1030,22 +1030,36 @@ MusicXml writeBytesDocument()
     return std::move(document).value();
 }
 
-// writeToStream does not look at the state of the stream, so it returns ok although nothing was
-// written. If it starts to report the failure, expect ResultCode::ioError here.
+// Accepts every byte and fails only when it is flushed, as a buffered file on a full disk would.
+class WriteBytesUnsyncableBuffer : public std::stringbuf
+{
+  protected:
+    int sync() override
+    {
+        return -1;
+    }
+};
+
+void writeBytesCheckStreamFailed(const Result<void> &result)
+{
+    REQUIRE(!result.ok());
+    CHECK(result.error().code == ResultCode::ioError);
+    CHECK_EQUAL("writeToStream: could not write to the stream", result.error().message);
+}
+
 TEST(streamThatHasAlreadyFailed, WriteBytes)
 {
     std::ostringstream stream;
     stream.setstate(std::ios_base::badbit);
     const auto result = writeBytesDocument().writeToStream(stream);
-    CHECK(result.ok());
+    writeBytesCheckStreamFailed(result);
     CHECK(stream.str().empty());
     CHECK(stream.bad());
 }
 
 T_END
 
-// The same is true of a stream that fails during the write: what arrived is the beginning of the
-// document. If writeToStream starts to report the failure, expect ResultCode::ioError here.
+// What arrived before the failure is the beginning of the document.
 TEST(streamThatFailsDuringTheWrite, WriteBytes)
 {
     const auto document = writeBytesDocument();
@@ -1057,7 +1071,7 @@ TEST(streamThatFailsDuringTheWrite, WriteBytes)
         WriteBytesLimitedBuffer buffer{limit};
         std::ostream stream{&buffer};
         const auto result = document.writeToStream(stream);
-        CHECK(result.ok());
+        writeBytesCheckStreamFailed(result);
         CHECK(stream.bad());
         CHECK(complete.starts_with(buffer.received()));
         CHECK_EQUAL(limit, buffer.received().size());
@@ -1066,16 +1080,31 @@ TEST(streamThatFailsDuringTheWrite, WriteBytes)
 
 T_END
 
-// When the caller asked the stream to throw, writeToStream catches the exception and reports it as an
-// internal error. If it starts to report it as a failed write, expect ResultCode::ioError here.
+TEST(streamThatFailsOnlyWhenFlushed, WriteBytes)
+{
+    const auto document = writeBytesDocument();
+    for (const auto exceptions : {std::ios_base::goodbit, std::ios_base::badbit})
+    {
+        CAPTURE(exceptions);
+        WriteBytesUnsyncableBuffer buffer;
+        std::ostream stream{&buffer};
+        stream.exceptions(exceptions);
+        const auto result = document.writeToStream(stream);
+        writeBytesCheckStreamFailed(result);
+        CHECK_BYTES(writeBytesOf(document), buffer.str());
+    }
+}
+
+T_END
+
+// When the caller asked the stream to throw, the exception does not leave writeToStream.
 TEST(streamThatThrows, WriteBytes)
 {
     WriteBytesLimitedBuffer buffer{0};
     std::ostream stream{&buffer};
     stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
     const auto result = writeBytesDocument().writeToStream(stream);
-    REQUIRE(!result.ok());
-    CHECK(result.error().code == ResultCode::internalError);
+    writeBytesCheckStreamFailed(result);
     CHECK(buffer.received().empty());
 }
 
@@ -1176,6 +1205,10 @@ TEST(fileOnAFullDisk, WriteBytes)
         REQUIRE(!result.ok());
         CHECK(result.error().code == ResultCode::ioError);
         CHECK_EQUAL("writeToFile: could not write '" + path + "'", result.error().message);
+
+        std::ofstream stream{path, std::ios::binary};
+        REQUIRE(stream.good());
+        writeBytesCheckStreamFailed(document->writeToStream(stream));
     }
 }
 
