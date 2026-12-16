@@ -3,26 +3,14 @@
 // Distributed under the MIT License
 
 // The pugixml backend for mx::xml. Each function is a one-line call into
-// pugixml; the handles in mx/xml/Xml.h forward to them. Two macros say which
-// pugixml to compile against: mx's vendored copy under the mxpugi namespace
-// by default, or a stock pugixml when the build defines MX_XML_PUGI_HEADER
-// as "pugixml.hpp" and MX_XML_PUGI_NAMESPACE as pugi. Nothing here depends
-// on the vendored copy in particular: any pugixml from 1.9 on works, built in
-// its default char mode with the STL parts enabled (streams and std::string).
+// pugixml; the handles in mx/xml/Xml.h forward to them. Pugixml.h says which
+// pugixml that is.
 
 #pragma once
 
 #include "mx/xml/Concept.h"
-
-#ifndef MX_XML_PUGI_HEADER
-#define MX_XML_PUGI_HEADER "mxpugi/mxpugi.hpp"
-#endif
-
-#ifndef MX_XML_PUGI_NAMESPACE
-#define MX_XML_PUGI_NAMESPACE mxpugi
-#endif
-
-#include MX_XML_PUGI_HEADER
+#include "mx/xml/pugixml/Pugixml.h"
+#include "mx/xml/pugixml/TreeWriter.h"
 
 #include <cstddef>
 #include <iosfwd>
@@ -31,9 +19,6 @@
 
 namespace mx::xml
 {
-
-// The one place the namespace macro is spelled out.
-namespace pugixml_ns = MX_XML_PUGI_NAMESPACE;
 
 struct Backend
 {
@@ -247,5 +232,8 @@ struct Backend
 #endif
     }
 };
+
+/// The writer that goes with this backend.
+using Writer = TreeWriter;
 
 } // namespace mx::xml

@@ -4,6 +4,7 @@
 
 #include "mx/core/Xml.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 
@@ -143,6 +144,37 @@ void setText(xml::Node el, std::string_view text)
         return;
     }
     el.appendChild(xml::NodeType::pcdata).setValue(text);
+}
+
+void setAttribute(Emitter &out, const char *name, std::string_view value)
+{
+    if (xmlNeedsSanitize(value))
+    {
+        out.attribute(name, xmlSanitized(value));
+        return;
+    }
+    out.attribute(name, value);
+}
+
+void writeTextElement(Emitter &out, const char *tag, std::string_view text)
+{
+    out.start(tag);
+    setText(out, text);
+    out.end();
+}
+
+void setText(Emitter &out, std::string_view text)
+{
+    if (text.empty())
+    {
+        return;
+    }
+    if (xmlNeedsSanitize(text))
+    {
+        out.text(xmlSanitized(text));
+        return;
+    }
+    out.text(text);
 }
 
 std::string nodePath(xml::Node node)

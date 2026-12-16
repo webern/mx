@@ -18,6 +18,8 @@
 namespace mx::core
 {
 
+class Emitter;
+
 // Element-walking helpers the generated strict in-order parsers use. A
 // "cursor" is the current candidate sibling element (or a null node at the
 // end); text and comment nodes are not content (MusicXML has no mixed
@@ -58,6 +60,12 @@ void setAttribute(xml::Node el, const char *name, std::string_view value);
 void writeTextElement(xml::Node parent, const char *tag, std::string_view text);
 
 void setText(xml::Node el, std::string_view text);
+
+void setAttribute(Emitter &out, const char *name, std::string_view value);
+
+void writeTextElement(Emitter &out, const char *tag, std::string_view text);
+
+void setText(Emitter &out, std::string_view text);
 
 /// The path of an element for errors and diagnostics, for example
 /// /score-partwise/part[1]/measure[3]/note[2]. Every element below the root

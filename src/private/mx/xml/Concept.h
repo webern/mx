@@ -88,8 +88,67 @@ constexpr bool hasFlag(SaveFlags flags, SaveFlags flag) noexcept
     return (static_cast<unsigned>(flags) & static_cast<unsigned>(flag)) != 0;
 }
 
-/// What a backend provides. The three handle types and the static functions
-/// below are the whole of it.
+/// How a writer lays out the text it produces.
+struct WriteOptions
+{
+    /// Written once per level of nesting in front of each line. Ignored when
+    /// the flags say raw.
+    std::string_view indent = "  ";
+
+    SaveFlags flags = SaveFlags::none;
+};
+
+/// The type that turns a document into text. mx::core gives it the document
+/// piece by piece, in document order, and the text goes to the std::ostream
+/// the writer was constructed with.
+///
+/// What a writer can rely on. A writer should assert the rules about the
+/// order of the calls, because only a mistake in mx can break them.
+///
+/// - `declaration` is called at most once and before anything else. `doctype`
+///   is called at most once, before the first element.
+/// - Elements are properly nested, and there is one top-level element.
+/// - An element's attributes come before its content.
+/// - An element has either one text or child elements, never both.
+/// - An element's name stays valid until that element ends. Every other
+///   string is valid only during the call it is given to.
+/// - Text and attribute values do not contain control characters below 32
+///   (the space), except for tab, line feed and carriage return. XML does not
+///   allow the others, so mx::core removes them.
+/// - `finish` is the last call, after the top-level element has ended. If it
+///   is never called, the writer does not write anything more when it is
+///   destroyed.
+/// - The stream outlives the writer. `WriteOptions::indent` does not, so the
+///   writer copies it.
+///
+/// What a writer has to do:
+///
+/// - Produce the bytes that pugixml produces when it saves the same document,
+///   including its escapes and its layout. XmlWriterTest.cpp has examples.
+/// - Write an element as an empty element when its text has zero length.
+/// - Write a declaration only when `declaration` is called.
+/// - Not throw, except for std::bad_alloc and whatever the stream throws when
+///   the caller has asked it to throw on failure.
+template <typename W>
+concept XmlWriter = std::constructible_from<W, std::ostream &, WriteOptions> &&
+                    requires(W &writer, const char *name, std::string_view text) {
+                        // <?xml version="..." encoding="..." standalone="..."?>
+                        { writer.declaration(text, text, text) } -> std::same_as<void>;
+                        // <!DOCTYPE text>, with the text written as it is.
+                        { writer.doctype(text) } -> std::same_as<void>;
+                        { writer.startElement(name) } -> std::same_as<void>;
+                        // Belongs to the element that started last.
+                        { writer.attribute(name, text) } -> std::same_as<void>;
+                        { writer.text(text) } -> std::same_as<void>;
+                        // Ends the innermost element that is still open.
+                        { writer.endElement() } -> std::same_as<void>;
+                        // Writes whatever is left and flushes the stream. Returns false when the
+                        // stream is in a failed state, even if it failed before the writer had it.
+                        { writer.finish() } -> std::same_as<bool>;
+                    };
+
+/// What a backend provides for reading. The three handle types and the static
+/// functions below are the whole of it.
 ///
 /// NodeHandle and AttributeHandle are small values that refer into a tree a
 /// DocumentHandle owns: copying one copies the reference, not the node, and

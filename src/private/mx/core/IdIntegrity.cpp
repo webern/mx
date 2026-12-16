@@ -126,6 +126,26 @@ const IdAttribute *classifyIdAttribute(const char *elementName)
     return found == byName.end() ? nullptr : found->second;
 }
 
+std::string danglingIdMessage(const IdAttribute &reference, std::string_view value, const char *foundElement)
+{
+    std::string message = "ID reference \"";
+    message += value;
+    message += "\" in attribute \"";
+    message += reference.attribute;
+    message += "\" ";
+    if (!foundElement)
+    {
+        message += "does not match an ID in the document";
+        return message;
+    }
+    message += "names a <";
+    message += foundElement;
+    message += ">, not a <";
+    message += reference.target;
+    message += ">";
+    return message;
+}
+
 /// The value the parsed document will hold. On the way out this is the
 /// identity: a serialized tree holds Token values, which are repaired
 /// already.
@@ -162,29 +182,13 @@ void reportDanglingIdReferences(xml::Node root, const IdDefinitions &definitions
             return;
         }
         const std::string value = repairedIdValue(attribute.value());
-        std::string message = "ID reference \"";
-        message += value;
-        message += "\" in attribute \"";
-        message += entry.attribute;
-        message += "\" ";
         const auto found = definitions.find(value);
-        if (found == definitions.end())
+        const char *foundElement = found == definitions.end() ? nullptr : found->second.name();
+        if (!foundElement || std::string_view{foundElement} != entry.target)
         {
-            message += "does not match an ID in the document";
+            handler(Diagnostic{DiagnosticCode::danglingIdReference, nodePath(el),
+                               danglingIdMessage(entry, value, foundElement)});
         }
-        else if (std::string_view{found->second.name()} != entry.target)
-        {
-            message += "names a <";
-            message += found->second.name();
-            message += ">, not a <";
-            message += entry.target;
-            message += ">";
-        }
-        else
-        {
-            return;
-        }
-        handler(Diagnostic{DiagnosticCode::danglingIdReference, nodePath(el), std::move(message)});
     });
 }
 

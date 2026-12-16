@@ -29,6 +29,8 @@ namespace mx::xml
 
 static_assert(XmlBackend<Backend>,
               "the selected XML backend does not satisfy mx::xml::XmlBackend; see mx/xml/Concept.h");
+static_assert(XmlWriter<Writer>,
+              "the selected XML backend's Writer does not satisfy mx::xml::XmlWriter; see mx/xml/Concept.h");
 
 class Node;
 class NodeRange;

@@ -146,6 +146,8 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
     ${PRIVATE_DIR}/mx/core/Decimal.h
+    ${PRIVATE_DIR}/mx/core/Emitter.cpp
+    ${PRIVATE_DIR}/mx/core/Emitter.h
     ${PRIVATE_DIR}/mx/core/Error.h
     ${PRIVATE_DIR}/mx/core/IdIntegrity.cpp
     ${PRIVATE_DIR}/mx/core/IdIntegrity.h
@@ -171,7 +173,10 @@ set(MX_CORE_RUNTIME_SOURCES
 if(NOT MX_XML_BACKEND STREQUAL "custom")
     list(APPEND MX_CORE_RUNTIME_SOURCES
         ${PRIVATE_DIR}/mx/xml/pugixml/Backend.cpp
-        ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h)
+        ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h
+        ${PRIVATE_DIR}/mx/xml/pugixml/Pugixml.h
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
 endif()
 set(MX_CORE_GENERATED_SOURCES "")
 include(${PRIVATE_DIR}/mx/core/generated/sources.cmake OPTIONAL)

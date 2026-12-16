@@ -3,10 +3,11 @@
 // Distributed under the MIT License
 
 // Chooses the XML backend. The header named by MX_XML_BACKEND_HEADER must
-// define `struct mx::xml::Backend` satisfying the XmlBackend concept in
-// Concept.h. Without a definition from the build, mx uses its pugixml
-// adapter, which in turn compiles against mx's vendored copy of pugixml.
-// See docs/ai/design/xml-backend.md.
+// define two types: `mx::xml::Backend`, which reads and satisfies the
+// XmlBackend concept, and `mx::xml::Writer`, which writes and satisfies the
+// XmlWriter concept. Both concepts are in Concept.h. Without a definition from
+// the build, mx uses its pugixml adapter, which in turn compiles against mx's
+// vendored copy of pugixml. See docs/ai/design/xml-backend.md.
 
 #pragma once
 

@@ -9,6 +9,8 @@
 #include "mx/core/ParseContext.h"
 
 #include <span>
+#include <string>
+#include <string_view>
 
 namespace mx::xml
 {
@@ -45,6 +47,16 @@ struct IdAttribute
 /// the two disagree, but the schema does not state a target, so check that
 /// one by hand.
 std::span<const IdAttribute> idAttributes();
+
+/// The entry for the element with this name, or nullptr when the element does
+/// not have an identity attribute. The name is enough to find it: an element's
+/// identity attribute is the same wherever in a document the element is.
+const IdAttribute *classifyIdAttribute(const char *elementName);
+
+/// The message for a reference that does not resolve: `value` is the id it
+/// names, and `foundElement` is the element that has that id, or nullptr when
+/// no element does.
+std::string danglingIdMessage(const IdAttribute &reference, std::string_view value, const char *foundElement);
 
 /// Reports duplicate xs:ID values and xs:IDREF values that do not resolve.
 /// Nothing is changed: the caller is owed fidelity to the file they handed
