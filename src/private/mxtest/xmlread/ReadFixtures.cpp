@@ -71,19 +71,9 @@
 // What mx does
 // ------------
 //
-// mx converts everything to UTF-8 as it reads, and every string in ScoreData is UTF-8. It chooses the
-// encoding by the first of these rules that fits:
-//
-//     1. An input of fewer than four bytes is UTF-8.
-//     2. A byte-order mark decides.
-//     3. If the first character is < written in UTF-16 or UTF-32, it is that encoding.
-//     4. If the first bytes are <?xm, and the declaration's encoding is ISO-8859-1 or latin1, in upper
-//        or lower case, it is Latin-1.
-//     5. Anything else is UTF-8.
-//
-// The declaration matters only in rule 4. When it names some other encoding, such as Windows-1252, mx
-// takes the bytes as UTF-8. It does not check that they are valid UTF-8, so the caller gets them as
-// they were in the file. The fixtures in xmlReadMislabeledFixtures show this.
+// mx converts everything to UTF-8 as it reads, and every string in ScoreData is UTF-8. The rules it uses to
+// choose the encoding are in docs/xml-handling.md. The fixtures in xmlReadMislabeledFixtures show what
+// happens when a file is not in the encoding that those rules choose.
 //
 // How the fixtures are written
 // ----------------------------

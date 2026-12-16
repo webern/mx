@@ -22,6 +22,23 @@ class Document;
 namespace api
 {
 // A MusicXML document, either parsed or constructed from ScoreData.
+//
+// Every string in mx::api is UTF-8. Files in UTF-8, UTF-16, UTF-32 and
+// ISO-8859-1 (Latin-1) are converted as they are read. mx finds the encoding
+// from the byte-order mark or the first bytes of the file. It uses the encoding
+// that the XML declaration names only to recognize ISO-8859-1.
+//
+// A file in any other encoding, such as Windows-1252, is read as if it were
+// UTF-8. You do not get an error or a diagnostic, and its accented letters reach
+// you as invalid UTF-8.
+//
+// Files are written as UTF-8. Control characters that XML does not allow are
+// removed. Your strings are not checked in any other way, so if one is not valid
+// UTF-8, the file will not be well-formed XML.
+//
+// Reading accepts some XML that is not well-formed, such as a bare & in text.
+// For the details, see
+// https://github.com/webern/mx/blob/main/docs/xml-handling.md
 class MusicXml
 {
   public:
