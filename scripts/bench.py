@@ -59,7 +59,7 @@ METRIC_TITLES = {
 DEFAULT_METRICS = ["allocations", "peakLiveBytes", "wallNanoseconds"]
 
 # The order mxbench runs the steps in, used to order rows and totals.
-STEP_ORDER = ["xml-parse", "core-read", "api-read", "api-write", "core-write", "read", "write"]
+STEP_ORDER = ["core-read", "api-read", "api-write", "core-write", "read", "write"]
 
 
 class BenchError(Exception):
@@ -248,7 +248,7 @@ def compare(before: dict, after: dict, metrics: list[str], sort_metric: str, fil
         out.append(f"toolchain after:  {after_label}")
     out.append(f"commits: {before.get('commit', '?')} -> {after.get('commit', '?')}")
     if not (before.get("xmlTreeCounted") and after.get("xmlTreeCounted")):
-        out.append("the XML tree's allocations are not counted in at least one run")
+        out.append("the XML backend's allocations are not counted in at least one run")
     runs = (("before", before), ("after", after))
     uncounted = [label for label, results in runs if not results.get("instructionsCounted")]
     if len(uncounted) == 1 or (uncounted and "instructions" in metrics):
@@ -592,7 +592,7 @@ def command_flame(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
 
 # One frame of a sample's call chain in `perf script` output: an address, the symbol with its
 # offset, and the module in parentheses, such as
-#     55d4c3a2b1c0 mx::core::parse(mx::xml::Document const&)+0x20 (/build/mxbench)
+#     55d4c3a2b1c0 mx::core::parse(mx::core::Cursor&)+0x20 (/build/mxbench)
 # The symbol can hold parentheses and spaces, and so can the module: "(/build/mxbench (deleted))"
 # when the binary was rebuilt after recording. The module is the balanced group at the end.
 PERF_ADDRESS = re.compile(r"^\s+([0-9a-fA-F]+)\s+(.*)$")

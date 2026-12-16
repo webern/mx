@@ -9,14 +9,10 @@
 #include <cstdlib>
 #include <new>
 
-// The XML backend header is chosen by the build. When it is not given, mx
-// uses its pugixml adapter, vendored or stock, and the adapter's header says
-// which pugixml namespace to call.
-#ifndef MX_XML_BACKEND_HEADER
-#include "mx/xml/pugixml/Backend.h"
-#define MXBENCH_PUGIXML_BACKEND 1
-#else
-#define MXBENCH_PUGIXML_BACKEND 0
+// The build defines MX_XML_PUGI_NAMESPACE when mx reads and writes with pugixml,
+// and it defines MX_XML_BACKEND_HEADER for every backend that is not mx's own.
+#if defined(MX_XML_PUGI_NAMESPACE)
+#include "mx/xml/pugixml/Pugixml.h"
 #endif
 
 #ifndef MXBENCH_XML_BACKEND
@@ -153,6 +149,7 @@ void *countedOperatorNewNothrow(std::size_t size, std::size_t alignment) noexcep
     }
 }
 
+#if defined(MX_XML_PUGI_NAMESPACE)
 // pugixml's allocation functions. Its blocks only need malloc's alignment.
 void *countedXmlAllocate(std::size_t size)
 {
@@ -163,6 +160,7 @@ void countedXmlFree(void *block)
 {
     countedFree(block);
 }
+#endif
 
 AllocationScope::AllocationScope()
     : m_startAllocations{gAllocationCount.load(std::memory_order_relaxed)},
@@ -184,19 +182,16 @@ AllocationTotals AllocationScope::finish() const
     return totals;
 }
 
-bool installXmlTreeCounting()
+bool installXmlBackendCounting()
 {
-#if MXBENCH_PUGIXML_BACKEND
-    MX_XML_PUGI_NAMESPACE::set_memory_management_functions(countedXmlAllocate, countedXmlFree);
+#if defined(MX_XML_PUGI_NAMESPACE)
+    mx::xml::pugixml_ns::set_memory_management_functions(countedXmlAllocate, countedXmlFree);
     return true;
-#else
+#elif defined(MX_XML_BACKEND_HEADER)
     return false;
+#else
+    return true;
 #endif
-}
-
-bool xmlTreeCountable()
-{
-    return MXBENCH_PUGIXML_BACKEND != 0;
 }
 
 const char *xmlBackendName()

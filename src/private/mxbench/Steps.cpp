@@ -22,8 +22,7 @@ namespace mxbench
 const std::vector<StepId> &allSteps()
 {
     static const std::vector<StepId> steps = {
-        StepId::xmlParse,  StepId::coreRead, StepId::apiRead, StepId::apiWrite,
-        StepId::coreWrite, StepId::read,     StepId::write,
+        StepId::coreRead, StepId::apiRead, StepId::apiWrite, StepId::coreWrite, StepId::read, StepId::write,
     };
     return steps;
 }
@@ -32,8 +31,6 @@ std::string_view stepName(StepId step)
 {
     switch (step)
     {
-    case StepId::xmlParse:
-        return "xml-parse";
     case StepId::coreRead:
         return "core-read";
     case StepId::apiRead:
@@ -198,8 +195,7 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
             auto parsed = mx::core::parseString(subject.text, mx::core::ParseContext{});
             if (!parsed)
             {
-                const bool syntax = parsed.error().code == mx::core::ErrorCode::malformedXml;
-                skip(syntax ? StepId::xmlParse : StepId::coreRead, parsed.error().message);
+                skip(StepId::coreRead, parsed.error().message);
                 return false;
             }
             prepared.m_coreDocument = std::make_unique<mx::core::Document>(std::move(parsed).value());
@@ -210,8 +206,7 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
             auto document = mx::api::MusicXml::fromStream(in);
             if (!document)
             {
-                const bool syntax = document.error().code == mx::api::ResultCode::xmlSyntaxError;
-                skip(syntax ? StepId::xmlParse : StepId::coreRead, document.error().message);
+                skip(StepId::coreRead, document.error().message);
                 return false;
             }
             prepared.m_musicXml.emplace(std::move(document).value());
@@ -240,15 +235,9 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
 
         switch (step)
         {
-        case StepId::xmlParse:
-        case StepId::read:
-            break;
         case StepId::coreRead:
-            // freshInput opens the text for every run. Here it is only checked.
-            if (const auto opened = mx::xml::Reader{}.openString(subject.text); !opened)
-            {
-                skip(StepId::xmlParse, opened.description);
-            }
+        case StepId::read:
+            // These start from the text.
             break;
         case StepId::apiRead:
             readMusicXml();
@@ -287,10 +276,6 @@ StepInput PreparedStep::freshInput() const
     case StepId::read:
         input.m_stream = std::make_unique<std::istringstream>(m_subject->text);
         break;
-    case StepId::coreRead:
-        input.m_cursor = std::make_unique<mx::core::Cursor>(mx::core::ParseContext{});
-        input.m_cursor->openString(m_subject->text);
-        break;
     default:
         break;
     }
@@ -305,21 +290,9 @@ StepStatus PreparedStep::run(StepInput &input, StepProbe &probe, std::string &er
     {
         switch (m_step)
         {
-        case StepId::xmlParse: {
-            probe.begin();
-            mx::xml::Reader reader;
-            const auto opened = reader.openString(m_subject->text);
-            probe.end();
-            if (!opened)
-            {
-                error = opened.description;
-                return StepStatus::failed;
-            }
-            return StepStatus::ok;
-        }
         case StepId::coreRead: {
             probe.begin();
-            auto parsed = mx::core::parse(*input.m_cursor);
+            auto parsed = mx::core::parseString(m_subject->text, mx::core::ParseContext{});
             probe.end();
             if (!parsed)
             {

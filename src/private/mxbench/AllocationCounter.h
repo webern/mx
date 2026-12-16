@@ -3,9 +3,9 @@
 // Distributed under the MIT License
 
 // Counts every allocation mxbench's process makes. AllocationCounter.cpp
-// replaces the global operator new and operator delete, all forms, and gives
-// pugixml counting allocation functions, so the mx library is measured
-// without knowing it.
+// replaces the global operator new and operator delete, all forms, so the mx
+// library is measured without knowing it. In a build that reads and writes with
+// pugixml, pugixml gets counting allocation functions too.
 //
 // Each block carries a small header in front of it that records the
 // requested size and the address malloc returned. That lets every delete,
@@ -58,18 +58,16 @@ class AllocationScope
     std::uint64_t m_startLiveBytes;
 };
 
-// Points pugixml's memory functions at the counter, so that the XML tree's
-// allocations are counted too. Call it first thing in main, before any XML
-// document exists. Returns false, and does nothing, when the XML backend is
-// not pugixml.
-bool installXmlTreeCounting();
+// Makes sure that what the XML backend allocates is counted, and returns whether
+// it is. mx's own reader and writer allocate with operator new, so there is
+// nothing to do for them. pugixml allocates with malloc, so its memory functions
+// are pointed at the counter. Call this first thing in main, before anything
+// reads or writes XML: a block that pugixml got from malloc must not be freed by
+// the counter. It returns false for a custom backend, whose allocations are only
+// counted as far as they use operator new.
+bool installXmlBackendCounting();
 
-// True when the XML backend is pugixml, so installXmlTreeCounting counts its
-// allocations.
-bool xmlTreeCountable();
-
-// The MX_XML_BACKEND this program was built with: vendored, pugixml or
-// custom.
+// The MX_XML_BACKEND this program was built with: text, pugixml or custom.
 const char *xmlBackendName();
 
 // Called with the requested size on every counted allocation, including

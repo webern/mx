@@ -6,7 +6,8 @@
 
 #include "mx/api/Diagnostics.h"
 #include "mx/api/MusicXml.h"
-#include "mx/xml/Backend.h"
+#include "mx/core/ParseContext.h"
+#include "mx/core/generated/Document.h"
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/AllocationStacks.h"
 #include "mxbench/GeneratedScore.h"
@@ -275,25 +276,32 @@ void selfTestObserverHook(SelfTestReport &report)
     report.checkTotals(totals, selfTestTotals(2, 30, 30, 30), "the observer's own allocations are not counted");
 }
 
-void selfTestXmlTree(SelfTestReport &report, bool xmlTreeCounted)
+// Parses the test score and checks that the counter sees the memory of the reader
+// and of the document, and sees all of it being freed. A document takes more
+// memory than its text.
+void selfTestXmlBackend(SelfTestReport &report, bool xmlBackendCounted)
 {
-    if (!xmlTreeCounted)
+    if (!xmlBackendCounted)
     {
-        std::cout << "skip  the XML tree's allocations (the XML backend is not pugixml)\n";
+        std::cout << "skip  the XML backend's allocations (the backend is " << xmlBackendName() << ")\n";
         return;
     }
+    const std::string text = kSelfTestMusicXml;
+    // The first parse also pays for one-time setup, which stays allocated.
+    static_cast<void>(mx::core::parseString(text, mx::core::ParseContext{}));
+
     AllocationScope scope;
-    AllocationTotals loaded;
-    bool parsed = false;
+    AllocationTotals parsed;
+    bool ok = false;
     {
-        mx::xml::Reader reader;
-        parsed = static_cast<bool>(reader.openString(kSelfTestMusicXml));
-        loaded = scope.finish();
+        const auto document = mx::core::parseString(text, mx::core::ParseContext{});
+        ok = document.ok();
+        parsed = scope.finish();
     }
     const AllocationTotals destroyed = scope.finish();
-    report.check(parsed, "pugixml parses the test score");
-    report.check(loaded.allocations > 0 && loaded.retainedBytes > 0, "the XML tree's allocations are counted");
-    report.check(destroyed.retainedBytes == 0, "the XML tree's frees are counted");
+    report.check(ok, "the test score can be parsed");
+    report.check(parsed.peakLiveBytes >= text.size(), "the allocations of a parse are counted");
+    report.check(destroyed.retainedBytes == 0, "the frees of a parse are counted");
 }
 
 void selfTestStepsRepeat(SelfTestReport &report, const std::string &subjectName)
@@ -622,8 +630,7 @@ void selfTestAllocationStacks(SelfTestReport &report)
     report.check(selfTestFoldedSum(counts) == counted.allocations && selfTestFoldedSum(bytes) == counted.allocatedBytes,
                  "the stacks add up to what the counter counted");
 
-    // A real step, which also allocates through pugixml's hooks, and a
-    // second recording of it to check that the output is the same.
+    // A real step, recorded twice to check that the output is the same.
     Subject subject;
     subject.name = "selftest-score";
     subject.text = kSelfTestMusicXml;
@@ -689,11 +696,11 @@ void selfTestResultsText(SelfTestReport &report)
 
 int runSelfTest()
 {
-    const bool xmlTreeCounted = installXmlTreeCounting();
+    const bool xmlBackendCounted = installXmlBackendCounting();
     SelfTestReport report;
     selfTestCounter(report);
     selfTestObserverHook(report);
-    selfTestXmlTree(report, xmlTreeCounted);
+    selfTestXmlBackend(report, xmlBackendCounted);
     selfTestStepsRepeat(report, "selftest-score");
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
     selfTestGeneratedScore(report);
