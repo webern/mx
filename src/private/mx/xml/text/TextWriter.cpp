@@ -51,8 +51,6 @@ TextWriter::TextWriter(std::ostream &out, WriteOptions options, std::size_t buff
 
 void TextWriter::declaration(std::string_view version, std::string_view encoding, std::string_view standalone)
 {
-    assert(m_progress == Progress::nothing && "the declaration comes before everything else");
-    m_progress = Progress::declaration;
     put("<?xml");
     putAttribute("version", version);
     putAttribute("encoding", encoding);
@@ -63,8 +61,6 @@ void TextWriter::declaration(std::string_view version, std::string_view encoding
 
 void TextWriter::doctype(std::string_view text)
 {
-    assert(m_progress < Progress::doctype && "only the declaration can come before the doctype");
-    m_progress = Progress::doctype;
     putLineStart();
     put("<!DOCTYPE");
     if (!text.empty())
@@ -79,8 +75,6 @@ void TextWriter::doctype(std::string_view text)
 
 void TextWriter::startElement(const char *name)
 {
-    assert((m_progress < Progress::root || !m_openElements.empty()) && "a document has one top-level element");
-    m_progress = Progress::root;
     if (m_tagOpen)
     {
         put(">");

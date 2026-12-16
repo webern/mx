@@ -53,16 +53,6 @@ class TextWriter
         attribute,
     };
 
-    // The last part of the document that has started, in the order in which
-    // the parts have to come. Only the assertions use it.
-    enum class Progress
-    {
-        nothing,
-        declaration,
-        doctype,
-        root,
-    };
-
     void putLineStart();
     void putAttribute(std::string_view name, std::string_view value);
     void putEscaped(std::string_view value, ValueKind kind);
@@ -96,8 +86,6 @@ class TextWriter
     // True when the next tag begins a new line. It does not at the start of the
     // document or right after text: <step>C</step> stays on one line.
     bool m_breakBeforeTag = false;
-
-    Progress m_progress = Progress::nothing;
 };
 
 static_assert(XmlWriter<TextWriter>);

@@ -86,12 +86,20 @@ The comment on `XmlWriter` lists what a writer can rely on and what it has to do
 need a tree, but it has to produce the bytes that pugixml does, so that the output is the same with
 every backend.
 
+mx has two writers:
+
+| Writer | Where | How it works |
+|---|---|---|
+| `TextWriter` | `src/private/mx/xml/text/` | Turns each event into text at once and sends the text to the stream through a 16 KiB buffer. It does not use an XML library. |
+| `TreeWriter` | `src/private/mx/xml/pugixml/` | Builds a pugixml tree from the events and has pugixml save it in `finish()`, because pugixml can only save a complete tree. |
+
+A tree takes several times as much memory as the text it becomes, which is why `TextWriter` is the
+default. With mx's copy of pugixml, or any release from 1.10 on, the two produce the same bytes for
+every document that mx can write. pugixml 1.9 escapes a `>` in attribute values and does not escape a
+tab there.
+
 `Xml.h` has a `static_assert` for each, so a backend that misses something fails to compile with a
 message that names the requirement.
-
-The pugixml backend's writer is `TreeWriter` (`src/private/mx/xml/pugixml/TreeWriter.h`). pugixml
-can only save a tree that is complete, so `TreeWriter` builds one from the events and saves it in
-`finish()`.
 
 The surface is exactly what `mx::core`, `mx::api` and the tests use. Strings come back from a tree
 as `const char *` owned by the tree, as pugixml returns them, so a name or value lookup never
@@ -103,7 +111,17 @@ does its line in the concept: a smaller contract is less for a backend author to
 
 `src/private/mx/xml/Backend.h` includes the header named by `MX_XML_BACKEND_HEADER`, defaulting to
 `"mx/xml/pugixml/Backend.h"`. That header must define `struct mx::xml::Backend` and
-`mx::xml::Writer`.
+`mx::xml::Writer`. The modes differ in what they read and write with:
+
+| `MX_XML_BACKEND` | Reads with | Writes with |
+|---|---|---|
+| `vendored` | mx's copy of pugixml | `TextWriter` |
+| `pugixml` | the consumer's pugixml | `TreeWriter`, with the consumer's pugixml |
+| `custom` | the consumer's `Backend` | the consumer's `Writer` |
+
+`pugixml/Backend.h` serves the first two modes. Its `Writer` is an alias for `TextWriter`, or for
+`TreeWriter` when `MX_XML_PUGI_TREE_WRITER` is defined, which only the `pugixml` mode does. A build
+that does not define anything, such as the Swift package, therefore writes with `TextWriter`.
 
 The pugixml adapter (`src/private/mx/xml/pugixml/`) is itself parameterized on two macros with
 defaults, in `Pugixml.h`: `MX_XML_PUGI_HEADER` (`"mxpugi/mxpugi.hpp"`) and `MX_XML_PUGI_NAMESPACE`
@@ -149,8 +167,10 @@ load the string into an `mx::xml::Document`, call the core, serialize to a strin
 mxpugi. The corert harness does exactly this (`CoreRoundtripImpl.cpp`, steps 3 and 4).
 
 `XmlWriterTest.cpp` has the exact text that a writer has to produce, and it uses `mx::xml::Writer`,
-so it checks the writer of whichever backend the build has. `EmitterTest.cpp` checks the Emitter by
-giving it events by hand.
+so it checks the writer of whichever backend the build has. `XmlWriterParityTest.cpp` gives the same
+documents to `TextWriter`, to `TreeWriter` and, for documents that are loaded from text, to pugixml
+directly, and requires the same bytes. `EmitterTest.cpp` checks the Emitter by giving it events by
+hand.
 
 The text that mxpugi saves is always UTF-8, and it has lost the byte-order mark, the comments and
 the line ends of the file. To test that mx can read files as they are, corert has a short list of
@@ -170,14 +190,15 @@ the chosen value as `mx: MX_XML_BACKEND=...`.
 
 ### `vendored`
 
-The default, always; it is never chosen by detecting another pugixml target. The pugixml adapter
-runs against mx's private `mxpugi` copy. `mx_core` links `mxpugi` and does not get an extra
-definition, so this mode is byte-for-byte the build mx had before the option existed. No `pugi::`
-symbol; nothing to install.
+The default, always; it is never chosen by detecting another pugixml target. mx reads with the
+pugixml adapter, which runs against mx's private `mxpugi` copy, and writes with `TextWriter`.
+`mx_core` links `mxpugi` and does not get an extra definition. No `pugi::` symbol; nothing to
+install.
 
 ### `pugixml`
 
-The pugixml adapter runs against the consumer's pugixml, not the vendored mxpugi.
+The pugixml adapter runs against the consumer's pugixml, not the vendored mxpugi, and mx writes
+through it as well.
 `MX_PUGIXML_TARGET` (cache string, default `pugixml`, which is the target upstream pugixml's CMake
 defines as an interface over `pugixml-static`) names the CMake target.
 
@@ -186,8 +207,8 @@ The target has to exist when `add_subdirectory(mx)` runs. Otherwise the configur
 `add_subdirectory` on a checkout).
 
 `mx_core` links that target `PUBLIC` and gets the `PUBLIC` compile definitions
-`MX_XML_PUGI_NAMESPACE=pugi` and `MX_XML_PUGI_HEADER="pugixml.hpp"`. `mxpugi` is not linked into
-`mx_core` or `mx`.
+`MX_XML_PUGI_NAMESPACE=pugi`, `MX_XML_PUGI_HEADER="pugixml.hpp"` and `MX_XML_PUGI_TREE_WRITER`.
+`mxpugi` is not linked into `mx_core` or `mx`.
 
 ### `custom`
 
@@ -212,6 +233,10 @@ pugixml one.
 The link and the definitions are `PUBLIC` on `mx_core` because `Xml.h` is included by the core's
 headers: the `mx` library, the tests and the consumer all have to see the same backend.
 
+`TextWriter` is compiled in every mode, so a custom backend can name it as its `Writer`.
+`TreeWriter` is compiled in every mode too, for the parity test. In the `custom` mode it is part of
+`mxtest` instead of `mx_core`, and uses `mxpugi`.
+
 In every mode the `mxpugi` target exists and the test executables (`mxtest-core`,
 `mxtest-core-dev`, `mxtest`, `mxtest-api-roundtrip`) link it, because the tests do their own DOM
 work with it and cross the seam as text (the test strategy above). In the `pugixml` mode a test
@@ -234,8 +259,8 @@ adds the repository root as a subdirectory.
 `make symbol-check` is the gate for the vendored build only; in the pugixml mode `mx_core`
 references `pugi::` on purpose.
 
-The Swift package (`Package.swift`) and the release XCFramework always build the vendored copy;
-there is no switch for them. The Emscripten CI job builds vendored too.
+The Swift package (`Package.swift`) and the release XCFramework always build the `vendored` mode;
+there is no switch for them. The Emscripten CI job builds it too.
 
 No public header under `src/include` names an XML type in any mode; the choice is invisible to
 `mx::api` users.

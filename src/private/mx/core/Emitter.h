@@ -101,7 +101,7 @@ class Emitter
 
     /// Call this once, at the end, after the root has ended. Reports the id references
     /// that do not resolve and writes whatever is left to the stream. Returns
-    /// false when the stream is in a failed state.
+    /// false when the stream is not good() afterwards.
     bool finish();
 
   private:

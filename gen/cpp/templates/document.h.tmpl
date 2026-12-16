@@ -101,7 +101,7 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
 /// Writes the document as text to `out`: the XML declaration, the matching
 /// DOCTYPE, and the root with its preserved extra attributes and its content.
 /// `options` chooses the layout and what mx adds. Returns false when the stream
-/// is in a failed state afterwards.
+/// is not good() afterwards.
 ///
 /// Every Document can be written, because a Document is valid by construction.
 /// The one rule it cannot enforce is that ids are unique, so that is done
