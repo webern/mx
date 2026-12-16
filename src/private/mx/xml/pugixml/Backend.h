@@ -11,6 +11,7 @@
 #include "mx/xml/Concept.h"
 #include "mx/xml/pugixml/Pugixml.h"
 #include "mx/xml/pugixml/TreeWriter.h"
+#include "mx/xml/text/TextWriter.h"
 
 #include <cstddef>
 #include <iosfwd>
@@ -151,7 +152,13 @@ struct Backend
     static ParseResult load(DocumentHandle &document, std::istream &in);
 };
 
-/// The writer that goes with this backend.
+/// Writing does not need pugixml, so a build uses mx's own writer unless it asks
+/// for the one that goes through pugixml. The text is the same. CMake defines
+/// this macro for MX_XML_BACKEND=pugixml.
+#ifdef MX_XML_PUGI_TREE_WRITER
 using Writer = TreeWriter;
+#else
+using Writer = TextWriter;
+#endif
 
 } // namespace mx::xml

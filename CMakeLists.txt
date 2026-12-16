@@ -41,8 +41,9 @@ if(MX_BENCH AND NOT MX_API)
 endif()
 
 # Which XML library sits behind the mx::xml seam (docs/ai/design/xml-backend.md).
-#   vendored  mx's private copy of pugixml, compiled under the mxpugi namespace.
-#             Always the default; nothing to install and no pugi:: symbol.
+#   vendored  mx reads with its private copy of pugixml, compiled under the
+#             mxpugi namespace, and writes with its own code. Always the
+#             default; nothing to install and no pugi:: symbol.
 #   pugixml   the consumer's own pugixml. MX_PUGIXML_TARGET names its CMake
 #             target, which must exist before add_subdirectory(mx). mx's
 #             pugixml adapter then includes "pugixml.hpp" and uses the pugi
@@ -220,7 +221,10 @@ if(MX_XML_BACKEND STREQUAL "vendored")
     target_link_libraries(mx_core PUBLIC mxpugi)
 elseif(MX_XML_BACKEND STREQUAL "pugixml")
     target_link_libraries(mx_core PUBLIC ${MX_PUGIXML_TARGET})
+    # MX_XML_PUGI_TREE_WRITER makes this mode write through pugixml as well. Without it mx writes with
+    # its own TextWriter (see mx/xml/pugixml/Backend.h).
     target_compile_definitions(mx_core PUBLIC
+        MX_XML_PUGI_TREE_WRITER
         MX_XML_PUGI_NAMESPACE=pugi
         "MX_XML_PUGI_HEADER=\"pugixml.hpp\"")
 else()

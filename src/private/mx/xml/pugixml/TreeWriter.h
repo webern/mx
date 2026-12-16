@@ -2,9 +2,12 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The writer of the pugixml backend. pugixml cannot write XML piece by piece:
-// it can only save a tree that is complete. So this writer builds a tree from
-// the calls it receives and saves the tree in finish().
+// The writer of a build with MX_XML_BACKEND=pugixml. pugixml cannot write XML
+// piece by piece: it can only save a tree that is complete. So this writer
+// builds a tree from the calls it receives and saves the tree in finish().
+//
+// Other builds compile it too, but only the tests use it there: they compare
+// TextWriter with it.
 
 #pragma once
 
