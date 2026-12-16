@@ -66,6 +66,19 @@ mx accepts these, although XML does not allow them:
 
 A zero byte ends the input, as if the file stopped there.
 
+A file can have a mistake in its XML and also something that MusicXML does not allow. mx goes through
+the file from start to end and usually reports the problem that comes first. There are three cases
+where a mistake in the XML is reported even if it comes second:
+
+- The root element is not one of MusicXML's. mx reads the rest of the file before it says so.
+- The version of the file is newer than mx knows. This is the same.
+- An element does not have a child that it needs. mx reads the element to its end before it says so,
+  because the message says whether the child comes later.
+
+When a read fails, the `Diagnostics` you passed to it keeps what mx found before it stopped, such as
+a value that it adjusted. It does not have anything about ids, because mx checks those at the end of
+the file.
+
 ## Writing
 
 mx always writes UTF-8, whatever the encoding of the file that the document came from. It does not

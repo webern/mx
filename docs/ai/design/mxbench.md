@@ -8,7 +8,7 @@ mx turns MusicXML text into a typed model and back. Each direction goes through 
 representations:
 
 ```
-read:   MusicXML text  ->  XML tree (pugixml)  ->  mx::core::Document  ->  mx::api::ScoreData
+read:   MusicXML text  ->  mx::core::Document  ->  mx::api::ScoreData
 write:  mx::api::ScoreData  ->  mx::core::Document  ->  MusicXML text
 ```
 
@@ -20,7 +20,7 @@ in a `*.features.xml` sidecar next to it.
 
 ### Glossary
 
-- Step: one translation between two neighboring representations, such as XML tree to
+- Step: one translation between two neighboring representations, such as MusicXML text to
   `mx::core`. A step is the smallest unit `mxbench` measures.
 - Operation: a public api call that users make, made of several steps: a read
   (`MusicXml::fromStream` then `getScore`) or a write (`fromScore` then `writeToStream`).
@@ -67,15 +67,13 @@ optimizations in mx change. Every copy #627 and #628 removed was a set of alloca
 
 `mxbench` is a program, built with the rest of mx, that runs each step and operation on each file
 of the bench set and records what it allocated. It counts allocations by replacing the global
-`operator new` and `operator delete` in its own executable, and by giving pugixml counting
-allocation functions. The library itself is not changed and does not know it is being measured.
+`operator new` and `operator delete` in its own executable. The library itself is not changed and does not know it is being measured.
 
 For each file, `mxbench` prepares each step's input without counting it, then counts the step:
 
 | Step | From | To | What runs |
 |---|---|---|---|
-| `xml-parse` | text in memory | open reader | `mx::xml::Reader::openString` |
-| `core-read` | open `mx::core::Cursor` | `mx::core::Document` | `mx::core::parse` |
+| `core-read` | text in memory | `mx::core::Document` | `mx::core::parseString` |
 | `api-read` | `MusicXml` | `ScoreData` | `getScore` |
 | `api-write` | `ScoreData` | `MusicXml` | `fromScore(std::move(score))` |
 | `core-write` | `mx::core::Document` | text in memory | `mx::core::serialize` |
@@ -92,7 +90,7 @@ for each file and step:
 
 ```
 $ make bench-compare BASE=main
-toolchain: clang 17.0.0, libc++, Release, vendored pugixml (both runs)
+toolchain: clang 17.0.0, libc++, Release, text XML backend (both runs)
 
 file                                 step        allocs            peak live bytes
 logicpro/logic01a_homoSapiens.xml    write       1,204,331 -> 803,118 (-33.3%)   1.41 GB -> 0.72 GB (-49.0%)
@@ -155,7 +153,7 @@ orchestral scores in #624.
 ```
 src/private/mxbench/
   main.cpp               the command line: run, profile, list, selftest
-  AllocationCounter.*    the counting operator new/delete and the pugixml hooks
+  AllocationCounter.*    the counting operator new/delete
   AllocationStacks.*     records allocation call stacks and writes folded stacks
   InstructionCounter.*   reads the processor's instruction counter (Linux, macOS)
   Steps.*                one function per step and operation
@@ -188,10 +186,10 @@ The counter keeps allocation count, allocated bytes, live bytes and the high-wat
 bytes in relaxed atomics. An `AllocationScope` resets the high-water mark when it starts and
 returns the four totals, relative to its start, when it finishes.
 
-pugixml allocates with `malloc` through its hooks, not with `operator new`. When the backend is
-pugixml (vendored or stock, through `MX_XML_PUGI_NAMESPACE`), `mxbench` points
-`set_memory_management_functions` at the same counters. With a custom backend the results file
-records `"xmlTreeCounted": false`.
+The XML reader and writer that mx has allocate with `operator new`, so they are counted like the
+rest of mx. pugixml allocates with `malloc`. In a build with `MX_XML_BACKEND=pugixml`, `mxbench` points
+pugixml's `set_memory_management_functions` at the same counters. A custom backend is only counted as
+far as it uses `operator new`, so its results file records `"xmlTreeCounted": false`.
 
 ### Repeatable numbers
 
@@ -226,7 +224,7 @@ uncounted write.
 
 A run writes one JSON file: a header with the commit (from `gitSha` in `mx/core/Version.h`), the
 toolchain (from `__clang_version__`, `__GNUC__`, `_LIBCPP_VERSION`, `__GLIBCXX__`), the build
-type, the XML backend, `xmlTreeCounted`, `instructionsCounted` and `repeat`, then one record per
+type, the XML backend, `xmlTreeCounted` (whether the XML backend's allocations are counted), `instructionsCounted` and `repeat`, then one record per
 file and step with its status and the six metrics. A metric that was not measured is `null`.
 `--commit SHA` sets the recorded commit where the build cannot ask git, as in `mx-sdk`.
 

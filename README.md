@@ -45,9 +45,11 @@ prefer not to use it (`MX_TOOLCHAIN=native`).
 * `mx` third-party code should be checked into the `mx` repo and compiled as part of `mx`.
 * `mx` should not depend on a package manager.
 
-The above build tenets lead to the vendoring of `pugixml`. However, it is possible to use your own
-copy of `pugixml` or to substitute a different XML backend. See `src/private/mx/xml/` and the CMake
-option `MX_XML_BACKEND`. `cmake/backend-pugixml/CMakeLists.txt` is a complete example.
+Because of the above build tenets, `mx` reads and writes XML with its own code, and does not use an
+XML library. The reader is adapted from `pugixml` (MIT license), and a copy of `pugixml` is in the
+repo for the tests. It is possible to have `mx` use your copy of `pugixml`, or a different XML
+backend, instead. See the CMake option `MX_XML_BACKEND` and `docs/ai/design/xml-backend.md`.
+`cmake/backend-pugixml/CMakeLists.txt` is a complete example.
 
 Our thanks go to [`pugixml`](https://github.com/zeux/pugixml) by Arseny Kapoulkine: when `mx` needed
 a streaming XML parser, one that does not build a tree, we adapted `pugixml`'s code to write it, and
