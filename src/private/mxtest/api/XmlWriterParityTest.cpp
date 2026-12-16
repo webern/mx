@@ -6,6 +6,11 @@
 // and has pugixml save it. They have to write the same bytes, because which one a build uses must not
 // change the files it writes. These tests give both the same document and compare the results.
 //
+// A build can give TreeWriter another release of pugixml than mx's own copy. The oldest one that works,
+// 1.9, escapes attribute values differently: it escapes a > and does not escape a tab, so many of these
+// tests fail with it. From 1.10 on, the writers agree on every document that mx can write. Before 1.13
+// they still differ on a DOCTYPE that begins with a NUL, which is tested here but never happens in mx.
+//
 // They name the writers, so they check the same thing whichever XML backend the build selected.
 // XmlWriterTest.cpp and WriteBytesTest.cpp have the expected text of a few documents written out.
 
@@ -124,11 +129,12 @@ inline void xmlParityCheckTree(const mxpugi::xml_document &tree)
     }
 }
 
-// Compares the writers on a document that has a value as text and as an attribute.
-inline void xmlParityCheckValue(const std::string &value)
+// Compares the writers on a document that has a value as its DOCTYPE, as an attribute and as text.
+inline void xmlParityCheckValue(std::string_view value)
 {
     CAPTURE(writeBytesVisible(value.substr(0, 100)));
-    xmlParityCheck([&value](auto &writer) {
+    xmlParityCheck([value](auto &writer) {
+        writer.doctype(value);
         writer.startElement("root");
         writer.startElement("a");
         writer.attribute("b", value);
@@ -160,10 +166,7 @@ TEST(valuesEndAtTheFirstNul, XmlWriterParity)
     for (const std::string &value : {"ab\0cd"s, "ab\0"s, "\0ab"s, "\0"s, "a<\0>&"s})
     {
         xmlParityCheckValue(value);
-        xmlParityCheck([&value](auto &writer) {
-            writer.declaration(value, value, value);
-            writer.doctype(value);
-        });
+        xmlParityCheck([&value](auto &writer) { writer.declaration(value, value, value); });
     }
 }
 
@@ -202,16 +205,40 @@ TEST(bytesThatAreNotAscii, XmlWriterParity)
 
 T_END
 
-// Longer than the buffer of either writer. pugixml divides such a string into pieces and avoids doing
-// so inside a character, so this one has characters of every length.
+// Values that are longer than the buffer of either writer. A value without escapes goes to the stream
+// in one piece, past the buffer. One with escapes is written as the many short pieces between them.
+//
+// The second value also has characters of two, three and four bytes, for the DOCTYPE. pugixml writes a
+// DOCTYPE in pieces, and it looks for a place between two characters to divide it.
 TEST(longValues, XmlWriterParity)
 {
-    std::string value;
-    while (value.size() < 100000)
+    constexpr std::size_t size = 100000;
+    std::string plain;
+    while (plain.size() < size)
     {
-        value += "plain text a&b<c>d\"e'f\t\r\n\xC3\xA9 \xE2\x99\xAD \xF0\x9D\x84\x9E";
+        plain += "0123456789";
     }
-    xmlParityCheckValue(value);
+    xmlParityCheckValue(plain);
+
+    std::string mixed;
+    while (mixed.size() < size)
+    {
+        mixed += "plain text a&b<c>d\"e'f\t\r\n\xC3\xA9 \xE2\x99\xAD \xF0\x9D\x84\x9E";
+    }
+    xmlParityCheckValue(mixed);
+}
+
+T_END
+
+// A std::string_view can be a part of a longer string, so the byte after its last one is not a NUL. A
+// writer that ignores the length writes too much.
+TEST(valuesInsideLongerStrings, XmlWriterParity)
+{
+    constexpr std::string_view longer = "a&b";
+    xmlParityCheckValue(longer.substr(0, 0));
+    xmlParityCheckValue(longer.substr(0, 1));
+    xmlParityCheck(
+        [longer](auto &writer) { writer.declaration(longer.substr(0, 1), longer.substr(0, 0), longer.substr(1, 0)); });
 }
 
 T_END
@@ -331,7 +358,7 @@ TEST(everyBufferSize, XmlWriterParity)
 T_END
 
 // Makes a document of random elements, attributes and text. The same seed gives the same document, on
-// every platform. A third of the characters are ones that can need an escape.
+// every platform. About a quarter of the characters need an escape in text, in an attribute or in both.
 template <typename Writer> void xmlParityRandomDocument(Writer &writer, unsigned seed)
 {
     constexpr std::string_view characters = "abcdefghijklmnopqrstuv \xE2\x99\xAD\xFF&<>\"'\t\n\r\x01\x0B\x1F\x7F";
@@ -409,7 +436,7 @@ T_END
 TEST(corpusFiles, XmlWriterParity)
 {
     for (const char *file : {
-             // The score that uses the most different characters, for its size. Some of them need escapes.
+             // A whole song, with Japanese text and an & in a credit.
              "recsuite/Echigo_Jishi.xml",
              // Lyrics in Japanese.
              "kiritan_singing/kiritan_singing_43.xml",

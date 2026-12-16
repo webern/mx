@@ -36,9 +36,10 @@ constexpr TextWriterEscapes textWriterEscapes(std::string_view markup, std::stri
     return escapes;
 }
 
-// pugixml's choices. XML would allow a > in text as it is. A tab or a line end
-// in an attribute value has to be escaped because a reader turns a plain one
-// into a space.
+// pugixml escapes these too. A > in text has to be escaped when it comes after
+// ]], because XML does not allow ]]> in text, and it is escaped everywhere so
+// that nobody has to look at what comes before it. A tab or a line end in an
+// attribute value is escaped because a reader turns a plain one into a space.
 constexpr TextWriterEscapes kTextWriterTextEscapes = textWriterEscapes("&<>", "\t\n\r");
 constexpr TextWriterEscapes kTextWriterAttributeEscapes = textWriterEscapes("&<\"", "");
 

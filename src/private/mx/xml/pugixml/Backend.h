@@ -153,8 +153,10 @@ struct Backend
 };
 
 /// Writing does not need pugixml, so a build uses mx's own writer unless it asks
-/// for the one that goes through pugixml. The text is the same. CMake defines
-/// this macro for MX_XML_BACKEND=pugixml.
+/// for the one that goes through pugixml. CMake defines this macro for
+/// MX_XML_BACKEND=pugixml. Both writers produce the same text, except with
+/// pugixml 1.9, which escapes a > in an attribute value and does not escape a
+/// tab there.
 #ifdef MX_XML_PUGI_TREE_WRITER
 using Writer = TreeWriter;
 #else

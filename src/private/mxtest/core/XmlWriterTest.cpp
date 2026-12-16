@@ -213,3 +213,18 @@ TEST(FinishFlushesTheStream, XmlWriter)
     CHECK(!writer.finish());
     CHECK_EQUAL(std::string{"<pitch />\n"}, buffer.str());
 }
+
+// This is what happens when an exception ends a write early. The document is
+// complete, so that a destructor that calls finish() would write the rest of it.
+TEST(DoesNotWriteWhenItIsDestroyed, XmlWriter)
+{
+    std::ostringstream out;
+    std::string beforeDestruction;
+    {
+        Writer writer{out, WriteOptions{}};
+        writer.startElement("pitch");
+        writer.endElement();
+        beforeDestruction = out.str();
+    }
+    CHECK_EQUAL(beforeDestruction, out.str());
+}

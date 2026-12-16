@@ -24,13 +24,15 @@ namespace mx::xml
 /// text collects in a buffer that goes to the stream each time it is full, so
 /// a write that stops halfway may already have sent part of the document.
 ///
-/// The text is the same, byte for byte, as what pugixml writes for the same
-/// document. XmlWriterParityTest.cpp compares the two.
+/// The text is the same, byte for byte, as what mx's copy of pugixml writes for
+/// the same document. XmlWriterParityTest.cpp compares the two.
 class TextWriter
 {
   public:
-    /// `bufferSize` is the most text, in bytes, that waits in memory. Tests
-    /// make it small, so that a short document fills the buffer many times.
+    /// `bufferSize` is the most text, in bytes, that waits in memory. Sizes
+    /// from 2 KiB to 64 KiB were measured and are equally fast. 16 KiB is little
+    /// memory and gives the stream fewer calls than the 2 KiB pugixml uses.
+    /// Tests make it small, so that a short document fills it many times.
     TextWriter(std::ostream &out, WriteOptions options, std::size_t bufferSize = 16 * 1024);
     TextWriter(const TextWriter &) = delete;
     TextWriter &operator=(const TextWriter &) = delete;
