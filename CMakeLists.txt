@@ -171,7 +171,9 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Xml.h
     ${PRIVATE_DIR}/mx/xml/Backend.h
     ${PRIVATE_DIR}/mx/xml/Concept.h
-    ${PRIVATE_DIR}/mx/xml/Xml.h)
+    ${PRIVATE_DIR}/mx/xml/Xml.h
+    ${PRIVATE_DIR}/mx/xml/text/TextWriter.cpp
+    ${PRIVATE_DIR}/mx/xml/text/TextWriter.h)
 # The pugixml adapter includes pugixml, so a custom backend leaves it out.
 if(NOT MX_XML_BACKEND STREQUAL "custom")
     list(APPEND MX_CORE_RUNTIME_SOURCES
@@ -331,6 +333,15 @@ if(MX_API)
         ${PRIVATE_DIR}/mxbench/GeneratedScore.cpp
         ${PRIVATE_DIR}/mxbench/GeneratedScore.h)
 
+    # XmlWriterParityTest.cpp uses the pugixml adapter's writer. With a custom backend mx_core does
+    # not have the adapter, so mxtest compiles that writer itself, against mxpugi.
+    set(SRC_MXTEST_TREE_WRITER "")
+    if(MX_XML_BACKEND STREQUAL "custom")
+        set(SRC_MXTEST_TREE_WRITER
+            ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
+            ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
+    endif()
+
     find_package(Threads)
     add_executable(mxtest
         ${SRC_MXTEST_API}
@@ -341,6 +352,7 @@ if(MX_API)
         ${SRC_MXTEST_XMLREAD}
         ${SRC_MXTEST_COMPARE}
         ${SRC_MXTEST_GENERATED_SCORE}
+        ${SRC_MXTEST_TREE_WRITER}
         ${SRC_CPUL_API})
     target_include_directories(mxtest PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest mx mxpugi ${CMAKE_THREAD_LIBS_INIT})
