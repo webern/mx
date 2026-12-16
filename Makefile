@@ -142,7 +142,7 @@ DOCKER_RUN = $(DOCKER) run --rm \
 DOCKER_TARGETS := \
 	test-all symbol-check backend-pugixml-test \
 	api-lib api-build api-test api-examples api-roundtrip \
-	api-roundtrip-discover api-roundtrip-dump api-roundtrip-classify api-coverage \
+	api-roundtrip-discover api-roundtrip-dump api-roundtrip-classify api-wellformed api-coverage \
 	wasm-lib wasm-build wasm-test \
 	core-build core-roundtrip-test core-unit core-coverage \
 	gen-test audit-test gen-quality gen-lint \
@@ -170,7 +170,7 @@ help:
 	@echo '(MX_TOOLCHAIN=docker). Set MX_TOOLCHAIN=native to run them with the host tools.'
 	@echo ''
 	@echo '  Everything C++ (the default deep gate, run in CI on Linux):'
-	@echo '  make test-all       core-roundtrip-test + core-unit + api-test + api-roundtrip.'
+	@echo '  make test-all       core-roundtrip-test + core-unit + api-test + api-roundtrip + api-wellformed.'
 	@echo '  make symbol-check   Fail if a built archive exports a global pugi:: symbol (CI gate).'
 	@echo '  make backend-pugixml-test  Build mx against a stock pugixml (MX_XML_BACKEND=pugixml) and run the core suites (CI gate).'
 	@echo ''
@@ -180,6 +180,7 @@ help:
 	@echo '  make api-test            Run examples + mxtest suite (api/impl/file/control).'
 	@echo '  make api-examples        Build and run all three api example programs.'
 	@echo '  make api-roundtrip       Run the corpus api roundtrip in regression mode (CI gate).'
+	@echo '  make api-wellformed      Write every corpus file and check that it is well-formed XML (CI gate).'
 	@echo '  make api-roundtrip-discover  Run discovery mode over the full corpus (manual only).'
 	@echo '  make api-roundtrip-dump      Dump normalized expected/actual XML for failures.'
 	@echo '  make api-roundtrip-classify  Classify dumped failures by root cause (Python).'
@@ -317,9 +318,10 @@ CCACHE_BASEDIR ?= $(CURDIR)
 export CCACHE_BASEDIR
 
 # All C++ suites: the core substrate (corert + unit) and the api product
-# surface (mxtest + examples + corpus round-trip). The deep gate; CI runs it
-# on Linux. gen/go/c and the audit tool are separate (see their targets).
-test-all: core-roundtrip-test core-unit api-test api-roundtrip
+# surface (mxtest + examples + corpus round-trip + well-formed output). The
+# deep gate; CI runs it on Linux. gen/go/c and the audit tool are separate (see
+# their targets).
+test-all: core-roundtrip-test core-unit api-test api-roundtrip api-wellformed
 
 # mx compiles pugixml under its own namespace (src/private/mxpugi) so that a
 # consumer who links a stock pugixml does not get duplicate symbols from mx.
@@ -410,6 +412,15 @@ api-roundtrip: api-build
 	$(BUILD_ROOT)/api/mxtest-api-roundtrip regression \
 		$(CURDIR)/data \
 		$(CURDIR)/src/private/mxtest/api/roundtrip-baseline.txt
+
+# Write every corpus file, from the document that was read and from its
+# ScoreData, and check the written files with a strict XML parser (CI gate). The
+# other suites read the output back with pugixml, which accepts some documents
+# that are not XML.
+api-wellformed: api-build
+	rm -rf $(BUILD_ROOT)/api/written
+	$(BUILD_ROOT)/api/mxtest-api-roundtrip write $(CURDIR)/data $(CURDIR)/$(BUILD_ROOT)/api/written
+	python3 -I scripts/check_wellformed.py $(BUILD_ROOT)/api/written
 
 # Discovery mode: walk the full corpus and report pass/fail.
 # Never a CI gate; use to grow the pinned list (manual commits only).

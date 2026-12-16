@@ -6,6 +6,8 @@
 
 #include "mx/api/ScoreData.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -32,6 +34,28 @@ struct GeneratedScoreParameters
 // always give the same score, with every compiler and standard library.
 // Precondition: parts and measures are at least 1.
 mx::api::ScoreData makeGeneratedScore(const GeneratedScoreParameters &parameters);
+
+// The size and the generatedScoreHash of the MusicXML that mx writes for the
+// score that kPinnedScoreParameters gives. mxbench's self-test and mxtest both
+// check them, so that a change to the generator, or to how mx writes it, is
+// noticed. Update both numbers when the change is intended.
+//
+// 33 parts are one of each instrument, and 18 measures reach the second
+// section, where the meter, key and tempo change.
+inline constexpr GeneratedScoreParameters kPinnedScoreParameters{33, 18};
+inline constexpr std::size_t kPinnedScoreSize = 1017243;
+inline constexpr std::uint64_t kPinnedScoreHash = 17006058603334970566ULL;
+
+// Turns text of any length into one 64-bit number. The same text always gives
+// the same number, and a change of even one character almost certainly gives a
+// different one. A test can keep this number, together with the size, instead
+// of a copy of a large text, to check that the text has not changed. It cannot
+// say what changed.
+//
+// The method is the published hash FNV-1a. It is used here because std::hash
+// can give a different number with each compiler and standard library. It is
+// not secure, so do not use it to protect anything.
+std::uint64_t generatedScoreHash(std::string_view text);
 
 // The name a generated score has in results and on the command line, such
 // as "generated:parts=33,measures=1200".

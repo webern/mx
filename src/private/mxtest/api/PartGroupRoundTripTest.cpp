@@ -9,6 +9,7 @@
 #include "mx/api/MusicXml.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 using namespace mx::api;
 
@@ -375,8 +376,9 @@ TEST(partGroupRoundTrip, hiddenNameWithoutSegments)
     in.partGroups.push_back(grp);
 
     const auto xml = mxtest::toXml(in);
-    CHECK(xml.find(R"(<group-name-display print-object="no" />)") != std::string::npos);
-    CHECK(xml.find(R"(<group-abbreviation-display print-object="no" />)") != std::string::npos);
+    const mxtest::WrittenXml written{xml};
+    CHECK_EQUAL(1, written.countEmpty("group-name-display", {{"print-object", "no"}}));
+    CHECK_EQUAL(1, written.countEmpty("group-abbreviation-display", {{"print-object", "no"}}));
 
     const auto out = mxtest::fromXml(xml);
     REQUIRE(out.partGroups.size() == 1);

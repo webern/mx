@@ -6,7 +6,8 @@
 //
 // Runs the full api pipeline (createFromFile → getData → createFromScore →
 // writeToStream) over corpus files and compares each output to its input with
-// the shared normalize/compare machinery. Two modes:
+// the shared normalize/compare machinery. The write mode does not compare: it
+// keeps the written files for another program to check. Three modes:
 //
 //   regression <dataRoot> <baselineFile>
 //       Run only the files listed in <baselineFile> (one data/-relative path
@@ -19,6 +20,13 @@
 //       corpus.xml audit artifacts, and *.invalid markers).
 //       Print one line per file: PASS|FAIL|SKIP<TAB>relpath<TAB>detail.
 //       Exit 0 always. Use to grow the pinned list.
+//
+//   write <dataRoot> <outDir>
+//       Walk the same files as discovery and write each one twice:
+//       <outDir>/doc/<relpath> is the document as it was read, and
+//       <outDir>/score/<relpath> is the document made from its ScoreData.
+//       Exit non-zero if a file cannot be read or written, or if there are none.
+//       scripts/check_wellformed.py checks what it wrote.
 
 #include "mx/api/MusicXml.h"
 #include "mx/core/Attribution.h"
@@ -700,15 +708,99 @@ void dumpDocuments(const std::string &absolutePath, const std::string &relPath, 
         std::cerr << "dump: failed to write " << expectedPath << "\n";
 }
 
+// Writes document to path, making the directories it needs. Returns false, and
+// says why, when that fails.
+bool writeCorpusFile(const mx::api::MusicXml &document, const std::filesystem::path &path)
+{
+    std::error_code ec;
+    std::filesystem::create_directories(path.parent_path(), ec);
+    if (ec)
+    {
+        std::cout << "FAIL\t" << path.parent_path().string() << "\t" << ec.message() << "\n";
+        return false;
+    }
+    const auto written = document.writeToFile(path.string());
+    if (!written.ok())
+    {
+        std::cout << "FAIL\t" << path.string() << "\t" << written.error().message << "\n";
+        return false;
+    }
+    return true;
+}
+
+// The write mode, for one file. Returns false when any step fails.
+bool writeCorpusFileBothWays(const std::string &absolutePath, const std::filesystem::path &relPath,
+                             const std::filesystem::path &outDir)
+{
+    const auto fail = [&relPath](const char *step, const std::string &message) {
+        std::cout << "FAIL\t" << relPath.generic_string() << "\t" << step << ": " << message << "\n";
+        return false;
+    };
+    const auto document = mx::api::MusicXml::fromFile(absolutePath);
+    if (!document.ok())
+    {
+        return fail("fromFile", document.error().message);
+    }
+    const bool documentWritten = writeCorpusFile(document.value(), outDir / "doc" / relPath);
+    const auto score = mx::api::getScore(document.value());
+    if (!score.ok())
+    {
+        return fail("getScore", score.error().message);
+    }
+    const auto remade = mx::api::fromScore(score.value());
+    if (!remade.ok())
+    {
+        return fail("fromScore", remade.error().message);
+    }
+    return writeCorpusFile(remade.value(), outDir / "score" / relPath) && documentWritten;
+}
+
+void printUsage(const char *program)
+{
+    std::cerr << "usage:\n"
+              << "  " << program << " regression <dataRoot> <baselineFile>\n"
+              << "  " << program << " discovery  <dataRoot> [--dump <dir>]\n"
+              << "  " << program << " write      <dataRoot> <outDir>\n"
+              << R"(
+Reads MusicXML files with mx::api and writes them again.
+
+modes:
+  regression  Reads and writes each file in <baselineFile>, and compares the
+              result with the original. These files are known to pass. Exits
+              with 1 if any of them fails. 'make api-roundtrip' runs this.
+  discovery   Does the same for every score in <dataRoot> and prints the result
+              for each. Exits with 0 even when files fail. Use it to find files
+              that can be added to <baselineFile>.
+  write       Writes every score in <dataRoot> to <outDir> and does not compare
+              anything. Exits with 1 if a file cannot be read or written.
+              'make api-wellformed' runs this, then checks that the written
+              files are well-formed XML.
+
+arguments:
+  <dataRoot>      The directory that holds the MusicXML files, which is data/ in
+                  the mx repository. It is searched with its subdirectories, for
+                  files that end in .xml or .musicxml. Files that are not scores
+                  for this test, such as those with an .invalid marker, are left
+                  out.
+  <baselineFile>  A text file with one path on each line, relative to <dataRoot>.
+                  Empty lines and lines that start with # are ignored. The one
+                  in use is src/private/mxtest/api/roundtrip-baseline.txt.
+  <outDir>        Where to put the written files. Each score is written twice, to
+                  the same relative path in two subdirectories: doc/ has the
+                  document as it was read, and score/ has the document made from
+                  its ScoreData.
+  --dump <dir>    For each file that fails, also save to <dir> the two documents
+                  that were compared.
+)";
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
 {
     if (argc < 3)
     {
-        std::cerr << "usage:\n"
-                  << "  " << argv[0] << " regression <dataRoot> <baselineFile>\n"
-                  << "  " << argv[0] << " discovery  <dataRoot> [--dump <dir>]\n";
+        printUsage(argv[0]);
         return 2;
     }
 
@@ -833,9 +925,30 @@ int main(int argc, char *argv[])
                   << " LOADFAIL, " << getDataFail << " GETDATAFAIL, " << createFail << " CREATEFAIL\n";
         return 0;
     }
+    else if (mode == "write")
+    {
+        if (argc < 4)
+        {
+            std::cerr << "write mode requires <outDir>" << std::endl;
+            return 2;
+        }
+        const std::filesystem::path outDir{argv[3]};
+        const auto files = discoverFiles(dataRoot);
+        int failed = 0;
+        for (const auto &absPath : files)
+        {
+            const auto rel = std::filesystem::relative(absPath, dataRoot);
+            if (!writeCorpusFileBothWays(absPath, rel, outDir))
+            {
+                ++failed;
+            }
+        }
+        std::cout << "write: " << files.size() << " files, " << failed << " failed\n";
+        return failed == 0 && !files.empty() ? 0 : 1;
+    }
     else
     {
-        std::cerr << "unknown mode: " << mode << " (expected 'regression' or 'discovery')" << std::endl;
+        std::cerr << "unknown mode: " << mode << " (expected 'regression', 'discovery' or 'write')" << std::endl;
         return 2;
     }
 }

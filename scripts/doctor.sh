@@ -94,7 +94,8 @@ echo ''
 # --- Native -----------------------------------------------------------------
 
 echo 'Native mode (MX_TOOLCHAIN=native make <target>):'
-row 'test-all, core-*, api-* (see below)' "$(need "$CMAKE" "$CXX_TOOL" make)"
+row 'core-*, api-* (see below)' "$(need "$CMAKE" "$CXX_TOOL" make)"
+row 'test-all, api-wellformed' "$(need "$CMAKE" "$CXX_TOOL" make python3)"
 row 'symbol-check' "$(need nm c++filt)"
 row 'backend-pugixml-test' "$(need "$CMAKE" "$CXX_TOOL" git nm c++filt)"
 row 'wasm-lib, wasm-build, wasm-test' "$(need "$CMAKE" emcmake emmake node)"

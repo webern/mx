@@ -19,7 +19,7 @@ mx/
   .claude/skills/                <- agent skills; every skill name starts with mx-
   Makefile                       <- top-level build driver
   cmake/                         <- CMake helpers and the backend-pugixml consumer project
-  scripts/                       <- maintenance scripts (vendor_pugixml.py, bench.py for mxbench)
+  scripts/                       <- scripts the Makefile runs (vendoring, mxbench, output checks)
   Dockerfile                     <- mx-sdk image with toolchains and dev tools
   deslag.toml                    <- prose lint config; `make fmt-check` runs deslag
   data/                          <- MusicXML test corpus (large, see data/README.md)
@@ -163,7 +163,11 @@ reports by its advice; only the owner changes its limits or adds an `allow` entr
 Run `make core-roundtrip-test` for corert (especially `mx/core` work) before pushing core work.
 `make api-test` runs the api/impl suite + examples; `make api-roundtrip` and the gen/audit gates run
 separately. `make test-all` runs every C++ suite at once (core roundtrip + unit + api-test +
-api-roundtrip), the deep gate CI runs on Linux (see `make help` / CI).
+api-roundtrip + api-wellformed), the deep gate CI runs on Linux (see `make help` / CI).
+
+`make api-wellformed` writes every corpus file and checks the output with a strict XML parser.
+`WriteBytesTest.cpp` checks the exact bytes that mx writes. When a test only asks whether an element
+was written, use `WrittenXml.h`, which does not depend on the layout.
 
 Adding/removing a `data/` file: bump the pinned count in `CoreRoundtripTest.cpp`, run `make audit`
 (regenerates `corpus.xml` + `*.features.xml`), confirm round-trip via `make core-roundtrip-test`.

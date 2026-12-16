@@ -14,6 +14,8 @@
 #include "mx/impl/WriteRefusal.h"
 #include "mx/xml/Xml.h"
 
+#include <ios>
+#include <ostream>
 #include <sstream>
 
 namespace mx
@@ -335,7 +337,20 @@ Result<void> MusicXml::writeToStream(std::ostream &stream, Diagnostics &diagnost
         }
         core::repairIds(xdoc, handlerReportingTo(diagnostics));
         xdoc.save(stream, "  ");
+        // A buffered stream may accept every byte and fail only when they go
+        // to their destination.
+        stream.flush();
+        if (stream.fail())
+        {
+            return ApiError{ResultCode::ioError, Location{}, "writeToStream: could not write to the stream"};
+        }
         return Result<void>{};
+    }
+    catch (const std::ios_base::failure &)
+    {
+        // The caller asked the stream to throw when it fails.
+        return ApiError{ResultCode::ioError, Location{}, "writeToStream: could not write to the stream",
+                        std::current_exception()};
     }
     catch (const std::bad_alloc &)
     {

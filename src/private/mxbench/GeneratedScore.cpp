@@ -1519,6 +1519,32 @@ std::string generatedScoreName(const GeneratedScoreParameters &parameters)
            ",measures=" + std::to_string(parameters.measures);
 }
 
+std::uint64_t generatedScoreHash(std::string_view text)
+{
+    // Both numbers come from the definition of 64-bit FNV-1a, which calls them
+    // the offset basis and the FNV prime. Any other values would give a
+    // different hash. The first is where every hash starts. The second was
+    // chosen by the authors of FNV because multiplying by it mixes bits well.
+    constexpr std::uint64_t offsetBasis = 0xcbf29ce484222325ULL;
+    constexpr std::uint64_t prime = 0x100000001b3ULL;
+
+    std::uint64_t hash = offsetBasis;
+    for (const char c : text)
+    {
+        // Combine the next byte with the lowest 8 bits of the hash, using
+        // exclusive or. The cast makes the byte a number from 0 to 255. Without
+        // it, a byte above 127 is negative where char is signed, and would
+        // change the other 56 bits too.
+        hash ^= static_cast<unsigned char>(c);
+
+        // Spread the effect of that byte to the higher bits. This also makes the
+        // order of the bytes matter. The result is often too big for 64 bits,
+        // and the part that does not fit is dropped, which is intended.
+        hash *= prime;
+    }
+    return hash;
+}
+
 bool isGeneratedScoreName(std::string_view name)
 {
     return name.substr(0, kGeneratedScorePrefix.size()) == kGeneratedScorePrefix;

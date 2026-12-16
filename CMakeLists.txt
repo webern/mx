@@ -315,6 +315,11 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/apiroundtrip/StaffLayoutNumber.h
         ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/SystemBreaks.h)
+    # mxbench's generated score. WriteBytesTest.cpp checks what mx writes for it, so that CI does
+    # too: CI does not build mxbench.
+    set(SRC_MXTEST_GENERATED_SCORE
+        ${PRIVATE_DIR}/mxbench/GeneratedScore.cpp
+        ${PRIVATE_DIR}/mxbench/GeneratedScore.h)
 
     find_package(Threads)
     add_executable(mxtest
@@ -324,6 +329,7 @@ if(MX_API)
         ${SRC_MXTEST_IMPL}
         ${SRC_MXTEST_IMPORT}
         ${SRC_MXTEST_COMPARE}
+        ${SRC_MXTEST_GENERATED_SCORE}
         ${SRC_CPUL_API})
     target_include_directories(mxtest PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest mx mxpugi ${CMAKE_THREAD_LIBS_INIT})
@@ -341,6 +347,7 @@ if(MX_API)
     # Corpus api roundtrip harness.
     # Regression mode (CI): mxtest-api-roundtrip regression <dataRoot> <baselineFile>
     # Discovery mode (manual): mxtest-api-roundtrip discovery <dataRoot>
+    # Write mode (CI): mxtest-api-roundtrip write <dataRoot> <outDir>
     add_executable(mxtest-api-roundtrip
         ${PRIVATE_DIR}/mxtest/api/CorpusRoundtripMain.cpp
         ${PRIVATE_DIR}/mxtest/apiroundtrip/MovablePlacement.cpp

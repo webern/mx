@@ -7,6 +7,7 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mxtest/api/TestHelpers.h"
+#include "mxtest/api/WrittenXml.h"
 
 #include <optional>
 #include <string>
@@ -213,8 +214,7 @@ TEST(authoredNameStartingWithAccidental, PartNameDisplay)
     part.displayName = name;
     const auto xml = mxtest::toXml(score);
 
-    CHECK(xml.find("<display-text></display-text>") == std::string::npos);
-    CHECK(xml.find("<display-text/>") == std::string::npos);
+    CHECK_EQUAL(0, mxtest::WrittenXml{xml}.countEmpty("display-text"));
     const auto flatPosition = xml.find("<accidental-text>flat</accidental-text>");
     const auto textPosition = xml.find("<display-text> Clarinet</display-text>");
     REQUIRE(flatPosition != std::string::npos);
@@ -255,8 +255,9 @@ TEST(hiddenNameWithoutSegments, PartNameDisplay)
     score.parts.front().displayAbbreviation = NameDisplayData{};
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find("<part-name-display print-object=\"no\" />") != std::string::npos);
-    CHECK(xml.find("<part-abbreviation-display />") != std::string::npos);
+    const mxtest::WrittenXml written{xml};
+    CHECK_EQUAL(1, written.countEmpty("part-name-display", {{"print-object", "no"}}));
+    CHECK_EQUAL(1, written.countEmpty("part-abbreviation-display"));
 
     const auto readBack = mxtest::fromXml(xml);
     REQUIRE(readBack.parts.size() == 1);
@@ -303,9 +304,9 @@ TEST(emptyStringWritesEmptyDisplayText, PartNameDisplay)
     score.parts.front().displayAbbreviation = static_cast<const char *>(nullptr);
 
     const auto xml = mxtest::toXml(score);
-    CHECK(xml.find("<part-name-display>\n        <display-text />\n      </part-name-display>") != std::string::npos);
-    CHECK(xml.find("<part-abbreviation-display>\n        <display-text />\n      </part-abbreviation-display>") !=
-          std::string::npos);
+    const mxtest::WrittenXml written{xml};
+    CHECK(written.holdsOnlyOneEmpty("part-name-display", "display-text"));
+    CHECK(written.holdsOnlyOneEmpty("part-abbreviation-display", "display-text"));
 
     const auto readBack = mxtest::fromXml(xml);
     REQUIRE(readBack.parts.size() == 1);

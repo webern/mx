@@ -347,18 +347,6 @@ std::string selfTestWrite(mx::api::ScoreData score, mx::api::Diagnostics &diagno
     return std::move(out).str();
 }
 
-// FNV-1a, a hash that is simple enough to be the same everywhere.
-std::uint64_t selfTestHash(const std::string &text)
-{
-    std::uint64_t hash = 0xcbf29ce484222325ULL;
-    for (const char c : text)
-    {
-        hash ^= static_cast<unsigned char>(c);
-        hash *= 0x100000001b3ULL;
-    }
-    return hash;
-}
-
 bool selfTestNameRoundTrips(const GeneratedScoreParameters &parameters)
 {
     const auto parsed = parseGeneratedScoreName(generatedScoreName(parameters));
@@ -379,11 +367,10 @@ void selfTestGeneratedScore(SelfTestReport &report)
                      !parseGeneratedScoreName("parts=2,measures=2"),
                  "names that are not valid are refused");
 
-    // 33 parts are one of each instrument, and 18 measures reach the second
-    // section, where the meter, key and tempo change.
-    const GeneratedScoreParameters parameters{33, 18};
+    const GeneratedScoreParameters parameters = kPinnedScoreParameters;
     const mx::api::ScoreData score = makeGeneratedScore(parameters);
-    report.check(score.parts.size() == 33 && score.getNumMeasures() == 18,
+    report.check(score.parts.size() == static_cast<std::size_t>(parameters.parts) &&
+                     score.getNumMeasures() == parameters.measures,
                  "the generated score has the parts and measures it was asked for");
 
     mx::api::Diagnostics firstDiagnostics;
@@ -399,15 +386,11 @@ void selfTestGeneratedScore(SelfTestReport &report)
         std::cout << "      " << mx::api::formatDiagnostic(diagnostic) << '\n';
     }
 
-    // Pinned so that a change to the generator, or to how mx writes it, is
-    // noticed. Update both numbers when the change is intended.
-    constexpr std::size_t expectedSize = 1017243;
-    constexpr std::uint64_t expectedHash = 17006058603334970566ULL;
-    const bool pinned = first.size() == expectedSize && selfTestHash(first) == expectedHash;
+    const bool pinned = first.size() == kPinnedScoreSize && generatedScoreHash(first) == kPinnedScoreHash;
     report.check(pinned, "the generated score's MusicXML has the pinned size and hash");
     if (!pinned)
     {
-        std::cout << "      size " << first.size() << " hash " << selfTestHash(first) << '\n';
+        std::cout << "      size " << first.size() << " hash " << generatedScoreHash(first) << '\n';
     }
 
     // Read the file back and write it again: mx should not change anything.

@@ -58,9 +58,10 @@ jobs:
               - '!gen/**/*.md'
 
   # The deep gate: every C++ suite -- the mx::core substrate (corert + unit)
-  # and the mx::api product surface (mxtest + examples + corpus round-trip) --
-  # built once through the pinned mx-sdk toolchain. This is the one place the
-  # core suites run, so it is the authoritative C++ correctness check.
+  # and the mx::api product surface (mxtest + examples + corpus round-trip +
+  # well-formed output) -- built once through the pinned mx-sdk toolchain. This
+  # is the one place the core suites run, so it is the authoritative C++
+  # correctness check.
   test-linux:
     name: "linux: test-all"
     runs-on: ubuntu-latest
@@ -100,7 +101,7 @@ jobs:
           restore-keys: ccache-${{ runner.os }}-test-
 
       # corert file counts are pinned by an in-suite counts case (see CoreRoundtripTest.cpp).
-      - name: All C++ suites (core roundtrip + unit, api mxtest + examples + roundtrip)
+      - name: All C++ suites (core roundtrip + unit, api mxtest + examples + roundtrip + well-formed)
         run: make test-all
 
       # mx compiles pugixml under its private mxpugi namespace; no built
@@ -225,6 +226,9 @@ jobs:
 
       - name: api corpus round-trip (regression mode)
         run: make api-roundtrip
+
+      - name: api corpus output is well-formed XML
+        run: make api-wellformed
 
   # The api product surface, built natively with the real MSVC toolchain to keep
   # finding Windows portability fallout. Windows has no make/Unix tools, so this
