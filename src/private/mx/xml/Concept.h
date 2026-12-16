@@ -70,8 +70,7 @@ struct ParseResult
     }
 };
 
-/// Options for writing a document out. Each one is a bit of its own, so that
-/// several can be combined with `|`.
+/// Options for writing a document out.
 enum class SaveFlags : unsigned
 {
     none = 0,
@@ -79,11 +78,6 @@ enum class SaveFlags : unsigned
     /// Write the document without indentation or line breaks between elements.
     raw = 1u << 0,
 };
-
-constexpr SaveFlags operator|(SaveFlags a, SaveFlags b) noexcept
-{
-    return static_cast<SaveFlags>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
-}
 
 /// True when `flags` contains `flag`.
 constexpr bool hasFlag(SaveFlags flags, SaveFlags flag) noexcept
@@ -105,31 +99,36 @@ struct WriteOptions
 /// piece by piece, in document order, and the text goes to the std::ostream
 /// the writer was constructed with.
 ///
-/// What a writer can rely on. A writer should assert the rules about the
-/// order of the calls, because only a mistake in mx can break them.
+/// What a writer can rely on. mx::core::Emitter asserts the rules about the
+/// order of the calls.
 ///
 /// - `declaration` is called at most once and before anything else. `doctype`
 ///   is called at most once, before the first element.
-/// - Elements are properly nested, and there is one top-level element.
+/// - Elements are properly nested, and there is at most one top-level element.
+///   Without any element, as without any other call, nothing is written.
 /// - An element's attributes come before its content.
 /// - An element has either one text or child elements, never both.
 /// - An element's name stays valid until that element ends. Every other
 ///   string is valid only during the call it is given to.
 /// - Text and attribute values do not contain control characters below 32
 ///   (the space), except for tab, line feed and carriage return. XML does not
-///   allow the others, so mx::core removes them.
-/// - `finish` is the last call, after the top-level element has ended. If it
-///   is never called, the writer does not write anything more when it is
-///   destroyed.
-/// - The stream outlives the writer. `WriteOptions::indent` does not, so the
-///   writer copies it.
+///   allow the others, so mx::core removes them before it calls the writer.
+/// - `finish` is the last call, after the top-level element has ended. It may
+///   never come, when an exception ends the writing early.
+/// - The stream outlives the writer. `WriteOptions::indent` may not.
 ///
 /// What a writer has to do:
 ///
 /// - Produce the bytes that pugixml produces when it saves the same document,
 ///   including its escapes and its layout. XmlWriterTest.cpp has examples.
+/// - Copy every byte of 128 or more as it is. Strings are meant to be UTF-8,
+///   but nothing checks that, so a writer must accept invalid UTF-8 and must
+///   not change it.
 /// - Write an element as an empty element when its text has zero length.
 /// - Write a declaration only when `declaration` is called.
+/// - Copy `WriteOptions::indent` if it needs it after the constructor.
+/// - Not write anything when it is destroyed. Bytes that have not been written
+///   by then, because `finish` was never called, are dropped.
 /// - Not throw, except for std::bad_alloc and whatever the stream throws when
 ///   the caller has asked it to throw on failure.
 template <typename W>

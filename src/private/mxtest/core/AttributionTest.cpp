@@ -276,17 +276,33 @@ TEST(TextOfAStampAfterTheCreator, Attribution)
                                "  </identification>\n");
 }
 
-TEST(TextOfAStampBeforeTheSource, Attribution)
+TEST(TextOfAStampBeforeEachLaterElement, Attribution)
 {
-    checkAttributionHeader("  <identification>\n"
-                           "    <source>Autograph</source>\n"
-                           "  </identification>\n",
-                           "  <identification>\n"
-                           "    <encoding>\n" +
-                               attributionTestStamp() +
-                               "    </encoding>\n"
-                               "    <source>Autograph</source>\n"
-                               "  </identification>\n");
+    // Each of these can be the first element after the place of the stamp.
+    const std::string stampEncoding = "    <encoding>\n" + attributionTestStamp() + "    </encoding>\n";
+    for (const std::string later :
+         {"    <source>Autograph</source>\n", "    <relation>Facsimile</relation>\n",
+          "    <miscellaneous>\n      <miscellaneous-field name=\"a\">b</miscellaneous-field>\n    </miscellaneous>\n"})
+    {
+        checkAttributionHeader("  <identification>\n" + later + "  </identification>\n",
+                               "  <identification>\n" + stampEncoding + later + "  </identification>\n");
+    }
+
+    const std::string stampIdentification = "  <identification>\n" + stampEncoding + "  </identification>\n";
+    for (const std::string later :
+         {"  <defaults />\n", "  <credit page=\"1\">\n    <credit-words>Arabesque</credit-words>\n  </credit>\n"})
+    {
+        checkAttributionHeader(later, stampIdentification + later);
+    }
+}
+
+TEST(TextOfAStampNextToSoftwareThatMentionsMx, Attribution)
+{
+    // Only a text that starts with the marker is a stamp.
+    const std::string software = "      <software>Made with " + std::string{kMxSoftwareMarker} + "</software>\n";
+    const std::string before = "  <identification>\n    <encoding>\n" + software;
+    const std::string after = "    </encoding>\n  </identification>\n";
+    checkAttributionHeader(before + after, before + attributionTestStamp() + after);
 }
 
 TEST(TextOfAStampThatReplacesTwoOldOnes, Attribution)

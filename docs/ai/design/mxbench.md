@@ -352,7 +352,7 @@ needs Docker; the hardware counts cover the same need natively, with less detail
 
 ## Plan
 
-1. The rig. `mxbench` with the allocation counter, the six steps and two operations, the
+1. The rig. `mxbench` with the allocation counter, the steps and the two operations, the
    results file, `scripts/bench.py compare`, `make bench` and `make bench-compare`, running on an
    initial bench set: the two large files plus a short hand-picked list.
 2. Variety and scale. `python3 -m audit bench-set` and `make bench-set` replace the

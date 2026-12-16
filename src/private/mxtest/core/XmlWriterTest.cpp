@@ -64,6 +64,19 @@ inline std::string xmlWriterTestFragment(const WriteOptions &options)
     return out.str();
 }
 
+// An element that has `value` as its attribute and as its text.
+inline std::string xmlWriterTestElement(const std::string &value)
+{
+    std::ostringstream out;
+    Writer writer{out, WriteOptions{}};
+    writer.startElement("words");
+    writer.attribute("a", value);
+    writer.text(value);
+    writer.endElement();
+    CHECK(writer.finish());
+    return out.str();
+}
+
 TEST(IndentedDocument, XmlWriter)
 {
     const std::string expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
@@ -90,6 +103,28 @@ TEST(RawDocument, XmlWriter)
                                  "<attronly k=\"\"/>"
                                  "</score-partwise>";
     CHECK_EQUAL(expected, xmlWriterTestDocument(WriteOptions{"  ", SaveFlags::raw}));
+}
+
+TEST(WhiteSpaceCharacters, XmlWriter)
+{
+    // In an attribute they are written as references, because an XML reader
+    // turns the characters themselves into spaces. In text they are written as
+    // they are. A reader then turns the carriage return into a line feed, so it
+    // is lost, but it is what pugixml writes.
+    CHECK_EQUAL(std::string{"<words a=\"1&#13;2&#09;3&#10;4\">1\r2\t3\n4</words>\n"},
+                xmlWriterTestElement("1\r2\t3\n4"));
+}
+
+TEST(BytesThatAreNotAscii, XmlWriter)
+{
+    // "é" and a treble clef, which take two and four bytes.
+    const std::string valid = "\xC3\xA9 \xF0\x9D\x84\x9E";
+    CHECK_EQUAL("<words a=\"" + valid + "\">" + valid + "</words>\n", xmlWriterTestElement(valid));
+
+    // A byte that UTF-8 never has, a sequence that stops too early, and "é" in
+    // Latin-1. They are copied.
+    const std::string invalid = "\xFF \xF0\x9D \xE9";
+    CHECK_EQUAL("<words a=\"" + invalid + "\">" + invalid + "</words>\n", xmlWriterTestElement(invalid));
 }
 
 TEST(DoesNotAddADeclaration, XmlWriter)
