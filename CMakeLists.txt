@@ -40,6 +40,14 @@ if(MX_BENCH AND NOT MX_API)
     message(FATAL_ERROR "MX_BENCH=ON needs MX_API=ON: mxbench measures the mx library.")
 endif()
 
+# A plain set() in the project that adds mx wins over the cache variables below,
+# such as set(MX_XML_BACKEND pugixml). Without this policy the first configure
+# would ignore it. CMake has the policy from 3.21 on; with an older one, set these
+# as cache variables.
+if(POLICY CMP0126)
+    cmake_policy(SET CMP0126 NEW)
+endif()
+
 # What mx reads and writes XML text with (docs/ai/design/xml-backend.md).
 #   text      mx's own reader and writer. The default. They do not use an XML
 #             library, so there is nothing to install and nothing to link.
