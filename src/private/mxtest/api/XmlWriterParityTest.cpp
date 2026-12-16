@@ -8,8 +8,8 @@
 //
 // A build can give TreeWriter another release of pugixml than mx's own copy. The oldest one that works,
 // 1.9, escapes attribute values differently: it escapes a > and does not escape a tab, so many of these
-// tests fail with it. From 1.10 on, the writers agree on every document that mx can write. Before 1.13
-// they still differ on a DOCTYPE that begins with a NUL, which is tested here but never happens in mx.
+// tests fail with it. From 1.10 on, the writers agree on every document that mx can write. Before 1.16
+// they still differ on some values that begin with a NUL, which are tested here but never happen in mx.
 //
 // They name the writers, so they check the same thing whichever XML backend the build selected.
 // XmlWriterTest.cpp and WriteBytesTest.cpp have the expected text of a few documents written out.

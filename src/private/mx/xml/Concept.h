@@ -105,7 +105,7 @@ struct WriteOptions
 /// - `declaration` is called at most once and before anything else. `doctype`
 ///   is called at most once, before the first element.
 /// - Elements are properly nested, and there is at most one top-level element.
-///   Without any element, as without any other call, nothing is written.
+///   When nothing is called before `finish`, nothing is written.
 /// - An element's attributes come before its content.
 /// - An element has either one text or child elements, never both.
 /// - An element's name stays valid until that element ends. Every other
