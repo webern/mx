@@ -5,21 +5,43 @@
 #include "mx/xml/pugixml/TreeWriter.h"
 
 #include <cassert>
+#include <new>
 #include <ostream>
 
 namespace mx::xml
 {
 
+// pugixml does not throw when it runs out of memory. It gives back a null
+// handle, or one whose name or value is missing, and goes on. The two functions
+// below turn that into std::bad_alloc, so that a document is never written with
+// a part missing.
+
+// Returns an element or attribute that pugixml was just asked to create. The
+// name of a null handle is empty too.
+template <typename Handle> Handle treeWriterCreated(Handle handle)
+{
+    if (handle.name()[0] == '\0')
+    {
+        throw std::bad_alloc{};
+    }
+    return handle;
+}
+
 // Sets the value of a pugixml node or attribute. The set_value that takes a
 // size arrived in pugixml 1.13 (PUGIXML_VERSION is major * 1000 + minor * 10).
-// An older release needs a null-terminated string, so it gets a copy.
+// An older release needs a null-terminated string, so it gets a copy. On a null
+// handle, set_value returns false.
 template <typename Handle> void treeWriterSetValue(Handle handle, std::string_view value)
 {
 #if PUGIXML_VERSION >= 1130
-    handle.set_value(value.data(), value.size());
+    const bool isSet = handle.set_value(value.data(), value.size());
 #else
-    handle.set_value(std::string{value}.c_str());
+    const bool isSet = handle.set_value(std::string{value}.c_str());
 #endif
+    if (!isSet)
+    {
+        throw std::bad_alloc{};
+    }
 }
 
 TreeWriter::TreeWriter(std::ostream &out, WriteOptions options)
@@ -30,10 +52,10 @@ TreeWriter::TreeWriter(std::ostream &out, WriteOptions options)
 void TreeWriter::declaration(std::string_view version, std::string_view encoding, std::string_view standalone)
 {
     assert(!m_document.first_child() && "the declaration comes before everything else");
-    pugixml_ns::xml_node node = m_document.append_child(pugixml_ns::node_declaration);
-    treeWriterSetValue(node.append_attribute("version"), version);
-    treeWriterSetValue(node.append_attribute("encoding"), encoding);
-    treeWriterSetValue(node.append_attribute("standalone"), standalone);
+    pugixml_ns::xml_node node = treeWriterCreated(m_document.append_child(pugixml_ns::node_declaration));
+    treeWriterSetValue(treeWriterCreated(node.append_attribute("version")), version);
+    treeWriterSetValue(treeWriterCreated(node.append_attribute("encoding")), encoding);
+    treeWriterSetValue(treeWriterCreated(node.append_attribute("standalone")), standalone);
 }
 
 void TreeWriter::doctype(std::string_view text)
@@ -46,14 +68,14 @@ void TreeWriter::doctype(std::string_view text)
 void TreeWriter::startElement(const char *name)
 {
     assert((m_current != m_document || !m_document.document_element()) && "a document has one top-level element");
-    m_current = m_current.append_child(name);
+    m_current = treeWriterCreated(m_current.append_child(name));
 }
 
 void TreeWriter::attribute(const char *name, std::string_view value)
 {
     assert(m_current != m_document && "an attribute needs an open element");
     assert(!m_current.first_child() && "attributes come before the content of an element");
-    treeWriterSetValue(m_current.append_attribute(name), value);
+    treeWriterSetValue(treeWriterCreated(m_current.append_attribute(name)), value);
 }
 
 void TreeWriter::text(std::string_view value)
