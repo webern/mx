@@ -27,17 +27,22 @@ code, the runtime, `mx::api` and the tests.
 
 ## Step two: the seam (this document)
 
-Reading and writing go through the seam in different ways, because they need different things. A
-parser walks a tree. A serializer only describes the document from start to end.
+Reading and writing each go through one class, and in both cases the document goes by once, from
+start to end.
 
-**Reading** goes through three value types in `src/private/mx/xml/Xml.h`:
+**Reading** goes through `mx::xml::Reader`, a class that opens a file, a string or a stream and then
+moves forward from one element to the next. Generated parsers do not call it directly. They read
+through `mx::core::Cursor` (`src/private/mx/core/Cursor.h`), which owns the reader and remembers
+what mx needs from the part that has gone by:
 
-- `mx::xml::Node` and `mx::xml::Attribute` are trivially copyable handles into a tree. Copying one
-  copies the reference, the way copying a pointer does. Each wraps the backend's handle type
-  (`Backend::NodeHandle`, `Backend::AttributeHandle`) and every member is an inline, non-virtual
-  one-line forwarder to a static function of `mx::xml::Backend`.
-- `mx::xml::Document` owns a `Backend::DocumentHandle`. It loads from a file, a string or a stream,
-  and exposes `root()` (the document node) and `documentElement()`.
+```
+text -> Reader -> Cursor -> generated parsers
+                  paths for errors and diagnostics,
+                  ids and their diagnostics
+```
+
+The reader that mx has, `TreeReader`, has pugixml build a tree when it is opened and then walks it.
+The order in which it is called would also suit a reader that does not build a tree.
 
 **Writing** goes through `mx::xml::Writer`, a class that receives the document as a series of events
 (start an element, add an attribute, add text, end the element) and produces text on a
@@ -63,28 +68,32 @@ more, without writing, to collect every id. A document without duplicates is gon
 The signatures that matter are
 
 ```cpp
-Result<Document> mx::core::parse(const mx::xml::Document &, const ParseContext &);
-void mx::core::checkIds(const mx::xml::Document &, const DiagnosticHandler &);
+Result<Document> mx::core::parseFile(const char *path, const ParseContext &);
+Result<Document> mx::core::parseString(std::string_view text, const ParseContext &);
+Result<Document> mx::core::parseStream(std::istream &, const ParseContext &);
 bool mx::core::serialize(const Document &, std::ostream &, const SerializeOptions & = {},
                          const DiagnosticHandler & = {});
 ```
 
-and every generated `parseX` takes an `mx::xml::Node`, and every `serializeX` an `Emitter &`.
+and every generated `parseX` takes a `Cursor &`, and every `serializeX` an `Emitter &`.
 
 ### What a backend is
 
-`src/private/mx/xml/Concept.h` holds the whole contract, in two C++20 concepts:
+`src/private/mx/xml/Concept.h` holds the whole contract, in three C++20 concepts:
 
-- `mx::xml::XmlBackend<B>` is for reading: the three handle types with their requirements
-  (trivially copyable and default constructible to null for nodes and attributes; default
-  constructible, non-copied and movable for the document) and the static functions the seam
-  forwards to, each with its return type.
+- `mx::xml::XmlReader<R>` is for reading: a class with functions that open the input, move through
+  the elements, and ask about the one it is on.
 - `mx::xml::XmlWriter<W>` is for writing: a class constructed from a stream and `WriteOptions`, with
   one function per event and a `finish()` that says whether the stream took everything.
+- `mx::xml::XmlBackend<B>` is for the handles in `src/private/mx/xml/Xml.h`. `Document`, `Node` and
+  `Attribute` give access to a whole tree in any order, and forward every operation to a static
+  function of the backend. The library itself does not use them any more.
 
-The comment on `XmlWriter` lists what a writer can rely on and what it has to do. A writer does not
-need a tree, but it has to produce the bytes that pugixml does, so that the output is the same with
-every backend.
+The comments on `XmlReader` and `XmlWriter` list what a reader or writer can rely on and what it has
+to do. A reader has to accept what pugixml accepts and find the same errors in the same places.
+`checkXmlReader` in `src/private/mxtest/core/XmlReaderCases.h` can check any reader for that. A
+writer does not need a tree, but it has to produce the bytes that pugixml does, so that the output
+is the same with every backend.
 
 mx has two writers:
 
@@ -98,26 +107,26 @@ default. With mx's copy of pugixml, or any release from 1.10 on, the two produce
 every document that mx can write. pugixml 1.9 escapes a `>` in attribute values and does not escape a
 tab there.
 
-`Xml.h` has a `static_assert` for each, so a backend that misses something fails to compile with a
-message that names the requirement.
+There is a `static_assert` for each, in `Backend.h` and `Xml.h`, so a backend that misses something
+fails to compile with a message that names the requirement.
 
-The surface is exactly what `mx::core`, `mx::api` and the tests use. Strings come back from a tree
-as `const char *` owned by the tree, as pugixml returns them, so a name or value lookup never
-allocates. The seam does not expose the backend's handle, so nothing on the mx side can come to
+A reader and a writer have exactly the functions that `mx::core` uses. Strings come back from a
+reader as `std::string_view`s that are valid for as long as the reader exists, so a name or value
+lookup never allocates. The seam does not expose the backend's types, so nothing on the mx side can come to
 depend on one backend by accident. When a member of the seam loses its last caller, it goes, and so
 does its line in the concept: a smaller contract is less for a backend author to write.
 
 ### How the backend is chosen
 
 `src/private/mx/xml/Backend.h` includes the header named by `MX_XML_BACKEND_HEADER`, defaulting to
-`"mx/xml/pugixml/Backend.h"`. That header must define `struct mx::xml::Backend` and
-`mx::xml::Writer`. The modes differ in what they read and write with:
+`"mx/xml/pugixml/Backend.h"`. That header must define `mx::xml::Reader`, `mx::xml::Writer` and
+`struct mx::xml::Backend`. The modes differ in what they read and write with:
 
 | `MX_XML_BACKEND` | Reads with | Writes with |
 |---|---|---|
-| `vendored` | mx's copy of pugixml | `TextWriter` |
-| `pugixml` | the consumer's pugixml | `TreeWriter`, with the consumer's pugixml |
-| `custom` | the consumer's `Backend` | the consumer's `Writer` |
+| `vendored` | `TreeReader`, with mx's copy of pugixml | `TextWriter` |
+| `pugixml` | `TreeReader`, with the consumer's pugixml | `TreeWriter`, with the consumer's pugixml |
+| `custom` | the consumer's `Reader` | the consumer's `Writer` |
 
 `pugixml/Backend.h` serves the first two modes. Its `Writer` is an alias for `TextWriter`, or for
 `TreeWriter` when `MX_XML_PUGI_TREE_WRITER` is defined, which only the `pugixml` mode does. A build
@@ -140,13 +149,13 @@ A core templated on the backend would be zero-cost but would compile the entire 
 (hundreds of translation units) once per backend, and would move the whole model into headers. The
 core compiles once; that is a property worth keeping.
 
-The seam gets the zero-cost result a different way: the backend is fixed at configure time, so the
-forwarders are ordinary inline functions and an optimizing build sees straight through them. The
-expected cost is zero in Release. In Debug nothing inlines, so each operation pays one call per
-layer (`Node::firstChild` into `Backend::firstChild` into pugixml).
+The seam gets the zero-cost result a different way: the backend is fixed at configure time, so an
+optimizing build can inline the calls into it. In Debug nothing inlines, so each operation pays one
+call per layer.
 
-Measured when the seam landed, on the corert suite (842 corpus files), warm build, second run, with
-the Docker and CMake overhead included in the wall time:
+Measured when the seam landed, with the parsers still reading from the handles of `Xml.h`, on the
+corert suite (842 corpus files), warm build, second run, with the Docker and CMake overhead included
+in the wall time:
 
 | Build   | Before the seam | With the seam |
 |---------|-----------------|---------------|
@@ -163,8 +172,11 @@ and `TreeWriter` as functions of their own, while nearly every handle forwarder 
 The tests link `mxpugi` for their own DOM work (`Compare`, `Fixer`, `Normalize`, the api round-trip
 canonicalizers, `IdSchemaDriftTest` reading the XSD). When a test needs to hand something to
 `mx::core` or read what it wrote, it crosses the seam as text: save the mxpugi document to a string,
-load the string into an `mx::xml::Document`, call the core, serialize to a string, load that into
-mxpugi. The corert harness does exactly this (`CoreRoundtripImpl.cpp`, steps 3 and 4).
+give the string to `mx::core::parseString`, serialize to a string, load that into mxpugi. The corert
+harness does exactly this (`CoreRoundtripImpl.cpp`, steps 3 and 4).
+
+`XmlReaderTest.cpp` checks the reader of whichever backend the build has, and `CursorTest.cpp`
+checks the Cursor.
 
 `XmlWriterTest.cpp` has the exact text that a writer has to produce, and it uses `mx::xml::Writer`,
 so it checks the writer of whichever backend the build has. `XmlWriterParityTest.cpp` gives the same
@@ -175,12 +187,8 @@ hand.
 The text that mxpugi saves is always UTF-8, and it has lost the byte-order mark, the comments and
 the line ends of the file. To test that mx can read files as they are, corert has a short list of
 files whose bytes are unusual in some way (`kRawFiles` in `CoreRoundtripTest.cpp`). Each of these
-has a second case that loads its raw bytes into the `mx::xml::Document`. `XmlReadTest.cpp` reads raw
+has a second case that gives its raw bytes to `mx::core::parseString`. `XmlReadTest.cpp` reads raw
 bytes through `mx::api`, for small inputs with other encodings, unusual text and broken XML.
-
-A test that only needs the core's view of a document uses
-`mx::xml::Document` directly. Test code uses one or the other and never casts between them, which is
-what a consumer who brings a different XML library would have to do.
 
 ## Configure-time selection
 
@@ -214,9 +222,10 @@ The target has to exist when `add_subdirectory(mx)` runs. Otherwise the configur
 
 The consumer provides two settings, and the configure fails naming them if either is missing:
 
-- `MX_XML_BACKEND_HEADER`: the include path of a header that defines `struct mx::xml::Backend`
-  satisfying `XmlBackend` and `mx::xml::Writer` satisfying `XmlWriter`, written the way it would
-  appear between the quotes of an `#include`. `Writer` can be a class or an alias for one.
+- `MX_XML_BACKEND_HEADER`: the include path of a header that defines `mx::xml::Reader` satisfying
+  `XmlReader`, `mx::xml::Writer` satisfying `XmlWriter` and `struct mx::xml::Backend` satisfying
+  `XmlBackend`, written the way it would appear between the quotes of an `#include`. `Reader` and
+  `Writer` can each be a class or an alias for one.
 - `MX_XML_BACKEND_TARGET`: a CMake target, INTERFACE or library, carrying the header's include
   directory, any sources, and the link to the XML library. It exists before
   `add_subdirectory(mx)`, so a source on it that includes `mx/xml/Concept.h` has to carry mx's
@@ -224,13 +233,13 @@ The consumer provides two settings, and the configure fails naming them if eithe
 
 `mx_core` links the target `PUBLIC`, gets the `PUBLIC` compile definition
 `MX_XML_BACKEND_HEADER="..."`, and does not compile the sources in `src/private/mx/xml/pugixml/`
-(they include pugixml). The `static_assert`s in `Xml.h` check that the two types satisfy the
-concepts. This mode is a documented contract: there is no CI job and no example backend beyond the
+(they include pugixml). The `static_assert`s in `Backend.h` and `Xml.h` check that the three types satisfy
+the concepts. This mode is a documented contract: there is no CI job and no example backend beyond the
 pugixml one.
 
 ### All modes
 
-The link and the definitions are `PUBLIC` on `mx_core` because `Xml.h` is included by the core's
+The link and the definitions are `PUBLIC` on `mx_core` because `Backend.h` is included by the core's
 headers: the `mx` library, the tests and the consumer all have to see the same backend.
 
 `TextWriter` is compiled in every mode, so a custom backend can name it as its `Writer`.
