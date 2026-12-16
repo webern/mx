@@ -27,7 +27,7 @@ mx/
   docs/musicxml-4.0-ed15c23.xsd  <- the current musicxml.xsd schema
   src/include/mx/api/            <- the public mx::api headers; mx's public interface
   src/private/mxpugi/            <- vendored pugixml 1.16 in the mxpugi namespace (generated)
-  src/private/mx/xml/            <- the XML seam; text/ is mx's writer, only pugixml/ uses mxpugi
+  src/private/mx/xml/            <- the XML seam; text/ is mx's own code, only pugixml/ uses mxpugi
   src/private/mx/core/           <- mx::core's hand-written runtime
   src/private/mx/core/generated/ <- MusicXML XSD C++ typed model (generated, see gen/cpp)
   src/private/mx/api/            <- mx::api implementation

@@ -172,8 +172,13 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/xml/Backend.h
     ${PRIVATE_DIR}/mx/xml/Concept.h
     ${PRIVATE_DIR}/mx/xml/Xml.h
+    ${PRIVATE_DIR}/mx/xml/text/TextInput.cpp
+    ${PRIVATE_DIR}/mx/xml/text/TextInput.h
+    ${PRIVATE_DIR}/mx/xml/text/TextReader.cpp
+    ${PRIVATE_DIR}/mx/xml/text/TextReader.h
     ${PRIVATE_DIR}/mx/xml/text/TextWriter.cpp
-    ${PRIVATE_DIR}/mx/xml/text/TextWriter.h)
+    ${PRIVATE_DIR}/mx/xml/text/TextWriter.h
+    ${PRIVATE_DIR}/mx/xml/text/Utf8.h)
 # The pugixml adapter includes pugixml, so a custom backend leaves it out.
 if(NOT MX_XML_BACKEND STREQUAL "custom")
     list(APPEND MX_CORE_RUNTIME_SOURCES
