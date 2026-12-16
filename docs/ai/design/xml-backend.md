@@ -87,7 +87,8 @@ and every generated `parseX` takes a `Cursor &`, and every `serializeX` an `Emit
   one function per event and a `finish()` that says whether the stream took everything.
 - `mx::xml::XmlBackend<B>` is for the handles in `src/private/mx/xml/Xml.h`. `Document`, `Node` and
   `Attribute` give access to a whole tree in any order, and forward every operation to a static
-  function of the backend. The library itself does not use them any more.
+  function of a `struct mx::xml::Backend`. mx does not use the handles any more, so only its pugixml
+  adapter has that struct. A custom backend does not need it.
 
 The comments on `XmlReader` and `XmlWriter` list what a reader or writer can rely on and what it has
 to do. A reader has to accept what pugixml accepts and find the same errors in the same places.
@@ -107,8 +108,10 @@ default. With mx's copy of pugixml, or any release from 1.10 on, the two produce
 every document that mx can write. pugixml 1.9 escapes a `>` in attribute values and does not escape a
 tab there.
 
-There is a `static_assert` for each, in `Backend.h` and `Xml.h`, so a backend that misses something
-fails to compile with a message that names the requirement.
+`Backend.h` has a `static_assert` for the reader and one for the writer, so a backend that misses
+something in either fails to compile with a message that names the concept. The one for `XmlBackend`
+is in `Xml.h`. Only `pugixml/Backend.cpp` includes that, so it checks mx's adapter and never a custom
+backend.
 
 A reader and a writer have exactly the functions that `mx::core` uses. Strings come back from a
 reader as `std::string_view`s that are valid for as long as the reader exists, so a name or value
@@ -119,8 +122,8 @@ does its line in the concept: a smaller contract is less for a backend author to
 ### How the backend is chosen
 
 `src/private/mx/xml/Backend.h` includes the header named by `MX_XML_BACKEND_HEADER`, defaulting to
-`"mx/xml/pugixml/Backend.h"`. That header must define `mx::xml::Reader`, `mx::xml::Writer` and
-`struct mx::xml::Backend`. The modes differ in what they read and write with:
+`"mx/xml/pugixml/Backend.h"`. That header must define `mx::xml::Reader` and `mx::xml::Writer`. The
+modes differ in what they read and write with:
 
 | `MX_XML_BACKEND` | Reads with | Writes with |
 |---|---|---|
@@ -223,9 +226,8 @@ The target has to exist when `add_subdirectory(mx)` runs. Otherwise the configur
 The consumer provides two settings, and the configure fails naming them if either is missing:
 
 - `MX_XML_BACKEND_HEADER`: the include path of a header that defines `mx::xml::Reader` satisfying
-  `XmlReader`, `mx::xml::Writer` satisfying `XmlWriter` and `struct mx::xml::Backend` satisfying
-  `XmlBackend`, written the way it would appear between the quotes of an `#include`. `Reader` and
-  `Writer` can each be a class or an alias for one.
+  `XmlReader` and `mx::xml::Writer` satisfying `XmlWriter`, written the way it would appear between
+  the quotes of an `#include`. `Reader` and `Writer` can each be a class or an alias for one.
 - `MX_XML_BACKEND_TARGET`: a CMake target, INTERFACE or library, carrying the header's include
   directory, any sources, and the link to the XML library. It exists before
   `add_subdirectory(mx)`, so a source on it that includes `mx/xml/Concept.h` has to carry mx's
@@ -233,8 +235,8 @@ The consumer provides two settings, and the configure fails naming them if eithe
 
 `mx_core` links the target `PUBLIC`, gets the `PUBLIC` compile definition
 `MX_XML_BACKEND_HEADER="..."`, and does not compile the sources in `src/private/mx/xml/pugixml/`
-(they include pugixml). The `static_assert`s in `Backend.h` and `Xml.h` check that the three types satisfy
-the concepts. This mode is a documented contract: there is no CI job and no example backend beyond the
+(they include pugixml). The `static_assert`s in `Backend.h` check that the two types satisfy the
+concepts. This mode is a documented contract: there is no CI job and no example backend beyond the
 pugixml one.
 
 ### All modes

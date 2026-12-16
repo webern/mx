@@ -2,18 +2,19 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The contract an XML backend has to satisfy. A backend provides three types:
+// The contract an XML backend has to satisfy. A backend provides two types:
 //
 // - For reading, a Reader class that satisfies XmlReader. mx::core walks a
 //   document with it from start to end, without going back.
 // - For writing, a Writer class that satisfies XmlWriter. It receives a
 //   document piece by piece and produces the text.
-// - A Backend struct that satisfies XmlBackend. The handles in mx/xml/Xml.h,
-//   which give access to a whole tree in any order, forward every operation to
-//   a static function of the struct.
+//
+// There is a third concept, XmlBackend, for the Backend struct that the handles
+// in mx/xml/Xml.h forward to. They give access to a whole tree in any order. mx
+// does not use them any more, and only its pugixml adapter has the struct.
 //
 // The pugixml adapter in pugixml/Backend.h is the one mx ships. A build that
-// prefers another XML library supplies the three types in a header of its own
+// prefers another XML library supplies the two types in a header of its own
 // and points MX_XML_BACKEND_HEADER at it. See docs/ai/design/xml-backend.md.
 
 #pragma once
@@ -255,7 +256,8 @@ concept XmlReader = std::default_initializable<R> && requires(R &reader, const R
     { reader.attributes() } -> std::same_as<std::span<const AttributeView>>;
     // The current element's first piece of text, wherever it is among the children; empty when it
     // does not have any. A piece ends at the next tag, comment, CDATA section or processing
-    // instruction. White space alone does not count as text, except in a CDATA section.
+    // instruction. A piece that is nothing but literal white space does not count. White space does
+    // count when it is in a CDATA section or written as a reference, such as &#32;.
     { reader.text() } -> std::same_as<std::string_view>;
 
     // Opens the current element and goes to its first child element, or to the end when it does not

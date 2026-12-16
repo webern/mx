@@ -3,8 +3,8 @@
 // Distributed under the MIT License
 
 // Chooses the XML backend. The header named by MX_XML_BACKEND_HEADER must
-// define three types: `mx::xml::Reader`, `mx::xml::Writer` and
-// `mx::xml::Backend`. The concepts they have to satisfy are in Concept.h.
+// define two types: `mx::xml::Reader` and `mx::xml::Writer`. The concepts they
+// have to satisfy are in Concept.h, and this header checks them.
 // Without a definition from the build, mx reads with its pugixml adapter, which
 // in turn compiles against mx's vendored copy of pugixml, and writes with its
 // own TextWriter. See docs/ai/design/xml-backend.md.
