@@ -33,6 +33,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -517,6 +518,6 @@ class TechnicalChoice final
 /// the enclosing element, for error paths.
 TechnicalChoice parseTechnicalChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTechnicalChoice(const TechnicalChoice &v, mx::xml::Node el);
+void serializeTechnicalChoice(const TechnicalChoice &v, Emitter &out);
 
 } // namespace mx::core

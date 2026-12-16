@@ -32,6 +32,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BendAttr : std::uint32_t;
@@ -94,8 +95,8 @@ Bend parseBend(mx::xml::Node el, const ParseContext &context);
 
 void parseBendContent(Bend &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBend(const Bend &v, mx::xml::Node parent, const char *tag);
+void serializeBend(const Bend &v, Emitter &out, const char *tag);
 
-void serializeBendContent(const Bend &v, mx::xml::Node el);
+void serializeBendContent(const Bend &v, Emitter &out);
 
 } // namespace mx::core

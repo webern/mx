@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeBeam.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseMetronomeBeamContent(MetronomeBeam &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeMetronomeBeam(const MetronomeBeam &v, mx::xml::Node parent, const char *tag)
+void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
-    serializeMetronomeBeamContent(v, el);
+    serializeMetronomeBeamContent(v, out);
+    out.end();
 }
 
-void serializeMetronomeBeamContent(const MetronomeBeam &v, mx::xml::Node el)
+void serializeMetronomeBeamContent(const MetronomeBeam &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

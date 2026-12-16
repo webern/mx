@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The accord type represents the tuning of a single string in the scordatura element. It uses the
@@ -43,8 +44,8 @@ Accord parseAccord(mx::xml::Node el, const ParseContext &context);
 
 void parseAccordContent(Accord &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAccord(const Accord &v, mx::xml::Node parent, const char *tag);
+void serializeAccord(const Accord &v, Emitter &out, const char *tag);
 
-void serializeAccordContent(const Accord &v, mx::xml::Node el);
+void serializeAccordContent(const Accord &v, Emitter &out);
 
 } // namespace mx::core

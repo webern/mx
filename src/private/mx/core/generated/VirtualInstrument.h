@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The virtual-instrument element defines a specific virtual instrument used for an instrument
@@ -41,8 +42,8 @@ VirtualInstrument parseVirtualInstrument(mx::xml::Node el, const ParseContext &c
 
 void parseVirtualInstrumentContent(VirtualInstrument &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeVirtualInstrument(const VirtualInstrument &v, mx::xml::Node parent, const char *tag);
+void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag);
 
-void serializeVirtualInstrumentContent(const VirtualInstrument &v, mx::xml::Node el);
+void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out);
 
 } // namespace mx::core

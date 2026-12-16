@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StyleTextAttr : std::uint32_t;
@@ -62,8 +63,8 @@ StyleText parseStyleText(mx::xml::Node el, const ParseContext &context);
 
 void parseStyleTextContent(StyleText &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStyleText(const StyleText &v, mx::xml::Node parent, const char *tag);
+void serializeStyleText(const StyleText &v, Emitter &out, const char *tag);
 
-void serializeStyleTextContent(const StyleText &v, mx::xml::Node el);
+void serializeStyleTextContent(const StyleText &v, Emitter &out);
 
 } // namespace mx::core

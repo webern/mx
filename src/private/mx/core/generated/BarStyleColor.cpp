@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BarStyleColor.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseBarStyleColorContent(BarStyleColor &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeBarStyleColor(const BarStyleColor &v, mx::xml::Node parent, const char *tag)
+void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeBarStyleColorContent(v, el);
+    serializeBarStyleColorContent(v, out);
+    out.end();
 }
 
-void serializeBarStyleColorContent(const BarStyleColor &v, mx::xml::Node el)
+void serializeBarStyleColorContent(const BarStyleColor &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

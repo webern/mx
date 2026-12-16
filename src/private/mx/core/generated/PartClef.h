@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The child elements of the part-clef type have the same meaning as for the clef type. However that
@@ -39,8 +40,8 @@ PartClef parsePartClef(mx::xml::Node el, const ParseContext &context);
 
 void parsePartClefContent(PartClef &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartClef(const PartClef &v, mx::xml::Node parent, const char *tag);
+void serializePartClef(const PartClef &v, Emitter &out, const char *tag);
 
-void serializePartClefContent(const PartClef &v, mx::xml::Node el);
+void serializePartClefContent(const PartClef &v, Emitter &out);
 
 } // namespace mx::core

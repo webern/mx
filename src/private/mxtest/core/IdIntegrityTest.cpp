@@ -8,7 +8,10 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/IdIntegrity.h"
+#include "mx/core/ParseContext.h"
+#include "mx/core/generated/Document.h"
 
 #include "mx/xml/Xml.h"
 
@@ -43,20 +46,26 @@ inline std::vector<Diagnostic> idIntegrityCheck(const std::string &xml)
     return out;
 }
 
-struct IdIntegrityRepaired
+struct IdIntegrityWritten
 {
     std::string xml;
     std::vector<Diagnostic> diagnostics;
 };
 
-inline IdIntegrityRepaired idIntegrityRepair(const std::string &xml)
+// Reads the XML into a core document and writes that document again. Only the
+// diagnostics of the write are returned.
+inline IdIntegrityWritten idIntegrityWrite(const std::string &xml)
 {
     mx::xml::Document doc;
-    CHECK(doc.loadString(xml.c_str()));
-    IdIntegrityRepaired out;
-    repairIds(doc, [&out](const Diagnostic &diagnostic) { out.diagnostics.push_back(diagnostic); });
+    REQUIRE(doc.loadString(xml));
+    const auto parsed = parse(doc, ParseContext{});
+    REQUIRE(parsed.ok());
+    IdIntegrityWritten out;
     std::ostringstream stream;
-    doc.save(stream, "", mx::xml::SaveFlags::raw);
+    SerializeOptions options;
+    options.write.flags = mx::xml::SaveFlags::raw;
+    CHECK(serialize(parsed.value(), stream, options,
+                    [&out](const Diagnostic &diagnostic) { out.diagnostics.push_back(diagnostic); }));
     out.xml = stream.str();
     return out;
 }
@@ -153,47 +162,76 @@ TEST(ReadingChangesNothing, IdIntegrity)
 
 TEST(WriteRenamesDuplicate, IdIntegrity)
 {
-    const auto repaired = idIntegrityRepair(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
-                                                             "<part id=\"P1\"><measure number=\"1\"/></part>"));
-    CHECK_EQUAL(std::size_t{1}, repaired.diagnostics.size());
-    CHECK(repaired.diagnostics.at(0).code == DiagnosticCode::duplicateId);
-    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, repaired.diagnostics.at(0).path);
-    CHECK(idIntegrityContains(repaired.diagnostics.at(0).message, "renamed to \"P1-2\""));
-    CHECK(idIntegrityContains(repaired.xml, "<score-part id=\"P1\">"));
-    CHECK(idIntegrityContains(repaired.xml, "<score-part id=\"P1-2\">"));
+    const auto written = idIntegrityWrite(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
+                                                           "<part id=\"P1\"><measure number=\"1\"/></part>"));
+    CHECK_EQUAL(std::size_t{1}, written.diagnostics.size());
+    CHECK(written.diagnostics.at(0).code == DiagnosticCode::duplicateId);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, written.diagnostics.at(0).path);
+    CHECK(idIntegrityContains(written.diagnostics.at(0).message, "renamed to \"P1-2\""));
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1\">"));
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-2\">"));
     // The first element keeps the id, so the reference still resolves.
-    CHECK(idIntegrityContains(repaired.xml, "<part id=\"P1\">"));
+    CHECK(idIntegrityContains(written.xml, "<part id=\"P1\">"));
 }
 
 TEST(WriteRenameSkipsAnIdUsedLater, IdIntegrity)
 {
-    const auto repaired = idIntegrityRepair(
+    const auto written = idIntegrityWrite(
         idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") + idIntegrityScorePart("P1-2"),
                          "<part id=\"P1\"><measure number=\"1\"/></part>"));
-    CHECK_EQUAL(std::size_t{1}, repaired.diagnostics.size());
-    CHECK(idIntegrityContains(repaired.diagnostics.at(0).message, "renamed to \"P1-3\""));
-    CHECK(idIntegrityContains(repaired.xml, "<score-part id=\"P1-3\">"));
+    REQUIRE(written.diagnostics.size() == 1);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-3\""}, written.diagnostics.at(0).message);
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1\">"));
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-3\">"));
+    CHECK(idIntegrityContains(written.xml, "<score-part id=\"P1-2\">"));
+}
+
+TEST(WriteRenameLeavesEveryPartWithItsOwnMusic, IdIntegrity)
+{
+    // The second "P1" must not become "P1-2", because <part id="P1-2"> has the
+    // music of the tuba.
+    const std::string tuba = "<score-part id=\"P1-2\"><part-name>Tuba</part-name></score-part>";
+    const std::string tubaMusic = "<part id=\"P1-2\"><measure number=\"7\"/></part>";
+    const auto written =
+        idIntegrityWrite(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") + tuba,
+                                          "<part id=\"P1\"><measure number=\"1\"/></part>" + tubaMusic));
+    CHECK_EQUAL(std::size_t{1}, written.diagnostics.size());
+    CHECK(idIntegrityContains(written.xml, tuba));
+    CHECK(idIntegrityContains(written.xml, tubaMusic));
+}
+
+TEST(WriteRenamesSeveralDuplicatesToDifferentIds, IdIntegrity)
+{
+    // "P1-2" is taken by an instrument, which is another kind of element.
+    const auto written =
+        idIntegrityWrite(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1") +
+                                              idIntegrityScorePart("P1") + idIntegrityInstrumentPart("P2", "P1-2"),
+                                          "<part id=\"P1\"><measure number=\"1\"/></part>"));
+    REQUIRE(written.diagnostics.size() == 2);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-3\""}, written.diagnostics.at(0).message);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; renamed to \"P1-4\""}, written.diagnostics.at(1).message);
 }
 
 TEST(WriteReportsDanglingReferenceWithoutChangingIt, IdIntegrity)
 {
-    const auto repaired = idIntegrityRepair(
+    const auto written = idIntegrityWrite(
         idIntegrityScore(idIntegrityScorePart("P1"), "<part id=\"P9\"><measure number=\"1\"/></part>"));
-    CHECK_EQUAL(std::size_t{1}, repaired.diagnostics.size());
-    CHECK(repaired.diagnostics.at(0).code == DiagnosticCode::danglingIdReference);
-    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, repaired.diagnostics.at(0).path);
-    CHECK(idIntegrityContains(repaired.xml, "<part id=\"P9\">"));
+    CHECK_EQUAL(std::size_t{1}, written.diagnostics.size());
+    CHECK(written.diagnostics.at(0).code == DiagnosticCode::danglingIdReference);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, written.diagnostics.at(0).path);
+    CHECK(idIntegrityContains(written.xml, "<part id=\"P9\">"));
 }
 
 TEST(WriteRenamesWithoutAHandler, IdIntegrity)
 {
     // The rename keeps the output valid, so it happens whether or not
     // anybody is listening.
-    const std::string xml = idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
-                                             "<part id=\"P1\"><measure number=\"1\"/></part>");
     mx::xml::Document doc;
-    CHECK(doc.loadString(xml.c_str()));
-    repairIds(doc, DiagnosticHandler{});
-    const mx::xml::Node second = doc.documentElement().child("part-list").child("score-part").nextSibling();
-    CHECK_EQUAL(std::string{"P1-2"}, std::string{second.attribute("id").value()});
+    REQUIRE(doc.loadString(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
+                                            "<part id=\"P1\"><measure number=\"1\"/></part>")));
+    const auto parsed = parse(doc, ParseContext{});
+    REQUIRE(parsed.ok());
+    std::ostringstream stream;
+    CHECK(serialize(parsed.value(), stream));
+    CHECK(idIntegrityContains(stream.str(), "<score-part id=\"P1-2\">"));
 }

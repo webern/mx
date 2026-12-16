@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StringMuteAttr : std::uint32_t;
@@ -73,8 +74,8 @@ StringMute parseStringMute(mx::xml::Node el, const ParseContext &context);
 
 void parseStringMuteContent(StringMute &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStringMute(const StringMute &v, mx::xml::Node parent, const char *tag);
+void serializeStringMute(const StringMute &v, Emitter &out, const char *tag);
 
-void serializeStringMuteContent(const StringMute &v, mx::xml::Node el);
+void serializeStringMuteContent(const StringMute &v, Emitter &out);
 
 } // namespace mx::core

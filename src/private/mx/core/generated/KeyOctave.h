@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The key-octave type specifies in which octave an element of a key signature appears. The content
@@ -47,8 +48,8 @@ KeyOctave parseKeyOctave(mx::xml::Node el, const ParseContext &context);
 
 void parseKeyOctaveContent(KeyOctave &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeKeyOctave(const KeyOctave &v, mx::xml::Node parent, const char *tag);
+void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag);
 
-void serializeKeyOctaveContent(const KeyOctave &v, mx::xml::Node el);
+void serializeKeyOctaveContent(const KeyOctave &v, Emitter &out);
 
 } // namespace mx::core

@@ -4,6 +4,7 @@
 
 #include "mx/core/Xml.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 
@@ -116,22 +117,24 @@ std::string xmlSanitized(std::string_view text)
     return out;
 }
 
-void setAttribute(xml::Node el, const char *name, std::string_view value)
+void setAttribute(Emitter &out, const char *name, std::string_view value)
 {
     if (xmlNeedsSanitize(value))
     {
-        el.appendAttribute(name).setValue(xmlSanitized(value));
+        out.attribute(name, xmlSanitized(value));
         return;
     }
-    el.appendAttribute(name).setValue(value);
+    out.attribute(name, value);
 }
 
-void writeTextElement(xml::Node parent, const char *tag, std::string_view text)
+void writeTextElement(Emitter &out, const char *tag, std::string_view text)
 {
-    setText(parent.appendChild(tag), text);
+    out.start(tag);
+    setText(out, text);
+    out.end();
 }
 
-void setText(xml::Node el, std::string_view text)
+void setText(Emitter &out, std::string_view text)
 {
     if (text.empty())
     {
@@ -139,10 +142,10 @@ void setText(xml::Node el, std::string_view text)
     }
     if (xmlNeedsSanitize(text))
     {
-        el.appendChild(xml::NodeType::pcdata).setValue(xmlSanitized(text));
+        out.text(xmlSanitized(text));
         return;
     }
-    el.appendChild(xml::NodeType::pcdata).setValue(text);
+    out.text(text);
 }
 
 std::string nodePath(xml::Node node)

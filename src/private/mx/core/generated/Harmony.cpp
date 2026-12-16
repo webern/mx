@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Harmony.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -414,94 +415,95 @@ void parseHarmonyContent(Harmony &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeHarmony(const Harmony &v, mx::xml::Node parent, const char *tag)
+void serializeHarmony(const Harmony &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.type())
     {
-        setAttribute(el, "type", v.type()->toString());
+        setAttribute(out, "type", v.type()->toString());
     }
     if (v.printFrame())
     {
-        setAttribute(el, "print-frame", v.printFrame()->toString());
+        setAttribute(out, "print-frame", v.printFrame()->toString());
     }
     if (v.arrangement())
     {
-        setAttribute(el, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", v.arrangement()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.system())
     {
-        setAttribute(el, "system", v.system()->toString());
+        setAttribute(out, "system", v.system()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeHarmonyContent(v, el);
+    serializeHarmonyContent(v, out);
+    out.end();
 }
 
-void serializeHarmonyContent(const Harmony &v, mx::xml::Node el)
+void serializeHarmonyContent(const Harmony &v, Emitter &out)
 {
     for (const auto &item : v.harmonyChord())
     {
-        serializeHarmonyChordGroup(item, el);
+        serializeHarmonyChordGroup(item, out);
     }
     if (v.frame())
     {
-        serializeFrame(*v.frame(), el, "frame");
+        serializeFrame(*v.frame(), out, "frame");
     }
     if (v.offset())
     {
-        serializeOffset(*v.offset(), el, "offset");
+        serializeOffset(*v.offset(), out, "offset");
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
     if (v.staff())
     {
-        writeTextElement(el, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", v.staff()->toString());
     }
 }
 

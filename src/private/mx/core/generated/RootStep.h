@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class RootStepAttr : std::uint32_t;
@@ -67,8 +68,8 @@ RootStep parseRootStep(mx::xml::Node el, const ParseContext &context);
 
 void parseRootStepContent(RootStep &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeRootStep(const RootStep &v, mx::xml::Node parent, const char *tag);
+void serializeRootStep(const RootStep &v, Emitter &out, const char *tag);
 
-void serializeRootStepContent(const RootStep &v, mx::xml::Node el);
+void serializeRootStepContent(const RootStep &v, Emitter &out);
 
 } // namespace mx::core

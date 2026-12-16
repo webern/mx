@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LineDetail.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -141,33 +142,34 @@ void parseLineDetailContent(LineDetail &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeLineDetail(const LineDetail &v, mx::xml::Node parent, const char *tag)
+void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "line", v.line().toString());
+    out.start(tag);
+    setAttribute(out, "line", v.line().toString());
     if (v.width())
     {
-        setAttribute(el, "width", v.width()->toString());
+        setAttribute(out, "width", v.width()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.lineType())
     {
-        setAttribute(el, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", v.lineType()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
-    serializeLineDetailContent(v, el);
+    serializeLineDetailContent(v, out);
+    out.end();
 }
 
-void serializeLineDetailContent(const LineDetail &v, mx::xml::Node el)
+void serializeLineDetailContent(const LineDetail &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

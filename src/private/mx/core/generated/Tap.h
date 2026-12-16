@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TapAttr : std::uint32_t;
@@ -72,8 +73,8 @@ Tap parseTap(mx::xml::Node el, const ParseContext &context);
 
 void parseTapContent(Tap &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTap(const Tap &v, mx::xml::Node parent, const char *tag);
+void serializeTap(const Tap &v, Emitter &out, const char *tag);
 
-void serializeTapContent(const Tap &v, mx::xml::Node el);
+void serializeTapContent(const Tap &v, Emitter &out);
 
 } // namespace mx::core

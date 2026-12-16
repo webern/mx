@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class MetronomeChoice final
 /// the enclosing element, for error paths.
 MetronomeChoice parseMetronomeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeMetronomeChoice(const MetronomeChoice &v, mx::xml::Node el);
+void serializeMetronomeChoice(const MetronomeChoice &v, Emitter &out);
 
 } // namespace mx::core

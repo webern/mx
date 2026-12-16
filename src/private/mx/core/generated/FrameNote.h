@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The frame-note type represents each note included in the frame. An open string will have a fret
@@ -51,8 +52,8 @@ FrameNote parseFrameNote(mx::xml::Node el, const ParseContext &context);
 
 void parseFrameNoteContent(FrameNote &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFrameNote(const FrameNote &v, mx::xml::Node parent, const char *tag);
+void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag);
 
-void serializeFrameNoteContent(const FrameNote &v, mx::xml::Node el);
+void serializeFrameNoteContent(const FrameNote &v, Emitter &out);
 
 } // namespace mx::core

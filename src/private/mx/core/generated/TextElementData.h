@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TextElementDataAttr : std::uint32_t;
@@ -74,8 +75,8 @@ TextElementData parseTextElementData(mx::xml::Node el, const ParseContext &conte
 
 void parseTextElementDataContent(TextElementData &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTextElementData(const TextElementData &v, mx::xml::Node parent, const char *tag);
+void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag);
 
-void serializeTextElementDataContent(const TextElementData &v, mx::xml::Node el);
+void serializeTextElementDataContent(const TextElementData &v, Emitter &out);
 
 } // namespace mx::core

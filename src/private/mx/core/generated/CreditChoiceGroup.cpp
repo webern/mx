@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CreditChoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,12 +56,12 @@ CreditChoiceGroup parseCreditChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor
     return out;
 }
 
-void serializeCreditChoiceGroup(const CreditChoiceGroup &v, mx::xml::Node el)
+void serializeCreditChoiceGroup(const CreditChoiceGroup &v, Emitter &out)
 {
-    serializeCreditChoiceGroupChoice(v.choice(), el);
+    serializeCreditChoiceGroupChoice(v.choice(), out);
     for (const auto &item : v.group())
     {
-        serializeCreditChoiceGroupGroup(item, el);
+        serializeCreditChoiceGroupGroup(item, out);
     }
 }
 

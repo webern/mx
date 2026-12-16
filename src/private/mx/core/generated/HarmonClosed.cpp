@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonClosed.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseHarmonClosedContent(HarmonClosed &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeHarmonClosed(const HarmonClosed &v, mx::xml::Node parent, const char *tag)
+void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.location())
     {
-        setAttribute(el, "location", v.location()->toString());
+        setAttribute(out, "location", v.location()->toString());
     }
-    serializeHarmonClosedContent(v, el);
+    serializeHarmonClosedContent(v, out);
+    out.end();
 }
 
-void serializeHarmonClosedContent(const HarmonClosed &v, mx::xml::Node el)
+void serializeHarmonClosedContent(const HarmonClosed &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

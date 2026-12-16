@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The numeral-key type is used when the key for the numeral is different than the key specified by
@@ -49,8 +50,8 @@ NumeralKey parseNumeralKey(mx::xml::Node el, const ParseContext &context);
 
 void parseNumeralKeyContent(NumeralKey &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNumeralKey(const NumeralKey &v, mx::xml::Node parent, const char *tag);
+void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag);
 
-void serializeNumeralKeyContent(const NumeralKey &v, mx::xml::Node el);
+void serializeNumeralKeyContent(const NumeralKey &v, Emitter &out);
 
 } // namespace mx::core

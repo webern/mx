@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The player type allows for multiple players per score-part for use in listening applications. One
@@ -44,8 +45,8 @@ Player parsePlayer(mx::xml::Node el, const ParseContext &context);
 
 void parsePlayerContent(Player &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePlayer(const Player &v, mx::xml::Node parent, const char *tag);
+void serializePlayer(const Player &v, Emitter &out, const char *tag);
 
-void serializePlayerContent(const Player &v, mx::xml::Node el);
+void serializePlayerContent(const Player &v, Emitter &out);
 
 } // namespace mx::core

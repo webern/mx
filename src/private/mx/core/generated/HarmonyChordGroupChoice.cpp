@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonyChordGroupChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -59,18 +60,18 @@ HarmonyChordGroupChoice parseHarmonyChordGroupChoice(mx::xml::Node el, mx::xml::
     throwMissingElement(el, "root");
 }
 
-void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, mx::xml::Node el)
+void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case HarmonyChordGroupChoice::Kind::root:
-        serializeRoot(v.asRoot(), el, "root");
+        serializeRoot(v.asRoot(), out, "root");
         break;
     case HarmonyChordGroupChoice::Kind::numeral:
-        serializeNumeral(v.asNumeral(), el, "numeral");
+        serializeNumeral(v.asNumeral(), out, "numeral");
         break;
     case HarmonyChordGroupChoice::Kind::function:
-        serializeStyleText(v.asFunction(), el, "function");
+        serializeStyleText(v.asFunction(), out, "function");
         break;
     }
 }

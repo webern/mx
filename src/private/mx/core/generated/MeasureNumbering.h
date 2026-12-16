@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class MeasureNumberingAttr : std::uint32_t;
@@ -92,8 +93,8 @@ MeasureNumbering parseMeasureNumbering(mx::xml::Node el, const ParseContext &con
 
 void parseMeasureNumberingContent(MeasureNumbering &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMeasureNumbering(const MeasureNumbering &v, mx::xml::Node parent, const char *tag);
+void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag);
 
-void serializeMeasureNumberingContent(const MeasureNumbering &v, mx::xml::Node el);
+void serializeMeasureNumberingContent(const MeasureNumbering &v, Emitter &out);
 
 } // namespace mx::core

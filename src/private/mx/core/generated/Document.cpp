@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Document.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -61,34 +62,33 @@ Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context
     }
 }
 
-void serialize(const Document &d, mx::xml::Document &out)
+bool serialize(const Document &d, std::ostream &out, const SerializeOptions &options, const DiagnosticHandler &handler)
 {
-    out.reset();
-    mx::xml::Node decl = out.root().appendChild(mx::xml::NodeType::declaration);
-    decl.appendAttribute("version").setValue("1.0");
-    decl.appendAttribute("encoding").setValue("UTF-8");
-    decl.appendAttribute("standalone").setValue("no");
-    mx::xml::Node doctype = out.root().appendChild(mx::xml::NodeType::doctype);
-    if (d.isScorePartwise())
-    {
-        doctype.setValue(DoctypeScorePartwise);
-        serializeScorePartwise(d.asScorePartwise(), out.root(), "score-partwise");
-    }
-    else if (d.isScoreTimewise())
-    {
-        doctype.setValue(DoctypeScoreTimewise);
-        serializeScoreTimewise(d.asScoreTimewise(), out.root(), "score-timewise");
-    }
-    mx::xml::Node root = out.documentElement();
-    for (const auto &a : d.rootExtraAttributes())
-    {
-        // Only non-schema attributes are written back: anything else in the
-        // list would be an unknown attribute on the root.
-        if (isNonSchemaAttribute(a.name))
+    const auto events = [&d](Emitter &emitter) {
+        emitter.declaration("1.0", "UTF-8", "no");
+        for (const auto &a : d.rootExtraAttributes())
         {
-            setAttribute(root, a.name.c_str(), a.value);
+            // Only non-schema attributes are written back: anything else in the
+            // list would be an unknown attribute on the root.
+            if (isNonSchemaAttribute(a.name))
+            {
+                emitter.addRootAttribute(a.name.c_str(), a.value);
+            }
         }
-    }
+        if (d.isScorePartwise())
+        {
+            emitter.doctype(DoctypeScorePartwise);
+            serializeScorePartwise(d.asScorePartwise(), emitter, "score-partwise");
+        }
+        else if (d.isScoreTimewise())
+        {
+            emitter.doctype(DoctypeScoreTimewise);
+            serializeScoreTimewise(d.asScoreTimewise(), emitter, "score-timewise");
+        }
+    };
+    Emitter emitter{out, options, handler, events};
+    events(emitter);
+    return emitter.finish();
 }
 
 } // namespace mx::core

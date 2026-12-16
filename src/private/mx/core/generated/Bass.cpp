@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bass.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -106,26 +107,27 @@ void parseBassContent(Bass &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeBass(const Bass &v, mx::xml::Node parent, const char *tag)
+void serializeBass(const Bass &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.arrangement())
     {
-        setAttribute(el, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", v.arrangement()->toString());
     }
-    serializeBassContent(v, el);
+    serializeBassContent(v, out);
+    out.end();
 }
 
-void serializeBassContent(const Bass &v, mx::xml::Node el)
+void serializeBassContent(const Bass &v, Emitter &out)
 {
     if (v.bassSeparator())
     {
-        serializeStyleText(*v.bassSeparator(), el, "bass-separator");
+        serializeStyleText(*v.bassSeparator(), out, "bass-separator");
     }
-    serializeBassStep(v.bassStep(), el, "bass-step");
+    serializeBassStep(v.bassStep(), out, "bass-step");
     if (v.bassAlter())
     {
-        serializeHarmonyAlter(*v.bassAlter(), el, "bass-alter");
+        serializeHarmonyAlter(*v.bassAlter(), out, "bass-alter");
     }
 }
 

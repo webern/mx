@@ -25,6 +25,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HammerOnPullOffAttr : std::uint32_t;
@@ -76,8 +77,8 @@ HammerOnPullOff parseHammerOnPullOff(mx::xml::Node el, const ParseContext &conte
 
 void parseHammerOnPullOffContent(HammerOnPullOff &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHammerOnPullOff(const HammerOnPullOff &v, mx::xml::Node parent, const char *tag);
+void serializeHammerOnPullOff(const HammerOnPullOff &v, Emitter &out, const char *tag);
 
-void serializeHammerOnPullOffContent(const HammerOnPullOff &v, mx::xml::Node el);
+void serializeHammerOnPullOffContent(const HammerOnPullOff &v, Emitter &out);
 
 } // namespace mx::core

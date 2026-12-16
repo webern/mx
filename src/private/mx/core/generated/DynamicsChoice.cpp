@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DynamicsChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -322,90 +323,90 @@ DynamicsChoice parseDynamicsChoice(mx::xml::Node el, mx::xml::Node &cursor, cons
     throwMissingElement(el, "p");
 }
 
-void serializeDynamicsChoice(const DynamicsChoice &v, mx::xml::Node el)
+void serializeDynamicsChoice(const DynamicsChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case DynamicsChoice::Kind::p:
-        serializeEmpty(v.asP(), el, "p");
+        serializeEmpty(v.asP(), out, "p");
         break;
     case DynamicsChoice::Kind::pp:
-        serializeEmpty(v.asPp(), el, "pp");
+        serializeEmpty(v.asPp(), out, "pp");
         break;
     case DynamicsChoice::Kind::ppp:
-        serializeEmpty(v.asPpp(), el, "ppp");
+        serializeEmpty(v.asPpp(), out, "ppp");
         break;
     case DynamicsChoice::Kind::pppp:
-        serializeEmpty(v.asPppp(), el, "pppp");
+        serializeEmpty(v.asPppp(), out, "pppp");
         break;
     case DynamicsChoice::Kind::ppppp:
-        serializeEmpty(v.asPpppp(), el, "ppppp");
+        serializeEmpty(v.asPpppp(), out, "ppppp");
         break;
     case DynamicsChoice::Kind::pppppp:
-        serializeEmpty(v.asPppppp(), el, "pppppp");
+        serializeEmpty(v.asPppppp(), out, "pppppp");
         break;
     case DynamicsChoice::Kind::f:
-        serializeEmpty(v.asF(), el, "f");
+        serializeEmpty(v.asF(), out, "f");
         break;
     case DynamicsChoice::Kind::ff:
-        serializeEmpty(v.asFf(), el, "ff");
+        serializeEmpty(v.asFf(), out, "ff");
         break;
     case DynamicsChoice::Kind::fff:
-        serializeEmpty(v.asFff(), el, "fff");
+        serializeEmpty(v.asFff(), out, "fff");
         break;
     case DynamicsChoice::Kind::ffff:
-        serializeEmpty(v.asFfff(), el, "ffff");
+        serializeEmpty(v.asFfff(), out, "ffff");
         break;
     case DynamicsChoice::Kind::fffff:
-        serializeEmpty(v.asFffff(), el, "fffff");
+        serializeEmpty(v.asFffff(), out, "fffff");
         break;
     case DynamicsChoice::Kind::ffffff:
-        serializeEmpty(v.asFfffff(), el, "ffffff");
+        serializeEmpty(v.asFfffff(), out, "ffffff");
         break;
     case DynamicsChoice::Kind::mp:
-        serializeEmpty(v.asMp(), el, "mp");
+        serializeEmpty(v.asMp(), out, "mp");
         break;
     case DynamicsChoice::Kind::mf:
-        serializeEmpty(v.asMf(), el, "mf");
+        serializeEmpty(v.asMf(), out, "mf");
         break;
     case DynamicsChoice::Kind::sf:
-        serializeEmpty(v.asSf(), el, "sf");
+        serializeEmpty(v.asSf(), out, "sf");
         break;
     case DynamicsChoice::Kind::sfp:
-        serializeEmpty(v.asSfp(), el, "sfp");
+        serializeEmpty(v.asSfp(), out, "sfp");
         break;
     case DynamicsChoice::Kind::sfpp:
-        serializeEmpty(v.asSfpp(), el, "sfpp");
+        serializeEmpty(v.asSfpp(), out, "sfpp");
         break;
     case DynamicsChoice::Kind::fp:
-        serializeEmpty(v.asFp(), el, "fp");
+        serializeEmpty(v.asFp(), out, "fp");
         break;
     case DynamicsChoice::Kind::rf:
-        serializeEmpty(v.asRf(), el, "rf");
+        serializeEmpty(v.asRf(), out, "rf");
         break;
     case DynamicsChoice::Kind::rfz:
-        serializeEmpty(v.asRfz(), el, "rfz");
+        serializeEmpty(v.asRfz(), out, "rfz");
         break;
     case DynamicsChoice::Kind::sfz:
-        serializeEmpty(v.asSfz(), el, "sfz");
+        serializeEmpty(v.asSfz(), out, "sfz");
         break;
     case DynamicsChoice::Kind::sffz:
-        serializeEmpty(v.asSffz(), el, "sffz");
+        serializeEmpty(v.asSffz(), out, "sffz");
         break;
     case DynamicsChoice::Kind::fz:
-        serializeEmpty(v.asFz(), el, "fz");
+        serializeEmpty(v.asFz(), out, "fz");
         break;
     case DynamicsChoice::Kind::n:
-        serializeEmpty(v.asN(), el, "n");
+        serializeEmpty(v.asN(), out, "n");
         break;
     case DynamicsChoice::Kind::pf:
-        serializeEmpty(v.asPf(), el, "pf");
+        serializeEmpty(v.asPf(), out, "pf");
         break;
     case DynamicsChoice::Kind::sfzp:
-        serializeEmpty(v.asSfzp(), el, "sfzp");
+        serializeEmpty(v.asSfzp(), out, "sfzp");
         break;
     case DynamicsChoice::Kind::otherDynamics:
-        serializeOtherText(v.asOtherDynamics(), el, "other-dynamics");
+        serializeOtherText(v.asOtherDynamics(), out, "other-dynamics");
         break;
     }
 }

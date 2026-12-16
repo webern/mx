@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The full-note group is a sequence of the common note elements between cue/grace notes and regular
@@ -45,6 +46,6 @@ class FullNoteGroup final
 /// is the enclosing element, for error paths.
 FullNoteGroup parseFullNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeFullNoteGroup(const FullNoteGroup &v, mx::xml::Node el);
+void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out);
 
 } // namespace mx::core

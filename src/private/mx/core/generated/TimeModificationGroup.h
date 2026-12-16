@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -43,6 +44,6 @@ class TimeModificationGroup final
 /// is the enclosing element, for error paths.
 TimeModificationGroup parseTimeModificationGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTimeModificationGroup(const TimeModificationGroup &v, mx::xml::Node el);
+void serializeTimeModificationGroup(const TimeModificationGroup &v, Emitter &out);
 
 } // namespace mx::core

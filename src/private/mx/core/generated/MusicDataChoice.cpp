@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MusicDataChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -179,51 +180,51 @@ MusicDataChoice parseMusicDataChoice(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "note");
 }
 
-void serializeMusicDataChoice(const MusicDataChoice &v, mx::xml::Node el)
+void serializeMusicDataChoice(const MusicDataChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case MusicDataChoice::Kind::note:
-        serializeNote(v.asNote(), el, "note");
+        serializeNote(v.asNote(), out, "note");
         break;
     case MusicDataChoice::Kind::backup:
-        serializeBackup(v.asBackup(), el, "backup");
+        serializeBackup(v.asBackup(), out, "backup");
         break;
     case MusicDataChoice::Kind::forward:
-        serializeForward(v.asForward(), el, "forward");
+        serializeForward(v.asForward(), out, "forward");
         break;
     case MusicDataChoice::Kind::direction:
-        serializeDirection(v.asDirection(), el, "direction");
+        serializeDirection(v.asDirection(), out, "direction");
         break;
     case MusicDataChoice::Kind::attributes:
-        serializeAttributes(v.asAttributes(), el, "attributes");
+        serializeAttributes(v.asAttributes(), out, "attributes");
         break;
     case MusicDataChoice::Kind::harmony:
-        serializeHarmony(v.asHarmony(), el, "harmony");
+        serializeHarmony(v.asHarmony(), out, "harmony");
         break;
     case MusicDataChoice::Kind::figuredBass:
-        serializeFiguredBass(v.asFiguredBass(), el, "figured-bass");
+        serializeFiguredBass(v.asFiguredBass(), out, "figured-bass");
         break;
     case MusicDataChoice::Kind::print:
-        serializePrint(v.asPrint(), el, "print");
+        serializePrint(v.asPrint(), out, "print");
         break;
     case MusicDataChoice::Kind::sound:
-        serializeSound(v.asSound(), el, "sound");
+        serializeSound(v.asSound(), out, "sound");
         break;
     case MusicDataChoice::Kind::listening:
-        serializeListening(v.asListening(), el, "listening");
+        serializeListening(v.asListening(), out, "listening");
         break;
     case MusicDataChoice::Kind::barline:
-        serializeBarline(v.asBarline(), el, "barline");
+        serializeBarline(v.asBarline(), out, "barline");
         break;
     case MusicDataChoice::Kind::grouping:
-        serializeGrouping(v.asGrouping(), el, "grouping");
+        serializeGrouping(v.asGrouping(), out, "grouping");
         break;
     case MusicDataChoice::Kind::link:
-        serializeLink(v.asLink(), el, "link");
+        serializeLink(v.asLink(), out, "link");
         break;
     case MusicDataChoice::Kind::bookmark:
-        serializeBookmark(v.asBookmark(), el, "bookmark");
+        serializeBookmark(v.asBookmark(), out, "bookmark");
         break;
     }
 }

@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class MeasureStyleAttr : std::uint32_t;
@@ -72,8 +73,8 @@ MeasureStyle parseMeasureStyle(mx::xml::Node el, const ParseContext &context);
 
 void parseMeasureStyleContent(MeasureStyle &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMeasureStyle(const MeasureStyle &v, mx::xml::Node parent, const char *tag);
+void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag);
 
-void serializeMeasureStyleContent(const MeasureStyle &v, mx::xml::Node el);
+void serializeMeasureStyleContent(const MeasureStyle &v, Emitter &out);
 
 } // namespace mx::core

@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Textual direction types may have more than 1 component due to multiple fonts. The dynamics
@@ -45,8 +46,8 @@ DirectionType parseDirectionType(mx::xml::Node el, const ParseContext &context);
 
 void parseDirectionTypeContent(DirectionType &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDirectionType(const DirectionType &v, mx::xml::Node parent, const char *tag);
+void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag);
 
-void serializeDirectionTypeContent(const DirectionType &v, mx::xml::Node el);
+void serializeDirectionTypeContent(const DirectionType &v, Emitter &out);
 
 } // namespace mx::core

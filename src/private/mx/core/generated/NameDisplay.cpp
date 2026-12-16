@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NameDisplay.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -76,21 +77,22 @@ void parseNameDisplayContent(NameDisplay &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializeNameDisplay(const NameDisplay &v, mx::xml::Node parent, const char *tag)
+void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
-    serializeNameDisplayContent(v, el);
+    serializeNameDisplayContent(v, out);
+    out.end();
 }
 
-void serializeNameDisplayContent(const NameDisplay &v, mx::xml::Node el)
+void serializeNameDisplayContent(const NameDisplay &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeNameDisplayChoice(item, el);
+        serializeNameDisplayChoice(item, out);
     }
 }
 

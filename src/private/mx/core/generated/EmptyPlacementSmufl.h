@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EmptyPlacementSmuflAttr : std::uint32_t;
@@ -66,8 +67,8 @@ EmptyPlacementSmufl parseEmptyPlacementSmufl(mx::xml::Node el, const ParseContex
 
 void parseEmptyPlacementSmuflContent(EmptyPlacementSmufl &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmptyPlacementSmufl(const EmptyPlacementSmufl &v, mx::xml::Node parent, const char *tag);
+void serializeEmptyPlacementSmufl(const EmptyPlacementSmufl &v, Emitter &out, const char *tag);
 
-void serializeEmptyPlacementSmuflContent(const EmptyPlacementSmufl &v, mx::xml::Node el);
+void serializeEmptyPlacementSmuflContent(const EmptyPlacementSmufl &v, Emitter &out);
 
 } // namespace mx::core

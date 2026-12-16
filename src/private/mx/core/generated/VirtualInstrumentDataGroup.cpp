@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -62,19 +63,19 @@ VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(mx::xml::Node el, mx:
     return out;
 }
 
-void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, mx::xml::Node el)
+void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out)
 {
     if (v.instrumentSound())
     {
-        writeTextElement(el, "instrument-sound", v.instrumentSound()->toString());
+        writeTextElement(out, "instrument-sound", v.instrumentSound()->toString());
     }
     if (v.choice())
     {
-        serializeVirtualInstrumentDataGroupChoice(*v.choice(), el);
+        serializeVirtualInstrumentDataGroupChoice(*v.choice(), out);
     }
     if (v.virtualInstrument())
     {
-        serializeVirtualInstrument(*v.virtualInstrument(), el, "virtual-instrument");
+        serializeVirtualInstrument(*v.virtualInstrument(), out, "virtual-instrument");
     }
 }
 

@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The distance element represents standard distances between notation elements in tenths. The type
@@ -39,8 +40,8 @@ Distance parseDistance(mx::xml::Node el, const ParseContext &context);
 
 void parseDistanceContent(Distance &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDistance(const Distance &v, mx::xml::Node parent, const char *tag);
+void serializeDistance(const Distance &v, Emitter &out, const char *tag);
 
-void serializeDistanceContent(const Distance &v, mx::xml::Node el);
+void serializeDistanceContent(const Distance &v, Emitter &out);
 
 } // namespace mx::core

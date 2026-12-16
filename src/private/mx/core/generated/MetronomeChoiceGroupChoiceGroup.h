@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -44,6 +45,6 @@ class MetronomeChoiceGroupChoiceGroup final
 MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                                      const ParseContext &context);
 
-void serializeMetronomeChoiceGroupChoiceGroup(const MetronomeChoiceGroupChoiceGroup &v, mx::xml::Node el);
+void serializeMetronomeChoiceGroupChoiceGroup(const MetronomeChoiceGroupChoiceGroup &v, Emitter &out);
 
 } // namespace mx::core

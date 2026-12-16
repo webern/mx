@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Opus.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -158,37 +159,38 @@ void parseOpusContent(Opus &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeOpus(const Opus &v, mx::xml::Node parent, const char *tag)
+void serializeOpus(const Opus &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "xlink:href", v.xlinkHref());
+    out.start(tag);
+    setAttribute(out, "xlink:href", v.xlinkHref());
     if (v.xlinkType())
     {
-        setAttribute(el, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", v.xlinkType()->toString());
     }
     if (v.xlinkRole())
     {
-        setAttribute(el, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *v.xlinkRole());
     }
     if (v.xlinkTitle())
     {
-        setAttribute(el, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *v.xlinkTitle());
     }
     if (v.xlinkShow())
     {
-        setAttribute(el, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
     }
     if (v.xlinkActuate())
     {
-        setAttribute(el, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
     }
-    serializeOpusContent(v, el);
+    serializeOpusContent(v, out);
+    out.end();
 }
 
-void serializeOpusContent(const Opus &v, mx::xml::Node el)
+void serializeOpusContent(const Opus &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Extend.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -155,40 +156,41 @@ void parseExtendContent(Extend &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeExtend(const Extend &v, mx::xml::Node parent, const char *tag)
+void serializeExtend(const Extend &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.type())
     {
-        setAttribute(el, "type", v.type()->toString());
+        setAttribute(out, "type", v.type()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeExtendContent(v, el);
+    serializeExtendContent(v, out);
+    out.end();
 }
 
-void serializeExtendContent(const Extend &v, mx::xml::Node el)
+void serializeExtendContent(const Extend &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Appearance.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -141,33 +142,34 @@ void parseAppearanceContent(Appearance &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeAppearance(const Appearance &v, mx::xml::Node parent, const char *tag)
+void serializeAppearance(const Appearance &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeAppearanceContent(v, el);
+    out.start(tag);
+    serializeAppearanceContent(v, out);
+    out.end();
 }
 
-void serializeAppearanceContent(const Appearance &v, mx::xml::Node el)
+void serializeAppearanceContent(const Appearance &v, Emitter &out)
 {
     for (const auto &item : v.lineWidth())
     {
-        serializeLineWidth(item, el, "line-width");
+        serializeLineWidth(item, out, "line-width");
     }
     for (const auto &item : v.noteSize())
     {
-        serializeNoteSize(item, el, "note-size");
+        serializeNoteSize(item, out, "note-size");
     }
     for (const auto &item : v.distance())
     {
-        serializeDistance(item, el, "distance");
+        serializeDistance(item, out, "distance");
     }
     for (const auto &item : v.glyph())
     {
-        serializeGlyph(item, el, "glyph");
+        serializeGlyph(item, out, "glyph");
     }
     for (const auto &item : v.otherAppearance())
     {
-        serializeOtherAppearance(item, el, "other-appearance");
+        serializeOtherAppearance(item, out, "other-appearance");
     }
 }
 

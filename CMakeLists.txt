@@ -48,20 +48,21 @@ endif()
 #             pugixml adapter then includes "pugixml.hpp" and uses the pugi
 #             namespace.
 #   custom    a backend the consumer wrote: MX_XML_BACKEND_HEADER is the
-#             include path of a header that defines struct mx::xml::Backend
-#             satisfying the XmlBackend concept (src/private/mx/xml/Concept.h),
-#             and MX_XML_BACKEND_TARGET is the CMake target that carries that
+#             include path of a header that defines mx::xml::Backend, which
+#             reads, and mx::xml::Writer, which writes. They satisfy the
+#             XmlBackend and XmlWriter concepts (src/private/mx/xml/Concept.h).
+#             MX_XML_BACKEND_TARGET is the CMake target that carries that
 #             header's include directory, its sources and the XML library it
 #             links. mx's pugixml adapter is not compiled.
 # In every mode the test binaries link mxpugi for their own DOM work and hand
 # mx::core XML text, so they work whichever backend mx::core uses.
 set(MX_XML_BACKEND "vendored" CACHE STRING
-    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Backend, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
+    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Backend and mx::xml::Writer, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
 set_property(CACHE MX_XML_BACKEND PROPERTY STRINGS vendored pugixml custom)
 set(MX_PUGIXML_TARGET "pugixml" CACHE STRING
     "MX_XML_BACKEND=pugixml: the CMake target of your pugixml (upstream pugixml's CMake defines `pugixml`).")
 set(MX_XML_BACKEND_HEADER "" CACHE STRING
-    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Backend, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
+    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Backend and mx::xml::Writer, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
 set(MX_XML_BACKEND_TARGET "" CACHE STRING
     "MX_XML_BACKEND=custom: the CMake target that provides that header's include directory, its sources and the XML library.")
 
@@ -80,7 +81,7 @@ elseif(MX_XML_BACKEND STREQUAL "custom")
     if(NOT MX_XML_BACKEND_HEADER OR NOT MX_XML_BACKEND_TARGET)
         message(FATAL_ERROR
             "MX_XML_BACKEND=custom needs both MX_XML_BACKEND_HEADER (the include "
-            "path of the header that defines mx::xml::Backend) and "
+            "path of the header that defines mx::xml::Backend and mx::xml::Writer) and "
             "MX_XML_BACKEND_TARGET (the CMake target that carries it). "
             "MX_XML_BACKEND_HEADER=\"${MX_XML_BACKEND_HEADER}\" "
             "MX_XML_BACKEND_TARGET=\"${MX_XML_BACKEND_TARGET}\"")
@@ -131,7 +132,7 @@ endif()
 # mx_core: the generated C++ typed model plus its hand-written runtime
 # (Decimal, Result, Error, Lexical, ParseContext, Token, NameToken, Language,
 # OneOrMore, AttributeSet, Xml) and the mx::xml seam (src/private/mx/xml: the
-# value handles in Xml.h, the XmlBackend concept, and the pugixml adapter). The
+# value handles in Xml.h, the backend concepts, and the pugixml adapter). The
 # generated per-type sources live in
 # src/private/mx/core/generated/
 # (their own directory, so generator-owned code is recognizable at a glance)
@@ -146,6 +147,9 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp
     ${PRIVATE_DIR}/mx/core/Decimal.h
+    ${PRIVATE_DIR}/mx/core/Diagnostic.h
+    ${PRIVATE_DIR}/mx/core/Emitter.cpp
+    ${PRIVATE_DIR}/mx/core/Emitter.h
     ${PRIVATE_DIR}/mx/core/Error.h
     ${PRIVATE_DIR}/mx/core/IdIntegrity.cpp
     ${PRIVATE_DIR}/mx/core/IdIntegrity.h
@@ -160,6 +164,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Result.h
+    ${PRIVATE_DIR}/mx/core/SerializeOptions.h
     ${PRIVATE_DIR}/mx/core/Token.cpp
     ${PRIVATE_DIR}/mx/core/Token.h
     ${PRIVATE_DIR}/mx/core/Xml.cpp
@@ -171,7 +176,10 @@ set(MX_CORE_RUNTIME_SOURCES
 if(NOT MX_XML_BACKEND STREQUAL "custom")
     list(APPEND MX_CORE_RUNTIME_SOURCES
         ${PRIVATE_DIR}/mx/xml/pugixml/Backend.cpp
-        ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h)
+        ${PRIVATE_DIR}/mx/xml/pugixml/Backend.h
+        ${PRIVATE_DIR}/mx/xml/pugixml/Pugixml.h
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.cpp
+        ${PRIVATE_DIR}/mx/xml/pugixml/TreeWriter.h)
 endif()
 set(MX_CORE_GENERATED_SOURCES "")
 include(${PRIVATE_DIR}/mx/core/generated/sources.cmake OPTIONAL)

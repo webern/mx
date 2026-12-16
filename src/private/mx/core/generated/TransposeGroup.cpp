@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TransposeGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -81,20 +82,20 @@ TransposeGroup parseTransposeGroup(mx::xml::Node el, mx::xml::Node &cursor, cons
     return out;
 }
 
-void serializeTransposeGroup(const TransposeGroup &v, mx::xml::Node el)
+void serializeTransposeGroup(const TransposeGroup &v, Emitter &out)
 {
     if (v.diatonic())
     {
-        writeTextElement(el, "diatonic", formatInt(*v.diatonic()));
+        writeTextElement(out, "diatonic", formatInt(*v.diatonic()));
     }
-    writeTextElement(el, "chromatic", v.chromatic().toString());
+    writeTextElement(out, "chromatic", v.chromatic().toString());
     if (v.octaveChange())
     {
-        writeTextElement(el, "octave-change", formatInt(*v.octaveChange()));
+        writeTextElement(out, "octave-change", formatInt(*v.octaveChange()));
     }
     if (v.double_())
     {
-        serializeDouble(*v.double_(), el, "double");
+        serializeDouble(*v.double_(), out, "double");
     }
 }
 

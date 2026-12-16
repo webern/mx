@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NonTraditionalKeyGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -70,13 +71,13 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(mx::xml::Node el, mx::xml::No
     return out;
 }
 
-void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, mx::xml::Node el)
+void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &out)
 {
-    writeTextElement(el, "key-step", v.keyStep().toString());
-    writeTextElement(el, "key-alter", v.keyAlter().toString());
+    writeTextElement(out, "key-step", v.keyStep().toString());
+    writeTextElement(out, "key-alter", v.keyAlter().toString());
     if (v.keyAccidental())
     {
-        serializeKeyAccidental(*v.keyAccidental(), el, "key-accidental");
+        serializeKeyAccidental(*v.keyAccidental(), out, "key-accidental");
     }
 }
 

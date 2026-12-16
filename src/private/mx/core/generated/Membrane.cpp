@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Membrane.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseMembraneContent(Membrane &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeMembrane(const Membrane &v, mx::xml::Node parent, const char *tag)
+void serializeMembrane(const Membrane &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeMembraneContent(v, el);
+    serializeMembraneContent(v, out);
+    out.end();
 }
 
-void serializeMembraneContent(const Membrane &v, mx::xml::Node el)
+void serializeMembraneContent(const Membrane &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

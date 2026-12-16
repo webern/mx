@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The part-list identifies the different musical parts in this document. Each part has an ID that
@@ -53,8 +54,8 @@ PartList parsePartList(mx::xml::Node el, const ParseContext &context);
 
 void parsePartListContent(PartList &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartList(const PartList &v, mx::xml::Node parent, const char *tag);
+void serializePartList(const PartList &v, Emitter &out, const char *tag);
 
-void serializePartListContent(const PartList &v, mx::xml::Node el);
+void serializePartListContent(const PartList &v, Emitter &out);
 
 } // namespace mx::core

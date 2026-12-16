@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -46,6 +47,6 @@ class ArrowChoiceGroup final
 /// is the enclosing element, for error paths.
 ArrowChoiceGroup parseArrowChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, mx::xml::Node el);
+void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out);
 
 } // namespace mx::core

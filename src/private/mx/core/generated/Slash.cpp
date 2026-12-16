@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Slash.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -105,26 +106,27 @@ void parseSlashContent(Slash &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeSlash(const Slash &v, mx::xml::Node parent, const char *tag)
+void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.useDots())
     {
-        setAttribute(el, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", v.useDots()->toString());
     }
     if (v.useStems())
     {
-        setAttribute(el, "use-stems", v.useStems()->toString());
+        setAttribute(out, "use-stems", v.useStems()->toString());
     }
-    serializeSlashContent(v, el);
+    serializeSlashContent(v, out);
+    out.end();
 }
 
-void serializeSlashContent(const Slash &v, mx::xml::Node el)
+void serializeSlashContent(const Slash &v, Emitter &out)
 {
     if (v.slash())
     {
-        serializeSlashGroup(*v.slash(), el);
+        serializeSlashGroup(*v.slash(), out);
     }
 }
 

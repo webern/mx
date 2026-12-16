@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EndingAttr : std::uint32_t;
@@ -96,8 +97,8 @@ Ending parseEnding(mx::xml::Node el, const ParseContext &context);
 
 void parseEndingContent(Ending &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEnding(const Ending &v, mx::xml::Node parent, const char *tag);
+void serializeEnding(const Ending &v, Emitter &out, const char *tag);
 
-void serializeEndingContent(const Ending &v, mx::xml::Node el);
+void serializeEndingContent(const Ending &v, Emitter &out);
 
 } // namespace mx::core

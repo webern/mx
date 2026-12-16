@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StaffDetailsAttr : std::uint32_t;
@@ -77,8 +78,8 @@ StaffDetails parseStaffDetails(mx::xml::Node el, const ParseContext &context);
 
 void parseStaffDetailsContent(StaffDetails &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStaffDetails(const StaffDetails &v, mx::xml::Node parent, const char *tag);
+void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag);
 
-void serializeStaffDetailsContent(const StaffDetails &v, mx::xml::Node el);
+void serializeStaffDetailsContent(const StaffDetails &v, Emitter &out);
 
 } // namespace mx::core

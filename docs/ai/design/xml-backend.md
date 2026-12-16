@@ -4,7 +4,7 @@ Tracking issue: webern/mx#478.
 
 ## The problem
 
-`mx::core` is generated code that reads and writes an XML DOM. Until 0.6 that DOM was pugixml's,
+`mx::core` is generated code that reads and writes XML. Until 0.6 it used pugixml's DOM,
 called directly: every generated parser took a `pugi::xml_node`, every serializer appended to one,
 and `mx::core::parse` took a `pugi::xml_document`. That was the right call when the typed model was
 designed (the earlier `ezxml` virtual-interface wrapper allocated a
@@ -27,52 +27,86 @@ code, the runtime, `mx::api` and the tests.
 
 ## Step two: the seam (this document)
 
-Everything on mx's side of the XML library now goes through three value types in
-`src/private/mx/xml/Xml.h`:
+Reading and writing go through the seam in different ways, because they need different things. A
+parser walks a tree. A serializer only describes the document from start to end.
+
+**Reading** goes through three value types in `src/private/mx/xml/Xml.h`:
 
 - `mx::xml::Node` and `mx::xml::Attribute` are trivially copyable handles into a tree. Copying one
   copies the reference, the way copying a pointer does. Each wraps the backend's handle type
   (`Backend::NodeHandle`, `Backend::AttributeHandle`) and every member is an inline, non-virtual
   one-line forwarder to a static function of `mx::xml::Backend`.
 - `mx::xml::Document` owns a `Backend::DocumentHandle`. It loads from a file, a string or a stream,
-  saves to a file or a stream, and exposes `root()` (the document node, where the declaration and
-  the doctype are appended) and `documentElement()`.
+  and exposes `root()` (the document node) and `documentElement()`.
 
-The signatures that matter are now
+**Writing** goes through `mx::xml::Writer`, a class that receives the document as a series of events
+(start an element, add an attribute, add text, end the element) and produces text on a
+`std::ostream`. Generated serializers do not call it directly. They write through
+`mx::core::Emitter` (`src/private/mx/core/Emitter.h`), which owns the writer and does the work that
+belongs to a whole document and not to one element:
+
+```
+generated serializers -> Emitter -> Writer -> text
+                         root attributes,
+                         mx's <software> stamp,
+                         ids and their diagnostics
+```
+
+An event that has gone to the writer cannot be changed, so the Emitter does all of this while the
+document goes by. `SerializeOptions` chooses the version on the root and whether the stamp is added.
+
+The ids are not a choice. Two elements with the same id would make the document invalid, so
+`serialize` always gives the second one a new id. The new id must not be one that a later element
+already has. When the Emitter finds the first duplicate, it therefore goes through the document once
+more, without writing, to collect every id. A document without duplicates is gone through once.
+
+The signatures that matter are
 
 ```cpp
 Result<Document> mx::core::parse(const mx::xml::Document &, const ParseContext &);
-void mx::core::serialize(const Document &, mx::xml::Document &);
-void mx::core::serializeWithAttribution(const Document &, mx::xml::Document &);
 void mx::core::checkIds(const mx::xml::Document &, const DiagnosticHandler &);
-void mx::core::repairIds(mx::xml::Document &, const DiagnosticHandler &);
+bool mx::core::serialize(const Document &, std::ostream &, const SerializeOptions & = {},
+                         const DiagnosticHandler & = {});
 ```
 
-and every generated `parseX` / `serializeX` takes `mx::xml::Node`.
+and every generated `parseX` takes an `mx::xml::Node`, and every `serializeX` an `Emitter &`.
 
 ### What a backend is
 
-`src/private/mx/xml/Concept.h` holds the C++20 concept `mx::xml::XmlBackend<B>`. It is the whole
-contract: the three handle types with their requirements (trivially copyable and default
-constructible to null for nodes and attributes; default constructible, non-copied and movable for
-the document) and the static functions the seam forwards to, each with its return type. `Xml.h`
-has `static_assert(XmlBackend<Backend>)`, so a backend that misses something fails to compile with
-a message that names the requirement.
+`src/private/mx/xml/Concept.h` holds the whole contract, in two C++20 concepts:
 
-The surface is exactly what `mx::core`, `mx::api` and the tests use. Strings come back as
-`const char *` owned by the tree, as pugixml returns them, so a name or value lookup never
-allocates. Strings go in as `std::string_view`. The seam does not expose the backend's
-handle, so nothing on the mx side can come to depend on one backend by accident. When a member of
-the seam loses its last caller, it goes, and so does its line in the concept: a smaller contract is
-less for a backend author to write.
+- `mx::xml::XmlBackend<B>` is for reading: the three handle types with their requirements
+  (trivially copyable and default constructible to null for nodes and attributes; default
+  constructible, non-copied and movable for the document) and the static functions the seam
+  forwards to, each with its return type.
+- `mx::xml::XmlWriter<W>` is for writing: a class constructed from a stream and `WriteOptions`, with
+  one function per event and a `finish()` that says whether the stream took everything.
+
+The comment on `XmlWriter` lists what a writer can rely on and what it has to do. A writer does not
+need a tree, but it has to produce the bytes that pugixml does, so that the output is the same with
+every backend.
+
+`Xml.h` has a `static_assert` for each, so a backend that misses something fails to compile with a
+message that names the requirement.
+
+The pugixml backend's writer is `TreeWriter` (`src/private/mx/xml/pugixml/TreeWriter.h`). pugixml
+can only save a tree that is complete, so `TreeWriter` builds one from the events and saves it in
+`finish()`.
+
+The surface is exactly what `mx::core`, `mx::api` and the tests use. Strings come back from a tree
+as `const char *` owned by the tree, as pugixml returns them, so a name or value lookup never
+allocates. The seam does not expose the backend's handle, so nothing on the mx side can come to
+depend on one backend by accident. When a member of the seam loses its last caller, it goes, and so
+does its line in the concept: a smaller contract is less for a backend author to write.
 
 ### How the backend is chosen
 
 `src/private/mx/xml/Backend.h` includes the header named by `MX_XML_BACKEND_HEADER`, defaulting to
-`"mx/xml/pugixml/Backend.h"`. That header must define `struct mx::xml::Backend`.
+`"mx/xml/pugixml/Backend.h"`. That header must define `struct mx::xml::Backend` and
+`mx::xml::Writer`.
 
-The pugixml adapter (`src/private/mx/xml/pugixml/Backend.{h,cpp}`) is itself parameterized on two
-macros with defaults: `MX_XML_PUGI_HEADER` (`"mxpugi/mxpugi.hpp"`) and `MX_XML_PUGI_NAMESPACE`
+The pugixml adapter (`src/private/mx/xml/pugixml/`) is itself parameterized on two macros with
+defaults, in `Pugixml.h`: `MX_XML_PUGI_HEADER` (`"mxpugi/mxpugi.hpp"`) and `MX_XML_PUGI_NAMESPACE`
 (`mxpugi`). A single `namespace pugixml_ns = MX_XML_PUGI_NAMESPACE;` alias inside the adapter keeps
 the macro to one place. The adapter does not assume anything particular to the vendored copy; it
 compiles against a stock pugixml from 1.9 on (a movable `xml_document`), in pugixml's default char
@@ -103,18 +137,20 @@ the Docker and CMake overhead included in the wall time:
 
 The Release numbers were taken on a loaded machine and the after-number also includes the harness
 now crossing the seam by text twice per file; the bare Release test binary ran in 6.5 s wall with
-three runs within 0.3 s of each other. In the Release `libmx_core.a`, seven symbols are defined in
-`mx::xml`: the five stream and file functions of the pugixml adapter plus its two mapping helpers.
-Every handle forwarder was inlined away.
+three runs within 0.3 s of each other. The Release `libmx_core.a` has the adapter's loaders
+and `TreeWriter` as functions of their own, while nearly every handle forwarder is inlined away.
 
 ### Test strategy
 
 The tests link `mxpugi` for their own DOM work (`Compare`, `Fixer`, `Normalize`, the api round-trip
 canonicalizers, `IdSchemaDriftTest` reading the XSD). When a test needs to hand something to
 `mx::core` or read what it wrote, it crosses the seam as text: save the mxpugi document to a string,
-load the string into an `mx::xml::Document`, call the core, serialize into an `mx::xml::Document`,
-save that to a string, load it back into mxpugi. The corert harness does exactly this
-(`CoreRoundtripImpl.cpp`, steps 3 and 4).
+load the string into an `mx::xml::Document`, call the core, serialize to a string, load that into
+mxpugi. The corert harness does exactly this (`CoreRoundtripImpl.cpp`, steps 3 and 4).
+
+`XmlWriterTest.cpp` has the exact text that a writer has to produce, and it uses `mx::xml::Writer`,
+so it checks the writer of whichever backend the build has. `EmitterTest.cpp` checks the Emitter by
+giving it events by hand.
 
 The text that mxpugi saves is always UTF-8, and it has lost the byte-order mark, the comments and
 the line ends of the file. To test that mx can read files as they are, corert has a short list of
@@ -158,16 +194,17 @@ The target has to exist when `add_subdirectory(mx)` runs. Otherwise the configur
 The consumer provides two settings, and the configure fails naming them if either is missing:
 
 - `MX_XML_BACKEND_HEADER`: the include path of a header that defines `struct mx::xml::Backend`
-  satisfying `XmlBackend`, written the way it would appear between the quotes of an `#include`.
+  satisfying `XmlBackend` and `mx::xml::Writer` satisfying `XmlWriter`, written the way it would
+  appear between the quotes of an `#include`. `Writer` can be a class or an alias for one.
 - `MX_XML_BACKEND_TARGET`: a CMake target, INTERFACE or library, carrying the header's include
   directory, any sources, and the link to the XML library. It exists before
   `add_subdirectory(mx)`, so a source on it that includes `mx/xml/Concept.h` has to carry mx's
   `src/private` include path itself.
 
 `mx_core` links the target `PUBLIC`, gets the `PUBLIC` compile definition
-`MX_XML_BACKEND_HEADER="..."`, and does not compile `src/private/mx/xml/pugixml/Backend.cpp` (it
-includes pugixml). The `static_assert` in `Xml.h` is the check that the struct satisfies the
-concept. This mode is a documented contract: there is no CI job and no example backend beyond the
+`MX_XML_BACKEND_HEADER="..."`, and does not compile the sources in `src/private/mx/xml/pugixml/`
+(they include pugixml). The `static_assert`s in `Xml.h` check that the two types satisfy the
+concepts. This mode is a documented contract: there is no CI job and no example backend beyond the
 pugixml one.
 
 ### All modes

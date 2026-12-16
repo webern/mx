@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BookmarkAttr : std::uint32_t;
@@ -47,8 +48,8 @@ Bookmark parseBookmark(mx::xml::Node el, const ParseContext &context);
 
 void parseBookmarkContent(Bookmark &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBookmark(const Bookmark &v, mx::xml::Node parent, const char *tag);
+void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag);
 
-void serializeBookmarkContent(const Bookmark &v, mx::xml::Node el);
+void serializeBookmarkContent(const Bookmark &v, Emitter &out);
 
 } // namespace mx::core

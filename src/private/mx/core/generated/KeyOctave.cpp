@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/KeyOctave.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -83,20 +84,21 @@ void parseKeyOctaveContent(KeyOctave &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeKeyOctave(const KeyOctave &v, mx::xml::Node parent, const char *tag)
+void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "number", v.number().toString());
+    out.start(tag);
+    setAttribute(out, "number", v.number().toString());
     if (v.cancel())
     {
-        setAttribute(el, "cancel", v.cancel()->toString());
+        setAttribute(out, "cancel", v.cancel()->toString());
     }
-    serializeKeyOctaveContent(v, el);
+    serializeKeyOctaveContent(v, out);
+    out.end();
 }
 
-void serializeKeyOctaveContent(const KeyOctave &v, mx::xml::Node el)
+void serializeKeyOctaveContent(const KeyOctave &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

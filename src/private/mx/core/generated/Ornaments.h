@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Ornaments can be any of several types, followed optionally by accidentals. The accidental-mark
@@ -46,8 +47,8 @@ Ornaments parseOrnaments(mx::xml::Node el, const ParseContext &context);
 
 void parseOrnamentsContent(Ornaments &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOrnaments(const Ornaments &v, mx::xml::Node parent, const char *tag);
+void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag);
 
-void serializeOrnamentsContent(const Ornaments &v, mx::xml::Node el);
+void serializeOrnamentsContent(const Ornaments &v, Emitter &out);
 
 } // namespace mx::core

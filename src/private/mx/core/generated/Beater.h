@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The beater type represents pictograms for beaters, mallets, and sticks that do not have different
@@ -38,8 +39,8 @@ Beater parseBeater(mx::xml::Node el, const ParseContext &context);
 
 void parseBeaterContent(Beater &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBeater(const Beater &v, mx::xml::Node parent, const char *tag);
+void serializeBeater(const Beater &v, Emitter &out, const char *tag);
 
-void serializeBeaterContent(const Beater &v, mx::xml::Node el);
+void serializeBeaterContent(const Beater &v, Emitter &out);
 
 } // namespace mx::core

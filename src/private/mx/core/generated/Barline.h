@@ -32,6 +32,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BarlineAttr : std::uint32_t;
@@ -104,8 +105,8 @@ Barline parseBarline(mx::xml::Node el, const ParseContext &context);
 
 void parseBarlineContent(Barline &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBarline(const Barline &v, mx::xml::Node parent, const char *tag);
+void serializeBarline(const Barline &v, Emitter &out, const char *tag);
 
-void serializeBarlineContent(const Barline &v, mx::xml::Node el);
+void serializeBarlineContent(const Barline &v, Emitter &out);
 
 } // namespace mx::core

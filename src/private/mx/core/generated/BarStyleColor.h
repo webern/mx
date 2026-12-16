@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The bar-style-color type contains barline style and color information.
@@ -37,8 +38,8 @@ BarStyleColor parseBarStyleColor(mx::xml::Node el, const ParseContext &context);
 
 void parseBarStyleColorContent(BarStyleColor &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBarStyleColor(const BarStyleColor &v, mx::xml::Node parent, const char *tag);
+void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag);
 
-void serializeBarStyleColorContent(const BarStyleColor &v, mx::xml::Node el);
+void serializeBarStyleColorContent(const BarStyleColor &v, Emitter &out);
 
 } // namespace mx::core

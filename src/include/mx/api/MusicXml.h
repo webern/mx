@@ -68,12 +68,15 @@ class MusicXml
     // A deep copy of the document.
     MusicXml clone() const;
 
-    // Writes the document to a file. Logical errors and caught exceptions
-    // are represented by an error result.
+    // Writes the document to a file. A file that already exists is emptied
+    // first. So when the result is an error, the old content may be lost, and
+    // the file may have only a part of the document. Logical errors and caught
+    // exceptions are represented by an error result.
     Result<void> writeToFile(const std::string &filePath) const;
 
     // Writes the document to a file and reports what had to be adjusted to
-    // keep the output valid, such as an id claimed by two elements.
+    // keep the output valid, such as an id claimed by two elements. A file
+    // that already exists is emptied first, as described above.
     Result<void> writeToFile(const std::string &filePath, Diagnostics &diagnostics) const;
 
     // Writes the document to a character stream and flushes it. If the stream

@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -44,8 +45,8 @@ PartwisePart parsePartwisePart(mx::xml::Node el, const ParseContext &context);
 
 void parsePartwisePartContent(PartwisePart &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartwisePart(const PartwisePart &v, mx::xml::Node parent, const char *tag);
+void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag);
 
-void serializePartwisePartContent(const PartwisePart &v, mx::xml::Node el);
+void serializePartwisePartContent(const PartwisePart &v, Emitter &out);
 
 } // namespace mx::core

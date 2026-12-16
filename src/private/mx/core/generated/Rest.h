@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The rest element indicates notated rests or silences. Rest elements are usually empty, but
@@ -44,8 +45,8 @@ Rest parseRest(mx::xml::Node el, const ParseContext &context);
 
 void parseRestContent(Rest &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeRest(const Rest &v, mx::xml::Node parent, const char *tag);
+void serializeRest(const Rest &v, Emitter &out, const char *tag);
 
-void serializeRestContent(const Rest &v, mx::xml::Node el);
+void serializeRestContent(const Rest &v, Emitter &out);
 
 } // namespace mx::core

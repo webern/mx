@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreTimewise.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -105,22 +106,23 @@ void parseScoreTimewiseContent(ScoreTimewise &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeScoreTimewise(const ScoreTimewise &v, mx::xml::Node parent, const char *tag)
+void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.version())
     {
-        setAttribute(el, "version", *v.version());
+        setAttribute(out, "version", *v.version());
     }
-    serializeScoreTimewiseContent(v, el);
+    serializeScoreTimewiseContent(v, out);
+    out.end();
 }
 
-void serializeScoreTimewiseContent(const ScoreTimewise &v, mx::xml::Node el)
+void serializeScoreTimewiseContent(const ScoreTimewise &v, Emitter &out)
 {
-    serializeScoreHeaderGroup(v.scoreHeader(), el);
+    serializeScoreHeaderGroup(v.scoreHeader(), out);
     for (const auto &item : v.measure())
     {
-        serializeTimewiseMeasure(item, el, "measure");
+        serializeTimewiseMeasure(item, out, "measure");
     }
 }
 

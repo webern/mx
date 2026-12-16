@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffSize.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseStaffSizeContent(StaffSize &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeStaffSize(const StaffSize &v, mx::xml::Node parent, const char *tag)
+void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.scaling())
     {
-        setAttribute(el, "scaling", v.scaling()->toString());
+        setAttribute(out, "scaling", v.scaling()->toString());
     }
-    serializeStaffSizeContent(v, el);
+    serializeStaffSizeContent(v, out);
+    out.end();
 }
 
-void serializeStaffSizeContent(const StaffSize &v, mx::xml::Node el)
+void serializeStaffSizeContent(const StaffSize &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

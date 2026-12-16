@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The pedal-tuning type specifies the tuning of a single harp pedal.
@@ -42,8 +43,8 @@ PedalTuning parsePedalTuning(mx::xml::Node el, const ParseContext &context);
 
 void parsePedalTuningContent(PedalTuning &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePedalTuning(const PedalTuning &v, mx::xml::Node parent, const char *tag);
+void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag);
 
-void serializePedalTuningContent(const PedalTuning &v, mx::xml::Node el);
+void serializePedalTuningContent(const PedalTuning &v, Emitter &out);
 
 } // namespace mx::core

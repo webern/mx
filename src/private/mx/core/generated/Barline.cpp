@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Barline.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -275,62 +276,63 @@ void parseBarlineContent(Barline &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeBarline(const Barline &v, mx::xml::Node parent, const char *tag)
+void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.location())
     {
-        setAttribute(el, "location", v.location()->toString());
+        setAttribute(out, "location", v.location()->toString());
     }
     if (v.segnoSound())
     {
-        setAttribute(el, "segno", *v.segnoSound());
+        setAttribute(out, "segno", *v.segnoSound());
     }
     if (v.codaSound())
     {
-        setAttribute(el, "coda", *v.codaSound());
+        setAttribute(out, "coda", *v.codaSound());
     }
     if (v.divisions())
     {
-        setAttribute(el, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", v.divisions()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeBarlineContent(v, el);
+    serializeBarlineContent(v, out);
+    out.end();
 }
 
-void serializeBarlineContent(const Barline &v, mx::xml::Node el)
+void serializeBarlineContent(const Barline &v, Emitter &out)
 {
     if (v.barStyle())
     {
-        serializeBarStyleColor(*v.barStyle(), el, "bar-style");
+        serializeBarStyleColor(*v.barStyle(), out, "bar-style");
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
     if (v.wavyLine())
     {
-        serializeWavyLine(*v.wavyLine(), el, "wavy-line");
+        serializeWavyLine(*v.wavyLine(), out, "wavy-line");
     }
     if (v.segno())
     {
-        serializeSegno(*v.segno(), el, "segno");
+        serializeSegno(*v.segno(), out, "segno");
     }
     if (v.coda())
     {
-        serializeCoda(*v.coda(), el, "coda");
+        serializeCoda(*v.coda(), out, "coda");
     }
     for (const auto &item : v.fermata())
     {
-        serializeFermata(item, el, "fermata");
+        serializeFermata(item, out, "fermata");
     }
     if (v.ending())
     {
-        serializeEnding(*v.ending(), el, "ending");
+        serializeEnding(*v.ending(), out, "ending");
     }
     if (v.repeat())
     {
-        serializeRepeat(*v.repeat(), el, "repeat");
+        serializeRepeat(*v.repeat(), out, "repeat");
     }
 }
 

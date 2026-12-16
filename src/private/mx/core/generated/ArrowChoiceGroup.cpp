@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArrowChoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -67,16 +68,17 @@ ArrowChoiceGroup parseArrowChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, 
     return out;
 }
 
-void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, mx::xml::Node el)
+void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out)
 {
-    writeTextElement(el, "arrow-direction", v.arrowDirection().toString());
+    writeTextElement(out, "arrow-direction", v.arrowDirection().toString());
     if (v.arrowStyle())
     {
-        writeTextElement(el, "arrow-style", v.arrowStyle()->toString());
+        writeTextElement(out, "arrow-style", v.arrowStyle()->toString());
     }
     if (v.arrowhead())
     {
-        el.appendChild("arrowhead");
+        out.start("arrowhead");
+        out.end();
     }
 }
 

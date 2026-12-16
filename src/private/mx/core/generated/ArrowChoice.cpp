@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArrowChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -45,15 +46,15 @@ ArrowChoice parseArrowChoice(mx::xml::Node el, mx::xml::Node &cursor, const Pars
     throwMissingElement(el, "arrow-direction");
 }
 
-void serializeArrowChoice(const ArrowChoice &v, mx::xml::Node el)
+void serializeArrowChoice(const ArrowChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case ArrowChoice::Kind::group:
-        serializeArrowChoiceGroup(v.asGroup(), el);
+        serializeArrowChoiceGroup(v.asGroup(), out);
         break;
     case ArrowChoice::Kind::circularArrow:
-        writeTextElement(el, "circular-arrow", v.asCircularArrow().toString());
+        writeTextElement(out, "circular-arrow", v.asCircularArrow().toString());
         break;
     }
 }

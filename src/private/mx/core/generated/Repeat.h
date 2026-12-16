@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class RepeatAttr : std::uint32_t;
@@ -52,8 +53,8 @@ Repeat parseRepeat(mx::xml::Node el, const ParseContext &context);
 
 void parseRepeatContent(Repeat &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeRepeat(const Repeat &v, mx::xml::Node parent, const char *tag);
+void serializeRepeat(const Repeat &v, Emitter &out, const char *tag);
 
-void serializeRepeatContent(const Repeat &v, mx::xml::Node el);
+void serializeRepeatContent(const Repeat &v, Emitter &out);
 
 } // namespace mx::core

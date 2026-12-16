@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Technical indications give performance information for individual instruments.
@@ -44,8 +45,8 @@ Technical parseTechnical(mx::xml::Node el, const ParseContext &context);
 
 void parseTechnicalContent(Technical &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTechnical(const Technical &v, mx::xml::Node parent, const char *tag);
+void serializeTechnical(const Technical &v, Emitter &out, const char *tag);
 
-void serializeTechnicalContent(const Technical &v, mx::xml::Node el);
+void serializeTechnicalContent(const Technical &v, Emitter &out);
 
 } // namespace mx::core

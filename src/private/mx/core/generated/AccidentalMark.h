@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class AccidentalMarkAttr : std::uint32_t;
@@ -82,8 +83,8 @@ AccidentalMark parseAccidentalMark(mx::xml::Node el, const ParseContext &context
 
 void parseAccidentalMarkContent(AccidentalMark &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAccidentalMark(const AccidentalMark &v, mx::xml::Node parent, const char *tag);
+void serializeAccidentalMark(const AccidentalMark &v, Emitter &out, const char *tag);
 
-void serializeAccidentalMarkContent(const AccidentalMark &v, mx::xml::Node el);
+void serializeAccidentalMarkContent(const AccidentalMark &v, Emitter &out);
 
 } // namespace mx::core

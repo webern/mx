@@ -4,9 +4,10 @@
 
 // Hand-written runtime for the generated mx::core model; never regenerated.
 //
-// Everything mx::core does with XML goes through mx::xml (the seam over the
-// XML library, see mx/xml/Xml.h). This header includes it in full so that a
-// generated source gets the complete types from the one include.
+// The helpers that the generated parsers and serializers call. Parsers read
+// from mx::xml::Node (the seam over the XML library, see mx/xml/Xml.h), and
+// this header includes it in full so that a generated source gets the complete
+// type from the one include. Serializers write through an Emitter.
 
 #pragma once
 
@@ -17,6 +18,8 @@
 
 namespace mx::core
 {
+
+class Emitter;
 
 // Element-walking helpers the generated strict in-order parsers use. A
 // "cursor" is the current candidate sibling element (or a null node at the
@@ -51,13 +54,17 @@ bool isSchemaLocationAttribute(std::string_view attribute_name);
 /// the root's and writes them back.
 bool isNonSchemaAttribute(std::string_view attribute_name);
 
-// Writing helpers.
+// Writing helpers. XML does not have a way to write most of the control
+// characters, so these remove them from the values and text they are given.
 
-void setAttribute(xml::Node el, const char *name, std::string_view value);
+/// Adds an attribute to the element that just started.
+void setAttribute(Emitter &out, const char *name, std::string_view value);
 
-void writeTextElement(xml::Node parent, const char *tag, std::string_view text);
+/// Writes an element that has text and nothing else.
+void writeTextElement(Emitter &out, const char *tag, std::string_view text);
 
-void setText(xml::Node el, std::string_view text);
+/// Gives the element that just started its text.
+void setText(Emitter &out, std::string_view text);
 
 /// The path of an element for errors and diagnostics, for example
 /// /score-partwise/part[1]/measure[3]/note[2]. Every element below the root

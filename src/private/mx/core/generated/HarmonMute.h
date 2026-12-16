@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HarmonMuteAttr : std::uint32_t;
@@ -71,8 +72,8 @@ HarmonMute parseHarmonMute(mx::xml::Node el, const ParseContext &context);
 
 void parseHarmonMuteContent(HarmonMute &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHarmonMute(const HarmonMute &v, mx::xml::Node parent, const char *tag);
+void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag);
 
-void serializeHarmonMuteContent(const HarmonMute &v, mx::xml::Node el);
+void serializeHarmonMuteContent(const HarmonMute &v, Emitter &out);
 
 } // namespace mx::core

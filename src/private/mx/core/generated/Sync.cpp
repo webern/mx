@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Sync.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -124,29 +125,30 @@ void parseSyncContent(Sync &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeSync(const Sync &v, mx::xml::Node parent, const char *tag)
+void serializeSync(const Sync &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.latency())
     {
-        setAttribute(el, "latency", v.latency()->toString());
+        setAttribute(out, "latency", v.latency()->toString());
     }
     if (v.player())
     {
-        setAttribute(el, "player", v.player()->toString());
+        setAttribute(out, "player", v.player()->toString());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
-    serializeSyncContent(v, el);
+    serializeSyncContent(v, out);
+    out.end();
 }
 
-void serializeSyncContent(const Sync &v, mx::xml::Node el)
+void serializeSyncContent(const Sync &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

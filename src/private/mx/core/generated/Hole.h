@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HoleAttr : std::uint32_t;
@@ -78,8 +79,8 @@ Hole parseHole(mx::xml::Node el, const ParseContext &context);
 
 void parseHoleContent(Hole &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHole(const Hole &v, mx::xml::Node parent, const char *tag);
+void serializeHole(const Hole &v, Emitter &out, const char *tag);
 
-void serializeHoleContent(const Hole &v, mx::xml::Node el);
+void serializeHoleContent(const Hole &v, Emitter &out);
 
 } // namespace mx::core

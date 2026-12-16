@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Notations refer to musical notations, not XML notations. Multiple notations are allowed in order
@@ -55,8 +56,8 @@ Notations parseNotations(mx::xml::Node el, const ParseContext &context);
 
 void parseNotationsContent(Notations &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNotations(const Notations &v, mx::xml::Node parent, const char *tag);
+void serializeNotations(const Notations &v, Emitter &out, const char *tag);
 
-void serializeNotationsContent(const Notations &v, mx::xml::Node el);
+void serializeNotationsContent(const Notations &v, Emitter &out);
 
 } // namespace mx::core

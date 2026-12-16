@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Supports.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -108,26 +109,27 @@ void parseSupportsContent(Supports &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeSupports(const Supports &v, mx::xml::Node parent, const char *tag)
+void serializeSupports(const Supports &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
-    setAttribute(el, "element", v.element().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
+    setAttribute(out, "element", v.element().toString());
     if (v.attribute())
     {
-        setAttribute(el, "attribute", v.attribute()->toString());
+        setAttribute(out, "attribute", v.attribute()->toString());
     }
     if (v.value())
     {
-        setAttribute(el, "value", *v.value());
+        setAttribute(out, "value", *v.value());
     }
-    serializeSupportsContent(v, el);
+    serializeSupportsContent(v, out);
+    out.end();
 }
 
-void serializeSupportsContent(const Supports &v, mx::xml::Node el)
+void serializeSupportsContent(const Supports &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

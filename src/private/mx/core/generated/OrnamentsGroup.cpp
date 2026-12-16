@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OrnamentsGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -60,12 +61,12 @@ OrnamentsGroup parseOrnamentsGroup(mx::xml::Node el, mx::xml::Node &cursor, cons
     return out;
 }
 
-void serializeOrnamentsGroup(const OrnamentsGroup &v, mx::xml::Node el)
+void serializeOrnamentsGroup(const OrnamentsGroup &v, Emitter &out)
 {
-    serializeOrnamentsGroupChoice(v.choice(), el);
+    serializeOrnamentsGroupChoice(v.choice(), out);
     for (const auto &item : v.accidentalMark())
     {
-        serializeAccidentalMark(item, el, "accidental-mark");
+        serializeAccidentalMark(item, out, "accidental-mark");
     }
 }
 

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The editorial-voice-direction group supports the common combination of editorial and voice
@@ -49,6 +50,6 @@ class EditorialVoiceDirectionGroup final
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                                const ParseContext &context);
 
-void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, mx::xml::Node el);
+void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out);
 
 } // namespace mx::core

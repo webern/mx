@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreHeaderGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -131,33 +132,33 @@ ScoreHeaderGroup parseScoreHeaderGroup(mx::xml::Node el, mx::xml::Node &cursor, 
     return out;
 }
 
-void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, mx::xml::Node el)
+void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out)
 {
     if (v.work())
     {
-        serializeWork(*v.work(), el, "work");
+        serializeWork(*v.work(), out, "work");
     }
     if (v.movementNumber())
     {
-        writeTextElement(el, "movement-number", *v.movementNumber());
+        writeTextElement(out, "movement-number", *v.movementNumber());
     }
     if (v.movementTitle())
     {
-        writeTextElement(el, "movement-title", *v.movementTitle());
+        writeTextElement(out, "movement-title", *v.movementTitle());
     }
     if (v.identification())
     {
-        serializeIdentification(*v.identification(), el, "identification");
+        serializeIdentification(*v.identification(), out, "identification");
     }
     if (v.defaults())
     {
-        serializeDefaults(*v.defaults(), el, "defaults");
+        serializeDefaults(*v.defaults(), out, "defaults");
     }
     for (const auto &item : v.credit())
     {
-        serializeCredit(item, el, "credit");
+        serializeCredit(item, out, "credit");
     }
-    serializePartList(v.partList(), el, "part-list");
+    serializePartList(v.partList(), out, "part-list");
 }
 
 } // namespace mx::core

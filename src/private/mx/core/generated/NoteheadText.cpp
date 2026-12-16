@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteheadText.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -64,17 +65,18 @@ void parseNoteheadTextContent(NoteheadText &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeNoteheadText(const NoteheadText &v, mx::xml::Node parent, const char *tag)
+void serializeNoteheadText(const NoteheadText &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeNoteheadTextContent(v, el);
+    out.start(tag);
+    serializeNoteheadTextContent(v, out);
+    out.end();
 }
 
-void serializeNoteheadTextContent(const NoteheadText &v, mx::xml::Node el)
+void serializeNoteheadTextContent(const NoteheadText &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeNoteheadTextChoice(item, el);
+        serializeNoteheadTextChoice(item, out);
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Slur.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -379,89 +380,90 @@ void parseSlurContent(Slur &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeSlur(const Slur &v, mx::xml::Node parent, const char *tag)
+void serializeSlur(const Slur &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.lineType())
     {
-        setAttribute(el, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", v.lineType()->toString());
     }
     if (v.dashLength())
     {
-        setAttribute(el, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", v.dashLength()->toString());
     }
     if (v.spaceLength())
     {
-        setAttribute(el, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", v.spaceLength()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.orientation())
     {
-        setAttribute(el, "orientation", v.orientation()->toString());
+        setAttribute(out, "orientation", v.orientation()->toString());
     }
     if (v.bezierX())
     {
-        setAttribute(el, "bezier-x", v.bezierX()->toString());
+        setAttribute(out, "bezier-x", v.bezierX()->toString());
     }
     if (v.bezierY())
     {
-        setAttribute(el, "bezier-y", v.bezierY()->toString());
+        setAttribute(out, "bezier-y", v.bezierY()->toString());
     }
     if (v.bezierX2())
     {
-        setAttribute(el, "bezier-x2", v.bezierX2()->toString());
+        setAttribute(out, "bezier-x2", v.bezierX2()->toString());
     }
     if (v.bezierY2())
     {
-        setAttribute(el, "bezier-y2", v.bezierY2()->toString());
+        setAttribute(out, "bezier-y2", v.bezierY2()->toString());
     }
     if (v.bezierOffset())
     {
-        setAttribute(el, "bezier-offset", v.bezierOffset()->toString());
+        setAttribute(out, "bezier-offset", v.bezierOffset()->toString());
     }
     if (v.bezierOffset2())
     {
-        setAttribute(el, "bezier-offset2", v.bezierOffset2()->toString());
+        setAttribute(out, "bezier-offset2", v.bezierOffset2()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeSlurContent(v, el);
+    serializeSlurContent(v, out);
+    out.end();
 }
 
-void serializeSlurContent(const Slur &v, mx::xml::Node el)
+void serializeSlurContent(const Slur &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

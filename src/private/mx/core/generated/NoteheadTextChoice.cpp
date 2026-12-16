@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteheadTextChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ NoteheadTextChoice parseNoteheadTextChoice(mx::xml::Node el, mx::xml::Node &curs
     throwMissingElement(el, "display-text");
 }
 
-void serializeNoteheadTextChoice(const NoteheadTextChoice &v, mx::xml::Node el)
+void serializeNoteheadTextChoice(const NoteheadTextChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case NoteheadTextChoice::Kind::displayText:
-        serializeFormattedText(v.asDisplayText(), el, "display-text");
+        serializeFormattedText(v.asDisplayText(), out, "display-text");
         break;
     case NoteheadTextChoice::Kind::accidentalText:
-        serializeAccidentalText(v.asAccidentalText(), el, "accidental-text");
+        serializeAccidentalText(v.asAccidentalText(), out, "accidental-text");
         break;
     }
 }

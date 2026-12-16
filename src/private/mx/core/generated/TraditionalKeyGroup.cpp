@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TraditionalKeyGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -66,16 +67,16 @@ TraditionalKeyGroup parseTraditionalKeyGroup(mx::xml::Node el, mx::xml::Node &cu
     return out;
 }
 
-void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, mx::xml::Node el)
+void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out)
 {
     if (v.cancel())
     {
-        serializeCancel(*v.cancel(), el, "cancel");
+        serializeCancel(*v.cancel(), out, "cancel");
     }
-    writeTextElement(el, "fifths", v.fifths().toString());
+    writeTextElement(out, "fifths", v.fifths().toString());
     if (v.mode())
     {
-        writeTextElement(el, "mode", v.mode()->toString());
+        writeTextElement(out, "mode", v.mode()->toString());
     }
 }
 

@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -97,6 +98,6 @@ class HarmonicChoice2 final
 /// the enclosing element, for error paths.
 HarmonicChoice2 parseHarmonicChoice2(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeHarmonicChoice2(const HarmonicChoice2 &v, mx::xml::Node el);
+void serializeHarmonicChoice2(const HarmonicChoice2 &v, Emitter &out);
 
 } // namespace mx::core

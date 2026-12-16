@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoiceGroup2Group.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,12 +64,12 @@ MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(mx::xml::Node el, mx:
     return out;
 }
 
-void serializeMetronomeChoiceGroup2Group(const MetronomeChoiceGroup2Group &v, mx::xml::Node el)
+void serializeMetronomeChoiceGroup2Group(const MetronomeChoiceGroup2Group &v, Emitter &out)
 {
-    writeTextElement(el, "metronome-relation", v.metronomeRelation());
+    writeTextElement(out, "metronome-relation", v.metronomeRelation());
     for (const auto &item : v.metronomeNote())
     {
-        serializeMetronomeNote(item, el, "metronome-note");
+        serializeMetronomeNote(item, out, "metronome-note");
     }
 }
 

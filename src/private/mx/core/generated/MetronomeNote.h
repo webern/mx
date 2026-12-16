@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The metronome-note type defines the appearance of a note within a metric relationship mark.
@@ -56,8 +57,8 @@ MetronomeNote parseMetronomeNote(mx::xml::Node el, const ParseContext &context);
 
 void parseMetronomeNoteContent(MetronomeNote &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMetronomeNote(const MetronomeNote &v, mx::xml::Node parent, const char *tag);
+void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag);
 
-void serializeMetronomeNoteContent(const MetronomeNote &v, mx::xml::Node el);
+void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out);
 
 } // namespace mx::core

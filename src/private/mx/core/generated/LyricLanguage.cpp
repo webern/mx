@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricLanguage.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -90,25 +91,26 @@ void parseLyricLanguageContent(LyricLanguage &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeLyricLanguage(const LyricLanguage &v, mx::xml::Node parent, const char *tag)
+void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.name())
     {
-        setAttribute(el, "name", *v.name());
+        setAttribute(out, "name", *v.name());
     }
-    setAttribute(el, "xml:lang", v.xmlLang().toString());
-    serializeLyricLanguageContent(v, el);
+    setAttribute(out, "xml:lang", v.xmlLang().toString());
+    serializeLyricLanguageContent(v, out);
+    out.end();
 }
 
-void serializeLyricLanguageContent(const LyricLanguage &v, mx::xml::Node el)
+void serializeLyricLanguageContent(const LyricLanguage &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

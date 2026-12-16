@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Credit.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -151,35 +152,36 @@ void parseCreditContent(Credit &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeCredit(const Credit &v, mx::xml::Node parent, const char *tag)
+void serializeCredit(const Credit &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.page())
     {
-        setAttribute(el, "page", v.page()->toString());
+        setAttribute(out, "page", v.page()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeCreditContent(v, el);
+    serializeCreditContent(v, out);
+    out.end();
 }
 
-void serializeCreditContent(const Credit &v, mx::xml::Node el)
+void serializeCreditContent(const Credit &v, Emitter &out)
 {
     for (const auto &item : v.creditType())
     {
-        writeTextElement(el, "credit-type", item);
+        writeTextElement(out, "credit-type", item);
     }
     for (const auto &item : v.link())
     {
-        serializeLink(item, el, "link");
+        serializeLink(item, out, "link");
     }
     for (const auto &item : v.bookmark())
     {
-        serializeBookmark(item, el, "bookmark");
+        serializeBookmark(item, out, "bookmark");
     }
-    serializeCreditChoice(v.choice(), el);
+    serializeCreditChoice(v.choice(), out);
 }
 
 } // namespace mx::core

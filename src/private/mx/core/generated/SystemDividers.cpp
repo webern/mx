@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemDividers.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -78,16 +79,17 @@ void parseSystemDividersContent(SystemDividers &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeSystemDividers(const SystemDividers &v, mx::xml::Node parent, const char *tag)
+void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeSystemDividersContent(v, el);
+    out.start(tag);
+    serializeSystemDividersContent(v, out);
+    out.end();
 }
 
-void serializeSystemDividersContent(const SystemDividers &v, mx::xml::Node el)
+void serializeSystemDividersContent(const SystemDividers &v, Emitter &out)
 {
-    serializeEmptyPrintObjectStyleAlign(v.leftDivider(), el, "left-divider");
-    serializeEmptyPrintObjectStyleAlign(v.rightDivider(), el, "right-divider");
+    serializeEmptyPrintObjectStyleAlign(v.leftDivider(), out, "left-divider");
+    serializeEmptyPrintObjectStyleAlign(v.rightDivider(), out, "right-divider");
 }
 
 } // namespace mx::core

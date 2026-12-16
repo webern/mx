@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The bass type is used to indicate a bass note in popular music chord symbols, e.g. G/C. It is
@@ -53,8 +54,8 @@ Bass parseBass(mx::xml::Node el, const ParseContext &context);
 
 void parseBassContent(Bass &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBass(const Bass &v, mx::xml::Node parent, const char *tag);
+void serializeBass(const Bass &v, Emitter &out, const char *tag);
 
-void serializeBassContent(const Bass &v, mx::xml::Node el);
+void serializeBassContent(const Bass &v, Emitter &out);
 
 } // namespace mx::core

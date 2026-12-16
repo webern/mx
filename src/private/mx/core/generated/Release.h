@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The release type indicates that a bend is a release rather than a normal bend or pre-bend. The
@@ -37,6 +38,6 @@ class Release : public Empty
 
 Release parseRelease(mx::xml::Node el, const ParseContext &context);
 
-void serializeRelease(const Release &v, mx::xml::Node parent, const char *tag);
+void serializeRelease(const Release &v, Emitter &out, const char *tag);
 
 } // namespace mx::core

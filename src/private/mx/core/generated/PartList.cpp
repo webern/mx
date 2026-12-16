@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartList.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -98,22 +99,23 @@ void parsePartListContent(PartList &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializePartList(const PartList &v, mx::xml::Node parent, const char *tag)
+void serializePartList(const PartList &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePartListContent(v, el);
+    out.start(tag);
+    serializePartListContent(v, out);
+    out.end();
 }
 
-void serializePartListContent(const PartList &v, mx::xml::Node el)
+void serializePartListContent(const PartList &v, Emitter &out)
 {
     for (const auto &item : v.partGroup())
     {
-        serializePartGroup(item, el, "part-group");
+        serializePartGroup(item, out, "part-group");
     }
-    serializeScorePart(v.scorePart(), el, "score-part");
+    serializeScorePart(v.scorePart(), out, "score-part");
     for (const auto &item : v.choice())
     {
-        serializePartListChoice(item, el);
+        serializePartListChoice(item, out);
     }
 }
 

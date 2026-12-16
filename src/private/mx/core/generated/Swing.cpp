@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Swing.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -74,18 +75,19 @@ void parseSwingContent(Swing &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeSwing(const Swing &v, mx::xml::Node parent, const char *tag)
+void serializeSwing(const Swing &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeSwingContent(v, el);
+    out.start(tag);
+    serializeSwingContent(v, out);
+    out.end();
 }
 
-void serializeSwingContent(const Swing &v, mx::xml::Node el)
+void serializeSwingContent(const Swing &v, Emitter &out)
 {
-    serializeSwingChoice(v.choice(), el);
+    serializeSwingChoice(v.choice(), out);
     if (v.swingStyle())
     {
-        writeTextElement(el, "swing-style", *v.swingStyle());
+        writeTextElement(out, "swing-style", *v.swingStyle());
     }
 }
 

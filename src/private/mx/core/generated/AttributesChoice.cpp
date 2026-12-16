@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AttributesChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,20 +56,20 @@ AttributesChoice parseAttributesChoice(mx::xml::Node el, mx::xml::Node &cursor, 
     throwMissingElement(el, "transpose");
 }
 
-void serializeAttributesChoice(const AttributesChoice &v, mx::xml::Node el)
+void serializeAttributesChoice(const AttributesChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case AttributesChoice::Kind::transpose:
         for (const auto &item : v.asTranspose())
         {
-            serializeTranspose(item, el, "transpose");
+            serializeTranspose(item, out, "transpose");
         }
         break;
     case AttributesChoice::Kind::forPart:
         for (const auto &item : v.asForPart())
         {
-            serializeForPart(item, el, "for-part");
+            serializeForPart(item, out, "for-part");
         }
         break;
     }

@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The system-dividers element indicates the presence or absence of system dividers (also known as
@@ -47,8 +48,8 @@ SystemDividers parseSystemDividers(mx::xml::Node el, const ParseContext &context
 
 void parseSystemDividersContent(SystemDividers &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSystemDividers(const SystemDividers &v, mx::xml::Node parent, const char *tag);
+void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag);
 
-void serializeSystemDividersContent(const SystemDividers &v, mx::xml::Node el);
+void serializeSystemDividersContent(const SystemDividers &v, Emitter &out);
 
 } // namespace mx::core

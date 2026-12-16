@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Empty.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -34,16 +35,17 @@ void parseEmptyContent(Empty &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeEmpty(const Empty &v, mx::xml::Node parent, const char *tag)
+void serializeEmpty(const Empty &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeEmptyContent(v, el);
+    out.start(tag);
+    serializeEmptyContent(v, out);
+    out.end();
 }
 
-void serializeEmptyContent(const Empty &v, mx::xml::Node el)
+void serializeEmptyContent(const Empty &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The editorial-voice group supports the common combination of editorial and voice information for
@@ -46,6 +47,6 @@ class EditorialVoiceGroup final
 /// is the enclosing element, for error paths.
 EditorialVoiceGroup parseEditorialVoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, mx::xml::Node el);
+void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out);
 
 } // namespace mx::core

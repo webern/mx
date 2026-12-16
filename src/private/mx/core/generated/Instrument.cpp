@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Instrument.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -60,17 +61,18 @@ void parseInstrumentContent(Instrument &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeInstrument(const Instrument &v, mx::xml::Node parent, const char *tag)
+void serializeInstrument(const Instrument &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeInstrumentContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeInstrumentContent(v, out);
+    out.end();
 }
 
-void serializeInstrumentContent(const Instrument &v, mx::xml::Node el)
+void serializeInstrumentContent(const Instrument &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

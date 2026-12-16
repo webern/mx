@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Elision.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -164,39 +165,40 @@ void parseElisionContent(Elision &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeElision(const Elision &v, mx::xml::Node parent, const char *tag)
+void serializeElision(const Elision &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeElisionContent(v, el);
+    serializeElisionContent(v, out);
+    out.end();
 }
 
-void serializeElisionContent(const Elision &v, mx::xml::Node el)
+void serializeElisionContent(const Elision &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

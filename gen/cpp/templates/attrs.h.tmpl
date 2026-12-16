@@ -31,6 +31,7 @@ class Node;
 namespace {{vars.namespace}}
 {
 
+class Emitter;
 class ParseContext;
 
 {{>attributes_decl}}
@@ -51,8 +52,8 @@ private:
 
 void parse{{ident}}Content({{ident}} &out, mx::xml::Node el, const ParseContext &context);
 
-void serialize{{ident}}(const {{ident}} &v, mx::xml::Node parent, const char *tag);
+void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag);
 
-void serialize{{ident}}Content(const {{ident}} &v, mx::xml::Node el);
+void serialize{{ident}}Content(const {{ident}} &v, Emitter &out);
 
 } // namespace {{vars.namespace}}

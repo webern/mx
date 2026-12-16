@@ -39,6 +39,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -410,6 +411,6 @@ class DirectionTypeChoice final
 /// the enclosing element, for error paths.
 DirectionTypeChoice parseDirectionTypeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeDirectionTypeChoice(const DirectionTypeChoice &v, mx::xml::Node el);
+void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out);
 
 } // namespace mx::core

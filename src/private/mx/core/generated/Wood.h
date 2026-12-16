@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The wood type represents pictograms for wood percussion instruments. The smufl attribute is used
@@ -38,8 +39,8 @@ Wood parseWood(mx::xml::Node el, const ParseContext &context);
 
 void parseWoodContent(Wood &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeWood(const Wood &v, mx::xml::Node parent, const char *tag);
+void serializeWood(const Wood &v, Emitter &out, const char *tag);
 
-void serializeWoodContent(const Wood &v, mx::xml::Node el);
+void serializeWoodContent(const Wood &v, Emitter &out);
 
 } // namespace mx::core

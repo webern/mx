@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ClefGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -66,16 +67,16 @@ ClefGroup parseClefGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseCon
     return out;
 }
 
-void serializeClefGroup(const ClefGroup &v, mx::xml::Node el)
+void serializeClefGroup(const ClefGroup &v, Emitter &out)
 {
-    writeTextElement(el, "sign", v.sign().toString());
+    writeTextElement(out, "sign", v.sign().toString());
     if (v.line())
     {
-        writeTextElement(el, "line", v.line()->toString());
+        writeTextElement(out, "line", v.line()->toString());
     }
     if (v.clefOctaveChange())
     {
-        writeTextElement(el, "clef-octave-change", formatInt(*v.clefOctaveChange()));
+        writeTextElement(out, "clef-octave-change", formatInt(*v.clefOctaveChange()));
     }
 }
 

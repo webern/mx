@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -83,6 +84,6 @@ class TimeChoice final
 /// the enclosing element, for error paths.
 TimeChoice parseTimeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTimeChoice(const TimeChoice &v, mx::xml::Node el);
+void serializeTimeChoice(const TimeChoice &v, Emitter &out);
 
 } // namespace mx::core

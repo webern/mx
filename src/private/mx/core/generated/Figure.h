@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The figure type represents a single figure within a figured-bass element.
@@ -52,8 +53,8 @@ Figure parseFigure(mx::xml::Node el, const ParseContext &context);
 
 void parseFigureContent(Figure &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFigure(const Figure &v, mx::xml::Node parent, const char *tag);
+void serializeFigure(const Figure &v, Emitter &out, const char *tag);
 
-void serializeFigureContent(const Figure &v, mx::xml::Node el);
+void serializeFigureContent(const Figure &v, Emitter &out);
 
 } // namespace mx::core

@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -50,6 +51,6 @@ class SoundGroup final
 /// is the enclosing element, for error paths.
 SoundGroup parseSoundGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeSoundGroup(const SoundGroup &v, mx::xml::Node el);
+void serializeSoundGroup(const SoundGroup &v, Emitter &out);
 
 } // namespace mx::core

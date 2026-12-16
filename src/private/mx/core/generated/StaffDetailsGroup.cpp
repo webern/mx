@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffDetailsGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -56,12 +57,12 @@ StaffDetailsGroup parseStaffDetailsGroup(mx::xml::Node el, mx::xml::Node &cursor
     return out;
 }
 
-void serializeStaffDetailsGroup(const StaffDetailsGroup &v, mx::xml::Node el)
+void serializeStaffDetailsGroup(const StaffDetailsGroup &v, Emitter &out)
 {
-    writeTextElement(el, "staff-lines", v.staffLines().toString());
+    writeTextElement(out, "staff-lines", v.staffLines().toString());
     for (const auto &item : v.lineDetail())
     {
-        serializeLineDetail(item, el, "line-detail");
+        serializeLineDetail(item, out, "line-detail");
     }
 }
 

@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -51,6 +52,6 @@ class LyricTextGroup final
 /// is the enclosing element, for error paths.
 LyricTextGroup parseLyricTextGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeLyricTextGroup(const LyricTextGroup &v, mx::xml::Node el);
+void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out);
 
 } // namespace mx::core

@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -273,6 +274,6 @@ class OrnamentsGroupChoice final
 /// the enclosing element, for error paths.
 OrnamentsGroupChoice parseOrnamentsGroupChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeOrnamentsGroupChoice(const OrnamentsGroupChoice &v, mx::xml::Node el);
+void serializeOrnamentsGroupChoice(const OrnamentsGroupChoice &v, Emitter &out);
 
 } // namespace mx::core

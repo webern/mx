@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The for-part type is used in a concert score to indicate the transposition for a transposed part
@@ -55,8 +56,8 @@ ForPart parseForPart(mx::xml::Node el, const ParseContext &context);
 
 void parseForPartContent(ForPart &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeForPart(const ForPart &v, mx::xml::Node parent, const char *tag);
+void serializeForPart(const ForPart &v, Emitter &out, const char *tag);
 
-void serializeForPartContent(const ForPart &v, mx::xml::Node el);
+void serializeForPartContent(const ForPart &v, Emitter &out);
 
 } // namespace mx::core

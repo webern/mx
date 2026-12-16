@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Rest.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -71,21 +72,22 @@ void parseRestContent(Rest &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeRest(const Rest &v, mx::xml::Node parent, const char *tag)
+void serializeRest(const Rest &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.measure())
     {
-        setAttribute(el, "measure", v.measure()->toString());
+        setAttribute(out, "measure", v.measure()->toString());
     }
-    serializeRestContent(v, el);
+    serializeRestContent(v, out);
+    out.end();
 }
 
-void serializeRestContent(const Rest &v, mx::xml::Node el)
+void serializeRestContent(const Rest &v, Emitter &out)
 {
     if (v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), el);
+        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
     }
 }
 

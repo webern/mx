@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The notehead-text type represents text that is displayed inside a notehead, as is done in some
@@ -43,8 +44,8 @@ NoteheadText parseNoteheadText(mx::xml::Node el, const ParseContext &context);
 
 void parseNoteheadTextContent(NoteheadText &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNoteheadText(const NoteheadText &v, mx::xml::Node parent, const char *tag);
+void serializeNoteheadText(const NoteheadText &v, Emitter &out, const char *tag);
 
-void serializeNoteheadTextContent(const NoteheadText &v, mx::xml::Node el);
+void serializeNoteheadTextContent(const NoteheadText &v, Emitter &out);
 
 } // namespace mx::core

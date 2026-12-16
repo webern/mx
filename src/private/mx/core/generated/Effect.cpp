@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Effect.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseEffectContent(Effect &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeEffect(const Effect &v, mx::xml::Node parent, const char *tag)
+void serializeEffect(const Effect &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeEffectContent(v, el);
+    serializeEffectContent(v, out);
+    out.end();
 }
 
-void serializeEffectContent(const Effect &v, mx::xml::Node el)
+void serializeEffectContent(const Effect &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

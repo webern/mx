@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -43,8 +44,8 @@ TimewisePart parseTimewisePart(mx::xml::Node el, const ParseContext &context);
 
 void parseTimewisePartContent(TimewisePart &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTimewisePart(const TimewisePart &v, mx::xml::Node parent, const char *tag);
+void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag);
 
-void serializeTimewisePartContent(const TimewisePart &v, mx::xml::Node el);
+void serializeTimewisePartContent(const TimewisePart &v, Emitter &out);
 
 } // namespace mx::core

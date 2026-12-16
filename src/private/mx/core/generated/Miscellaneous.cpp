@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Miscellaneous.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -60,17 +61,18 @@ void parseMiscellaneousContent(Miscellaneous &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeMiscellaneous(const Miscellaneous &v, mx::xml::Node parent, const char *tag)
+void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeMiscellaneousContent(v, el);
+    out.start(tag);
+    serializeMiscellaneousContent(v, out);
+    out.end();
 }
 
-void serializeMiscellaneousContent(const Miscellaneous &v, mx::xml::Node el)
+void serializeMiscellaneousContent(const Miscellaneous &v, Emitter &out)
 {
     for (const auto &item : v.miscellaneousField())
     {
-        serializeMiscellaneousField(item, el, "miscellaneous-field");
+        serializeMiscellaneousField(item, out, "miscellaneous-field");
     }
 }
 

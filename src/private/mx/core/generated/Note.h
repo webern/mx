@@ -48,6 +48,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class NoteAttr : std::uint32_t;
@@ -186,8 +187,8 @@ Note parseNote(mx::xml::Node el, const ParseContext &context);
 
 void parseNoteContent(Note &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNote(const Note &v, mx::xml::Node parent, const char *tag);
+void serializeNote(const Note &v, Emitter &out, const char *tag);
 
-void serializeNoteContent(const Note &v, mx::xml::Node el);
+void serializeNoteContent(const Note &v, Emitter &out);
 
 } // namespace mx::core

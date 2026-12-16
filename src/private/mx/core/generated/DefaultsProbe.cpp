@@ -2,6 +2,8 @@
 
 #include "mx/core/generated/DefaultsProbe.h"
 
+#include "mx/core/Emitter.h"
+#include "mx/core/Error.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/Accidental.h"
@@ -312,1857 +314,1580 @@
 #include "mx/core/generated/Wood.h"
 #include "mx/core/generated/Work.h"
 
+#include <sstream>
+
 namespace mx::core
 {
 
 void roundTripDefaults()
 {
-    {
+    // Runs a serializer and loads the text it wrote into a tree, which is what
+    // the parsers read.
+    const auto reload = [](const auto &write) {
+        std::ostringstream text;
+        Emitter out{text, SerializeOptions{}, DiagnosticHandler{}};
+        write(out);
+        out.finish();
         mx::xml::Document doc;
-        serializeAccidental(Accidental{}, doc.root(), "probe");
+        if (!doc.loadString(text.str()))
+        {
+            throw ParseError{Error{ErrorCode::invalidDocument, "/", "a default value did not serialize as XML"}};
+        }
+        return doc;
+    };
+
+    // A complex type writes its own element. A group only writes children, so
+    // it needs an element to write them into.
+    const auto writeElement = [&reload]<typename T>(void (*serialize)(const T &, Emitter &, const char *)) {
+        return reload([serialize](Emitter &out) { serialize(T{}, out, "probe"); });
+    };
+    const auto writeGroup = [&reload]<typename T>(void (*serialize)(const T &, Emitter &)) {
+        return reload([serialize](Emitter &out) {
+            out.start("probe");
+            serialize(T{}, out);
+            out.end();
+        });
+    };
+
+    {
+        const mx::xml::Document doc = writeElement(serializeAccidental);
         parseAccidental(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAccidentalMark(AccidentalMark{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAccidentalMark);
         parseAccidentalMark(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAccidentalText(AccidentalText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAccidentalText);
         parseAccidentalText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAccord(Accord{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAccord);
         parseAccord(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmpty(Empty{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmpty);
         parseEmpty(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAccordionRegistration(AccordionRegistration{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAccordionRegistration);
         parseAccordionRegistration(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDistance(Distance{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDistance);
         parseDistance(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGlyph(Glyph{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGlyph);
         parseGlyph(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLineWidth(LineWidth{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLineWidth);
         parseLineWidth(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNoteSize(NoteSize{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNoteSize);
         parseNoteSize(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherAppearance(OtherAppearance{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherAppearance);
         parseOtherAppearance(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAppearance(Appearance{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAppearance);
         parseAppearance(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeArpeggiate(Arpeggiate{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeArpeggiate);
         parseArpeggiate(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeArrow(Arrow{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeArrow);
         parseArrow(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBreathMark(BreathMark{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBreathMark);
         parseBreathMark(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeCaesura(Caesura{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeCaesura);
         parseCaesura(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyLine(EmptyLine{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyLine);
         parseEmptyLine(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyPlacement(EmptyPlacement{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyPlacement);
         parseEmptyPlacement(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherPlacementText(OtherPlacementText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherPlacementText);
         parseOtherPlacementText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStrongAccent(StrongAccent{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStrongAccent);
         parseStrongAccent(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeArticulations(Articulations{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeArticulations);
         parseArticulations(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAssess(Assess{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAssess);
         parseAssess(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeClef(Clef{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeClef);
         parseClef(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDirective(Directive{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDirective);
         parseDirective(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartClef(PartClef{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartClef);
         parsePartClef(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDouble(Double{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDouble);
         parseDouble(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartTranspose(PartTranspose{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartTranspose);
         parsePartTranspose(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeForPart(ForPart{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeForPart);
         parseForPart(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFormattedText(FormattedText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFormattedText);
         parseFormattedText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeCancel(Cancel{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeCancel);
         parseCancel(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeKeyAccidental(KeyAccidental{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeKeyAccidental);
         parseKeyAccidental(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeKeyOctave(KeyOctave{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeKeyOctave);
         parseKeyOctave(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeKey(Key{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeKey);
         parseKey(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLevel(Level{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLevel);
         parseLevel(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBeatRepeat(BeatRepeat{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBeatRepeat);
         parseBeatRepeat(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMeasureRepeat(MeasureRepeat{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMeasureRepeat);
         parseMeasureRepeat(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMultipleRest(MultipleRest{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMultipleRest);
         parseMultipleRest(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSlash(Slash{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSlash);
         parseSlash(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMeasureStyle(MeasureStyle{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMeasureStyle);
         parseMeasureStyle(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartSymbol(PartSymbol{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartSymbol);
         parsePartSymbol(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLineDetail(LineDetail{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLineDetail);
         parseLineDetail(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStaffSize(StaffSize{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStaffSize);
         parseStaffSize(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStaffTuning(StaffTuning{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStaffTuning);
         parseStaffTuning(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStaffDetails(StaffDetails{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStaffDetails);
         parseStaffDetails(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeInterchangeable(Interchangeable{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeInterchangeable);
         parseInterchangeable(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTime(Time{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTime);
         parseTime(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTranspose(Transpose{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTranspose);
         parseTranspose(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeAttributes(Attributes{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeAttributes);
         parseAttributes(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBackup(Backup{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBackup);
         parseBackup(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBarStyleColor(BarStyleColor{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBarStyleColor);
         parseBarStyleColor(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeCoda(Coda{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeCoda);
         parseCoda(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEnding(Ending{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEnding);
         parseEnding(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFermata(Fermata{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFermata);
         parseFermata(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeRepeat(Repeat{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeRepeat);
         parseRepeat(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSegno(Segno{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSegno);
         parseSegno(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeWavyLine(WavyLine{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeWavyLine);
         parseWavyLine(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBarline(Barline{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBarline);
         parseBarline(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBarre(Barre{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBarre);
         parseBarre(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBassStep(BassStep{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBassStep);
         parseBassStep(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarmonyAlter(HarmonyAlter{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarmonyAlter);
         parseHarmonyAlter(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStyleText(StyleText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStyleText);
         parseStyleText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBass(Bass{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBass);
         parseBass(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBeam(Beam{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBeam);
         parseBeam(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBeatUnitTied(BeatUnitTied{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBeatUnitTied);
         parseBeatUnitTied(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBeater(Beater{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBeater);
         parseBeater(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePlacementText(PlacementText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePlacementText);
         parsePlacementText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeRelease(Release{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeRelease);
         parseRelease(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBend(Bend{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBend);
         parseBend(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBookmark(Bookmark{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBookmark);
         parseBookmark(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeBracket(Bracket{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeBracket);
         parseBracket(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFormattedSymbolID(FormattedSymbolID{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFormattedSymbolID);
         parseFormattedSymbolID(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFormattedTextID(FormattedTextID{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFormattedTextID);
         parseFormattedTextID(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeImage(Image{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeImage);
         parseImage(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLink(Link{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLink);
         parseLink(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeCredit(Credit{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeCredit);
         parseCredit(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDashes(Dashes{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDashes);
         parseDashes(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyFont(EmptyFont{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyFont);
         parseEmptyFont(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLyricFont(LyricFont{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLyricFont);
         parseLyricFont(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLyricLanguage(LyricLanguage{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLyricLanguage);
         parseLyricLanguage(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePageMargins(PageMargins{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePageMargins);
         parsePageMargins(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePageLayout(PageLayout{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePageLayout);
         parsePageLayout(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScaling(Scaling{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScaling);
         parseScaling(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStaffLayout(StaffLayout{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStaffLayout);
         parseStaffLayout(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyPrintObjectStyleAlign(EmptyPrintObjectStyleAlign{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyPrintObjectStyleAlign);
         parseEmptyPrintObjectStyleAlign(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSystemDividers(SystemDividers{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSystemDividers);
         parseSystemDividers(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSystemMargins(SystemMargins{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSystemMargins);
         parseSystemMargins(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSystemLayout(SystemLayout{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSystemLayout);
         parseSystemLayout(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDefaults(Defaults{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDefaults);
         parseDefaults(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDegreeAlter(DegreeAlter{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDegreeAlter);
         parseDegreeAlter(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDegreeType(DegreeType{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDegreeType);
         parseDegreeType(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDegreeValue(DegreeValue{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDegreeValue);
         parseDegreeValue(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDegree(Degree{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDegree);
         parseDegree(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherText(OtherText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherText);
         parseOtherText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDynamics(Dynamics{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDynamics);
         parseDynamics(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyPrintStyleAlignID(EmptyPrintStyleAlignID{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyPrintStyleAlignID);
         parseEmptyPrintStyleAlignID(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePedalTuning(PedalTuning{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePedalTuning);
         parsePedalTuning(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarpPedals(HarpPedals{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarpPedals);
         parseHarpPedals(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetronomeBeam(MetronomeBeam{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetronomeBeam);
         parseMetronomeBeam(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetronomeTied(MetronomeTied{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetronomeTied);
         parseMetronomeTied(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTimeModification(TimeModification{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTimeModification);
         parseTimeModification(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetronomeTuplet(MetronomeTuplet{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetronomeTuplet);
         parseMetronomeTuplet(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetronomeNote(MetronomeNote{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetronomeNote);
         parseMetronomeNote(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePerMinute(PerMinute{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePerMinute);
         parsePerMinute(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetronome(Metronome{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetronome);
         parseMetronome(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOctaveShift(OctaveShift{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOctaveShift);
         parseOctaveShift(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherDirection(OtherDirection{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherDirection);
         parseOtherDirection(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePedal(Pedal{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePedal);
         parsePedal(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEffect(Effect{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEffect);
         parseEffect(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGlass(Glass{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGlass);
         parseGlass(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMembrane(Membrane{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMembrane);
         parseMembrane(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMetal(Metal{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMetal);
         parseMetal(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePitched(Pitched{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePitched);
         parsePitched(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStick(Stick{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStick);
         parseStick(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTimpani(Timpani{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTimpani);
         parseTimpani(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeWood(Wood{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeWood);
         parseWood(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePercussion(Percussion{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePercussion);
         parsePercussion(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePrincipalVoice(PrincipalVoice{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePrincipalVoice);
         parsePrincipalVoice(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScordatura(Scordatura{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScordatura);
         parseScordatura(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStaffDivide(StaffDivide{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStaffDivide);
         parseStaffDivide(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStringMute(StringMute{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStringMute);
         parseStringMute(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeWedge(Wedge{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeWedge);
         parseWedge(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDirectionType(DirectionType{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDirectionType);
         parseDirectionType(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOffset(Offset{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOffset);
         parseOffset(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherListening(OtherListening{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherListening);
         parseOtherListening(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSync(Sync{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSync);
         parseSync(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeListening(Listening{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeListening);
         parseListening(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeVirtualInstrument(VirtualInstrument{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeVirtualInstrument);
         parseVirtualInstrument(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeInstrumentChange(InstrumentChange{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeInstrumentChange);
         parseInstrumentChange(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMIDIDevice(MIDIDevice{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMIDIDevice);
         parseMIDIDevice(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMIDIInstrument(MIDIInstrument{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMIDIInstrument);
         parseMIDIInstrument(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherPlay(OtherPlay{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherPlay);
         parseOtherPlay(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePlay(Play{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePlay);
         parsePlay(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSwing(Swing{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSwing);
         parseSwing(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSound(Sound{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSound);
         parseSound(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeDirection(Direction{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeDirection);
         parseDirection(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeElision(Elision{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeElision);
         parseElision(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyPlacementSmufl(EmptyPlacementSmufl{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyPlacementSmufl);
         parseEmptyPlacementSmufl(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEmptyTrillSound(EmptyTrillSound{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEmptyTrillSound);
         parseEmptyTrillSound(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSupports(Supports{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSupports);
         parseSupports(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTypedText(TypedText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTypedText);
         parseTypedText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeEncoding(Encoding{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeEncoding);
         parseEncoding(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeExtend(Extend{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeExtend);
         parseExtend(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFeature(Feature{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFeature);
         parseFeature(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFigure(Figure{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFigure);
         parseFigure(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFiguredBass(FiguredBass{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFiguredBass);
         parseFiguredBass(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFingering(Fingering{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFingering);
         parseFingering(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFirstFret(FirstFret{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFirstFret);
         parseFirstFret(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeForward(Forward{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeForward);
         parseForward(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFret(Fret{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFret);
         parseFret(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeString(String{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeString);
         parseString(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFrameNote(FrameNote{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFrameNote);
         parseFrameNote(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeFrame(Frame{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeFrame);
         parseFrame(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGlissando(Glissando{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGlissando);
         parseGlissando(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGrace(Grace{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGrace);
         parseGrace(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGroupBarline(GroupBarline{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGroupBarline);
         parseGroupBarline(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGroupName(GroupName{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGroupName);
         parseGroupName(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGroupSymbol(GroupSymbol{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGroupSymbol);
         parseGroupSymbol(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeGrouping(Grouping{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeGrouping);
         parseGrouping(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHammerOnPullOff(HammerOnPullOff{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHammerOnPullOff);
         parseHammerOnPullOff(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHandbell(Handbell{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHandbell);
         parseHandbell(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarmonClosed(HarmonClosed{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarmonClosed);
         parseHarmonClosed(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarmonMute(HarmonMute{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarmonMute);
         parseHarmonMute(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarmonic(Harmonic{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarmonic);
         parseHarmonic(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeInversion(Inversion{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeInversion);
         parseInversion(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeKind(Kind{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeKind);
         parseKind(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNumeralKey(NumeralKey{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNumeralKey);
         parseNumeralKey(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNumeralRoot(NumeralRoot{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNumeralRoot);
         parseNumeralRoot(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNumeral(Numeral{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNumeral);
         parseNumeral(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeRootStep(RootStep{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeRootStep);
         parseRootStep(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeRoot(Root{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeRoot);
         parseRoot(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHarmony(Harmony{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHarmony);
         parseHarmony(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHeelToe(HeelToe{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHeelToe);
         parseHeelToe(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHoleClosed(HoleClosed{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHoleClosed);
         parseHoleClosed(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHole(Hole{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHole);
         parseHole(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeHorizontalTurn(HorizontalTurn{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeHorizontalTurn);
         parseHorizontalTurn(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMiscellaneousField(MiscellaneousField{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMiscellaneousField);
         parseMiscellaneousField(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMiscellaneous(Miscellaneous{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMiscellaneous);
         parseMiscellaneous(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeIdentification(Identification{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeIdentification);
         parseIdentification(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeInstrument(Instrument{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeInstrument);
         parseInstrument(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeInstrumentLink(InstrumentLink{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeInstrumentLink);
         parseInstrumentLink(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeWait(Wait{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeWait);
         parseWait(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeListen(Listen{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeListen);
         parseListen(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTextElementData(TextElementData{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTextElementData);
         parseTextElementData(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeLyric(Lyric{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeLyric);
         parseLyric(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMeasureLayout(MeasureLayout{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMeasureLayout);
         parseMeasureLayout(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMeasureNumbering(MeasureNumbering{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMeasureNumbering);
         parseMeasureNumbering(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeMordent(Mordent{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeMordent);
         parseMordent(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNameDisplay(NameDisplay{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNameDisplay);
         parseNameDisplay(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNonArpeggiate(NonArpeggiate{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNonArpeggiate);
         parseNonArpeggiate(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTremolo(Tremolo{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTremolo);
         parseTremolo(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOrnaments(Ornaments{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOrnaments);
         parseOrnaments(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOtherNotation(OtherNotation{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOtherNotation);
         parseOtherNotation(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSlide(Slide{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSlide);
         parseSlide(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeSlur(Slur{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeSlur);
         parseSlur(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTap(Tap{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTap);
         parseTap(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTechnical(Technical{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTechnical);
         parseTechnical(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTied(Tied{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTied);
         parseTied(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTupletDot(TupletDot{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTupletDot);
         parseTupletDot(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTupletNumber(TupletNumber{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTupletNumber);
         parseTupletNumber(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTupletType(TupletType{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTupletType);
         parseTupletType(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTupletPortion(TupletPortion{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTupletPortion);
         parseTupletPortion(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTuplet(Tuplet{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTuplet);
         parseTuplet(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNotations(Notations{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNotations);
         parseNotations(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNoteType(NoteType{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNoteType);
         parseNoteType(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNotehead(Notehead{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNotehead);
         parseNotehead(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNoteheadText(NoteheadText{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNoteheadText);
         parseNoteheadText(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePitch(Pitch{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePitch);
         parsePitch(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeRest(Rest{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeRest);
         parseRest(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeStem(Stem{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeStem);
         parseStem(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTie(Tie{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTie);
         parseTie(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeUnpitched(Unpitched{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeUnpitched);
         parseUnpitched(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeNote(Note{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeNote);
         parseNote(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeOpus(Opus{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeOpus);
         parseOpus(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartGroup(PartGroup{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartGroup);
         parsePartGroup(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartLink(PartLink{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartLink);
         parsePartLink(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartName(PartName{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartName);
         parsePartName(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePlayer(Player{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePlayer);
         parsePlayer(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScoreInstrument(ScoreInstrument{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScoreInstrument);
         parseScoreInstrument(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScorePart(ScorePart{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScorePart);
         parseScorePart(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartList(PartList{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartList);
         parsePartList(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePrint(Print{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePrint);
         parsePrint(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartwiseMeasure(PartwiseMeasure{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartwiseMeasure);
         parsePartwiseMeasure(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializePartwisePart(PartwisePart{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializePartwisePart);
         parsePartwisePart(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeWork(Work{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeWork);
         parseWork(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScorePartwise(ScorePartwise{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScorePartwise);
         parseScorePartwise(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTimewisePart(TimewisePart{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTimewisePart);
         parseTimewisePart(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeTimewiseMeasure(TimewiseMeasure{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeTimewiseMeasure);
         parseTimewiseMeasure(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        serializeScoreTimewise(ScoreTimewise{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serializeScoreTimewise);
         parseScoreTimewise(doc.documentElement(), ParseContext{});
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTuningGroup(TuningGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTuningGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTuningGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeClefGroup(ClefGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeClefGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseClefGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTransposeGroup(TransposeGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTransposeGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTransposeGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTraditionalKeyGroup(TraditionalKeyGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTraditionalKeyGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTraditionalKeyGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNonTraditionalKeyGroup(NonTraditionalKeyGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNonTraditionalKeyGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNonTraditionalKeyGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeSlashGroup(SlashGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeSlashGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseSlashGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTimeSignatureGroup(TimeSignatureGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTimeSignatureGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTimeSignatureGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeEditorialGroup(EditorialGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeEditorialGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseEditorialGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeBeatUnitGroup(BeatUnitGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeBeatUnitGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseBeatUnitGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeAllMarginsGroup(AllMarginsGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeAllMarginsGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseAllMarginsGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeLeftRightMarginsGroup(LeftRightMarginsGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeLeftRightMarginsGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseLeftRightMarginsGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeLayoutGroup(LayoutGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeLayoutGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseLayoutGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeVirtualInstrumentDataGroup(VirtualInstrumentDataGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeVirtualInstrumentDataGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseVirtualInstrumentDataGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeEditorialVoiceDirectionGroup(EditorialVoiceDirectionGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeEditorialVoiceDirectionGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseEditorialVoiceDirectionGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeEditorialVoiceGroup(EditorialVoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeEditorialVoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseEditorialVoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeHarmonyChordGroup(HarmonyChordGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeHarmonyChordGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseHarmonyChordGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeDisplayStepOctaveGroup(DisplayStepOctaveGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeDisplayStepOctaveGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseDisplayStepOctaveGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeFullNoteGroup(FullNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeFullNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseFullNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMusicDataChoice(MusicDataChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMusicDataChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMusicDataChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeScoreHeaderGroup(ScoreHeaderGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeScoreHeaderGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseScoreHeaderGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeArrowChoice(ArrowChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeArrowChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseArrowChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeArrowChoiceGroup(ArrowChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeArrowChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseArrowChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeArticulationsChoice(ArticulationsChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeArticulationsChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseArticulationsChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeKeyChoice(KeyChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeKeyChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseKeyChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeSlashGroupGroup(SlashGroupGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeSlashGroupGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseSlashGroupGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMeasureStyleChoice(MeasureStyleChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMeasureStyleChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMeasureStyleChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeStaffDetailsGroup(StaffDetailsGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeStaffDetailsGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseStaffDetailsGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTimeChoice(TimeChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTimeChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTimeChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTimeChoiceGroup(TimeChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTimeChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTimeChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeAttributesChoice(AttributesChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeAttributesChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseAttributesChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeBendChoice(BendChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeBendChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseBendChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCreditChoice(CreditChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCreditChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCreditChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCreditChoiceGroup(CreditChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCreditChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCreditChoiceGroupChoice(CreditChoiceGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCreditChoiceGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCreditChoiceGroupGroup(CreditChoiceGroupGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCreditChoiceGroupGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCreditChoiceGroupGroupChoice(CreditChoiceGroupGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCreditChoiceGroupGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCreditChoiceGroupGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializePageLayoutGroup(PageLayoutGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializePageLayoutGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parsePageLayoutGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeDynamicsChoice(DynamicsChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeDynamicsChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseDynamicsChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTimeModificationGroup(TimeModificationGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTimeModificationGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTimeModificationGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoice(MetronomeChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoiceGroup(MetronomeChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoiceGroupChoice(MetronomeChoiceGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoiceGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoiceGroupChoiceGroup(MetronomeChoiceGroupChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroupChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoiceGroupChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoiceGroup2(MetronomeChoiceGroup2{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup2);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoiceGroup2(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeMetronomeChoiceGroup2Group(MetronomeChoiceGroup2Group{}, el);
+        const mx::xml::Document doc = writeGroup(serializeMetronomeChoiceGroup2Group);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseMetronomeChoiceGroup2Group(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializePercussionChoice(PercussionChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializePercussionChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parsePercussionChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeDirectionTypeChoice(DirectionTypeChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeDirectionTypeChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseDirectionTypeChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeDirectionTypeChoiceChoice(DirectionTypeChoiceChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeDirectionTypeChoiceChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseDirectionTypeChoiceChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeListeningChoice(ListeningChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeListeningChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseListeningChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeVirtualInstrumentDataGroupChoice(VirtualInstrumentDataGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeVirtualInstrumentDataGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseVirtualInstrumentDataGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializePlayChoice(PlayChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializePlayChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parsePlayChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeSwingChoice(SwingChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeSwingChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseSwingChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeSwingChoiceGroup(SwingChoiceGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeSwingChoiceGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseSwingChoiceGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeSoundGroup(SoundGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeSoundGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseSoundGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeEncodingChoice(EncodingChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeEncodingChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseEncodingChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeHarmonicChoice(HarmonicChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeHarmonicChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseHarmonicChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeHarmonicChoice2(HarmonicChoice2{}, el);
+        const mx::xml::Document doc = writeGroup(serializeHarmonicChoice2);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseHarmonicChoice2(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeHarmonyChordGroupChoice(HarmonyChordGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeHarmonyChordGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseHarmonyChordGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeListenChoice(ListenChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeListenChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseListenChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeLyricChoice(LyricChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeLyricChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseLyricChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeLyricTextGroup(LyricTextGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeLyricTextGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseLyricTextGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeLyricSyllableGroup(LyricSyllableGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeLyricSyllableGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseLyricSyllableGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeElisionSyllabicGroup(ElisionSyllabicGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeElisionSyllabicGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseElisionSyllabicGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNameDisplayChoice(NameDisplayChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNameDisplayChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNameDisplayChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeOrnamentsGroup(OrnamentsGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeOrnamentsGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseOrnamentsGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeOrnamentsGroupChoice(OrnamentsGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeOrnamentsGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseOrnamentsGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeTechnicalChoice(TechnicalChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeTechnicalChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseTechnicalChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNotationsChoice(NotationsChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNotationsChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNotationsChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNoteheadTextChoice(NoteheadTextChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNoteheadTextChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNoteheadTextChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNoteChoice(NoteChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNoteChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNoteChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeGraceNoteGroup(GraceNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeGraceNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseGraceNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeGraceNoteChoice(GraceNoteChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeGraceNoteChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseGraceNoteChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeGraceNormalNoteGroup(GraceNormalNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeGraceNormalNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseGraceNormalNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeFullNoteGroupChoice(FullNoteGroupChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializeFullNoteGroupChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseFullNoteGroupChoice(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeGraceCueNoteGroup(GraceCueNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeGraceCueNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseGraceCueNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeCueNoteGroup(CueNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeCueNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseCueNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeNormalNoteGroup(NormalNoteGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeNormalNoteGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseNormalNoteGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializeScorePartMIDIGroup(ScorePartMIDIGroup{}, el);
+        const mx::xml::Document doc = writeGroup(serializeScorePartMIDIGroup);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parseScorePartMIDIGroup(el, cursor, ParseContext{});
         }
     }
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serializePartListChoice(PartListChoice{}, el);
+        const mx::xml::Document doc = writeGroup(serializePartListChoice);
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parsePartListChoice(el, cursor, ParseContext{});

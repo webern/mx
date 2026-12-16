@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SwingChoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -70,13 +71,13 @@ SwingChoiceGroup parseSwingChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, 
     return out;
 }
 
-void serializeSwingChoiceGroup(const SwingChoiceGroup &v, mx::xml::Node el)
+void serializeSwingChoiceGroup(const SwingChoiceGroup &v, Emitter &out)
 {
-    writeTextElement(el, "first", v.first().toString());
-    writeTextElement(el, "second", v.second().toString());
+    writeTextElement(out, "first", v.first().toString());
+    writeTextElement(out, "second", v.second().toString());
     if (v.swingType())
     {
-        writeTextElement(el, "swing-type", v.swingType()->toString());
+        writeTextElement(out, "swing-type", v.swingType()->toString());
     }
 }
 

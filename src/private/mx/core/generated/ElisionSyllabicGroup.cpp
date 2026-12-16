@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ElisionSyllabicGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -51,12 +52,12 @@ ElisionSyllabicGroup parseElisionSyllabicGroup(mx::xml::Node el, mx::xml::Node &
     return out;
 }
 
-void serializeElisionSyllabicGroup(const ElisionSyllabicGroup &v, mx::xml::Node el)
+void serializeElisionSyllabicGroup(const ElisionSyllabicGroup &v, Emitter &out)
 {
-    serializeElision(v.elision(), el, "elision");
+    serializeElision(v.elision(), out, "elision");
     if (v.syllabic())
     {
-        writeTextElement(el, "syllabic", v.syllabic()->toString());
+        writeTextElement(out, "syllabic", v.syllabic()->toString());
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HeelToe.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -84,54 +85,55 @@ HeelToe parseHeelToe(mx::xml::Node el, const ParseContext &context)
     return out;
 }
 
-void serializeHeelToe(const HeelToe &v, mx::xml::Node parent, const char *tag)
+void serializeHeelToe(const HeelToe &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.substitution())
     {
-        setAttribute(el, "substitution", v.substitution()->toString());
+        setAttribute(out, "substitution", v.substitution()->toString());
     }
-    serializeEmptyPlacementContent(v, el);
+    serializeEmptyPlacementContent(v, out);
+    out.end();
 }
 
 } // namespace mx::core

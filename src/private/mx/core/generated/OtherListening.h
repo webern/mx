@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The other-listening type represents other types of listening control and interaction. The
@@ -47,8 +48,8 @@ OtherListening parseOtherListening(mx::xml::Node el, const ParseContext &context
 
 void parseOtherListeningContent(OtherListening &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherListening(const OtherListening &v, mx::xml::Node parent, const char *tag);
+void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag);
 
-void serializeOtherListeningContent(const OtherListening &v, mx::xml::Node el);
+void serializeOtherListeningContent(const OtherListening &v, Emitter &out);
 
 } // namespace mx::core

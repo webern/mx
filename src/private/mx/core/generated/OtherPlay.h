@@ -13,6 +13,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The other-play element represents other types of playback. The required type attribute indicates
@@ -35,8 +36,8 @@ OtherPlay parseOtherPlay(mx::xml::Node el, const ParseContext &context);
 
 void parseOtherPlayContent(OtherPlay &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherPlay(const OtherPlay &v, mx::xml::Node parent, const char *tag);
+void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag);
 
-void serializeOtherPlayContent(const OtherPlay &v, mx::xml::Node el);
+void serializeOtherPlayContent(const OtherPlay &v, Emitter &out);
 
 } // namespace mx::core

@@ -10,6 +10,7 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/ParseContext.h"
@@ -38,20 +39,19 @@
 
 using namespace mx::core;
 
-namespace
+// Returns the XML text of a pitch, without indentation or line breaks.
+inline std::string shapeTestToXml(const Pitch &p)
 {
-
-// Serialize through a scratch document and return the XML text, compact.
-std::string toXml(const Pitch &p)
-{
-    mx::xml::Document doc;
-    serializePitch(p, doc.root(), "pitch");
-    std::ostringstream out;
-    doc.save(out, "", mx::xml::SaveFlags::raw | mx::xml::SaveFlags::noDeclaration);
-    return out.str();
+    SerializeOptions options;
+    options.write.flags = mx::xml::SaveFlags::raw;
+    std::ostringstream text;
+    Emitter out{text, options, DiagnosticHandler{}};
+    serializePitch(p, out, "pitch");
+    CHECK(out.finish());
+    return text.str();
 }
 
-ErrorCode parsePitchExpectingError(const char *xml)
+inline ErrorCode shapeTestParsePitchExpectingError(const char *xml)
 {
     mx::xml::Document doc;
     CHECK(doc.loadString(xml));
@@ -66,8 +66,6 @@ ErrorCode parsePitchExpectingError(const char *xml)
     FAIL("expected a ParseError");
     return ErrorCode::invalidDocument;
 }
-
-} // namespace
 
 // One optional attribute of a generated class: its getter, its setter, and a
 // value that is not the default one.
@@ -185,13 +183,13 @@ TEST(SequenceOrderIsStructural, Shapes)
     p.setOctave(Octave{4});
     p.setAlter(Semitones{Decimal{1.0}});
     p.setStep(Step::c());
-    CHECK_EQUAL(std::string{"<pitch><step>C</step><alter>1</alter><octave>4</octave></pitch>"}, toXml(p));
+    CHECK_EQUAL(std::string{"<pitch><step>C</step><alter>1</alter><octave>4</octave></pitch>"}, shapeTestToXml(p));
 }
 
 TEST(DefaultConstructionIsValid, Shapes)
 {
     // The natural zero serializes schema-valid content recursively.
-    CHECK_EQUAL(std::string{"<pitch><step>A</step><octave>0</octave></pitch>"}, toXml(Pitch{}));
+    CHECK_EQUAL(std::string{"<pitch><step>A</step><octave>0</octave></pitch>"}, shapeTestToXml(Pitch{}));
 }
 
 TEST(OneOrMoreAddConsumesDefaultPlaceholder, Shapes)
@@ -303,17 +301,18 @@ TEST(MisplacedFirstElementMessage, Shapes)
 TEST(StrictStructureParse, Shapes)
 {
     // Wrong sequence order: known name in the wrong position.
-    CHECK(parsePitchExpectingError("<pitch><octave>4</octave><step>C</step></pitch>") == ErrorCode::wrongElementOrder);
+    CHECK(shapeTestParsePitchExpectingError("<pitch><octave>4</octave><step>C</step></pitch>") ==
+          ErrorCode::wrongElementOrder);
     // Unknown element and attribute names are errors, never data.
-    CHECK(parsePitchExpectingError("<pitch><step>C</step><octave>4</octave><banana/></pitch>") ==
+    CHECK(shapeTestParsePitchExpectingError("<pitch><step>C</step><octave>4</octave><banana/></pitch>") ==
           ErrorCode::unknownElement);
-    CHECK(parsePitchExpectingError("<pitch banana=\"1\"><step>C</step><octave>4</octave></pitch>") ==
+    CHECK(shapeTestParsePitchExpectingError("<pitch banana=\"1\"><step>C</step><octave>4</octave></pitch>") ==
           ErrorCode::unknownAttribute);
     // Missing required child (octave alone: step truly absent).
-    CHECK(parsePitchExpectingError("<pitch><octave>4</octave></pitch>") == ErrorCode::missingRequiredElement);
-    CHECK(parsePitchExpectingError("<pitch></pitch>") == ErrorCode::missingRequiredElement);
+    CHECK(shapeTestParsePitchExpectingError("<pitch><octave>4</octave></pitch>") == ErrorCode::missingRequiredElement);
+    CHECK(shapeTestParsePitchExpectingError("<pitch></pitch>") == ErrorCode::missingRequiredElement);
     // Duplicate of a maxOccurs=1 element.
-    CHECK(parsePitchExpectingError("<pitch><step>C</step><step>D</step><octave>4</octave></pitch>") ==
+    CHECK(shapeTestParsePitchExpectingError("<pitch><step>C</step><step>D</step><octave>4</octave></pitch>") ==
           ErrorCode::wrongElementOrder);
     // A round trip of valid input parses cleanly (values lenient).
     mx::xml::Document doc;

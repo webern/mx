@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeTuplet.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -78,19 +79,20 @@ MetronomeTuplet parseMetronomeTuplet(mx::xml::Node el, const ParseContext &conte
     return out;
 }
 
-void serializeMetronomeTuplet(const MetronomeTuplet &v, mx::xml::Node parent, const char *tag)
+void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.bracket())
     {
-        setAttribute(el, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", v.bracket()->toString());
     }
     if (v.showNumber())
     {
-        setAttribute(el, "show-number", v.showNumber()->toString());
+        setAttribute(out, "show-number", v.showNumber()->toString());
     }
-    serializeTimeModificationContent(v, el);
+    serializeTimeModificationContent(v, out);
+    out.end();
 }
 
 } // namespace mx::core

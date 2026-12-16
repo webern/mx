@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Technical.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -97,21 +98,22 @@ void parseTechnicalContent(Technical &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeTechnical(const Technical &v, mx::xml::Node parent, const char *tag)
+void serializeTechnical(const Technical &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeTechnicalContent(v, el);
+    serializeTechnicalContent(v, out);
+    out.end();
 }
 
-void serializeTechnicalContent(const Technical &v, mx::xml::Node el)
+void serializeTechnicalContent(const Technical &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeTechnicalChoice(item, el);
+        serializeTechnicalChoice(item, out);
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FullNoteGroupChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -58,18 +59,18 @@ FullNoteGroupChoice parseFullNoteGroupChoice(mx::xml::Node el, mx::xml::Node &cu
     throwMissingElement(el, "pitch");
 }
 
-void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, mx::xml::Node el)
+void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case FullNoteGroupChoice::Kind::pitch:
-        serializePitch(v.asPitch(), el, "pitch");
+        serializePitch(v.asPitch(), out, "pitch");
         break;
     case FullNoteGroupChoice::Kind::unpitched:
-        serializeUnpitched(v.asUnpitched(), el, "unpitched");
+        serializeUnpitched(v.asUnpitched(), out, "unpitched");
         break;
     case FullNoteGroupChoice::Kind::rest:
-        serializeRest(v.asRest(), el, "rest");
+        serializeRest(v.asRest(), out, "rest");
         break;
     }
 }

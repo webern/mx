@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class AccidentalAttr : std::uint32_t;
@@ -81,8 +82,8 @@ Accidental parseAccidental(mx::xml::Node el, const ParseContext &context);
 
 void parseAccidentalContent(Accidental &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAccidental(const Accidental &v, mx::xml::Node parent, const char *tag);
+void serializeAccidental(const Accidental &v, Emitter &out, const char *tag);
 
-void serializeAccidentalContent(const Accidental &v, mx::xml::Node el);
+void serializeAccidentalContent(const Accidental &v, Emitter &out);
 
 } // namespace mx::core

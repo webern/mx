@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PrincipalVoiceAttr : std::uint32_t;
@@ -84,8 +85,8 @@ PrincipalVoice parsePrincipalVoice(mx::xml::Node el, const ParseContext &context
 
 void parsePrincipalVoiceContent(PrincipalVoice &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePrincipalVoice(const PrincipalVoice &v, mx::xml::Node parent, const char *tag);
+void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *tag);
 
-void serializePrincipalVoiceContent(const PrincipalVoice &v, mx::xml::Node el);
+void serializePrincipalVoiceContent(const PrincipalVoice &v, Emitter &out);
 
 } // namespace mx::core

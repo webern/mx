@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EmptyFont.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -121,32 +122,33 @@ void parseEmptyFontContent(EmptyFont &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeEmptyFont(const EmptyFont &v, mx::xml::Node parent, const char *tag)
+void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
-    serializeEmptyFontContent(v, el);
+    serializeEmptyFontContent(v, out);
+    out.end();
 }
 
-void serializeEmptyFontContent(const EmptyFont &v, mx::xml::Node el)
+void serializeEmptyFontContent(const EmptyFont &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

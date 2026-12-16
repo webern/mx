@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StringAttr : std::uint32_t;
@@ -67,8 +68,8 @@ String parseString(mx::xml::Node el, const ParseContext &context);
 
 void parseStringContent(String &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeString(const String &v, mx::xml::Node parent, const char *tag);
+void serializeString(const String &v, Emitter &out, const char *tag);
 
-void serializeStringContent(const String &v, mx::xml::Node el);
+void serializeStringContent(const String &v, Emitter &out);
 
 } // namespace mx::core

@@ -29,6 +29,7 @@ class Node;
 namespace {{vars.namespace}}
 {
 
+class Emitter;
 class ParseContext;
 
 {{#doc_lines}}
@@ -51,6 +52,6 @@ private:
 /// is the enclosing element, for error paths.
 {{ident}} parse{{ident}}(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serialize{{ident}}(const {{ident}} &v, mx::xml::Node el);
+void serialize{{ident}}(const {{ident}} &v, Emitter &out);
 
 } // namespace {{vars.namespace}}

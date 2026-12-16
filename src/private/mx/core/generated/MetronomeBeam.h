@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The metronome-beam type works like the beam type in defining metric relationships, but does not
@@ -38,8 +39,8 @@ MetronomeBeam parseMetronomeBeam(mx::xml::Node el, const ParseContext &context);
 
 void parseMetronomeBeamContent(MetronomeBeam &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMetronomeBeam(const MetronomeBeam &v, mx::xml::Node parent, const char *tag);
+void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag);
 
-void serializeMetronomeBeamContent(const MetronomeBeam &v, mx::xml::Node el);
+void serializeMetronomeBeamContent(const MetronomeBeam &v, Emitter &out);
 
 } // namespace mx::core

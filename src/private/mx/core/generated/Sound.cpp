@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Sound.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -414,97 +415,98 @@ void parseSoundContent(Sound &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeSound(const Sound &v, mx::xml::Node parent, const char *tag)
+void serializeSound(const Sound &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.tempo())
     {
-        setAttribute(el, "tempo", v.tempo()->toString());
+        setAttribute(out, "tempo", v.tempo()->toString());
     }
     if (v.dynamics())
     {
-        setAttribute(el, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", v.dynamics()->toString());
     }
     if (v.dacapo())
     {
-        setAttribute(el, "dacapo", v.dacapo()->toString());
+        setAttribute(out, "dacapo", v.dacapo()->toString());
     }
     if (v.segno())
     {
-        setAttribute(el, "segno", *v.segno());
+        setAttribute(out, "segno", *v.segno());
     }
     if (v.dalsegno())
     {
-        setAttribute(el, "dalsegno", *v.dalsegno());
+        setAttribute(out, "dalsegno", *v.dalsegno());
     }
     if (v.coda())
     {
-        setAttribute(el, "coda", *v.coda());
+        setAttribute(out, "coda", *v.coda());
     }
     if (v.tocoda())
     {
-        setAttribute(el, "tocoda", *v.tocoda());
+        setAttribute(out, "tocoda", *v.tocoda());
     }
     if (v.divisions())
     {
-        setAttribute(el, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", v.divisions()->toString());
     }
     if (v.forwardRepeat())
     {
-        setAttribute(el, "forward-repeat", v.forwardRepeat()->toString());
+        setAttribute(out, "forward-repeat", v.forwardRepeat()->toString());
     }
     if (v.fine())
     {
-        setAttribute(el, "fine", *v.fine());
+        setAttribute(out, "fine", *v.fine());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
     if (v.pizzicato())
     {
-        setAttribute(el, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", v.pizzicato()->toString());
     }
     if (v.pan())
     {
-        setAttribute(el, "pan", v.pan()->toString());
+        setAttribute(out, "pan", v.pan()->toString());
     }
     if (v.elevation())
     {
-        setAttribute(el, "elevation", v.elevation()->toString());
+        setAttribute(out, "elevation", v.elevation()->toString());
     }
     if (v.damperPedal())
     {
-        setAttribute(el, "damper-pedal", v.damperPedal()->toString());
+        setAttribute(out, "damper-pedal", v.damperPedal()->toString());
     }
     if (v.softPedal())
     {
-        setAttribute(el, "soft-pedal", v.softPedal()->toString());
+        setAttribute(out, "soft-pedal", v.softPedal()->toString());
     }
     if (v.sostenutoPedal())
     {
-        setAttribute(el, "sostenuto-pedal", v.sostenutoPedal()->toString());
+        setAttribute(out, "sostenuto-pedal", v.sostenutoPedal()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeSoundContent(v, el);
+    serializeSoundContent(v, out);
+    out.end();
 }
 
-void serializeSoundContent(const Sound &v, mx::xml::Node el)
+void serializeSoundContent(const Sound &v, Emitter &out)
 {
     for (const auto &item : v.group())
     {
-        serializeSoundGroup(item, el);
+        serializeSoundGroup(item, out);
     }
     if (v.swing())
     {
-        serializeSwing(*v.swing(), el, "swing");
+        serializeSwing(*v.swing(), out, "swing");
     }
     if (v.offset())
     {
-        serializeOffset(*v.offset(), el, "offset");
+        serializeOffset(*v.offset(), out, "offset");
     }
 }
 

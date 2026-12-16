@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The midi-device type corresponds to the DeviceName meta event in Standard MIDI Files. The
@@ -46,8 +47,8 @@ MIDIDevice parseMIDIDevice(mx::xml::Node el, const ParseContext &context);
 
 void parseMIDIDeviceContent(MIDIDevice &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMIDIDevice(const MIDIDevice &v, mx::xml::Node parent, const char *tag);
+void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag);
 
-void serializeMIDIDeviceContent(const MIDIDevice &v, mx::xml::Node el);
+void serializeMIDIDeviceContent(const MIDIDevice &v, Emitter &out);
 
 } // namespace mx::core

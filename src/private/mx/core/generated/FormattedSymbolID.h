@@ -32,6 +32,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FormattedSymbolIDAttr : std::uint32_t;
@@ -97,8 +98,8 @@ FormattedSymbolID parseFormattedSymbolID(mx::xml::Node el, const ParseContext &c
 
 void parseFormattedSymbolIDContent(FormattedSymbolID &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFormattedSymbolID(const FormattedSymbolID &v, mx::xml::Node parent, const char *tag);
+void serializeFormattedSymbolID(const FormattedSymbolID &v, Emitter &out, const char *tag);
 
-void serializeFormattedSymbolIDContent(const FormattedSymbolID &v, mx::xml::Node el);
+void serializeFormattedSymbolIDContent(const FormattedSymbolID &v, Emitter &out);
 
 } // namespace mx::core

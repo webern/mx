@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The supports type indicates if a MusicXML encoding supports a particular MusicXML element. This
@@ -49,8 +50,8 @@ Supports parseSupports(mx::xml::Node el, const ParseContext &context);
 
 void parseSupportsContent(Supports &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSupports(const Supports &v, mx::xml::Node parent, const char *tag);
+void serializeSupports(const Supports &v, Emitter &out, const char *tag);
 
-void serializeSupportsContent(const Supports &v, mx::xml::Node el);
+void serializeSupportsContent(const Supports &v, Emitter &out);
 
 } // namespace mx::core

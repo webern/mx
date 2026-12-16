@@ -1,40 +1,41 @@
 {{#fields}}
 {{#is_element}}
 {{#is_required}}
-    {{#type_ref.is_complex}}serialize{{type_ref.ident}}(v.{{ident}}(), el, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(el, {{tag_q}}, v.{{ident}}().toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(el, {{tag_q}}, v.{{ident}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(el, {{tag_q}}, formatInt(v.{{ident}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(el, {{tag_q}}, v.{{ident}}().toString());{{/type_ref.is_primitive_decimal}}
+    {{#type_ref.is_complex}}serialize{{type_ref.ident}}(v.{{ident}}(), out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, v.{{ident}}().toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, v.{{ident}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(v.{{ident}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, v.{{ident}}().toString());{{/type_ref.is_primitive_decimal}}
 {{/is_required}}
 {{#is_optional}}
     if (v.{{ident}}())
     {
 {{#presence}}
-        el.appendChild({{tag_q}});
+        out.start({{tag_q}});
+        out.end();
 {{/presence}}
 {{^presence}}
-        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(*v.{{ident}}(), el, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(el, {{tag_q}}, v.{{ident}}()->toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(el, {{tag_q}}, *v.{{ident}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(el, {{tag_q}}, formatInt(*v.{{ident}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(el, {{tag_q}}, v.{{ident}}()->toString());{{/type_ref.is_primitive_decimal}}
+        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(*v.{{ident}}(), out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, v.{{ident}}()->toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, *v.{{ident}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(*v.{{ident}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, v.{{ident}}()->toString());{{/type_ref.is_primitive_decimal}}
 {{/presence}}
     }
 {{/is_optional}}
 {{#is_vector}}
     for (const auto &item : v.{{ident}}())
     {
-        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(item, el, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(el, {{tag_q}}, item.toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(el, {{tag_q}}, item);{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(el, {{tag_q}}, formatInt(item));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(el, {{tag_q}}, item.toString());{{/type_ref.is_primitive_decimal}}
+        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(item, out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, item);{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(item));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_primitive_decimal}}
     }
 {{/is_vector}}
 {{/is_element}}
 {{^is_element}}
 {{#is_required}}
-    serialize{{type_ref.ident}}(v.{{ident}}(), el);
+    serialize{{type_ref.ident}}(v.{{ident}}(), out);
 {{/is_required}}
 {{#is_optional}}
     if (v.{{ident}}())
     {
-        serialize{{type_ref.ident}}(*v.{{ident}}(), el);
+        serialize{{type_ref.ident}}(*v.{{ident}}(), out);
     }
 {{/is_optional}}
 {{#is_vector}}
     for (const auto &item : v.{{ident}}())
     {
-        serialize{{type_ref.ident}}(item, el);
+        serialize{{type_ref.ident}}(item, out);
     }
 {{/is_vector}}
 {{/is_element}}

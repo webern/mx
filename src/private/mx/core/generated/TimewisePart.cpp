@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimewisePart.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -90,18 +91,19 @@ void parseTimewisePartContent(TimewisePart &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeTimewisePart(const TimewisePart &v, mx::xml::Node parent, const char *tag)
+void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeTimewisePartContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeTimewisePartContent(v, out);
+    out.end();
 }
 
-void serializeTimewisePartContent(const TimewisePart &v, mx::xml::Node el)
+void serializeTimewisePartContent(const TimewisePart &v, Emitter &out)
 {
     for (const auto &item : v.musicData())
     {
-        serializeMusicDataChoice(item, el);
+        serializeMusicDataChoice(item, out);
     }
 }
 

@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The play type specifies playback techniques to be used in conjunction with the instrument-sound
@@ -47,8 +48,8 @@ Play parsePlay(mx::xml::Node el, const ParseContext &context);
 
 void parsePlayContent(Play &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePlay(const Play &v, mx::xml::Node parent, const char *tag);
+void serializePlay(const Play &v, Emitter &out, const char *tag);
 
-void serializePlayContent(const Play &v, mx::xml::Node el);
+void serializePlayContent(const Play &v, Emitter &out);
 
 } // namespace mx::core

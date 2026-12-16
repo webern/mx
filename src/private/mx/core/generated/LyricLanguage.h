@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The lyric-language type specifies the default language for a particular name and number of lyric.
@@ -41,8 +42,8 @@ LyricLanguage parseLyricLanguage(mx::xml::Node el, const ParseContext &context);
 
 void parseLyricLanguageContent(LyricLanguage &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLyricLanguage(const LyricLanguage &v, mx::xml::Node parent, const char *tag);
+void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag);
 
-void serializeLyricLanguageContent(const LyricLanguage &v, mx::xml::Node el);
+void serializeLyricLanguageContent(const LyricLanguage &v, Emitter &out);
 
 } // namespace mx::core

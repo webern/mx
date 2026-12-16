@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Scordatura string tunings are represented by a series of accord elements, similar to the
@@ -46,8 +47,8 @@ Scordatura parseScordatura(mx::xml::Node el, const ParseContext &context);
 
 void parseScordaturaContent(Scordatura &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeScordatura(const Scordatura &v, mx::xml::Node parent, const char *tag);
+void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag);
 
-void serializeScordaturaContent(const Scordatura &v, mx::xml::Node el);
+void serializeScordaturaContent(const Scordatura &v, Emitter &out);
 
 } // namespace mx::core

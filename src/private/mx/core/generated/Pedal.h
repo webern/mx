@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PedalAttr : std::uint32_t;
@@ -90,8 +91,8 @@ Pedal parsePedal(mx::xml::Node el, const ParseContext &context);
 
 void parsePedalContent(Pedal &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePedal(const Pedal &v, mx::xml::Node parent, const char *tag);
+void serializePedal(const Pedal &v, Emitter &out, const char *tag);
 
-void serializePedalContent(const Pedal &v, mx::xml::Node el);
+void serializePedalContent(const Pedal &v, Emitter &out);
 
 } // namespace mx::core

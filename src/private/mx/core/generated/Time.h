@@ -34,6 +34,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TimeAttr : std::uint32_t;
@@ -97,8 +98,8 @@ Time parseTime(mx::xml::Node el, const ParseContext &context);
 
 void parseTimeContent(Time &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTime(const Time &v, mx::xml::Node parent, const char *tag);
+void serializeTime(const Time &v, Emitter &out, const char *tag);
 
-void serializeTimeContent(const Time &v, mx::xml::Node el);
+void serializeTimeContent(const Time &v, Emitter &out);
 
 } // namespace mx::core

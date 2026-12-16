@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TimewiseMeasureAttr : std::uint32_t;
@@ -63,8 +64,8 @@ TimewiseMeasure parseTimewiseMeasure(mx::xml::Node el, const ParseContext &conte
 
 void parseTimewiseMeasureContent(TimewiseMeasure &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTimewiseMeasure(const TimewiseMeasure &v, mx::xml::Node parent, const char *tag);
+void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag);
 
-void serializeTimewiseMeasureContent(const TimewiseMeasure &v, mx::xml::Node el);
+void serializeTimewiseMeasureContent(const TimewiseMeasure &v, Emitter &out);
 
 } // namespace mx::core

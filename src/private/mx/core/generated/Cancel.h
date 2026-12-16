@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A cancel element indicates that the old key signature should be cancelled before the new one
@@ -41,8 +42,8 @@ Cancel parseCancel(mx::xml::Node el, const ParseContext &context);
 
 void parseCancelContent(Cancel &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeCancel(const Cancel &v, mx::xml::Node parent, const char *tag);
+void serializeCancel(const Cancel &v, Emitter &out, const char *tag);
 
-void serializeCancelContent(const Cancel &v, mx::xml::Node el);
+void serializeCancelContent(const Cancel &v, Emitter &out);
 
 } // namespace mx::core

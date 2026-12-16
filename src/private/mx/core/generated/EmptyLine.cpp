@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EmptyLine.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -308,76 +309,77 @@ void parseEmptyLineContent(EmptyLine &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeEmptyLine(const EmptyLine &v, mx::xml::Node parent, const char *tag)
+void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.lineShape())
     {
-        setAttribute(el, "line-shape", v.lineShape()->toString());
+        setAttribute(out, "line-shape", v.lineShape()->toString());
     }
     if (v.lineType())
     {
-        setAttribute(el, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", v.lineType()->toString());
     }
     if (v.lineLength())
     {
-        setAttribute(el, "line-length", v.lineLength()->toString());
+        setAttribute(out, "line-length", v.lineLength()->toString());
     }
     if (v.dashLength())
     {
-        setAttribute(el, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", v.dashLength()->toString());
     }
     if (v.spaceLength())
     {
-        setAttribute(el, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", v.spaceLength()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
-    serializeEmptyLineContent(v, el);
+    serializeEmptyLineContent(v, out);
+    out.end();
 }
 
-void serializeEmptyLineContent(const EmptyLine &v, mx::xml::Node el)
+void serializeEmptyLineContent(const EmptyLine &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

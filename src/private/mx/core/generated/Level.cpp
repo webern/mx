@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Level.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -147,35 +148,36 @@ void parseLevelContent(Level &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeLevel(const Level &v, mx::xml::Node parent, const char *tag)
+void serializeLevel(const Level &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.reference())
     {
-        setAttribute(el, "reference", v.reference()->toString());
+        setAttribute(out, "reference", v.reference()->toString());
     }
     if (v.type())
     {
-        setAttribute(el, "type", v.type()->toString());
+        setAttribute(out, "type", v.type()->toString());
     }
     if (v.parentheses())
     {
-        setAttribute(el, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", v.parentheses()->toString());
     }
     if (v.bracket())
     {
-        setAttribute(el, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", v.bracket()->toString());
     }
     if (v.size())
     {
-        setAttribute(el, "size", v.size()->toString());
+        setAttribute(out, "size", v.size()->toString());
     }
-    serializeLevelContent(v, el);
+    serializeLevelContent(v, out);
+    out.end();
 }
 
-void serializeLevelContent(const Level &v, mx::xml::Node el)
+void serializeLevelContent(const Level &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

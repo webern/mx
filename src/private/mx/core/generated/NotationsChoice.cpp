@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NotationsChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -179,51 +180,51 @@ NotationsChoice parseNotationsChoice(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "tied");
 }
 
-void serializeNotationsChoice(const NotationsChoice &v, mx::xml::Node el)
+void serializeNotationsChoice(const NotationsChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case NotationsChoice::Kind::tied:
-        serializeTied(v.asTied(), el, "tied");
+        serializeTied(v.asTied(), out, "tied");
         break;
     case NotationsChoice::Kind::slur:
-        serializeSlur(v.asSlur(), el, "slur");
+        serializeSlur(v.asSlur(), out, "slur");
         break;
     case NotationsChoice::Kind::tuplet:
-        serializeTuplet(v.asTuplet(), el, "tuplet");
+        serializeTuplet(v.asTuplet(), out, "tuplet");
         break;
     case NotationsChoice::Kind::glissando:
-        serializeGlissando(v.asGlissando(), el, "glissando");
+        serializeGlissando(v.asGlissando(), out, "glissando");
         break;
     case NotationsChoice::Kind::slide:
-        serializeSlide(v.asSlide(), el, "slide");
+        serializeSlide(v.asSlide(), out, "slide");
         break;
     case NotationsChoice::Kind::ornaments:
-        serializeOrnaments(v.asOrnaments(), el, "ornaments");
+        serializeOrnaments(v.asOrnaments(), out, "ornaments");
         break;
     case NotationsChoice::Kind::technical:
-        serializeTechnical(v.asTechnical(), el, "technical");
+        serializeTechnical(v.asTechnical(), out, "technical");
         break;
     case NotationsChoice::Kind::articulations:
-        serializeArticulations(v.asArticulations(), el, "articulations");
+        serializeArticulations(v.asArticulations(), out, "articulations");
         break;
     case NotationsChoice::Kind::dynamics:
-        serializeDynamics(v.asDynamics(), el, "dynamics");
+        serializeDynamics(v.asDynamics(), out, "dynamics");
         break;
     case NotationsChoice::Kind::fermata:
-        serializeFermata(v.asFermata(), el, "fermata");
+        serializeFermata(v.asFermata(), out, "fermata");
         break;
     case NotationsChoice::Kind::arpeggiate:
-        serializeArpeggiate(v.asArpeggiate(), el, "arpeggiate");
+        serializeArpeggiate(v.asArpeggiate(), out, "arpeggiate");
         break;
     case NotationsChoice::Kind::nonArpeggiate:
-        serializeNonArpeggiate(v.asNonArpeggiate(), el, "non-arpeggiate");
+        serializeNonArpeggiate(v.asNonArpeggiate(), out, "non-arpeggiate");
         break;
     case NotationsChoice::Kind::accidentalMark:
-        serializeAccidentalMark(v.asAccidentalMark(), el, "accidental-mark");
+        serializeAccidentalMark(v.asAccidentalMark(), out, "accidental-mark");
         break;
     case NotationsChoice::Kind::otherNotation:
-        serializeOtherNotation(v.asOtherNotation(), el, "other-notation");
+        serializeOtherNotation(v.asOtherNotation(), out, "other-notation");
         break;
     }
 }

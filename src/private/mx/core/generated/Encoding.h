@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The encoding element contains information about who did the digital encoding, when, with what
@@ -42,8 +43,8 @@ Encoding parseEncoding(mx::xml::Node el, const ParseContext &context);
 
 void parseEncodingContent(Encoding &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEncoding(const Encoding &v, mx::xml::Node parent, const char *tag);
+void serializeEncoding(const Encoding &v, Emitter &out, const char *tag);
 
-void serializeEncodingContent(const Encoding &v, mx::xml::Node el);
+void serializeEncodingContent(const Encoding &v, Emitter &out);
 
 } // namespace mx::core

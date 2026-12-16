@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Grace.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -121,32 +122,33 @@ void parseGraceContent(Grace &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeGrace(const Grace &v, mx::xml::Node parent, const char *tag)
+void serializeGrace(const Grace &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.stealTimePrevious())
     {
-        setAttribute(el, "steal-time-previous", v.stealTimePrevious()->toString());
+        setAttribute(out, "steal-time-previous", v.stealTimePrevious()->toString());
     }
     if (v.stealTimeFollowing())
     {
-        setAttribute(el, "steal-time-following", v.stealTimeFollowing()->toString());
+        setAttribute(out, "steal-time-following", v.stealTimeFollowing()->toString());
     }
     if (v.makeTime())
     {
-        setAttribute(el, "make-time", v.makeTime()->toString());
+        setAttribute(out, "make-time", v.makeTime()->toString());
     }
     if (v.slash())
     {
-        setAttribute(el, "slash", v.slash()->toString());
+        setAttribute(out, "slash", v.slash()->toString());
     }
-    serializeGraceContent(v, el);
+    serializeGraceContent(v, out);
+    out.end();
 }
 
-void serializeGraceContent(const Grace &v, mx::xml::Node el)
+void serializeGraceContent(const Grace &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

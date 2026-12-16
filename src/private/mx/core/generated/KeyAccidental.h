@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The key-accidental type indicates the accidental to be displayed in a non-traditional key
@@ -39,8 +40,8 @@ KeyAccidental parseKeyAccidental(mx::xml::Node el, const ParseContext &context);
 
 void parseKeyAccidentalContent(KeyAccidental &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeKeyAccidental(const KeyAccidental &v, mx::xml::Node parent, const char *tag);
+void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag);
 
-void serializeKeyAccidentalContent(const KeyAccidental &v, mx::xml::Node el);
+void serializeKeyAccidentalContent(const KeyAccidental &v, Emitter &out);
 
 } // namespace mx::core

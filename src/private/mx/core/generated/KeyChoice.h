@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -85,6 +86,6 @@ class KeyChoice final
 /// the enclosing element, for error paths.
 KeyChoice parseKeyChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeKeyChoice(const KeyChoice &v, mx::xml::Node el);
+void serializeKeyChoice(const KeyChoice &v, Emitter &out);
 
 } // namespace mx::core

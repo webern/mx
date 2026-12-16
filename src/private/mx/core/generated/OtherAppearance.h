@@ -13,6 +13,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The other-appearance type is used to define any graphical settings not yet in the current version
@@ -36,8 +37,8 @@ OtherAppearance parseOtherAppearance(mx::xml::Node el, const ParseContext &conte
 
 void parseOtherAppearanceContent(OtherAppearance &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherAppearance(const OtherAppearance &v, mx::xml::Node parent, const char *tag);
+void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag);
 
-void serializeOtherAppearanceContent(const OtherAppearance &v, mx::xml::Node el);
+void serializeOtherAppearanceContent(const OtherAppearance &v, Emitter &out);
 
 } // namespace mx::core

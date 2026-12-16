@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The traditional-key group represents a traditional key signature using the cycle of fifths.
@@ -46,6 +47,6 @@ class TraditionalKeyGroup final
 /// is the enclosing element, for error paths.
 TraditionalKeyGroup parseTraditionalKeyGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, mx::xml::Node el);
+void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out);
 
 } // namespace mx::core

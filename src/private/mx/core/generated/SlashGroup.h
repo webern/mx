@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The slash group combines elements used for more complete specification of the slash and
@@ -45,6 +46,6 @@ class SlashGroup final
 /// is the enclosing element, for error paths.
 SlashGroup parseSlashGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeSlashGroup(const SlashGroup &v, mx::xml::Node el);
+void serializeSlashGroup(const SlashGroup &v, Emitter &out);
 
 } // namespace mx::core

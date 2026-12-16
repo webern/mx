@@ -33,6 +33,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class DynamicsAttr : std::uint32_t;
@@ -103,8 +104,8 @@ Dynamics parseDynamics(mx::xml::Node el, const ParseContext &context);
 
 void parseDynamicsContent(Dynamics &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDynamics(const Dynamics &v, mx::xml::Node parent, const char *tag);
+void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag);
 
-void serializeDynamicsContent(const Dynamics &v, mx::xml::Node el);
+void serializeDynamicsContent(const Dynamics &v, Emitter &out);
 
 } // namespace mx::core

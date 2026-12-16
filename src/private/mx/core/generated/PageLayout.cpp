@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageLayout.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -82,21 +83,22 @@ void parsePageLayoutContent(PageLayout &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializePageLayout(const PageLayout &v, mx::xml::Node parent, const char *tag)
+void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePageLayoutContent(v, el);
+    out.start(tag);
+    serializePageLayoutContent(v, out);
+    out.end();
 }
 
-void serializePageLayoutContent(const PageLayout &v, mx::xml::Node el)
+void serializePageLayoutContent(const PageLayout &v, Emitter &out)
 {
     if (v.group())
     {
-        serializePageLayoutGroup(*v.group(), el);
+        serializePageLayoutGroup(*v.group(), out);
     }
     for (const auto &item : v.pageMargins())
     {
-        serializePageMargins(item, el, "page-margins");
+        serializePageMargins(item, out, "page-margins");
     }
 }
 

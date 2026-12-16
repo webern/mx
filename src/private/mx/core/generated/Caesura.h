@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class CaesuraAttr : std::uint32_t;
@@ -67,8 +68,8 @@ Caesura parseCaesura(mx::xml::Node el, const ParseContext &context);
 
 void parseCaesuraContent(Caesura &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeCaesura(const Caesura &v, mx::xml::Node parent, const char *tag);
+void serializeCaesura(const Caesura &v, Emitter &out, const char *tag);
 
-void serializeCaesuraContent(const Caesura &v, mx::xml::Node el);
+void serializeCaesuraContent(const Caesura &v, Emitter &out);
 
 } // namespace mx::core

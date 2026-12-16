@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class ElisionAttr : std::uint32_t;
@@ -62,8 +63,8 @@ Elision parseElision(mx::xml::Node el, const ParseContext &context);
 
 void parseElisionContent(Elision &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeElision(const Elision &v, mx::xml::Node parent, const char *tag);
+void serializeElision(const Elision &v, Emitter &out, const char *tag);
 
-void serializeElisionContent(const Elision &v, mx::xml::Node el);
+void serializeElisionContent(const Elision &v, Emitter &out);
 
 } // namespace mx::core

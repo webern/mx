@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EmptyPrintStyleAlignIDAttr : std::uint32_t;
@@ -70,8 +71,8 @@ EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(mx::xml::Node el, const Parse
 
 void parseEmptyPrintStyleAlignIDContent(EmptyPrintStyleAlignID &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmptyPrintStyleAlignID(const EmptyPrintStyleAlignID &v, mx::xml::Node parent, const char *tag);
+void serializeEmptyPrintStyleAlignID(const EmptyPrintStyleAlignID &v, Emitter &out, const char *tag);
 
-void serializeEmptyPrintStyleAlignIDContent(const EmptyPrintStyleAlignID &v, mx::xml::Node el);
+void serializeEmptyPrintStyleAlignIDContent(const EmptyPrintStyleAlignID &v, Emitter &out);
 
 } // namespace mx::core

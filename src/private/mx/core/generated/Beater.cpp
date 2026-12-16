@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Beater.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseBeaterContent(Beater &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeBeater(const Beater &v, mx::xml::Node parent, const char *tag)
+void serializeBeater(const Beater &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.tip())
     {
-        setAttribute(el, "tip", v.tip()->toString());
+        setAttribute(out, "tip", v.tip()->toString());
     }
-    serializeBeaterContent(v, el);
+    serializeBeaterContent(v, out);
+    out.end();
 }
 
-void serializeBeaterContent(const Beater &v, mx::xml::Node el)
+void serializeBeaterContent(const Beater &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

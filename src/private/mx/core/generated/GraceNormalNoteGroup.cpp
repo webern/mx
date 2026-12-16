@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNormalNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -64,12 +65,12 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(mx::xml::Node el, mx::xml::Node &
     return out;
 }
 
-void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, mx::xml::Node el)
+void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, Emitter &out)
 {
-    serializeFullNoteGroup(v.fullNote(), el);
+    serializeFullNoteGroup(v.fullNote(), out);
     for (const auto &item : v.tie())
     {
-        serializeTie(item, el, "tie");
+        serializeTie(item, out, "tie");
     }
 }
 

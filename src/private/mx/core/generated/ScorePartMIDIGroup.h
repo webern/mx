@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -42,6 +43,6 @@ class ScorePartMIDIGroup final
 /// is the enclosing element, for error paths.
 ScorePartMIDIGroup parseScorePartMIDIGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, mx::xml::Node el);
+void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out);
 
 } // namespace mx::core

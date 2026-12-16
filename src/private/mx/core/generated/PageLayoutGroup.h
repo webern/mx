@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -41,6 +42,6 @@ class PageLayoutGroup final
 /// is the enclosing element, for error paths.
 PageLayoutGroup parsePageLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializePageLayoutGroup(const PageLayoutGroup &v, mx::xml::Node el);
+void serializePageLayoutGroup(const PageLayoutGroup &v, Emitter &out);
 
 } // namespace mx::core

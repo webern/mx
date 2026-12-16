@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Player.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -82,16 +83,17 @@ void parsePlayerContent(Player &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializePlayer(const Player &v, mx::xml::Node parent, const char *tag)
+void serializePlayer(const Player &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializePlayerContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializePlayerContent(v, out);
+    out.end();
 }
 
-void serializePlayerContent(const Player &v, mx::xml::Node el)
+void serializePlayerContent(const Player &v, Emitter &out)
 {
-    writeTextElement(el, "player-name", v.playerName());
+    writeTextElement(out, "player-name", v.playerName());
 }
 
 } // namespace mx::core

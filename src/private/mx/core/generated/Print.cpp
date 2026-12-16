@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Print.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -235,54 +236,55 @@ void parsePrintContent(Print &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializePrint(const Print &v, mx::xml::Node parent, const char *tag)
+void serializePrint(const Print &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.staffSpacing())
     {
-        setAttribute(el, "staff-spacing", v.staffSpacing()->toString());
+        setAttribute(out, "staff-spacing", v.staffSpacing()->toString());
     }
     if (v.newSystem())
     {
-        setAttribute(el, "new-system", v.newSystem()->toString());
+        setAttribute(out, "new-system", v.newSystem()->toString());
     }
     if (v.newPage())
     {
-        setAttribute(el, "new-page", v.newPage()->toString());
+        setAttribute(out, "new-page", v.newPage()->toString());
     }
     if (v.blankPage())
     {
-        setAttribute(el, "blank-page", v.blankPage()->toString());
+        setAttribute(out, "blank-page", v.blankPage()->toString());
     }
     if (v.pageNumber())
     {
-        setAttribute(el, "page-number", *v.pageNumber());
+        setAttribute(out, "page-number", *v.pageNumber());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializePrintContent(v, el);
+    serializePrintContent(v, out);
+    out.end();
 }
 
-void serializePrintContent(const Print &v, mx::xml::Node el)
+void serializePrintContent(const Print &v, Emitter &out)
 {
-    serializeLayoutGroup(v.layout(), el);
+    serializeLayoutGroup(v.layout(), out);
     if (v.measureLayout())
     {
-        serializeMeasureLayout(*v.measureLayout(), el, "measure-layout");
+        serializeMeasureLayout(*v.measureLayout(), out, "measure-layout");
     }
     if (v.measureNumbering())
     {
-        serializeMeasureNumbering(*v.measureNumbering(), el, "measure-numbering");
+        serializeMeasureNumbering(*v.measureNumbering(), out, "measure-numbering");
     }
     if (v.partNameDisplay())
     {
-        serializeNameDisplay(*v.partNameDisplay(), el, "part-name-display");
+        serializeNameDisplay(*v.partNameDisplay(), out, "part-name-display");
     }
     if (v.partAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.partAbbreviationDisplay(), el, "part-abbreviation-display");
+        serializeNameDisplay(*v.partAbbreviationDisplay(), out, "part-abbreviation-display");
     }
 }
 

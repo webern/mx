@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Identification contains basic metadata about the score. It includes information that may apply at
@@ -60,8 +61,8 @@ Identification parseIdentification(mx::xml::Node el, const ParseContext &context
 
 void parseIdentificationContent(Identification &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeIdentification(const Identification &v, mx::xml::Node parent, const char *tag);
+void serializeIdentification(const Identification &v, Emitter &out, const char *tag);
 
-void serializeIdentificationContent(const Identification &v, mx::xml::Node el);
+void serializeIdentificationContent(const Identification &v, Emitter &out);
 
 } // namespace mx::core

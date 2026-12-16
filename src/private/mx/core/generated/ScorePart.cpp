@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScorePart.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -245,51 +246,52 @@ void parseScorePartContent(ScorePart &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeScorePart(const ScorePart &v, mx::xml::Node parent, const char *tag)
+void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeScorePartContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeScorePartContent(v, out);
+    out.end();
 }
 
-void serializeScorePartContent(const ScorePart &v, mx::xml::Node el)
+void serializeScorePartContent(const ScorePart &v, Emitter &out)
 {
     if (v.identification())
     {
-        serializeIdentification(*v.identification(), el, "identification");
+        serializeIdentification(*v.identification(), out, "identification");
     }
     for (const auto &item : v.partLink())
     {
-        serializePartLink(item, el, "part-link");
+        serializePartLink(item, out, "part-link");
     }
-    serializePartName(v.partName(), el, "part-name");
+    serializePartName(v.partName(), out, "part-name");
     if (v.partNameDisplay())
     {
-        serializeNameDisplay(*v.partNameDisplay(), el, "part-name-display");
+        serializeNameDisplay(*v.partNameDisplay(), out, "part-name-display");
     }
     if (v.partAbbreviation())
     {
-        serializePartName(*v.partAbbreviation(), el, "part-abbreviation");
+        serializePartName(*v.partAbbreviation(), out, "part-abbreviation");
     }
     if (v.partAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.partAbbreviationDisplay(), el, "part-abbreviation-display");
+        serializeNameDisplay(*v.partAbbreviationDisplay(), out, "part-abbreviation-display");
     }
     for (const auto &item : v.group())
     {
-        writeTextElement(el, "group", item);
+        writeTextElement(out, "group", item);
     }
     for (const auto &item : v.scoreInstrument())
     {
-        serializeScoreInstrument(item, el, "score-instrument");
+        serializeScoreInstrument(item, out, "score-instrument");
     }
     for (const auto &item : v.player())
     {
-        serializePlayer(item, el, "player");
+        serializePlayer(item, out, "player");
     }
     for (const auto &item : v.midiGroup())
     {
-        serializeScorePartMIDIGroup(item, el);
+        serializeScorePartMIDIGroup(item, out);
     }
 }
 

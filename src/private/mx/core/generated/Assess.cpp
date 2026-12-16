@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Assess.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -88,25 +89,26 @@ void parseAssessContent(Assess &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeAssess(const Assess &v, mx::xml::Node parent, const char *tag)
+void serializeAssess(const Assess &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.player())
     {
-        setAttribute(el, "player", v.player()->toString());
+        setAttribute(out, "player", v.player()->toString());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
-    serializeAssessContent(v, el);
+    serializeAssessContent(v, out);
+    out.end();
 }
 
-void serializeAssessContent(const Assess &v, mx::xml::Node el)
+void serializeAssessContent(const Assess &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

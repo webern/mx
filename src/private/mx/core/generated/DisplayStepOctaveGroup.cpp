@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ DisplayStepOctaveGroup parseDisplayStepOctaveGroup(mx::xml::Node el, mx::xml::No
     return out;
 }
 
-void serializeDisplayStepOctaveGroup(const DisplayStepOctaveGroup &v, mx::xml::Node el)
+void serializeDisplayStepOctaveGroup(const DisplayStepOctaveGroup &v, Emitter &out)
 {
-    writeTextElement(el, "display-step", v.displayStep().toString());
-    writeTextElement(el, "display-octave", v.displayOctave().toString());
+    writeTextElement(out, "display-step", v.displayStep().toString());
+    writeTextElement(out, "display-octave", v.displayOctave().toString());
 }
 
 } // namespace mx::core

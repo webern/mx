@@ -30,6 +30,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class LyricAttr : std::uint32_t;
@@ -96,8 +97,8 @@ Lyric parseLyric(mx::xml::Node el, const ParseContext &context);
 
 void parseLyricContent(Lyric &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLyric(const Lyric &v, mx::xml::Node parent, const char *tag);
+void serializeLyric(const Lyric &v, Emitter &out, const char *tag);
 
-void serializeLyricContent(const Lyric &v, mx::xml::Node el);
+void serializeLyricContent(const Lyric &v, Emitter &out);
 
 } // namespace mx::core

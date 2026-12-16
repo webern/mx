@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PartSymbolAttr : std::uint32_t;
@@ -62,8 +63,8 @@ PartSymbol parsePartSymbol(mx::xml::Node el, const ParseContext &context);
 
 void parsePartSymbolContent(PartSymbol &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartSymbol(const PartSymbol &v, mx::xml::Node parent, const char *tag);
+void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag);
 
-void serializePartSymbolContent(const PartSymbol &v, mx::xml::Node el);
+void serializePartSymbolContent(const PartSymbol &v, Emitter &out);
 
 } // namespace mx::core

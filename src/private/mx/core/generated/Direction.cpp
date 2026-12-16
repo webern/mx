@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Direction.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -226,50 +227,51 @@ void parseDirectionContent(Direction &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeDirection(const Direction &v, mx::xml::Node parent, const char *tag)
+void serializeDirection(const Direction &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.directive())
     {
-        setAttribute(el, "directive", v.directive()->toString());
+        setAttribute(out, "directive", v.directive()->toString());
     }
     if (v.system())
     {
-        setAttribute(el, "system", v.system()->toString());
+        setAttribute(out, "system", v.system()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeDirectionContent(v, el);
+    serializeDirectionContent(v, out);
+    out.end();
 }
 
-void serializeDirectionContent(const Direction &v, mx::xml::Node el)
+void serializeDirectionContent(const Direction &v, Emitter &out)
 {
     for (const auto &item : v.directionType())
     {
-        serializeDirectionType(item, el, "direction-type");
+        serializeDirectionType(item, out, "direction-type");
     }
     if (v.offset())
     {
-        serializeOffset(*v.offset(), el, "offset");
+        serializeOffset(*v.offset(), out, "offset");
     }
-    serializeEditorialVoiceDirectionGroup(v.editorialVoiceDirection(), el);
+    serializeEditorialVoiceDirectionGroup(v.editorialVoiceDirection(), out);
     if (v.staff())
     {
-        writeTextElement(el, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", v.staff()->toString());
     }
     if (v.sound())
     {
-        serializeSound(*v.sound(), el, "sound");
+        serializeSound(*v.sound(), out, "sound");
     }
     if (v.listening())
     {
-        serializeListening(*v.listening(), el, "listening");
+        serializeListening(*v.listening(), out, "listening");
     }
 }
 

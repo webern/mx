@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class NameDisplayChoice final
 /// the enclosing element, for error paths.
 NameDisplayChoice parseNameDisplayChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeNameDisplayChoice(const NameDisplayChoice &v, mx::xml::Node el);
+void serializeNameDisplayChoice(const NameDisplayChoice &v, Emitter &out);
 
 } // namespace mx::core

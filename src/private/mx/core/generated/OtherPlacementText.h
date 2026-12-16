@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class OtherPlacementTextAttr : std::uint32_t;
@@ -70,8 +71,8 @@ OtherPlacementText parseOtherPlacementText(mx::xml::Node el, const ParseContext 
 
 void parseOtherPlacementTextContent(OtherPlacementText &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherPlacementText(const OtherPlacementText &v, mx::xml::Node parent, const char *tag);
+void serializeOtherPlacementText(const OtherPlacementText &v, Emitter &out, const char *tag);
 
-void serializeOtherPlacementTextContent(const OtherPlacementText &v, mx::xml::Node el);
+void serializeOtherPlacementTextContent(const OtherPlacementText &v, Emitter &out);
 
 } // namespace mx::core

@@ -15,6 +15,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The timpani type represents the timpani pictogram. The smufl attribute is used to distinguish
@@ -34,8 +35,8 @@ Timpani parseTimpani(mx::xml::Node el, const ParseContext &context);
 
 void parseTimpaniContent(Timpani &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTimpani(const Timpani &v, mx::xml::Node parent, const char *tag);
+void serializeTimpani(const Timpani &v, Emitter &out, const char *tag);
 
-void serializeTimpaniContent(const Timpani &v, mx::xml::Node el);
+void serializeTimpaniContent(const Timpani &v, Emitter &out);
 
 } // namespace mx::core

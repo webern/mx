@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FiguredBass.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -418,95 +419,96 @@ void parseFiguredBassContent(FiguredBass &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializeFiguredBass(const FiguredBass &v, mx::xml::Node parent, const char *tag)
+void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.parentheses())
     {
-        setAttribute(el, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", v.parentheses()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.halign())
     {
-        setAttribute(el, "halign", v.halign()->toString());
+        setAttribute(out, "halign", v.halign()->toString());
     }
     if (v.valign())
     {
-        setAttribute(el, "valign", v.valign()->toString());
+        setAttribute(out, "valign", v.valign()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.printDot())
     {
-        setAttribute(el, "print-dot", v.printDot()->toString());
+        setAttribute(out, "print-dot", v.printDot()->toString());
     }
     if (v.printLyric())
     {
-        setAttribute(el, "print-lyric", v.printLyric()->toString());
+        setAttribute(out, "print-lyric", v.printLyric()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.printSpacing())
     {
-        setAttribute(el, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", v.printSpacing()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeFiguredBassContent(v, el);
+    serializeFiguredBassContent(v, out);
+    out.end();
 }
 
-void serializeFiguredBassContent(const FiguredBass &v, mx::xml::Node el)
+void serializeFiguredBassContent(const FiguredBass &v, Emitter &out)
 {
     for (const auto &item : v.figure())
     {
-        serializeFigure(item, el, "figure");
+        serializeFigure(item, out, "figure");
     }
     if (v.duration())
     {
-        writeTextElement(el, "duration", v.duration()->toString());
+        writeTextElement(out, "duration", v.duration()->toString());
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
 }
 
 } // namespace mx::core

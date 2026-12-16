@@ -102,8 +102,8 @@ std::string saveToString(const mxpugi::xml_document &doc)
     return ss.str();
 }
 
-// The harness does its own DOM work with mxpugi and hands mx::core an
-// mx::xml::Document, and it crosses between the two as XML text, never by
+// The harness does its own DOM work with mxpugi, and mx::core reads an
+// mx::xml::Document. The input crosses between the two as XML text, never by
 // casting one tree into the other. That is what a consumer who builds mx
 // against a different XML library would do, so the test stays honest about
 // the seam. The crossing is written raw (no indentation) so that it does not
@@ -114,13 +114,6 @@ bool crossToCore(const mxpugi::xml_document &from, mx::xml::Document &to)
     std::ostringstream ss;
     from.save(ss, "", mxpugi::format_raw);
     return static_cast<bool>(to.loadString(ss.str()));
-}
-
-bool crossFromCore(const mx::xml::Document &from, mxpugi::xml_document &to)
-{
-    std::ostringstream ss;
-    from.save(ss, "", mx::xml::SaveFlags::raw);
-    return static_cast<bool>(to.load_string(ss.str().c_str(), mxpugi::parse_default | mxpugi::parse_doctype));
 }
 
 // Gives mx the bytes of the file without mxpugi having touched them. The
@@ -249,14 +242,21 @@ CoreRoundtripResult runCoreRoundtrip(const std::string &absoluteInputPath, CoreR
             return r;
         }
 
-        // 4. Serialize back out, cross back to the harness side as text,
-        //    and normalize the actual document.
-        mx::xml::Document coreOutput;
-        mx::core::serialize(parsed.value(), coreOutput);
-        mxpugi::xml_document actualDoc;
-        if (!crossFromCore(coreOutput, actualDoc))
+        // 4. Serialize to text, load the text with mxpugi, and normalize the
+        //    actual document. The text is raw so that the layout does not add
+        //    whitespace-only text to the tree.
+        mx::core::SerializeOptions serializeOptions;
+        serializeOptions.write.flags = mx::xml::SaveFlags::raw;
+        std::ostringstream serialized;
+        if (!mx::core::serialize(parsed.value(), serialized, serializeOptions))
         {
-            r.message = "failed to reload the serialized output on the harness side of the XML seam";
+            r.message = "failed to write the serialized output to a string";
+            return r;
+        }
+        mxpugi::xml_document actualDoc;
+        if (!actualDoc.load_string(serialized.str().c_str(), mxpugi::parse_default | mxpugi::parse_doctype))
+        {
+            r.message = "failed to load the serialized output";
             return r;
         }
         normalizeForComparison(actualDoc);

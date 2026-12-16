@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BreathMarkAttr : std::uint32_t;
@@ -66,8 +67,8 @@ BreathMark parseBreathMark(mx::xml::Node el, const ParseContext &context);
 
 void parseBreathMarkContent(BreathMark &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBreathMark(const BreathMark &v, mx::xml::Node parent, const char *tag);
+void serializeBreathMark(const BreathMark &v, Emitter &out, const char *tag);
 
-void serializeBreathMarkContent(const BreathMark &v, mx::xml::Node el);
+void serializeBreathMarkContent(const BreathMark &v, Emitter &out);
 
 } // namespace mx::core

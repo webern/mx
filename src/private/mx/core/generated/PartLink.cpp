@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartLink.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -201,42 +202,43 @@ void parsePartLinkContent(PartLink &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializePartLink(const PartLink &v, mx::xml::Node parent, const char *tag)
+void serializePartLink(const PartLink &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "xlink:href", v.xlinkHref());
+    out.start(tag);
+    setAttribute(out, "xlink:href", v.xlinkHref());
     if (v.xlinkType())
     {
-        setAttribute(el, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", v.xlinkType()->toString());
     }
     if (v.xlinkRole())
     {
-        setAttribute(el, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *v.xlinkRole());
     }
     if (v.xlinkTitle())
     {
-        setAttribute(el, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *v.xlinkTitle());
     }
     if (v.xlinkShow())
     {
-        setAttribute(el, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
     }
     if (v.xlinkActuate())
     {
-        setAttribute(el, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
     }
-    serializePartLinkContent(v, el);
+    serializePartLinkContent(v, out);
+    out.end();
 }
 
-void serializePartLinkContent(const PartLink &v, mx::xml::Node el)
+void serializePartLinkContent(const PartLink &v, Emitter &out)
 {
     for (const auto &item : v.instrumentLink())
     {
-        serializeInstrumentLink(item, el, "instrument-link");
+        serializeInstrumentLink(item, out, "instrument-link");
     }
     for (const auto &item : v.groupLink())
     {
-        writeTextElement(el, "group-link", item);
+        writeTextElement(out, "group-link", item);
     }
 }
 

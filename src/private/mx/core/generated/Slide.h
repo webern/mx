@@ -30,6 +30,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class SlideAttr : std::uint32_t;
@@ -93,8 +94,8 @@ Slide parseSlide(mx::xml::Node el, const ParseContext &context);
 
 void parseSlideContent(Slide &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSlide(const Slide &v, mx::xml::Node parent, const char *tag);
+void serializeSlide(const Slide &v, Emitter &out, const char *tag);
 
-void serializeSlideContent(const Slide &v, mx::xml::Node el);
+void serializeSlideContent(const Slide &v, Emitter &out);
 
 } // namespace mx::core

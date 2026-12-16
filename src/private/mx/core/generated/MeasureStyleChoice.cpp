@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureStyleChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,21 +70,21 @@ MeasureStyleChoice parseMeasureStyleChoice(mx::xml::Node el, mx::xml::Node &curs
     throwMissingElement(el, "multiple-rest");
 }
 
-void serializeMeasureStyleChoice(const MeasureStyleChoice &v, mx::xml::Node el)
+void serializeMeasureStyleChoice(const MeasureStyleChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case MeasureStyleChoice::Kind::multipleRest:
-        serializeMultipleRest(v.asMultipleRest(), el, "multiple-rest");
+        serializeMultipleRest(v.asMultipleRest(), out, "multiple-rest");
         break;
     case MeasureStyleChoice::Kind::measureRepeat:
-        serializeMeasureRepeat(v.asMeasureRepeat(), el, "measure-repeat");
+        serializeMeasureRepeat(v.asMeasureRepeat(), out, "measure-repeat");
         break;
     case MeasureStyleChoice::Kind::beatRepeat:
-        serializeBeatRepeat(v.asBeatRepeat(), el, "beat-repeat");
+        serializeBeatRepeat(v.asBeatRepeat(), out, "beat-repeat");
         break;
     case MeasureStyleChoice::Kind::slash:
-        serializeSlash(v.asSlash(), el, "slash");
+        serializeSlash(v.asSlash(), out, "slash");
         break;
     }
 }

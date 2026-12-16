@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Tie.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -74,21 +75,22 @@ void parseTieContent(Tie &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeTie(const Tie &v, mx::xml::Node parent, const char *tag)
+void serializeTie(const Tie &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
-    serializeTieContent(v, el);
+    serializeTieContent(v, out);
+    out.end();
 }
 
-void serializeTieContent(const Tie &v, mx::xml::Node el)
+void serializeTieContent(const Tie &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Staff layout includes the vertical distance from the bottom line of the previous staff in this
@@ -47,8 +48,8 @@ StaffLayout parseStaffLayout(mx::xml::Node el, const ParseContext &context);
 
 void parseStaffLayoutContent(StaffLayout &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStaffLayout(const StaffLayout &v, mx::xml::Node parent, const char *tag);
+void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag);
 
-void serializeStaffLayoutContent(const StaffLayout &v, mx::xml::Node el);
+void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out);
 
 } // namespace mx::core

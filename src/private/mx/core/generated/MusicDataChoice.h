@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The music-data group contains the basic musical data that is either associated with a part or a
@@ -273,6 +274,6 @@ class MusicDataChoice final
 /// the enclosing element, for error paths.
 MusicDataChoice parseMusicDataChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeMusicDataChoice(const MusicDataChoice &v, mx::xml::Node el);
+void serializeMusicDataChoice(const MusicDataChoice &v, Emitter &out);
 
 } // namespace mx::core

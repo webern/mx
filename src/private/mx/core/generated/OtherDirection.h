@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class OtherDirectionAttr : std::uint32_t;
@@ -82,8 +83,8 @@ OtherDirection parseOtherDirection(mx::xml::Node el, const ParseContext &context
 
 void parseOtherDirectionContent(OtherDirection &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherDirection(const OtherDirection &v, mx::xml::Node parent, const char *tag);
+void serializeOtherDirection(const OtherDirection &v, Emitter &out, const char *tag);
 
-void serializeOtherDirectionContent(const OtherDirection &v, mx::xml::Node el);
+void serializeOtherDirectionContent(const OtherDirection &v, Emitter &out);
 
 } // namespace mx::core

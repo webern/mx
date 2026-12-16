@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreInstrument.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -114,21 +115,22 @@ void parseScoreInstrumentContent(ScoreInstrument &out, mx::xml::Node el, const P
     }
 }
 
-void serializeScoreInstrument(const ScoreInstrument &v, mx::xml::Node parent, const char *tag)
+void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeScoreInstrumentContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeScoreInstrumentContent(v, out);
+    out.end();
 }
 
-void serializeScoreInstrumentContent(const ScoreInstrument &v, mx::xml::Node el)
+void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out)
 {
-    writeTextElement(el, "instrument-name", v.instrumentName());
+    writeTextElement(out, "instrument-name", v.instrumentName());
     if (v.instrumentAbbreviation())
     {
-        writeTextElement(el, "instrument-abbreviation", *v.instrumentAbbreviation());
+        writeTextElement(out, "instrument-abbreviation", *v.instrumentAbbreviation());
     }
-    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), el);
+    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TupletPortion.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -90,25 +91,26 @@ void parseTupletPortionContent(TupletPortion &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeTupletPortion(const TupletPortion &v, mx::xml::Node parent, const char *tag)
+void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeTupletPortionContent(v, el);
+    out.start(tag);
+    serializeTupletPortionContent(v, out);
+    out.end();
 }
 
-void serializeTupletPortionContent(const TupletPortion &v, mx::xml::Node el)
+void serializeTupletPortionContent(const TupletPortion &v, Emitter &out)
 {
     if (v.tupletNumber())
     {
-        serializeTupletNumber(*v.tupletNumber(), el, "tuplet-number");
+        serializeTupletNumber(*v.tupletNumber(), out, "tuplet-number");
     }
     if (v.tupletType())
     {
-        serializeTupletType(*v.tupletType(), el, "tuplet-type");
+        serializeTupletType(*v.tupletType(), out, "tuplet-type");
     }
     for (const auto &item : v.tupletDot())
     {
-        serializeTupletDot(item, el, "tuplet-dot");
+        serializeTupletDot(item, out, "tuplet-dot");
     }
 }
 

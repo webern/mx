@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -220,6 +221,6 @@ class PercussionChoice final
 /// the enclosing element, for error paths.
 PercussionChoice parsePercussionChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializePercussionChoice(const PercussionChoice &v, mx::xml::Node el);
+void serializePercussionChoice(const PercussionChoice &v, Emitter &out);
 
 } // namespace mx::core

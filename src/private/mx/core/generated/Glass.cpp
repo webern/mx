@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Glass.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseGlassContent(Glass &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeGlass(const Glass &v, mx::xml::Node parent, const char *tag)
+void serializeGlass(const Glass &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeGlassContent(v, el);
+    serializeGlassContent(v, out);
+    out.end();
 }
 
-void serializeGlassContent(const Glass &v, mx::xml::Node el)
+void serializeGlassContent(const Glass &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class GraceNoteChoice final
 /// the enclosing element, for error paths.
 GraceNoteChoice parseGraceNoteChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeGraceNoteChoice(const GraceNoteChoice &v, mx::xml::Node el);
+void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out);
 
 } // namespace mx::core

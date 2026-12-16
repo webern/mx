@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PedalTuning.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -78,16 +79,17 @@ void parsePedalTuningContent(PedalTuning &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializePedalTuning(const PedalTuning &v, mx::xml::Node parent, const char *tag)
+void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePedalTuningContent(v, el);
+    out.start(tag);
+    serializePedalTuningContent(v, out);
+    out.end();
 }
 
-void serializePedalTuningContent(const PedalTuning &v, mx::xml::Node el)
+void serializePedalTuningContent(const PedalTuning &v, Emitter &out)
 {
-    writeTextElement(el, "pedal-step", v.pedalStep().toString());
-    writeTextElement(el, "pedal-alter", v.pedalAlter().toString());
+    writeTextElement(out, "pedal-step", v.pedalStep().toString());
+    writeTextElement(out, "pedal-alter", v.pedalAlter().toString());
 }
 
 } // namespace mx::core

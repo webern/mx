@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The beat-repeat type is used to indicate that a single beat (but possibly many notes) is
@@ -58,8 +59,8 @@ BeatRepeat parseBeatRepeat(mx::xml::Node el, const ParseContext &context);
 
 void parseBeatRepeatContent(BeatRepeat &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBeatRepeat(const BeatRepeat &v, mx::xml::Node parent, const char *tag);
+void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag);
 
-void serializeBeatRepeatContent(const BeatRepeat &v, mx::xml::Node el);
+void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out);
 
 } // namespace mx::core

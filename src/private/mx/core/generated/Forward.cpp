@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Forward.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -89,19 +90,20 @@ void parseForwardContent(Forward &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeForward(const Forward &v, mx::xml::Node parent, const char *tag)
+void serializeForward(const Forward &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeForwardContent(v, el);
+    out.start(tag);
+    serializeForwardContent(v, out);
+    out.end();
 }
 
-void serializeForwardContent(const Forward &v, mx::xml::Node el)
+void serializeForwardContent(const Forward &v, Emitter &out)
 {
-    writeTextElement(el, "duration", v.duration().toString());
-    serializeEditorialVoiceGroup(v.editorialVoice(), el);
+    writeTextElement(out, "duration", v.duration().toString());
+    serializeEditorialVoiceGroup(v.editorialVoice(), out);
     if (v.staff())
     {
-        writeTextElement(el, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", v.staff()->toString());
     }
 }
 

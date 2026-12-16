@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Image.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -246,54 +247,55 @@ void parseImageContent(Image &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeImage(const Image &v, mx::xml::Node parent, const char *tag)
+void serializeImage(const Image &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "source", v.source());
-    setAttribute(el, "type", v.type());
+    out.start(tag);
+    setAttribute(out, "source", v.source());
+    setAttribute(out, "type", v.type());
     if (v.height())
     {
-        setAttribute(el, "height", v.height()->toString());
+        setAttribute(out, "height", v.height()->toString());
     }
     if (v.width())
     {
-        setAttribute(el, "width", v.width()->toString());
+        setAttribute(out, "width", v.width()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.halign())
     {
-        setAttribute(el, "halign", v.halign()->toString());
+        setAttribute(out, "halign", v.halign()->toString());
     }
     if (v.valign())
     {
-        setAttribute(el, "valign", v.valign()->toString());
+        setAttribute(out, "valign", v.valign()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeImageContent(v, el);
+    serializeImageContent(v, out);
+    out.end();
 }
 
-void serializeImageContent(const Image &v, mx::xml::Node el)
+void serializeImageContent(const Image &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

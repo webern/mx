@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EncodingChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -80,24 +81,24 @@ EncodingChoice parseEncodingChoice(mx::xml::Node el, mx::xml::Node &cursor, cons
     throwMissingElement(el, "encoding-date");
 }
 
-void serializeEncodingChoice(const EncodingChoice &v, mx::xml::Node el)
+void serializeEncodingChoice(const EncodingChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case EncodingChoice::Kind::encodingDate:
-        writeTextElement(el, "encoding-date", v.asEncodingDate().toString());
+        writeTextElement(out, "encoding-date", v.asEncodingDate().toString());
         break;
     case EncodingChoice::Kind::encoder:
-        serializeTypedText(v.asEncoder(), el, "encoder");
+        serializeTypedText(v.asEncoder(), out, "encoder");
         break;
     case EncodingChoice::Kind::software:
-        writeTextElement(el, "software", v.asSoftware());
+        writeTextElement(out, "software", v.asSoftware());
         break;
     case EncodingChoice::Kind::encodingDescription:
-        writeTextElement(el, "encoding-description", v.asEncodingDescription());
+        writeTextElement(out, "encoding-description", v.asEncodingDescription());
         break;
     case EncodingChoice::Kind::supports:
-        serializeSupports(v.asSupports(), el, "supports");
+        serializeSupports(v.asSupports(), out, "supports");
         break;
     }
 }

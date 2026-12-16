@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The wait type specifies a point where the accompaniment should wait for a performer event before
@@ -42,8 +43,8 @@ Wait parseWait(mx::xml::Node el, const ParseContext &context);
 
 void parseWaitContent(Wait &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeWait(const Wait &v, mx::xml::Node parent, const char *tag);
+void serializeWait(const Wait &v, Emitter &out, const char *tag);
 
-void serializeWaitContent(const Wait &v, mx::xml::Node el);
+void serializeWaitContent(const Wait &v, Emitter &out);
 
 } // namespace mx::core

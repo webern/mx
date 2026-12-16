@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FermataAttr : std::uint32_t;
@@ -71,8 +72,8 @@ Fermata parseFermata(mx::xml::Node el, const ParseContext &context);
 
 void parseFermataContent(Fermata &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFermata(const Fermata &v, mx::xml::Node parent, const char *tag);
+void serializeFermata(const Fermata &v, Emitter &out, const char *tag);
 
-void serializeFermataContent(const Fermata &v, mx::xml::Node el);
+void serializeFermataContent(const Fermata &v, Emitter &out);
 
 } // namespace mx::core

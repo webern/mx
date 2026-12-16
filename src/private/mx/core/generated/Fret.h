@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FretAttr : std::uint32_t;
@@ -55,8 +56,8 @@ Fret parseFret(mx::xml::Node el, const ParseContext &context);
 
 void parseFretContent(Fret &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFret(const Fret &v, mx::xml::Node parent, const char *tag);
+void serializeFret(const Fret &v, Emitter &out, const char *tag);
 
-void serializeFretContent(const Fret &v, mx::xml::Node el);
+void serializeFretContent(const Fret &v, Emitter &out);
 
 } // namespace mx::core

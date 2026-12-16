@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Clefs are represented by a combination of sign, line, and clef-octave-change elements.
@@ -45,6 +46,6 @@ class ClefGroup final
 /// is the enclosing element, for error paths.
 ClefGroup parseClefGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeClefGroup(const ClefGroup &v, mx::xml::Node el);
+void serializeClefGroup(const ClefGroup &v, Emitter &out);
 
 } // namespace mx::core

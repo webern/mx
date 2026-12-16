@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherPlay.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,16 +70,17 @@ void parseOtherPlayContent(OtherPlay &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeOtherPlay(const OtherPlay &v, mx::xml::Node parent, const char *tag)
+void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type());
-    serializeOtherPlayContent(v, el);
+    out.start(tag);
+    setAttribute(out, "type", v.type());
+    serializeOtherPlayContent(v, out);
+    out.end();
 }
 
-void serializeOtherPlayContent(const OtherPlay &v, mx::xml::Node el)
+void serializeOtherPlayContent(const OtherPlay &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

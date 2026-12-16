@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -43,6 +44,6 @@ class CreditChoiceGroup final
 /// is the enclosing element, for error paths.
 CreditChoiceGroup parseCreditChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeCreditChoiceGroup(const CreditChoiceGroup &v, mx::xml::Node el);
+void serializeCreditChoiceGroup(const CreditChoiceGroup &v, Emitter &out);
 
 } // namespace mx::core

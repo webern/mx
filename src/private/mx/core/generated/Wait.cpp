@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Wait.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -68,24 +69,25 @@ void parseWaitContent(Wait &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeWait(const Wait &v, mx::xml::Node parent, const char *tag)
+void serializeWait(const Wait &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.player())
     {
-        setAttribute(el, "player", v.player()->toString());
+        setAttribute(out, "player", v.player()->toString());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
-    serializeWaitContent(v, el);
+    serializeWaitContent(v, out);
+    out.end();
 }
 
-void serializeWaitContent(const Wait &v, mx::xml::Node el)
+void serializeWaitContent(const Wait &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

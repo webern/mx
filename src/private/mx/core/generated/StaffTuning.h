@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The staff-tuning type specifies the open, non-capo tuning of the lines on a tablature staff.
@@ -42,8 +43,8 @@ StaffTuning parseStaffTuning(mx::xml::Node el, const ParseContext &context);
 
 void parseStaffTuningContent(StaffTuning &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStaffTuning(const StaffTuning &v, mx::xml::Node parent, const char *tag);
+void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag);
 
-void serializeStaffTuningContent(const StaffTuning &v, mx::xml::Node el);
+void serializeStaffTuningContent(const StaffTuning &v, Emitter &out);
 
 } // namespace mx::core

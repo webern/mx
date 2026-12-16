@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartListChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ PartListChoice parsePartListChoice(mx::xml::Node el, mx::xml::Node &cursor, cons
     throwMissingElement(el, "part-group");
 }
 
-void serializePartListChoice(const PartListChoice &v, mx::xml::Node el)
+void serializePartListChoice(const PartListChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case PartListChoice::Kind::partGroup:
-        serializePartGroup(v.asPartGroup(), el, "part-group");
+        serializePartGroup(v.asPartGroup(), out, "part-group");
         break;
     case PartListChoice::Kind::scorePart:
-        serializeScorePart(v.asScorePart(), el, "score-part");
+        serializeScorePart(v.asScorePart(), out, "score-part");
         break;
     }
 }

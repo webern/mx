@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The swing element specifies whether or not to use swing playback, where consecutive on-beat /
@@ -54,8 +55,8 @@ Swing parseSwing(mx::xml::Node el, const ParseContext &context);
 
 void parseSwingContent(Swing &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSwing(const Swing &v, mx::xml::Node parent, const char *tag);
+void serializeSwing(const Swing &v, Emitter &out, const char *tag);
 
-void serializeSwingContent(const Swing &v, mx::xml::Node el);
+void serializeSwingContent(const Swing &v, Emitter &out);
 
 } // namespace mx::core

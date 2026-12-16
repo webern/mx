@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FrameAttr : std::uint32_t;
@@ -89,8 +90,8 @@ Frame parseFrame(mx::xml::Node el, const ParseContext &context);
 
 void parseFrameContent(Frame &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFrame(const Frame &v, mx::xml::Node parent, const char *tag);
+void serializeFrame(const Frame &v, Emitter &out, const char *tag);
 
-void serializeFrameContent(const Frame &v, mx::xml::Node el);
+void serializeFrameContent(const Frame &v, Emitter &out);
 
 } // namespace mx::core

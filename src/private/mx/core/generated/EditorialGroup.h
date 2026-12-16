@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The editorial group specifies editorial information for a musical element.
@@ -42,6 +43,6 @@ class EditorialGroup final
 /// is the enclosing element, for error paths.
 EditorialGroup parseEditorialGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeEditorialGroup(const EditorialGroup &v, mx::xml::Node el);
+void serializeEditorialGroup(const EditorialGroup &v, Emitter &out);
 
 } // namespace mx::core

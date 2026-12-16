@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Stick.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -145,28 +146,29 @@ void parseStickContent(Stick &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeStick(const Stick &v, mx::xml::Node parent, const char *tag)
+void serializeStick(const Stick &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.tip())
     {
-        setAttribute(el, "tip", v.tip()->toString());
+        setAttribute(out, "tip", v.tip()->toString());
     }
     if (v.parentheses())
     {
-        setAttribute(el, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", v.parentheses()->toString());
     }
     if (v.dashedCircle())
     {
-        setAttribute(el, "dashed-circle", v.dashedCircle()->toString());
+        setAttribute(out, "dashed-circle", v.dashedCircle()->toString());
     }
-    serializeStickContent(v, el);
+    serializeStickContent(v, out);
+    out.end();
 }
 
-void serializeStickContent(const Stick &v, mx::xml::Node el)
+void serializeStickContent(const Stick &v, Emitter &out)
 {
-    writeTextElement(el, "stick-type", v.stickType().toString());
-    writeTextElement(el, "stick-material", v.stickMaterial().toString());
+    writeTextElement(out, "stick-type", v.stickType().toString());
+    writeTextElement(out, "stick-material", v.stickMaterial().toString());
 }
 
 } // namespace mx::core

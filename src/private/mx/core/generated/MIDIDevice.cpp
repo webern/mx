@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MIDIDevice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -77,23 +78,24 @@ void parseMIDIDeviceContent(MIDIDevice &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeMIDIDevice(const MIDIDevice &v, mx::xml::Node parent, const char *tag)
+void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.port())
     {
-        setAttribute(el, "port", v.port()->toString());
+        setAttribute(out, "port", v.port()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeMIDIDeviceContent(v, el);
+    serializeMIDIDeviceContent(v, out);
+    out.end();
 }
 
-void serializeMIDIDeviceContent(const MIDIDevice &v, mx::xml::Node el)
+void serializeMIDIDeviceContent(const MIDIDevice &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

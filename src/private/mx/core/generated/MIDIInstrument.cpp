@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MIDIInstrument.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -185,46 +186,47 @@ void parseMIDIInstrumentContent(MIDIInstrument &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeMIDIInstrument(const MIDIInstrument &v, mx::xml::Node parent, const char *tag)
+void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeMIDIInstrumentContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeMIDIInstrumentContent(v, out);
+    out.end();
 }
 
-void serializeMIDIInstrumentContent(const MIDIInstrument &v, mx::xml::Node el)
+void serializeMIDIInstrumentContent(const MIDIInstrument &v, Emitter &out)
 {
     if (v.midiChannel())
     {
-        writeTextElement(el, "midi-channel", v.midiChannel()->toString());
+        writeTextElement(out, "midi-channel", v.midiChannel()->toString());
     }
     if (v.midiName())
     {
-        writeTextElement(el, "midi-name", *v.midiName());
+        writeTextElement(out, "midi-name", *v.midiName());
     }
     if (v.midiBank())
     {
-        writeTextElement(el, "midi-bank", v.midiBank()->toString());
+        writeTextElement(out, "midi-bank", v.midiBank()->toString());
     }
     if (v.midiProgram())
     {
-        writeTextElement(el, "midi-program", v.midiProgram()->toString());
+        writeTextElement(out, "midi-program", v.midiProgram()->toString());
     }
     if (v.midiUnpitched())
     {
-        writeTextElement(el, "midi-unpitched", v.midiUnpitched()->toString());
+        writeTextElement(out, "midi-unpitched", v.midiUnpitched()->toString());
     }
     if (v.volume())
     {
-        writeTextElement(el, "volume", v.volume()->toString());
+        writeTextElement(out, "volume", v.volume()->toString());
     }
     if (v.pan())
     {
-        writeTextElement(el, "pan", v.pan()->toString());
+        writeTextElement(out, "pan", v.pan()->toString());
     }
     if (v.elevation())
     {
-        writeTextElement(el, "elevation", v.elevation()->toString());
+        writeTextElement(out, "elevation", v.elevation()->toString());
     }
 }
 

@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class DashesAttr : std::uint32_t;
@@ -62,8 +63,8 @@ Dashes parseDashes(mx::xml::Node el, const ParseContext &context);
 
 void parseDashesContent(Dashes &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDashes(const Dashes &v, mx::xml::Node parent, const char *tag);
+void serializeDashes(const Dashes &v, Emitter &out, const char *tag);
 
-void serializeDashesContent(const Dashes &v, mx::xml::Node el);
+void serializeDashesContent(const Dashes &v, Emitter &out);
 
 } // namespace mx::core

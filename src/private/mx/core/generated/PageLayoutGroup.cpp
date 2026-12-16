@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageLayoutGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ PageLayoutGroup parsePageLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, co
     return out;
 }
 
-void serializePageLayoutGroup(const PageLayoutGroup &v, mx::xml::Node el)
+void serializePageLayoutGroup(const PageLayoutGroup &v, Emitter &out)
 {
-    writeTextElement(el, "page-height", v.pageHeight().toString());
-    writeTextElement(el, "page-width", v.pageWidth().toString());
+    writeTextElement(out, "page-height", v.pageHeight().toString());
+    writeTextElement(out, "page-width", v.pageWidth().toString());
 }
 
 } // namespace mx::core

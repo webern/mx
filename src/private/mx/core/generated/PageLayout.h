@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Page layout can be defined both in score-wide defaults and in the print element. Page margins are
@@ -54,8 +55,8 @@ PageLayout parsePageLayout(mx::xml::Node el, const ParseContext &context);
 
 void parsePageLayoutContent(PageLayout &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePageLayout(const PageLayout &v, mx::xml::Node parent, const char *tag);
+void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag);
 
-void serializePageLayoutContent(const PageLayout &v, mx::xml::Node el);
+void serializePageLayoutContent(const PageLayout &v, Emitter &out);
 
 } // namespace mx::core

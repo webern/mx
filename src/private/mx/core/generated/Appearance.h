@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The appearance type controls general graphical settings for the music's final form appearance on
@@ -62,8 +63,8 @@ Appearance parseAppearance(mx::xml::Node el, const ParseContext &context);
 
 void parseAppearanceContent(Appearance &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAppearance(const Appearance &v, mx::xml::Node parent, const char *tag);
+void serializeAppearance(const Appearance &v, Emitter &out, const char *tag);
 
-void serializeAppearanceContent(const Appearance &v, mx::xml::Node el);
+void serializeAppearanceContent(const Appearance &v, Emitter &out);
 
 } // namespace mx::core

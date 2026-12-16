@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BassStepAttr : std::uint32_t;
@@ -67,8 +68,8 @@ BassStep parseBassStep(mx::xml::Node el, const ParseContext &context);
 
 void parseBassStepContent(BassStep &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBassStep(const BassStep &v, mx::xml::Node parent, const char *tag);
+void serializeBassStep(const BassStep &v, Emitter &out, const char *tag);
 
-void serializeBassStepContent(const BassStep &v, mx::xml::Node el);
+void serializeBassStepContent(const BassStep &v, Emitter &out);
 
 } // namespace mx::core

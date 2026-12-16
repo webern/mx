@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The text of the multiple-rest type indicates the number of measures in the multiple rest.
@@ -39,8 +40,8 @@ MultipleRest parseMultipleRest(mx::xml::Node el, const ParseContext &context);
 
 void parseMultipleRestContent(MultipleRest &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMultipleRest(const MultipleRest &v, mx::xml::Node parent, const char *tag);
+void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag);
 
-void serializeMultipleRestContent(const MultipleRest &v, mx::xml::Node el);
+void serializeMultipleRestContent(const MultipleRest &v, Emitter &out);
 
 } // namespace mx::core

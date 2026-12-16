@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The defaults type specifies score-wide defaults for scaling; whether or not the file is a concert
@@ -70,8 +71,8 @@ Defaults parseDefaults(mx::xml::Node el, const ParseContext &context);
 
 void parseDefaultsContent(Defaults &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDefaults(const Defaults &v, mx::xml::Node parent, const char *tag);
+void serializeDefaults(const Defaults &v, Emitter &out, const char *tag);
 
-void serializeDefaultsContent(const Defaults &v, mx::xml::Node el);
+void serializeDefaultsContent(const Defaults &v, Emitter &out);
 
 } // namespace mx::core

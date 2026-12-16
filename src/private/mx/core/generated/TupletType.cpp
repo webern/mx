@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TupletType.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -147,35 +148,36 @@ void parseTupletTypeContent(TupletType &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeTupletType(const TupletType &v, mx::xml::Node parent, const char *tag)
+void serializeTupletType(const TupletType &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeTupletTypeContent(v, el);
+    serializeTupletTypeContent(v, out);
+    out.end();
 }
 
-void serializeTupletTypeContent(const TupletType &v, mx::xml::Node el)
+void serializeTupletTypeContent(const TupletType &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

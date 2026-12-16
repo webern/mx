@@ -59,7 +59,7 @@ METRIC_TITLES = {
 DEFAULT_METRICS = ["allocations", "peakLiveBytes", "wallNanoseconds"]
 
 # The order mxbench runs the steps in, used to order rows and totals.
-STEP_ORDER = ["xml-parse", "core-read", "api-read", "api-write", "core-write", "xml-save", "read", "write"]
+STEP_ORDER = ["xml-parse", "core-read", "api-read", "api-write", "core-write", "read", "write"]
 
 
 class BenchError(Exception):

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Ornaments.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -86,21 +87,22 @@ void parseOrnamentsContent(Ornaments &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeOrnaments(const Ornaments &v, mx::xml::Node parent, const char *tag)
+void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeOrnamentsContent(v, el);
+    serializeOrnamentsContent(v, out);
+    out.end();
 }
 
-void serializeOrnamentsContent(const Ornaments &v, mx::xml::Node el)
+void serializeOrnamentsContent(const Ornaments &v, Emitter &out)
 {
     for (const auto &item : v.group())
     {
-        serializeOrnamentsGroup(item, el);
+        serializeOrnamentsGroup(item, out);
     }
 }
 

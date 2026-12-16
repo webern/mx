@@ -33,6 +33,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FormattedTextIDAttr : std::uint32_t;
@@ -101,8 +102,8 @@ FormattedTextID parseFormattedTextID(mx::xml::Node el, const ParseContext &conte
 
 void parseFormattedTextIDContent(FormattedTextID &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFormattedTextID(const FormattedTextID &v, mx::xml::Node parent, const char *tag);
+void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag);
 
-void serializeFormattedTextIDContent(const FormattedTextID &v, mx::xml::Node el);
+void serializeFormattedTextIDContent(const FormattedTextID &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeModificationGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -56,12 +57,12 @@ TimeModificationGroup parseTimeModificationGroup(mx::xml::Node el, mx::xml::Node
     return out;
 }
 
-void serializeTimeModificationGroup(const TimeModificationGroup &v, mx::xml::Node el)
+void serializeTimeModificationGroup(const TimeModificationGroup &v, Emitter &out)
 {
-    writeTextElement(el, "normal-type", v.normalType().toString());
+    writeTextElement(out, "normal-type", v.normalType().toString());
     for (const auto &item : v.normalDot())
     {
-        serializeEmpty(item, el, "normal-dot");
+        serializeEmpty(item, out, "normal-dot");
     }
 }
 

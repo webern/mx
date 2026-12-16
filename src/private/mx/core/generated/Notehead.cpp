@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Notehead.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -198,47 +199,48 @@ void parseNoteheadContent(Notehead &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeNotehead(const Notehead &v, mx::xml::Node parent, const char *tag)
+void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.filled())
     {
-        setAttribute(el, "filled", v.filled()->toString());
+        setAttribute(out, "filled", v.filled()->toString());
     }
     if (v.parentheses())
     {
-        setAttribute(el, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", v.parentheses()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeNoteheadContent(v, el);
+    serializeNoteheadContent(v, out);
+    out.end();
 }
 
-void serializeNoteheadContent(const Notehead &v, mx::xml::Node el)
+void serializeNoteheadContent(const Notehead &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

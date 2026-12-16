@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -45,15 +46,15 @@ TimeChoice parseTimeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseC
     throwMissingElement(el, "beats");
 }
 
-void serializeTimeChoice(const TimeChoice &v, mx::xml::Node el)
+void serializeTimeChoice(const TimeChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case TimeChoice::Kind::group:
-        serializeTimeChoiceGroup(v.asGroup(), el);
+        serializeTimeChoiceGroup(v.asGroup(), out);
         break;
     case TimeChoice::Kind::senzaMisura:
-        writeTextElement(el, "senza-misura", v.asSenzaMisura());
+        writeTextElement(out, "senza-misura", v.asSenzaMisura());
         break;
     }
 }

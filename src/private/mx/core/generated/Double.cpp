@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Double.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -54,20 +55,21 @@ void parseDoubleContent(Double &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeDouble(const Double &v, mx::xml::Node parent, const char *tag)
+void serializeDouble(const Double &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.above())
     {
-        setAttribute(el, "above", v.above()->toString());
+        setAttribute(out, "above", v.above()->toString());
     }
-    serializeDoubleContent(v, el);
+    serializeDoubleContent(v, out);
+    out.end();
 }
 
-void serializeDoubleContent(const Double &v, mx::xml::Node el)
+void serializeDoubleContent(const Double &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

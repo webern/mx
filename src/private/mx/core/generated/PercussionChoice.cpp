@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PercussionChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -146,42 +147,42 @@ PercussionChoice parsePercussionChoice(mx::xml::Node el, mx::xml::Node &cursor, 
     throwMissingElement(el, "glass");
 }
 
-void serializePercussionChoice(const PercussionChoice &v, mx::xml::Node el)
+void serializePercussionChoice(const PercussionChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case PercussionChoice::Kind::glass:
-        serializeGlass(v.asGlass(), el, "glass");
+        serializeGlass(v.asGlass(), out, "glass");
         break;
     case PercussionChoice::Kind::metal:
-        serializeMetal(v.asMetal(), el, "metal");
+        serializeMetal(v.asMetal(), out, "metal");
         break;
     case PercussionChoice::Kind::wood:
-        serializeWood(v.asWood(), el, "wood");
+        serializeWood(v.asWood(), out, "wood");
         break;
     case PercussionChoice::Kind::pitched:
-        serializePitched(v.asPitched(), el, "pitched");
+        serializePitched(v.asPitched(), out, "pitched");
         break;
     case PercussionChoice::Kind::membrane:
-        serializeMembrane(v.asMembrane(), el, "membrane");
+        serializeMembrane(v.asMembrane(), out, "membrane");
         break;
     case PercussionChoice::Kind::effect:
-        serializeEffect(v.asEffect(), el, "effect");
+        serializeEffect(v.asEffect(), out, "effect");
         break;
     case PercussionChoice::Kind::timpani:
-        serializeTimpani(v.asTimpani(), el, "timpani");
+        serializeTimpani(v.asTimpani(), out, "timpani");
         break;
     case PercussionChoice::Kind::beater:
-        serializeBeater(v.asBeater(), el, "beater");
+        serializeBeater(v.asBeater(), out, "beater");
         break;
     case PercussionChoice::Kind::stick:
-        serializeStick(v.asStick(), el, "stick");
+        serializeStick(v.asStick(), out, "stick");
         break;
     case PercussionChoice::Kind::stickLocation:
-        writeTextElement(el, "stick-location", v.asStickLocation().toString());
+        writeTextElement(out, "stick-location", v.asStickLocation().toString());
         break;
     case PercussionChoice::Kind::otherPercussion:
-        serializeOtherText(v.asOtherPercussion(), el, "other-percussion");
+        serializeOtherText(v.asOtherPercussion(), out, "other-percussion");
         break;
     }
 }

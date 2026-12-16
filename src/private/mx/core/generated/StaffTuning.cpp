@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffTuning.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -81,16 +82,17 @@ void parseStaffTuningContent(StaffTuning &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializeStaffTuning(const StaffTuning &v, mx::xml::Node parent, const char *tag)
+void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "line", v.line().toString());
-    serializeStaffTuningContent(v, el);
+    out.start(tag);
+    setAttribute(out, "line", v.line().toString());
+    serializeStaffTuningContent(v, out);
+    out.end();
 }
 
-void serializeStaffTuningContent(const StaffTuning &v, mx::xml::Node el)
+void serializeStaffTuningContent(const StaffTuning &v, Emitter &out)
 {
-    serializeTuningGroup(v.tuning(), el);
+    serializeTuningGroup(v.tuning(), out);
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AccidentalMark.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -317,75 +318,76 @@ void parseAccidentalMarkContent(AccidentalMark &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeAccidentalMark(const AccidentalMark &v, mx::xml::Node parent, const char *tag)
+void serializeAccidentalMark(const AccidentalMark &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
     if (v.parentheses())
     {
-        setAttribute(el, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", v.parentheses()->toString());
     }
     if (v.bracket())
     {
-        setAttribute(el, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", v.bracket()->toString());
     }
     if (v.size())
     {
-        setAttribute(el, "size", v.size()->toString());
+        setAttribute(out, "size", v.size()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeAccidentalMarkContent(v, el);
+    serializeAccidentalMarkContent(v, out);
+    out.end();
 }
 
-void serializeAccidentalMarkContent(const AccidentalMark &v, mx::xml::Node el)
+void serializeAccidentalMarkContent(const AccidentalMark &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

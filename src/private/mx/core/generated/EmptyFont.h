@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EmptyFontAttr : std::uint32_t;
@@ -47,8 +48,8 @@ EmptyFont parseEmptyFont(mx::xml::Node el, const ParseContext &context);
 
 void parseEmptyFontContent(EmptyFont &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmptyFont(const EmptyFont &v, mx::xml::Node parent, const char *tag);
+void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag);
 
-void serializeEmptyFontContent(const EmptyFont &v, mx::xml::Node el);
+void serializeEmptyFontContent(const EmptyFont &v, Emitter &out);
 
 } // namespace mx::core

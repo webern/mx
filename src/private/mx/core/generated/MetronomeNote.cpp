@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeNote.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -131,30 +132,31 @@ void parseMetronomeNoteContent(MetronomeNote &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeMetronomeNote(const MetronomeNote &v, mx::xml::Node parent, const char *tag)
+void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeMetronomeNoteContent(v, el);
+    out.start(tag);
+    serializeMetronomeNoteContent(v, out);
+    out.end();
 }
 
-void serializeMetronomeNoteContent(const MetronomeNote &v, mx::xml::Node el)
+void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out)
 {
-    writeTextElement(el, "metronome-type", v.metronomeType().toString());
+    writeTextElement(out, "metronome-type", v.metronomeType().toString());
     for (const auto &item : v.metronomeDot())
     {
-        serializeEmpty(item, el, "metronome-dot");
+        serializeEmpty(item, out, "metronome-dot");
     }
     for (const auto &item : v.metronomeBeam())
     {
-        serializeMetronomeBeam(item, el, "metronome-beam");
+        serializeMetronomeBeam(item, out, "metronome-beam");
     }
     if (v.metronomeTied())
     {
-        serializeMetronomeTied(*v.metronomeTied(), el, "metronome-tied");
+        serializeMetronomeTied(*v.metronomeTied(), out, "metronome-tied");
     }
     if (v.metronomeTuplet())
     {
-        serializeMetronomeTuplet(*v.metronomeTuplet(), el, "metronome-tuplet");
+        serializeMetronomeTuplet(*v.metronomeTuplet(), out, "metronome-tuplet");
     }
 }
 

@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class ArpeggiateAttr : std::uint32_t;
@@ -70,8 +71,8 @@ Arpeggiate parseArpeggiate(mx::xml::Node el, const ParseContext &context);
 
 void parseArpeggiateContent(Arpeggiate &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeArpeggiate(const Arpeggiate &v, mx::xml::Node parent, const char *tag);
+void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag);
 
-void serializeArpeggiateContent(const Arpeggiate &v, mx::xml::Node el);
+void serializeArpeggiateContent(const Arpeggiate &v, Emitter &out);
 
 } // namespace mx::core

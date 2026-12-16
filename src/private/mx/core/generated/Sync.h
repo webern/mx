@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class SyncAttr : std::uint32_t;
@@ -54,8 +55,8 @@ Sync parseSync(mx::xml::Node el, const ParseContext &context);
 
 void parseSyncContent(Sync &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSync(const Sync &v, mx::xml::Node parent, const char *tag);
+void serializeSync(const Sync &v, Emitter &out, const char *tag);
 
-void serializeSyncContent(const Sync &v, mx::xml::Node el);
+void serializeSyncContent(const Sync &v, Emitter &out);
 
 } // namespace mx::core

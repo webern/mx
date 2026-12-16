@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NumeralKey.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -95,20 +96,21 @@ void parseNumeralKeyContent(NumeralKey &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeNumeralKey(const NumeralKey &v, mx::xml::Node parent, const char *tag)
+void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
-    serializeNumeralKeyContent(v, el);
+    serializeNumeralKeyContent(v, out);
+    out.end();
 }
 
-void serializeNumeralKeyContent(const NumeralKey &v, mx::xml::Node el)
+void serializeNumeralKeyContent(const NumeralKey &v, Emitter &out)
 {
-    writeTextElement(el, "numeral-fifths", v.numeralFifths().toString());
-    writeTextElement(el, "numeral-mode", v.numeralMode().toString());
+    writeTextElement(out, "numeral-fifths", v.numeralFifths().toString());
+    writeTextElement(out, "numeral-mode", v.numeralMode().toString());
 }
 
 } // namespace mx::core

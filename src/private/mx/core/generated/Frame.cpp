@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Frame.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -323,67 +324,68 @@ void parseFrameContent(Frame &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeFrame(const Frame &v, mx::xml::Node parent, const char *tag)
+void serializeFrame(const Frame &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.height())
     {
-        setAttribute(el, "height", v.height()->toString());
+        setAttribute(out, "height", v.height()->toString());
     }
     if (v.width())
     {
-        setAttribute(el, "width", v.width()->toString());
+        setAttribute(out, "width", v.width()->toString());
     }
     if (v.unplayed())
     {
-        setAttribute(el, "unplayed", *v.unplayed());
+        setAttribute(out, "unplayed", *v.unplayed());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.halign())
     {
-        setAttribute(el, "halign", v.halign()->toString());
+        setAttribute(out, "halign", v.halign()->toString());
     }
     if (v.valign())
     {
-        setAttribute(el, "valign", v.valign()->toString());
+        setAttribute(out, "valign", v.valign()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeFrameContent(v, el);
+    serializeFrameContent(v, out);
+    out.end();
 }
 
-void serializeFrameContent(const Frame &v, mx::xml::Node el)
+void serializeFrameContent(const Frame &v, Emitter &out)
 {
-    writeTextElement(el, "frame-strings", v.frameStrings().toString());
-    writeTextElement(el, "frame-frets", v.frameFrets().toString());
+    writeTextElement(out, "frame-strings", v.frameStrings().toString());
+    writeTextElement(out, "frame-frets", v.frameFrets().toString());
     if (v.firstFret())
     {
-        serializeFirstFret(*v.firstFret(), el, "first-fret");
+        serializeFirstFret(*v.firstFret(), out, "first-fret");
     }
     for (const auto &item : v.frameNote())
     {
-        serializeFrameNote(item, el, "frame-note");
+        serializeFrameNote(item, out, "frame-note");
     }
 }
 

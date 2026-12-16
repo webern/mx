@@ -13,6 +13,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The typed-text type represents a text element with a type attribute.
@@ -34,8 +35,8 @@ TypedText parseTypedText(mx::xml::Node el, const ParseContext &context);
 
 void parseTypedTextContent(TypedText &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTypedText(const TypedText &v, mx::xml::Node parent, const char *tag);
+void serializeTypedText(const TypedText &v, Emitter &out, const char *tag);
 
-void serializeTypedTextContent(const TypedText &v, mx::xml::Node el);
+void serializeTypedTextContent(const TypedText &v, Emitter &out);
 
 } // namespace mx::core

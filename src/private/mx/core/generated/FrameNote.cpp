@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FrameNote.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -109,23 +110,24 @@ void parseFrameNoteContent(FrameNote &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeFrameNote(const FrameNote &v, mx::xml::Node parent, const char *tag)
+void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeFrameNoteContent(v, el);
+    out.start(tag);
+    serializeFrameNoteContent(v, out);
+    out.end();
 }
 
-void serializeFrameNoteContent(const FrameNote &v, mx::xml::Node el)
+void serializeFrameNoteContent(const FrameNote &v, Emitter &out)
 {
-    serializeString(v.string(), el, "string");
-    serializeFret(v.fret(), el, "fret");
+    serializeString(v.string(), out, "string");
+    serializeFret(v.fret(), out, "fret");
     if (v.fingering())
     {
-        serializeFingering(*v.fingering(), el, "fingering");
+        serializeFingering(*v.fingering(), out, "fingering");
     }
     if (v.barre())
     {
-        serializeBarre(*v.barre(), el, "barre");
+        serializeBarre(*v.barre(), out, "barre");
     }
 }
 

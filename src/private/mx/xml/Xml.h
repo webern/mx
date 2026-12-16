@@ -2,13 +2,16 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The XML seam. mx::core parses from and serializes into these three types
-// and nothing else, so the XML library underneath is a build-time choice
-// (Backend.h makes it). Node and Attribute are small value handles into a
-// tree that a Document owns; copying one copies the reference, the way
-// copying a pointer does. Every member is an inline forwarder to one static
-// function of the Backend. An optimizing build inlines the whole chain and
-// pays nothing for the indirection; a debug build pays a call per layer.
+// The reading half of the XML seam. mx::core parses from these three types and
+// nothing else, so the XML library underneath is a build-time choice (Backend.h
+// makes it). The writing half is mx::xml::Writer, which the same choice
+// selects; Concept.h describes it.
+//
+// Node and Attribute are small value handles into a tree that a Document
+// owns; copying one copies the reference, the way copying a pointer does.
+// Every member is an inline forwarder to one static function of the Backend.
+// An optimizing build inlines the whole chain and pays nothing for the
+// indirection; a debug build pays a call per layer.
 //
 // The surface is what mx::core, mx::api and the tests use. It is not a
 // general XML library and does not expose the backend's own types, so code
@@ -29,6 +32,8 @@ namespace mx::xml
 
 static_assert(XmlBackend<Backend>,
               "the selected XML backend does not satisfy mx::xml::XmlBackend; see mx/xml/Concept.h");
+static_assert(XmlWriter<Writer>,
+              "the selected XML backend's Writer does not satisfy mx::xml::XmlWriter; see mx/xml/Concept.h");
 
 class Node;
 class NodeRange;
@@ -55,11 +60,6 @@ class Attribute
     const char *value() const
     {
         return Backend::attributeValue(m_handle);
-    }
-
-    void setValue(std::string_view value)
-    {
-        Backend::setAttributeValue(m_handle, value.data(), value.size());
     }
 
     /// The next attribute of the same element, or the null attribute.
@@ -114,11 +114,6 @@ class Node
         return Backend::nodeValue(m_handle);
     }
 
-    void setValue(std::string_view value)
-    {
-        Backend::setNodeValue(m_handle, value.data(), value.size());
-    }
-
     /// An element's direct text: the value of its first pcdata or cdata
     /// child. Never null; "" when there is none.
     const char *text() const
@@ -167,39 +162,6 @@ class Node
 
     /// Every attribute, for range-for.
     AttributeRange attributes() const;
-
-    /// Appends an element with this tag and returns it.
-    Node appendChild(const char *name)
-    {
-        return Node{Backend::appendChild(m_handle, name)};
-    }
-
-    /// Appends a node of this kind (pcdata, declaration, doctype, ...) and
-    /// returns it.
-    Node appendChild(NodeType type)
-    {
-        return Node{Backend::appendChild(m_handle, type)};
-    }
-
-    Attribute appendAttribute(const char *name)
-    {
-        return Attribute{Backend::appendAttribute(m_handle, name)};
-    }
-
-    /// Inserts an element with this tag just before `before`, which has to be
-    /// a child of this node, and returns it. Returns the null node when
-    /// `before` is not a child.
-    Node insertChildBefore(const char *name, Node before)
-    {
-        return Node{Backend::insertChildBefore(m_handle, name, before.m_handle)};
-    }
-
-    /// Removes this child and everything under it. Returns false when it is
-    /// not a child of this node.
-    bool removeChild(Node child)
-    {
-        return Backend::removeChild(m_handle, child.m_handle);
-    }
 
     bool operator==(const Node &) const = default;
 
@@ -367,14 +329,8 @@ class Document
     Document &operator=(Document &&) = default;
     ~Document() = default;
 
-    /// Empties the tree.
-    void reset()
-    {
-        Backend::reset(m_handle);
-    }
-
     /// The document node: the parent of the declaration, the doctype and
-    /// the root element, so it is where a serializer appends them.
+    /// the root element.
     Node root() const
     {
         return Node{Backend::root(m_handle)};
@@ -399,17 +355,6 @@ class Document
     ParseResult load(std::istream &in)
     {
         return Backend::load(m_handle, in);
-    }
-
-    /// False when the file could not be written.
-    bool saveFile(const char *path, const char *indent = "  ", SaveFlags flags = SaveFlags::none) const
-    {
-        return Backend::saveFile(m_handle, path, indent, flags);
-    }
-
-    void save(std::ostream &out, const char *indent = "  ", SaveFlags flags = SaveFlags::none) const
-    {
-        Backend::save(m_handle, out, indent, flags);
     }
 
   private:

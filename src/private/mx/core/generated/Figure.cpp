@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Figure.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -115,31 +116,32 @@ void parseFigureContent(Figure &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeFigure(const Figure &v, mx::xml::Node parent, const char *tag)
+void serializeFigure(const Figure &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeFigureContent(v, el);
+    out.start(tag);
+    serializeFigureContent(v, out);
+    out.end();
 }
 
-void serializeFigureContent(const Figure &v, mx::xml::Node el)
+void serializeFigureContent(const Figure &v, Emitter &out)
 {
     if (v.prefix())
     {
-        serializeStyleText(*v.prefix(), el, "prefix");
+        serializeStyleText(*v.prefix(), out, "prefix");
     }
     if (v.figureNumber())
     {
-        serializeStyleText(*v.figureNumber(), el, "figure-number");
+        serializeStyleText(*v.figureNumber(), out, "figure-number");
     }
     if (v.suffix())
     {
-        serializeStyleText(*v.suffix(), el, "suffix");
+        serializeStyleText(*v.suffix(), out, "suffix");
     }
     if (v.extend())
     {
-        serializeExtend(*v.extend(), el, "extend");
+        serializeExtend(*v.extend(), out, "extend");
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
 }
 
 } // namespace mx::core

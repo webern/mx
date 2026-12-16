@@ -15,6 +15,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The metronome-tied indicates the presence of a tie within a metric relationship mark. As with the
@@ -35,8 +36,8 @@ MetronomeTied parseMetronomeTied(mx::xml::Node el, const ParseContext &context);
 
 void parseMetronomeTiedContent(MetronomeTied &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMetronomeTied(const MetronomeTied &v, mx::xml::Node parent, const char *tag);
+void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag);
 
-void serializeMetronomeTiedContent(const MetronomeTied &v, mx::xml::Node el);
+void serializeMetronomeTiedContent(const MetronomeTied &v, Emitter &out);
 
 } // namespace mx::core

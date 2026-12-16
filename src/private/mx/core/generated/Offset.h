@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// An offset is represented in terms of divisions, and indicates where the direction will appear
@@ -44,8 +45,8 @@ Offset parseOffset(mx::xml::Node el, const ParseContext &context);
 
 void parseOffsetContent(Offset &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOffset(const Offset &v, mx::xml::Node parent, const char *tag);
+void serializeOffset(const Offset &v, Emitter &out, const char *tag);
 
-void serializeOffsetContent(const Offset &v, mx::xml::Node el);
+void serializeOffsetContent(const Offset &v, Emitter &out);
 
 } // namespace mx::core

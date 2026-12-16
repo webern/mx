@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Repeat.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -124,29 +125,30 @@ void parseRepeatContent(Repeat &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeRepeat(const Repeat &v, mx::xml::Node parent, const char *tag)
+void serializeRepeat(const Repeat &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "direction", v.direction().toString());
+    out.start(tag);
+    setAttribute(out, "direction", v.direction().toString());
     if (v.times())
     {
-        setAttribute(el, "times", v.times()->toString());
+        setAttribute(out, "times", v.times()->toString());
     }
     if (v.afterJump())
     {
-        setAttribute(el, "after-jump", v.afterJump()->toString());
+        setAttribute(out, "after-jump", v.afterJump()->toString());
     }
     if (v.winged())
     {
-        setAttribute(el, "winged", v.winged()->toString());
+        setAttribute(out, "winged", v.winged()->toString());
     }
-    serializeRepeatContent(v, el);
+    serializeRepeatContent(v, out);
+    out.end();
 }
 
-void serializeRepeatContent(const Repeat &v, mx::xml::Node el)
+void serializeRepeatContent(const Repeat &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

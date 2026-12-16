@@ -45,11 +45,15 @@ struct Diagnostic
     std::string message;                                 // human-readable description
 };
 
-// Receives a diagnostic while a score or MusicXML document is translated.
+// Receives a diagnostic while a score or MusicXML document is translated. The
+// translation is not finished when the handler runs, so the handler must not
+// change, move or destroy the score or document that is being read or written.
+// If the handler throws, the translation stops and its result is an error.
 using DiagnosticHandler = std::function<void(const Diagnostic &)>;
 
 // Collects diagnostics from one or more translations. A handler, when supplied,
-// runs as each diagnostic is added.
+// runs as each diagnostic is added. See DiagnosticHandler for what it must not
+// do.
 class Diagnostics
 {
   public:

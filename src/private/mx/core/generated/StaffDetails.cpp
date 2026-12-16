@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffDetails.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -204,49 +205,50 @@ void parseStaffDetailsContent(StaffDetails &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeStaffDetails(const StaffDetails &v, mx::xml::Node parent, const char *tag)
+void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.showFrets())
     {
-        setAttribute(el, "show-frets", v.showFrets()->toString());
+        setAttribute(out, "show-frets", v.showFrets()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.printSpacing())
     {
-        setAttribute(el, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", v.printSpacing()->toString());
     }
-    serializeStaffDetailsContent(v, el);
+    serializeStaffDetailsContent(v, out);
+    out.end();
 }
 
-void serializeStaffDetailsContent(const StaffDetails &v, mx::xml::Node el)
+void serializeStaffDetailsContent(const StaffDetails &v, Emitter &out)
 {
     if (v.staffType())
     {
-        writeTextElement(el, "staff-type", v.staffType()->toString());
+        writeTextElement(out, "staff-type", v.staffType()->toString());
     }
     if (v.group())
     {
-        serializeStaffDetailsGroup(*v.group(), el);
+        serializeStaffDetailsGroup(*v.group(), out);
     }
     for (const auto &item : v.staffTuning())
     {
-        serializeStaffTuning(item, el, "staff-tuning");
+        serializeStaffTuning(item, out, "staff-tuning");
     }
     if (v.capo())
     {
-        writeTextElement(el, "capo", v.capo()->toString());
+        writeTextElement(out, "capo", v.capo()->toString());
     }
     if (v.staffSize())
     {
-        serializeStaffSize(*v.staffSize(), el, "staff-size");
+        serializeStaffSize(*v.staffSize(), out, "staff-size");
     }
 }
 

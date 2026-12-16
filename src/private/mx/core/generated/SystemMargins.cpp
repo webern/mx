@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemMargins.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -58,15 +59,16 @@ void parseSystemMarginsContent(SystemMargins &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeSystemMargins(const SystemMargins &v, mx::xml::Node parent, const char *tag)
+void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeSystemMarginsContent(v, el);
+    out.start(tag);
+    serializeSystemMarginsContent(v, out);
+    out.end();
 }
 
-void serializeSystemMarginsContent(const SystemMargins &v, mx::xml::Node el)
+void serializeSystemMarginsContent(const SystemMargins &v, Emitter &out)
 {
-    serializeLeftRightMarginsGroup(v.leftRightMargins(), el);
+    serializeLeftRightMarginsGroup(v.leftRightMargins(), out);
 }
 
 } // namespace mx::core

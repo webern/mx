@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// By default, an assessment application should assess all notes without a cue child element, and
@@ -48,8 +49,8 @@ Assess parseAssess(mx::xml::Node el, const ParseContext &context);
 
 void parseAssessContent(Assess &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAssess(const Assess &v, mx::xml::Node parent, const char *tag);
+void serializeAssess(const Assess &v, Emitter &out, const char *tag);
 
-void serializeAssessContent(const Assess &v, mx::xml::Node el);
+void serializeAssessContent(const Assess &v, Emitter &out);
 
 } // namespace mx::core

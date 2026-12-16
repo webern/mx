@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The display-step-octave group contains the sequence of elements used by both the rest and
@@ -47,6 +48,6 @@ class DisplayStepOctaveGroup final
 DisplayStepOctaveGroup parseDisplayStepOctaveGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                    const ParseContext &context);
 
-void serializeDisplayStepOctaveGroup(const DisplayStepOctaveGroup &v, mx::xml::Node el);
+void serializeDisplayStepOctaveGroup(const DisplayStepOctaveGroup &v, Emitter &out);
 
 } // namespace mx::core

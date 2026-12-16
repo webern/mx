@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TremoloAttr : std::uint32_t;
@@ -84,8 +85,8 @@ Tremolo parseTremolo(mx::xml::Node el, const ParseContext &context);
 
 void parseTremoloContent(Tremolo &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTremolo(const Tremolo &v, mx::xml::Node parent, const char *tag);
+void serializeTremolo(const Tremolo &v, Emitter &out, const char *tag);
 
-void serializeTremoloContent(const Tremolo &v, mx::xml::Node el);
+void serializeTremoloContent(const Tremolo &v, Emitter &out);
 
 } // namespace mx::core

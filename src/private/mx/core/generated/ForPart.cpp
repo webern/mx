@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ForPart.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -105,27 +106,28 @@ void parseForPartContent(ForPart &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeForPart(const ForPart &v, mx::xml::Node parent, const char *tag)
+void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeForPartContent(v, el);
+    serializeForPartContent(v, out);
+    out.end();
 }
 
-void serializeForPartContent(const ForPart &v, mx::xml::Node el)
+void serializeForPartContent(const ForPart &v, Emitter &out)
 {
     if (v.partClef())
     {
-        serializePartClef(*v.partClef(), el, "part-clef");
+        serializePartClef(*v.partClef(), out, "part-clef");
     }
-    serializePartTranspose(v.partTranspose(), el, "part-transpose");
+    serializePartTranspose(v.partTranspose(), out, "part-transpose");
 }
 
 } // namespace mx::core

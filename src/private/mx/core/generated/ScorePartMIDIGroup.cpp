@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScorePartMIDIGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ ScorePartMIDIGroup parseScorePartMIDIGroup(mx::xml::Node el, mx::xml::Node &curs
     return out;
 }
 
-void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, mx::xml::Node el)
+void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out)
 {
     if (v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), el, "midi-device");
+        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
     }
     if (v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), el, "midi-instrument");
+        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
     }
 }
 

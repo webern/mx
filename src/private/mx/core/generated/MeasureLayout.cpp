@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureLayout.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,17 +56,18 @@ void parseMeasureLayoutContent(MeasureLayout &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeMeasureLayout(const MeasureLayout &v, mx::xml::Node parent, const char *tag)
+void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeMeasureLayoutContent(v, el);
+    out.start(tag);
+    serializeMeasureLayoutContent(v, out);
+    out.end();
 }
 
-void serializeMeasureLayoutContent(const MeasureLayout &v, mx::xml::Node el)
+void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out)
 {
     if (v.measureDistance())
     {
-        writeTextElement(el, "measure-distance", v.measureDistance()->toString());
+        writeTextElement(out, "measure-distance", v.measureDistance()->toString());
     }
 }
 

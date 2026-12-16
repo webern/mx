@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The note-type type indicates the graphic note type. Values range from 1024th to maxima. The size
@@ -40,8 +41,8 @@ NoteType parseNoteType(mx::xml::Node el, const ParseContext &context);
 
 void parseNoteTypeContent(NoteType &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNoteType(const NoteType &v, mx::xml::Node parent, const char *tag);
+void serializeNoteType(const NoteType &v, Emitter &out, const char *tag);
 
-void serializeNoteTypeContent(const NoteType &v, mx::xml::Node el);
+void serializeNoteTypeContent(const NoteType &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Identification.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -146,37 +147,38 @@ void parseIdentificationContent(Identification &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeIdentification(const Identification &v, mx::xml::Node parent, const char *tag)
+void serializeIdentification(const Identification &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeIdentificationContent(v, el);
+    out.start(tag);
+    serializeIdentificationContent(v, out);
+    out.end();
 }
 
-void serializeIdentificationContent(const Identification &v, mx::xml::Node el)
+void serializeIdentificationContent(const Identification &v, Emitter &out)
 {
     for (const auto &item : v.creator())
     {
-        serializeTypedText(item, el, "creator");
+        serializeTypedText(item, out, "creator");
     }
     for (const auto &item : v.rights())
     {
-        serializeTypedText(item, el, "rights");
+        serializeTypedText(item, out, "rights");
     }
     if (v.encoding())
     {
-        serializeEncoding(*v.encoding(), el, "encoding");
+        serializeEncoding(*v.encoding(), out, "encoding");
     }
     if (v.source())
     {
-        writeTextElement(el, "source", *v.source());
+        writeTextElement(out, "source", *v.source());
     }
     for (const auto &item : v.relation())
     {
-        serializeTypedText(item, el, "relation");
+        serializeTypedText(item, out, "relation");
     }
     if (v.miscellaneous())
     {
-        serializeMiscellaneous(*v.miscellaneous(), el, "miscellaneous");
+        serializeMiscellaneous(*v.miscellaneous(), out, "miscellaneous");
     }
 }
 

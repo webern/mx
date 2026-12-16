@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class DegreeValueAttr : std::uint32_t;
@@ -71,8 +72,8 @@ DegreeValue parseDegreeValue(mx::xml::Node el, const ParseContext &context);
 
 void parseDegreeValueContent(DegreeValue &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDegreeValue(const DegreeValue &v, mx::xml::Node parent, const char *tag);
+void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag);
 
-void serializeDegreeValueContent(const DegreeValue &v, mx::xml::Node el);
+void serializeDegreeValueContent(const DegreeValue &v, Emitter &out);
 
 } // namespace mx::core

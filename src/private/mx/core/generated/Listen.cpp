@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Listen.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -64,17 +65,18 @@ void parseListenContent(Listen &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeListen(const Listen &v, mx::xml::Node parent, const char *tag)
+void serializeListen(const Listen &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeListenContent(v, el);
+    out.start(tag);
+    serializeListenContent(v, out);
+    out.end();
 }
 
-void serializeListenContent(const Listen &v, mx::xml::Node el)
+void serializeListenContent(const Listen &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeListenChoice(item, el);
+        serializeListenChoice(item, out);
     }
 }
 

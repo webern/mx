@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArticulationsChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -212,60 +213,60 @@ ArticulationsChoice parseArticulationsChoice(mx::xml::Node el, mx::xml::Node &cu
     throwMissingElement(el, "accent");
 }
 
-void serializeArticulationsChoice(const ArticulationsChoice &v, mx::xml::Node el)
+void serializeArticulationsChoice(const ArticulationsChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case ArticulationsChoice::Kind::accent:
-        serializeEmptyPlacement(v.asAccent(), el, "accent");
+        serializeEmptyPlacement(v.asAccent(), out, "accent");
         break;
     case ArticulationsChoice::Kind::strongAccent:
-        serializeStrongAccent(v.asStrongAccent(), el, "strong-accent");
+        serializeStrongAccent(v.asStrongAccent(), out, "strong-accent");
         break;
     case ArticulationsChoice::Kind::staccato:
-        serializeEmptyPlacement(v.asStaccato(), el, "staccato");
+        serializeEmptyPlacement(v.asStaccato(), out, "staccato");
         break;
     case ArticulationsChoice::Kind::tenuto:
-        serializeEmptyPlacement(v.asTenuto(), el, "tenuto");
+        serializeEmptyPlacement(v.asTenuto(), out, "tenuto");
         break;
     case ArticulationsChoice::Kind::detachedLegato:
-        serializeEmptyPlacement(v.asDetachedLegato(), el, "detached-legato");
+        serializeEmptyPlacement(v.asDetachedLegato(), out, "detached-legato");
         break;
     case ArticulationsChoice::Kind::staccatissimo:
-        serializeEmptyPlacement(v.asStaccatissimo(), el, "staccatissimo");
+        serializeEmptyPlacement(v.asStaccatissimo(), out, "staccatissimo");
         break;
     case ArticulationsChoice::Kind::spiccato:
-        serializeEmptyPlacement(v.asSpiccato(), el, "spiccato");
+        serializeEmptyPlacement(v.asSpiccato(), out, "spiccato");
         break;
     case ArticulationsChoice::Kind::scoop:
-        serializeEmptyLine(v.asScoop(), el, "scoop");
+        serializeEmptyLine(v.asScoop(), out, "scoop");
         break;
     case ArticulationsChoice::Kind::plop:
-        serializeEmptyLine(v.asPlop(), el, "plop");
+        serializeEmptyLine(v.asPlop(), out, "plop");
         break;
     case ArticulationsChoice::Kind::doit:
-        serializeEmptyLine(v.asDoit(), el, "doit");
+        serializeEmptyLine(v.asDoit(), out, "doit");
         break;
     case ArticulationsChoice::Kind::falloff:
-        serializeEmptyLine(v.asFalloff(), el, "falloff");
+        serializeEmptyLine(v.asFalloff(), out, "falloff");
         break;
     case ArticulationsChoice::Kind::breathMark:
-        serializeBreathMark(v.asBreathMark(), el, "breath-mark");
+        serializeBreathMark(v.asBreathMark(), out, "breath-mark");
         break;
     case ArticulationsChoice::Kind::caesura:
-        serializeCaesura(v.asCaesura(), el, "caesura");
+        serializeCaesura(v.asCaesura(), out, "caesura");
         break;
     case ArticulationsChoice::Kind::stress:
-        serializeEmptyPlacement(v.asStress(), el, "stress");
+        serializeEmptyPlacement(v.asStress(), out, "stress");
         break;
     case ArticulationsChoice::Kind::unstress:
-        serializeEmptyPlacement(v.asUnstress(), el, "unstress");
+        serializeEmptyPlacement(v.asUnstress(), out, "unstress");
         break;
     case ArticulationsChoice::Kind::softAccent:
-        serializeEmptyPlacement(v.asSoftAccent(), el, "soft-accent");
+        serializeEmptyPlacement(v.asSoftAccent(), out, "soft-accent");
         break;
     case ArticulationsChoice::Kind::otherArticulation:
-        serializeOtherPlacementText(v.asOtherArticulation(), el, "other-articulation");
+        serializeOtherPlacementText(v.asOtherArticulation(), out, "other-articulation");
         break;
     }
 }

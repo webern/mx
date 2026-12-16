@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class ArrowAttr : std::uint32_t;
@@ -78,8 +79,8 @@ Arrow parseArrow(mx::xml::Node el, const ParseContext &context);
 
 void parseArrowContent(Arrow &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeArrow(const Arrow &v, mx::xml::Node parent, const char *tag);
+void serializeArrow(const Arrow &v, Emitter &out, const char *tag);
 
-void serializeArrowContent(const Arrow &v, mx::xml::Node el);
+void serializeArrowContent(const Arrow &v, Emitter &out);
 
 } // namespace mx::core

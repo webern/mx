@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Distance.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,16 +70,17 @@ void parseDistanceContent(Distance &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeDistance(const Distance &v, mx::xml::Node parent, const char *tag)
+void serializeDistance(const Distance &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
-    serializeDistanceContent(v, el);
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
+    serializeDistanceContent(v, out);
+    out.end();
 }
 
-void serializeDistanceContent(const Distance &v, mx::xml::Node el)
+void serializeDistanceContent(const Distance &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HandbellAttr : std::uint32_t;
@@ -67,8 +68,8 @@ Handbell parseHandbell(mx::xml::Node el, const ParseContext &context);
 
 void parseHandbellContent(Handbell &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHandbell(const Handbell &v, mx::xml::Node parent, const char *tag);
+void serializeHandbell(const Handbell &v, Emitter &out, const char *tag);
 
-void serializeHandbellContent(const Handbell &v, mx::xml::Node el);
+void serializeHandbellContent(const Handbell &v, Emitter &out);
 
 } // namespace mx::core

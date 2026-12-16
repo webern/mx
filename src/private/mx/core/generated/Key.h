@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class KeyAttr : std::uint32_t;
@@ -86,8 +87,8 @@ Key parseKey(mx::xml::Node el, const ParseContext &context);
 
 void parseKeyContent(Key &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeKey(const Key &v, mx::xml::Node parent, const char *tag);
+void serializeKey(const Key &v, Emitter &out, const char *tag);
 
-void serializeKeyContent(const Key &v, mx::xml::Node el);
+void serializeKeyContent(const Key &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NameDisplayChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ NameDisplayChoice parseNameDisplayChoice(mx::xml::Node el, mx::xml::Node &cursor
     throwMissingElement(el, "display-text");
 }
 
-void serializeNameDisplayChoice(const NameDisplayChoice &v, mx::xml::Node el)
+void serializeNameDisplayChoice(const NameDisplayChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case NameDisplayChoice::Kind::displayText:
-        serializeFormattedText(v.asDisplayText(), el, "display-text");
+        serializeFormattedText(v.asDisplayText(), out, "display-text");
         break;
     case NameDisplayChoice::Kind::accidentalText:
-        serializeAccidentalText(v.asAccidentalText(), el, "accidental-text");
+        serializeAccidentalText(v.asAccidentalText(), out, "accidental-text");
         break;
     }
 }

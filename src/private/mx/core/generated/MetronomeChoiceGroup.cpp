@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -73,14 +74,14 @@ MetronomeChoiceGroup parseMetronomeChoiceGroup(mx::xml::Node el, mx::xml::Node &
     return out;
 }
 
-void serializeMetronomeChoiceGroup(const MetronomeChoiceGroup &v, mx::xml::Node el)
+void serializeMetronomeChoiceGroup(const MetronomeChoiceGroup &v, Emitter &out)
 {
-    serializeBeatUnitGroup(v.beatUnit(), el);
+    serializeBeatUnitGroup(v.beatUnit(), out);
     for (const auto &item : v.beatUnitTied())
     {
-        serializeBeatUnitTied(item, el, "beat-unit-tied");
+        serializeBeatUnitTied(item, out, "beat-unit-tied");
     }
-    serializeMetronomeChoiceGroupChoice(v.choice(), el);
+    serializeMetronomeChoiceGroupChoice(v.choice(), out);
 }
 
 } // namespace mx::core

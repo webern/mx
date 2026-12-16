@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The harmon-closed type represents whether the harmon mute is closed, open, or half-open. The
@@ -39,8 +40,8 @@ HarmonClosed parseHarmonClosed(mx::xml::Node el, const ParseContext &context);
 
 void parseHarmonClosedContent(HarmonClosed &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHarmonClosed(const HarmonClosed &v, mx::xml::Node parent, const char *tag);
+void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag);
 
-void serializeHarmonClosedContent(const HarmonClosed &v, mx::xml::Node el);
+void serializeHarmonClosedContent(const HarmonClosed &v, Emitter &out);
 
 } // namespace mx::core

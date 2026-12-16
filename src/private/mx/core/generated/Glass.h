@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The glass type represents pictograms for glass percussion instruments. The smufl attribute is
@@ -39,8 +40,8 @@ Glass parseGlass(mx::xml::Node el, const ParseContext &context);
 
 void parseGlassContent(Glass &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGlass(const Glass &v, mx::xml::Node parent, const char *tag);
+void serializeGlass(const Glass &v, Emitter &out, const char *tag);
 
-void serializeGlassContent(const Glass &v, mx::xml::Node el);
+void serializeGlassContent(const Glass &v, Emitter &out);
 
 } // namespace mx::core

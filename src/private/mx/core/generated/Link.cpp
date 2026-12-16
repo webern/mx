@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Link.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -277,65 +278,66 @@ void parseLinkContent(Link &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeLink(const Link &v, mx::xml::Node parent, const char *tag)
+void serializeLink(const Link &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.name())
     {
-        setAttribute(el, "name", *v.name());
+        setAttribute(out, "name", *v.name());
     }
-    setAttribute(el, "xlink:href", v.xlinkHref());
+    setAttribute(out, "xlink:href", v.xlinkHref());
     if (v.xlinkType())
     {
-        setAttribute(el, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", v.xlinkType()->toString());
     }
     if (v.xlinkRole())
     {
-        setAttribute(el, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *v.xlinkRole());
     }
     if (v.xlinkTitle())
     {
-        setAttribute(el, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *v.xlinkTitle());
     }
     if (v.xlinkShow())
     {
-        setAttribute(el, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
     }
     if (v.xlinkActuate())
     {
-        setAttribute(el, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
     }
     if (v.element())
     {
-        setAttribute(el, "element", v.element()->toString());
+        setAttribute(out, "element", v.element()->toString());
     }
     if (v.position())
     {
-        setAttribute(el, "position", v.position()->toString());
+        setAttribute(out, "position", v.position()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
-    serializeLinkContent(v, el);
+    serializeLinkContent(v, out);
+    out.end();
 }
 
-void serializeLinkContent(const Link &v, mx::xml::Node el)
+void serializeLinkContent(const Link &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

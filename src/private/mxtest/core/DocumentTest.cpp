@@ -17,18 +17,18 @@
 #include "mx/core/generated/Version.h"
 
 #include "mx/xml/Xml.h"
+#include "mxpugi/mxpugi.hpp"
 
 #include <algorithm>
 #include <cstddef>
+#include <ios>
+#include <sstream>
 #include <string>
 #include <vector>
 
 using namespace mx::core;
 
-namespace
-{
-
-Error parseExpectingError(const char *xml)
+inline Error documentTestParseExpectingError(const char *xml)
 {
     mx::xml::Document doc;
     CHECK(doc.loadString(xml));
@@ -41,19 +41,18 @@ Error parseExpectingError(const char *xml)
     return result.error();
 }
 
-constexpr const char *kMinimalScore = "<score-partwise version=\"3.0\">"
-                                      "<part-list><score-part id=\"P1\"><part-name>Music</part-name></score-part>"
-                                      "</part-list>"
-                                      "<part id=\"P1\"><measure number=\"1\"></measure></part>"
-                                      "</score-partwise>";
-
-} // namespace
+constexpr const char *kDocumentTestMinimalScore =
+    "<score-partwise version=\"3.0\">"
+    "<part-list><score-part id=\"P1\"><part-name>Music</part-name></score-part>"
+    "</part-list>"
+    "<part id=\"P1\"><measure number=\"1\"></measure></part>"
+    "</score-partwise>";
 
 TEST(RejectsDuplicatePitch, Document)
 {
     // A note with two <pitch> elements is the cardinal invalid-document
     // probe: the second pitch cannot be consumed by any later field.
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note>"
         "<pitch><step>C</step><octave>4</octave></pitch>"
@@ -67,7 +66,7 @@ TEST(RejectsDuplicatePitch, Document)
 
 TEST(RejectsOctaveBeforeStep, Document)
 {
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note>"
         "<pitch><octave>4</octave><step>C</step></pitch>"
@@ -82,7 +81,7 @@ TEST(RejectsDuplicateStep, Document)
 {
     // The second <step> sits where <octave> belongs. The message names what the parser found
     // there, not the element before <octave>.
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note>"
         "<pitch><step>C</step><step>D</step><octave>4</octave></pitch>"
@@ -97,7 +96,7 @@ TEST(RejectsGraceNoteDuration, Document)
 {
     // <duration> is a <note> child, but the <grace/> form of a note does not have one. Nothing is
     // out of order, so the message names the element before it instead.
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note>"
         "<grace/><pitch><step>C</step><octave>4</octave></pitch>"
@@ -112,7 +111,7 @@ TEST(RejectsGraceNoteDuration, Document)
 
 TEST(RejectsRepeatedType, Document)
 {
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note>"
         "<pitch><step>C</step><octave>4</octave></pitch>"
@@ -127,7 +126,7 @@ TEST(RejectsRepeatedType, Document)
 
 TEST(RejectsUnknownElement, Document)
 {
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><banana/></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::unknownElement);
@@ -138,7 +137,7 @@ TEST(RejectsPrefixedElement, Document)
 {
     // <x:note> is not <note>. The path has the name as the file spells it, and the two are counted
     // separately.
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise xmlns:x=\"http://example.com/ns\">"
         "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><note><rest/><duration>1</duration></note><x:note/></measure></part>"
@@ -149,9 +148,9 @@ TEST(RejectsPrefixedElement, Document)
 
 TEST(RejectsUnknownAttribute, Document)
 {
-    const Error e = parseExpectingError("<score-partwise><part-list><score-part id=\"P1\" banana=\"1\">"
-                                        "<part-name>M</part-name></score-part></part-list>"
-                                        "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
+    const Error e = documentTestParseExpectingError("<score-partwise><part-list><score-part id=\"P1\" banana=\"1\">"
+                                                    "<part-name>M</part-name></score-part></part-list>"
+                                                    "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::unknownAttribute);
     CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[1]"}, e.path);
 }
@@ -159,8 +158,8 @@ TEST(RejectsUnknownAttribute, Document)
 TEST(RejectsMissingRequiredChild, Document)
 {
     // part-list requires score-part.
-    const Error e = parseExpectingError("<score-partwise><part-list></part-list>"
-                                        "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
+    const Error e = documentTestParseExpectingError("<score-partwise><part-list></part-list>"
+                                                    "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::missingRequiredElement);
     CHECK_EQUAL(std::string{"/score-partwise/part-list[1]"}, e.path);
 }
@@ -168,9 +167,9 @@ TEST(RejectsMissingRequiredChild, Document)
 TEST(RejectsMissingRequiredAttribute, Document)
 {
     // score-part requires id, and no import default is configured for it.
-    const Error e =
-        parseExpectingError("<score-partwise><part-list><score-part><part-name>M</part-name></score-part></part-list>"
-                            "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
+    const Error e = documentTestParseExpectingError(
+        "<score-partwise><part-list><score-part><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::missingRequiredAttribute);
     CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[1]"}, e.path);
 }
@@ -179,7 +178,7 @@ TEST(RejectsTooManyFermatas, Document)
 {
     // A <barline> can have two fermatas, one above and one below. The path is of the first one
     // that does not fit.
-    const Error e = parseExpectingError(
+    const Error e = documentTestParseExpectingError(
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><barline>"
         "<fermata/><fermata/><fermata/><fermata/>"
@@ -235,7 +234,7 @@ TEST(RejectsNewerVersion, Document)
 
 TEST(RejectsUnknownRoot, Document)
 {
-    const Error e = parseExpectingError("<concerto/>");
+    const Error e = documentTestParseExpectingError("<concerto/>");
     CHECK(e.code == ErrorCode::invalidDocument);
     CHECK_EQUAL(std::string{"/"}, e.path);
 }
@@ -258,18 +257,40 @@ TEST(VersionGateBoundary, Document)
     CHECK(!musicXmlVersionExceeds("3.1", SupportedMusicXMLVersion));
 }
 
+inline std::string documentTestSerialize(const Document &document)
+{
+    std::ostringstream out;
+    CHECK(serialize(document, out));
+    return out.str();
+}
+
+// The root element of the XML that a document is written as. `doc` owns it.
+inline mxpugi::xml_node documentTestWrittenRoot(const Document &document, mxpugi::xml_document &doc)
+{
+    CHECK(doc.load_string(documentTestSerialize(document).c_str()));
+    return doc.document_element();
+}
+
 TEST(RoundTripMinimalScore, Document)
 {
     mx::xml::Document doc;
-    CHECK(doc.loadString(kMinimalScore));
+    CHECK(doc.loadString(kDocumentTestMinimalScore));
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
     CHECK(parsed.value().isScorePartwise());
     mx::xml::Document out;
-    serialize(parsed.value(), out);
+    CHECK(out.loadString(documentTestSerialize(parsed.value())));
     auto reparsed = parse(out, ParseContext{});
     CHECK(reparsed.ok());
     CHECK(parsed.value() == reparsed.value());
+}
+
+TEST(SerializeReportsAFailedStream, Document)
+{
+    std::ostringstream out;
+    out.setstate(std::ios::badbit);
+    CHECK(!serialize(Document{}, out));
+    CHECK_EQUAL(std::string{}, out.str());
 }
 
 TEST(RootNamespacePreserved, Document)
@@ -281,9 +302,8 @@ TEST(RootNamespacePreserved, Document)
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
     CHECK_EQUAL(std::size_t{1}, parsed.value().rootExtraAttributes().size());
-    mx::xml::Document out;
-    serialize(parsed.value(), out);
-    const mx::xml::Attribute ns = out.documentElement().attribute("xmlns:xlink");
+    mxpugi::xml_document out;
+    const mxpugi::xml_attribute ns = documentTestWrittenRoot(parsed.value(), out).attribute("xmlns:xlink");
     CHECK_EQUAL(std::string{"http://www.w3.org/1999/xlink"}, std::string{ns.value()});
 }
 
@@ -301,11 +321,13 @@ TEST(RootSchemaLocationPreserved, Document)
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
     CHECK_EQUAL(std::size_t{2}, parsed.value().rootExtraAttributes().size());
-    mx::xml::Document out;
-    serialize(parsed.value(), out);
-    const mx::xml::Attribute location = out.documentElement().attribute("xsi:noNamespaceSchemaLocation");
+    mxpugi::xml_document out;
+    const mxpugi::xml_attribute location =
+        documentTestWrittenRoot(parsed.value(), out).attribute("xsi:noNamespaceSchemaLocation");
     CHECK_EQUAL(std::string{"http://www.musicxml.org/xsd/musicxml.xsd"}, std::string{location.value()});
-    auto reparsed = parse(out, ParseContext{});
+    mx::xml::Document again;
+    CHECK(again.loadString(documentTestSerialize(parsed.value())));
+    auto reparsed = parse(again, ParseContext{});
     CHECK(reparsed.ok());
     CHECK(parsed.value() == reparsed.value());
 }
@@ -328,9 +350,8 @@ TEST(InnerSchemaLocationAccepted, Document)
                          "</measure></part></score-partwise>"));
     auto parsed = parse(doc, ParseContext{});
     CHECK(parsed.ok());
-    mx::xml::Document out;
-    serialize(parsed.value(), out);
-    const mx::xml::Node measure = out.documentElement().child("part").child("measure");
+    mxpugi::xml_document out;
+    const mxpugi::xml_node measure = documentTestWrittenRoot(parsed.value(), out).child("part").child("measure");
     CHECK(measure);
     CHECK(!measure.attribute("xsi:noNamespaceSchemaLocation"));
 }

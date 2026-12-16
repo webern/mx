@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -49,6 +50,6 @@ class CreditChoiceGroupGroup final
 CreditChoiceGroupGroup parseCreditChoiceGroupGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                    const ParseContext &context);
 
-void serializeCreditChoiceGroupGroup(const CreditChoiceGroupGroup &v, mx::xml::Node el);
+void serializeCreditChoiceGroupGroup(const CreditChoiceGroupGroup &v, Emitter &out);
 
 } // namespace mx::core
