@@ -88,7 +88,8 @@ jobs:
             leaked=$(printf '%s\n' "$symbols" | grep -E '(^|[^A-Za-z0-9_])(mx)?pugi::' || true)
             if [ -n "$leaked" ]; then
               echo "::error::$archive has symbols of pugixml"
-              printf '%s\n' "$leaked" | head -n 20
+              # Not a pipe: head stops early, and pipefail would end the step.
+              head -n 20 <<< "$leaked"
               status=1
             elif [ "$core" -eq 0 ]; then
               echo "::error::$archive does not have an mx::core:: symbol; the check did not see real output"
