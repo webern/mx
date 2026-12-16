@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The first-fret type indicates which fret is shown in the top space of the frame; it is fret 1 if
@@ -43,8 +44,8 @@ FirstFret parseFirstFret(mx::xml::Node el, const ParseContext &context);
 
 void parseFirstFretContent(FirstFret &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFirstFret(const FirstFret &v, mx::xml::Node parent, const char *tag);
+void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag);
 
-void serializeFirstFretContent(const FirstFret &v, mx::xml::Node el);
+void serializeFirstFretContent(const FirstFret &v, Emitter &out);
 
 } // namespace mx::core

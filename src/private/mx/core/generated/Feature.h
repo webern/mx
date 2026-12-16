@@ -13,6 +13,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The feature type is a part of the grouping element used for musical analysis. The type attribute
@@ -36,8 +37,8 @@ Feature parseFeature(mx::xml::Node el, const ParseContext &context);
 
 void parseFeatureContent(Feature &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFeature(const Feature &v, mx::xml::Node parent, const char *tag);
+void serializeFeature(const Feature &v, Emitter &out, const char *tag);
 
-void serializeFeatureContent(const Feature &v, mx::xml::Node el);
+void serializeFeatureContent(const Feature &v, Emitter &out);
 
 } // namespace mx::core

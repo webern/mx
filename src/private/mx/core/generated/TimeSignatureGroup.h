@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Time signatures are represented by the beats element for the numerator and the beat-type element
@@ -41,6 +42,6 @@ class TimeSignatureGroup final
 /// is the enclosing element, for error paths.
 TimeSignatureGroup parseTimeSignatureGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTimeSignatureGroup(const TimeSignatureGroup &v, mx::xml::Node el);
+void serializeTimeSignatureGroup(const TimeSignatureGroup &v, Emitter &out);
 
 } // namespace mx::core

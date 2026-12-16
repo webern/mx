@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The left-right-margins group specifies horizontal margins in tenths.
@@ -41,6 +42,6 @@ class LeftRightMarginsGroup final
 /// is the enclosing element, for error paths.
 LeftRightMarginsGroup parseLeftRightMarginsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeLeftRightMarginsGroup(const LeftRightMarginsGroup &v, mx::xml::Node el);
+void serializeLeftRightMarginsGroup(const LeftRightMarginsGroup &v, Emitter &out);
 
 } // namespace mx::core

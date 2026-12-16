@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class GlissandoAttr : std::uint32_t;
@@ -82,8 +83,8 @@ Glissando parseGlissando(mx::xml::Node el, const ParseContext &context);
 
 void parseGlissandoContent(Glissando &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGlissando(const Glissando &v, mx::xml::Node parent, const char *tag);
+void serializeGlissando(const Glissando &v, Emitter &out, const char *tag);
 
-void serializeGlissandoContent(const Glissando &v, mx::xml::Node el);
+void serializeGlissandoContent(const Glissando &v, Emitter &out);
 
 } // namespace mx::core

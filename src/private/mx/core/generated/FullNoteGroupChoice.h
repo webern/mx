@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -99,6 +100,6 @@ class FullNoteGroupChoice final
 /// the enclosing element, for error paths.
 FullNoteGroupChoice parseFullNoteGroupChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, mx::xml::Node el);
+void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out);
 
 } // namespace mx::core

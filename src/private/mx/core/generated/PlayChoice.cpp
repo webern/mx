@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PlayChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,21 +70,21 @@ PlayChoice parsePlayChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseC
     throwMissingElement(el, "ipa");
 }
 
-void serializePlayChoice(const PlayChoice &v, mx::xml::Node el)
+void serializePlayChoice(const PlayChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case PlayChoice::Kind::ipa:
-        writeTextElement(el, "ipa", v.asIpa());
+        writeTextElement(out, "ipa", v.asIpa());
         break;
     case PlayChoice::Kind::mute:
-        writeTextElement(el, "mute", v.asMute().toString());
+        writeTextElement(out, "mute", v.asMute().toString());
         break;
     case PlayChoice::Kind::semiPitched:
-        writeTextElement(el, "semi-pitched", v.asSemiPitched().toString());
+        writeTextElement(out, "semi-pitched", v.asSemiPitched().toString());
         break;
     case PlayChoice::Kind::otherPlay:
-        serializeOtherPlay(v.asOtherPlay(), el, "other-play");
+        serializeOtherPlay(v.asOtherPlay(), out, "other-play");
         break;
     }
 }

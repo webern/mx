@@ -15,6 +15,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The other-text type represents a text element with a smufl attribute group. This type is used by
@@ -38,8 +39,8 @@ OtherText parseOtherText(mx::xml::Node el, const ParseContext &context);
 
 void parseOtherTextContent(OtherText &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherText(const OtherText &v, mx::xml::Node parent, const char *tag);
+void serializeOtherText(const OtherText &v, Emitter &out, const char *tag);
 
-void serializeOtherTextContent(const OtherText &v, mx::xml::Node el);
+void serializeOtherTextContent(const OtherText &v, Emitter &out);
 
 } // namespace mx::core

@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class NoteheadTextChoice final
 /// the enclosing element, for error paths.
 NoteheadTextChoice parseNoteheadTextChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeNoteheadTextChoice(const NoteheadTextChoice &v, mx::xml::Node el);
+void serializeNoteheadTextChoice(const NoteheadTextChoice &v, Emitter &out);
 
 } // namespace mx::core

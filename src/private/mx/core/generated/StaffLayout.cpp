@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffLayout.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -72,21 +73,22 @@ void parseStaffLayoutContent(StaffLayout &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializeStaffLayout(const StaffLayout &v, mx::xml::Node parent, const char *tag)
+void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
-    serializeStaffLayoutContent(v, el);
+    serializeStaffLayoutContent(v, out);
+    out.end();
 }
 
-void serializeStaffLayoutContent(const StaffLayout &v, mx::xml::Node el)
+void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out)
 {
     if (v.staffDistance())
     {
-        writeTextElement(el, "staff-distance", v.staffDistance()->toString());
+        writeTextElement(out, "staff-distance", v.staffDistance()->toString());
     }
 }
 

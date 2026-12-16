@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Pitch.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -93,20 +94,21 @@ void parsePitchContent(Pitch &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializePitch(const Pitch &v, mx::xml::Node parent, const char *tag)
+void serializePitch(const Pitch &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePitchContent(v, el);
+    out.start(tag);
+    serializePitchContent(v, out);
+    out.end();
 }
 
-void serializePitchContent(const Pitch &v, mx::xml::Node el)
+void serializePitchContent(const Pitch &v, Emitter &out)
 {
-    writeTextElement(el, "step", v.step().toString());
+    writeTextElement(out, "step", v.step().toString());
     if (v.alter())
     {
-        writeTextElement(el, "alter", v.alter()->toString());
+        writeTextElement(out, "alter", v.alter()->toString());
     }
-    writeTextElement(el, "octave", v.octave().toString());
+    writeTextElement(out, "octave", v.octave().toString());
 }
 
 } // namespace mx::core

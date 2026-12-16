@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TupletTypeAttr : std::uint32_t;
@@ -55,8 +56,8 @@ TupletType parseTupletType(mx::xml::Node el, const ParseContext &context);
 
 void parseTupletTypeContent(TupletType &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTupletType(const TupletType &v, mx::xml::Node parent, const char *tag);
+void serializeTupletType(const TupletType &v, Emitter &out, const char *tag);
 
-void serializeTupletTypeContent(const TupletType &v, mx::xml::Node el);
+void serializeTupletTypeContent(const TupletType &v, Emitter &out);
 
 } // namespace mx::core

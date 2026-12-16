@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BracketAttr : std::uint32_t;
@@ -74,8 +75,8 @@ Bracket parseBracket(mx::xml::Node el, const ParseContext &context);
 
 void parseBracketContent(Bracket &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBracket(const Bracket &v, mx::xml::Node parent, const char *tag);
+void serializeBracket(const Bracket &v, Emitter &out, const char *tag);
 
-void serializeBracketContent(const Bracket &v, mx::xml::Node el);
+void serializeBracketContent(const Bracket &v, Emitter &out);
 
 } // namespace mx::core

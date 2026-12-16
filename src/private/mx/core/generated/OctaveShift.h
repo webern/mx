@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class OctaveShiftAttr : std::uint32_t;
@@ -80,8 +81,8 @@ OctaveShift parseOctaveShift(mx::xml::Node el, const ParseContext &context);
 
 void parseOctaveShiftContent(OctaveShift &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOctaveShift(const OctaveShift &v, mx::xml::Node parent, const char *tag);
+void serializeOctaveShift(const OctaveShift &v, Emitter &out, const char *tag);
 
-void serializeOctaveShiftContent(const OctaveShift &v, mx::xml::Node el);
+void serializeOctaveShiftContent(const OctaveShift &v, Emitter &out);
 
 } // namespace mx::core

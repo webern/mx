@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Release.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -44,14 +45,15 @@ Release parseRelease(mx::xml::Node el, const ParseContext &context)
     return out;
 }
 
-void serializeRelease(const Release &v, mx::xml::Node parent, const char *tag)
+void serializeRelease(const Release &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.offset())
     {
-        setAttribute(el, "offset", v.offset()->toString());
+        setAttribute(out, "offset", v.offset()->toString());
     }
-    serializeEmptyContent(v, el);
+    serializeEmptyContent(v, out);
+    out.end();
 }
 
 } // namespace mx::core

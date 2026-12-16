@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeSignatureGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ TimeSignatureGroup parseTimeSignatureGroup(mx::xml::Node el, mx::xml::Node &curs
     return out;
 }
 
-void serializeTimeSignatureGroup(const TimeSignatureGroup &v, mx::xml::Node el)
+void serializeTimeSignatureGroup(const TimeSignatureGroup &v, Emitter &out)
 {
-    writeTextElement(el, "beats", v.beats());
-    writeTextElement(el, "beat-type", v.beatType());
+    writeTextElement(out, "beats", v.beats());
+    writeTextElement(out, "beat-type", v.beatType());
 }
 
 } // namespace mx::core

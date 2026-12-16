@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DirectionTypeChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -306,96 +307,96 @@ DirectionTypeChoice parseDirectionTypeChoice(mx::xml::Node el, mx::xml::Node &cu
     throwMissingElement(el, "rehearsal");
 }
 
-void serializeDirectionTypeChoice(const DirectionTypeChoice &v, mx::xml::Node el)
+void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case DirectionTypeChoice::Kind::rehearsal:
         for (const auto &item : v.asRehearsal().items())
         {
-            serializeFormattedTextID(item, el, "rehearsal");
+            serializeFormattedTextID(item, out, "rehearsal");
         }
         break;
     case DirectionTypeChoice::Kind::segno:
         for (const auto &item : v.asSegno().items())
         {
-            serializeSegno(item, el, "segno");
+            serializeSegno(item, out, "segno");
         }
         break;
     case DirectionTypeChoice::Kind::coda:
         for (const auto &item : v.asCoda().items())
         {
-            serializeCoda(item, el, "coda");
+            serializeCoda(item, out, "coda");
         }
         break;
     case DirectionTypeChoice::Kind::choice:
         for (const auto &item : v.asChoice().items())
         {
-            serializeDirectionTypeChoiceChoice(item, el);
+            serializeDirectionTypeChoiceChoice(item, out);
         }
         break;
     case DirectionTypeChoice::Kind::wedge:
-        serializeWedge(v.asWedge(), el, "wedge");
+        serializeWedge(v.asWedge(), out, "wedge");
         break;
     case DirectionTypeChoice::Kind::dynamics:
         for (const auto &item : v.asDynamics().items())
         {
-            serializeDynamics(item, el, "dynamics");
+            serializeDynamics(item, out, "dynamics");
         }
         break;
     case DirectionTypeChoice::Kind::dashes:
-        serializeDashes(v.asDashes(), el, "dashes");
+        serializeDashes(v.asDashes(), out, "dashes");
         break;
     case DirectionTypeChoice::Kind::bracket:
-        serializeBracket(v.asBracket(), el, "bracket");
+        serializeBracket(v.asBracket(), out, "bracket");
         break;
     case DirectionTypeChoice::Kind::pedal:
-        serializePedal(v.asPedal(), el, "pedal");
+        serializePedal(v.asPedal(), out, "pedal");
         break;
     case DirectionTypeChoice::Kind::metronome:
-        serializeMetronome(v.asMetronome(), el, "metronome");
+        serializeMetronome(v.asMetronome(), out, "metronome");
         break;
     case DirectionTypeChoice::Kind::octaveShift:
-        serializeOctaveShift(v.asOctaveShift(), el, "octave-shift");
+        serializeOctaveShift(v.asOctaveShift(), out, "octave-shift");
         break;
     case DirectionTypeChoice::Kind::harpPedals:
-        serializeHarpPedals(v.asHarpPedals(), el, "harp-pedals");
+        serializeHarpPedals(v.asHarpPedals(), out, "harp-pedals");
         break;
     case DirectionTypeChoice::Kind::damp:
-        serializeEmptyPrintStyleAlignID(v.asDamp(), el, "damp");
+        serializeEmptyPrintStyleAlignID(v.asDamp(), out, "damp");
         break;
     case DirectionTypeChoice::Kind::dampAll:
-        serializeEmptyPrintStyleAlignID(v.asDampAll(), el, "damp-all");
+        serializeEmptyPrintStyleAlignID(v.asDampAll(), out, "damp-all");
         break;
     case DirectionTypeChoice::Kind::eyeglasses:
-        serializeEmptyPrintStyleAlignID(v.asEyeglasses(), el, "eyeglasses");
+        serializeEmptyPrintStyleAlignID(v.asEyeglasses(), out, "eyeglasses");
         break;
     case DirectionTypeChoice::Kind::stringMute:
-        serializeStringMute(v.asStringMute(), el, "string-mute");
+        serializeStringMute(v.asStringMute(), out, "string-mute");
         break;
     case DirectionTypeChoice::Kind::scordatura:
-        serializeScordatura(v.asScordatura(), el, "scordatura");
+        serializeScordatura(v.asScordatura(), out, "scordatura");
         break;
     case DirectionTypeChoice::Kind::image:
-        serializeImage(v.asImage(), el, "image");
+        serializeImage(v.asImage(), out, "image");
         break;
     case DirectionTypeChoice::Kind::principalVoice:
-        serializePrincipalVoice(v.asPrincipalVoice(), el, "principal-voice");
+        serializePrincipalVoice(v.asPrincipalVoice(), out, "principal-voice");
         break;
     case DirectionTypeChoice::Kind::percussion:
         for (const auto &item : v.asPercussion().items())
         {
-            serializePercussion(item, el, "percussion");
+            serializePercussion(item, out, "percussion");
         }
         break;
     case DirectionTypeChoice::Kind::accordionRegistration:
-        serializeAccordionRegistration(v.asAccordionRegistration(), el, "accordion-registration");
+        serializeAccordionRegistration(v.asAccordionRegistration(), out, "accordion-registration");
         break;
     case DirectionTypeChoice::Kind::staffDivide:
-        serializeStaffDivide(v.asStaffDivide(), el, "staff-divide");
+        serializeStaffDivide(v.asStaffDivide(), out, "staff-divide");
         break;
     case DirectionTypeChoice::Kind::otherDirection:
-        serializeOtherDirection(v.asOtherDirection(), el, "other-direction");
+        serializeOtherDirection(v.asOtherDirection(), out, "other-direction");
         break;
     }
 }

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The all-margins group specifies both horizontal and vertical margins in tenths.
@@ -45,6 +46,6 @@ class AllMarginsGroup final
 /// is the enclosing element, for error paths.
 AllMarginsGroup parseAllMarginsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeAllMarginsGroup(const AllMarginsGroup &v, mx::xml::Node el);
+void serializeAllMarginsGroup(const AllMarginsGroup &v, Emitter &out);
 
 } // namespace mx::core

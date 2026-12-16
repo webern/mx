@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class AccordionRegistrationAttr : std::uint32_t;
@@ -89,8 +90,8 @@ AccordionRegistration parseAccordionRegistration(mx::xml::Node el, const ParseCo
 
 void parseAccordionRegistrationContent(AccordionRegistration &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAccordionRegistration(const AccordionRegistration &v, mx::xml::Node parent, const char *tag);
+void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag);
 
-void serializeAccordionRegistrationContent(const AccordionRegistration &v, mx::xml::Node el);
+void serializeAccordionRegistrationContent(const AccordionRegistration &v, Emitter &out);
 
 } // namespace mx::core

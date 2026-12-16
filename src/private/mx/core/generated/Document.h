@@ -2,11 +2,13 @@
 
 #pragma once
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/ScorePartwise.h"
 #include "mx/core/generated/ScoreTimewise.h"
 
 #include <cassert>
+#include <iosfwd>
 #include <string>
 #include <variant>
 #include <vector>
@@ -106,10 +108,17 @@ class Document final
 /// SupportedMusicXMLVersion is rejected with unsupportedVersion.
 Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context);
 
-// TODO: document the unique ID exception
-/// Total for every Document (a Document is valid by construction): writes the XML
-/// declaration, the matching DOCTYPE, the preserved root namespace
-/// declarations, and the typed tree.
-void serialize(const Document &d, mx::xml::Document &out);
+/// Writes the document as text to `out`: the XML declaration, the matching
+/// DOCTYPE, and the root with its preserved extra attributes and its content.
+/// `options` chooses the layout and what mx adds. Returns false when the stream
+/// is in a failed state afterwards.
+///
+/// Every Document can be written, because a Document is valid by construction.
+/// The one rule it cannot enforce is that ids are unique, so that is done
+/// here: when several elements have the same id, the first one keeps it and
+/// the others are given new ones. `handler` is told about each renamed id, and
+/// about each reference that does not name an id of the right kind of element.
+bool serialize(const Document &d, std::ostream &out, const SerializeOptions &options = {},
+               const DiagnosticHandler &handler = {});
 
 } // namespace mx::core

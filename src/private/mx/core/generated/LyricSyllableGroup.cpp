@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricSyllableGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -50,13 +51,13 @@ LyricSyllableGroup parseLyricSyllableGroup(mx::xml::Node el, mx::xml::Node &curs
     return out;
 }
 
-void serializeLyricSyllableGroup(const LyricSyllableGroup &v, mx::xml::Node el)
+void serializeLyricSyllableGroup(const LyricSyllableGroup &v, Emitter &out)
 {
     if (v.elisionSyllabicGroup())
     {
-        serializeElisionSyllabicGroup(*v.elisionSyllabicGroup(), el);
+        serializeElisionSyllabicGroup(*v.elisionSyllabicGroup(), out);
     }
-    serializeTextElementData(v.text(), el, "text");
+    serializeTextElementData(v.text(), out, "text");
 }
 
 } // namespace mx::core

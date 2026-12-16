@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Backup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -73,16 +74,17 @@ void parseBackupContent(Backup &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeBackup(const Backup &v, mx::xml::Node parent, const char *tag)
+void serializeBackup(const Backup &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeBackupContent(v, el);
+    out.start(tag);
+    serializeBackupContent(v, out);
+    out.end();
 }
 
-void serializeBackupContent(const Backup &v, mx::xml::Node el)
+void serializeBackupContent(const Backup &v, Emitter &out)
 {
-    writeTextElement(el, "duration", v.duration().toString());
-    serializeEditorialGroup(v.editorial(), el);
+    writeTextElement(out, "duration", v.duration().toString());
+    serializeEditorialGroup(v.editorial(), out);
 }
 
 } // namespace mx::core

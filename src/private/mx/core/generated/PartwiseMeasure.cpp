@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartwiseMeasure.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -188,38 +189,39 @@ void parsePartwiseMeasureContent(PartwiseMeasure &out, mx::xml::Node el, const P
     }
 }
 
-void serializePartwiseMeasure(const PartwiseMeasure &v, mx::xml::Node parent, const char *tag)
+void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "number", v.number());
+    out.start(tag);
+    setAttribute(out, "number", v.number());
     if (v.text())
     {
-        setAttribute(el, "text", v.text()->toString());
+        setAttribute(out, "text", v.text()->toString());
     }
     if (v.implicit())
     {
-        setAttribute(el, "implicit", v.implicit()->toString());
+        setAttribute(out, "implicit", v.implicit()->toString());
     }
     if (v.nonControlling())
     {
-        setAttribute(el, "non-controlling", v.nonControlling()->toString());
+        setAttribute(out, "non-controlling", v.nonControlling()->toString());
     }
     if (v.width())
     {
-        setAttribute(el, "width", v.width()->toString());
+        setAttribute(out, "width", v.width()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializePartwiseMeasureContent(v, el);
+    serializePartwiseMeasureContent(v, out);
+    out.end();
 }
 
-void serializePartwiseMeasureContent(const PartwiseMeasure &v, mx::xml::Node el)
+void serializePartwiseMeasureContent(const PartwiseMeasure &v, Emitter &out)
 {
     for (const auto &item : v.musicData())
     {
-        serializeMusicDataChoice(item, el);
+        serializeMusicDataChoice(item, out);
     }
 }
 

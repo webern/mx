@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -45,6 +46,6 @@ class SwingChoiceGroup final
 /// is the enclosing element, for error paths.
 SwingChoiceGroup parseSwingChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeSwingChoiceGroup(const SwingChoiceGroup &v, mx::xml::Node el);
+void serializeSwingChoiceGroup(const SwingChoiceGroup &v, Emitter &out);
 
 } // namespace mx::core

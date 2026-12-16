@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonicChoice2.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -58,18 +59,18 @@ HarmonicChoice2 parseHarmonicChoice2(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "base-pitch");
 }
 
-void serializeHarmonicChoice2(const HarmonicChoice2 &v, mx::xml::Node el)
+void serializeHarmonicChoice2(const HarmonicChoice2 &v, Emitter &out)
 {
     switch (v.kind())
     {
     case HarmonicChoice2::Kind::basePitch:
-        serializeEmpty(v.asBasePitch(), el, "base-pitch");
+        serializeEmpty(v.asBasePitch(), out, "base-pitch");
         break;
     case HarmonicChoice2::Kind::touchingPitch:
-        serializeEmpty(v.asTouchingPitch(), el, "touching-pitch");
+        serializeEmpty(v.asTouchingPitch(), out, "touching-pitch");
         break;
     case HarmonicChoice2::Kind::soundingPitch:
-        serializeEmpty(v.asSoundingPitch(), el, "sounding-pitch");
+        serializeEmpty(v.asSoundingPitch(), out, "sounding-pitch");
         break;
     }
 }

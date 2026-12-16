@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class WavyLineAttr : std::uint32_t;
@@ -82,8 +83,8 @@ WavyLine parseWavyLine(mx::xml::Node el, const ParseContext &context);
 
 void parseWavyLineContent(WavyLine &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeWavyLine(const WavyLine &v, mx::xml::Node parent, const char *tag);
+void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag);
 
-void serializeWavyLineContent(const WavyLine &v, mx::xml::Node el);
+void serializeWavyLineContent(const WavyLine &v, Emitter &out);
 
 } // namespace mx::core

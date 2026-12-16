@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Scaling.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -78,16 +79,17 @@ void parseScalingContent(Scaling &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeScaling(const Scaling &v, mx::xml::Node parent, const char *tag)
+void serializeScaling(const Scaling &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeScalingContent(v, el);
+    out.start(tag);
+    serializeScalingContent(v, out);
+    out.end();
 }
 
-void serializeScalingContent(const Scaling &v, mx::xml::Node el)
+void serializeScalingContent(const Scaling &v, Emitter &out)
 {
-    writeTextElement(el, "millimeters", v.millimeters().toString());
-    writeTextElement(el, "tenths", v.tenths().toString());
+    writeTextElement(out, "millimeters", v.millimeters().toString());
+    writeTextElement(out, "tenths", v.tenths().toString());
 }
 
 } // namespace mx::core

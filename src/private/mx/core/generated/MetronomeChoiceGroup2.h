@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -48,6 +49,6 @@ class MetronomeChoiceGroup2 final
 /// is the enclosing element, for error paths.
 MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, mx::xml::Node el);
+void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out);
 
 } // namespace mx::core

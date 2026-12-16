@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Attributes.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -252,55 +253,56 @@ void parseAttributesContent(Attributes &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeAttributes(const Attributes &v, mx::xml::Node parent, const char *tag)
+void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeAttributesContent(v, el);
+    out.start(tag);
+    serializeAttributesContent(v, out);
+    out.end();
 }
 
-void serializeAttributesContent(const Attributes &v, mx::xml::Node el)
+void serializeAttributesContent(const Attributes &v, Emitter &out)
 {
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
     if (v.divisions())
     {
-        writeTextElement(el, "divisions", v.divisions()->toString());
+        writeTextElement(out, "divisions", v.divisions()->toString());
     }
     for (const auto &item : v.key())
     {
-        serializeKey(item, el, "key");
+        serializeKey(item, out, "key");
     }
     for (const auto &item : v.time())
     {
-        serializeTime(item, el, "time");
+        serializeTime(item, out, "time");
     }
     if (v.staves())
     {
-        writeTextElement(el, "staves", v.staves()->toString());
+        writeTextElement(out, "staves", v.staves()->toString());
     }
     if (v.partSymbol())
     {
-        serializePartSymbol(*v.partSymbol(), el, "part-symbol");
+        serializePartSymbol(*v.partSymbol(), out, "part-symbol");
     }
     if (v.instruments())
     {
-        writeTextElement(el, "instruments", v.instruments()->toString());
+        writeTextElement(out, "instruments", v.instruments()->toString());
     }
     for (const auto &item : v.clef())
     {
-        serializeClef(item, el, "clef");
+        serializeClef(item, out, "clef");
     }
     for (const auto &item : v.staffDetails())
     {
-        serializeStaffDetails(item, el, "staff-details");
+        serializeStaffDetails(item, out, "staff-details");
     }
-    serializeAttributesChoice(v.choice(), el);
+    serializeAttributesChoice(v.choice(), out);
     for (const auto &item : v.directive())
     {
-        serializeDirective(item, el, "directive");
+        serializeDirective(item, out, "directive");
     }
     for (const auto &item : v.measureStyle())
     {
-        serializeMeasureStyle(item, el, "measure-style");
+        serializeMeasureStyle(item, out, "measure-style");
     }
 }
 

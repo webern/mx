@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Virtual instrument data can be part of either the score-instrument element at the start of a
@@ -48,6 +49,6 @@ class VirtualInstrumentDataGroup final
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                            const ParseContext &context);
 
-void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, mx::xml::Node el);
+void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out);
 
 } // namespace mx::core

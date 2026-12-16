@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Barre.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -74,21 +75,22 @@ void parseBarreContent(Barre &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeBarre(const Barre &v, mx::xml::Node parent, const char *tag)
+void serializeBarre(const Barre &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeBarreContent(v, el);
+    serializeBarreContent(v, out);
+    out.end();
 }
 
-void serializeBarreContent(const Barre &v, mx::xml::Node el)
+void serializeBarreContent(const Barre &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

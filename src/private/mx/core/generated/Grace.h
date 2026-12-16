@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class GraceAttr : std::uint32_t;
@@ -51,8 +52,8 @@ Grace parseGrace(mx::xml::Node el, const ParseContext &context);
 
 void parseGraceContent(Grace &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGrace(const Grace &v, mx::xml::Node parent, const char *tag);
+void serializeGrace(const Grace &v, Emitter &out, const char *tag);
 
-void serializeGraceContent(const Grace &v, mx::xml::Node el);
+void serializeGraceContent(const Grace &v, Emitter &out);
 
 } // namespace mx::core

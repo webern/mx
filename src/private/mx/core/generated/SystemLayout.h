@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A system is a group of staves that are read and played simultaneously. System layout includes
@@ -65,8 +66,8 @@ SystemLayout parseSystemLayout(mx::xml::Node el, const ParseContext &context);
 
 void parseSystemLayoutContent(SystemLayout &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSystemLayout(const SystemLayout &v, mx::xml::Node parent, const char *tag);
+void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag);
 
-void serializeSystemLayoutContent(const SystemLayout &v, mx::xml::Node el);
+void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out);
 
 } // namespace mx::core

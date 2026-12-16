@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Tuplet.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -293,66 +294,67 @@ void parseTupletContent(Tuplet &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeTuplet(const Tuplet &v, mx::xml::Node parent, const char *tag)
+void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.bracket())
     {
-        setAttribute(el, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", v.bracket()->toString());
     }
     if (v.showNumber())
     {
-        setAttribute(el, "show-number", v.showNumber()->toString());
+        setAttribute(out, "show-number", v.showNumber()->toString());
     }
     if (v.showType())
     {
-        setAttribute(el, "show-type", v.showType()->toString());
+        setAttribute(out, "show-type", v.showType()->toString());
     }
     if (v.lineShape())
     {
-        setAttribute(el, "line-shape", v.lineShape()->toString());
+        setAttribute(out, "line-shape", v.lineShape()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeTupletContent(v, el);
+    serializeTupletContent(v, out);
+    out.end();
 }
 
-void serializeTupletContent(const Tuplet &v, mx::xml::Node el)
+void serializeTupletContent(const Tuplet &v, Emitter &out)
 {
     if (v.tupletActual())
     {
-        serializeTupletPortion(*v.tupletActual(), el, "tuplet-actual");
+        serializeTupletPortion(*v.tupletActual(), out, "tuplet-actual");
     }
     if (v.tupletNormal())
     {
-        serializeTupletPortion(*v.tupletNormal(), el, "tuplet-normal");
+        serializeTupletPortion(*v.tupletNormal(), out, "tuplet-normal");
     }
 }
 

@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The metronome-tuplet type uses the same element structure as the time-modification element along
@@ -43,6 +44,6 @@ class MetronomeTuplet : public TimeModification
 
 MetronomeTuplet parseMetronomeTuplet(mx::xml::Node el, const ParseContext &context);
 
-void serializeMetronomeTuplet(const MetronomeTuplet &v, mx::xml::Node parent, const char *tag);
+void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char *tag);
 
 } // namespace mx::core

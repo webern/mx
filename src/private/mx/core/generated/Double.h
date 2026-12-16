@@ -15,6 +15,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The double type indicates that the music is doubled one octave from what is currently written. If
@@ -36,8 +37,8 @@ Double parseDouble(mx::xml::Node el, const ParseContext &context);
 
 void parseDoubleContent(Double &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDouble(const Double &v, mx::xml::Node parent, const char *tag);
+void serializeDouble(const Double &v, Emitter &out, const char *tag);
 
-void serializeDoubleContent(const Double &v, mx::xml::Node el);
+void serializeDoubleContent(const Double &v, Emitter &out);
 
 } // namespace mx::core

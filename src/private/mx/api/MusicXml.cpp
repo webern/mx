@@ -3,7 +3,7 @@
 // Distributed under the MIT License
 
 #include "mx/api/MusicXml.h"
-#include "mx/core/Attribution.h"
+#include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/IdIntegrity.h"
 #include "mx/core/ParseContext.h"
@@ -14,6 +14,7 @@
 #include "mx/impl/WriteRefusal.h"
 #include "mx/xml/Xml.h"
 
+#include <fstream>
 #include <ios>
 #include <ostream>
 #include <sstream>
@@ -22,21 +23,6 @@ namespace mx
 {
 namespace api
 {
-// mx's data model is MusicXML 4.0, so every write states version="4.0" on
-// the root element, whatever version a parsed document declared. The
-// override is made on the written XML, so the owned document keeps what was
-// parsed and does not have to be copied.
-void stampWriteVersion(xml::Document &out)
-{
-    xml::Node root = out.documentElement();
-    xml::Attribute version = root.attribute("version");
-    if (!version)
-    {
-        version = root.appendAttribute("version");
-    }
-    version.setValue("4.0");
-}
-
 // mx::api owns its error vocabulary; the core parse codes are mirrored
 // one-to-one.
 ResultCode mirrorToApiResultCode(core::ErrorCode code)
@@ -105,6 +91,20 @@ core::DiagnosticHandler handlerReportingTo(Diagnostics &diagnostics)
 core::ParseContext parseContextReportingTo(Diagnostics &diagnostics)
 {
     return core::ParseContext{handlerReportingTo(diagnostics)};
+}
+
+// Writes the document to the stream and returns false when the stream failed.
+//
+// mx's data model is MusicXML 4.0, so every write states version="4.0" on the
+// root element, whatever version a parsed document declared. The owned
+// document keeps what was parsed.
+bool serializeForWriting(const core::Document &document, bool writeMxVersion, std::ostream &stream,
+                         Diagnostics &diagnostics)
+{
+    core::SerializeOptions options;
+    options.rootVersion = "4.0";
+    options.stampAttribution = writeMxVersion;
+    return core::serialize(document, stream, options, handlerReportingTo(diagnostics));
 }
 
 // Builds the error for a caught exception. Call it inside a catch block only:
@@ -290,15 +290,13 @@ Result<void> MusicXml::writeToFile(const std::string &filePath, Diagnostics &dia
 {
     try
     {
-        xml::Document xdoc;
-        core::serialize(myImpl->document, xdoc);
-        stampWriteVersion(xdoc);
-        if (myImpl->writeMxVersion)
-        {
-            core::stampAttribution(xdoc.documentElement());
-        }
-        core::repairIds(xdoc, handlerReportingTo(diagnostics));
-        if (!xdoc.saveFile(filePath.c_str(), "  "))
+        // Binary mode, because in text mode Windows writes every line feed as a
+        // carriage return and a line feed. A file that cannot be opened is a
+        // stream that has already failed, so serializing to it returns false.
+        std::ofstream file{filePath, std::ios::binary};
+        const bool written = serializeForWriting(myImpl->document, myImpl->writeMxVersion, file, diagnostics);
+        file.close();
+        if (!written || file.fail())
         {
             return ApiError{ResultCode::ioError, Location{}, "writeToFile: could not write '" + filePath + "'"};
         }
@@ -328,19 +326,7 @@ Result<void> MusicXml::writeToStream(std::ostream &stream, Diagnostics &diagnost
 {
     try
     {
-        xml::Document xdoc;
-        core::serialize(myImpl->document, xdoc);
-        stampWriteVersion(xdoc);
-        if (myImpl->writeMxVersion)
-        {
-            core::stampAttribution(xdoc.documentElement());
-        }
-        core::repairIds(xdoc, handlerReportingTo(diagnostics));
-        xdoc.save(stream, "  ");
-        // A buffered stream may accept every byte and fail only when they go
-        // to their destination.
-        stream.flush();
-        if (stream.fail())
+        if (!serializeForWriting(myImpl->document, myImpl->writeMxVersion, stream, diagnostics))
         {
             return ApiError{ResultCode::ioError, Location{}, "writeToStream: could not write to the stream"};
         }

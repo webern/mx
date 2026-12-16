@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class GroupNameAttr : std::uint32_t;
@@ -67,8 +68,8 @@ GroupName parseGroupName(mx::xml::Node el, const ParseContext &context);
 
 void parseGroupNameContent(GroupName &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGroupName(const GroupName &v, mx::xml::Node parent, const char *tag);
+void serializeGroupName(const GroupName &v, Emitter &out, const char *tag);
 
-void serializeGroupNameContent(const GroupName &v, mx::xml::Node el);
+void serializeGroupNameContent(const GroupName &v, Emitter &out);
 
 } // namespace mx::core

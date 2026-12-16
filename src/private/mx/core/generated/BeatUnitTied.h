@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The beat-unit-tied type indicates a beat-unit within a metronome mark that is tied to the
@@ -41,8 +42,8 @@ BeatUnitTied parseBeatUnitTied(mx::xml::Node el, const ParseContext &context);
 
 void parseBeatUnitTiedContent(BeatUnitTied &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBeatUnitTied(const BeatUnitTied &v, mx::xml::Node parent, const char *tag);
+void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag);
 
-void serializeBeatUnitTiedContent(const BeatUnitTied &v, mx::xml::Node el);
+void serializeBeatUnitTiedContent(const BeatUnitTied &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EditorialVoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -62,19 +63,19 @@ EditorialVoiceGroup parseEditorialVoiceGroup(mx::xml::Node el, mx::xml::Node &cu
     return out;
 }
 
-void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, mx::xml::Node el)
+void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out)
 {
     if (v.footnote())
     {
-        serializeFormattedText(*v.footnote(), el, "footnote");
+        serializeFormattedText(*v.footnote(), out, "footnote");
     }
     if (v.level())
     {
-        serializeLevel(*v.level(), el, "level");
+        serializeLevel(*v.level(), out, "level");
     }
     if (v.voice())
     {
-        writeTextElement(el, "voice", *v.voice());
+        writeTextElement(out, "voice", *v.voice());
     }
 }
 

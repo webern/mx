@@ -10,6 +10,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The empty type represents an empty element with no attributes.
@@ -26,8 +27,8 @@ Empty parseEmpty(mx::xml::Node el, const ParseContext &context);
 
 void parseEmptyContent(Empty &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmpty(const Empty &v, mx::xml::Node parent, const char *tag);
+void serializeEmpty(const Empty &v, Emitter &out, const char *tag);
 
-void serializeEmptyContent(const Empty &v, mx::xml::Node el);
+void serializeEmptyContent(const Empty &v, Emitter &out);
 
 } // namespace mx::core

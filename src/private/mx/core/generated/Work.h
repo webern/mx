@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Works are optionally identified by number and title. The work type also may indicate a link to
@@ -45,8 +46,8 @@ Work parseWork(mx::xml::Node el, const ParseContext &context);
 
 void parseWorkContent(Work &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeWork(const Work &v, mx::xml::Node parent, const char *tag);
+void serializeWork(const Work &v, Emitter &out, const char *tag);
 
-void serializeWorkContent(const Work &v, mx::xml::Node el);
+void serializeWorkContent(const Work &v, Emitter &out);
 
 } // namespace mx::core

@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The child elements of the part-transpose type have the same meaning as for the transpose type.
@@ -39,8 +40,8 @@ PartTranspose parsePartTranspose(mx::xml::Node el, const ParseContext &context);
 
 void parsePartTransposeContent(PartTranspose &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartTranspose(const PartTranspose &v, mx::xml::Node parent, const char *tag);
+void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag);
 
-void serializePartTransposeContent(const PartTranspose &v, mx::xml::Node el);
+void serializePartTransposeContent(const PartTranspose &v, Emitter &out);
 
 } // namespace mx::core

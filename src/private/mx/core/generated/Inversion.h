@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class InversionAttr : std::uint32_t;
@@ -67,8 +68,8 @@ Inversion parseInversion(mx::xml::Node el, const ParseContext &context);
 
 void parseInversionContent(Inversion &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeInversion(const Inversion &v, mx::xml::Node parent, const char *tag);
+void serializeInversion(const Inversion &v, Emitter &out, const char *tag);
 
-void serializeInversionContent(const Inversion &v, mx::xml::Node el);
+void serializeInversionContent(const Inversion &v, Emitter &out);
 
 } // namespace mx::core

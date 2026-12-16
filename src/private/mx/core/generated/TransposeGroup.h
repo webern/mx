@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The transpose group represents what must be added to a written pitch to get a correct sounding
@@ -49,6 +50,6 @@ class TransposeGroup final
 /// is the enclosing element, for error paths.
 TransposeGroup parseTransposeGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTransposeGroup(const TransposeGroup &v, mx::xml::Node el);
+void serializeTransposeGroup(const TransposeGroup &v, Emitter &out);
 
 } // namespace mx::core

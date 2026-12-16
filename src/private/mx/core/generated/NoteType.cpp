@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteType.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseNoteTypeContent(NoteType &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeNoteType(const NoteType &v, mx::xml::Node parent, const char *tag)
+void serializeNoteType(const NoteType &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.size())
     {
-        setAttribute(el, "size", v.size()->toString());
+        setAttribute(out, "size", v.size()->toString());
     }
-    serializeNoteTypeContent(v, el);
+    serializeNoteTypeContent(v, out);
+    out.end();
 }
 
-void serializeNoteTypeContent(const NoteType &v, mx::xml::Node el)
+void serializeNoteTypeContent(const NoteType &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

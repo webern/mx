@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceCueNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ GraceCueNoteGroup parseGraceCueNoteGroup(mx::xml::Node el, mx::xml::Node &cursor
     return out;
 }
 
-void serializeGraceCueNoteGroup(const GraceCueNoteGroup &v, mx::xml::Node el)
+void serializeGraceCueNoteGroup(const GraceCueNoteGroup &v, Emitter &out)
 {
-    serializeEmpty(v.cue(), el, "cue");
-    serializeFullNoteGroup(v.fullNote(), el);
+    serializeEmpty(v.cue(), out, "cue");
+    serializeFullNoteGroup(v.fullNote(), out);
 }
 
 } // namespace mx::core

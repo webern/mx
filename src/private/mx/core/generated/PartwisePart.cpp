@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartwisePart.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -89,18 +90,19 @@ void parsePartwisePartContent(PartwisePart &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializePartwisePart(const PartwisePart &v, mx::xml::Node parent, const char *tag)
+void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializePartwisePartContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializePartwisePartContent(v, out);
+    out.end();
 }
 
-void serializePartwisePartContent(const PartwisePart &v, mx::xml::Node el)
+void serializePartwisePartContent(const PartwisePart &v, Emitter &out)
 {
     for (const auto &item : v.measure())
     {
-        serializePartwiseMeasure(item, el, "measure");
+        serializePartwiseMeasure(item, out, "measure");
     }
 }
 

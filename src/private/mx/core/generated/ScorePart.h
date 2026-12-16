@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The score-part type collects part-wide information for each part in a score. Often, each MusicXML
@@ -85,8 +86,8 @@ ScorePart parseScorePart(mx::xml::Node el, const ParseContext &context);
 
 void parseScorePartContent(ScorePart &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeScorePart(const ScorePart &v, mx::xml::Node parent, const char *tag);
+void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag);
 
-void serializeScorePartContent(const ScorePart &v, mx::xml::Node el);
+void serializeScorePartContent(const ScorePart &v, Emitter &out);
 
 } // namespace mx::core

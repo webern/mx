@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -200,48 +201,50 @@ void parsePartGroupContent(PartGroup &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializePartGroup(const PartGroup &v, mx::xml::Node parent, const char *tag)
+void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.number())
     {
-        setAttribute(el, "number", *v.number());
+        setAttribute(out, "number", *v.number());
     }
-    serializePartGroupContent(v, el);
+    serializePartGroupContent(v, out);
+    out.end();
 }
 
-void serializePartGroupContent(const PartGroup &v, mx::xml::Node el)
+void serializePartGroupContent(const PartGroup &v, Emitter &out)
 {
     if (v.groupName())
     {
-        serializeGroupName(*v.groupName(), el, "group-name");
+        serializeGroupName(*v.groupName(), out, "group-name");
     }
     if (v.groupNameDisplay())
     {
-        serializeNameDisplay(*v.groupNameDisplay(), el, "group-name-display");
+        serializeNameDisplay(*v.groupNameDisplay(), out, "group-name-display");
     }
     if (v.groupAbbreviation())
     {
-        serializeGroupName(*v.groupAbbreviation(), el, "group-abbreviation");
+        serializeGroupName(*v.groupAbbreviation(), out, "group-abbreviation");
     }
     if (v.groupAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.groupAbbreviationDisplay(), el, "group-abbreviation-display");
+        serializeNameDisplay(*v.groupAbbreviationDisplay(), out, "group-abbreviation-display");
     }
     if (v.groupSymbol())
     {
-        serializeGroupSymbol(*v.groupSymbol(), el, "group-symbol");
+        serializeGroupSymbol(*v.groupSymbol(), out, "group-symbol");
     }
     if (v.groupBarline())
     {
-        serializeGroupBarline(*v.groupBarline(), el, "group-barline");
+        serializeGroupBarline(*v.groupBarline(), out, "group-barline");
     }
     if (v.groupTime())
     {
-        el.appendChild("group-time");
+        out.start("group-time");
+        out.end();
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
 }
 
 } // namespace mx::core

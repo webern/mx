@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HarpPedalsAttr : std::uint32_t;
@@ -83,8 +84,8 @@ HarpPedals parseHarpPedals(mx::xml::Node el, const ParseContext &context);
 
 void parseHarpPedalsContent(HarpPedals &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHarpPedals(const HarpPedals &v, mx::xml::Node parent, const char *tag);
+void serializeHarpPedals(const HarpPedals &v, Emitter &out, const char *tag);
 
-void serializeHarpPedalsContent(const HarpPedals &v, mx::xml::Node el);
+void serializeHarpPedalsContent(const HarpPedals &v, Emitter &out);
 
 } // namespace mx::core

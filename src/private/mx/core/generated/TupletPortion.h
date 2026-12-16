@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The tuplet-portion type provides optional full control over tuplet specifications. It allows the
@@ -50,8 +51,8 @@ TupletPortion parseTupletPortion(mx::xml::Node el, const ParseContext &context);
 
 void parseTupletPortionContent(TupletPortion &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTupletPortion(const TupletPortion &v, mx::xml::Node parent, const char *tag);
+void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag);
 
-void serializeTupletPortionContent(const TupletPortion &v, mx::xml::Node el);
+void serializeTupletPortionContent(const TupletPortion &v, Emitter &out);
 
 } // namespace mx::core

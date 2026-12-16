@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class OtherNotationAttr : std::uint32_t;
@@ -87,8 +88,8 @@ OtherNotation parseOtherNotation(mx::xml::Node el, const ParseContext &context);
 
 void parseOtherNotationContent(OtherNotation &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOtherNotation(const OtherNotation &v, mx::xml::Node parent, const char *tag);
+void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag);
 
-void serializeOtherNotationContent(const OtherNotation &v, mx::xml::Node el);
+void serializeOtherNotationContent(const OtherNotation &v, Emitter &out);
 
 } // namespace mx::core

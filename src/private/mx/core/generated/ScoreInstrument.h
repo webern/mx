@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The score-instrument type represents a single instrument within a score-part. As with the
@@ -56,8 +57,8 @@ ScoreInstrument parseScoreInstrument(mx::xml::Node el, const ParseContext &conte
 
 void parseScoreInstrumentContent(ScoreInstrument &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeScoreInstrument(const ScoreInstrument &v, mx::xml::Node parent, const char *tag);
+void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag);
 
-void serializeScoreInstrumentContent(const ScoreInstrument &v, mx::xml::Node el);
+void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out);
 
 } // namespace mx::core

@@ -28,6 +28,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The attributes element contains musical information that typically changes on measure boundaries.
@@ -89,8 +90,8 @@ Attributes parseAttributes(mx::xml::Node el, const ParseContext &context);
 
 void parseAttributesContent(Attributes &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeAttributes(const Attributes &v, mx::xml::Node parent, const char *tag);
+void serializeAttributes(const Attributes &v, Emitter &out, const char *tag);
 
-void serializeAttributesContent(const Attributes &v, mx::xml::Node el);
+void serializeAttributesContent(const Attributes &v, Emitter &out);
 
 } // namespace mx::core

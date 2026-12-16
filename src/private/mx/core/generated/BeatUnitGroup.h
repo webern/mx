@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The beat-unit group combines elements used repeatedly in the metronome element to specify a note
@@ -44,6 +45,6 @@ class BeatUnitGroup final
 /// is the enclosing element, for error paths.
 BeatUnitGroup parseBeatUnitGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeBeatUnitGroup(const BeatUnitGroup &v, mx::xml::Node el);
+void serializeBeatUnitGroup(const BeatUnitGroup &v, Emitter &out);
 
 } // namespace mx::core

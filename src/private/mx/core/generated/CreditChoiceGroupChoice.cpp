@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CreditChoiceGroupChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -48,15 +49,15 @@ CreditChoiceGroupChoice parseCreditChoiceGroupChoice(mx::xml::Node el, mx::xml::
     throwMissingElement(el, "credit-words");
 }
 
-void serializeCreditChoiceGroupChoice(const CreditChoiceGroupChoice &v, mx::xml::Node el)
+void serializeCreditChoiceGroupChoice(const CreditChoiceGroupChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case CreditChoiceGroupChoice::Kind::creditWords:
-        serializeFormattedTextID(v.asCreditWords(), el, "credit-words");
+        serializeFormattedTextID(v.asCreditWords(), out, "credit-words");
         break;
     case CreditChoiceGroupChoice::Kind::creditSymbol:
-        serializeFormattedSymbolID(v.asCreditSymbol(), el, "credit-symbol");
+        serializeFormattedSymbolID(v.asCreditSymbol(), out, "credit-symbol");
         break;
     }
 }

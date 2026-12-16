@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// System margins are relative to the page margins. Positive values indent and negative values
@@ -39,8 +40,8 @@ SystemMargins parseSystemMargins(mx::xml::Node el, const ParseContext &context);
 
 void parseSystemMarginsContent(SystemMargins &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSystemMargins(const SystemMargins &v, mx::xml::Node parent, const char *tag);
+void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag);
 
-void serializeSystemMarginsContent(const SystemMargins &v, mx::xml::Node el);
+void serializeSystemMarginsContent(const SystemMargins &v, Emitter &out);
 
 } // namespace mx::core

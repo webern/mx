@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Interchangeable.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -110,29 +111,30 @@ void parseInterchangeableContent(Interchangeable &out, mx::xml::Node el, const P
     }
 }
 
-void serializeInterchangeable(const Interchangeable &v, mx::xml::Node parent, const char *tag)
+void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.symbol())
     {
-        setAttribute(el, "symbol", v.symbol()->toString());
+        setAttribute(out, "symbol", v.symbol()->toString());
     }
     if (v.separator())
     {
-        setAttribute(el, "separator", v.separator()->toString());
+        setAttribute(out, "separator", v.separator()->toString());
     }
-    serializeInterchangeableContent(v, el);
+    serializeInterchangeableContent(v, out);
+    out.end();
 }
 
-void serializeInterchangeableContent(const Interchangeable &v, mx::xml::Node el)
+void serializeInterchangeableContent(const Interchangeable &v, Emitter &out)
 {
     if (v.timeRelation())
     {
-        writeTextElement(el, "time-relation", v.timeRelation()->toString());
+        writeTextElement(out, "time-relation", v.timeRelation()->toString());
     }
     for (const auto &item : v.timeSignature())
     {
-        serializeTimeSignatureGroup(item, el);
+        serializeTimeSignatureGroup(item, out);
     }
 }
 

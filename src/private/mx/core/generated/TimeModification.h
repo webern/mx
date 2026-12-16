@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Time modification indicates tuplets, double-note tremolos, and other durational changes. A
@@ -49,8 +50,8 @@ TimeModification parseTimeModification(mx::xml::Node el, const ParseContext &con
 
 void parseTimeModificationContent(TimeModification &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTimeModification(const TimeModification &v, mx::xml::Node parent, const char *tag);
+void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag);
 
-void serializeTimeModificationContent(const TimeModification &v, mx::xml::Node el);
+void serializeTimeModificationContent(const TimeModification &v, Emitter &out);
 
 } // namespace mx::core

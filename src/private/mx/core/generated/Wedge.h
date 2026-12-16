@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class WedgeAttr : std::uint32_t;
@@ -76,8 +77,8 @@ Wedge parseWedge(mx::xml::Node el, const ParseContext &context);
 
 void parseWedgeContent(Wedge &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeWedge(const Wedge &v, mx::xml::Node parent, const char *tag);
+void serializeWedge(const Wedge &v, Emitter &out, const char *tag);
 
-void serializeWedgeContent(const Wedge &v, mx::xml::Node el);
+void serializeWedgeContent(const Wedge &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Timpani.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -54,20 +55,21 @@ void parseTimpaniContent(Timpani &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeTimpani(const Timpani &v, mx::xml::Node parent, const char *tag)
+void serializeTimpani(const Timpani &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeTimpaniContent(v, el);
+    serializeTimpaniContent(v, out);
+    out.end();
 }
 
-void serializeTimpaniContent(const Timpani &v, mx::xml::Node el)
+void serializeTimpaniContent(const Timpani &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

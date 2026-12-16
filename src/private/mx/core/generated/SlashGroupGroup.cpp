@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SlashGroupGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -56,12 +57,12 @@ SlashGroupGroup parseSlashGroupGroup(mx::xml::Node el, mx::xml::Node &cursor, co
     return out;
 }
 
-void serializeSlashGroupGroup(const SlashGroupGroup &v, mx::xml::Node el)
+void serializeSlashGroupGroup(const SlashGroupGroup &v, Emitter &out)
 {
-    writeTextElement(el, "slash-type", v.slashType().toString());
+    writeTextElement(out, "slash-type", v.slashType().toString());
     for (const auto &item : v.slashDot())
     {
-        serializeEmpty(item, el, "slash-dot");
+        serializeEmpty(item, out, "slash-dot");
     }
 }
 

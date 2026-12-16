@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MultipleRest.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseMultipleRestContent(MultipleRest &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeMultipleRest(const MultipleRest &v, mx::xml::Node parent, const char *tag)
+void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.useSymbols())
     {
-        setAttribute(el, "use-symbols", v.useSymbols()->toString());
+        setAttribute(out, "use-symbols", v.useSymbols()->toString());
     }
-    serializeMultipleRestContent(v, el);
+    serializeMultipleRestContent(v, out);
+    out.end();
 }
 
-void serializeMultipleRestContent(const MultipleRest &v, mx::xml::Node el)
+void serializeMultipleRestContent(const MultipleRest &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

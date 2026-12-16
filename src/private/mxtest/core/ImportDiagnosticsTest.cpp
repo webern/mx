@@ -383,27 +383,14 @@ TEST(PathIndexIgnoresText, ImportDiagnostics)
                 parsed.diagnostics[0].path);
 }
 
-// Loading a file drops its comments, so this test builds the tree by hand.
-TEST(PathIndexIgnoresComments, ImportDiagnostics)
-{
-    mx::xml::Document doc;
-    mx::xml::Node measure = doc.root().appendChild("measure");
-    measure.appendChild("note");
-    measure.appendChild(mx::xml::NodeType::comment).setValue("note");
-    const mx::xml::Node second = measure.appendChild("note");
-    REQUIRE(mx::xml::NodeType::comment == second.previousSibling().type());
-    CHECK_EQUAL(std::string{"/measure/note[2]"}, nodePath(second));
-}
-
 TEST(PathOfANodeThatIsNotAnElementIsASlash, ImportDiagnostics)
 {
     mx::xml::Document doc;
-    mx::xml::Node measure = doc.root().appendChild("measure");
-    const mx::xml::Node comment = measure.appendChild(mx::xml::NodeType::comment);
-    const mx::xml::Node text = measure.appendChild(mx::xml::NodeType::pcdata);
+    REQUIRE(doc.loadString("<measure>text</measure>"));
+    const mx::xml::Node text = doc.documentElement().firstChild();
+    REQUIRE(mx::xml::NodeType::pcdata == text.type());
     CHECK_EQUAL(std::string{"/"}, nodePath(mx::xml::Node{}));
     CHECK_EQUAL(std::string{"/"}, nodePath(doc.root()));
-    CHECK_EQUAL(std::string{"/"}, nodePath(comment));
     CHECK_EQUAL(std::string{"/"}, nodePath(text));
 }
 

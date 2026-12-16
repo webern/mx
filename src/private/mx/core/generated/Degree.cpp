@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Degree.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -114,21 +115,22 @@ void parseDegreeContent(Degree &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeDegree(const Degree &v, mx::xml::Node parent, const char *tag)
+void serializeDegree(const Degree &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
-    serializeDegreeContent(v, el);
+    serializeDegreeContent(v, out);
+    out.end();
 }
 
-void serializeDegreeContent(const Degree &v, mx::xml::Node el)
+void serializeDegreeContent(const Degree &v, Emitter &out)
 {
-    serializeDegreeValue(v.degreeValue(), el, "degree-value");
-    serializeDegreeAlter(v.degreeAlter(), el, "degree-alter");
-    serializeDegreeType(v.degreeType(), el, "degree-type");
+    serializeDegreeValue(v.degreeValue(), out, "degree-value");
+    serializeDegreeAlter(v.degreeAlter(), out, "degree-alter");
+    serializeDegreeType(v.degreeType(), out, "degree-type");
 }
 
 } // namespace mx::core

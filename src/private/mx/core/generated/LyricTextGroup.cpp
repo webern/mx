@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricTextGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -85,20 +86,20 @@ LyricTextGroup parseLyricTextGroup(mx::xml::Node el, mx::xml::Node &cursor, cons
     return out;
 }
 
-void serializeLyricTextGroup(const LyricTextGroup &v, mx::xml::Node el)
+void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out)
 {
     if (v.syllabic())
     {
-        writeTextElement(el, "syllabic", v.syllabic()->toString());
+        writeTextElement(out, "syllabic", v.syllabic()->toString());
     }
-    serializeTextElementData(v.text(), el, "text");
+    serializeTextElementData(v.text(), out, "text");
     for (const auto &item : v.lyricSyllableGroup())
     {
-        serializeLyricSyllableGroup(item, el);
+        serializeLyricSyllableGroup(item, out);
     }
     if (v.extend())
     {
-        serializeExtend(*v.extend(), el, "extend");
+        serializeExtend(*v.extend(), out, "extend");
     }
 }
 

@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The score-header group contains basic score metadata about the work and movement, score-wide
@@ -63,6 +64,6 @@ class ScoreHeaderGroup final
 /// is the enclosing element, for error paths.
 ScoreHeaderGroup parseScoreHeaderGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, mx::xml::Node el);
+void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out);
 
 } // namespace mx::core

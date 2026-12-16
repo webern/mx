@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GroupSymbol.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -147,35 +148,36 @@ void parseGroupSymbolContent(GroupSymbol &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializeGroupSymbol(const GroupSymbol &v, mx::xml::Node parent, const char *tag)
+void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeGroupSymbolContent(v, el);
+    serializeGroupSymbolContent(v, out);
+    out.end();
 }
 
-void serializeGroupSymbolContent(const GroupSymbol &v, mx::xml::Node el)
+void serializeGroupSymbolContent(const GroupSymbol &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

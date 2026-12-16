@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EmptyTrillSoundAttr : std::uint32_t;
@@ -83,8 +84,8 @@ EmptyTrillSound parseEmptyTrillSound(mx::xml::Node el, const ParseContext &conte
 
 void parseEmptyTrillSoundContent(EmptyTrillSound &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmptyTrillSound(const EmptyTrillSound &v, mx::xml::Node parent, const char *tag);
+void serializeEmptyTrillSound(const EmptyTrillSound &v, Emitter &out, const char *tag);
 
-void serializeEmptyTrillSoundContent(const EmptyTrillSound &v, mx::xml::Node el);
+void serializeEmptyTrillSoundContent(const EmptyTrillSound &v, Emitter &out);
 
 } // namespace mx::core

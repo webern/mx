@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SwingChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -45,15 +46,15 @@ SwingChoice parseSwingChoice(mx::xml::Node el, mx::xml::Node &cursor, const Pars
     throwMissingElement(el, "straight");
 }
 
-void serializeSwingChoice(const SwingChoice &v, mx::xml::Node el)
+void serializeSwingChoice(const SwingChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case SwingChoice::Kind::straight:
-        serializeEmpty(v.asStraight(), el, "straight");
+        serializeEmpty(v.asStraight(), out, "straight");
         break;
     case SwingChoice::Kind::group:
-        serializeSwingChoiceGroup(v.asGroup(), el);
+        serializeSwingChoiceGroup(v.asGroup(), out);
         break;
     }
 }

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Unpitched.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -54,17 +55,18 @@ void parseUnpitchedContent(Unpitched &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeUnpitched(const Unpitched &v, mx::xml::Node parent, const char *tag)
+void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeUnpitchedContent(v, el);
+    out.start(tag);
+    serializeUnpitchedContent(v, out);
+    out.end();
 }
 
-void serializeUnpitchedContent(const Unpitched &v, mx::xml::Node el)
+void serializeUnpitchedContent(const Unpitched &v, Emitter &out)
 {
     if (v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), el);
+        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
     }
 }
 

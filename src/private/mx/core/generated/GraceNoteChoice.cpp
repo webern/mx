@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNoteChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -44,15 +45,15 @@ GraceNoteChoice parseGraceNoteChoice(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "chord");
 }
 
-void serializeGraceNoteChoice(const GraceNoteChoice &v, mx::xml::Node el)
+void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case GraceNoteChoice::Kind::graceNormalNoteGroup:
-        serializeGraceNormalNoteGroup(v.asGraceNormalNoteGroup(), el);
+        serializeGraceNormalNoteGroup(v.asGraceNormalNoteGroup(), out);
         break;
     case GraceNoteChoice::Kind::graceCueNoteGroup:
-        serializeGraceCueNoteGroup(v.asGraceCueNoteGroup(), el);
+        serializeGraceCueNoteGroup(v.asGraceCueNoteGroup(), out);
         break;
     }
 }

@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StaffDivideAttr : std::uint32_t;
@@ -74,8 +75,8 @@ StaffDivide parseStaffDivide(mx::xml::Node el, const ParseContext &context);
 
 void parseStaffDivideContent(StaffDivide &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStaffDivide(const StaffDivide &v, mx::xml::Node parent, const char *tag);
+void serializeStaffDivide(const StaffDivide &v, Emitter &out, const char *tag);
 
-void serializeStaffDivideContent(const StaffDivide &v, mx::xml::Node el);
+void serializeStaffDivideContent(const StaffDivide &v, Emitter &out);
 
 } // namespace mx::core

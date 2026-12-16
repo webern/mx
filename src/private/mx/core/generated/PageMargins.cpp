@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageMargins.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -76,19 +77,20 @@ void parsePageMarginsContent(PageMargins &out, mx::xml::Node el, const ParseCont
     }
 }
 
-void serializePageMargins(const PageMargins &v, mx::xml::Node parent, const char *tag)
+void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.type())
     {
-        setAttribute(el, "type", v.type()->toString());
+        setAttribute(out, "type", v.type()->toString());
     }
-    serializePageMarginsContent(v, el);
+    serializePageMarginsContent(v, out);
+    out.end();
 }
 
-void serializePageMarginsContent(const PageMargins &v, mx::xml::Node el)
+void serializePageMarginsContent(const PageMargins &v, Emitter &out)
 {
-    serializeAllMarginsGroup(v.allMargins(), el);
+    serializeAllMarginsGroup(v.allMargins(), out);
 }
 
 } // namespace mx::core

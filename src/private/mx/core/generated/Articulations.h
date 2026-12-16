@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Articulations and accents are grouped together here.
@@ -44,8 +45,8 @@ Articulations parseArticulations(mx::xml::Node el, const ParseContext &context);
 
 void parseArticulationsContent(Articulations &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeArticulations(const Articulations &v, mx::xml::Node parent, const char *tag);
+void serializeArticulations(const Articulations &v, Emitter &out, const char *tag);
 
-void serializeArticulationsContent(const Articulations &v, mx::xml::Node el);
+void serializeArticulationsContent(const Articulations &v, Emitter &out);
 
 } // namespace mx::core

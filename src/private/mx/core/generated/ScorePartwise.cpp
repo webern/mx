@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScorePartwise.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -105,22 +106,23 @@ void parseScorePartwiseContent(ScorePartwise &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeScorePartwise(const ScorePartwise &v, mx::xml::Node parent, const char *tag)
+void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.version())
     {
-        setAttribute(el, "version", *v.version());
+        setAttribute(out, "version", *v.version());
     }
-    serializeScorePartwiseContent(v, el);
+    serializeScorePartwiseContent(v, out);
+    out.end();
 }
 
-void serializeScorePartwiseContent(const ScorePartwise &v, mx::xml::Node el)
+void serializeScorePartwiseContent(const ScorePartwise &v, Emitter &out)
 {
-    serializeScoreHeaderGroup(v.scoreHeader(), el);
+    serializeScoreHeaderGroup(v.scoreHeader(), out);
     for (const auto &item : v.part())
     {
-        serializePartwisePart(item, el, "part");
+        serializePartwisePart(item, out, "part");
     }
 }
 

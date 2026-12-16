@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -43,17 +44,18 @@ void parse{{ident}}Content({{ident}} &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serialize{{ident}}(const {{ident}} &v, mx::xml::Node parent, const char *tag)
+void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
 {{>attributes_serialize}}
-    serialize{{ident}}Content(v, el);
+    serialize{{ident}}Content(v, out);
+    out.end();
 }
 
-void serialize{{ident}}Content(const {{ident}} &v, mx::xml::Node el)
+void serialize{{ident}}Content(const {{ident}} &v, Emitter &out)
 {
 {{#value}}
-    setText(el, {{#type_ref.is_value}}v.{{ident}}().toString(){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}v.{{ident}}(){{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}formatInt(v.{{ident}}()){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}v.{{ident}}().toString(){{/type_ref.is_primitive_decimal}});
+    setText(out, {{#type_ref.is_value}}v.{{ident}}().toString(){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}v.{{ident}}(){{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}formatInt(v.{{ident}}()){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}v.{{ident}}().toString(){{/type_ref.is_primitive_decimal}});
 {{/value}}
 }
 

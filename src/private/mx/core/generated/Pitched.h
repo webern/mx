@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The pitched-value type represents pictograms for pitched percussion instruments. The smufl
@@ -39,8 +40,8 @@ Pitched parsePitched(mx::xml::Node el, const ParseContext &context);
 
 void parsePitchedContent(Pitched &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePitched(const Pitched &v, mx::xml::Node parent, const char *tag);
+void serializePitched(const Pitched &v, Emitter &out, const char *tag);
 
-void serializePitchedContent(const Pitched &v, mx::xml::Node el);
+void serializePitchedContent(const Pitched &v, Emitter &out);
 
 } // namespace mx::core

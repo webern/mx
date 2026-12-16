@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartTranspose.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -59,15 +60,16 @@ void parsePartTransposeContent(PartTranspose &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializePartTranspose(const PartTranspose &v, mx::xml::Node parent, const char *tag)
+void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePartTransposeContent(v, el);
+    out.start(tag);
+    serializePartTransposeContent(v, out);
+    out.end();
 }
 
-void serializePartTransposeContent(const PartTranspose &v, mx::xml::Node el)
+void serializePartTransposeContent(const PartTranspose &v, Emitter &out)
 {
-    serializeTransposeGroup(v.transpose(), el);
+    serializeTransposeGroup(v.transpose(), out);
 }
 
 } // namespace mx::core

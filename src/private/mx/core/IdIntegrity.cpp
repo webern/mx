@@ -9,7 +9,6 @@
 #include "mx/core/Xml.h"
 
 #include <map>
-#include <set>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -146,9 +145,7 @@ std::string danglingIdMessage(const IdAttribute &reference, std::string_view val
     return message;
 }
 
-/// The value the parsed document will hold. On the way out this is the
-/// identity: a serialized tree holds Token values, which are repaired
-/// already.
+/// The value the parsed document will hold.
 std::string repairedIdValue(const char *text)
 {
     return Token::parse(text).value();
@@ -192,18 +189,6 @@ void reportDanglingIdReferences(xml::Node root, const IdDefinitions &definitions
     });
 }
 
-std::string freshIdValue(const std::string &base, const std::set<std::string> &taken)
-{
-    for (int suffix = 2;; ++suffix)
-    {
-        std::string candidate = base + "-" + formatInt(suffix);
-        if (taken.find(candidate) == taken.end())
-        {
-            return candidate;
-        }
-    }
-}
-
 std::span<const IdAttribute> idAttributes()
 {
     return std::span<const IdAttribute>{kIdAttributes};
@@ -237,50 +222,6 @@ void checkIds(const xml::Document &doc, const DiagnosticHandler &handler)
     });
 
     reportDanglingIdReferences(doc.root(), definitions, handler);
-}
-
-void repairIds(xml::Document &doc, const DiagnosticHandler &handler)
-{
-    // Collect every id first, so a rename cannot land on one that appears
-    // further down the document.
-    std::set<std::string> taken;
-    forEachIdAttribute(doc.root(), [&](xml::Node, xml::Attribute attribute, const IdAttribute &entry) {
-        if (entry.kind == IdAttributeKind::definition)
-        {
-            taken.insert(repairedIdValue(attribute.value()));
-        }
-    });
-
-    IdDefinitions definitions;
-    forEachIdAttribute(doc.root(), [&](xml::Node el, xml::Attribute attribute, const IdAttribute &entry) {
-        if (entry.kind != IdAttributeKind::definition)
-        {
-            return;
-        }
-        const std::string value = repairedIdValue(attribute.value());
-        if (definitions.emplace(value, el).second)
-        {
-            return;
-        }
-        const std::string replacement = freshIdValue(value, taken);
-        attribute.setValue(replacement);
-        taken.insert(replacement);
-        definitions.emplace(replacement, el);
-        if (handler)
-        {
-            std::string message = "duplicate ID \"";
-            message += value;
-            message += "\"; renamed to \"";
-            message += replacement;
-            message += "\"";
-            handler(Diagnostic{DiagnosticCode::duplicateId, nodePath(el), std::move(message)});
-        }
-    });
-
-    if (handler)
-    {
-        reportDanglingIdReferences(doc.root(), definitions, handler);
-    }
 }
 
 } // namespace mx::core

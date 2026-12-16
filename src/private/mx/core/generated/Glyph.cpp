@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Glyph.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,16 +70,17 @@ void parseGlyphContent(Glyph &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeGlyph(const Glyph &v, mx::xml::Node parent, const char *tag)
+void serializeGlyph(const Glyph &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
-    serializeGlyphContent(v, el);
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
+    serializeGlyphContent(v, out);
+    out.end();
 }
 
-void serializeGlyphContent(const Glyph &v, mx::xml::Node el)
+void serializeGlyphContent(const Glyph &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

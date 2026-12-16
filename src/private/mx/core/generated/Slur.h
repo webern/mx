@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class SlurAttr : std::uint32_t;
@@ -86,8 +87,8 @@ Slur parseSlur(mx::xml::Node el, const ParseContext &context);
 
 void parseSlurContent(Slur &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSlur(const Slur &v, mx::xml::Node parent, const char *tag);
+void serializeSlur(const Slur &v, Emitter &out, const char *tag);
 
-void serializeSlurContent(const Slur &v, mx::xml::Node el);
+void serializeSlurContent(const Slur &v, Emitter &out);
 
 } // namespace mx::core

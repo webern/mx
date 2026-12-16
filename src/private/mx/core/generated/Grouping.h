@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class GroupingAttr : std::uint32_t;
@@ -63,8 +64,8 @@ Grouping parseGrouping(mx::xml::Node el, const ParseContext &context);
 
 void parseGroupingContent(Grouping &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGrouping(const Grouping &v, mx::xml::Node parent, const char *tag);
+void serializeGrouping(const Grouping &v, Emitter &out, const char *tag);
 
-void serializeGroupingContent(const Grouping &v, mx::xml::Node el);
+void serializeGroupingContent(const Grouping &v, Emitter &out);
 
 } // namespace mx::core

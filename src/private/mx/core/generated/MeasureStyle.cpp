@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureStyle.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -195,43 +196,44 @@ void parseMeasureStyleContent(MeasureStyle &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeMeasureStyle(const MeasureStyle &v, mx::xml::Node parent, const char *tag)
+void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeMeasureStyleContent(v, el);
+    serializeMeasureStyleContent(v, out);
+    out.end();
 }
 
-void serializeMeasureStyleContent(const MeasureStyle &v, mx::xml::Node el)
+void serializeMeasureStyleContent(const MeasureStyle &v, Emitter &out)
 {
-    serializeMeasureStyleChoice(v.choice(), el);
+    serializeMeasureStyleChoice(v.choice(), out);
 }
 
 } // namespace mx::core

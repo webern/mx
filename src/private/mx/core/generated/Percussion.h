@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PercussionAttr : std::uint32_t;
@@ -84,8 +85,8 @@ Percussion parsePercussion(mx::xml::Node el, const ParseContext &context);
 
 void parsePercussionContent(Percussion &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePercussion(const Percussion &v, mx::xml::Node parent, const char *tag);
+void serializePercussion(const Percussion &v, Emitter &out, const char *tag);
 
-void serializePercussionContent(const Percussion &v, mx::xml::Node el);
+void serializePercussionContent(const Percussion &v, Emitter &out);
 
 } // namespace mx::core

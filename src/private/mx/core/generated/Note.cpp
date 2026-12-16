@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Note.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -714,155 +715,156 @@ void parseNoteContent(Note &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeNote(const Note &v, mx::xml::Node parent, const char *tag)
+void serializeNote(const Note &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.printLeger())
     {
-        setAttribute(el, "print-leger", v.printLeger()->toString());
+        setAttribute(out, "print-leger", v.printLeger()->toString());
     }
     if (v.dynamics())
     {
-        setAttribute(el, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", v.dynamics()->toString());
     }
     if (v.endDynamics())
     {
-        setAttribute(el, "end-dynamics", v.endDynamics()->toString());
+        setAttribute(out, "end-dynamics", v.endDynamics()->toString());
     }
     if (v.attack())
     {
-        setAttribute(el, "attack", v.attack()->toString());
+        setAttribute(out, "attack", v.attack()->toString());
     }
     if (v.release())
     {
-        setAttribute(el, "release", v.release()->toString());
+        setAttribute(out, "release", v.release()->toString());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
     if (v.pizzicato())
     {
-        setAttribute(el, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", v.pizzicato()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.printDot())
     {
-        setAttribute(el, "print-dot", v.printDot()->toString());
+        setAttribute(out, "print-dot", v.printDot()->toString());
     }
     if (v.printLyric())
     {
-        setAttribute(el, "print-lyric", v.printLyric()->toString());
+        setAttribute(out, "print-lyric", v.printLyric()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.printSpacing())
     {
-        setAttribute(el, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", v.printSpacing()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeNoteContent(v, el);
+    serializeNoteContent(v, out);
+    out.end();
 }
 
-void serializeNoteContent(const Note &v, mx::xml::Node el)
+void serializeNoteContent(const Note &v, Emitter &out)
 {
-    serializeNoteChoice(v.choice(), el);
+    serializeNoteChoice(v.choice(), out);
     for (const auto &item : v.instrument())
     {
-        serializeInstrument(item, el, "instrument");
+        serializeInstrument(item, out, "instrument");
     }
-    serializeEditorialVoiceGroup(v.editorialVoice(), el);
+    serializeEditorialVoiceGroup(v.editorialVoice(), out);
     if (v.type())
     {
-        serializeNoteType(*v.type(), el, "type");
+        serializeNoteType(*v.type(), out, "type");
     }
     for (const auto &item : v.dot())
     {
-        serializeEmptyPlacement(item, el, "dot");
+        serializeEmptyPlacement(item, out, "dot");
     }
     if (v.accidental())
     {
-        serializeAccidental(*v.accidental(), el, "accidental");
+        serializeAccidental(*v.accidental(), out, "accidental");
     }
     if (v.timeModification())
     {
-        serializeTimeModification(*v.timeModification(), el, "time-modification");
+        serializeTimeModification(*v.timeModification(), out, "time-modification");
     }
     if (v.stem())
     {
-        serializeStem(*v.stem(), el, "stem");
+        serializeStem(*v.stem(), out, "stem");
     }
     if (v.notehead())
     {
-        serializeNotehead(*v.notehead(), el, "notehead");
+        serializeNotehead(*v.notehead(), out, "notehead");
     }
     if (v.noteheadText())
     {
-        serializeNoteheadText(*v.noteheadText(), el, "notehead-text");
+        serializeNoteheadText(*v.noteheadText(), out, "notehead-text");
     }
     if (v.staff())
     {
-        writeTextElement(el, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", v.staff()->toString());
     }
     for (const auto &item : v.beam())
     {
-        serializeBeam(item, el, "beam");
+        serializeBeam(item, out, "beam");
     }
     for (const auto &item : v.notations())
     {
-        serializeNotations(item, el, "notations");
+        serializeNotations(item, out, "notations");
     }
     for (const auto &item : v.lyric())
     {
-        serializeLyric(item, el, "lyric");
+        serializeLyric(item, out, "lyric");
     }
     if (v.play())
     {
-        serializePlay(*v.play(), el, "play");
+        serializePlay(*v.play(), out, "play");
     }
     if (v.listen())
     {
-        serializeListen(*v.listen(), el, "listen");
+        serializeListen(*v.listen(), out, "listen");
     }
 }
 

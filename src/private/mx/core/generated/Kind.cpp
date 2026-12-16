@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Kind.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -334,79 +335,80 @@ void parseKindContent(Kind &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeKind(const Kind &v, mx::xml::Node parent, const char *tag)
+void serializeKind(const Kind &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.useSymbols())
     {
-        setAttribute(el, "use-symbols", v.useSymbols()->toString());
+        setAttribute(out, "use-symbols", v.useSymbols()->toString());
     }
     if (v.text())
     {
-        setAttribute(el, "text", *v.text());
+        setAttribute(out, "text", *v.text());
     }
     if (v.stackDegrees())
     {
-        setAttribute(el, "stack-degrees", v.stackDegrees()->toString());
+        setAttribute(out, "stack-degrees", v.stackDegrees()->toString());
     }
     if (v.parenthesesDegrees())
     {
-        setAttribute(el, "parentheses-degrees", v.parenthesesDegrees()->toString());
+        setAttribute(out, "parentheses-degrees", v.parenthesesDegrees()->toString());
     }
     if (v.bracketDegrees())
     {
-        setAttribute(el, "bracket-degrees", v.bracketDegrees()->toString());
+        setAttribute(out, "bracket-degrees", v.bracketDegrees()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.halign())
     {
-        setAttribute(el, "halign", v.halign()->toString());
+        setAttribute(out, "halign", v.halign()->toString());
     }
     if (v.valign())
     {
-        setAttribute(el, "valign", v.valign()->toString());
+        setAttribute(out, "valign", v.valign()->toString());
     }
-    serializeKindContent(v, el);
+    serializeKindContent(v, out);
+    out.end();
 }
 
-void serializeKindContent(const Kind &v, mx::xml::Node el)
+void serializeKindContent(const Kind &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

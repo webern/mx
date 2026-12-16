@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeModification.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -93,19 +94,20 @@ void parseTimeModificationContent(TimeModification &out, mx::xml::Node el, const
     }
 }
 
-void serializeTimeModification(const TimeModification &v, mx::xml::Node parent, const char *tag)
+void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeTimeModificationContent(v, el);
+    out.start(tag);
+    serializeTimeModificationContent(v, out);
+    out.end();
 }
 
-void serializeTimeModificationContent(const TimeModification &v, mx::xml::Node el)
+void serializeTimeModificationContent(const TimeModification &v, Emitter &out)
 {
-    writeTextElement(el, "actual-notes", v.actualNotes().toString());
-    writeTextElement(el, "normal-notes", v.normalNotes().toString());
+    writeTextElement(out, "actual-notes", v.actualNotes().toString());
+    writeTextElement(out, "normal-notes", v.normalNotes().toString());
     if (v.group())
     {
-        serializeTimeModificationGroup(*v.group(), el);
+        serializeTimeModificationGroup(*v.group(), out);
     }
 }
 

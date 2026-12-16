@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -67,21 +68,21 @@ LyricChoice parseLyricChoice(mx::xml::Node el, mx::xml::Node &cursor, const Pars
     throwMissingElement(el, "syllabic");
 }
 
-void serializeLyricChoice(const LyricChoice &v, mx::xml::Node el)
+void serializeLyricChoice(const LyricChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case LyricChoice::Kind::lyricTextGroup:
-        serializeLyricTextGroup(v.asLyricTextGroup(), el);
+        serializeLyricTextGroup(v.asLyricTextGroup(), out);
         break;
     case LyricChoice::Kind::extend:
-        serializeExtend(v.asExtend(), el, "extend");
+        serializeExtend(v.asExtend(), out, "extend");
         break;
     case LyricChoice::Kind::laughing:
-        serializeEmpty(v.asLaughing(), el, "laughing");
+        serializeEmpty(v.asLaughing(), out, "laughing");
         break;
     case LyricChoice::Kind::humming:
-        serializeEmpty(v.asHumming(), el, "humming");
+        serializeEmpty(v.asHumming(), out, "humming");
         break;
     }
 }

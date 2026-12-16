@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The measure-layout type includes the horizontal distance from the previous measure. It applies to
@@ -39,8 +40,8 @@ MeasureLayout parseMeasureLayout(mx::xml::Node el, const ParseContext &context);
 
 void parseMeasureLayoutContent(MeasureLayout &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMeasureLayout(const MeasureLayout &v, mx::xml::Node parent, const char *tag);
+void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag);
 
-void serializeMeasureLayoutContent(const MeasureLayout &v, mx::xml::Node el);
+void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out);
 
 } // namespace mx::core

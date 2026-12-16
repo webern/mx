@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HoleClosed.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseHoleClosedContent(HoleClosed &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeHoleClosed(const HoleClosed &v, mx::xml::Node parent, const char *tag)
+void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.location())
     {
-        setAttribute(el, "location", v.location()->toString());
+        setAttribute(out, "location", v.location()->toString());
     }
-    serializeHoleClosedContent(v, el);
+    serializeHoleClosedContent(v, out);
+    out.end();
 }
 
-void serializeHoleClosedContent(const HoleClosed &v, mx::xml::Node el)
+void serializeHoleClosedContent(const HoleClosed &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OrnamentsGroupChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -190,54 +191,54 @@ OrnamentsGroupChoice parseOrnamentsGroupChoice(mx::xml::Node el, mx::xml::Node &
     throwMissingElement(el, "trill-mark");
 }
 
-void serializeOrnamentsGroupChoice(const OrnamentsGroupChoice &v, mx::xml::Node el)
+void serializeOrnamentsGroupChoice(const OrnamentsGroupChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case OrnamentsGroupChoice::Kind::trillMark:
-        serializeEmptyTrillSound(v.asTrillMark(), el, "trill-mark");
+        serializeEmptyTrillSound(v.asTrillMark(), out, "trill-mark");
         break;
     case OrnamentsGroupChoice::Kind::turn:
-        serializeHorizontalTurn(v.asTurn(), el, "turn");
+        serializeHorizontalTurn(v.asTurn(), out, "turn");
         break;
     case OrnamentsGroupChoice::Kind::delayedTurn:
-        serializeHorizontalTurn(v.asDelayedTurn(), el, "delayed-turn");
+        serializeHorizontalTurn(v.asDelayedTurn(), out, "delayed-turn");
         break;
     case OrnamentsGroupChoice::Kind::invertedTurn:
-        serializeHorizontalTurn(v.asInvertedTurn(), el, "inverted-turn");
+        serializeHorizontalTurn(v.asInvertedTurn(), out, "inverted-turn");
         break;
     case OrnamentsGroupChoice::Kind::delayedInvertedTurn:
-        serializeHorizontalTurn(v.asDelayedInvertedTurn(), el, "delayed-inverted-turn");
+        serializeHorizontalTurn(v.asDelayedInvertedTurn(), out, "delayed-inverted-turn");
         break;
     case OrnamentsGroupChoice::Kind::verticalTurn:
-        serializeEmptyTrillSound(v.asVerticalTurn(), el, "vertical-turn");
+        serializeEmptyTrillSound(v.asVerticalTurn(), out, "vertical-turn");
         break;
     case OrnamentsGroupChoice::Kind::invertedVerticalTurn:
-        serializeEmptyTrillSound(v.asInvertedVerticalTurn(), el, "inverted-vertical-turn");
+        serializeEmptyTrillSound(v.asInvertedVerticalTurn(), out, "inverted-vertical-turn");
         break;
     case OrnamentsGroupChoice::Kind::shake:
-        serializeEmptyTrillSound(v.asShake(), el, "shake");
+        serializeEmptyTrillSound(v.asShake(), out, "shake");
         break;
     case OrnamentsGroupChoice::Kind::wavyLine:
-        serializeWavyLine(v.asWavyLine(), el, "wavy-line");
+        serializeWavyLine(v.asWavyLine(), out, "wavy-line");
         break;
     case OrnamentsGroupChoice::Kind::mordent:
-        serializeMordent(v.asMordent(), el, "mordent");
+        serializeMordent(v.asMordent(), out, "mordent");
         break;
     case OrnamentsGroupChoice::Kind::invertedMordent:
-        serializeMordent(v.asInvertedMordent(), el, "inverted-mordent");
+        serializeMordent(v.asInvertedMordent(), out, "inverted-mordent");
         break;
     case OrnamentsGroupChoice::Kind::schleifer:
-        serializeEmptyPlacement(v.asSchleifer(), el, "schleifer");
+        serializeEmptyPlacement(v.asSchleifer(), out, "schleifer");
         break;
     case OrnamentsGroupChoice::Kind::tremolo:
-        serializeTremolo(v.asTremolo(), el, "tremolo");
+        serializeTremolo(v.asTremolo(), out, "tremolo");
         break;
     case OrnamentsGroupChoice::Kind::haydn:
-        serializeEmptyTrillSound(v.asHaydn(), el, "haydn");
+        serializeEmptyTrillSound(v.asHaydn(), out, "haydn");
         break;
     case OrnamentsGroupChoice::Kind::otherOrnament:
-        serializeOtherPlacementText(v.asOtherOrnament(), el, "other-ornament");
+        serializeOtherPlacementText(v.asOtherOrnament(), out, "other-ornament");
         break;
     }
 }

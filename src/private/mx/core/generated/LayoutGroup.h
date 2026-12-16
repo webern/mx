@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The layout group specifies the sequence of page, system, and staff layout elements that is common
@@ -48,6 +49,6 @@ class LayoutGroup final
 /// is the enclosing element, for error paths.
 LayoutGroup parseLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeLayoutGroup(const LayoutGroup &v, mx::xml::Node el);
+void serializeLayoutGroup(const LayoutGroup &v, Emitter &out);
 
 } // namespace mx::core

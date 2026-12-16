@@ -17,6 +17,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The measure-repeat type is used for both single and multiple measure repeats. The text of the
@@ -49,8 +50,8 @@ MeasureRepeat parseMeasureRepeat(mx::xml::Node el, const ParseContext &context);
 
 void parseMeasureRepeatContent(MeasureRepeat &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMeasureRepeat(const MeasureRepeat &v, mx::xml::Node parent, const char *tag);
+void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag);
 
-void serializeMeasureRepeatContent(const MeasureRepeat &v, mx::xml::Node el);
+void serializeMeasureRepeatContent(const MeasureRepeat &v, Emitter &out);
 
 } // namespace mx::core

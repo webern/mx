@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The tie element indicates that a tie begins or ends with this note. If the tie element applies
@@ -39,8 +40,8 @@ Tie parseTie(mx::xml::Node el, const ParseContext &context);
 
 void parseTieContent(Tie &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTie(const Tie &v, mx::xml::Node parent, const char *tag);
+void serializeTie(const Tie &v, Emitter &out, const char *tag);
 
-void serializeTieContent(const Tie &v, mx::xml::Node el);
+void serializeTieContent(const Tie &v, Emitter &out);
 
 } // namespace mx::core

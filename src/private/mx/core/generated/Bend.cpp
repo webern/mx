@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bend.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -343,78 +344,79 @@ void parseBendContent(Bend &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeBend(const Bend &v, mx::xml::Node parent, const char *tag)
+void serializeBend(const Bend &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.shape())
     {
-        setAttribute(el, "shape", v.shape()->toString());
+        setAttribute(out, "shape", v.shape()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.accelerate())
     {
-        setAttribute(el, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", v.accelerate()->toString());
     }
     if (v.beats())
     {
-        setAttribute(el, "beats", v.beats()->toString());
+        setAttribute(out, "beats", v.beats()->toString());
     }
     if (v.firstBeat())
     {
-        setAttribute(el, "first-beat", v.firstBeat()->toString());
+        setAttribute(out, "first-beat", v.firstBeat()->toString());
     }
     if (v.lastBeat())
     {
-        setAttribute(el, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", v.lastBeat()->toString());
     }
-    serializeBendContent(v, el);
+    serializeBendContent(v, out);
+    out.end();
 }
 
-void serializeBendContent(const Bend &v, mx::xml::Node el)
+void serializeBendContent(const Bend &v, Emitter &out)
 {
-    writeTextElement(el, "bend-alter", v.bendAlter().toString());
+    writeTextElement(out, "bend-alter", v.bendAlter().toString());
     if (v.choice())
     {
-        serializeBendChoice(*v.choice(), el);
+        serializeBendChoice(*v.choice(), out);
     }
     if (v.withBar())
     {
-        serializePlacementText(*v.withBar(), el, "with-bar");
+        serializePlacementText(*v.withBar(), out, "with-bar");
     }
 }
 

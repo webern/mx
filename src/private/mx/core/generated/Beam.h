@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class BeamAttr : std::uint32_t;
@@ -64,8 +65,8 @@ Beam parseBeam(mx::xml::Node el, const ParseContext &context);
 
 void parseBeamContent(Beam &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBeam(const Beam &v, mx::xml::Node parent, const char *tag);
+void serializeBeam(const Beam &v, Emitter &out, const char *tag);
 
-void serializeBeamContent(const Beam &v, mx::xml::Node el);
+void serializeBeamContent(const Beam &v, Emitter &out);
 
 } // namespace mx::core

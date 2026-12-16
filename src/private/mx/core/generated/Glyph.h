@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The glyph element represents what SMuFL glyph should be used for different variations of symbols
@@ -43,8 +44,8 @@ Glyph parseGlyph(mx::xml::Node el, const ParseContext &context);
 
 void parseGlyphContent(Glyph &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGlyph(const Glyph &v, mx::xml::Node parent, const char *tag);
+void serializeGlyph(const Glyph &v, Emitter &out, const char *tag);
 
-void serializeGlyphContent(const Glyph &v, mx::xml::Node el);
+void serializeGlyphContent(const Glyph &v, Emitter &out);
 
 } // namespace mx::core

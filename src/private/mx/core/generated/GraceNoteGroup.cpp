@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ GraceNoteGroup parseGraceNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, cons
     return out;
 }
 
-void serializeGraceNoteGroup(const GraceNoteGroup &v, mx::xml::Node el)
+void serializeGraceNoteGroup(const GraceNoteGroup &v, Emitter &out)
 {
-    serializeGrace(v.grace(), el, "grace");
-    serializeGraceNoteChoice(v.graceNoteChoice(), el);
+    serializeGrace(v.grace(), out, "grace");
+    serializeGraceNoteChoice(v.graceNoteChoice(), out);
 }
 
 } // namespace mx::core

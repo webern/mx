@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CueNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -74,11 +75,11 @@ CueNoteGroup parseCueNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const Pa
     return out;
 }
 
-void serializeCueNoteGroup(const CueNoteGroup &v, mx::xml::Node el)
+void serializeCueNoteGroup(const CueNoteGroup &v, Emitter &out)
 {
-    serializeEmpty(v.cue(), el, "cue");
-    serializeFullNoteGroup(v.fullNote(), el);
-    writeTextElement(el, "duration", v.duration().toString());
+    serializeEmpty(v.cue(), out, "cue");
+    serializeFullNoteGroup(v.fullNote(), out);
+    writeTextElement(out, "duration", v.duration().toString());
 }
 
 } // namespace mx::core

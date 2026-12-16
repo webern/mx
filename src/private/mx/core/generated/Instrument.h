@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The instrument type distinguishes between score-instrument elements in a score-part. The id
@@ -37,8 +38,8 @@ Instrument parseInstrument(mx::xml::Node el, const ParseContext &context);
 
 void parseInstrumentContent(Instrument &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeInstrument(const Instrument &v, mx::xml::Node parent, const char *tag);
+void serializeInstrument(const Instrument &v, Emitter &out, const char *tag);
 
-void serializeInstrumentContent(const Instrument &v, mx::xml::Node el);
+void serializeInstrumentContent(const Instrument &v, Emitter &out);
 
 } // namespace mx::core

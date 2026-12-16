@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PerMinuteAttr : std::uint32_t;
@@ -53,8 +54,8 @@ PerMinute parsePerMinute(mx::xml::Node el, const ParseContext &context);
 
 void parsePerMinuteContent(PerMinute &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePerMinute(const PerMinute &v, mx::xml::Node parent, const char *tag);
+void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag);
 
-void serializePerMinuteContent(const PerMinute &v, mx::xml::Node el);
+void serializePerMinuteContent(const PerMinute &v, Emitter &out);
 
 } // namespace mx::core

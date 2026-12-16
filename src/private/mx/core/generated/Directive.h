@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class DirectiveAttr : std::uint32_t;
@@ -64,8 +65,8 @@ Directive parseDirective(mx::xml::Node el, const ParseContext &context);
 
 void parseDirectiveContent(Directive &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDirective(const Directive &v, mx::xml::Node parent, const char *tag);
+void serializeDirective(const Directive &v, Emitter &out, const char *tag);
 
-void serializeDirectiveContent(const Directive &v, mx::xml::Node el);
+void serializeDirectiveContent(const Directive &v, Emitter &out);
 
 } // namespace mx::core

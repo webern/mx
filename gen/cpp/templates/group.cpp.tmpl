@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -19,7 +20,7 @@ namespace {{vars.namespace}}
     return out;
 }
 
-void serialize{{ident}}(const {{ident}} &v, mx::xml::Node el)
+void serialize{{ident}}(const {{ident}} &v, Emitter &out)
 {
 {{>fields_serialize}}
 }

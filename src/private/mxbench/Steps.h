@@ -5,7 +5,8 @@
 // The steps and operations mxbench measures. A step is one translation
 // between two neighboring representations of a score:
 //
-//   MusicXML text  <->  XML tree  <->  mx::core::Document  <->  mx::api::ScoreData
+//   read:   MusicXML text  ->  XML tree  ->  mx::core::Document  ->  mx::api::ScoreData
+//   write:  mx::api::ScoreData  ->  mx::core::Document  ->  MusicXML text
 //
 // An operation is a public api call made of several steps: a read or a
 // write. Each step's input is prepared without measuring it, then the step
@@ -43,10 +44,8 @@ enum class StepId
     apiRead,
     // ScoreData to MusicXml: fromScore, with the score moved in
     apiWrite,
-    // mx::core::Document to XML tree: mx::core::serialize
+    // mx::core::Document to text in memory: mx::core::serialize
     coreWrite,
-    // XML tree to text in memory: mx::xml::Document::save
-    xmlSave,
     // text in memory to ScoreData: MusicXml::fromStream, then getScore
     read,
     // ScoreData to text in memory: fromScore, then writeToStream

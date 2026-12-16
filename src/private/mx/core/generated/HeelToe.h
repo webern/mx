@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The heel and toe elements are used with organ pedals. The substitution value is "no" if the
@@ -35,6 +36,6 @@ class HeelToe : public EmptyPlacement
 
 HeelToe parseHeelToe(mx::xml::Node el, const ParseContext &context);
 
-void serializeHeelToe(const HeelToe &v, mx::xml::Node parent, const char *tag);
+void serializeHeelToe(const HeelToe &v, Emitter &out, const char *tag);
 
 } // namespace mx::core

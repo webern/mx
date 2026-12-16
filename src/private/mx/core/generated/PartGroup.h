@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The part-group element indicates groupings of parts in the score, usually indicated by braces and
@@ -80,8 +81,8 @@ PartGroup parsePartGroup(mx::xml::Node el, const ParseContext &context);
 
 void parsePartGroupContent(PartGroup &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartGroup(const PartGroup &v, mx::xml::Node parent, const char *tag);
+void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag);
 
-void serializePartGroupContent(const PartGroup &v, mx::xml::Node el);
+void serializePartGroupContent(const PartGroup &v, Emitter &out);
 
 } // namespace mx::core

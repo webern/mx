@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeChoiceGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -56,15 +57,15 @@ TimeChoiceGroup parseTimeChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, co
     return out;
 }
 
-void serializeTimeChoiceGroup(const TimeChoiceGroup &v, mx::xml::Node el)
+void serializeTimeChoiceGroup(const TimeChoiceGroup &v, Emitter &out)
 {
     for (const auto &item : v.timeSignature())
     {
-        serializeTimeSignatureGroup(item, el);
+        serializeTimeSignatureGroup(item, out);
     }
     if (v.interchangeable())
     {
-        serializeInterchangeable(*v.interchangeable(), el, "interchangeable");
+        serializeInterchangeable(*v.interchangeable(), out, "interchangeable");
     }
 }
 

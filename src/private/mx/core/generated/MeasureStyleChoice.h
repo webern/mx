@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -114,6 +115,6 @@ class MeasureStyleChoice final
 /// the enclosing element, for error paths.
 MeasureStyleChoice parseMeasureStyleChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeMeasureStyleChoice(const MeasureStyleChoice &v, mx::xml::Node el);
+void serializeMeasureStyleChoice(const MeasureStyleChoice &v, Emitter &out);
 
 } // namespace mx::core

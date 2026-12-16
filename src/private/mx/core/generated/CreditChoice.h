@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class CreditChoice final
 /// the enclosing element, for error paths.
 CreditChoice parseCreditChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeCreditChoice(const CreditChoice &v, mx::xml::Node el);
+void serializeCreditChoice(const CreditChoice &v, Emitter &out);
 
 } // namespace mx::core

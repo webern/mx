@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The hole-closed type represents whether the hole is closed, open, or half-open. The optional
@@ -39,8 +40,8 @@ HoleClosed parseHoleClosed(mx::xml::Node el, const ParseContext &context);
 
 void parseHoleClosedContent(HoleClosed &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHoleClosed(const HoleClosed &v, mx::xml::Node parent, const char *tag);
+void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag);
 
-void serializeHoleClosedContent(const HoleClosed &v, mx::xml::Node el);
+void serializeHoleClosedContent(const HoleClosed &v, Emitter &out);
 
 } // namespace mx::core

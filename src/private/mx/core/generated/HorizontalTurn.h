@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HorizontalTurnAttr : std::uint32_t;
@@ -86,8 +87,8 @@ HorizontalTurn parseHorizontalTurn(mx::xml::Node el, const ParseContext &context
 
 void parseHorizontalTurnContent(HorizontalTurn &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHorizontalTurn(const HorizontalTurn &v, mx::xml::Node parent, const char *tag);
+void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag);
 
-void serializeHorizontalTurnContent(const HorizontalTurn &v, mx::xml::Node el);
+void serializeHorizontalTurnContent(const HorizontalTurn &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Work.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -85,25 +86,26 @@ void parseWorkContent(Work &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeWork(const Work &v, mx::xml::Node parent, const char *tag)
+void serializeWork(const Work &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeWorkContent(v, el);
+    out.start(tag);
+    serializeWorkContent(v, out);
+    out.end();
 }
 
-void serializeWorkContent(const Work &v, mx::xml::Node el)
+void serializeWorkContent(const Work &v, Emitter &out)
 {
     if (v.workNumber())
     {
-        writeTextElement(el, "work-number", *v.workNumber());
+        writeTextElement(out, "work-number", *v.workNumber());
     }
     if (v.workTitle())
     {
-        writeTextElement(el, "work-title", *v.workTitle());
+        writeTextElement(out, "work-title", *v.workTitle());
     }
     if (v.opus())
     {
-        serializeOpus(*v.opus(), el, "opus");
+        serializeOpus(*v.opus(), out, "opus");
     }
 }
 

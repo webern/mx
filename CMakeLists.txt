@@ -48,20 +48,21 @@ endif()
 #             pugixml adapter then includes "pugixml.hpp" and uses the pugi
 #             namespace.
 #   custom    a backend the consumer wrote: MX_XML_BACKEND_HEADER is the
-#             include path of a header that defines struct mx::xml::Backend
-#             satisfying the XmlBackend concept (src/private/mx/xml/Concept.h),
-#             and MX_XML_BACKEND_TARGET is the CMake target that carries that
+#             include path of a header that defines mx::xml::Backend, which
+#             reads, and mx::xml::Writer, which writes. They satisfy the
+#             XmlBackend and XmlWriter concepts (src/private/mx/xml/Concept.h).
+#             MX_XML_BACKEND_TARGET is the CMake target that carries that
 #             header's include directory, its sources and the XML library it
 #             links. mx's pugixml adapter is not compiled.
 # In every mode the test binaries link mxpugi for their own DOM work and hand
 # mx::core XML text, so they work whichever backend mx::core uses.
 set(MX_XML_BACKEND "vendored" CACHE STRING
-    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Backend, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
+    "XML library behind mx::core: vendored (mx's private pugixml), pugixml (your pugixml target, see MX_PUGIXML_TARGET) or custom (your mx::xml::Backend and mx::xml::Writer, see MX_XML_BACKEND_HEADER and MX_XML_BACKEND_TARGET).")
 set_property(CACHE MX_XML_BACKEND PROPERTY STRINGS vendored pugixml custom)
 set(MX_PUGIXML_TARGET "pugixml" CACHE STRING
     "MX_XML_BACKEND=pugixml: the CMake target of your pugixml (upstream pugixml's CMake defines `pugixml`).")
 set(MX_XML_BACKEND_HEADER "" CACHE STRING
-    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Backend, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
+    "MX_XML_BACKEND=custom: the include path of the header that defines mx::xml::Backend and mx::xml::Writer, as it appears inside the quotes of an #include, e.g. myapp/MxXmlBackend.h.")
 set(MX_XML_BACKEND_TARGET "" CACHE STRING
     "MX_XML_BACKEND=custom: the CMake target that provides that header's include directory, its sources and the XML library.")
 
@@ -80,7 +81,7 @@ elseif(MX_XML_BACKEND STREQUAL "custom")
     if(NOT MX_XML_BACKEND_HEADER OR NOT MX_XML_BACKEND_TARGET)
         message(FATAL_ERROR
             "MX_XML_BACKEND=custom needs both MX_XML_BACKEND_HEADER (the include "
-            "path of the header that defines mx::xml::Backend) and "
+            "path of the header that defines mx::xml::Backend and mx::xml::Writer) and "
             "MX_XML_BACKEND_TARGET (the CMake target that carries it). "
             "MX_XML_BACKEND_HEADER=\"${MX_XML_BACKEND_HEADER}\" "
             "MX_XML_BACKEND_TARGET=\"${MX_XML_BACKEND_TARGET}\"")
@@ -131,7 +132,7 @@ endif()
 # mx_core: the generated C++ typed model plus its hand-written runtime
 # (Decimal, Result, Error, Lexical, ParseContext, Token, NameToken, Language,
 # OneOrMore, AttributeSet, Xml) and the mx::xml seam (src/private/mx/xml: the
-# value handles in Xml.h, the XmlBackend concept, and the pugixml adapter). The
+# value handles in Xml.h, the backend concepts, and the pugixml adapter). The
 # generated per-type sources live in
 # src/private/mx/core/generated/
 # (their own directory, so generator-owned code is recognizable at a glance)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Ending.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -340,73 +341,74 @@ void parseEndingContent(Ending &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeEnding(const Ending &v, mx::xml::Node parent, const char *tag)
+void serializeEnding(const Ending &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "number", v.number().toString());
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "number", v.number().toString());
+    setAttribute(out, "type", v.type().toString());
     if (v.endLength())
     {
-        setAttribute(el, "end-length", v.endLength()->toString());
+        setAttribute(out, "end-length", v.endLength()->toString());
     }
     if (v.textX())
     {
-        setAttribute(el, "text-x", v.textX()->toString());
+        setAttribute(out, "text-x", v.textX()->toString());
     }
     if (v.textY())
     {
-        setAttribute(el, "text-y", v.textY()->toString());
+        setAttribute(out, "text-y", v.textY()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.system())
     {
-        setAttribute(el, "system", v.system()->toString());
+        setAttribute(out, "system", v.system()->toString());
     }
-    serializeEndingContent(v, el);
+    serializeEndingContent(v, out);
+    out.end();
 }
 
-void serializeEndingContent(const Ending &v, mx::xml::Node el)
+void serializeEndingContent(const Ending &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

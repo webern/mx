@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Grouping.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -147,30 +148,31 @@ void parseGroupingContent(Grouping &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeGrouping(const Grouping &v, mx::xml::Node parent, const char *tag)
+void serializeGrouping(const Grouping &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.number())
     {
-        setAttribute(el, "number", *v.number());
+        setAttribute(out, "number", *v.number());
     }
     if (v.memberOf())
     {
-        setAttribute(el, "member-of", *v.memberOf());
+        setAttribute(out, "member-of", *v.memberOf());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeGroupingContent(v, el);
+    serializeGroupingContent(v, out);
+    out.end();
 }
 
-void serializeGroupingContent(const Grouping &v, mx::xml::Node el)
+void serializeGroupingContent(const Grouping &v, Emitter &out)
 {
     for (const auto &item : v.feature())
     {
-        serializeFeature(item, el, "feature");
+        serializeFeature(item, out, "feature");
     }
 }
 

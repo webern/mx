@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Wood.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseWoodContent(Wood &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeWood(const Wood &v, mx::xml::Node parent, const char *tag)
+void serializeWood(const Wood &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeWoodContent(v, el);
+    serializeWoodContent(v, out);
+    out.end();
 }
 
-void serializeWoodContent(const Wood &v, mx::xml::Node el)
+void serializeWoodContent(const Wood &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

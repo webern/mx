@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -84,6 +85,6 @@ class BendChoice final
 /// the enclosing element, for error paths.
 BendChoice parseBendChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeBendChoice(const BendChoice &v, mx::xml::Node el);
+void serializeBendChoice(const BendChoice &v, Emitter &out);
 
 } // namespace mx::core

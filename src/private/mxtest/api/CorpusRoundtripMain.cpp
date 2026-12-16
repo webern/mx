@@ -68,11 +68,11 @@ bool isExcludedPath(const std::filesystem::path &p)
 }
 
 // mx stamps its provenance <software> into <identification>/<encoding> on every
-// api write (core::withStamp via serializeWithAttribution) -- an intended feature.
+// api write (core::SerializeOptions::stampAttribution) -- an intended feature.
 // Rather than strip it from the output, the round-trip *expects* it: add the same
 // stamp to the original (expected) document so both carry it. The comparison then
 // asserts the stamp is present and in its schema-correct slot -- a write that drops
-// it or misplaces it now fails. Mirrors withStamp: create <identification>/
+// it or misplaces it now fails. Does what the Emitter does: create <identification>/
 // <encoding> in schema position if absent, drop any prior mx stamp, then append the
 // current one as encoding's last child.
 void addMxAttribution(mxpugi::xml_node scoreRoot)

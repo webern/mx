@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The instrument-change element type represents a change to the virtual instrument sound for a
@@ -46,8 +47,8 @@ InstrumentChange parseInstrumentChange(mx::xml::Node el, const ParseContext &con
 
 void parseInstrumentChangeContent(InstrumentChange &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeInstrumentChange(const InstrumentChange &v, mx::xml::Node parent, const char *tag);
+void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag);
 
-void serializeInstrumentChangeContent(const InstrumentChange &v, mx::xml::Node el);
+void serializeInstrumentChangeContent(const InstrumentChange &v, Emitter &out);
 
 } // namespace mx::core

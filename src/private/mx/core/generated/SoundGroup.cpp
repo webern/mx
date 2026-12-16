@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SoundGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -77,23 +78,23 @@ SoundGroup parseSoundGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseC
     return out;
 }
 
-void serializeSoundGroup(const SoundGroup &v, mx::xml::Node el)
+void serializeSoundGroup(const SoundGroup &v, Emitter &out)
 {
     if (v.instrumentChange())
     {
-        serializeInstrumentChange(*v.instrumentChange(), el, "instrument-change");
+        serializeInstrumentChange(*v.instrumentChange(), out, "instrument-change");
     }
     if (v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), el, "midi-device");
+        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
     }
     if (v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), el, "midi-instrument");
+        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
     }
     if (v.play())
     {
-        serializePlay(*v.play(), el, "play");
+        serializePlay(*v.play(), out, "play");
     }
 }
 

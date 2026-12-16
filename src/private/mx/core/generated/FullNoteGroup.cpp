@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FullNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -51,13 +52,14 @@ FullNoteGroup parseFullNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const 
     return out;
 }
 
-void serializeFullNoteGroup(const FullNoteGroup &v, mx::xml::Node el)
+void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out)
 {
     if (v.chord())
     {
-        el.appendChild("chord");
+        out.start("chord");
+        out.end();
     }
-    serializeFullNoteGroupChoice(v.choice(), el);
+    serializeFullNoteGroupChoice(v.choice(), out);
 }
 
 } // namespace mx::core

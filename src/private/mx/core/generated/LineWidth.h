@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The line-width type indicates the width of a line type in tenths. The type attribute defines what
@@ -40,8 +41,8 @@ LineWidth parseLineWidth(mx::xml::Node el, const ParseContext &context);
 
 void parseLineWidthContent(LineWidth &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLineWidth(const LineWidth &v, mx::xml::Node parent, const char *tag);
+void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag);
 
-void serializeLineWidthContent(const LineWidth &v, mx::xml::Node el);
+void serializeLineWidthContent(const LineWidth &v, Emitter &out);
 
 } // namespace mx::core

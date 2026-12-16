@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The unpitched type represents musical elements that are notated on the staff but lack definite
@@ -41,8 +42,8 @@ Unpitched parseUnpitched(mx::xml::Node el, const ParseContext &context);
 
 void parseUnpitchedContent(Unpitched &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeUnpitched(const Unpitched &v, mx::xml::Node parent, const char *tag);
+void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag);
 
-void serializeUnpitchedContent(const Unpitched &v, mx::xml::Node el);
+void serializeUnpitchedContent(const Unpitched &v, Emitter &out);
 
 } // namespace mx::core

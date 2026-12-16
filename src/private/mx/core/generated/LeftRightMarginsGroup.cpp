@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LeftRightMarginsGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -55,10 +56,10 @@ LeftRightMarginsGroup parseLeftRightMarginsGroup(mx::xml::Node el, mx::xml::Node
     return out;
 }
 
-void serializeLeftRightMarginsGroup(const LeftRightMarginsGroup &v, mx::xml::Node el)
+void serializeLeftRightMarginsGroup(const LeftRightMarginsGroup &v, Emitter &out)
 {
-    writeTextElement(el, "left-margin", v.leftMargin().toString());
-    writeTextElement(el, "right-margin", v.rightMargin().toString());
+    writeTextElement(out, "left-margin", v.leftMargin().toString());
+    writeTextElement(out, "right-margin", v.rightMargin().toString());
 }
 
 } // namespace mx::core

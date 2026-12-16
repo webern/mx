@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The midi-instrument type defines MIDI 1.0 instrument playback. The midi-instrument element can be
@@ -70,8 +71,8 @@ MIDIInstrument parseMIDIInstrument(mx::xml::Node el, const ParseContext &context
 
 void parseMIDIInstrumentContent(MIDIInstrument &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMIDIInstrument(const MIDIInstrument &v, mx::xml::Node parent, const char *tag);
+void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag);
 
-void serializeMIDIInstrumentContent(const MIDIInstrument &v, mx::xml::Node el);
+void serializeMIDIInstrumentContent(const MIDIInstrument &v, Emitter &out);
 
 } // namespace mx::core

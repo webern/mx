@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -85,6 +86,6 @@ class DirectionTypeChoiceChoice final
 DirectionTypeChoiceChoice parseDirectionTypeChoiceChoice(mx::xml::Node el, mx::xml::Node &cursor,
                                                          const ParseContext &context);
 
-void serializeDirectionTypeChoiceChoice(const DirectionTypeChoiceChoice &v, mx::xml::Node el);
+void serializeDirectionTypeChoiceChoice(const DirectionTypeChoiceChoice &v, Emitter &out);
 
 } // namespace mx::core

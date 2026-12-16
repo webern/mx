@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The slash type is used to indicate that slash notation is to be used. If the slash is on every
@@ -53,8 +54,8 @@ Slash parseSlash(mx::xml::Node el, const ParseContext &context);
 
 void parseSlashContent(Slash &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSlash(const Slash &v, mx::xml::Node parent, const char *tag);
+void serializeSlash(const Slash &v, Emitter &out, const char *tag);
 
-void serializeSlashContent(const Slash &v, mx::xml::Node el);
+void serializeSlashContent(const Slash &v, Emitter &out);
 
 } // namespace mx::core

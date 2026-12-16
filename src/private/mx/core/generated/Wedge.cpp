@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Wedge.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -277,65 +278,66 @@ void parseWedgeContent(Wedge &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeWedge(const Wedge &v, mx::xml::Node parent, const char *tag)
+void serializeWedge(const Wedge &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.spread())
     {
-        setAttribute(el, "spread", v.spread()->toString());
+        setAttribute(out, "spread", v.spread()->toString());
     }
     if (v.niente())
     {
-        setAttribute(el, "niente", v.niente()->toString());
+        setAttribute(out, "niente", v.niente()->toString());
     }
     if (v.lineType())
     {
-        setAttribute(el, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", v.lineType()->toString());
     }
     if (v.dashLength())
     {
-        setAttribute(el, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", v.dashLength()->toString());
     }
     if (v.spaceLength())
     {
-        setAttribute(el, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", v.spaceLength()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeWedgeContent(v, el);
+    serializeWedgeContent(v, out);
+    out.end();
 }
 
-void serializeWedgeContent(const Wedge &v, mx::xml::Node el)
+void serializeWedgeContent(const Wedge &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

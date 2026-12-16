@@ -15,6 +15,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The staff-size element indicates how large a staff space is on this staff, expressed as a
@@ -46,8 +47,8 @@ StaffSize parseStaffSize(mx::xml::Node el, const ParseContext &context);
 
 void parseStaffSizeContent(StaffSize &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStaffSize(const StaffSize &v, mx::xml::Node parent, const char *tag);
+void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag);
 
-void serializeStaffSizeContent(const StaffSize &v, mx::xml::Node el);
+void serializeStaffSizeContent(const StaffSize &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BeatUnitGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -56,12 +57,12 @@ BeatUnitGroup parseBeatUnitGroup(mx::xml::Node el, mx::xml::Node &cursor, const 
     return out;
 }
 
-void serializeBeatUnitGroup(const BeatUnitGroup &v, mx::xml::Node el)
+void serializeBeatUnitGroup(const BeatUnitGroup &v, Emitter &out)
 {
-    writeTextElement(el, "beat-unit", v.beatUnit().toString());
+    writeTextElement(out, "beat-unit", v.beatUnit().toString());
     for (const auto &item : v.beatUnitDot())
     {
-        serializeEmpty(item, el, "beat-unit-dot");
+        serializeEmpty(item, out, "beat-unit-dot");
     }
 }
 

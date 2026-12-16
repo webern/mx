@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class MordentAttr : std::uint32_t;
@@ -47,6 +48,6 @@ class Mordent : public EmptyTrillSound
 
 Mordent parseMordent(mx::xml::Node el, const ParseContext &context);
 
-void serializeMordent(const Mordent &v, mx::xml::Node parent, const char *tag);
+void serializeMordent(const Mordent &v, Emitter &out, const char *tag);
 
 } // namespace mx::core

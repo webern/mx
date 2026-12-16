@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The backup and forward elements are required to coordinate multiple voices in one part, including
@@ -46,8 +47,8 @@ Backup parseBackup(mx::xml::Node el, const ParseContext &context);
 
 void parseBackupContent(Backup &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBackup(const Backup &v, mx::xml::Node parent, const char *tag);
+void serializeBackup(const Backup &v, Emitter &out, const char *tag);
 
-void serializeBackupContent(const Backup &v, mx::xml::Node el);
+void serializeBackupContent(const Backup &v, Emitter &out);
 
 } // namespace mx::core

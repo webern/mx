@@ -35,6 +35,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FiguredBassAttr : std::uint32_t;
@@ -105,8 +106,8 @@ FiguredBass parseFiguredBass(mx::xml::Node el, const ParseContext &context);
 
 void parseFiguredBassContent(FiguredBass &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFiguredBass(const FiguredBass &v, mx::xml::Node parent, const char *tag);
+void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag);
 
-void serializeFiguredBassContent(const FiguredBass &v, mx::xml::Node el);
+void serializeFiguredBassContent(const FiguredBass &v, Emitter &out);
 
 } // namespace mx::core

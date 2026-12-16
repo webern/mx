@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HorizontalTurn.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -359,88 +360,89 @@ void parseHorizontalTurnContent(HorizontalTurn &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeHorizontalTurn(const HorizontalTurn &v, mx::xml::Node parent, const char *tag)
+void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.slash())
     {
-        setAttribute(el, "slash", v.slash()->toString());
+        setAttribute(out, "slash", v.slash()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.startNote())
     {
-        setAttribute(el, "start-note", v.startNote()->toString());
+        setAttribute(out, "start-note", v.startNote()->toString());
     }
     if (v.trillStep())
     {
-        setAttribute(el, "trill-step", v.trillStep()->toString());
+        setAttribute(out, "trill-step", v.trillStep()->toString());
     }
     if (v.twoNoteTurn())
     {
-        setAttribute(el, "two-note-turn", v.twoNoteTurn()->toString());
+        setAttribute(out, "two-note-turn", v.twoNoteTurn()->toString());
     }
     if (v.accelerate())
     {
-        setAttribute(el, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", v.accelerate()->toString());
     }
     if (v.beats())
     {
-        setAttribute(el, "beats", v.beats()->toString());
+        setAttribute(out, "beats", v.beats()->toString());
     }
     if (v.secondBeat())
     {
-        setAttribute(el, "second-beat", v.secondBeat()->toString());
+        setAttribute(out, "second-beat", v.secondBeat()->toString());
     }
     if (v.lastBeat())
     {
-        setAttribute(el, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", v.lastBeat()->toString());
     }
-    serializeHorizontalTurnContent(v, el);
+    serializeHorizontalTurnContent(v, out);
+    out.end();
 }
 
-void serializeHorizontalTurnContent(const HorizontalTurn &v, mx::xml::Node el)
+void serializeHorizontalTurnContent(const HorizontalTurn &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

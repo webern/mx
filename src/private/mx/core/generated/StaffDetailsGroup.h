@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -43,6 +44,6 @@ class StaffDetailsGroup final
 /// is the enclosing element, for error paths.
 StaffDetailsGroup parseStaffDetailsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeStaffDetailsGroup(const StaffDetailsGroup &v, mx::xml::Node el);
+void serializeStaffDetailsGroup(const StaffDetailsGroup &v, Emitter &out);
 
 } // namespace mx::core

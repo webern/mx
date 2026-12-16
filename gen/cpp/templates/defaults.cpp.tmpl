@@ -8,26 +8,56 @@
 {{#groups}}
 #include "mx/core/generated/{{ident}}.h"
 {{/groups}}
+#include "mx/core/Emitter.h"
+#include "mx/core/Error.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+
+#include <sstream>
 
 namespace {{vars.namespace}}
 {
 
 void roundTripDefaults()
 {
+    // Runs a serializer and loads the text it wrote into a tree, which is what
+    // the parsers read.
+    const auto reload = [](const auto &write) {
+        std::ostringstream text;
+        Emitter out{text, SerializeOptions{}, DiagnosticHandler{}};
+        write(out);
+        out.finish();
+        mx::xml::Document doc;
+        if (!doc.loadString(text.str()))
+        {
+            throw ParseError{Error{ErrorCode::invalidDocument, "/", "a default value did not serialize as XML"}};
+        }
+        return doc;
+    };
+
+    // A complex type writes its own element. A group only writes children, so
+    // it needs an element to write them into.
+    const auto writeElement = [&reload]<typename T>(void (*serialize)(const T &, Emitter &, const char *)) {
+        return reload([serialize](Emitter &out) { serialize(T{}, out, "probe"); });
+    };
+    const auto writeGroup = [&reload]<typename T>(void (*serialize)(const T &, Emitter &)) {
+        return reload([serialize](Emitter &out) {
+            out.start("probe");
+            serialize(T{}, out);
+            out.end();
+        });
+    };
+
 {{#complex_types}}
     {
-        mx::xml::Document doc;
-        serialize{{ident}}({{ident}}{}, doc.root(), "probe");
+        const mx::xml::Document doc = writeElement(serialize{{ident}});
         parse{{ident}}(doc.documentElement(), ParseContext{});
     }
 {{/complex_types}}
 {{#groups}}
     {
-        mx::xml::Document doc;
-        mx::xml::Node el = doc.root().appendChild("probe");
-        serialize{{ident}}({{ident}}{}, el);
+        const mx::xml::Document doc = writeGroup(serialize{{ident}});
+        const mx::xml::Node el = doc.documentElement();
         if (mx::xml::Node cursor = firstElement(el))
         {
             parse{{ident}}(el, cursor, ParseContext{});

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Root.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -74,18 +75,19 @@ void parseRootContent(Root &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializeRoot(const Root &v, mx::xml::Node parent, const char *tag)
+void serializeRoot(const Root &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeRootContent(v, el);
+    out.start(tag);
+    serializeRootContent(v, out);
+    out.end();
 }
 
-void serializeRootContent(const Root &v, mx::xml::Node el)
+void serializeRootContent(const Root &v, Emitter &out)
 {
-    serializeRootStep(v.rootStep(), el, "root-step");
+    serializeRootStep(v.rootStep(), out, "root-step");
     if (v.rootAlter())
     {
-        serializeHarmonyAlter(*v.rootAlter(), el, "root-alter");
+        serializeHarmonyAlter(*v.rootAlter(), out, "root-alter");
     }
 }
 

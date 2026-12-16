@@ -18,6 +18,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// If a program has other metadata not yet supported in the MusicXML format, it can go in the
@@ -41,8 +42,8 @@ Miscellaneous parseMiscellaneous(mx::xml::Node el, const ParseContext &context);
 
 void parseMiscellaneousContent(Miscellaneous &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMiscellaneous(const Miscellaneous &v, mx::xml::Node parent, const char *tag);
+void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag);
 
-void serializeMiscellaneousContent(const Miscellaneous &v, mx::xml::Node el);
+void serializeMiscellaneousContent(const Miscellaneous &v, Emitter &out);
 
 } // namespace mx::core

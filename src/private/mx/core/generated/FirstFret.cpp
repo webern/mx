@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FirstFret.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -77,23 +78,24 @@ void parseFirstFretContent(FirstFret &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeFirstFret(const FirstFret &v, mx::xml::Node parent, const char *tag)
+void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.text())
     {
-        setAttribute(el, "text", *v.text());
+        setAttribute(out, "text", *v.text());
     }
     if (v.location())
     {
-        setAttribute(el, "location", v.location()->toString());
+        setAttribute(out, "location", v.location()->toString());
     }
-    serializeFirstFretContent(v, el);
+    serializeFirstFretContent(v, out);
+    out.end();
 }
 
-void serializeFirstFretContent(const FirstFret &v, mx::xml::Node el)
+void serializeFirstFretContent(const FirstFret &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

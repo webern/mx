@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The numeral type represents the Roman numeral or Nashville number part of a harmony. It requires
@@ -47,8 +48,8 @@ Numeral parseNumeral(mx::xml::Node el, const ParseContext &context);
 
 void parseNumeralContent(Numeral &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNumeral(const Numeral &v, mx::xml::Node parent, const char *tag);
+void serializeNumeral(const Numeral &v, Emitter &out, const char *tag);
 
-void serializeNumeralContent(const Numeral &v, mx::xml::Node el);
+void serializeNumeralContent(const Numeral &v, Emitter &out);
 
 } // namespace mx::core

@@ -30,6 +30,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class SoundAttr : std::uint32_t;
@@ -134,8 +135,8 @@ Sound parseSound(mx::xml::Node el, const ParseContext &context);
 
 void parseSoundContent(Sound &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSound(const Sound &v, mx::xml::Node parent, const char *tag);
+void serializeSound(const Sound &v, Emitter &out, const char *tag);
 
-void serializeSoundContent(const Sound &v, mx::xml::Node el);
+void serializeSoundContent(const Sound &v, Emitter &out);
 
 } // namespace mx::core

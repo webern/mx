@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The non-traditional-key group represents a single alteration within a non-traditional key
@@ -48,6 +49,6 @@ class NonTraditionalKeyGroup final
 NonTraditionalKeyGroup parseNonTraditionalKeyGroup(mx::xml::Node el, mx::xml::Node &cursor,
                                                    const ParseContext &context);
 
-void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, mx::xml::Node el);
+void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &out);
 
 } // namespace mx::core

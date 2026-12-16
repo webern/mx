@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonicChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ HarmonicChoice parseHarmonicChoice(mx::xml::Node el, mx::xml::Node &cursor, cons
     throwMissingElement(el, "natural");
 }
 
-void serializeHarmonicChoice(const HarmonicChoice &v, mx::xml::Node el)
+void serializeHarmonicChoice(const HarmonicChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case HarmonicChoice::Kind::natural:
-        serializeEmpty(v.asNatural(), el, "natural");
+        serializeEmpty(v.asNatural(), out, "natural");
         break;
     case HarmonicChoice::Kind::artificial:
-        serializeEmpty(v.asArtificial(), el, "artificial");
+        serializeEmpty(v.asArtificial(), out, "artificial");
         break;
     }
 }

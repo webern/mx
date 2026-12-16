@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The transpose type represents what must be added to a written pitch to get a correct sounding
@@ -50,8 +51,8 @@ Transpose parseTranspose(mx::xml::Node el, const ParseContext &context);
 
 void parseTransposeContent(Transpose &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTranspose(const Transpose &v, mx::xml::Node parent, const char *tag);
+void serializeTranspose(const Transpose &v, Emitter &out, const char *tag);
 
-void serializeTransposeContent(const Transpose &v, mx::xml::Node el);
+void serializeTransposeContent(const Transpose &v, Emitter &out);
 
 } // namespace mx::core

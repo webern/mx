@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class LevelAttr : std::uint32_t;
@@ -58,8 +59,8 @@ Level parseLevel(mx::xml::Node el, const ParseContext &context);
 
 void parseLevelContent(Level &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLevel(const Level &v, mx::xml::Node parent, const char *tag);
+void serializeLevel(const Level &v, Emitter &out, const char *tag);
 
-void serializeLevelContent(const Level &v, mx::xml::Node el);
+void serializeLevelContent(const Level &v, Emitter &out);
 
 } // namespace mx::core

@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class SegnoAttr : std::uint32_t;
@@ -73,8 +74,8 @@ Segno parseSegno(mx::xml::Node el, const ParseContext &context);
 
 void parseSegnoContent(Segno &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeSegno(const Segno &v, mx::xml::Node parent, const char *tag);
+void serializeSegno(const Segno &v, Emitter &out, const char *tag);
 
-void serializeSegnoContent(const Segno &v, mx::xml::Node el);
+void serializeSegnoContent(const Segno &v, Emitter &out);
 
 } // namespace mx::core

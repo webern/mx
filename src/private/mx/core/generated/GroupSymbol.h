@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class GroupSymbolAttr : std::uint32_t;
@@ -52,8 +53,8 @@ GroupSymbol parseGroupSymbol(mx::xml::Node el, const ParseContext &context);
 
 void parseGroupSymbolContent(GroupSymbol &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGroupSymbol(const GroupSymbol &v, mx::xml::Node parent, const char *tag);
+void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag);
 
-void serializeGroupSymbolContent(const GroupSymbol &v, mx::xml::Node el);
+void serializeGroupSymbolContent(const GroupSymbol &v, Emitter &out);
 
 } // namespace mx::core

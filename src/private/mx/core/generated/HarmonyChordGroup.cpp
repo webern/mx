@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonyChordGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -104,21 +105,21 @@ HarmonyChordGroup parseHarmonyChordGroup(mx::xml::Node el, mx::xml::Node &cursor
     return out;
 }
 
-void serializeHarmonyChordGroup(const HarmonyChordGroup &v, mx::xml::Node el)
+void serializeHarmonyChordGroup(const HarmonyChordGroup &v, Emitter &out)
 {
-    serializeHarmonyChordGroupChoice(v.choice(), el);
-    serializeKind(v.kind(), el, "kind");
+    serializeHarmonyChordGroupChoice(v.choice(), out);
+    serializeKind(v.kind(), out, "kind");
     if (v.inversion())
     {
-        serializeInversion(*v.inversion(), el, "inversion");
+        serializeInversion(*v.inversion(), out, "inversion");
     }
     if (v.bass())
     {
-        serializeBass(*v.bass(), el, "bass");
+        serializeBass(*v.bass(), out, "bass");
     }
     for (const auto &item : v.degree())
     {
-        serializeDegree(item, el, "degree");
+        serializeDegree(item, out, "degree");
     }
 }
 

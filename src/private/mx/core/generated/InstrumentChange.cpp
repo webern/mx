@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/InstrumentChange.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -79,16 +80,17 @@ void parseInstrumentChangeContent(InstrumentChange &out, mx::xml::Node el, const
     }
 }
 
-void serializeInstrumentChange(const InstrumentChange &v, mx::xml::Node parent, const char *tag)
+void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
-    serializeInstrumentChangeContent(v, el);
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
+    serializeInstrumentChangeContent(v, out);
+    out.end();
 }
 
-void serializeInstrumentChangeContent(const InstrumentChange &v, mx::xml::Node el)
+void serializeInstrumentChangeContent(const InstrumentChange &v, Emitter &out)
 {
-    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), el);
+    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
 }
 
 } // namespace mx::core

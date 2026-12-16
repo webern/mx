@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The credit type represents the appearance of the title, composer, arranger, lyricist, copyright,
@@ -75,8 +76,8 @@ Credit parseCredit(mx::xml::Node el, const ParseContext &context);
 
 void parseCreditContent(Credit &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeCredit(const Credit &v, mx::xml::Node parent, const char *tag);
+void serializeCredit(const Credit &v, Emitter &out, const char *tag);
 
-void serializeCreditContent(const Credit &v, mx::xml::Node el);
+void serializeCreditContent(const Credit &v, Emitter &out);
 
 } // namespace mx::core

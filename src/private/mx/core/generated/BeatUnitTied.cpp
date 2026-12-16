@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BeatUnitTied.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -58,15 +59,16 @@ void parseBeatUnitTiedContent(BeatUnitTied &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeBeatUnitTied(const BeatUnitTied &v, mx::xml::Node parent, const char *tag)
+void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeBeatUnitTiedContent(v, el);
+    out.start(tag);
+    serializeBeatUnitTiedContent(v, out);
+    out.end();
 }
 
-void serializeBeatUnitTiedContent(const BeatUnitTied &v, mx::xml::Node el)
+void serializeBeatUnitTiedContent(const BeatUnitTied &v, Emitter &out)
 {
-    serializeBeatUnitGroup(v.beatUnit(), el);
+    serializeBeatUnitGroup(v.beatUnit(), out);
 }
 
 } // namespace mx::core

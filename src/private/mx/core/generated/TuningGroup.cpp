@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TuningGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -70,14 +71,14 @@ TuningGroup parseTuningGroup(mx::xml::Node el, mx::xml::Node &cursor, const Pars
     return out;
 }
 
-void serializeTuningGroup(const TuningGroup &v, mx::xml::Node el)
+void serializeTuningGroup(const TuningGroup &v, Emitter &out)
 {
-    writeTextElement(el, "tuning-step", v.tuningStep().toString());
+    writeTextElement(out, "tuning-step", v.tuningStep().toString());
     if (v.tuningAlter())
     {
-        writeTextElement(el, "tuning-alter", v.tuningAlter()->toString());
+        writeTextElement(out, "tuning-alter", v.tuningAlter()->toString());
     }
-    writeTextElement(el, "tuning-octave", v.tuningOctave().toString());
+    writeTextElement(out, "tuning-octave", v.tuningOctave().toString());
 }
 
 } // namespace mx::core

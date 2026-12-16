@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -42,6 +43,6 @@ class LyricSyllableGroup final
 /// is the enclosing element, for error paths.
 LyricSyllableGroup parseLyricSyllableGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeLyricSyllableGroup(const LyricSyllableGroup &v, mx::xml::Node el);
+void serializeLyricSyllableGroup(const LyricSyllableGroup &v, Emitter &out);
 
 } // namespace mx::core

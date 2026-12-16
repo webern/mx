@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Arpeggiate.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -223,56 +224,57 @@ void parseArpeggiateContent(Arpeggiate &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeArpeggiate(const Arpeggiate &v, mx::xml::Node parent, const char *tag)
+void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.direction())
     {
-        setAttribute(el, "direction", v.direction()->toString());
+        setAttribute(out, "direction", v.direction()->toString());
     }
     if (v.unbroken())
     {
-        setAttribute(el, "unbroken", v.unbroken()->toString());
+        setAttribute(out, "unbroken", v.unbroken()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeArpeggiateContent(v, el);
+    serializeArpeggiateContent(v, out);
+    out.end();
 }
 
-void serializeArpeggiateContent(const Arpeggiate &v, mx::xml::Node el)
+void serializeArpeggiateContent(const Arpeggiate &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

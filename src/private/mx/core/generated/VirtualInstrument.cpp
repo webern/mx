@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrument.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -70,21 +71,22 @@ void parseVirtualInstrumentContent(VirtualInstrument &out, mx::xml::Node el, con
     }
 }
 
-void serializeVirtualInstrument(const VirtualInstrument &v, mx::xml::Node parent, const char *tag)
+void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeVirtualInstrumentContent(v, el);
+    out.start(tag);
+    serializeVirtualInstrumentContent(v, out);
+    out.end();
 }
 
-void serializeVirtualInstrumentContent(const VirtualInstrument &v, mx::xml::Node el)
+void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out)
 {
     if (v.virtualLibrary())
     {
-        writeTextElement(el, "virtual-library", *v.virtualLibrary());
+        writeTextElement(out, "virtual-library", *v.virtualLibrary());
     }
     if (v.virtualName())
     {
-        writeTextElement(el, "virtual-name", *v.virtualName());
+        writeTextElement(out, "virtual-name", *v.virtualName());
     }
 }
 

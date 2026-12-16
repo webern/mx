@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The interchangeable type is used to represent the second in a pair of interchangeable dual time
@@ -54,8 +55,8 @@ Interchangeable parseInterchangeable(mx::xml::Node el, const ParseContext &conte
 
 void parseInterchangeableContent(Interchangeable &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeInterchangeable(const Interchangeable &v, mx::xml::Node parent, const char *tag);
+void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag);
 
-void serializeInterchangeableContent(const Interchangeable &v, mx::xml::Node el);
+void serializeInterchangeableContent(const Interchangeable &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FormattedTextID.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -453,107 +454,108 @@ void parseFormattedTextIDContent(FormattedTextID &out, mx::xml::Node el, const P
     }
 }
 
-void serializeFormattedTextID(const FormattedTextID &v, mx::xml::Node parent, const char *tag)
+void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.xmlLang())
     {
-        setAttribute(el, "xml:lang", v.xmlLang()->toString());
+        setAttribute(out, "xml:lang", v.xmlLang()->toString());
     }
     if (v.xmlSpace())
     {
-        setAttribute(el, "xml:space", v.xmlSpace()->toString());
+        setAttribute(out, "xml:space", v.xmlSpace()->toString());
     }
     if (v.justify())
     {
-        setAttribute(el, "justify", v.justify()->toString());
+        setAttribute(out, "justify", v.justify()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.halign())
     {
-        setAttribute(el, "halign", v.halign()->toString());
+        setAttribute(out, "halign", v.halign()->toString());
     }
     if (v.valign())
     {
-        setAttribute(el, "valign", v.valign()->toString());
+        setAttribute(out, "valign", v.valign()->toString());
     }
     if (v.underline())
     {
-        setAttribute(el, "underline", v.underline()->toString());
+        setAttribute(out, "underline", v.underline()->toString());
     }
     if (v.overline())
     {
-        setAttribute(el, "overline", v.overline()->toString());
+        setAttribute(out, "overline", v.overline()->toString());
     }
     if (v.lineThrough())
     {
-        setAttribute(el, "line-through", v.lineThrough()->toString());
+        setAttribute(out, "line-through", v.lineThrough()->toString());
     }
     if (v.rotation())
     {
-        setAttribute(el, "rotation", v.rotation()->toString());
+        setAttribute(out, "rotation", v.rotation()->toString());
     }
     if (v.letterSpacing())
     {
-        setAttribute(el, "letter-spacing", v.letterSpacing()->toString());
+        setAttribute(out, "letter-spacing", v.letterSpacing()->toString());
     }
     if (v.lineHeight())
     {
-        setAttribute(el, "line-height", v.lineHeight()->toString());
+        setAttribute(out, "line-height", v.lineHeight()->toString());
     }
     if (v.dir())
     {
-        setAttribute(el, "dir", v.dir()->toString());
+        setAttribute(out, "dir", v.dir()->toString());
     }
     if (v.enclosure())
     {
-        setAttribute(el, "enclosure", v.enclosure()->toString());
+        setAttribute(out, "enclosure", v.enclosure()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeFormattedTextIDContent(v, el);
+    serializeFormattedTextIDContent(v, out);
+    out.end();
 }
 
-void serializeFormattedTextIDContent(const FormattedTextID &v, mx::xml::Node el)
+void serializeFormattedTextIDContent(const FormattedTextID &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

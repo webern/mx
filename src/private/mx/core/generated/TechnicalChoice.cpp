@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TechnicalChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -366,102 +367,102 @@ TechnicalChoice parseTechnicalChoice(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "up-bow");
 }
 
-void serializeTechnicalChoice(const TechnicalChoice &v, mx::xml::Node el)
+void serializeTechnicalChoice(const TechnicalChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case TechnicalChoice::Kind::upBow:
-        serializeEmptyPlacement(v.asUpBow(), el, "up-bow");
+        serializeEmptyPlacement(v.asUpBow(), out, "up-bow");
         break;
     case TechnicalChoice::Kind::downBow:
-        serializeEmptyPlacement(v.asDownBow(), el, "down-bow");
+        serializeEmptyPlacement(v.asDownBow(), out, "down-bow");
         break;
     case TechnicalChoice::Kind::harmonic:
-        serializeHarmonic(v.asHarmonic(), el, "harmonic");
+        serializeHarmonic(v.asHarmonic(), out, "harmonic");
         break;
     case TechnicalChoice::Kind::openString:
-        serializeEmptyPlacement(v.asOpenString(), el, "open-string");
+        serializeEmptyPlacement(v.asOpenString(), out, "open-string");
         break;
     case TechnicalChoice::Kind::thumbPosition:
-        serializeEmptyPlacement(v.asThumbPosition(), el, "thumb-position");
+        serializeEmptyPlacement(v.asThumbPosition(), out, "thumb-position");
         break;
     case TechnicalChoice::Kind::fingering:
-        serializeFingering(v.asFingering(), el, "fingering");
+        serializeFingering(v.asFingering(), out, "fingering");
         break;
     case TechnicalChoice::Kind::pluck:
-        serializePlacementText(v.asPluck(), el, "pluck");
+        serializePlacementText(v.asPluck(), out, "pluck");
         break;
     case TechnicalChoice::Kind::doubleTongue:
-        serializeEmptyPlacement(v.asDoubleTongue(), el, "double-tongue");
+        serializeEmptyPlacement(v.asDoubleTongue(), out, "double-tongue");
         break;
     case TechnicalChoice::Kind::tripleTongue:
-        serializeEmptyPlacement(v.asTripleTongue(), el, "triple-tongue");
+        serializeEmptyPlacement(v.asTripleTongue(), out, "triple-tongue");
         break;
     case TechnicalChoice::Kind::stopped:
-        serializeEmptyPlacementSmufl(v.asStopped(), el, "stopped");
+        serializeEmptyPlacementSmufl(v.asStopped(), out, "stopped");
         break;
     case TechnicalChoice::Kind::snapPizzicato:
-        serializeEmptyPlacement(v.asSnapPizzicato(), el, "snap-pizzicato");
+        serializeEmptyPlacement(v.asSnapPizzicato(), out, "snap-pizzicato");
         break;
     case TechnicalChoice::Kind::fret:
-        serializeFret(v.asFret(), el, "fret");
+        serializeFret(v.asFret(), out, "fret");
         break;
     case TechnicalChoice::Kind::string:
-        serializeString(v.asString(), el, "string");
+        serializeString(v.asString(), out, "string");
         break;
     case TechnicalChoice::Kind::hammerOn:
-        serializeHammerOnPullOff(v.asHammerOn(), el, "hammer-on");
+        serializeHammerOnPullOff(v.asHammerOn(), out, "hammer-on");
         break;
     case TechnicalChoice::Kind::pullOff:
-        serializeHammerOnPullOff(v.asPullOff(), el, "pull-off");
+        serializeHammerOnPullOff(v.asPullOff(), out, "pull-off");
         break;
     case TechnicalChoice::Kind::bend:
-        serializeBend(v.asBend(), el, "bend");
+        serializeBend(v.asBend(), out, "bend");
         break;
     case TechnicalChoice::Kind::tap:
-        serializeTap(v.asTap(), el, "tap");
+        serializeTap(v.asTap(), out, "tap");
         break;
     case TechnicalChoice::Kind::heel:
-        serializeHeelToe(v.asHeel(), el, "heel");
+        serializeHeelToe(v.asHeel(), out, "heel");
         break;
     case TechnicalChoice::Kind::toe:
-        serializeHeelToe(v.asToe(), el, "toe");
+        serializeHeelToe(v.asToe(), out, "toe");
         break;
     case TechnicalChoice::Kind::fingernails:
-        serializeEmptyPlacement(v.asFingernails(), el, "fingernails");
+        serializeEmptyPlacement(v.asFingernails(), out, "fingernails");
         break;
     case TechnicalChoice::Kind::hole:
-        serializeHole(v.asHole(), el, "hole");
+        serializeHole(v.asHole(), out, "hole");
         break;
     case TechnicalChoice::Kind::arrow:
-        serializeArrow(v.asArrow(), el, "arrow");
+        serializeArrow(v.asArrow(), out, "arrow");
         break;
     case TechnicalChoice::Kind::handbell:
-        serializeHandbell(v.asHandbell(), el, "handbell");
+        serializeHandbell(v.asHandbell(), out, "handbell");
         break;
     case TechnicalChoice::Kind::brassBend:
-        serializeEmptyPlacement(v.asBrassBend(), el, "brass-bend");
+        serializeEmptyPlacement(v.asBrassBend(), out, "brass-bend");
         break;
     case TechnicalChoice::Kind::flip:
-        serializeEmptyPlacement(v.asFlip(), el, "flip");
+        serializeEmptyPlacement(v.asFlip(), out, "flip");
         break;
     case TechnicalChoice::Kind::smear:
-        serializeEmptyPlacement(v.asSmear(), el, "smear");
+        serializeEmptyPlacement(v.asSmear(), out, "smear");
         break;
     case TechnicalChoice::Kind::open:
-        serializeEmptyPlacementSmufl(v.asOpen(), el, "open");
+        serializeEmptyPlacementSmufl(v.asOpen(), out, "open");
         break;
     case TechnicalChoice::Kind::halfMuted:
-        serializeEmptyPlacementSmufl(v.asHalfMuted(), el, "half-muted");
+        serializeEmptyPlacementSmufl(v.asHalfMuted(), out, "half-muted");
         break;
     case TechnicalChoice::Kind::harmonMute:
-        serializeHarmonMute(v.asHarmonMute(), el, "harmon-mute");
+        serializeHarmonMute(v.asHarmonMute(), out, "harmon-mute");
         break;
     case TechnicalChoice::Kind::golpe:
-        serializeEmptyPlacement(v.asGolpe(), el, "golpe");
+        serializeEmptyPlacement(v.asGolpe(), out, "golpe");
         break;
     case TechnicalChoice::Kind::otherTechnical:
-        serializeOtherPlacementText(v.asOtherTechnical(), el, "other-technical");
+        serializeOtherPlacementText(v.asOtherTechnical(), out, "other-technical");
         break;
     }
 }

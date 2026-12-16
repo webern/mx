@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Articulations.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -87,21 +88,22 @@ void parseArticulationsContent(Articulations &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeArticulations(const Articulations &v, mx::xml::Node parent, const char *tag)
+void serializeArticulations(const Articulations &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeArticulationsContent(v, el);
+    serializeArticulationsContent(v, out);
+    out.end();
 }
 
-void serializeArticulationsContent(const Articulations &v, mx::xml::Node el)
+void serializeArticulationsContent(const Articulations &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeArticulationsChoice(item, el);
+        serializeArticulationsChoice(item, out);
     }
 }
 

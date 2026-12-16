@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherText.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseOtherTextContent(OtherText &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeOtherText(const OtherText &v, mx::xml::Node parent, const char *tag)
+void serializeOtherText(const OtherText &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.smufl())
     {
-        setAttribute(el, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", v.smufl()->toString());
     }
-    serializeOtherTextContent(v, el);
+    serializeOtherTextContent(v, out);
+    out.end();
 }
 
-void serializeOtherTextContent(const OtherText &v, mx::xml::Node el)
+void serializeOtherTextContent(const OtherText &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

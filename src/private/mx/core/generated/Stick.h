@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StickAttr : std::uint32_t;
@@ -58,8 +59,8 @@ Stick parseStick(mx::xml::Node el, const ParseContext &context);
 
 void parseStickContent(Stick &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStick(const Stick &v, mx::xml::Node parent, const char *tag);
+void serializeStick(const Stick &v, Emitter &out, const char *tag);
 
-void serializeStickContent(const Stick &v, mx::xml::Node el);
+void serializeStickContent(const Stick &v, Emitter &out);
 
 } // namespace mx::core

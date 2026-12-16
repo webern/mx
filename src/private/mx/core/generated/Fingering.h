@@ -24,6 +24,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class FingeringAttr : std::uint32_t;
@@ -73,8 +74,8 @@ Fingering parseFingering(mx::xml::Node el, const ParseContext &context);
 
 void parseFingeringContent(Fingering &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeFingering(const Fingering &v, mx::xml::Node parent, const char *tag);
+void serializeFingering(const Fingering &v, Emitter &out, const char *tag);
 
-void serializeFingeringContent(const Fingering &v, mx::xml::Node el);
+void serializeFingeringContent(const Fingering &v, Emitter &out);
 
 } // namespace mx::core

@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A shared content group (synthesized from an anonymous
@@ -46,6 +47,6 @@ class GraceNormalNoteGroup final
 /// is the enclosing element, for error paths.
 GraceNormalNoteGroup parseGraceNormalNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, mx::xml::Node el);
+void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, Emitter &out);
 
 } // namespace mx::core

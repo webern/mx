@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class KindAttr : std::uint32_t;
@@ -98,8 +99,8 @@ Kind parseKind(mx::xml::Node el, const ParseContext &context);
 
 void parseKindContent(Kind &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeKind(const Kind &v, mx::xml::Node parent, const char *tag);
+void serializeKind(const Kind &v, Emitter &out, const char *tag);
 
-void serializeKindContent(const Kind &v, mx::xml::Node el);
+void serializeKindContent(const Kind &v, Emitter &out);
 
 } // namespace mx::core

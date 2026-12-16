@@ -25,6 +25,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PartwiseMeasureAttr : std::uint32_t;
@@ -62,8 +63,8 @@ PartwiseMeasure parsePartwiseMeasure(mx::xml::Node el, const ParseContext &conte
 
 void parsePartwiseMeasureContent(PartwiseMeasure &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartwiseMeasure(const PartwiseMeasure &v, mx::xml::Node parent, const char *tag);
+void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag);
 
-void serializePartwiseMeasureContent(const PartwiseMeasure &v, mx::xml::Node el);
+void serializePartwiseMeasureContent(const PartwiseMeasure &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartClef.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -58,15 +59,16 @@ void parsePartClefContent(PartClef &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializePartClef(const PartClef &v, mx::xml::Node parent, const char *tag)
+void serializePartClef(const PartClef &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializePartClefContent(v, el);
+    out.start(tag);
+    serializePartClefContent(v, out);
+    out.end();
 }
 
-void serializePartClefContent(const PartClef &v, mx::xml::Node el)
+void serializePartClefContent(const PartClef &v, Emitter &out)
 {
-    serializeClefGroup(v.clef(), el);
+    serializeClefGroup(v.clef(), out);
 }
 
 } // namespace mx::core

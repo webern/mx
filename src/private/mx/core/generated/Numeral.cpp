@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Numeral.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -89,22 +90,23 @@ void parseNumeralContent(Numeral &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeNumeral(const Numeral &v, mx::xml::Node parent, const char *tag)
+void serializeNumeral(const Numeral &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeNumeralContent(v, el);
+    out.start(tag);
+    serializeNumeralContent(v, out);
+    out.end();
 }
 
-void serializeNumeralContent(const Numeral &v, mx::xml::Node el)
+void serializeNumeralContent(const Numeral &v, Emitter &out)
 {
-    serializeNumeralRoot(v.numeralRoot(), el, "numeral-root");
+    serializeNumeralRoot(v.numeralRoot(), out, "numeral-root");
     if (v.numeralAlter())
     {
-        serializeHarmonyAlter(*v.numeralAlter(), el, "numeral-alter");
+        serializeHarmonyAlter(*v.numeralAlter(), out, "numeral-alter");
     }
     if (v.numeralKey())
     {
-        serializeNumeralKey(*v.numeralKey(), el, "numeral-key");
+        serializeNumeralKey(*v.numeralKey(), out, "numeral-key");
     }
 }
 

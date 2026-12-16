@@ -67,10 +67,4 @@ std::string danglingIdMessage(const IdAttribute &reference, std::string_view val
 /// here, which is the collision reportIdRepair warns may happen.
 void checkIds(const xml::Document &doc, const DiagnosticHandler &handler);
 
-/// The same checks for a document about to be written, renaming duplicates
-/// so we never emit a document that violates the schema. The first element
-/// to claim an id keeps it and later ones are renamed; references are left
-/// pointing at the first, because nothing says which was meant.
-void repairIds(xml::Document &doc, const DiagnosticHandler &handler);
-
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -48,15 +49,15 @@ VirtualInstrumentDataGroupChoice parseVirtualInstrumentDataGroupChoice(mx::xml::
     throwMissingElement(el, "solo");
 }
 
-void serializeVirtualInstrumentDataGroupChoice(const VirtualInstrumentDataGroupChoice &v, mx::xml::Node el)
+void serializeVirtualInstrumentDataGroupChoice(const VirtualInstrumentDataGroupChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case VirtualInstrumentDataGroupChoice::Kind::solo:
-        serializeEmpty(v.asSolo(), el, "solo");
+        serializeEmpty(v.asSolo(), out, "solo");
         break;
     case VirtualInstrumentDataGroupChoice::Kind::ensemble:
-        writeTextElement(el, "ensemble", v.asEnsemble().toString());
+        writeTextElement(out, "ensemble", v.asEnsemble().toString());
         break;
     }
 }

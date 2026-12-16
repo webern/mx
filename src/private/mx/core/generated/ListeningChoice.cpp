@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ListeningChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ ListeningChoice parseListeningChoice(mx::xml::Node el, mx::xml::Node &cursor, co
     throwMissingElement(el, "sync");
 }
 
-void serializeListeningChoice(const ListeningChoice &v, mx::xml::Node el)
+void serializeListeningChoice(const ListeningChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case ListeningChoice::Kind::sync:
-        serializeSync(v.asSync(), el, "sync");
+        serializeSync(v.asSync(), out, "sync");
         break;
     case ListeningChoice::Kind::otherListening:
-        serializeOtherListening(v.asOtherListening(), el, "other-listening");
+        serializeOtherListening(v.asOtherListening(), out, "other-listening");
         break;
     }
 }

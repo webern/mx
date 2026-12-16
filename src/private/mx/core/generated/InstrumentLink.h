@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Multiple part-link elements can link a condensed part within a score file to multiple MusicXML
@@ -38,8 +39,8 @@ InstrumentLink parseInstrumentLink(mx::xml::Node el, const ParseContext &context
 
 void parseInstrumentLinkContent(InstrumentLink &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeInstrumentLink(const InstrumentLink &v, mx::xml::Node parent, const char *tag);
+void serializeInstrumentLink(const InstrumentLink &v, Emitter &out, const char *tag);
 
-void serializeInstrumentLinkContent(const InstrumentLink &v, mx::xml::Node el);
+void serializeInstrumentLinkContent(const InstrumentLink &v, Emitter &out);
 
 } // namespace mx::core

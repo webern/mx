@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class StemAttr : std::uint32_t;
@@ -55,8 +56,8 @@ Stem parseStem(mx::xml::Node el, const ParseContext &context);
 
 void parseStemContent(Stem &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeStem(const Stem &v, mx::xml::Node parent, const char *tag);
+void serializeStem(const Stem &v, Emitter &out, const char *tag);
 
-void serializeStemContent(const Stem &v, mx::xml::Node el);
+void serializeStemContent(const Stem &v, Emitter &out);
 
 } // namespace mx::core

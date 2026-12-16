@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemLayout.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -101,29 +102,30 @@ void parseSystemLayoutContent(SystemLayout &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeSystemLayout(const SystemLayout &v, mx::xml::Node parent, const char *tag)
+void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeSystemLayoutContent(v, el);
+    out.start(tag);
+    serializeSystemLayoutContent(v, out);
+    out.end();
 }
 
-void serializeSystemLayoutContent(const SystemLayout &v, mx::xml::Node el)
+void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out)
 {
     if (v.systemMargins())
     {
-        serializeSystemMargins(*v.systemMargins(), el, "system-margins");
+        serializeSystemMargins(*v.systemMargins(), out, "system-margins");
     }
     if (v.systemDistance())
     {
-        writeTextElement(el, "system-distance", v.systemDistance()->toString());
+        writeTextElement(out, "system-distance", v.systemDistance()->toString());
     }
     if (v.topSystemDistance())
     {
-        writeTextElement(el, "top-system-distance", v.topSystemDistance()->toString());
+        writeTextElement(out, "top-system-distance", v.topSystemDistance()->toString());
     }
     if (v.systemDividers())
     {
-        serializeSystemDividers(*v.systemDividers(), el, "system-dividers");
+        serializeSystemDividers(*v.systemDividers(), out, "system-dividers");
     }
 }
 

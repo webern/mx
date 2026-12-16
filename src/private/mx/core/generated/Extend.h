@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class ExtendAttr : std::uint32_t;
@@ -52,8 +53,8 @@ Extend parseExtend(mx::xml::Node el, const ParseContext &context);
 
 void parseExtendContent(Extend &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeExtend(const Extend &v, mx::xml::Node parent, const char *tag);
+void serializeExtend(const Extend &v, Emitter &out, const char *tag);
 
-void serializeExtendContent(const Extend &v, mx::xml::Node el);
+void serializeExtendContent(const Extend &v, Emitter &out);
 
 } // namespace mx::core

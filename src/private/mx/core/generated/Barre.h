@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The barre element indicates placing a finger over multiple strings on a single fret. The type is
@@ -39,8 +40,8 @@ Barre parseBarre(mx::xml::Node el, const ParseContext &context);
 
 void parseBarreContent(Barre &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeBarre(const Barre &v, mx::xml::Node parent, const char *tag);
+void serializeBarre(const Barre &v, Emitter &out, const char *tag);
 
-void serializeBarreContent(const Barre &v, mx::xml::Node el);
+void serializeBarreContent(const Barre &v, Emitter &out);
 
 } // namespace mx::core

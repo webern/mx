@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The listen and listening types, new in Version 4.0, specify different ways that a score following
@@ -43,8 +44,8 @@ Listen parseListen(mx::xml::Node el, const ParseContext &context);
 
 void parseListenContent(Listen &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeListen(const Listen &v, mx::xml::Node parent, const char *tag);
+void serializeListen(const Listen &v, Emitter &out, const char *tag);
 
-void serializeListenContent(const Listen &v, mx::xml::Node el);
+void serializeListenContent(const Listen &v, Emitter &out);
 
 } // namespace mx::core

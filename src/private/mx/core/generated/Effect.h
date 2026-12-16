@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The effect type represents pictograms for sound effect percussion instruments. The smufl
@@ -38,8 +39,8 @@ Effect parseEffect(mx::xml::Node el, const ParseContext &context);
 
 void parseEffectContent(Effect &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEffect(const Effect &v, mx::xml::Node parent, const char *tag);
+void serializeEffect(const Effect &v, Emitter &out, const char *tag);
 
-void serializeEffectContent(const Effect &v, mx::xml::Node el);
+void serializeEffectContent(const Effect &v, Emitter &out);
 
 } // namespace mx::core

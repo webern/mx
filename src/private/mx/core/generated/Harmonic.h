@@ -29,6 +29,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class HarmonicAttr : std::uint32_t;
@@ -83,8 +84,8 @@ Harmonic parseHarmonic(mx::xml::Node el, const ParseContext &context);
 
 void parseHarmonicContent(Harmonic &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeHarmonic(const Harmonic &v, mx::xml::Node parent, const char *tag);
+void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag);
 
-void serializeHarmonicContent(const Harmonic &v, mx::xml::Node el);
+void serializeHarmonicContent(const Harmonic &v, Emitter &out);
 
 } // namespace mx::core

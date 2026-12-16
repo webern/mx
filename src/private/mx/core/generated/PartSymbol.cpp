@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartSymbol.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -181,43 +182,44 @@ void parsePartSymbolContent(PartSymbol &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializePartSymbol(const PartSymbol &v, mx::xml::Node parent, const char *tag)
+void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.topStaff())
     {
-        setAttribute(el, "top-staff", v.topStaff()->toString());
+        setAttribute(out, "top-staff", v.topStaff()->toString());
     }
     if (v.bottomStaff())
     {
-        setAttribute(el, "bottom-staff", v.bottomStaff()->toString());
+        setAttribute(out, "bottom-staff", v.bottomStaff()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializePartSymbolContent(v, el);
+    serializePartSymbolContent(v, out);
+    out.end();
 }
 
-void serializePartSymbolContent(const PartSymbol &v, mx::xml::Node el)
+void serializePartSymbolContent(const PartSymbol &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

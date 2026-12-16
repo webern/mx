@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Encoding.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -62,17 +63,18 @@ void parseEncodingContent(Encoding &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeEncoding(const Encoding &v, mx::xml::Node parent, const char *tag)
+void serializeEncoding(const Encoding &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeEncodingContent(v, el);
+    out.start(tag);
+    serializeEncodingContent(v, out);
+    out.end();
 }
 
-void serializeEncodingContent(const Encoding &v, mx::xml::Node el)
+void serializeEncodingContent(const Encoding &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializeEncodingChoice(item, el);
+        serializeEncodingChoice(item, out);
     }
 }
 

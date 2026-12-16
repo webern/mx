@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Accord.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -75,19 +76,20 @@ void parseAccordContent(Accord &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeAccord(const Accord &v, mx::xml::Node parent, const char *tag)
+void serializeAccord(const Accord &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.string())
     {
-        setAttribute(el, "string", v.string()->toString());
+        setAttribute(out, "string", v.string()->toString());
     }
-    serializeAccordContent(v, el);
+    serializeAccordContent(v, out);
+    out.end();
 }
 
-void serializeAccordContent(const Accord &v, mx::xml::Node el)
+void serializeAccordContent(const Accord &v, Emitter &out)
 {
-    serializeTuningGroup(v.tuning(), el);
+    serializeTuningGroup(v.tuning(), out);
 }
 
 } // namespace mx::core

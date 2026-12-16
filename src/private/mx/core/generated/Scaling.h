@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Margins, page sizes, and distances are all measured in tenths to keep MusicXML data in a
@@ -46,8 +47,8 @@ Scaling parseScaling(mx::xml::Node el, const ParseContext &context);
 
 void parseScalingContent(Scaling &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeScaling(const Scaling &v, mx::xml::Node parent, const char *tag);
+void serializeScaling(const Scaling &v, Emitter &out, const char *tag);
 
-void serializeScalingContent(const Scaling &v, mx::xml::Node el);
+void serializeScalingContent(const Scaling &v, Emitter &out);
 
 } // namespace mx::core

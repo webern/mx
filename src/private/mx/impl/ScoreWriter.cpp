@@ -72,7 +72,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     // ThreePointZero also represents parsed "4.0" documents (see ScoreReader). The "3.0"
     // written here only reaches the getCoreDocument escape hatch -- writeTo*() writes
-    // version="4.0" on the XML it produces (stampWriteVersion in MusicXml.cpp).
+    // version="4.0" in the XML it produces (serializeForWriting in MusicXml.cpp).
     case api::MusicXmlVersion::ThreePointZero: {
         myOutScorePartwise.setVersion(std::string{"3.0"});
     }

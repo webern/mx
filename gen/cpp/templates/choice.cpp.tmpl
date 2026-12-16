@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -90,7 +91,7 @@ namespace {{vars.namespace}}
     throwMissingElement(el, {{#element_names}}{{#is_first}}{{value_q}}{{/is_first}}{{/element_names}});
 }
 
-void serialize{{ident}}(const {{ident}} &v, mx::xml::Node el)
+void serialize{{ident}}(const {{ident}} &v, Emitter &out)
 {
     switch (v.kind())
     {
@@ -98,23 +99,23 @@ void serialize{{ident}}(const {{ident}} &v, mx::xml::Node el)
     case {{type.ident}}::Kind::{{ident}}:
 {{#is_element}}
 {{#is_required}}
-        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(v.as{{name.pascal}}(), el, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(el, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(el, {{tag_q}}, v.as{{name.pascal}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(el, {{tag_q}}, formatInt(v.as{{name.pascal}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(el, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_primitive_decimal}}
+        {{#type_ref.is_complex}}serialize{{type_ref.ident}}(v.as{{name.pascal}}(), out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(v.as{{name.pascal}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_primitive_decimal}}
 {{/is_required}}
 {{#is_vector}}
         for (const auto &item : v.as{{name.pascal}}(){{#min1}}.items(){{/min1}})
         {
-            {{#type_ref.is_complex}}serialize{{type_ref.ident}}(item, el, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(el, {{tag_q}}, item.toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(el, {{tag_q}}, item);{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(el, {{tag_q}}, formatInt(item));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(el, {{tag_q}}, item.toString());{{/type_ref.is_primitive_decimal}}
+            {{#type_ref.is_complex}}serialize{{type_ref.ident}}(item, out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, item);{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(item));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_primitive_decimal}}
         }
 {{/is_vector}}
 {{/is_element}}
 {{^is_element}}
 {{#is_required}}
-        serialize{{type_ref.ident}}(v.as{{name.pascal}}(), el);
+        serialize{{type_ref.ident}}(v.as{{name.pascal}}(), out);
 {{/is_required}}
 {{#is_vector}}
         for (const auto &item : v.as{{name.pascal}}(){{#min1}}.items(){{/min1}})
         {
-            serialize{{type_ref.ident}}(item, el);
+            serialize{{type_ref.ident}}(item, out);
         }
 {{/is_vector}}
 {{/is_element}}

@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The membrane type represents pictograms for membrane percussion instruments. The smufl attribute
@@ -38,8 +39,8 @@ Membrane parseMembrane(mx::xml::Node el, const ParseContext &context);
 
 void parseMembraneContent(Membrane &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMembrane(const Membrane &v, mx::xml::Node parent, const char *tag);
+void serializeMembrane(const Membrane &v, Emitter &out, const char *tag);
 
-void serializeMembraneContent(const Membrane &v, mx::xml::Node el);
+void serializeMembraneContent(const Membrane &v, Emitter &out);
 
 } // namespace mx::core

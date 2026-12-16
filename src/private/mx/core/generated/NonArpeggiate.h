@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class NonArpeggiateAttr : std::uint32_t;
@@ -63,8 +64,8 @@ NonArpeggiate parseNonArpeggiate(mx::xml::Node el, const ParseContext &context);
 
 void parseNonArpeggiateContent(NonArpeggiate &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNonArpeggiate(const NonArpeggiate &v, mx::xml::Node parent, const char *tag);
+void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag);
 
-void serializeNonArpeggiateContent(const NonArpeggiate &v, mx::xml::Node el);
+void serializeNonArpeggiateContent(const NonArpeggiate &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NormalNoteGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -83,13 +84,13 @@ NormalNoteGroup parseNormalNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, co
     return out;
 }
 
-void serializeNormalNoteGroup(const NormalNoteGroup &v, mx::xml::Node el)
+void serializeNormalNoteGroup(const NormalNoteGroup &v, Emitter &out)
 {
-    serializeFullNoteGroup(v.fullNote(), el);
-    writeTextElement(el, "duration", v.duration().toString());
+    serializeFullNoteGroup(v.fullNote(), out);
+    writeTextElement(out, "duration", v.duration().toString());
     for (const auto &item : v.tie())
     {
-        serializeTie(item, el, "tie");
+        serializeTie(item, out, "tie");
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LayoutGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -67,19 +68,19 @@ LayoutGroup parseLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, const Pars
     return out;
 }
 
-void serializeLayoutGroup(const LayoutGroup &v, mx::xml::Node el)
+void serializeLayoutGroup(const LayoutGroup &v, Emitter &out)
 {
     if (v.pageLayout())
     {
-        serializePageLayout(*v.pageLayout(), el, "page-layout");
+        serializePageLayout(*v.pageLayout(), out, "page-layout");
     }
     if (v.systemLayout())
     {
-        serializeSystemLayout(*v.systemLayout(), el, "system-layout");
+        serializeSystemLayout(*v.systemLayout(), out, "system-layout");
     }
     for (const auto &item : v.staffLayout())
     {
-        serializeStaffLayout(item, el, "staff-layout");
+        serializeStaffLayout(item, out, "staff-layout");
     }
 }
 

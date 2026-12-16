@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The root type indicates a pitch like C, D, E vs. a scale degree like 1, 2, 3. It is used with
@@ -45,8 +46,8 @@ Root parseRoot(mx::xml::Node el, const ParseContext &context);
 
 void parseRootContent(Root &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeRoot(const Root &v, mx::xml::Node parent, const char *tag);
+void serializeRoot(const Root &v, Emitter &out, const char *tag);
 
-void serializeRootContent(const Root &v, mx::xml::Node el);
+void serializeRootContent(const Root &v, Emitter &out);
 
 } // namespace mx::core

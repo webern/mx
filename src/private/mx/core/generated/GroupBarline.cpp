@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GroupBarline.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseGroupBarlineContent(GroupBarline &out, mx::xml::Node el, const ParseCo
     }
 }
 
-void serializeGroupBarline(const GroupBarline &v, mx::xml::Node parent, const char *tag)
+void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
-    serializeGroupBarlineContent(v, el);
+    serializeGroupBarlineContent(v, out);
+    out.end();
 }
 
-void serializeGroupBarlineContent(const GroupBarline &v, mx::xml::Node el)
+void serializeGroupBarlineContent(const GroupBarline &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

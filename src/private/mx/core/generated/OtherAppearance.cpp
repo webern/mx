@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherAppearance.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -69,16 +70,17 @@ void parseOtherAppearanceContent(OtherAppearance &out, mx::xml::Node el, const P
     }
 }
 
-void serializeOtherAppearance(const OtherAppearance &v, mx::xml::Node parent, const char *tag)
+void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type());
-    serializeOtherAppearanceContent(v, el);
+    out.start(tag);
+    setAttribute(out, "type", v.type());
+    serializeOtherAppearanceContent(v, out);
+    out.end();
 }
 
-void serializeOtherAppearanceContent(const OtherAppearance &v, mx::xml::Node el)
+void serializeOtherAppearanceContent(const OtherAppearance &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

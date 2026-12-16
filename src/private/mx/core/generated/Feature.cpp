@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Feature.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseFeatureContent(Feature &out, mx::xml::Node el, const ParseContext &con
     }
 }
 
-void serializeFeature(const Feature &v, mx::xml::Node parent, const char *tag)
+void serializeFeature(const Feature &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.type())
     {
-        setAttribute(el, "type", *v.type());
+        setAttribute(out, "type", *v.type());
     }
-    serializeFeatureContent(v, el);
+    serializeFeatureContent(v, out);
+    out.end();
 }
 
-void serializeFeatureContent(const Feature &v, mx::xml::Node el)
+void serializeFeatureContent(const Feature &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

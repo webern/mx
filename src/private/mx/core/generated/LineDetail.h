@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class LineDetailAttr : std::uint32_t;
@@ -57,8 +58,8 @@ LineDetail parseLineDetail(mx::xml::Node el, const ParseContext &context);
 
 void parseLineDetailContent(LineDetail &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLineDetail(const LineDetail &v, mx::xml::Node parent, const char *tag);
+void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag);
 
-void serializeLineDetailContent(const LineDetail &v, mx::xml::Node el);
+void serializeLineDetailContent(const LineDetail &v, Emitter &out);
 
 } // namespace mx::core

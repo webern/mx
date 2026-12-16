@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The strong-accent type indicates a vertical accent mark. The type attribute indicates if the
@@ -35,6 +36,6 @@ class StrongAccent : public EmptyPlacement
 
 StrongAccent parseStrongAccent(mx::xml::Node el, const ParseContext &context);
 
-void serializeStrongAccent(const StrongAccent &v, mx::xml::Node parent, const char *tag);
+void serializeStrongAccent(const StrongAccent &v, Emitter &out, const char *tag);
 
 } // namespace mx::core

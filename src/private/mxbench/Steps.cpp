@@ -23,7 +23,7 @@ const std::vector<StepId> &allSteps()
 {
     static const std::vector<StepId> steps = {
         StepId::xmlParse,  StepId::coreRead, StepId::apiRead, StepId::apiWrite,
-        StepId::coreWrite, StepId::xmlSave,  StepId::read,    StepId::write,
+        StepId::coreWrite, StepId::read,     StepId::write,
     };
     return steps;
 }
@@ -42,8 +42,6 @@ std::string_view stepName(StepId step)
         return "api-write";
     case StepId::coreWrite:
         return "core-write";
-    case StepId::xmlSave:
-        return "xml-save";
     case StepId::read:
         return "read";
     case StepId::write:
@@ -272,14 +270,6 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
         case StepId::coreWrite:
             parseCore();
             break;
-        case StepId::xmlSave:
-            if (parseCore())
-            {
-                prepared.m_xmlTree = std::make_unique<mx::xml::Document>();
-                mx::core::serialize(*prepared.m_coreDocument, *prepared.m_xmlTree);
-                prepared.m_coreDocument.reset();
-            }
-            break;
         }
     }
     catch (const std::exception &e)
@@ -368,16 +358,14 @@ StepStatus PreparedStep::run(StepInput &input, StepProbe &probe, std::string &er
         }
         case StepId::coreWrite: {
             probe.begin();
-            mx::xml::Document tree;
-            mx::core::serialize(*m_coreDocument, tree);
-            probe.end();
-            return StepStatus::ok;
-        }
-        case StepId::xmlSave: {
-            probe.begin();
             std::ostringstream out;
-            m_xmlTree->save(out, "  ");
+            const bool written = mx::core::serialize(*m_coreDocument, out);
             probe.end();
+            if (!written)
+            {
+                error = "the string stream failed";
+                return StepStatus::failed;
+            }
             return StepStatus::ok;
         }
         case StepId::read: {

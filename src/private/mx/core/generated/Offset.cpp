@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Offset.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseOffsetContent(Offset &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeOffset(const Offset &v, mx::xml::Node parent, const char *tag)
+void serializeOffset(const Offset &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.sound())
     {
-        setAttribute(el, "sound", v.sound()->toString());
+        setAttribute(out, "sound", v.sound()->toString());
     }
-    serializeOffsetContent(v, el);
+    serializeOffsetContent(v, out);
+    out.end();
 }
 
-void serializeOffsetContent(const Offset &v, mx::xml::Node el)
+void serializeOffsetContent(const Offset &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -53,18 +54,18 @@ NoteChoice parseNoteChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseC
     throwMissingElement(el, "grace");
 }
 
-void serializeNoteChoice(const NoteChoice &v, mx::xml::Node el)
+void serializeNoteChoice(const NoteChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case NoteChoice::Kind::graceNoteGroup:
-        serializeGraceNoteGroup(v.asGraceNoteGroup(), el);
+        serializeGraceNoteGroup(v.asGraceNoteGroup(), out);
         break;
     case NoteChoice::Kind::cueNoteGroup:
-        serializeCueNoteGroup(v.asCueNoteGroup(), el);
+        serializeCueNoteGroup(v.asCueNoteGroup(), out);
         break;
     case NoteChoice::Kind::normalNoteGroup:
-        serializeNormalNoteGroup(v.asNormalNoteGroup(), el);
+        serializeNormalNoteGroup(v.asNormalNoteGroup(), out);
         break;
     }
 }

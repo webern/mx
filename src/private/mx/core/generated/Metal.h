@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The metal type represents pictograms for metal percussion instruments. The smufl attribute is
@@ -38,8 +39,8 @@ Metal parseMetal(mx::xml::Node el, const ParseContext &context);
 
 void parseMetalContent(Metal &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMetal(const Metal &v, mx::xml::Node parent, const char *tag);
+void serializeMetal(const Metal &v, Emitter &out, const char *tag);
 
-void serializeMetalContent(const Metal &v, mx::xml::Node el);
+void serializeMetalContent(const Metal &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TypedText.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseTypedTextContent(TypedText &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeTypedText(const TypedText &v, mx::xml::Node parent, const char *tag)
+void serializeTypedText(const TypedText &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.type())
     {
-        setAttribute(el, "type", *v.type());
+        setAttribute(out, "type", *v.type());
     }
-    serializeTypedTextContent(v, el);
+    serializeTypedTextContent(v, out);
+    out.end();
 }
 
-void serializeTypedTextContent(const TypedText &v, mx::xml::Node el)
+void serializeTypedTextContent(const TypedText &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

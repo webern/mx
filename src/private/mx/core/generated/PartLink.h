@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class PartLinkAttr : std::uint32_t;
@@ -68,8 +69,8 @@ PartLink parsePartLink(mx::xml::Node el, const ParseContext &context);
 
 void parsePartLinkContent(PartLink &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePartLink(const PartLink &v, mx::xml::Node parent, const char *tag);
+void serializePartLink(const PartLink &v, Emitter &out, const char *tag);
 
-void serializePartLinkContent(const PartLink &v, mx::xml::Node el);
+void serializePartLinkContent(const PartLink &v, Emitter &out);
 
 } // namespace mx::core

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The name-display type is used for exact formatting of multi-font text in part and group names to
@@ -46,8 +47,8 @@ NameDisplay parseNameDisplay(mx::xml::Node el, const ParseContext &context);
 
 void parseNameDisplayContent(NameDisplay &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNameDisplay(const NameDisplay &v, mx::xml::Node parent, const char *tag);
+void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag);
 
-void serializeNameDisplayContent(const NameDisplay &v, mx::xml::Node el);
+void serializeNameDisplayContent(const NameDisplay &v, Emitter &out);
 
 } // namespace mx::core

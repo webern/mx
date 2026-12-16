@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bookmark.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -124,29 +125,30 @@ void parseBookmarkContent(Bookmark &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeBookmark(const Bookmark &v, mx::xml::Node parent, const char *tag)
+void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "id", v.id().toString());
+    out.start(tag);
+    setAttribute(out, "id", v.id().toString());
     if (v.name())
     {
-        setAttribute(el, "name", *v.name());
+        setAttribute(out, "name", *v.name());
     }
     if (v.element())
     {
-        setAttribute(el, "element", v.element()->toString());
+        setAttribute(out, "element", v.element()->toString());
     }
     if (v.position())
     {
-        setAttribute(el, "position", v.position()->toString());
+        setAttribute(out, "position", v.position()->toString());
     }
-    serializeBookmarkContent(v, el);
+    serializeBookmarkContent(v, out);
+    out.end();
 }
 
-void serializeBookmarkContent(const Bookmark &v, mx::xml::Node el)
+void serializeBookmarkContent(const Bookmark &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

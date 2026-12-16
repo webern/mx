@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BeatRepeat.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -105,26 +106,27 @@ void parseBeatRepeatContent(BeatRepeat &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeBeatRepeat(const BeatRepeat &v, mx::xml::Node parent, const char *tag)
+void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
     if (v.slashes())
     {
-        setAttribute(el, "slashes", v.slashes()->toString());
+        setAttribute(out, "slashes", v.slashes()->toString());
     }
     if (v.useDots())
     {
-        setAttribute(el, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", v.useDots()->toString());
     }
-    serializeBeatRepeatContent(v, el);
+    serializeBeatRepeatContent(v, out);
+    out.end();
 }
 
-void serializeBeatRepeatContent(const BeatRepeat &v, mx::xml::Node el)
+void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out)
 {
     if (v.slash())
     {
-        serializeSlashGroup(*v.slash(), el);
+        serializeSlashGroup(*v.slash(), out);
     }
 }
 

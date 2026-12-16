@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The tuning group contains the sequence of elements common to the staff-tuning and accord
@@ -47,6 +48,6 @@ class TuningGroup final
 /// is the enclosing element, for error paths.
 TuningGroup parseTuningGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeTuningGroup(const TuningGroup &v, mx::xml::Node el);
+void serializeTuningGroup(const TuningGroup &v, Emitter &out);
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Notations.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -114,26 +115,27 @@ void parseNotationsContent(Notations &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeNotations(const Notations &v, mx::xml::Node parent, const char *tag)
+void serializeNotations(const Notations &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeNotationsContent(v, el);
+    serializeNotationsContent(v, out);
+    out.end();
 }
 
-void serializeNotationsContent(const Notations &v, mx::xml::Node el)
+void serializeNotationsContent(const Notations &v, Emitter &out)
 {
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
     for (const auto &item : v.choice())
     {
-        serializeNotationsChoice(item, el);
+        serializeNotationsChoice(item, out);
     }
 }
 

@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class LyricFontAttr : std::uint32_t;
@@ -53,8 +54,8 @@ LyricFont parseLyricFont(mx::xml::Node el, const ParseContext &context);
 
 void parseLyricFontContent(LyricFont &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLyricFont(const LyricFont &v, mx::xml::Node parent, const char *tag);
+void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag);
 
-void serializeLyricFontContent(const LyricFont &v, mx::xml::Node el);
+void serializeLyricFontContent(const LyricFont &v, Emitter &out);
 
 } // namespace mx::core

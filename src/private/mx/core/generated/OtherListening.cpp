@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/OtherListening.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -97,24 +98,25 @@ void parseOtherListeningContent(OtherListening &out, mx::xml::Node el, const Par
     }
 }
 
-void serializeOtherListening(const OtherListening &v, mx::xml::Node parent, const char *tag)
+void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type());
+    out.start(tag);
+    setAttribute(out, "type", v.type());
     if (v.player())
     {
-        setAttribute(el, "player", v.player()->toString());
+        setAttribute(out, "player", v.player()->toString());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
-    serializeOtherListeningContent(v, el);
+    serializeOtherListeningContent(v, out);
+    out.end();
 }
 
-void serializeOtherListeningContent(const OtherListening &v, mx::xml::Node el)
+void serializeOtherListeningContent(const OtherListening &v, Emitter &out)
 {
-    setText(el, v.value());
+    setText(out, v.value());
 }
 
 } // namespace mx::core

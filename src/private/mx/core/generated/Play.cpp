@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Play.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -78,21 +79,22 @@ void parsePlayContent(Play &out, mx::xml::Node el, const ParseContext &context)
     }
 }
 
-void serializePlay(const Play &v, mx::xml::Node parent, const char *tag)
+void serializePlay(const Play &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializePlayContent(v, el);
+    serializePlayContent(v, out);
+    out.end();
 }
 
-void serializePlayContent(const Play &v, mx::xml::Node el)
+void serializePlayContent(const Play &v, Emitter &out)
 {
     for (const auto &item : v.choice())
     {
-        serializePlayChoice(item, el);
+        serializePlayChoice(item, out);
     }
 }
 

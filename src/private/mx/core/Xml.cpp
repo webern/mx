@@ -117,35 +117,6 @@ std::string xmlSanitized(std::string_view text)
     return out;
 }
 
-void setAttribute(xml::Node el, const char *name, std::string_view value)
-{
-    if (xmlNeedsSanitize(value))
-    {
-        el.appendAttribute(name).setValue(xmlSanitized(value));
-        return;
-    }
-    el.appendAttribute(name).setValue(value);
-}
-
-void writeTextElement(xml::Node parent, const char *tag, std::string_view text)
-{
-    setText(parent.appendChild(tag), text);
-}
-
-void setText(xml::Node el, std::string_view text)
-{
-    if (text.empty())
-    {
-        return;
-    }
-    if (xmlNeedsSanitize(text))
-    {
-        el.appendChild(xml::NodeType::pcdata).setValue(xmlSanitized(text));
-        return;
-    }
-    el.appendChild(xml::NodeType::pcdata).setValue(text);
-}
-
 void setAttribute(Emitter &out, const char *name, std::string_view value)
 {
     if (xmlNeedsSanitize(value))

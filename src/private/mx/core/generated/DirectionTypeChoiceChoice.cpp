@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DirectionTypeChoiceChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -48,15 +49,15 @@ DirectionTypeChoiceChoice parseDirectionTypeChoiceChoice(mx::xml::Node el, mx::x
     throwMissingElement(el, "words");
 }
 
-void serializeDirectionTypeChoiceChoice(const DirectionTypeChoiceChoice &v, mx::xml::Node el)
+void serializeDirectionTypeChoiceChoice(const DirectionTypeChoiceChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case DirectionTypeChoiceChoice::Kind::words:
-        serializeFormattedTextID(v.asWords(), el, "words");
+        serializeFormattedTextID(v.asWords(), out, "words");
         break;
     case DirectionTypeChoiceChoice::Kind::symbol:
-        serializeFormattedSymbolID(v.asSymbol(), el, "symbol");
+        serializeFormattedSymbolID(v.asSymbol(), out, "symbol");
         break;
     }
 }

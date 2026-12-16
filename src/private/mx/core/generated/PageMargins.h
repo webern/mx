@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Page margins are specified either for both even and odd pages, or via separate odd and even page
@@ -44,8 +45,8 @@ PageMargins parsePageMargins(mx::xml::Node el, const ParseContext &context);
 
 void parsePageMarginsContent(PageMargins &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePageMargins(const PageMargins &v, mx::xml::Node parent, const char *tag);
+void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag);
 
-void serializePageMarginsContent(const PageMargins &v, mx::xml::Node el);
+void serializePageMarginsContent(const PageMargins &v, Emitter &out);
 
 } // namespace mx::core

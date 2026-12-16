@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Defaults.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -174,42 +175,44 @@ void parseDefaultsContent(Defaults &out, mx::xml::Node el, const ParseContext &c
     }
 }
 
-void serializeDefaults(const Defaults &v, mx::xml::Node parent, const char *tag)
+void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    serializeDefaultsContent(v, el);
+    out.start(tag);
+    serializeDefaultsContent(v, out);
+    out.end();
 }
 
-void serializeDefaultsContent(const Defaults &v, mx::xml::Node el)
+void serializeDefaultsContent(const Defaults &v, Emitter &out)
 {
     if (v.scaling())
     {
-        serializeScaling(*v.scaling(), el, "scaling");
+        serializeScaling(*v.scaling(), out, "scaling");
     }
     if (v.concertScore())
     {
-        el.appendChild("concert-score");
+        out.start("concert-score");
+        out.end();
     }
-    serializeLayoutGroup(v.layout(), el);
+    serializeLayoutGroup(v.layout(), out);
     if (v.appearance())
     {
-        serializeAppearance(*v.appearance(), el, "appearance");
+        serializeAppearance(*v.appearance(), out, "appearance");
     }
     if (v.musicFont())
     {
-        serializeEmptyFont(*v.musicFont(), el, "music-font");
+        serializeEmptyFont(*v.musicFont(), out, "music-font");
     }
     if (v.wordFont())
     {
-        serializeEmptyFont(*v.wordFont(), el, "word-font");
+        serializeEmptyFont(*v.wordFont(), out, "word-font");
     }
     for (const auto &item : v.lyricFont())
     {
-        serializeLyricFont(item, el, "lyric-font");
+        serializeLyricFont(item, out, "lyric-font");
     }
     for (const auto &item : v.lyricLanguage())
     {
-        serializeLyricLanguage(item, el, "lyric-language");
+        serializeLyricLanguage(item, out, "lyric-language");
     }
 }
 

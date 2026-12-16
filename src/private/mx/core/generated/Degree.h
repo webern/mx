@@ -21,6 +21,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The degree type is used to add, alter, or subtract individual notes in the chord. The
@@ -55,8 +56,8 @@ Degree parseDegree(mx::xml::Node el, const ParseContext &context);
 
 void parseDegreeContent(Degree &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeDegree(const Degree &v, mx::xml::Node parent, const char *tag);
+void serializeDegree(const Degree &v, Emitter &out, const char *tag);
 
-void serializeDegreeContent(const Degree &v, mx::xml::Node el);
+void serializeDegreeContent(const Degree &v, Emitter &out);
 
 } // namespace mx::core

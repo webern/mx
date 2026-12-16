@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricFont.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -155,40 +156,41 @@ void parseLyricFontContent(LyricFont &out, mx::xml::Node el, const ParseContext 
     }
 }
 
-void serializeLyricFont(const LyricFont &v, mx::xml::Node parent, const char *tag)
+void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.name())
     {
-        setAttribute(el, "name", *v.name());
+        setAttribute(out, "name", *v.name());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
-    serializeLyricFontContent(v, el);
+    serializeLyricFontContent(v, out);
+    out.end();
 }
 
-void serializeLyricFontContent(const LyricFont &v, mx::xml::Node el)
+void serializeLyricFontContent(const LyricFont &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

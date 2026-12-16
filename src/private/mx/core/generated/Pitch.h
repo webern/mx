@@ -20,6 +20,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// Pitch is represented as a combination of the step of the diatonic scale, the chromatic
@@ -47,8 +48,8 @@ Pitch parsePitch(mx::xml::Node el, const ParseContext &context);
 
 void parsePitchContent(Pitch &out, mx::xml::Node el, const ParseContext &context);
 
-void serializePitch(const Pitch &v, mx::xml::Node parent, const char *tag);
+void serializePitch(const Pitch &v, Emitter &out, const char *tag);
 
-void serializePitchContent(const Pitch &v, mx::xml::Node el);
+void serializePitchContent(const Pitch &v, Emitter &out);
 
 } // namespace mx::core

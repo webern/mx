@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class EmptyLineAttr : std::uint32_t;
@@ -76,8 +77,8 @@ EmptyLine parseEmptyLine(mx::xml::Node el, const ParseContext &context);
 
 void parseEmptyLineContent(EmptyLine &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeEmptyLine(const EmptyLine &v, mx::xml::Node parent, const char *tag);
+void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag);
 
-void serializeEmptyLineContent(const EmptyLine &v, mx::xml::Node el);
+void serializeEmptyLineContent(const EmptyLine &v, Emitter &out);
 
 } // namespace mx::core

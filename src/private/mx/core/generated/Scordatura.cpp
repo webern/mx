@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Scordatura.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -83,21 +84,22 @@ void parseScordaturaContent(Scordatura &out, mx::xml::Node el, const ParseContex
     }
 }
 
-void serializeScordatura(const Scordatura &v, mx::xml::Node parent, const char *tag)
+void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeScordaturaContent(v, el);
+    serializeScordaturaContent(v, out);
+    out.end();
 }
 
-void serializeScordaturaContent(const Scordatura &v, mx::xml::Node el)
+void serializeScordaturaContent(const Scordatura &v, Emitter &out)
 {
     for (const auto &item : v.accord())
     {
-        serializeAccord(item, el, "accord");
+        serializeAccord(item, out, "accord");
     }
 }
 

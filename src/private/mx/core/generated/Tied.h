@@ -26,6 +26,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class TiedAttr : std::uint32_t;
@@ -95,8 +96,8 @@ Tied parseTied(mx::xml::Node el, const ParseContext &context);
 
 void parseTiedContent(Tied &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeTied(const Tied &v, mx::xml::Node parent, const char *tag);
+void serializeTied(const Tied &v, Emitter &out, const char *tag);
 
-void serializeTiedContent(const Tied &v, mx::xml::Node el);
+void serializeTiedContent(const Tied &v, Emitter &out);
 
 } // namespace mx::core

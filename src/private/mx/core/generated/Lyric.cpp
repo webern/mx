@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Lyric.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -328,72 +329,75 @@ void parseLyricContent(Lyric &out, mx::xml::Node el, const ParseContext &context
     }
 }
 
-void serializeLyric(const Lyric &v, mx::xml::Node parent, const char *tag)
+void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.number())
     {
-        setAttribute(el, "number", v.number()->toString());
+        setAttribute(out, "number", v.number()->toString());
     }
     if (v.name())
     {
-        setAttribute(el, "name", *v.name());
+        setAttribute(out, "name", *v.name());
     }
     if (v.timeOnly())
     {
-        setAttribute(el, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", v.timeOnly()->toString());
     }
     if (v.justify())
     {
-        setAttribute(el, "justify", v.justify()->toString());
+        setAttribute(out, "justify", v.justify()->toString());
     }
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.printObject())
     {
-        setAttribute(el, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", v.printObject()->toString());
     }
     if (v.id())
     {
-        setAttribute(el, "id", v.id()->toString());
+        setAttribute(out, "id", v.id()->toString());
     }
-    serializeLyricContent(v, el);
+    serializeLyricContent(v, out);
+    out.end();
 }
 
-void serializeLyricContent(const Lyric &v, mx::xml::Node el)
+void serializeLyricContent(const Lyric &v, Emitter &out)
 {
-    serializeLyricChoice(v.choice(), el);
+    serializeLyricChoice(v.choice(), out);
     if (v.endLine())
     {
-        el.appendChild("end-line");
+        out.start("end-line");
+        out.end();
     }
     if (v.endParagraph())
     {
-        el.appendChild("end-paragraph");
+        out.start("end-paragraph");
+        out.end();
     }
-    serializeEditorialGroup(v.editorial(), el);
+    serializeEditorialGroup(v.editorial(), out);
 }
 
 } // namespace mx::core

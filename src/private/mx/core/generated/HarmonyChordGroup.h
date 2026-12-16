@@ -22,6 +22,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A harmony element can contain many stacked chords (e.g. V of II). A sequence of harmony-chord
@@ -62,6 +63,6 @@ class HarmonyChordGroup final
 /// is the enclosing element, for error paths.
 HarmonyChordGroup parseHarmonyChordGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
 
-void serializeHarmonyChordGroup(const HarmonyChordGroup &v, mx::xml::Node el);
+void serializeHarmonyChordGroup(const HarmonyChordGroup &v, Emitter &out);
 
 } // namespace mx::core

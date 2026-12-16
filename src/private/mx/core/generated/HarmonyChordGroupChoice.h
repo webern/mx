@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// A schema choice (synthesized from an anonymous particle
@@ -100,6 +101,6 @@ class HarmonyChordGroupChoice final
 HarmonyChordGroupChoice parseHarmonyChordGroupChoice(mx::xml::Node el, mx::xml::Node &cursor,
                                                      const ParseContext &context);
 
-void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, mx::xml::Node el);
+void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, Emitter &out);
 
 } // namespace mx::core

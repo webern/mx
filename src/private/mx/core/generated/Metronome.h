@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class MetronomeAttr : std::uint32_t;
@@ -93,8 +94,8 @@ Metronome parseMetronome(mx::xml::Node el, const ParseContext &context);
 
 void parseMetronomeContent(Metronome &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeMetronome(const Metronome &v, mx::xml::Node parent, const char *tag);
+void serializeMetronome(const Metronome &v, Emitter &out, const char *tag);
 
-void serializeMetronomeContent(const Metronome &v, mx::xml::Node el);
+void serializeMetronomeContent(const Metronome &v, Emitter &out);
 
 } // namespace mx::core

@@ -19,6 +19,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class OpusAttr : std::uint32_t;
@@ -52,8 +53,8 @@ Opus parseOpus(mx::xml::Node el, const ParseContext &context);
 
 void parseOpusContent(Opus &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeOpus(const Opus &v, mx::xml::Node parent, const char *tag);
+void serializeOpus(const Opus &v, Emitter &out, const char *tag);
 
-void serializeOpusContent(const Opus &v, mx::xml::Node el);
+void serializeOpusContent(const Opus &v, Emitter &out);
 
 } // namespace mx::core

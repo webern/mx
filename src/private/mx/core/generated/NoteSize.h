@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The note-size type indicates the percentage of the regular note size to use for notes with a cue
@@ -42,8 +43,8 @@ NoteSize parseNoteSize(mx::xml::Node el, const ParseContext &context);
 
 void parseNoteSizeContent(NoteSize &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeNoteSize(const NoteSize &v, mx::xml::Node parent, const char *tag);
+void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag);
 
-void serializeNoteSizeContent(const NoteSize &v, mx::xml::Node el);
+void serializeNoteSizeContent(const NoteSize &v, Emitter &out);
 
 } // namespace mx::core

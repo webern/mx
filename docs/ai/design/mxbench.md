@@ -4,11 +4,12 @@ Motivating issue: webern/mx#624.
 
 ## Background
 
-mx turns MusicXML text into a typed model and back. A read goes through four representations, and
-a write goes back through them in reverse:
+mx turns MusicXML text into a typed model and back. Each direction goes through a series of
+representations:
 
 ```
-MusicXML text  <->  XML tree (pugixml)  <->  mx::core::Document  <->  mx::api::ScoreData
+read:   MusicXML text  ->  XML tree (pugixml)  ->  mx::core::Document  ->  mx::api::ScoreData
+write:  mx::api::ScoreData  ->  mx::core::Document  ->  MusicXML text
 ```
 
 The project's tests (the core and api round trips) check correctness; none measure cost.
@@ -77,8 +78,7 @@ For each file, `mxbench` prepares each step's input without counting it, then co
 | `core-read` | XML tree | `mx::core::Document` | `mx::core::parse` |
 | `api-read` | `MusicXml` | `ScoreData` | `getScore` |
 | `api-write` | `ScoreData` | `MusicXml` | `fromScore(std::move(score))` |
-| `core-write` | `mx::core::Document` | XML tree | `mx::core::serialize` |
-| `xml-save` | XML tree | text in memory | `mx::xml::Document::save` |
+| `core-write` | `mx::core::Document` | text in memory | `mx::core::serialize` |
 | `read` | text in memory | `ScoreData` | `MusicXml::fromStream`, then `getScore` |
 | `write` | `ScoreData` | text in memory | `fromScore(std::move(score))`, then `writeToStream` |
 

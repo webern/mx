@@ -27,6 +27,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class CodaAttr : std::uint32_t;
@@ -73,8 +74,8 @@ Coda parseCoda(mx::xml::Node el, const ParseContext &context);
 
 void parseCodaContent(Coda &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeCoda(const Coda &v, mx::xml::Node parent, const char *tag);
+void serializeCoda(const Coda &v, Emitter &out, const char *tag);
 
-void serializeCodaContent(const Coda &v, mx::xml::Node el);
+void serializeCodaContent(const Coda &v, Emitter &out);
 
 } // namespace mx::core

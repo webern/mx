@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AllMarginsGroup.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -73,11 +74,11 @@ AllMarginsGroup parseAllMarginsGroup(mx::xml::Node el, mx::xml::Node &cursor, co
     return out;
 }
 
-void serializeAllMarginsGroup(const AllMarginsGroup &v, mx::xml::Node el)
+void serializeAllMarginsGroup(const AllMarginsGroup &v, Emitter &out)
 {
-    serializeLeftRightMarginsGroup(v.leftRightMargins(), el);
-    writeTextElement(el, "top-margin", v.topMargin().toString());
-    writeTextElement(el, "bottom-margin", v.bottomMargin().toString());
+    serializeLeftRightMarginsGroup(v.leftRightMargins(), out);
+    writeTextElement(out, "top-margin", v.topMargin().toString());
+    writeTextElement(out, "bottom-margin", v.bottomMargin().toString());
 }
 
 } // namespace mx::core

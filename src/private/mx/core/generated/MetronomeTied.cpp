@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeTied.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -60,17 +61,18 @@ void parseMetronomeTiedContent(MetronomeTied &out, mx::xml::Node el, const Parse
     }
 }
 
-void serializeMetronomeTied(const MetronomeTied &v, mx::xml::Node parent, const char *tag)
+void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
-    setAttribute(el, "type", v.type().toString());
-    serializeMetronomeTiedContent(v, el);
+    out.start(tag);
+    setAttribute(out, "type", v.type().toString());
+    serializeMetronomeTiedContent(v, out);
+    out.end();
 }
 
-void serializeMetronomeTiedContent(const MetronomeTied &v, mx::xml::Node el)
+void serializeMetronomeTiedContent(const MetronomeTied &v, Emitter &out)
 {
     (void)v;
-    (void)el;
+    (void)out;
 }
 
 } // namespace mx::core

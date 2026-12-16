@@ -16,6 +16,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 /// The group-barline type indicates if the group should have common barlines.
@@ -37,8 +38,8 @@ GroupBarline parseGroupBarline(mx::xml::Node el, const ParseContext &context);
 
 void parseGroupBarlineContent(GroupBarline &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeGroupBarline(const GroupBarline &v, mx::xml::Node parent, const char *tag);
+void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag);
 
-void serializeGroupBarlineContent(const GroupBarline &v, mx::xml::Node el);
+void serializeGroupBarlineContent(const GroupBarline &v, Emitter &out);
 
 } // namespace mx::core

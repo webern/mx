@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/KeyChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -48,17 +49,17 @@ KeyChoice parseKeyChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseCon
     throwMissingElement(el, "cancel");
 }
 
-void serializeKeyChoice(const KeyChoice &v, mx::xml::Node el)
+void serializeKeyChoice(const KeyChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case KeyChoice::Kind::traditionalKey:
-        serializeTraditionalKeyGroup(v.asTraditionalKey(), el);
+        serializeTraditionalKeyGroup(v.asTraditionalKey(), out);
         break;
     case KeyChoice::Kind::nonTraditionalKey:
         for (const auto &item : v.asNonTraditionalKey())
         {
-            serializeNonTraditionalKeyGroup(item, el);
+            serializeNonTraditionalKeyGroup(item, out);
         }
         break;
     }

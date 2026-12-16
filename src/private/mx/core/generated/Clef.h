@@ -31,6 +31,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class ClefAttr : std::uint32_t;
@@ -95,8 +96,8 @@ Clef parseClef(mx::xml::Node el, const ParseContext &context);
 
 void parseClefContent(Clef &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeClef(const Clef &v, mx::xml::Node parent, const char *tag);
+void serializeClef(const Clef &v, Emitter &out, const char *tag);
 
-void serializeClefContent(const Clef &v, mx::xml::Node el);
+void serializeClefContent(const Clef &v, Emitter &out);
 
 } // namespace mx::core

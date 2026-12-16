@@ -23,6 +23,7 @@ class Node;
 namespace mx::core
 {
 
+class Emitter;
 class ParseContext;
 
 enum class LinkAttr : std::uint32_t;
@@ -71,8 +72,8 @@ Link parseLink(mx::xml::Node el, const ParseContext &context);
 
 void parseLinkContent(Link &out, mx::xml::Node el, const ParseContext &context);
 
-void serializeLink(const Link &v, mx::xml::Node parent, const char *tag);
+void serializeLink(const Link &v, Emitter &out, const char *tag);
 
-void serializeLinkContent(const Link &v, mx::xml::Node el);
+void serializeLinkContent(const Link &v, Emitter &out);
 
 } // namespace mx::core

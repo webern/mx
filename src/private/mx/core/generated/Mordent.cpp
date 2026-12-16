@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Mordent.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -162,90 +163,91 @@ Mordent parseMordent(mx::xml::Node el, const ParseContext &context)
     return out;
 }
 
-void serializeMordent(const Mordent &v, mx::xml::Node parent, const char *tag)
+void serializeMordent(const Mordent &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.defaultX())
     {
-        setAttribute(el, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", v.defaultX()->toString());
     }
     if (v.defaultY())
     {
-        setAttribute(el, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", v.defaultY()->toString());
     }
     if (v.relativeX())
     {
-        setAttribute(el, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", v.relativeX()->toString());
     }
     if (v.relativeY())
     {
-        setAttribute(el, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", v.relativeY()->toString());
     }
     if (v.fontFamily())
     {
-        setAttribute(el, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", v.fontFamily()->toString());
     }
     if (v.fontStyle())
     {
-        setAttribute(el, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", v.fontStyle()->toString());
     }
     if (v.fontSize())
     {
-        setAttribute(el, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", v.fontSize()->toString());
     }
     if (v.fontWeight())
     {
-        setAttribute(el, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", v.fontWeight()->toString());
     }
     if (v.color())
     {
-        setAttribute(el, "color", v.color()->toString());
+        setAttribute(out, "color", v.color()->toString());
     }
     if (v.placement())
     {
-        setAttribute(el, "placement", v.placement()->toString());
+        setAttribute(out, "placement", v.placement()->toString());
     }
     if (v.startNote())
     {
-        setAttribute(el, "start-note", v.startNote()->toString());
+        setAttribute(out, "start-note", v.startNote()->toString());
     }
     if (v.trillStep())
     {
-        setAttribute(el, "trill-step", v.trillStep()->toString());
+        setAttribute(out, "trill-step", v.trillStep()->toString());
     }
     if (v.twoNoteTurn())
     {
-        setAttribute(el, "two-note-turn", v.twoNoteTurn()->toString());
+        setAttribute(out, "two-note-turn", v.twoNoteTurn()->toString());
     }
     if (v.accelerate())
     {
-        setAttribute(el, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", v.accelerate()->toString());
     }
     if (v.beats())
     {
-        setAttribute(el, "beats", v.beats()->toString());
+        setAttribute(out, "beats", v.beats()->toString());
     }
     if (v.secondBeat())
     {
-        setAttribute(el, "second-beat", v.secondBeat()->toString());
+        setAttribute(out, "second-beat", v.secondBeat()->toString());
     }
     if (v.lastBeat())
     {
-        setAttribute(el, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", v.lastBeat()->toString());
     }
     if (v.long_())
     {
-        setAttribute(el, "long", v.long_()->toString());
+        setAttribute(out, "long", v.long_()->toString());
     }
     if (v.approach())
     {
-        setAttribute(el, "approach", v.approach()->toString());
+        setAttribute(out, "approach", v.approach()->toString());
     }
     if (v.departure())
     {
-        setAttribute(el, "departure", v.departure()->toString());
+        setAttribute(out, "departure", v.departure()->toString());
     }
-    serializeEmptyTrillSoundContent(v, el);
+    serializeEmptyTrillSoundContent(v, out);
+    out.end();
 }
 
 } // namespace mx::core

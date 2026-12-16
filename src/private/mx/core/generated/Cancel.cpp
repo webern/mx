@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Cancel.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -63,19 +64,20 @@ void parseCancelContent(Cancel &out, mx::xml::Node el, const ParseContext &conte
     }
 }
 
-void serializeCancel(const Cancel &v, mx::xml::Node parent, const char *tag)
+void serializeCancel(const Cancel &v, Emitter &out, const char *tag)
 {
-    mx::xml::Node el = parent.appendChild(tag);
+    out.start(tag);
     if (v.location())
     {
-        setAttribute(el, "location", v.location()->toString());
+        setAttribute(out, "location", v.location()->toString());
     }
-    serializeCancelContent(v, el);
+    serializeCancelContent(v, out);
+    out.end();
 }
 
-void serializeCancelContent(const Cancel &v, mx::xml::Node el)
+void serializeCancelContent(const Cancel &v, Emitter &out)
 {
-    setText(el, v.value().toString());
+    setText(out, v.value().toString());
 }
 
 } // namespace mx::core

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BendChoice.h"
 
+#include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
@@ -47,15 +48,15 @@ BendChoice parseBendChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseC
     throwMissingElement(el, "pre-bend");
 }
 
-void serializeBendChoice(const BendChoice &v, mx::xml::Node el)
+void serializeBendChoice(const BendChoice &v, Emitter &out)
 {
     switch (v.kind())
     {
     case BendChoice::Kind::preBend:
-        serializeEmpty(v.asPreBend(), el, "pre-bend");
+        serializeEmpty(v.asPreBend(), out, "pre-bend");
         break;
     case BendChoice::Kind::release:
-        serializeRelease(v.asRelease(), el, "release");
+        serializeRelease(v.asRelease(), out, "release");
         break;
     }
 }
