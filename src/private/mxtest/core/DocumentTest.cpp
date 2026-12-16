@@ -61,7 +61,7 @@ TEST(RejectsDuplicatePitch, Document)
         "<duration>1</duration>"
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
-    CHECK(e.path.find("/score-partwise/part/measure/note") == 0);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/duration[1]"}, e.path);
     CHECK_EQUAL(std::string{"expected <duration> in <note> but found <pitch>; <duration> appears later"}, e.message);
 }
 
@@ -74,7 +74,7 @@ TEST(RejectsOctaveBeforeStep, Document)
         "<duration>1</duration>"
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
-    CHECK(e.path.find("pitch") != std::string::npos);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/pitch[1]/step[1]"}, e.path);
     CHECK_EQUAL(std::string{"expected <step> in <pitch> but found <octave>; <step> appears later"}, e.message);
 }
 
@@ -89,7 +89,7 @@ TEST(RejectsDuplicateStep, Document)
         "<duration>1</duration>"
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/pitch/octave"}, e.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/pitch[1]/octave[1]"}, e.path);
     CHECK_EQUAL(std::string{"expected <octave> in <pitch> but found <step>; <octave> appears later"}, e.message);
 }
 
@@ -104,7 +104,7 @@ TEST(RejectsGraceNoteDuration, Document)
         "<duration>1</duration>"
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/duration"}, e.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/duration[1]"}, e.path);
     CHECK_EQUAL(std::string{"element <duration> cannot come after <pitch> in <note>; <note> allows <duration> "
                             "elsewhere, but not here given the elements before it"},
                 e.message);
@@ -119,7 +119,7 @@ TEST(RejectsRepeatedType, Document)
         "<duration>1</duration><type>quarter</type><type>half</type>"
         "</note></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::wrongElementOrder);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/type[2]"}, e.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/type[2]"}, e.path);
     CHECK_EQUAL(
         std::string{"element <type> cannot follow another <type> in <note>; <note> does not allow another <type> here"},
         e.message);
@@ -131,7 +131,20 @@ TEST(RejectsUnknownElement, Document)
         "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
         "<part id=\"P1\"><measure number=\"1\"><banana/></measure></part></score-partwise>");
     CHECK(e.code == ErrorCode::unknownElement);
-    CHECK(e.path.find("banana") != std::string::npos);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/banana[1]"}, e.path);
+}
+
+TEST(RejectsPrefixedElement, Document)
+{
+    // <x:note> is not <note>. The path has the name as the file spells it, and the two are counted
+    // separately.
+    const Error e = parseExpectingError(
+        "<score-partwise xmlns:x=\"http://example.com/ns\">"
+        "<part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><note><rest/><duration>1</duration></note><x:note/></measure></part>"
+        "</score-partwise>");
+    CHECK(e.code == ErrorCode::unknownElement);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/x:note[1]"}, e.path);
 }
 
 TEST(RejectsUnknownAttribute, Document)
@@ -140,7 +153,7 @@ TEST(RejectsUnknownAttribute, Document)
                                         "<part-name>M</part-name></score-part></part-list>"
                                         "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::unknownAttribute);
-    CHECK(e.path.find("score-part") != std::string::npos);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[1]"}, e.path);
 }
 
 TEST(RejectsMissingRequiredChild, Document)
@@ -149,7 +162,7 @@ TEST(RejectsMissingRequiredChild, Document)
     const Error e = parseExpectingError("<score-partwise><part-list></part-list>"
                                         "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::missingRequiredElement);
-    CHECK(e.path.find("part-list") != std::string::npos);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]"}, e.path);
 }
 
 TEST(RejectsMissingRequiredAttribute, Document)
@@ -159,7 +172,20 @@ TEST(RejectsMissingRequiredAttribute, Document)
         parseExpectingError("<score-partwise><part-list><score-part><part-name>M</part-name></score-part></part-list>"
                             "<part id=\"P1\"><measure number=\"1\"/></part></score-partwise>");
     CHECK(e.code == ErrorCode::missingRequiredAttribute);
-    CHECK(e.path.find("score-part") != std::string::npos);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[1]"}, e.path);
+}
+
+TEST(RejectsTooManyFermatas, Document)
+{
+    // A <barline> can have two fermatas, one above and one below. The path is of the first one
+    // that does not fit.
+    const Error e = parseExpectingError(
+        "<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name></score-part></part-list>"
+        "<part id=\"P1\"><measure number=\"1\"><barline>"
+        "<fermata/><fermata/><fermata/><fermata/>"
+        "</barline></measure></part></score-partwise>");
+    CHECK(e.code == ErrorCode::tooManyElements);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/barline[1]/fermata[3]"}, e.path);
 }
 
 TEST(RepairsOutOfVocabularyXmlAndXlinkAttributes, Document)
@@ -203,12 +229,24 @@ TEST(RejectsNewerVersion, Document)
     auto result = parse(doc, ParseContext{});
     CHECK(!result.ok());
     CHECK(result.error().code == ErrorCode::unsupportedVersion);
+    // The root is the one element without an index.
+    CHECK_EQUAL(std::string{"/score-partwise"}, result.error().path);
 }
 
 TEST(RejectsUnknownRoot, Document)
 {
     const Error e = parseExpectingError("<concerto/>");
     CHECK(e.code == ErrorCode::invalidDocument);
+    CHECK_EQUAL(std::string{"/"}, e.path);
+}
+
+TEST(RejectsDocumentWithoutARoot, Document)
+{
+    const mx::xml::Document doc;
+    const auto result = parse(doc, ParseContext{});
+    REQUIRE(!result.ok());
+    CHECK(result.error().code == ErrorCode::invalidDocument);
+    CHECK_EQUAL(std::string{"/"}, result.error().path);
 }
 
 TEST(VersionGateBoundary, Document)

@@ -240,7 +240,7 @@ TEST(fromStreamReportsImportRepairs, Diagnostics)
     const auto &diagnostic = diagnostics.all().front();
     CHECK(Severity::warning == diagnostic.severity);
     CHECK(DiagnosticCode::invalidValue == diagnostic.code);
-    CHECK_EQUAL(std::string{"mx: warning at /score-partwise/part/measure/note/type: "
+    CHECK_EQUAL(std::string{"mx: warning at /score-partwise/part[1]/measure[1]/note[1]/type[1]: "
                             "invalid value \"banana\"; using \"1024th\""},
                 formatDiagnostic(diagnostic));
 }
@@ -260,7 +260,8 @@ TEST(fromFileReportsImportRepairs, Diagnostics)
     REQUIRE(document.ok());
     REQUIRE(diagnostics.all().size() == 1);
     CHECK(DiagnosticCode::invalidValue == diagnostics.all().front().code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/type"}, diagnostics.all().front().location.xmlPath);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/type[1]"},
+                diagnostics.all().front().location.xmlPath);
 }
 
 T_END
@@ -380,7 +381,7 @@ TEST(fromStreamReportsDuplicateId, Diagnostics)
     const auto &diagnostic = diagnostics.all().front();
     CHECK(Severity::warning == diagnostic.severity);
     CHECK(DiagnosticCode::duplicateId == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part-list/score-part[2]"}, diagnostic.location.xmlPath);
+    CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, diagnostic.location.xmlPath);
 }
 
 T_END
@@ -396,7 +397,7 @@ TEST(fromStreamReportsDanglingIdReference, Diagnostics)
     const auto &diagnostic = diagnostics.all().front();
     CHECK(Severity::warning == diagnostic.severity);
     CHECK(DiagnosticCode::danglingIdReference == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part"}, diagnostic.location.xmlPath);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, diagnostic.location.xmlPath);
 }
 
 T_END

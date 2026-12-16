@@ -8,6 +8,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/ParseContext.h"
+#include "mx/core/Xml.h"
 #include "mx/core/generated/Document.h"
 
 #include "mx/xml/Xml.h"
@@ -65,7 +66,7 @@ TEST(UnknownEnumLiteralFallsBackToFirstVariant, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     const Diagnostic &diagnostic = parsed.diagnostics.front();
     CHECK(DiagnosticCode::invalidValue == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/type"}, diagnostic.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/type[1]"}, diagnostic.path);
     CHECK_EQUAL(std::string{"invalid value \"banana\"; using \"1024th\""}, diagnostic.message);
 }
 
@@ -77,11 +78,13 @@ TEST(MalformedAndOutOfRangeNumbersReportDifferentCodes, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 2);
 
     CHECK(DiagnosticCode::invalidValue == parsed.diagnostics[0].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note[1]/pitch/octave"}, parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/pitch[1]/octave[1]"},
+                parsed.diagnostics[0].path);
     CHECK_EQUAL(std::string{"invalid value \"high\"; using \"0\""}, parsed.diagnostics[0].message);
 
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[1].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note[2]/pitch/octave"}, parsed.diagnostics[1].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/pitch[1]/octave[1]"},
+                parsed.diagnostics[1].path);
     CHECK_EQUAL(std::string{"value \"12\" adjusted to \"9\""}, parsed.diagnostics[1].message);
 }
 
@@ -98,20 +101,20 @@ TEST(OutOfRangePrimitiveIntegersAreAdjusted, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 4);
 
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[0].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/attributes/staves"}, parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/attributes[1]/staves[1]"}, parsed.diagnostics[0].path);
     CHECK_EQUAL(std::string{"value \"-1\" adjusted to \"0\""}, parsed.diagnostics[0].message);
 
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[1].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/attributes/measure-style/multiple-rest"},
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/attributes[1]/measure-style[1]/multiple-rest[1]"},
                 parsed.diagnostics[1].path);
     CHECK_EQUAL(std::string{"value \"0\" adjusted to \"1\""}, parsed.diagnostics[1].message);
 
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[2].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/staff"}, parsed.diagnostics[2].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/staff[1]"}, parsed.diagnostics[2].path);
     CHECK_EQUAL(std::string{"value \"0\" adjusted to \"1\""}, parsed.diagnostics[2].message);
 
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[3].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/barline/repeat"}, parsed.diagnostics[3].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/barline[1]/repeat[1]"}, parsed.diagnostics[3].path);
     CHECK_EQUAL(std::string{"value \"-2\" in attribute \"times\" adjusted to \"0\""}, parsed.diagnostics[3].message);
 
     const auto musicData = parsed.document.asScorePartwise().part().front().measure().front().musicData();
@@ -129,7 +132,7 @@ TEST(InvalidAttributeValueNamesTheAttribute, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     const Diagnostic &diagnostic = parsed.diagnostics.front();
     CHECK(DiagnosticCode::invalidValue == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note"}, diagnostic.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]"}, diagnostic.path);
     CHECK_EQUAL(std::string{"invalid value \"left\" in attribute \"default-x\"; using \"0\""}, diagnostic.message);
 }
 
@@ -145,7 +148,7 @@ TEST(MissingLyricLanguageIsDefaultedAndReported, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     const Diagnostic &diagnostic = parsed.diagnostics.front();
     CHECK(DiagnosticCode::missingValueDefaulted == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/defaults/lyric-language"}, diagnostic.path);
+    CHECK_EQUAL(std::string{"/score-partwise/defaults[1]/lyric-language[1]"}, diagnostic.path);
     CHECK_EQUAL(std::string{"missing attribute \"xml:lang\"; using \"und\""}, diagnostic.message);
 }
 
@@ -159,9 +162,9 @@ TEST(RepairsAccumulateInDocumentOrder, ImportDiagnostics)
     CHECK(DiagnosticCode::missingValueDefaulted == parsed.diagnostics[0].code);
     CHECK(DiagnosticCode::valueAdjusted == parsed.diagnostics[1].code);
     CHECK(DiagnosticCode::invalidValue == parsed.diagnostics[2].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note[1]/type"}, parsed.diagnostics[2].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/type[1]"}, parsed.diagnostics[2].path);
     CHECK(DiagnosticCode::invalidValue == parsed.diagnostics[3].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note[2]"}, parsed.diagnostics[3].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]"}, parsed.diagnostics[3].path);
 }
 
 TEST(RepairedIdWarnsThatItMayDuplicateAnother, ImportDiagnostics)
@@ -172,7 +175,7 @@ TEST(RepairedIdWarnsThatItMayDuplicateAnother, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     const Diagnostic &diagnostic = parsed.diagnostics.front();
     CHECK(DiagnosticCode::invalidValue == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note"}, diagnostic.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]"}, diagnostic.path);
     CHECK_EQUAL(std::string{"invalid value \"1\" in attribute \"id\"; using \"X\"; "
                             "the repaired ID may duplicate another ID in the document"},
                 diagnostic.message);
@@ -187,10 +190,10 @@ TEST(RepairedReferencesAndNameTokensOmitTheIdWarning, ImportDiagnostics)
     REQUIRE(parsed.ok);
     REQUIRE(parsed.diagnostics.size() == 2);
     CHECK(DiagnosticCode::invalidValue == parsed.diagnostics[0].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part"}, parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]"}, parsed.diagnostics[0].path);
     CHECK_EQUAL(std::string{"invalid value \"P 1\" in attribute \"id\"; using \"P1\""}, parsed.diagnostics[0].message);
     CHECK(DiagnosticCode::invalidValue == parsed.diagnostics[1].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/lyric"}, parsed.diagnostics[1].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/lyric[1]"}, parsed.diagnostics[1].path);
     CHECK_EQUAL(std::string{"invalid value \"1 2\" in attribute \"number\"; using \"12\""},
                 parsed.diagnostics[1].message);
 }
@@ -241,17 +244,21 @@ TEST(EachBespokeValueTypeReportsARepair, ImportDiagnostics)
         "2024-02-30", "1-2", "#ff0000", "1, x", "Arial,,Serif", "sharp", "note head", "guitarVibrato"));
     REQUIRE(parsed.ok);
     const std::vector<std::pair<std::string, std::string>> expected{
-        {"/score-partwise/identification/encoding/encoding-date", "invalid value \"2024-02-30\"; using \"1900-01-01\""},
-        {"/score-partwise/part/measure/barline/ending", "invalid value \"1-2\" in attribute \"number\"; using \"\""},
-        {"/score-partwise/part/measure/note", "invalid value \"#ff0000\" in attribute \"color\"; using \"#000000\""},
-        {"/score-partwise/part/measure/note", "invalid value \"1, x\" in attribute \"time-only\"; using \"1\""},
-        {"/score-partwise/part/measure/note/accidental",
+        {"/score-partwise/identification[1]/encoding[1]/encoding-date[1]",
+         "invalid value \"2024-02-30\"; using \"1900-01-01\""},
+        {"/score-partwise/part[1]/measure[1]/barline[1]/ending[1]",
+         "invalid value \"1-2\" in attribute \"number\"; using \"\""},
+        {"/score-partwise/part[1]/measure[1]/note[1]",
+         "invalid value \"#ff0000\" in attribute \"color\"; using \"#000000\""},
+        {"/score-partwise/part[1]/measure[1]/note[1]",
+         "invalid value \"1, x\" in attribute \"time-only\"; using \"1\""},
+        {"/score-partwise/part[1]/measure[1]/note[1]/accidental[1]",
          "invalid value \"Arial,,Serif\" in attribute \"font-family\"; using \"Arial  Serif\""},
-        {"/score-partwise/part/measure/note/accidental",
+        {"/score-partwise/part[1]/measure[1]/note[1]/accidental[1]",
          "invalid value \"sharp\" in attribute \"smufl\"; using \"accsharp\""},
-        {"/score-partwise/part/measure/note/notehead",
+        {"/score-partwise/part[1]/measure[1]/note[1]/notehead[1]",
          "invalid value \"note head\" in attribute \"smufl\"; using \"notehead\""},
-        {"/score-partwise/part/measure/note/notations/ornaments/wavy-line",
+        {"/score-partwise/part[1]/measure[1]/note[1]/notations[1]/ornaments[1]/wavy-line[1]",
          "invalid value \"guitarVibrato\" in attribute \"smufl\"; using \"wiggleguitarVibrato\""},
     };
     REQUIRE(parsed.diagnostics.size() == expected.size());
@@ -289,7 +296,7 @@ TEST(TieOnCueNoteIsSkippedAndReported, ImportDiagnostics)
     REQUIRE(parsed.diagnostics.size() == 1);
     const Diagnostic &diagnostic = parsed.diagnostics.front();
     CHECK(DiagnosticCode::droppedData == diagnostic.code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/tie"}, diagnostic.path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/tie[1]"}, diagnostic.path);
     CHECK_EQUAL(std::string{"element <tie> is not allowed here and was skipped"}, diagnostic.message);
 
     const auto musicData = parsed.document.asScorePartwise().part().front().measure().front().musicData();
@@ -312,9 +319,9 @@ TEST(EachTieOnGraceCueNoteIsReported, ImportDiagnostics)
     REQUIRE(parsed.ok);
     REQUIRE(parsed.diagnostics.size() == 2);
     CHECK(DiagnosticCode::droppedData == parsed.diagnostics[0].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/tie[1]"}, parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/tie[1]"}, parsed.diagnostics[0].path);
     CHECK(DiagnosticCode::droppedData == parsed.diagnostics[1].code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/tie[2]"}, parsed.diagnostics[1].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/tie[2]"}, parsed.diagnostics[1].path);
     const auto musicData = parsed.document.asScorePartwise().part().front().measure().front().musicData();
     REQUIRE(musicData.size() == 1);
     CHECK(musicData[0].asNote().choice().isGraceNoteGroup());
@@ -347,8 +354,85 @@ TEST(OtherOutOfOrderNoteElementStillFails, ImportDiagnostics)
     const auto result = parse(doc, ParseContext{});
     REQUIRE(!result.ok());
     CHECK(ErrorCode::wrongElementOrder == result.error().code);
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/voice"}, result.error().path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/voice[1]"}, result.error().path);
     CHECK_EQUAL(std::string{"element <voice> cannot come after <type> in <note>; <note> allows <voice> elsewhere, "
                             "but not here given the elements before it"},
                 result.error().message);
+}
+
+// Every element below the root has an index in a path. These cases cover what the index counts.
+
+TEST(PathIndexCountsOnlySiblingsWithTheSameName, ImportDiagnostics)
+{
+    const auto parsed = importDiagnosticsParse(
+        importDiagnosticsScore("", importDiagnosticsNote("4") + "<backup><duration>none</duration></backup>" +
+                                       importDiagnosticsNote("4", "banana")));
+    REQUIRE(parsed.ok);
+    REQUIRE(parsed.diagnostics.size() == 2);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/backup[1]/duration[1]"}, parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/type[1]"}, parsed.diagnostics[1].path);
+}
+
+TEST(PathIndexIgnoresText, ImportDiagnostics)
+{
+    const auto parsed = importDiagnosticsParse(importDiagnosticsScore(
+        "", importDiagnosticsNote("4") + "note<![CDATA[<note/>]]>" + importDiagnosticsNote("12")));
+    REQUIRE(parsed.ok);
+    REQUIRE(parsed.diagnostics.size() == 1);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[2]/pitch[1]/octave[1]"},
+                parsed.diagnostics[0].path);
+}
+
+// Loading a file drops its comments, so this test builds the tree by hand.
+TEST(PathIndexIgnoresComments, ImportDiagnostics)
+{
+    mx::xml::Document doc;
+    mx::xml::Node measure = doc.root().appendChild("measure");
+    measure.appendChild("note");
+    measure.appendChild(mx::xml::NodeType::comment).setValue("note");
+    const mx::xml::Node second = measure.appendChild("note");
+    REQUIRE(mx::xml::NodeType::comment == second.previousSibling().type());
+    CHECK_EQUAL(std::string{"/measure/note[2]"}, nodePath(second));
+}
+
+TEST(PathOfANodeThatIsNotAnElementIsASlash, ImportDiagnostics)
+{
+    mx::xml::Document doc;
+    mx::xml::Node measure = doc.root().appendChild("measure");
+    const mx::xml::Node comment = measure.appendChild(mx::xml::NodeType::comment);
+    const mx::xml::Node text = measure.appendChild(mx::xml::NodeType::pcdata);
+    CHECK_EQUAL(std::string{"/"}, nodePath(mx::xml::Node{}));
+    CHECK_EQUAL(std::string{"/"}, nodePath(doc.root()));
+    CHECK_EQUAL(std::string{"/"}, nodePath(comment));
+    CHECK_EQUAL(std::string{"/"}, nodePath(text));
+}
+
+TEST(PathIndexIsNotTheMeasureNumber, ImportDiagnostics)
+{
+    // The first part starts with a pickup measure, so its third measure has the number 2.
+    const auto parsed =
+        importDiagnosticsParse("<score-partwise version=\"4.0\"><part-list>"
+                               "<score-part id=\"P1\"><part-name>Flute</part-name></score-part>"
+                               "<score-part id=\"P2\"><part-name>Oboe</part-name></score-part></part-list>"
+                               "<part id=\"P1\"><measure number=\"0\"/><measure number=\"1\"/><measure number=\"2\">" +
+                               importDiagnosticsNote("12") + "</measure></part><part id=\"P2\"><measure number=\"0\">" +
+                               importDiagnosticsNote("12") + "</measure></part></score-partwise>");
+    REQUIRE(parsed.ok);
+    REQUIRE(parsed.diagnostics.size() == 2);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[3]/note[1]/pitch[1]/octave[1]"},
+                parsed.diagnostics[0].path);
+    CHECK_EQUAL(std::string{"/score-partwise/part[2]/measure[1]/note[1]/pitch[1]/octave[1]"},
+                parsed.diagnostics[1].path);
+}
+
+TEST(PathOfATimewiseDocumentFollowsItsElements, ImportDiagnostics)
+{
+    const auto parsed = importDiagnosticsParse(
+        "<score-timewise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Music</part-name></score-part>"
+        "</part-list><measure number=\"1\"><part id=\"P1\">" +
+        importDiagnosticsNote("12") + "</part></measure></score-timewise>");
+    REQUIRE(parsed.ok);
+    REQUIRE(parsed.diagnostics.size() == 1);
+    CHECK_EQUAL(std::string{"/score-timewise/measure[1]/part[1]/note[1]/pitch[1]/octave[1]"},
+                parsed.diagnostics[0].path);
 }

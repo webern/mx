@@ -171,7 +171,7 @@ TEST(staffZeroIsRepairedOnImport, ReadDiagnostics)
     REQUIRE(diagnostics.all().size() == 1);
     const auto &staff = diagnostics.all().front();
     readDiagnosticsCheck(staff, DiagnosticCode::valueAdjusted, "value \"0\" adjusted to \"1\"");
-    CHECK_EQUAL(std::string{"/score-partwise/part/measure/note/staff"}, staff.location.xmlPath);
+    CHECK_EQUAL(std::string{"/score-partwise/part[1]/measure[1]/note[1]/staff[1]"}, staff.location.xmlPath);
 
     const auto score = getScore(document.value(), diagnostics);
     REQUIRE(score.ok());
