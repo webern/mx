@@ -13,8 +13,9 @@
 //
 // Numbers that are not characters are written by the same rule, so the result
 // is not valid UTF-8 then. Those are the surrogates, 0xD800 to 0xDFFF, and
-// everything above 0x10FFFF, of which the highest bits are lost as well. mx
-// keeps them this way because pugixml does.
+// everything above 0x10FFFF. A number above 0x1FFFFF has more bits than the last
+// pattern has room for, so it cannot be told from the result any more. mx does
+// all this because pugixml does.
 
 #pragma once
 

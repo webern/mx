@@ -58,6 +58,12 @@ namespace mx::xml
 /// pugixml, or the same error. XmlReaderParityTest.cpp compares the two. When mx
 /// gets a newer pugixml that reads something differently, that test fails, and
 /// the reader has to change in the same way.
+///
+/// There is one exception. For a malformed document that declares Latin-1 but
+/// has only ASCII in it, pugixml can report a different error, or a different
+/// offset, when it opens a file or a stream than when it is given a string.
+/// TextReader reports the error for a string in all three cases. TreeReader
+/// opens files and streams with pugixml, so the two readers can differ there.
 class TextReader
 {
   public:

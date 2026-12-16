@@ -6,9 +6,9 @@
 // They have to find the same document, or the same error at the same place, because which one a build uses
 // must not change what mx reads. These tests give both the same bytes and compare the results.
 //
-// pugixml's answer is the one of load_buffer. Its load_file and load(stream) differ from that for one kind
-// of input: ASCII that declares Latin-1 and is cut off in its last few bytes. TextReader does not care
-// where the bytes come from.
+// pugixml's answer is the one of load_buffer. For a malformed document that declares Latin-1 but has only
+// ASCII in it, such as <?xml version='1.0' encoding='latin1'?><a, its load_file and load(stream) can report
+// another error or another offset. TextReader does not care where the bytes come from.
 //
 // They name the reader, so they check the same thing whichever XML backend the build selected.
 // XmlReaderCases.h and ReadFixtures.cpp have the expected result of many documents written out.
@@ -370,6 +370,8 @@ TEST(shortDocuments, XmlReaderParity)
              "<?x?"s,
              "<a><![CDATA[x]]"s,
              "<a><b/><![CDATA[x]]"s,
+             "<a><![CDATA[x]]><"s,
+             "<a><b/><![CDATA[x]]><"s,
              "<a><b/>x<"s,
              "<a/><![CDATA[top"s,
              "<!DOCTYPE"s,
@@ -424,6 +426,12 @@ TEST(shortDocuments, XmlReaderParity)
              "\xEF\xBB\xBF<a/>"s,
              "\xEF\xBB\xBF"s,
              "\xEF\xBB"s,
+
+             // Latin-1, with each kind of white space in the declaration.
+             "<?xml encoding='latin1'?><a>\xE9</a>"s,
+             "<?xml\tencoding='latin1'?><a>\xE9</a>"s,
+             "<?xml\nencoding\t=\r'latin1'?><a>\xE9</a>"s,
+             "<?xml\rencoding\n=\t'latin1'?><a>\xE9</a>"s,
 
              // A zero ends the document.
              "<a>x\0y</a>"s,
@@ -534,7 +542,7 @@ TEST(surrogates, XmlReaderParity)
 T_END
 
 // Real files. Reading all of data/ takes too long for every test run, and the other tests have each
-// construct. Together these files have every kind of syntax that occurs in data/.
+// construct. Together these files have most of the kinds of syntax that occur in data/.
 TEST(corpusFiles, XmlReaderParity)
 {
     for (const char *file : {
@@ -547,7 +555,7 @@ TEST(corpusFiles, XmlReaderParity)
              "ksuite/k006b_Clefs_sign_F_ln_4_oct_0_Bass.xml",
              // Declares Latin-1, but holds only ASCII.
              "lysuite/ly43a_PianoStaff.xml",
-             // A carriage return in text, written as &#13;.
+             // A carriage return in text, written as &#xd;.
              "lysuite/ly41e_StaffGroups_InstrumentNames_Linebroken.xml",
              // Attributes in single quotes.
              "lysuite/ly99a_Sibelius5_IgnoreBeaming.xml",
@@ -849,6 +857,8 @@ TEST(callsOutOfOrder, XmlReaderParity)
     REQUIRE(reader.openString("<e>2</e>"));
     CHECK_EQUAL(std::string{"e"}, reader.name());
     CHECK_EQUAL(std::string{"2"}, reader.text());
+    reader.next();
+    CHECK(reader.text().empty());
 }
 
 T_END

@@ -425,12 +425,9 @@ ParseResult TextReader::start(ParseStatus status)
         return m_result;
     }
 
+    // The text can begin with a byte-order mark. goToNextTag() goes over it, as
+    // it does over any text before the root.
     m_next = m_input.bytes.get();
-    constexpr std::string_view byteOrderMark = "\xEF\xBB\xBF";
-    if (textReaderStartsWith(m_next, byteOrderMark))
-    {
-        m_next += byteOrderMark.size();
-    }
     goToNextTag();
     if (m_result && !atElement())
     {
