@@ -82,6 +82,10 @@ class MusicXml
     // Writes the document to a character stream and flushes it. If the stream
     // fails, the result is an ioError. After any error, some of the document
     // may already have been written.
+    //
+    // A stream that has been read to its end does not accept writes, so it
+    // gives an ioError too. This can happen with a std::stringstream. Call
+    // clear() on it first.
     Result<void> writeToStream(std::ostream &stream) const;
 
     // Writes the document to a character stream and reports what had to be

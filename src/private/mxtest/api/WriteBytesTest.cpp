@@ -956,6 +956,28 @@ TEST(streamThatHasAlreadyFailed, WriteBytes)
 
 T_END
 
+// Reading the number reaches the end of the stream. That sets eofbit, and the stream ignores writes from
+// then on, although fail() is still false.
+TEST(streamThatWasReadToItsEnd, WriteBytes)
+{
+    std::stringstream stream{"42"};
+    int number = 0;
+    stream >> number;
+    REQUIRE(stream.eof());
+    REQUIRE(!stream.fail());
+    const auto document = writeBytesDocument();
+    writeBytesCheckStreamFailed(document.writeToStream(stream));
+    CHECK_EQUAL("42", stream.str());
+
+    // After clear() the same stream accepts the document.
+    stream.clear();
+    stream.str("");
+    REQUIRE(document.writeToStream(stream).ok());
+    CHECK_BYTES(writeBytesOf(document), stream.str());
+}
+
+T_END
+
 // What arrived before the failure is the beginning of the document.
 TEST(streamThatFailsDuringTheWrite, WriteBytes)
 {

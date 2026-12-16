@@ -172,6 +172,22 @@ TEST(FinishReportsAStreamThatHadFailed, XmlWriter)
     CHECK_EQUAL(std::string{}, out.str());
 }
 
+// Reading the number reaches the end of the stream. That sets eofbit, and the
+// stream ignores writes from then on, although fail() is still false.
+TEST(FinishReportsAStreamThatWasReadToItsEnd, XmlWriter)
+{
+    std::stringstream stream{"42"};
+    int number = 0;
+    stream >> number;
+    CHECK(stream.eof());
+    CHECK(!stream.fail());
+    Writer writer{stream, WriteOptions{}};
+    writer.startElement("pitch");
+    writer.endElement();
+    CHECK(!writer.finish());
+    CHECK_EQUAL(std::string{"42"}, stream.str());
+}
+
 // Refuses every byte, like a full disk.
 class XmlWriterTestRefusingBuffer : public std::streambuf
 {

@@ -149,7 +149,10 @@ bool TextWriter::finish()
     // A buffered stream may accept every byte and fail only when they go to
     // their destination.
     m_out.flush();
-    return !m_out.fail();
+
+    // Not only fail(): a stream that has been read to its end has just eofbit
+    // set, and it ignores what is written to it too.
+    return m_out.good();
 }
 
 void TextWriter::putLineStart()
@@ -229,8 +232,8 @@ void TextWriter::put(std::string_view text)
     m_buffered += text.copy(m_buffer.data() + m_buffered, text.size());
 }
 
-// Does not look for a failure: a stream that has failed ignores everything that
-// is written to it, and finish() reports it.
+// Does not look at the state of the stream: one that is not good() ignores
+// everything that is written to it, and finish() reports it.
 void TextWriter::flushBuffer()
 {
     m_out.write(m_buffer.data(), static_cast<std::streamsize>(m_buffered));

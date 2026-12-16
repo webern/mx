@@ -144,8 +144,10 @@ concept XmlWriter = std::constructible_from<W, std::ostream &, WriteOptions> &&
                         { writer.text(text) } -> std::same_as<void>;
                         // Ends the innermost element that is still open.
                         { writer.endElement() } -> std::same_as<void>;
-                        // Writes whatever is left and flushes the stream. Returns false when the
-                        // stream is in a failed state, even if it failed before the writer had it.
+                        // Writes whatever is left and flushes the stream. Returns true only when the
+                        // stream is good() after that. A stream ignores what is written to it once it
+                        // has failed or has been read to its end, even if that was before the writer
+                        // had it.
                         { writer.finish() } -> std::same_as<bool>;
                     };
 
