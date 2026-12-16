@@ -12,6 +12,7 @@
 #include "mx/xml/pugixml/Pugixml.h"
 #include "mx/xml/pugixml/TreeReader.h"
 #include "mx/xml/pugixml/TreeWriter.h"
+#include "mx/xml/text/TextReader.h"
 #include "mx/xml/text/TextWriter.h"
 
 #include <cstddef>
@@ -153,16 +154,17 @@ struct Backend
     static ParseResult load(DocumentHandle &document, std::istream &in);
 };
 
-using Reader = TreeReader;
-
-/// Writing does not need pugixml, so a build uses mx's own writer unless it asks
-/// for the one that goes through pugixml. CMake defines this macro for
-/// MX_XML_BACKEND=pugixml. Both writers produce the same text, except with
-/// pugixml 1.9, which escapes a > in an attribute value and does not escape a
-/// tab there.
+/// mx has a reader and a writer of its own, which do not need pugixml, so a
+/// build uses those unless it asks for the ones that go through pugixml. CMake
+/// defines this macro for MX_XML_BACKEND=pugixml, and it chooses both. The two
+/// readers find the same document in the same text. The two writers produce the
+/// same text, except with pugixml 1.9, which escapes a > in an attribute value
+/// and does not escape a tab there.
 #ifdef MX_XML_PUGI_TREE_WRITER
+using Reader = TreeReader;
 using Writer = TreeWriter;
 #else
+using Reader = TextReader;
 using Writer = TextWriter;
 #endif
 

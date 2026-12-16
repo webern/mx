@@ -50,9 +50,10 @@ struct XmlReadSyntaxError
     std::string message;
 };
 
-// The input can be read as XML, but it is not a MusicXML document.
+// What mx reads of the input is XML, but it is not a MusicXML document.
 struct XmlReadDocumentError
 {
+    std::string resultCode; // the name of the mx::api::ResultCode
     std::string xmlPath;
     std::string message;
 };

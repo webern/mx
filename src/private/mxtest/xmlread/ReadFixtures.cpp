@@ -656,7 +656,7 @@ std::vector<XmlReadFixture> xmlReadAroundRootFixtures()
         after("nul-after-root", kXmlReadAccident, "\0junk"s),
 
         XmlReadFixture{"other-element-first", kXmlReadAccident, xmlReadDocumentText({.beforeRoot = "<other/>"}),
-                       XmlReadDocumentError{"/", "unknown root element <other>"}},
+                       XmlReadDocumentError{"invalidDocument", "/", "unknown root element <other>"}},
 
         // What is left of the plain document for a stream that has already been read ten bytes in. The
         // rest of the declaration is ignored as text.
@@ -770,18 +770,19 @@ std::vector<XmlReadFixture> xmlReadMalformedEncodingFixtures()
         xmlReadFails("utf16le-cut-odd", kXmlReadAccident, kXmlReadUtf16LeMark + xmlReadUtf16Le("<a>") + "<", 5,
                      kXmlReadMismatch),
 
-        // There is an unknown element before the mismatched tag. The syntax error is the one reported,
-        // because the whole input is parsed as XML before mx looks at any element. A reader that does both
-        // at once would report the unknown element.
-        xmlReadFails("schema-error-then-syntax-error", kXmlReadAccident,
-                     "<score-partwise version=\"3.0\"><bogus/><part-list></wrong></score-partwise>", 51,
-                     kXmlReadMismatch),
+        // There is an unknown element before the mismatched tag. mx looks at the elements while it goes
+        // through the text, so it stops at the first problem and never gets to the tag. A backend that
+        // parses the whole text as XML first, as pugixml does, reports the tag: "Start-end tags mismatch"
+        // at 51.
+        {"schema-error-then-syntax-error", kXmlReadAccident,
+         "<score-partwise version=\"3.0\"><bogus/><part-list></wrong></score-partwise>",
+         XmlReadDocumentError{"missingRequiredElement", "/score-partwise",
+                              "missing required element <work> in <score-partwise>"}},
 
-        // Latin-1 text that is all ASCII does not need converting, so a file or a stream is parsed in place
-        // and its last character is overwritten with a zero. The a is lost, and the message is about the <.
-        // The same bytes given to the XML library as a string in memory are copied first and give "Error
-        // parsing start element tag".
-        xmlReadFails("latin1-ascii-cut", kXmlReadAccident, declaration + "<a", 44, kXmlReadBadTag),
+        // Cut off inside a start tag. The text declares Latin-1, but all of it is ASCII, so it does not need
+        // converting. pugixml handles that case in a special way when it reads a file or a stream: it loses
+        // the a and gives "Could not determine tag type". From a string in memory it gives the error here.
+        xmlReadFails("latin1-ascii-cut", kXmlReadAccident, declaration + "<a", 44, kXmlReadBadStart),
     };
 }
 
