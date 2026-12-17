@@ -212,8 +212,8 @@ help:
 	@echo ''
 	@echo '  WebAssembly (mx::api via Emscripten, issue #386):'
 	@echo '  make wasm-lib            Build the mx static library for wasm (MX_API=ON, emcmake).'
-	@echo '  make wasm-build          wasm-lib plus the mxread/mxwrite/mxhide examples and the mx::core unit tests.'
-	@echo '  make wasm-test           Run the examples and the element storage tests (mx/core/Pack.h) under Node.'
+	@echo '  make wasm-build          wasm-lib plus the examples and the tests that wasm-test runs.'
+	@echo '  make wasm-test           Run the examples, the mx::core unit tests and a few api round trips under Node (CI gate).'
 	@echo ''
 	@echo '  Core substrate (mx::core):'
 	@echo '  make core-build          Build mx_core and the corert + unit test binaries.'
@@ -559,21 +559,24 @@ wasm-lib:
 	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mx --parallel $(JOBS)
 
 wasm-build: wasm-lib
-	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mxread mxwrite mxhide mxtest-core --parallel $(JOBS)
+	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mxread mxwrite mxhide mxtest-core mxtest-api-roundtrip --parallel $(JOBS)
 
 # Runs mxread/mxwrite/mxhide under Node, exercising mx::api, not just a compile.
 # mxwrite's output path is bare -- Emscripten's MEMFS starts empty, no build/wasm/ dir.
 #
-# The storage of core elements (src/private/mx/core/Pack.h) manages memory by
-# hand, and a pointer has 4 bytes here, so its unit tests run too. The filter
-# selects only those. Others read files of the repository, which a program under
-# Node cannot see.
+# The tests are the ones most likely to find what only goes wrong here, where a
+# pointer has 4 bytes. mxtest-core has the mx::core unit tests, with those of the
+# storage that manages memory by hand (src/private/mx/core/Pack.h). Then mx::api
+# reads and writes a few files. The other suites only run natively, to keep CI
+# quick.
 wasm-test: wasm-build
 	node $(BUILD_ROOT)/wasm/mxread.js
 	node $(BUILD_ROOT)/wasm/mxwrite.js example.musicxml
 	node $(BUILD_ROOT)/wasm/mxhide.js
-	node $(BUILD_ROOT)/wasm/mxtest-core.js '*_Pack'
-	@echo 'wasm-test: the examples and the element storage tests ran successfully under Node (wasm).'
+	node $(BUILD_ROOT)/wasm/mxtest-core.js
+	node $(BUILD_ROOT)/wasm/mxtest-api-roundtrip.js regression $(CURDIR)/data \
+		$(CURDIR)/src/private/mxtest/api/wasm-files.txt
+	@echo 'wasm-test: the examples and the tests ran successfully under Node (wasm).'
 
 core-build:
 	$(CMAKE) -S . -B $(BUILD_ROOT)/core-dev -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DMX_CORE_DEV=on
