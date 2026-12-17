@@ -11,6 +11,10 @@
 
 #include "mx/core/Pack.h"
 
+#include "mx/core/PackStage.h"
+
+#include <algorithm>
+
 namespace mx::core
 {
 
@@ -630,6 +634,237 @@ void packTrim(PackHandle &handle, const PackLayout &layout)
     packStoreMask(to, layout, raw | kPackTag);
     ::operator delete(from);
     handle.setHeap(to);
+}
+
+// --- Building in one step ---------------------------------------------------
+
+/// Makes one block for members that are somewhere else, and moves them into it.
+/// `to` must be empty. `mask` has the members, without the tag.
+///
+/// forEach(visit) has to call visit(bit, items, count) for every value and every
+/// part of a list. They can come in any order, but the parts of one list have to
+/// come in theirs. It is called twice, first to count and then to move. The caller
+/// must not destroy the objects after that, because moving does it.
+///
+/// Only the allocation can throw, and it comes before anything is changed.
+template <typename ForEach>
+static void packBuildBlock(PackHandle &to, const PackLayout &layout, PackMask mask, ForEach forEach)
+{
+    assert(to.isEmpty());
+    if (mask == 0)
+    {
+        return;
+    }
+
+    PackPlan plan;
+    const PackMask lists = mask & layout.listBits;
+    if (lists != 0)
+    {
+        for (PackMask rest = lists; rest != 0;)
+        {
+            plan.count[packTakeLowest(rest)] = 0;
+        }
+        forEach([&plan, &layout, lists](unsigned bit, std::byte *, std::uint32_t count) {
+            if ((lists & packBit(bit)) != 0)
+            {
+                plan.count[bit] = packCheckedCount(plan.count[bit], count, layout.field(bit));
+            }
+        });
+    }
+    plan.size = packWalk(
+        mask, layout, [&plan](unsigned list, std::size_t) { return plan.count[list]; },
+        [&plan](const PackMember &member) { plan.add(member); });
+
+    const bool isInline = packFitsInline(mask, plan.size, layout);
+    std::byte *const block = isInline ? to.word() : packAllocate(plan.size); // The only line that can throw.
+
+    for (PackMask rest = lists; rest != 0;)
+    {
+        const unsigned list = packTakeLowest(rest);
+        packStoreCount(block + plan.offset[list] - kPackListHeaderBytes, plan.count[list]);
+    }
+    forEach([&plan, &layout, block](unsigned bit, std::byte *items, std::uint32_t count) {
+        const PackField &field = layout.field(bit);
+        packMoveItems(block + plan.offset[bit], items, count, field, true);
+        // The next part of the same list goes after this one.
+        plan.offset[bit] += std::size_t{count} * field.size;
+    });
+
+    packStoreMask(block, layout, mask | kPackTag);
+    if (!isInline)
+    {
+        to.setHeap(block);
+    }
+}
+
+// The size of the first chunk. The members that wait at the same time are those of
+// the open elements, and in most documents they fit in this.
+static constexpr std::size_t kPackFirstChunkBytes = 4096;
+
+/// How many bytes the objects of a run take, with the unused bytes after them.
+static std::size_t packRunBytes(std::size_t count, const PackField &field) noexcept
+{
+    return packRoundUp(count * field.size, kPackMaxAlign);
+}
+
+PackScratch::PackScratch() : m_first{makeChunk(kPackFirstChunkBytes)}, m_top{m_first, start(m_first)}
+{
+}
+
+PackScratch::~PackScratch()
+{
+    for (Chunk *chunk = m_first; chunk != nullptr;)
+    {
+        Chunk *const next = chunk->next;
+        ::operator delete(chunk);
+        chunk = next;
+    }
+}
+
+/// Makes a chunk with `room` bytes for runs. `room` must be a multiple of 8.
+PackScratch::Chunk *PackScratch::makeChunk(std::size_t room)
+{
+    const std::size_t header = packRoundUp(sizeof(Chunk), kPackMaxAlign);
+    std::byte *const memory = packAllocate(header + room + sizeof(PackRun));
+    return ::new (static_cast<void *>(memory)) Chunk{nullptr, memory + header + room};
+}
+
+/// Where the runs of a chunk start.
+std::byte *PackScratch::start(Chunk *chunk) noexcept
+{
+    return reinterpret_cast<std::byte *>(chunk) + packRoundUp(sizeof(Chunk), kPackMaxAlign);
+}
+
+/// How many bytes there are from `place` to the end of its chunk.
+std::size_t PackScratch::roomAt(const Place &place) noexcept
+{
+    return static_cast<std::size_t>(place.chunk->end - place.at);
+}
+
+/// Goes on in another chunk, which has at least `room` bytes.
+void PackScratch::goToNextChunk(std::size_t room)
+{
+    Chunk *next = m_top.chunk->next;
+    if (next == nullptr || roomAt({next, start(next)}) < room)
+    {
+        // Each chunk is twice as large as the one before it, so there are only a
+        // few, even for an element with a very long list.
+        const std::size_t last = roomAt({m_top.chunk, start(m_top.chunk)});
+        Chunk *const made = makeChunk(std::max(2 * last, room));
+        made->next = next;
+        next = made;
+        m_top.chunk->next = next;
+    }
+    ::new (static_cast<void *>(m_top.at)) PackRun{0, 0};
+    m_top = {next, start(next)};
+}
+
+/// Calls visit(run) for the runs of this stage, from the first to the last.
+template <typename Visit> void PackStage::forEachRun(Visit visit)
+{
+    if (m_latest == nullptr)
+    {
+        return;
+    }
+    PackScratch::Place place = m_start;
+    while (true)
+    {
+        PackRun *const run = packObject<PackRun>(place.at);
+        if (run->bit == 0)
+        {
+            place = {place.chunk->next, PackScratch::start(place.chunk->next)};
+            continue;
+        }
+        // Visiting a run can move its objects away, but it does not change the
+        // header.
+        visit(*run);
+        if (run == m_latest)
+        {
+            return;
+        }
+        place.at = run->items() + packRunBytes(run->count, m_layout.field(run->bit));
+    }
+}
+
+void *PackStage::placeForValue(unsigned bit)
+{
+    if ((m_mask & packBit(bit)) == 0)
+    {
+        return placeForItem(bit);
+    }
+    // A document that gives an element the same attribute twice is wrong, but the
+    // readers let it through. The last one counts.
+    void *place = nullptr;
+    forEachRun([&place, bit](PackRun &run) {
+        if (run.bit == bit)
+        {
+            place = run.items();
+        }
+    });
+    m_layout.field(bit).ops->destroy(place);
+    return place;
+}
+
+void *PackStage::placeForItem(unsigned bit)
+{
+    const PackField &field = m_layout.field(bit);
+    PackScratch::Place &top = m_scratch.m_top;
+
+    // The items of a list usually come one after the other, and then they share a
+    // run.
+    if (m_latest != nullptr && m_latest->bit == bit)
+    {
+        std::byte *const end = m_latest->items() + std::size_t{m_latest->count} * field.size;
+        if (static_cast<std::size_t>(top.chunk->end - end) >= field.size)
+        {
+            ++m_latest->count;
+            top.at = m_latest->items() + packRunBytes(m_latest->count, field);
+            return end;
+        }
+    }
+
+    const std::size_t bytes = sizeof(PackRun) + packRunBytes(1, field);
+    if (PackScratch::roomAt(top) < bytes)
+    {
+        m_scratch.goToNextChunk(bytes);
+    }
+    m_latest = ::new (static_cast<void *>(top.at)) PackRun{1, bit};
+    top.at += bytes;
+    m_mask |= packBit(bit);
+    return m_latest->items();
+}
+
+std::size_t PackStage::count(unsigned bit) noexcept
+{
+    std::size_t count = 0;
+    forEachRun([&count, bit](const PackRun &run) { count += run.bit == bit ? run.count : 0; });
+    return count;
+}
+
+void PackStage::discard() noexcept
+{
+    forEachRun([this](PackRun &run) { packDestroyItems(run.items(), run.count, m_layout.field(run.bit)); });
+    clear();
+}
+
+/// Forgets the members, which must not exist any more, and gives back the memory.
+void PackStage::clear() noexcept
+{
+    m_mask = 0;
+    if (m_latest != nullptr)
+    {
+        m_latest = nullptr;
+        m_scratch.m_top = m_start;
+    }
+}
+
+void packBuild(PackHandle &to, const PackLayout &layout, PackStage &stage)
+{
+    assert(&layout == &stage.m_layout);
+    packBuildBlock(to, layout, stage.m_mask, [&stage](auto visit) {
+        stage.forEachRun([&visit](PackRun &run) { visit(run.bit, run.items(), run.count); });
+    });
+    stage.clear();
 }
 
 } // namespace mx::core

@@ -80,6 +80,12 @@ public:
 
 {{/alternatives}}
 private:
+{{#any_vector}}
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
+
+{{/any_vector}}
     template <typename T> {{ident}}(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }

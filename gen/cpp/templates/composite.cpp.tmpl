@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -19,30 +20,31 @@ namespace {{vars.namespace}}
 {{>fields_impl}}
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
-    {{ident}} out;
+    PackStage stage{in.scratch(), k{{ident}}Layout};
 {{>attributes_parse}}
+{{^is_base}}
+{{>children_parse}}
+{{/is_base}}
+    {{ident}} out;
+    out.packBuild(stage);
+{{#is_base}}
     parse{{ident}}Content(out, in, context);
+{{/is_base}}
     return out;
 }
 
+{{#is_base}}
 void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context)
 {
-    in.descend();
-{{>fields_parse}}
-{{#skip_at_end}}
-    skipElements(in, {{value_q}}, context);
-{{/skip_at_end}}
-    if (in.atElement())
-    {
-        if ({{#element_names}}{{^is_first}} || {{/is_first}}in.is({{value_q}}){{/element_names}})
-        {
-            throwMisplacedElement(in);
-        }
-        throwUnknownElement(in);
-    }
-    in.ascend();
+{{#has_attributes}}
+    static_assert(false, "packBuild needs an empty element, and this one has its attributes already");
+{{/has_attributes}}
+    PackStage stage{in.scratch(), k{{ident}}Layout};
+{{>children_parse}}
+    out.packBuild(stage);
 }
 
+{{/is_base}}
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)
 {
     out.start(tag);

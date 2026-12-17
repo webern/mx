@@ -1,0 +1,14 @@
+    in.descend();
+{{>fields_parse}}
+{{#skip_at_end}}
+    skipElements(in, {{value_q}}, context);
+{{/skip_at_end}}
+    if (in.atElement())
+    {
+        if ({{#element_names}}{{^is_first}} || {{/is_first}}in.is({{value_q}}){{/element_names}})
+        {
+            throwMisplacedElement(in);
+        }
+        throwUnknownElement(in);
+    }
+    in.ascend();

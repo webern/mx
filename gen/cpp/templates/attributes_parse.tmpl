@@ -13,7 +13,7 @@
         {{#is_first}}if{{/is_first}}{{^is_first}}else if{{/is_first}} (a.name == {{name.wire_q}})
         {
             {{#is_required}}seen_{{ident}} = true;
-            {{/is_required}}out.set{{name.pascal}}({{>attr_parse_expr}});
+            {{/is_required}}{{>attr_store}}{{>attr_parse_expr}});
         }
 {{/merged_attributes}}
 {{#has_merged_attributes}}
@@ -32,7 +32,7 @@
     {
 {{#import_default}}
         // Configured import repair: inject the default.
-        out.set{{name.pascal}}({{>attr_default_expr}});
+        {{>attr_store}}{{>attr_default_expr}});
         reportAttributeDefaulted(context, in, {{name.wire_q}}, {{import_default_q}});
 {{/import_default}}
 {{^import_default}}

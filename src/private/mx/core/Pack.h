@@ -60,6 +60,9 @@
 // a few function pointers. The templates at the end of this file connect that to
 // the real types, and the getters and setters of an element class call them.
 //
+// A parser does not use the setters. It gathers the members of an element and
+// builds the block in one step, which PackStage.h explains.
+//
 // Rules that the functions keep
 // -----------------------------
 // - A bit of the mask is set when its member exists in the block. A member is
@@ -690,6 +693,14 @@ bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layou
 /// std::bad_alloc, and then the element has not changed.
 void packTrim(PackHandle &handle, const PackLayout &layout);
 
+class PackStage;
+
+/// Moves the members that `stage` has gathered to a new block in `to`, which must be
+/// empty. The block is inline if it can be, and otherwise exact. After that the stage
+/// is empty and can be used again. Throws std::bad_alloc, and then nothing has
+/// changed. `layout` is the one that the stage was made with.
+void packBuild(PackHandle &to, const PackLayout &layout, PackStage &stage);
+
 // --- The base of an element class -------------------------------------------
 
 /// Copies, moves, compares and destroys an element. An element class derives
@@ -746,6 +757,13 @@ template <const PackLayout &Layout> class Packed
     void packTrimForParent()
     {
         packTrim(m_handle, Layout);
+    }
+
+    /// Gives this element, which must be empty, the members that its parser has
+    /// gathered.
+    void packBuild(PackStage &stage)
+    {
+        core::packBuild(m_handle, Layout, stage);
     }
 
   protected:

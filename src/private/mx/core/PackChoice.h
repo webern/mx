@@ -54,6 +54,9 @@ namespace mx::core
 /// The size of the slot. A handle fits exactly.
 inline constexpr std::size_t kPackSlotBytes = kPackHandleBytes;
 
+/// The bit of the one member that a box has.
+inline constexpr unsigned kPackBoxBit = 1;
+
 template <typename T> inline constexpr PackField kPackBoxFields[] = {packRequiredValue<T>()};
 template <typename T> inline constexpr PackLayout kPackBoxLayout = packLayout(kPackBoxFields<T>);
 
@@ -66,13 +69,13 @@ template <typename T> class PackBox final : public Packed<kPackBoxLayout<T>>
 
     explicit PackBox(T &&value)
     {
-        packSetRequired<T>(this->handle(), kPackBoxLayout<T>, 1, std::move(value));
+        packSetRequired<T>(this->handle(), kPackBoxLayout<T>, kPackBoxBit, std::move(value));
         this->packTrimForParent();
     }
 
     const T &value() const noexcept MX_LIFETIMEBOUND
     {
-        return packRequired<T>(this->handle(), kPackBoxLayout<T>, 1);
+        return packRequired<T>(this->handle(), kPackBoxLayout<T>, kPackBoxBit);
     }
 };
 
@@ -87,13 +90,13 @@ template <typename T> class PackListBox final : public Packed<kPackListBoxLayout
 
     explicit PackListBox(std::vector<T> &&items)
     {
-        packSetList<T>(this->handle(), kPackListBoxLayout<T>, 1, std::move(items));
+        packSetList<T>(this->handle(), kPackListBoxLayout<T>, kPackBoxBit, std::move(items));
         this->packTrimForParent();
     }
 
     std::span<const T> items() const noexcept MX_LIFETIMEBOUND
     {
-        return packSpan<T>(this->handle(), kPackListBoxLayout<T>, 1);
+        return packSpan<T>(this->handle(), kPackListBoxLayout<T>, kPackBoxBit);
     }
 };
 
@@ -110,13 +113,13 @@ template <typename T> class PackRequiredListBox final : public Packed<kPackRequi
 
     explicit PackRequiredListBox(OneOrMore<T> &&items)
     {
-        packSetRequiredList<T>(this->handle(), kPackRequiredListBoxLayout<T>, 1, std::move(items));
+        packSetRequiredList<T>(this->handle(), kPackRequiredListBoxLayout<T>, kPackBoxBit, std::move(items));
         this->packTrimForParent();
     }
 
     std::span<const T> items() const noexcept MX_LIFETIMEBOUND
     {
-        return packRequiredSpan<T>(this->handle(), kPackRequiredListBoxLayout<T>, 1);
+        return packRequiredSpan<T>(this->handle(), kPackRequiredListBoxLayout<T>, kPackBoxBit);
     }
 };
 

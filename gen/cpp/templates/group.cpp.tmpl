@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -18,8 +19,10 @@ namespace {{vars.namespace}}
 {{>fields_impl}}
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
-    {{ident}} out;
+    PackStage stage{in.scratch(), k{{ident}}Layout};
 {{>fields_parse}}
+    {{ident}} out;
+    out.packBuild(stage);
     return out;
 }
 

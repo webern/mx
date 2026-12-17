@@ -2,8 +2,9 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Tests for the storage of elements (mx/core/Pack.h). The element classes here
-// are written by hand, in the way that the code generator would write them.
+// Tests for the storage of elements (mx/core/Pack.h and mx/core/PackStage.h). The
+// element classes here are written by hand, in the way that the code generator
+// would write them.
 //
 // The memory of a block is managed by hand, so many mistakes would not show up
 // in what a getter returns. Three things help to find them. The test types count
@@ -19,6 +20,7 @@
 #include "mx/core/Decimal.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
+#include "mx/core/PackStage.h"
 
 #include <algorithm>
 #include <array>
@@ -1716,6 +1718,302 @@ TEST(RandomChangesMatchOrdinaryMembers, Pack)
     CHECK(leaked == 0);
 }
 
+// --- Building in one step ----------------------------------------------------
+
+// Puts the members of a leaf in a stage, not in the order of their bits.
+PackTestLeaf packTestStage(PackScratch &scratch, const PackTestLeafShadow &shadow)
+{
+    PackStage stage{scratch, kPackTestLeafLayout};
+    stage.setRequired<Decimal>(PackTestLeaf::marginBit, Decimal::parse(shadow.margin));
+    if (shadow.wide)
+    {
+        stage.set<double>(PackTestLeaf::wideBit, double{*shadow.wide});
+    }
+    if (shadow.mark)
+    {
+        stage.setFlag(PackTestLeaf::markBit);
+    }
+    if (shadow.number)
+    {
+        stage.set<std::int32_t>(PackTestLeaf::numberBit, std::int32_t{*shadow.number});
+    }
+    if (shadow.letter)
+    {
+        stage.set<char>(PackTestLeaf::letterBit, char{*shadow.letter});
+    }
+    PackTestLeaf leaf;
+    leaf.packBuild(stage);
+    return leaf;
+}
+
+// Gathers the members in an order that depends on `seed`. The items of the two lists
+// take turns, so that a list is in several parts.
+void packTestStage(PackStage &stage, PackScratch &scratch, const PackTestShadow &shadow, unsigned seed)
+{
+    std::vector<unsigned> order;
+    for (unsigned bit = PackTestElement::countBit; bit <= PackTestElement::textsBit; ++bit)
+    {
+        const std::size_t items = bit == PackTestElement::leavesBit  ? shadow.leaves.size()
+                                  : bit == PackTestElement::textsBit ? shadow.texts.size()
+                                                                     : 1;
+        order.insert(order.end(), items, bit);
+    }
+    std::mt19937 random{seed};
+    for (std::size_t i = order.size(); i > 1; --i)
+    {
+        std::swap(order[i - 1], order[random() % i]);
+    }
+
+    std::size_t leaves = 0;
+    std::size_t texts = 0;
+    for (const unsigned bit : order)
+    {
+        switch (bit)
+        {
+        case PackTestElement::countBit:
+            stage.setRequired<std::int32_t>(bit, std::int32_t{shadow.count});
+            break;
+        case PackTestElement::textBit:
+            if (shadow.text)
+            {
+                stage.set<PackTestCounted>(bit, PackTestCounted{*shadow.text});
+            }
+            break;
+        case PackTestElement::childBit:
+            if (shadow.child)
+            {
+                stage.set<PackTestLeaf>(bit, packTestStage(scratch, *shadow.child));
+            }
+            break;
+        case PackTestElement::neededBit:
+            stage.setRequired<PackTestLeaf>(bit, packTestStage(scratch, shadow.needed));
+            break;
+        case PackTestElement::chordBit:
+            if (shadow.chord)
+            {
+                stage.setFlag(bit);
+            }
+            break;
+        case PackTestElement::ownerBit:
+            if (shadow.owner)
+            {
+                stage.set<PackTestOwner>(bit, PackTestOwner{*shadow.owner});
+            }
+            break;
+        case PackTestElement::weightBit:
+            if (shadow.weight)
+            {
+                stage.set<std::int16_t>(bit, std::int16_t{*shadow.weight});
+            }
+            break;
+        case PackTestElement::kindBit:
+        case PackTestElement::kindHighBit:
+            if ((shadow.kind >> (bit - PackTestElement::kindBit) & 1) != 0)
+            {
+                stage.setFlag(bit);
+            }
+            break;
+        case PackTestElement::marginBit:
+            stage.setRequired<Decimal>(bit, Decimal::parse(shadow.margin));
+            break;
+        case PackTestElement::leavesBit:
+            stage.add<PackTestLeaf>(bit, packTestStage(scratch, shadow.leaves[leaves++]));
+            break;
+        default:
+            stage.add<PackTestCounted>(bit, PackTestCounted{shadow.texts[texts++]});
+            break;
+        }
+    }
+}
+
+PackTestElement packTestStage(PackScratch &scratch, const PackTestShadow &shadow, unsigned seed)
+{
+    PackStage stage{scratch, kPackTestElementLayout};
+    packTestStage(stage, scratch, shadow, seed);
+    PackTestElement element;
+    element.packBuild(stage);
+    return element;
+}
+
+// Two lists that need several chunks of the scratch.
+PackTestShadow packTestLongShadow()
+{
+    PackTestShadow shadow;
+    shadow.count = 3;
+    shadow.text = 4;
+    for (int i = 0; i < 1500; ++i)
+    {
+        shadow.leaves.push_back({'x', i, std::nullopt, false, "0"});
+        shadow.texts.push_back(i);
+    }
+    shadow.leaves[700].wide = 0.5;
+    return shadow;
+}
+
+TEST(StagedElementIsBuiltOnceAndExact, Pack)
+{
+    PackScratch scratch;
+    PackStage stage{scratch, kPackTestElementLayout};
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestLeaf('a'));
+    stage.set<PackTestOwner>(PackTestElement::ownerBit, PackTestOwner{3});
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestLeaf('b'));
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestLeaf('c'));
+    stage.setRequired<std::int32_t>(PackTestElement::countBit, 2);
+
+    PackTestElement element;
+    const std::int64_t allocations = packTestAllocations([&] { element.packBuild(stage); });
+    CHECK(allocations == 1);
+    CHECK(packTestIsExact(element, kPackTestElementLayoutValue));
+
+    PackTestElement expected;
+    expected.setCount(2);
+    expected.setOwner(PackTestOwner{3});
+    expected.setLeaves({packTestLeaf('a'), packTestLeaf('b'), packTestLeaf('c')});
+    CHECK(element == expected);
+
+    // The stage is empty now, and can be used for another element.
+    PackTestElement empty;
+    empty.packBuild(stage);
+    CHECK(empty.handle().isEmpty());
+    stage.setFlag(PackTestElement::chordBit);
+    empty.packBuild(stage);
+    CHECK(empty.chord());
+    CHECK(empty.handle().isInline());
+}
+
+TEST(SmallStagedElementDoesNotAllocate, Pack)
+{
+    PackScratch scratch;
+    const std::int64_t allocations = packTestAllocations([&scratch] {
+        const PackTestLeaf leaf = packTestStage(scratch, {'a', 7, std::nullopt, true, "0"});
+        CHECK(leaf.handle().isInline());
+        CHECK(leaf.letter() == 'a');
+        CHECK(leaf.number() == 7);
+        CHECK(leaf.mark());
+        // The required decimal has its default value, so it is not stored.
+        CHECK(!packHas(leaf.handle(), kPackTestLeafLayoutValue, PackTestLeaf::marginBit));
+    });
+    CHECK(allocations == 0);
+    CHECK(packTestStage(scratch, {std::nullopt, std::nullopt, std::nullopt, false, "0.00"}).margin().toString() ==
+          "0.00");
+}
+
+// The parsers do this when a document has the same attribute twice.
+TEST(LastOfTwoStagedValuesCounts, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    PackScratch scratch;
+    {
+        PackStage stage{scratch, kPackTestElementLayout};
+        stage.setRequired<std::int32_t>(PackTestElement::countBit, 5);
+        stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{8});
+        stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{2});
+        // This is the default value, which is usually left out.
+        stage.setRequired<std::int32_t>(PackTestElement::countBit, 0);
+        PackTestElement element;
+        element.packBuild(stage);
+        CHECK(element.count() == 0);
+        CHECK(element.text()->value() == 2);
+        CHECK(element.texts().size() == 1);
+    }
+    CHECK(PackTestCounted::alive == alive);
+}
+
+TEST(StagedListWithALimit, Pack)
+{
+    PackScratch scratch;
+    PackStage stage{scratch, kPackTestElementLayout};
+    CHECK(stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestLeaf('a')));
+    stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{1});
+    CHECK(stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestLeaf('b')));
+    CHECK(!stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestLeaf('c')));
+    PackTestElement element;
+    element.packBuild(stage);
+    CHECK(element.leaves().size() == 2);
+    CHECK(element.leaves()[1].letter() == 'b');
+}
+
+TEST(StagedListsThatNeedSeveralChunks, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = gPackTestLive;
+    bool good = true;
+    {
+        const PackTestShadow shadow = packTestLongShadow();
+        const PackTestElement expected = packTestBuild(shadow);
+        PackScratch scratch;
+        good = packTestStage(scratch, shadow, 1) == expected;
+        // The chunks are used again. Now there is another element in front, so
+        // the members are at other places.
+        PackStage outer{scratch, kPackTestElementLayout};
+        outer.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        good = good && packTestStage(scratch, shadow, 2) == expected;
+        outer.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{2});
+        PackTestElement element;
+        element.packBuild(outer);
+        good = good && element.text()->value() == 1 && element.texts()[0].value() == 2;
+    }
+    CHECK(good);
+    const std::int64_t leaked = gPackTestLive - live;
+    CHECK(leaked == 0);
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(PackTestCounted::misplaced == 0);
+}
+
+// This is what happens when a document has an error in the middle.
+TEST(StageThatIsNotBuiltDestroysItsMembers, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    PackScratch scratch;
+    const std::int64_t live = gPackTestLive;
+    {
+        PackStage outer{scratch, kPackTestElementLayout};
+        outer.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        outer.set<PackTestLeaf>(PackTestElement::childBit,
+                                packTestStage(scratch, {std::nullopt, std::nullopt, 0.5, false, "0"}));
+        PackStage inner{scratch, kPackTestElementLayout};
+        inner.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{2});
+        inner.set<PackTestOwner>(PackTestElement::ownerBit, PackTestOwner{3});
+        inner.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{4});
+    }
+    const std::int64_t leaked = gPackTestLive - live;
+    CHECK(leaked == 0);
+    CHECK(PackTestCounted::alive == alive);
+    // The scratch is as good as new.
+    CHECK(packTestStage(scratch, {'a', 1, 0.5, true, "2"}) ==
+          packTestBuild(PackTestLeafShadow{'a', 1, 0.5, true, "2"}));
+}
+
+TEST(RandomStagesMatchOrdinaryMembers, Pack)
+{
+    constexpr unsigned seeds = 400;
+    std::string failure;
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = gPackTestLive;
+    {
+        PackScratch scratch;
+        for (unsigned seed = 0; seed < seeds && failure.empty(); ++seed)
+        {
+            PackTestMutator mutator{seed};
+            for (unsigned step = 0; step < seed % 60; ++step)
+            {
+                mutator.change();
+            }
+            const PackTestElement staged = packTestStage(scratch, mutator.shadow, seed);
+            if (!packTestMatches(staged, mutator.shadow) || staged != packTestBuild(mutator.shadow) ||
+                PackTestCounted::misplaced != 0)
+            {
+                failure = "seed " + std::to_string(seed);
+            }
+        }
+    }
+    const std::int64_t leaked = gPackTestLive - live;
+    CHECK(failure == "");
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(leaked == 0);
+}
+
 // --- Failing allocations ----------------------------------------------------
 
 TEST(FailedCopyLeavesNothingBehind, Pack)
@@ -1846,6 +2144,56 @@ TEST(FailedTrimDoesNotChangeTheElement, Pack)
     element.packTrimForParent();
     CHECK(element.handle().block() != block);
     CHECK(element == copy);
+}
+
+// The first chunk of the scratch, the second one, and the block.
+TEST(FailedStageLeavesNothingBehind, Pack)
+{
+    const std::vector<int> texts(600, 9);
+    PackTestElement expected;
+    expected.setText(PackTestCounted{1});
+    expected.setTexts(packTestBuild(texts));
+    const int allocations = packTestFailEach(
+        PackTestElement{}, expected,
+        [&texts] {
+            std::vector<PackTestCounted> items = packTestBuild(texts);
+            items.emplace_back(1);
+            return items;
+        },
+        [](PackTestElement &element, std::vector<PackTestCounted> &argument) {
+            PackScratch scratch;
+            PackStage stage{scratch, kPackTestElementLayout};
+            for (std::size_t i = 0; i + 1 < argument.size(); ++i)
+            {
+                stage.add<PackTestCounted>(PackTestElement::textsBit, std::move(argument[i]));
+            }
+            stage.set<PackTestCounted>(PackTestElement::textBit, std::move(argument.back()));
+            element.packBuild(stage);
+        });
+    CHECK(allocations == 3);
+}
+
+TEST(FailedBuildKeepsTheStage, Pack)
+{
+    PackScratch scratch;
+    PackStage stage{scratch, kPackTestElementLayout};
+    stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+    PackTestElement element;
+    bool failed = false;
+    gPackTestFailAfter = 0;
+    try
+    {
+        element.packBuild(stage);
+    }
+    catch (const std::bad_alloc &)
+    {
+        failed = true;
+    }
+    gPackTestFailAfter = -1;
+    CHECK(failed);
+    CHECK(element.handle().isEmpty());
+    element.packBuild(stage);
+    CHECK(element.text()->value() == 1);
 }
 
 // A list that cannot exist is refused before anything is allocated or changed.

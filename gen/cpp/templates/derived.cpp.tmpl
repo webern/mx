@@ -27,6 +27,8 @@ void {{ident}}::packTrimForParent()
     {{ident}} out;
 {{>attributes_parse}}
     parse{{base.ident}}Content(out, in, context);
+    // The setters can leave room to grow, which a finished element does not need.
+    out.packTrimForParent();
     return out;
 }
 

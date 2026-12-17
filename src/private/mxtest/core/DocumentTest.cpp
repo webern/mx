@@ -154,6 +154,20 @@ TEST(RejectsUnknownAttribute, Document)
     CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[1]"}, e.path);
 }
 
+// This is not well-formed XML, but the reader lets it through.
+TEST(LastOfTwoAttributesWithTheSameNameCounts, Document)
+{
+    const auto result = parseString("<score-partwise><part-list><score-part id=\"P1\"><part-name>M</part-name>"
+                                    "</score-part></part-list><part id=\"P2\" id=\"P1\">"
+                                    "<measure number=\"1\" width=\"5\" width=\"6\"></measure></part></score-partwise>",
+                                    ParseContext{});
+    CHECK(result.ok());
+    std::ostringstream out;
+    CHECK(serialize(result.value(), out));
+    CHECK(out.str().find("<part id=\"P1\">") != std::string::npos);
+    CHECK(out.str().find("<measure number=\"1\" width=\"6\"") != std::string::npos);
+}
+
 TEST(RejectsMissingRequiredChild, Document)
 {
     // part-list requires score-part.
