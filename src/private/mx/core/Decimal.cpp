@@ -47,12 +47,14 @@ int decimalPlainFractionDigits(std::string_view text) noexcept
             ++i;
         }
         fracDigits = i - fracBegin;
-        if (i != text.size() || fracDigits == 0 || fracDigits > 8 || text.back() == '0')
+        if (i != text.size() || fracDigits == 0 || fracDigits > 8)
         {
             return -1;
         }
     }
-    // Significant digits are everything after the leading zeros.
+    // Significant digits are everything after the leading zeros. Zeros at the
+    // end count too, because decimalFormatPlain has to hold them in its scaled
+    // integer.
     std::size_t significant = 0;
     bool seenNonZero = false;
     for (std::size_t k = intBegin; k < text.size(); ++k)

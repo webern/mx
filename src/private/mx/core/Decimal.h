@@ -26,10 +26,9 @@ namespace mx::core
 /// presentation, not identity.
 ///
 /// Documents hold many decimals, so a Decimal is kept small. When the input
-/// spelling is the plain form of the number ("12.5", "-80"), it remembers
-/// only how many digits follow the point and writes the number back with
-/// that many. Other spellings, such as "1.50" or "+3", are kept as text on
-/// the heap.
+/// spelling is a plain one ("12.5", "-80", "-40.00"), it remembers only how
+/// many digits follow the point and writes the number back with that many.
+/// Other spellings, such as "+3" or ".5", are kept as text on the heap.
 class Decimal
 {
   public:
@@ -69,11 +68,13 @@ class Decimal
     /// Lenient parse: garbage yields 0 (import leniency).
     static Decimal parse(std::string_view text);
 
-    /// True when `text` is the plain form of its number: an optional minus,
-    /// no leading zeros, at most 8 digits after the point and none of them
-    /// trailing zeros, at most 15 significant digits, and not "-0". Such a
-    /// spelling is not stored; it is written back from the number. It may say
-    /// false for some spellings that could be; that only costs memory.
+    /// True when `text` is a plain spelling, which the number and the count of
+    /// digits after the point are enough to write back: an optional minus, at
+    /// least one digit before the point and no leading zeros ("0.5" is plain),
+    /// at most 8 digits after the point, at most 15 significant digits, and
+    /// not a negative zero. Zeros at the end of the fraction are allowed, and
+    /// they count as significant digits. Such a spelling is not stored. It may
+    /// say false for some spellings that could be; that only costs memory.
     static bool isFormattedSpelling(std::string_view text) noexcept;
 
     bool operator==(const Decimal &other) const noexcept
