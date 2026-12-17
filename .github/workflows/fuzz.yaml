@@ -1,0 +1,82 @@
+name: Fuzz the XML reader
+
+# Looks for a document that mx's own XML reader gets wrong (src/private/mxfuzz),
+# and reports it as an issue. docs/ai/design/xml-backend.md says how to read and
+# replay a failure. Runs by itself every third night and from the "Run workflow"
+# button, not on pull requests.
+on:
+  schedule:
+    # 03:23 UTC on the 2nd, 5th, 8th and so on until the 29th. After that it can
+    # be four nights to the next run, because each month starts over. GitHub
+    # starts jobs late when many are due, which happens most at a full hour.
+    - cron: '23 3 2-29/3 * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How many minutes to fuzz
+        type: number
+        default: 15
+
+# Two runs at the same time could both open an issue.
+concurrency: fuzz
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    # Usually 20 minutes. When a mistake breaks many documents, the fuzzer spends
+    # longer on starting again after each, and on sorting the failures.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # The documents that earlier runs found useful. A cache cannot be changed,
+      # so each run saves a new one and starts from the newest. GitHub may delete
+      # them at any time, and then a run starts from the small files in data/.
+      - uses: actions/cache/restore@v4
+        with:
+          path: build/fuzz/working
+          key: fuzz-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fuzz-
+
+      # Fails when there is a failing document, and when the build does.
+      - name: Fuzz
+        env:
+          MINUTES: ${{ inputs.minutes || 15 }}
+        run: make fuzz FUZZ_SECONDS=$((MINUTES * 60))
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: build/fuzz/working
+          key: fuzz-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: failure()
+        with:
+          name: fuzz-failures
+          path: build/fuzz/failures
+          if-no-files-found: ignore
+          retention-days: 90
+
+      # Only when there is a failing document. Anything else that goes wrong is
+      # not a mistake in the reader, and GitHub's email about the failed job has
+      # to do. On a branch the text is in the job summary, and nothing is posted.
+      - name: Report
+        if: failure() && steps.upload.outputs.artifact-url
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+          DOWNLOAD_URL: ${{ steps.upload.outputs.artifact-url }}
+          POST: ${{ github.ref == 'refs/heads/main' && '--post' || '' }}
+        run: |
+          python3 -I scripts/fuzz_report.py report build/fuzz/failures --commit "$GITHUB_SHA" \
+            --job-url "$JOB_URL" --download-url "$DOWNLOAD_URL" $POST | tee -a "$GITHUB_STEP_SUMMARY"

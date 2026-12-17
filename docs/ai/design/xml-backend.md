@@ -203,8 +203,33 @@ it.
 | `XmlWriterParityTest.cpp` | that `TextWriter`, `TreeWriter` and `mxpugi` write the same bytes |
 | `XmlReadTest.cpp` | reading raw bytes through `mx::api`: encodings, unusual text and broken XML |
 | the core round trip (corert) | every file of the corpus, and a few from their bytes on disk |
+| the fuzzer (`src/private/mxfuzz/`) | the same as `XmlReaderParityTest.cpp`, on documents that it makes up |
 
 The two parity tests show any difference that a new pugixml brings.
+
+### The fuzzer
+
+The parity test has the same documents every time. The fuzzer looks for others that `TextReader`
+gets wrong. libFuzzer, which comes with Clang, changes documents at random and goes on from the ones
+that reach new code. Address and undefined behavior sanitizers stop the program when the reader
+leaves its memory, for example.
+
+The workflow `.github/workflows/fuzz.yaml` does this for 15 minutes every third night, and from its
+"Run workflow" button. It does not run on pull requests. It opens an issue for a failing document, or
+comments on the one that is open. The text has the document in it, and the command that reads it
+again:
+
+```
+make fuzz-replay FILE=failing-input
+```
+
+That works with any GCC or Clang, also Apple's. `make fuzz` is the search, and needs a Clang with
+libFuzzer. After a fix, add the document to `XmlReaderParityTest.cpp`, so that every pull request
+checks it, and close the issue. If the two are meant to differ, change the comparison, which both use:
+`src/private/mxtest/xmlread/XmlReaderParity.h`.
+
+Failures of one kind count as the same one, and the kinds are broad. A second mistake of the same
+kind is reported by the first run after the issue was closed.
 
 ### Gates
 
