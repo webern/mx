@@ -25,37 +25,43 @@ namespace mx::core
 /// MX_API_EQUALITY_EPSILON = 1e-8). Comparison is numeric: the text face is
 /// presentation, not identity.
 ///
-/// Documents hold many decimals, so a Decimal is kept small. When the input
-/// spelling is a plain one ("12.5", "-80", "-40.00"), it remembers only how
-/// many digits follow the point and writes the number back with that many.
-/// Other spellings, such as "+3" or ".5", are kept as text on the heap.
+/// Documents hold many decimals, so a Decimal is one 64-bit word. Most numbers
+/// fit in the word as digits: 12.50 is the integer 1250 with two digits after
+/// the point. This is called the digit form, and it is enough to give back
+/// both the number and its spelling. Anything else goes in a block on the
+/// heap: a spelling such as "+3" or "1e2", or a number that was computed and
+/// has no short spelling, such as one third.
 class Decimal
 {
   public:
     Decimal() = default;
 
-    explicit Decimal(double value) : m_value{value}
-    {
-    }
+    /// Allocates when the value does not fit the digit form, as setValue does.
+    explicit Decimal(double value);
 
     Decimal(const Decimal &other);
     Decimal &operator=(const Decimal &other);
-    Decimal(Decimal &&other) noexcept;
-    Decimal &operator=(Decimal &&other) noexcept;
-    ~Decimal();
 
-    double value() const noexcept
+    /// Moving leaves `other` as the number 0.
+    Decimal(Decimal &&other) noexcept : m_word{other.m_word}
     {
-        return m_value;
+        other.m_word = 0;
     }
+
+    Decimal &operator=(Decimal &&other) noexcept;
+
+    ~Decimal()
+    {
+        replaceWord(0);
+    }
+
+    /// The number, with every bit as it was set, or as strtod reads the text
+    /// that was parsed.
+    double value() const noexcept;
 
     /// Numeric mutation drops any preserved text face: the value changed,
     /// so the old spelling no longer describes it.
-    void setValue(double value)
-    {
-        m_value = value;
-        clearSpelling();
-    }
+    void setValue(double value);
 
     /// The wire spelling: the preserved text face when one exists, else the
     /// shortest fixed-notation round-trip of the numeric face.
@@ -68,18 +74,16 @@ class Decimal
     /// Lenient parse: garbage yields 0 (import leniency).
     static Decimal parse(std::string_view text);
 
-    /// True when `text` is a plain spelling, which the number and the count of
-    /// digits after the point are enough to write back: an optional minus, at
-    /// least one digit before the point and no leading zeros ("0.5" is plain),
-    /// at most 8 digits after the point, at most 15 significant digits, and
-    /// not a negative zero. Zeros at the end of the fraction are allowed, and
-    /// they count as significant digits. Such a spelling is not stored. It may
-    /// say false for some spellings that could be; that only costs memory.
+    /// True when the digit form can hold `text`, so that parsing it does not
+    /// allocate: an optional minus, at least one digit before the point and no
+    /// leading zeros ("0.5" is fine), at most 8 digits after the point, and at
+    /// most 15 significant digits. Zeros at the end of the fraction count as
+    /// significant digits.
     static bool isFormattedSpelling(std::string_view text) noexcept;
 
     bool operator==(const Decimal &other) const noexcept
     {
-        return m_value == other.m_value;
+        return value() == other.value();
     }
 
     bool operator!=(const Decimal &other) const noexcept
@@ -88,19 +92,35 @@ class Decimal
     }
 
   private:
-    void clearSpelling() noexcept;
+    // What the heap block holds. Decimal.cpp defines it.
+    struct Stored;
 
-    double m_value{0.0};
-    // What toString needs besides m_value, in one word:
-    // - 0: nothing; format the number with formatDouble.
-    // - odd: a plain spelling; the digit count after the point is m_spelling >> 1.
-    // - other: a pointer to a heap std::string holding the input spelling.
-    // A std::string is at least 4-byte aligned, so a pointer is never odd.
-    std::uintptr_t m_spelling{0};
+    // Makes a heap block and returns its address as a word.
+    static std::uint64_t allocateWord(double value, std::string_view spelling);
+
+    // Frees the heap block, if there is one, and takes `word` instead.
+    void replaceWord(std::uint64_t word) noexcept;
+
+    bool isOnHeap() const noexcept
+    {
+        return m_word != 0 && (m_word & 1) == 0;
+    }
+
+    // Only when isOnHeap.
+    Stored *stored() const noexcept;
+
+    // One of three things:
+    // - 0: the number 0, which is written "0".
+    // - odd: the digit form. Decimal.cpp explains its bits.
+    // - any other: the address of a Stored. Its alignment makes the address an
+    //   even number, which is how it is told apart from the digit form.
+    std::uint64_t m_word{0};
 };
 
-/// A Decimal holds at most a pointer to a string on the heap, and no pointer
-/// into itself, so its bytes can be moved.
+static_assert(sizeof(Decimal) == 8);
+
+/// A Decimal holds digits or a pointer to the heap, and no pointer into
+/// itself, so its bytes can be moved.
 template <> inline constexpr bool kAttributeRelocatable<Decimal> = true;
 
 } // namespace mx::core

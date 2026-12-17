@@ -36,9 +36,8 @@ namespace mx::core
 {
 
 // Most attributes are decimals or types made of one, so it matters that a
-// Decimal does not need an allocation of its own. Its size varies with the
-// platform; it only has to fit. kAttributeInPlace is in AttributeSlots.h.
-static_assert(sizeof(double) == 8);
+// Decimal is stored in its slot and does not need an allocation of its own.
+// kAttributeInPlace is in AttributeSlots.h.
 static_assert(kAttributeInPlace<Decimal>);
 
 // C++ note: reinterpret_cast. slot.bytes is an array of std::byte, and the
