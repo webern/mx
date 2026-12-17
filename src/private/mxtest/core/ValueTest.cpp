@@ -237,6 +237,7 @@ TEST(DecimalFromDoubleKeepsEveryBit, Values)
                                      12.5,
                                      0.1,
                                      -0.07,
+                                     0.29, // 0.29 * 100 is a little less than 29
                                      0.00000001,
                                      0.000000001,
                                      1.0 / 3.0,
@@ -268,6 +269,12 @@ TEST(DecimalFromDoubleKeepsEveryBit, Values)
     CHECK(Decimal::parse("-0") == Decimal{});
 }
 
+TEST(DecimalKeepsTextWithoutTheSpaceAroundIt, Values)
+{
+    CHECK_EQUAL("1.50", Decimal::parse(" 1.50\n").toString());
+    CHECK_EQUAL("+3", Decimal::parse(" +3\n").toString());
+}
+
 TEST(DecimalDigitFormHasTheValueOfStrtod, Values)
 {
     for (const char *text :
@@ -286,6 +293,8 @@ TEST(DecimalCopiesAndMovesInEveryState, Values)
     // Zero, the digit form, kept text, and a number without text that does not
     // fit the digit form.
     const std::vector<Decimal> states{Decimal{}, Decimal::parse("-1.50"), Decimal::parse("+2.5"), Decimal{1.0 / 3.0}};
+    // The vector holds copies, so a copy that loses the text would lose it here.
+    CHECK_EQUAL("+2.5", states.at(2).toString());
     const auto same = [](const Decimal &a, const Decimal &b) {
         return a.toString() == b.toString() && decimalTestBits(a.value()) == decimalTestBits(b.value());
     };
