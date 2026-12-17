@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/FontFamily.h"
@@ -30,8 +31,8 @@ class LyricFont final
   public:
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
-    void setName(std::optional<std::string> value);
+    OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
+    void setName(std::optional<CompactString> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
     OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;

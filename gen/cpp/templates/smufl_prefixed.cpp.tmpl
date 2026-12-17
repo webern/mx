@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace {{vars.namespace}}
 {
@@ -27,13 +26,13 @@ bool isNameChar{{ident}}(char c) noexcept
     repair();
 }
 
-{{ident}}::{{ident}}(std::string suffix) : m_suffix{std::move(suffix)}
+{{ident}}::{{ident}}(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
 {{#multi_prefix}}
-{{ident}}::{{ident}}(Prefix prefix, std::string suffix) : m_prefix{prefix}, m_suffix{std::move(suffix)}
+{{ident}}::{{ident}}(Prefix prefix, std::string_view suffix) : m_prefix{prefix}, m_suffix{suffix}
 {
     repair();
 }
@@ -48,9 +47,9 @@ void {{ident}}::setPrefix(Prefix value) noexcept
 }
 
 {{/multi_prefix}}
-void {{ident}}::setSuffix(std::string value)
+void {{ident}}::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
@@ -63,8 +62,8 @@ void {{ident}}::repair()
     }
 {{/multi_prefix}}
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameChar{{ident}}(c))
         {
@@ -77,7 +76,7 @@ void {{ident}}::repair()
         cleaned = "X";
     }
 {{/suffix_required}}
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string {{ident}}::toString() const
@@ -88,7 +87,7 @@ std::string {{ident}}::toString() const
 {{^multi_prefix}}
     std::string out{k{{ident}}Prefix[0]};
 {{/multi_prefix}}
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -122,10 +121,10 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
             continue;
         }
 {{#multi_prefix}}
-        out = {{ident}}{static_cast<Prefix>(i), std::string{suffix}};
+        out = {{ident}}{static_cast<Prefix>(i), suffix};
 {{/multi_prefix}}
 {{^multi_prefix}}
-        out = {{ident}}{std::string{suffix}};
+        out = {{ident}}{suffix};
 {{/multi_prefix}}
         return true;
     }
@@ -140,7 +139,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return {{ident}}{std::string{text}};
+    return {{ident}}{text};
 }
 
 {{ident}} {{ident}}::parse(std::string_view text, ValueParseOutcome &outcome)

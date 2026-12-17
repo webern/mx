@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -50,13 +51,14 @@ class PlacementText final
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const PlacementText &other) const = default;
 
   private:
     AttributeSet<PlacementTextAttr, &attributeOpsPlacementText> m_attributes;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

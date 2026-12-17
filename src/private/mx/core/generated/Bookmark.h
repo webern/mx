@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PositiveInteger.h"
@@ -27,8 +28,8 @@ class Bookmark final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
-    void setName(std::optional<std::string> value);
+    OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
+    void setName(std::optional<CompactString> value);
     OptRef<NameToken> element() const noexcept MX_LIFETIMEBOUND;
     void setElement(std::optional<NameToken> value);
     OptRef<PositiveInteger> position() const noexcept MX_LIFETIMEBOUND;

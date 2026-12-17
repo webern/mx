@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace mx::core
 {
@@ -25,35 +24,35 @@ SmuflSegnoGlyphName::SmuflSegnoGlyphName()
     repair();
 }
 
-SmuflSegnoGlyphName::SmuflSegnoGlyphName(std::string suffix) : m_suffix{std::move(suffix)}
+SmuflSegnoGlyphName::SmuflSegnoGlyphName(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
-void SmuflSegnoGlyphName::setSuffix(std::string value)
+void SmuflSegnoGlyphName::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
 void SmuflSegnoGlyphName::repair()
 {
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameCharSmuflSegnoGlyphName(c))
         {
             cleaned.push_back(c);
         }
     }
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string SmuflSegnoGlyphName::toString() const
 {
     std::string out{kSmuflSegnoGlyphNamePrefix[0]};
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -80,7 +79,7 @@ bool SmuflSegnoGlyphName::tryParse(std::string_view text, SmuflSegnoGlyphName &o
         {
             continue;
         }
-        out = SmuflSegnoGlyphName{std::string{suffix}};
+        out = SmuflSegnoGlyphName{suffix};
         return true;
     }
     return false;
@@ -94,7 +93,7 @@ SmuflSegnoGlyphName SmuflSegnoGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return SmuflSegnoGlyphName{std::string{text}};
+    return SmuflSegnoGlyphName{text};
 }
 
 SmuflSegnoGlyphName SmuflSegnoGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

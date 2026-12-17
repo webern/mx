@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &TypedText::type() const noexcept
+const std::optional<CompactString> &TypedText::type() const noexcept
 {
     return m_type;
 }
 
-void TypedText::setType(std::optional<std::string> value)
+void TypedText::setType(std::optional<CompactString> value)
 {
     m_type = std::move(value);
 }
 
-const std::string &TypedText::value() const noexcept
+std::string_view TypedText::value() const noexcept
 {
     return m_value;
 }
 
-void TypedText::setValue(std::string value)
+void TypedText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -44,7 +44,7 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(std::string{a.value});
+            out.setType(a.value);
         }
         else
         {
@@ -57,7 +57,7 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
 
 void parseTypedTextContent(TypedText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

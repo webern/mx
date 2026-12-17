@@ -218,12 +218,12 @@ void OtherNotation::setID(std::optional<Token> value)
     m_attributes.set(OtherNotationAttr::id, std::move(value));
 }
 
-const std::string &OtherNotation::value() const noexcept
+std::string_view OtherNotation::value() const noexcept
 {
     return m_value;
 }
 
-void OtherNotation::setValue(std::string value)
+void OtherNotation::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -314,7 +314,7 @@ OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context)
 
 void parseOtherNotationContent(OtherNotation &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

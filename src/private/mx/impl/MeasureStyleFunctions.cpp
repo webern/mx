@@ -112,8 +112,9 @@ void readMeasureStyleSlashGroup(const core::BoxedOptional<core::SlashGroup> &gro
         outChoice.beatDots = static_cast<int>(group->group()->slashDot().size());
     }
 
-    for (const auto &name : group->exceptVoice())
+    for (const auto &exceptVoice : group->exceptVoice())
     {
+        const std::string name{exceptVoice};
         const auto match = std::find_if(staff.voices.cbegin(), staff.voices.cend(), [&name](const auto &pair) {
             return measureStyleVoiceName(pair.first, pair.second) == name;
         });

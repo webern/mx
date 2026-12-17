@@ -208,12 +208,12 @@ void OtherDirection::setID(std::optional<Token> value)
     m_attributes.set(OtherDirectionAttr::id, std::move(value));
 }
 
-const std::string &OtherDirection::value() const noexcept
+std::string_view OtherDirection::value() const noexcept
 {
     return m_value;
 }
 
-void OtherDirection::setValue(std::string value)
+void OtherDirection::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -294,7 +294,7 @@ OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context)
 
 void parseOtherDirectionContent(OtherDirection &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

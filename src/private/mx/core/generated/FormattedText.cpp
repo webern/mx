@@ -312,12 +312,12 @@ void FormattedText::setEnclosure(std::optional<EnclosureShape> value)
     m_attributes.set(FormattedTextAttr::enclosure, std::move(value));
 }
 
-const std::string &FormattedText::value() const noexcept
+std::string_view FormattedText::value() const noexcept
 {
     return m_value;
 }
 
-void FormattedText::setValue(std::string value)
+void FormattedText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -430,7 +430,7 @@ FormattedText parseFormattedText(Cursor &in, const ParseContext &context)
 
 void parseFormattedTextContent(FormattedText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

@@ -2,21 +2,22 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/generated/SoundID.h"
 
 #include <cassert>
 #include <string>
 #include <string_view>
-#include <variant>
+#include <utility>
 
 namespace mx::core
 {
 
 /// The instrument-sound value: one of the standard sound-id identifiers, or any other string. The
 /// schema leaves the content open (xs:string), so the string member is intrinsic, not a fallback.
-/// Tagged union over the schema's member types: exactly one alternative by
-/// construction. Alternatives are positional; dispatch is by Kind/index.
+/// Either a value of an enumeration or, for anything that it does not list, a
+/// string. Both are stored in the same 8 bytes.
 class InstrumentSound final
 {
   public:
@@ -26,64 +27,68 @@ class InstrumentSound final
         string,
     };
 
-    /// The natural zero: the first member's natural zero.
+    /// The natural zero: the enumeration's natural zero.
     InstrumentSound();
 
     static InstrumentSound soundID(SoundID value);
-    static InstrumentSound string(std::string value);
+    static InstrumentSound string(std::string_view value);
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return m_value.isText() ? Kind::string : Kind::soundID;
     }
 
     bool isSoundID() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::soundID;
     }
 
     /// Precondition: isSoundID().
-    const SoundID &asSoundID() const noexcept
+    SoundID asSoundID() const noexcept
     {
         assert(isSoundID());
-        return *std::get_if<0>(&m_value);
+        return m_value.value();
     }
 
     bool isString() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::string;
     }
 
     /// Precondition: isString().
-    const std::string &asString() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view asString() const noexcept MX_LIFETIMEBOUND
     {
         assert(isString());
-        return *std::get_if<1>(&m_value);
+        return m_value.text();
     }
 
     std::string toString() const;
 
-    /// Strict: members tried in schema order.
+    /// Strict: the enumeration first, and then the string, which takes any
+    /// text.
     static bool tryParse(std::string_view text, InstrumentSound &out);
 
-    /// Lenient: unparseable text falls back to the first member's lenient
-    /// parse (never produces an invalid value).
     static InstrumentSound parse(std::string_view text);
 
-    /// Lenient, and says whether no member matched or a matched number was
-    /// clamped.
+    /// The outcome is always valid, because the string takes any text.
     static InstrumentSound parse(std::string_view text, ValueParseOutcome &outcome);
 
-    bool operator==(const InstrumentSound &other) const = default;
+    bool operator==(const InstrumentSound &other) const noexcept = default;
 
   private:
-    using Storage = std::variant<SoundID, std::string>;
+    using Storage = CompactStringOr<SoundID>;
 
-    explicit InstrumentSound(Storage value) : m_value{std::move(value)}
+    explicit InstrumentSound(Storage value) noexcept : m_value{std::move(value)}
     {
     }
 
     Storage m_value;
 };
+
+/// The only member is the size of a CompactString and is stored in one, so
+/// this can be moved as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<InstrumentSound> = true;
+static_assert(kAttributeInPlace<InstrumentSound>);
 
 } // namespace mx::core

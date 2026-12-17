@@ -91,7 +91,7 @@ ScoreReader::ReconciledParts ScoreReader::reconcileParts(const core::ScorePartwi
         if (!partwisePart)
         {
             myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
-                                 "score-part \"" + scorePart.id().value() +
+                                 "score-part \"" + scorePart.id().toString() +
                                      "\" has no part with the same id; it is not read");
             return;
         }
@@ -143,7 +143,7 @@ ScoreReader::ReconciledParts ScoreReader::reconcileParts(const core::ScorePartwi
         };
         const bool isDuplicate = std::any_of(outParts.cbegin(), outParts.cend(), isSameId);
         myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
-                             "part \"" + part.id().value() + "\"" +
+                             "part \"" + part.id().toString() + "\"" +
                                  (isDuplicate ? " has the same id as an earlier part; it is not read"
                                               : " matches no score-part; it is not read"));
     }
@@ -230,7 +230,7 @@ api::ScoreData ScoreReader::getScoreData() const
 
         for (const auto &creator : creators)
         {
-            const std::string role = creator.type().value_or(hasTypedComposer ? "" : "composer");
+            const std::string role{creator.type().value_or(hasTypedComposer ? "" : "composer")};
             const auto fillFirst = [&creator](bool &isFound, std::string &field) {
                 if (isFound)
                 {
@@ -261,7 +261,8 @@ api::ScoreData ScoreReader::getScoreData() const
 
             if (!isNamed)
             {
-                myOutScoreData.additionalCreators.push_back(api::CreatorData{creator.value(), creator.type()});
+                myOutScoreData.additionalCreators.push_back(
+                    api::CreatorData{std::string{creator.value()}, std::optional<std::string>{creator.type()}});
             }
         }
 
@@ -275,7 +276,8 @@ api::ScoreData ScoreReader::getScoreData() const
         }
         for (size_t r = 1; r < rights.size(); ++r)
         {
-            myOutScoreData.additionalRights.push_back(api::RightsData{rights[r].value(), rights[r].type()});
+            myOutScoreData.additionalRights.push_back(
+                api::RightsData{std::string{rights[r].value()}, std::optional<std::string>{rights[r].type()}});
         }
         myOutScoreData.source = ident.source();
 
@@ -290,9 +292,7 @@ api::ScoreData ScoreReader::getScoreData() const
         {
             for (const auto &m : ident.miscellaneous()->miscellaneousField())
             {
-                std::string key;
-                key = m.name();
-                encodingData.miscellaneousFields.emplace_back(m.name(), m.value());
+                encodingData.miscellaneousFields.emplace_back(std::string{m.name()}, std::string{m.value()});
             }
         }
 
@@ -497,7 +497,7 @@ int ScoreReader::parsePartGroupNumber(const core::PartGroup &inPartGroup) const
 
     if (inPartGroup.number().has_value())
     {
-        const auto str = *inPartGroup.number();
+        const std::string str{*inPartGroup.number()};
         if (!utility::stringToInt(str, num))
         {
             num = api::NUMBER_LEVEL_UNSPECIFIED;

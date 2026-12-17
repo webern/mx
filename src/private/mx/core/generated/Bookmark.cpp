@@ -26,7 +26,7 @@ bool attributeOpsBookmark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     switch (static_cast<BookmarkAttr>(bit))
     {
     case BookmarkAttr::name:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case BookmarkAttr::element:
         return attributeSlotOp<NameToken>(op, to, from);
     case BookmarkAttr::position:
@@ -45,12 +45,12 @@ void Bookmark::setID(Token value)
     m_id = std::move(value);
 }
 
-OptRef<std::string> Bookmark::name() const noexcept
+OptRef<CompactString> Bookmark::name() const noexcept
 {
-    return m_attributes.get<std::string>(BookmarkAttr::name);
+    return m_attributes.get<CompactString>(BookmarkAttr::name);
 }
 
-void Bookmark::setName(std::optional<std::string> value)
+void Bookmark::setName(std::optional<CompactString> value)
 {
     m_attributes.set(BookmarkAttr::name, std::move(value));
 }
@@ -92,7 +92,7 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "name")
         {
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else if (a.name == "element")
         {

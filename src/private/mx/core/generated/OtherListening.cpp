@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const std::string &OtherListening::type() const noexcept
+std::string_view OtherListening::type() const noexcept
 {
     return m_type;
 }
 
-void OtherListening::setType(std::string value)
+void OtherListening::setType(CompactString value)
 {
     m_type = std::move(value);
 }
@@ -43,12 +43,12 @@ void OtherListening::setTimeOnly(std::optional<TimeOnly> value)
     m_timeOnly = std::move(value);
 }
 
-const std::string &OtherListening::value() const noexcept
+std::string_view OtherListening::value() const noexcept
 {
     return m_value;
 }
 
-void OtherListening::setValue(std::string value)
+void OtherListening::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -66,7 +66,7 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value});
+            out.setType(a.value);
         }
         else if (a.name == "player")
         {
@@ -91,7 +91,7 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
 
 void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

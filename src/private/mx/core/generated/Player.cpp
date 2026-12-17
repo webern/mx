@@ -23,12 +23,12 @@ void Player::setID(Token value)
     m_id = std::move(value);
 }
 
-const std::string &Player::playerName() const noexcept
+std::string_view Player::playerName() const noexcept
 {
     return m_playerName;
 }
 
-void Player::setPlayerName(std::string value)
+void Player::setPlayerName(CompactString value)
 {
     m_playerName = std::move(value);
 }
@@ -66,7 +66,7 @@ void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context)
     in.descend();
     if (in.is("player-name"))
     {
-        out.setPlayerName(std::string{in.text()});
+        out.setPlayerName(in.text());
         in.next();
     }
     else

@@ -582,7 +582,7 @@ void NoteWriter::setLyrics() const
                 myScoreWriter.getDiagnostics().report(
                     api::Severity::warning, api::DiagnosticCode::invalidValue, cursorLocation(myCursor),
                     "lyric number \"" + lyricData.verseNumber + "\" is not a valid name token; using \"" +
-                        number.value() + "\"");
+                        number.toString() + "\"");
             }
             lyric.setNumber(number);
         }

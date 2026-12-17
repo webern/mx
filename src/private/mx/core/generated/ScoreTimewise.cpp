@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &ScoreTimewise::version() const noexcept
+const std::optional<CompactString> &ScoreTimewise::version() const noexcept
 {
     return m_version;
 }
 
-void ScoreTimewise::setVersion(std::optional<std::string> value)
+void ScoreTimewise::setVersion(std::optional<CompactString> value)
 {
     m_version = std::move(value);
 }
@@ -59,7 +59,7 @@ ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
         }
         if (a.name == "version")
         {
-            out.setVersion(std::string{a.value});
+            out.setVersion(a.value);
         }
         else
         {

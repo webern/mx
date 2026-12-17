@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Divisions.h"
@@ -81,20 +82,20 @@ class Sound final
     void setDynamics(std::optional<NonNegativeDecimal> value);
     OptRef<YesNo> dacapo() const noexcept MX_LIFETIMEBOUND;
     void setDacapo(std::optional<YesNo> value);
-    OptRef<std::string> segno() const noexcept MX_LIFETIMEBOUND;
-    void setSegno(std::optional<std::string> value);
-    OptRef<std::string> dalsegno() const noexcept MX_LIFETIMEBOUND;
-    void setDalsegno(std::optional<std::string> value);
-    OptRef<std::string> coda() const noexcept MX_LIFETIMEBOUND;
-    void setCoda(std::optional<std::string> value);
-    OptRef<std::string> tocoda() const noexcept MX_LIFETIMEBOUND;
-    void setTocoda(std::optional<std::string> value);
+    OptRef<CompactString> segno() const noexcept MX_LIFETIMEBOUND;
+    void setSegno(std::optional<CompactString> value);
+    OptRef<CompactString> dalsegno() const noexcept MX_LIFETIMEBOUND;
+    void setDalsegno(std::optional<CompactString> value);
+    OptRef<CompactString> coda() const noexcept MX_LIFETIMEBOUND;
+    void setCoda(std::optional<CompactString> value);
+    OptRef<CompactString> tocoda() const noexcept MX_LIFETIMEBOUND;
+    void setTocoda(std::optional<CompactString> value);
     OptRef<Divisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<Divisions> value);
     OptRef<YesNo> forwardRepeat() const noexcept MX_LIFETIMEBOUND;
     void setForwardRepeat(std::optional<YesNo> value);
-    OptRef<std::string> fine() const noexcept MX_LIFETIMEBOUND;
-    void setFine(std::optional<std::string> value);
+    OptRef<CompactString> fine() const noexcept MX_LIFETIMEBOUND;
+    void setFine(std::optional<CompactString> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
     OptRef<YesNo> pizzicato() const noexcept MX_LIFETIMEBOUND;

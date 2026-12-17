@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
@@ -56,10 +57,10 @@ class Barline final
   public:
     OptRef<RightLeftMiddle> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<RightLeftMiddle> value);
-    OptRef<std::string> segnoSound() const noexcept MX_LIFETIMEBOUND;
-    void setSegnoSound(std::optional<std::string> value);
-    OptRef<std::string> codaSound() const noexcept MX_LIFETIMEBOUND;
-    void setCodaSound(std::optional<std::string> value);
+    OptRef<CompactString> segnoSound() const noexcept MX_LIFETIMEBOUND;
+    void setSegnoSound(std::optional<CompactString> value);
+    OptRef<CompactString> codaSound() const noexcept MX_LIFETIMEBOUND;
+    void setCodaSound(std::optional<CompactString> value);
     OptRef<Divisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<Divisions> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;

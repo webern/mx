@@ -26,7 +26,7 @@ bool attributeOps{{ident}}(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 {{/attribute_set}}
 {{#attributes}}
 {{#is_required}}
-const {{type_ref.ident}} &{{type.ident}}::{{ident}}() const noexcept
+{{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
     return m_{{ident}};
 }

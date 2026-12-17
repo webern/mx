@@ -51,7 +51,7 @@ api::NameDisplayData readNameDisplayData(const core::NameDisplay &nameDisplay)
         if (run.isDisplayText())
         {
             const auto &ft = run.asDisplayText();
-            api::NameDisplaySegment segment{ft.value()};
+            api::NameDisplaySegment segment{std::string{ft.value()}};
             readNameDisplaySegmentFormatting(ft, segment);
             out.segments.push_back(std::move(segment));
         }
@@ -90,7 +90,7 @@ std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const NAME_ELEM
         return std::nullopt;
     }
     // justify has no place on a segment, so it is not kept.
-    api::NameDisplaySegment segment{nameElement.value()};
+    api::NameDisplaySegment segment{std::string{nameElement.value()}};
     readNameDisplaySegmentFormatting(nameElement, segment);
     api::NameDisplayData out;
     out.segments.push_back(std::move(segment));

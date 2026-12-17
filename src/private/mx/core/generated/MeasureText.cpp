@@ -2,49 +2,49 @@
 
 #include "mx/core/generated/MeasureText.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
-std::string repairedMeasureText(std::string v)
+CompactString repairedMeasureText(std::string_view v)
 {
     // Deterministic repair to the schema's minLength: pad
     // with '-' so a too-short value is unrepresentable.
-    while (v.size() < 1)
+    if (v.size() < 1)
     {
-        v.push_back('-');
+        std::string padded{v};
+        padded.resize(1, '-');
+        return padded;
     }
     return v;
 }
 
-MeasureText::MeasureText() : m_value{repairedMeasureText(std::string{})}
+MeasureText::MeasureText() : m_value{repairedMeasureText({})}
 {
 }
 
-MeasureText::MeasureText(std::string value) : m_value{repairedMeasureText(std::move(value))}
+MeasureText::MeasureText(std::string_view value) : m_value{repairedMeasureText(value)}
 {
 }
 
-void MeasureText::setValue(std::string value)
+void MeasureText::setValue(std::string_view value)
 {
-    m_value = repairedMeasureText(std::move(value));
+    m_value = repairedMeasureText(value);
 }
 
 bool MeasureText::tryParse(std::string_view text, MeasureText &out)
 {
-    out = MeasureText{std::string{text}};
+    out = MeasureText{text};
     return true;
 }
 
 MeasureText MeasureText::parse(std::string_view text)
 {
-    return MeasureText{std::string{text}};
+    return MeasureText{text};
 }
 
 MeasureText MeasureText::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    MeasureText out{std::string{text}};
+    MeasureText out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

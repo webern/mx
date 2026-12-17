@@ -97,11 +97,20 @@
 #include "mx/utility/Unused.h"
 
 #include <cmath>
+#include <optional>
+#include <string>
 
 namespace mx
 {
 namespace impl
 {
+
+// The text of an optional attribute, in the form that mx::api holds it.
+static std::optional<std::string> directionReaderText(core::OptRef<core::CompactString> text)
+{
+    return text ? std::optional<std::string>{*text} : std::nullopt;
+}
+
 DirectionReader::DirectionReader(const core::Direction &inDirection, MeasureCursor inCursor,
                                  DiagnosticsContext diagnostics)
     : myDirection{&inDirection}, myHarmony{nullptr}, myCursor{inCursor}, myConverter{}, myDiagnostics{diagnostics},
@@ -279,7 +288,7 @@ void DirectionReader::parseValues()
         if (myDirection->editorialVoiceDirection().voice().has_value())
         {
             int parsedVoice = api::VALUE_UNSPECIFIED;
-            const std::string voiceText = *myDirection->editorialVoiceDirection().voice();
+            const std::string voiceText{*myDirection->editorialVoiceDirection().voice()};
             if (utility::stringToInt(voiceText, parsedVoice))
             {
                 myOutDirectionData.voice = parsedVoice;
@@ -1253,7 +1262,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         chord.harmonyChordSource = api::HarmonyChordSource::root;
         const auto &root = choice.asRoot();
         chord.root = myConverter.convert(root.rootStep().value());
-        chord.rootText = root.rootStep().text();
+        chord.rootText = directionReaderText(root.rootStep().text());
         chord.componentFonts.root = getFontData(root.rootStep());
 
         if (root.rootAlter().has_value())
@@ -1333,7 +1342,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
 
     chord.chordKind = myConverter.convert(kind.value());
 
-    chord.text = kind.text();
+    chord.text = directionReaderText(kind.text());
     chord.componentFonts.kind = getFontData(kind);
 
     if (kind.useSymbols().has_value())
@@ -1364,7 +1373,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
     {
         const auto &bass = *inGrp.bass();
         chord.bass = myConverter.convert(bass.bassStep().value());
-        chord.bassText = bass.bassStep().text();
+        chord.bassText = directionReaderText(bass.bassStep().text());
         chord.componentFonts.bass = getFontData(bass.bassStep());
 
         if (bass.bassSeparator().has_value())
@@ -1547,7 +1556,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
 
             if (frameNote.fingering().has_value())
             {
-                const auto fingeringText = frameNote.fingering()->value();
+                const std::string fingeringText{frameNote.fingering()->value()};
                 std::size_t length = 0;
                 try
                 {

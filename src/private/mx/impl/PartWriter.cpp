@@ -150,7 +150,7 @@ core::Token PartWriter::writtenToken(const char *name, const std::string &text) 
     if (outcome != core::ValueParseOutcome::valid)
     {
         diagnostics().report(api::Severity::warning, api::DiagnosticCode::invalidValue, partLocation(myPartIndex),
-                             std::string{name} + " \"" + text + "\" is not a valid id; using \"" + token.value() +
+                             std::string{name} + " \"" + text + "\" is not a valid id; using \"" + token.toString() +
                                  "\"");
     }
     return token;

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 
 #include <optional>
 #include <span>
@@ -23,15 +24,17 @@ class ParseContext;
 class TimeSignatureGroup final
 {
   public:
-    const std::string &beats() const noexcept;
-    void setBeats(std::string value);
-    const std::string &beatType() const noexcept;
-    void setBeatType(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view beats() const noexcept MX_LIFETIMEBOUND;
+    void setBeats(CompactString value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view beatType() const noexcept MX_LIFETIMEBOUND;
+    void setBeatType(CompactString value);
     bool operator==(const TimeSignatureGroup &other) const = default;
 
   private:
-    std::string m_beats{};
-    std::string m_beatType{};
+    CompactString m_beats{};
+    CompactString m_beatType{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

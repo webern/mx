@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &FirstFret::text() const noexcept
+const std::optional<CompactString> &FirstFret::text() const noexcept
 {
     return m_text;
 }
 
-void FirstFret::setText(std::optional<std::string> value)
+void FirstFret::setText(std::optional<CompactString> value)
 {
     m_text = std::move(value);
 }
@@ -54,7 +54,7 @@ FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "location")
         {

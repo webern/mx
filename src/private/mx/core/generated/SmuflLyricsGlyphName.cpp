@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace mx::core
 {
@@ -25,22 +24,22 @@ SmuflLyricsGlyphName::SmuflLyricsGlyphName()
     repair();
 }
 
-SmuflLyricsGlyphName::SmuflLyricsGlyphName(std::string suffix) : m_suffix{std::move(suffix)}
+SmuflLyricsGlyphName::SmuflLyricsGlyphName(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
-void SmuflLyricsGlyphName::setSuffix(std::string value)
+void SmuflLyricsGlyphName::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
 void SmuflLyricsGlyphName::repair()
 {
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameCharSmuflLyricsGlyphName(c))
         {
@@ -51,13 +50,13 @@ void SmuflLyricsGlyphName::repair()
     {
         cleaned = "X";
     }
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string SmuflLyricsGlyphName::toString() const
 {
     std::string out{kSmuflLyricsGlyphNamePrefix[0]};
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -88,7 +87,7 @@ bool SmuflLyricsGlyphName::tryParse(std::string_view text, SmuflLyricsGlyphName 
         {
             continue;
         }
-        out = SmuflLyricsGlyphName{std::string{suffix}};
+        out = SmuflLyricsGlyphName{suffix};
         return true;
     }
     return false;
@@ -102,7 +101,7 @@ SmuflLyricsGlyphName SmuflLyricsGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return SmuflLyricsGlyphName{std::string{text}};
+    return SmuflLyricsGlyphName{text};
 }
 
 SmuflLyricsGlyphName SmuflLyricsGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

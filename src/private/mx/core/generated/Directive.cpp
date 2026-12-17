@@ -156,12 +156,12 @@ void Directive::setColor(std::optional<Color> value)
     m_attributes.set(DirectiveAttr::color, std::move(value));
 }
 
-const std::string &Directive::value() const noexcept
+std::string_view Directive::value() const noexcept
 {
     return m_value;
 }
 
-void Directive::setValue(std::string value)
+void Directive::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -226,7 +226,7 @@ Directive parseDirective(Cursor &in, const ParseContext &context)
 
 void parseDirectiveContent(Directive &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

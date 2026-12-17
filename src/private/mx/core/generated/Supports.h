@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/YesNo.h"
@@ -31,15 +32,15 @@ class Supports final
     void setElement(NameToken value);
     const std::optional<NameToken> &attribute() const noexcept;
     void setAttribute(std::optional<NameToken> value);
-    const std::optional<std::string> &value() const noexcept;
-    void setValue(std::optional<std::string> value);
+    const std::optional<CompactString> &value() const noexcept;
+    void setValue(std::optional<CompactString> value);
     bool operator==(const Supports &other) const = default;
 
   private:
     YesNo m_type{};
     NameToken m_element{};
     std::optional<NameToken> m_attribute;
-    std::optional<std::string> m_value;
+    std::optional<CompactString> m_value;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Bookmark.h"
@@ -46,9 +47,9 @@ class Credit final
     void setPage(std::optional<PositiveInteger> value);
     const std::optional<Token> &id() const noexcept;
     void setID(std::optional<Token> value);
-    std::span<const std::string> creditType() const noexcept;
-    void addCreditType(std::string value);
-    void setCreditType(std::vector<std::string> value);
+    std::span<const CompactString> creditType() const noexcept;
+    void addCreditType(CompactString value);
+    void setCreditType(std::vector<CompactString> value);
     std::span<const Link> link() const noexcept;
     void addLink(Link value);
     void setLink(std::vector<Link> value);
@@ -62,7 +63,7 @@ class Credit final
   private:
     std::optional<PositiveInteger> m_page;
     std::optional<Token> m_id;
-    std::vector<std::string> m_creditType;
+    std::vector<CompactString> m_creditType;
     std::vector<Link> m_link;
     std::vector<Bookmark> m_bookmark;
     CreditChoice m_choice{};

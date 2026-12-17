@@ -37,7 +37,7 @@ bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     case LyricAttr::number:
         return attributeSlotOp<NameToken>(op, to, from);
     case LyricAttr::name:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case LyricAttr::timeOnly:
         return attributeSlotOp<TimeOnly>(op, to, from);
     case LyricAttr::justify:
@@ -72,12 +72,12 @@ void Lyric::setNumber(std::optional<NameToken> value)
     m_attributes.set(LyricAttr::number, std::move(value));
 }
 
-OptRef<std::string> Lyric::name() const noexcept
+OptRef<CompactString> Lyric::name() const noexcept
 {
-    return m_attributes.get<std::string>(LyricAttr::name);
+    return m_attributes.get<CompactString>(LyricAttr::name);
 }
 
-void Lyric::setName(std::optional<std::string> value)
+void Lyric::setName(std::optional<CompactString> value)
 {
     m_attributes.set(LyricAttr::name, std::move(value));
 }
@@ -237,7 +237,7 @@ Lyric parseLyric(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "name")
         {
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else if (a.name == "time-only")
         {

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 
 #include <optional>
 #include <span>
@@ -23,15 +24,15 @@ class ParseContext;
 class VirtualInstrument final
 {
   public:
-    const std::optional<std::string> &virtualLibrary() const noexcept;
-    void setVirtualLibrary(std::optional<std::string> value);
-    const std::optional<std::string> &virtualName() const noexcept;
-    void setVirtualName(std::optional<std::string> value);
+    const std::optional<CompactString> &virtualLibrary() const noexcept;
+    void setVirtualLibrary(std::optional<CompactString> value);
+    const std::optional<CompactString> &virtualName() const noexcept;
+    void setVirtualName(std::optional<CompactString> value);
     bool operator==(const VirtualInstrument &other) const = default;
 
   private:
-    std::optional<std::string> m_virtualLibrary;
-    std::optional<std::string> m_virtualName;
+    std::optional<CompactString> m_virtualLibrary;
+    std::optional<CompactString> m_virtualName;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

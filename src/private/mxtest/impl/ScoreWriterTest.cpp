@@ -62,12 +62,12 @@ const core::ScorePart &secondScorePart(const core::ScorePartwise &scorePartwise)
 
 std::string scoreInstrumentId(const core::ScorePart &scorePart)
 {
-    return scorePart.scoreInstrument().front().id().value();
+    return scorePart.scoreInstrument().front().id().toString();
 }
 
 std::string midiInstrumentId(const core::ScorePart &scorePart)
 {
-    return scorePart.midiGroup().front().midiInstrument()->id().value();
+    return scorePart.midiGroup().front().midiInstrument()->id().toString();
 }
 } // namespace
 

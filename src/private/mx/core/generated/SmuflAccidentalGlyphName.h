@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -33,9 +34,9 @@ class SmuflAccidentalGlyphName final
     /// The natural zero: the first prefix plus the placeholder suffix.
     SmuflAccidentalGlyphName();
 
-    explicit SmuflAccidentalGlyphName(std::string suffix);
+    explicit SmuflAccidentalGlyphName(std::string_view suffix);
 
-    SmuflAccidentalGlyphName(Prefix prefix, std::string suffix);
+    SmuflAccidentalGlyphName(Prefix prefix, std::string_view suffix);
 
     Prefix prefix() const noexcept
     {
@@ -44,12 +45,13 @@ class SmuflAccidentalGlyphName final
 
     void setPrefix(Prefix value) noexcept;
 
-    const std::string &suffix() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view suffix() const noexcept MX_LIFETIMEBOUND
     {
         return m_suffix;
     }
 
-    void setSuffix(std::string value);
+    void setSuffix(std::string_view value);
 
     std::string toString() const;
 
@@ -68,7 +70,12 @@ class SmuflAccidentalGlyphName final
     void repair();
 
     Prefix m_prefix{Prefix::acc};
-    std::string m_suffix;
+    CompactString m_suffix;
 };
+
+/// The members are an enumeration and a CompactString, so this can be moved
+/// as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<SmuflAccidentalGlyphName> = true;
+static_assert(kAttributeInPlace<SmuflAccidentalGlyphName>);
 
 } // namespace mx::core

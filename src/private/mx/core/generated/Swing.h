@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/SwingChoice.h"
 
 #include <optional>
@@ -38,13 +39,13 @@ class Swing final
   public:
     const SwingChoice &choice() const noexcept;
     void setChoice(SwingChoice value);
-    const std::optional<std::string> &swingStyle() const noexcept;
-    void setSwingStyle(std::optional<std::string> value);
+    const std::optional<CompactString> &swingStyle() const noexcept;
+    void setSwingStyle(std::optional<CompactString> value);
     bool operator==(const Swing &other) const = default;
 
   private:
     SwingChoice m_choice{};
-    std::optional<std::string> m_swingStyle;
+    std::optional<CompactString> m_swingStyle;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

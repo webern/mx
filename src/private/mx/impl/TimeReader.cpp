@@ -13,6 +13,7 @@
 #include "mx/impl/Converter.h"
 #include "mx/impl/IdFunctions.h"
 
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -26,7 +27,7 @@ static std::vector<api::TimeFraction> timeReaderFractions(std::span<const core::
     std::vector<api::TimeFraction> fractions;
     for (const auto &pair : inGroups)
     {
-        fractions.push_back(api::TimeFraction{pair.beats(), pair.beatType()});
+        fractions.push_back(api::TimeFraction{std::string{pair.beats()}, std::string{pair.beatType()}});
     }
     return fractions;
 }
@@ -59,7 +60,7 @@ TimeReaderResult TimeReader::createTimeChoice(const core::Time &inTime)
     if (choice.kind() == core::TimeChoice::Kind::senzaMisura)
     {
         // the string content is the display glyph (often empty); a senza-misura carries no symbol
-        timeChoice = api::TimeChoice(api::ComplexTimeSignature(choice.asSenzaMisura()));
+        timeChoice = api::TimeChoice(api::ComplexTimeSignature(std::string{choice.asSenzaMisura()}));
     }
     else
     {

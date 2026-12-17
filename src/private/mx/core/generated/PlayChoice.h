@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Mute.h"
 #include "mx/core/generated/OtherPlay.h"
 #include "mx/core/generated/SemiPitched.h"
@@ -36,7 +37,7 @@ class PlayChoice final
     /// The natural zero: the first alternative.
     PlayChoice();
 
-    static PlayChoice ipa(std::string value);
+    static PlayChoice ipa(CompactString value);
     static PlayChoice mute(Mute value);
     static PlayChoice semiPitched(SemiPitched value);
     static PlayChoice otherPlay(OtherPlay value);
@@ -52,7 +53,8 @@ class PlayChoice final
     }
 
     /// Precondition: isIpa().
-    const std::string &asIpa() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view asIpa() const noexcept MX_LIFETIMEBOUND
     {
         assert(isIpa());
         return *std::get_if<0>(&m_value);
@@ -97,7 +99,7 @@ class PlayChoice final
     bool operator==(const PlayChoice &other) const = default;
 
   private:
-    using Storage = std::variant<std::string, Mute, SemiPitched, OtherPlay>;
+    using Storage = std::variant<CompactString, Mute, SemiPitched, OtherPlay>;
 
     explicit PlayChoice(Storage value) : m_value{std::move(value)}
     {

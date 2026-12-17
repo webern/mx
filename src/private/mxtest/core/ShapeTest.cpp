@@ -10,18 +10,26 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
+#include "mx/core/Language.h"
+#include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/Token.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/Beam.h"
 #include "mx/core/generated/BeamValue.h"
 #include "mx/core/generated/Dynamics.h"
+#include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/HarmonicChoice.h"
+#include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/Key.h"
+#include "mx/core/generated/Lyric.h"
+#include "mx/core/generated/Mode.h"
 #include "mx/core/generated/Mordent.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Note.h"
@@ -37,6 +45,16 @@
 #include <utility>
 
 using namespace mx::core;
+
+// A document holds a great many of these, so their size matters. It is the
+// same on every platform.
+static_assert(sizeof(CompactString) == 8);
+static_assert(sizeof(Token) == 8);
+static_assert(sizeof(NameToken) == 8);
+static_assert(sizeof(Language) == 8);
+static_assert(sizeof(Mode) == 8);
+static_assert(sizeof(InstrumentSound) == 8);
+static_assert(sizeof(FontFamily) == 8);
 
 // Returns the XML text of a pitch, without indentation or line breaks.
 inline std::string shapeTestToXml(const Pitch &p)
@@ -143,6 +161,25 @@ TEST(OptionalAttributesSetAndClear, Shapes)
         ShapeAttribute{&Note::printSpacing, &Note::setPrintSpacing, YesNo::no()},
         ShapeAttribute{&Note::id, &Note::setID, Token{"note-1"}},
     });
+}
+
+TEST(StringAttributesMoveWithTheirElement, Shapes)
+{
+    // One text is short enough to be inside the element, and one is not. Both
+    // are in the slots of the attribute set, so moving the element moves them.
+    Lyric original;
+    original.setName("verse");
+    original.setID(Token{"a-long-identifier"});
+    const Lyric copy{original};
+    Lyric moved{std::move(original)};
+    CHECK(moved == copy);
+    CHECK(*moved.name() == "verse");
+    CHECK(moved.id()->value() == "a-long-identifier");
+    CHECK(!original.name());
+
+    original = std::move(moved);
+    CHECK(original == copy);
+    CHECK(!moved.name());
 }
 
 TEST(InheritedOptionalAttributesSetAndClear, Shapes)

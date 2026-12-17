@@ -2,39 +2,32 @@
 
 #include "mx/core/generated/LineWidthType.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
-std::string repairedLineWidthType(std::string v)
-{
-    return v;
-}
-
-LineWidthType::LineWidthType(std::string value) : m_value{repairedLineWidthType(std::move(value))}
+LineWidthType::LineWidthType(std::string_view value) : m_value{value}
 {
 }
 
-void LineWidthType::setValue(std::string value)
+void LineWidthType::setValue(std::string_view value)
 {
-    m_value = repairedLineWidthType(std::move(value));
+    m_value = value;
 }
 
 bool LineWidthType::tryParse(std::string_view text, LineWidthType &out)
 {
-    out = LineWidthType{std::string{text}};
+    out = LineWidthType{text};
     return true;
 }
 
 LineWidthType LineWidthType::parse(std::string_view text)
 {
-    return LineWidthType{std::string{text}};
+    return LineWidthType{text};
 }
 
 LineWidthType LineWidthType::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    LineWidthType out{std::string{text}};
+    LineWidthType out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

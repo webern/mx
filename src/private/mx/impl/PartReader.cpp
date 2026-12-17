@@ -215,7 +215,7 @@ void PartReader::parseScorePart() const
 
     for (const auto &group : myScorePart.group())
     {
-        myOutPartData.groups.push_back(group);
+        myOutPartData.groups.emplace_back(group);
     }
 
     const auto scoreInstruments = myScorePart.scoreInstrument();

@@ -30,9 +30,9 @@ bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     case PartLinkAttr::xlinkType:
         return attributeSlotOp<TypeType>(op, to, from);
     case PartLinkAttr::xlinkRole:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case PartLinkAttr::xlinkTitle:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case PartLinkAttr::xlinkShow:
         return attributeSlotOp<ShowType>(op, to, from);
     case PartLinkAttr::xlinkActuate:
@@ -41,12 +41,12 @@ bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-const std::string &PartLink::xlinkHref() const noexcept
+std::string_view PartLink::xlinkHref() const noexcept
 {
     return m_xlinkHref;
 }
 
-void PartLink::setXlinkHref(std::string value)
+void PartLink::setXlinkHref(CompactString value)
 {
     m_xlinkHref = std::move(value);
 }
@@ -61,22 +61,22 @@ void PartLink::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(PartLinkAttr::xlinkType, std::move(value));
 }
 
-OptRef<std::string> PartLink::xlinkRole() const noexcept
+OptRef<CompactString> PartLink::xlinkRole() const noexcept
 {
-    return m_attributes.get<std::string>(PartLinkAttr::xlinkRole);
+    return m_attributes.get<CompactString>(PartLinkAttr::xlinkRole);
 }
 
-void PartLink::setXlinkRole(std::optional<std::string> value)
+void PartLink::setXlinkRole(std::optional<CompactString> value)
 {
     m_attributes.set(PartLinkAttr::xlinkRole, std::move(value));
 }
 
-OptRef<std::string> PartLink::xlinkTitle() const noexcept
+OptRef<CompactString> PartLink::xlinkTitle() const noexcept
 {
-    return m_attributes.get<std::string>(PartLinkAttr::xlinkTitle);
+    return m_attributes.get<CompactString>(PartLinkAttr::xlinkTitle);
 }
 
-void PartLink::setXlinkTitle(std::optional<std::string> value)
+void PartLink::setXlinkTitle(std::optional<CompactString> value)
 {
     m_attributes.set(PartLinkAttr::xlinkTitle, std::move(value));
 }
@@ -116,17 +116,17 @@ void PartLink::setInstrumentLink(std::vector<InstrumentLink> value)
     m_instrumentLink = std::move(value);
 }
 
-std::span<const std::string> PartLink::groupLink() const noexcept
+std::span<const CompactString> PartLink::groupLink() const noexcept
 {
     return m_groupLink;
 }
 
-void PartLink::addGroupLink(std::string value)
+void PartLink::addGroupLink(CompactString value)
 {
     m_groupLink.push_back(std::move(value));
 }
 
-void PartLink::setGroupLink(std::vector<std::string> value)
+void PartLink::setGroupLink(std::vector<CompactString> value)
 {
     m_groupLink = std::move(value);
 }
@@ -144,7 +144,7 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
         if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value});
+            out.setXlinkHref(a.value);
         }
         else if (a.name == "xlink:type")
         {
@@ -152,11 +152,11 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value});
+            out.setXlinkRole(a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value});
+            out.setXlinkTitle(a.value);
         }
         else if (a.name == "xlink:show")
         {
@@ -189,7 +189,7 @@ void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context
     }
     while (in.is("group-link"))
     {
-        out.addGroupLink(std::string{in.text()});
+        out.addGroupLink(in.text());
         in.next();
     }
     if (in.atElement())

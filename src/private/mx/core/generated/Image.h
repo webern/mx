@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LeftCenterRight.h"
@@ -27,10 +28,12 @@ bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 class Image final
 {
   public:
-    const std::string &source() const noexcept;
-    void setSource(std::string value);
-    const std::string &type() const noexcept;
-    void setType(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view source() const noexcept MX_LIFETIMEBOUND;
+    void setSource(CompactString value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view type() const noexcept MX_LIFETIMEBOUND;
+    void setType(CompactString value);
     OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
     void setHeight(std::optional<Tenths> value);
     OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
@@ -53,8 +56,8 @@ class Image final
 
   private:
     AttributeSet<ImageAttr, &attributeOpsImage> m_attributes;
-    std::string m_source{};
-    std::string m_type{};
+    CompactString m_source{};
+    CompactString m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

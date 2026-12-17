@@ -38,7 +38,7 @@ bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     case FrameAttr::width:
         return attributeSlotOp<Tenths>(op, to, from);
     case FrameAttr::unplayed:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case FrameAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case FrameAttr::defaultY:
@@ -79,12 +79,12 @@ void Frame::setWidth(std::optional<Tenths> value)
     m_attributes.set(FrameAttr::width, std::move(value));
 }
 
-OptRef<std::string> Frame::unplayed() const noexcept
+OptRef<CompactString> Frame::unplayed() const noexcept
 {
-    return m_attributes.get<std::string>(FrameAttr::unplayed);
+    return m_attributes.get<CompactString>(FrameAttr::unplayed);
 }
 
-void Frame::setUnplayed(std::optional<std::string> value)
+void Frame::setUnplayed(std::optional<CompactString> value)
 {
     m_attributes.set(FrameAttr::unplayed, std::move(value));
 }
@@ -233,7 +233,7 @@ Frame parseFrame(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "unplayed")
         {
-            out.setUnplayed(std::string{a.value});
+            out.setUnplayed(a.value);
         }
         else if (a.name == "default-x")
         {

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/SmuflGlyphName.h"
 
 #include <optional>
@@ -22,13 +23,14 @@ class OtherText final
   public:
     const std::optional<SmuflGlyphName> &smufl() const noexcept;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const OtherText &other) const = default;
 
   private:
     std::optional<SmuflGlyphName> m_smufl;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

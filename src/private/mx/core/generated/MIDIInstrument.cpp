@@ -33,12 +33,12 @@ void MIDIInstrument::setMIDIChannel(std::optional<MIDI16> value)
     m_midiChannel = std::move(value);
 }
 
-const std::optional<std::string> &MIDIInstrument::midiName() const noexcept
+const std::optional<CompactString> &MIDIInstrument::midiName() const noexcept
 {
     return m_midiName;
 }
 
-void MIDIInstrument::setMIDIName(std::optional<std::string> value)
+void MIDIInstrument::setMIDIName(std::optional<CompactString> value)
 {
     m_midiName = std::move(value);
 }
@@ -141,7 +141,7 @@ void parseMIDIInstrumentContent(MIDIInstrument &out, Cursor &in, const ParseCont
     }
     if (in.is("midi-name"))
     {
-        out.setMIDIName(std::string{in.text()});
+        out.setMIDIName(in.text());
         in.next();
     }
     if (in.is("midi-bank"))

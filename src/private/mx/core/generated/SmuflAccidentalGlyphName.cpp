@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace mx::core
 {
@@ -25,13 +24,13 @@ SmuflAccidentalGlyphName::SmuflAccidentalGlyphName()
     repair();
 }
 
-SmuflAccidentalGlyphName::SmuflAccidentalGlyphName(std::string suffix) : m_suffix{std::move(suffix)}
+SmuflAccidentalGlyphName::SmuflAccidentalGlyphName(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
-SmuflAccidentalGlyphName::SmuflAccidentalGlyphName(Prefix prefix, std::string suffix)
-    : m_prefix{prefix}, m_suffix{std::move(suffix)}
+SmuflAccidentalGlyphName::SmuflAccidentalGlyphName(Prefix prefix, std::string_view suffix)
+    : m_prefix{prefix}, m_suffix{suffix}
 {
     repair();
 }
@@ -45,9 +44,9 @@ void SmuflAccidentalGlyphName::setPrefix(Prefix value) noexcept
     }
 }
 
-void SmuflAccidentalGlyphName::setSuffix(std::string value)
+void SmuflAccidentalGlyphName::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
@@ -58,8 +57,8 @@ void SmuflAccidentalGlyphName::repair()
         m_prefix = Prefix::acc;
     }
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameCharSmuflAccidentalGlyphName(c))
         {
@@ -70,13 +69,13 @@ void SmuflAccidentalGlyphName::repair()
     {
         cleaned = "X";
     }
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string SmuflAccidentalGlyphName::toString() const
 {
     std::string out{kSmuflAccidentalGlyphNamePrefix[static_cast<std::size_t>(m_prefix)]};
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -107,7 +106,7 @@ bool SmuflAccidentalGlyphName::tryParse(std::string_view text, SmuflAccidentalGl
         {
             continue;
         }
-        out = SmuflAccidentalGlyphName{static_cast<Prefix>(i), std::string{suffix}};
+        out = SmuflAccidentalGlyphName{static_cast<Prefix>(i), suffix};
         return true;
     }
     return false;
@@ -121,7 +120,7 @@ SmuflAccidentalGlyphName SmuflAccidentalGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return SmuflAccidentalGlyphName{std::string{text}};
+    return SmuflAccidentalGlyphName{text};
 }
 
 SmuflAccidentalGlyphName SmuflAccidentalGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

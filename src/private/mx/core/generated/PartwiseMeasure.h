@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MeasureText.h"
@@ -32,8 +33,9 @@ bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, Attribut
 class PartwiseMeasure final
 {
   public:
-    const std::string &number() const noexcept;
-    void setNumber(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view number() const noexcept MX_LIFETIMEBOUND;
+    void setNumber(CompactString value);
     OptRef<MeasureText> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<MeasureText> value);
     OptRef<YesNo> implicit() const noexcept MX_LIFETIMEBOUND;
@@ -51,7 +53,7 @@ class PartwiseMeasure final
 
   private:
     AttributeSet<PartwiseMeasureAttr, &attributeOpsPartwiseMeasure> m_attributes;
-    std::string m_number{};
+    CompactString m_number{};
     std::vector<MusicDataChoice> m_musicData;
 };
 

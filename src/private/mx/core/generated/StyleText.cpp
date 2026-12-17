@@ -143,12 +143,12 @@ void StyleText::setColor(std::optional<Color> value)
     m_attributes.set(StyleTextAttr::color, std::move(value));
 }
 
-const std::string &StyleText::value() const noexcept
+std::string_view StyleText::value() const noexcept
 {
     return m_value;
 }
 
-void StyleText::setValue(std::string value)
+void StyleText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -209,7 +209,7 @@ StyleText parseStyleText(Cursor &in, const ParseContext &context)
 
 void parseStyleTextContent(StyleText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

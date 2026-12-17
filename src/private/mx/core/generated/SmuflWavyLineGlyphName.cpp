@@ -2,8 +2,6 @@
 
 #include "mx/core/generated/SmuflWavyLineGlyphName.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
@@ -23,7 +21,7 @@ SmuflWavyLineGlyphName::SmuflWavyLineGlyphName()
     repair();
 }
 
-SmuflWavyLineGlyphName::SmuflWavyLineGlyphName(Kind kind, std::string part) : m_kind{kind}, m_part{std::move(part)}
+SmuflWavyLineGlyphName::SmuflWavyLineGlyphName(Kind kind, std::string_view part) : m_kind{kind}, m_part{part}
 {
     repair();
 }
@@ -34,9 +32,9 @@ void SmuflWavyLineGlyphName::setKind(Kind value)
     repair();
 }
 
-void SmuflWavyLineGlyphName::setPart(std::string value)
+void SmuflWavyLineGlyphName::setPart(std::string_view value)
 {
-    m_part = std::move(value);
+    m_part = value;
     repair();
 }
 
@@ -47,8 +45,8 @@ void SmuflWavyLineGlyphName::repair()
         m_kind = Kind::wiggle;
     }
     std::string cleaned;
-    cleaned.reserve(m_part.size());
-    for (const char c : m_part)
+    cleaned.reserve(m_part.view().size());
+    for (const char c : m_part.view())
     {
         if (isNameCharSmuflWavyLineGlyphName(c))
         {
@@ -59,7 +57,7 @@ void SmuflWavyLineGlyphName::repair()
     {
         cleaned = "X";
     }
-    m_part = std::move(cleaned);
+    m_part = cleaned;
 }
 
 std::string SmuflWavyLineGlyphName::toString() const
@@ -67,11 +65,11 @@ std::string SmuflWavyLineGlyphName::toString() const
     if (m_kind == Kind::wiggle)
     {
         std::string out{kWiggle};
-        out += m_part;
+        out += m_part.view();
         return out;
     }
     std::string out{kGuitar};
-    out += m_part;
+    out += m_part.view();
     out += kVibratoStroke;
     return out;
 }
@@ -91,7 +89,7 @@ bool SmuflWavyLineGlyphName::tryParse(std::string_view text, SmuflWavyLineGlyphN
     if (text.size() > kWiggle.size() && text.substr(0, kWiggle.size()) == kWiggle &&
         allNameChars(text.substr(kWiggle.size())))
     {
-        out = SmuflWavyLineGlyphName{Kind::wiggle, std::string{text.substr(kWiggle.size())}};
+        out = SmuflWavyLineGlyphName{Kind::wiggle, text.substr(kWiggle.size())};
         return true;
     }
     if (text.size() >= kGuitar.size() + kVibratoStroke.size() && text.substr(0, kGuitar.size()) == kGuitar &&
@@ -101,7 +99,7 @@ bool SmuflWavyLineGlyphName::tryParse(std::string_view text, SmuflWavyLineGlyphN
             text.substr(kGuitar.size(), text.size() - kGuitar.size() - kVibratoStroke.size());
         if (allNameChars(middle))
         {
-            out = SmuflWavyLineGlyphName{Kind::guitarVibratoStroke, std::string{middle}};
+            out = SmuflWavyLineGlyphName{Kind::guitarVibratoStroke, middle};
             return true;
         }
     }
@@ -116,7 +114,7 @@ SmuflWavyLineGlyphName SmuflWavyLineGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a wiggle suffix.
-    return SmuflWavyLineGlyphName{Kind::wiggle, std::string{text}};
+    return SmuflWavyLineGlyphName{Kind::wiggle, text};
 }
 
 SmuflWavyLineGlyphName SmuflWavyLineGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

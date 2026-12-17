@@ -1,6 +1,6 @@
 {{#fields}}
 {{#is_required}}
-    const {{type_ref.ident}} &{{ident}}() const noexcept;
+{{>required_getter_decl}}
     void set{{name.pascal}}({{type_ref.ident}} value);
 {{/is_required}}
 {{#is_optional}}

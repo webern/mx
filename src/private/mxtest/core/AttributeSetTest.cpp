@@ -8,6 +8,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/Tenths.h"
@@ -78,6 +79,7 @@ enum class AttributeSetTestAttr : std::uint32_t
     tenths,
     family,
     decimal,
+    text,
     counted = 31
 };
 
@@ -93,6 +95,8 @@ bool attributeOpsAttributeSetTest(AttributeSlotOp op, std::uint32_t bit, Attribu
         return attributeSlotOp<FontFamily>(op, to, from);
     case AttributeSetTestAttr::decimal:
         return attributeSlotOp<Decimal>(op, to, from);
+    case AttributeSetTestAttr::text:
+        return attributeSlotOp<CompactString>(op, to, from);
     case AttributeSetTestAttr::counted:
         return attributeSlotOp<AttributeSetTestCounted>(op, to, from);
     }
@@ -101,14 +105,15 @@ bool attributeOpsAttributeSetTest(AttributeSlotOp op, std::uint32_t bit, Attribu
 
 using AttributeSetTestSet = AttributeSet<AttributeSetTestAttr, &attributeOpsAttributeSetTest>;
 
-constexpr std::array<AttributeSetTestAttr, 5> kAttributeSetTestAttrs = {
-    AttributeSetTestAttr::color, AttributeSetTestAttr::tenths, AttributeSetTestAttr::family,
-    AttributeSetTestAttr::decimal, AttributeSetTestAttr::counted};
+constexpr std::array<AttributeSetTestAttr, 6> kAttributeSetTestAttrs = {
+    AttributeSetTestAttr::color,   AttributeSetTestAttr::tenths, AttributeSetTestAttr::family,
+    AttributeSetTestAttr::decimal, AttributeSetTestAttr::text,   AttributeSetTestAttr::counted};
 
 static_assert(kAttributeInPlace<Color>);
 static_assert(kAttributeInPlace<Tenths>);
+static_assert(kAttributeInPlace<FontFamily>);
+static_assert(kAttributeInPlace<CompactString>);
 static_assert(!kAttributeInPlace<std::string>);
-static_assert(!kAttributeInPlace<FontFamily>);
 static_assert(!kAttributeInPlace<AttributeSetTestCounted>);
 
 // Gives one attribute a value that differs from its type's default.
@@ -128,6 +133,10 @@ void attributeSetTestAdd(AttributeSetTestSet &set, AttributeSetTestAttr attr)
     case AttributeSetTestAttr::decimal:
         // This spelling is one that a Decimal keeps on the heap.
         set.set(attr, std::optional<Decimal>{Decimal::parse("+1.500")});
+        return;
+    case AttributeSetTestAttr::text:
+        // Short enough to be inside the slot. The font family above is not.
+        set.set(attr, std::optional<CompactString>{"left"});
         return;
     case AttributeSetTestAttr::counted:
         set.set(attr, std::optional<AttributeSetTestCounted>{AttributeSetTestCounted{"a value that is not short"}});
@@ -150,6 +159,9 @@ void attributeSetTestRemove(AttributeSetTestSet &set, AttributeSetTestAttr attr)
         return;
     case AttributeSetTestAttr::decimal:
         set.set(attr, std::optional<Decimal>{});
+        return;
+    case AttributeSetTestAttr::text:
+        set.set(attr, std::optional<CompactString>{});
         return;
     case AttributeSetTestAttr::counted:
         set.set(attr, std::optional<AttributeSetTestCounted>{});
@@ -178,6 +190,10 @@ bool attributeSetTestReads(const AttributeSetTestSet &set, AttributeSetTestAttr 
     case AttributeSetTestAttr::decimal: {
         const auto view = set.get<Decimal>(attr);
         return view.has_value() == present && view.value().toString() == (present ? "+1.500" : "0");
+    }
+    case AttributeSetTestAttr::text: {
+        const auto view = set.get<CompactString>(attr);
+        return view.has_value() == present && view.value() == (present ? "left" : "");
     }
     case AttributeSetTestAttr::counted: {
         const auto view = set.get<AttributeSetTestCounted>(attr);
@@ -220,7 +236,7 @@ TEST(AbsentAttributeReadsAsTheDefault, AttributeSet)
 
 TEST(EveryOrderOfInsertAndEraseHoldsTheSameContents, AttributeSet)
 {
-    // Every order of adding five attributes, then of removing them in the same
+    // Every order of adding the attributes, then of removing them in the same
     // order, passes through the inline capacity in both directions.
     const AttributeSetTestSet full = attributeSetTestFull();
     auto order = kAttributeSetTestAttrs;
@@ -268,7 +284,7 @@ TEST(SettingAgainReplacesTheValue, AttributeSet)
 
 TEST(OverwriteLeavesTheOtherAttributesAlone, AttributeSet)
 {
-    // With all five attributes the slots are on the heap. With two they are
+    // With all the attributes the slots are on the heap. With two they are
     // inline.
     for (const bool onHeap : {true, false})
     {
@@ -277,6 +293,7 @@ TEST(OverwriteLeavesTheOtherAttributesAlone, AttributeSet)
         {
             attributeSetTestRemove(set, AttributeSetTestAttr::color);
             attributeSetTestRemove(set, AttributeSetTestAttr::tenths);
+            attributeSetTestRemove(set, AttributeSetTestAttr::text);
             attributeSetTestRemove(set, AttributeSetTestAttr::counted);
         }
         const AttributeSetTestSet before{set};
@@ -291,6 +308,7 @@ TEST(OverwriteLeavesTheOtherAttributesAlone, AttributeSet)
         CHECK(attributeSetTestReads(set, AttributeSetTestAttr::family, true));
         CHECK(attributeSetTestReads(set, AttributeSetTestAttr::color, onHeap));
         CHECK(attributeSetTestReads(set, AttributeSetTestAttr::tenths, onHeap));
+        CHECK(attributeSetTestReads(set, AttributeSetTestAttr::text, onHeap));
         CHECK(attributeSetTestReads(set, AttributeSetTestAttr::counted, onHeap));
 
         attributeSetTestAdd(set, AttributeSetTestAttr::decimal);

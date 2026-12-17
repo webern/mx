@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/SlashGroupGroup.h"
 
 #include <optional>
@@ -28,14 +29,14 @@ class SlashGroup final
   public:
     const BoxedOptional<SlashGroupGroup> &group() const noexcept;
     void setGroup(BoxedOptional<SlashGroupGroup> value);
-    std::span<const std::string> exceptVoice() const noexcept;
-    void addExceptVoice(std::string value);
-    void setExceptVoice(std::vector<std::string> value);
+    std::span<const CompactString> exceptVoice() const noexcept;
+    void addExceptVoice(CompactString value);
+    void setExceptVoice(std::vector<CompactString> value);
     bool operator==(const SlashGroup &other) const = default;
 
   private:
     BoxedOptional<SlashGroupGroup> m_group;
-    std::vector<std::string> m_exceptVoice;
+    std::vector<CompactString> m_exceptVoice;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

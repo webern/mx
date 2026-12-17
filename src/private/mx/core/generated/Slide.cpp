@@ -270,12 +270,12 @@ void Slide::setID(std::optional<Token> value)
     m_attributes.set(SlideAttr::id, std::move(value));
 }
 
-const std::string &Slide::value() const noexcept
+std::string_view Slide::value() const noexcept
 {
     return m_value;
 }
 
-void Slide::setValue(std::string value)
+void Slide::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -382,7 +382,7 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
 
 void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

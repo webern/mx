@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -22,14 +23,15 @@ class SmuflSegnoGlyphName final
     /// The natural zero: the prefix.
     SmuflSegnoGlyphName();
 
-    explicit SmuflSegnoGlyphName(std::string suffix);
+    explicit SmuflSegnoGlyphName(std::string_view suffix);
 
-    const std::string &suffix() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view suffix() const noexcept MX_LIFETIMEBOUND
     {
         return m_suffix;
     }
 
-    void setSuffix(std::string value);
+    void setSuffix(std::string_view value);
 
     std::string toString() const;
 
@@ -47,7 +49,12 @@ class SmuflSegnoGlyphName final
   private:
     void repair();
 
-    std::string m_suffix;
+    CompactString m_suffix;
 };
+
+/// The only member is a CompactString, so this can be moved
+/// as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<SmuflSegnoGlyphName> = true;
+static_assert(kAttributeInPlace<SmuflSegnoGlyphName>);
 
 } // namespace mx::core

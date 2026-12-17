@@ -4,7 +4,9 @@
 
 #include "mx/core/NameToken.h"
 
-#include <utility>
+#include <algorithm>
+#include <iterator>
+#include <string>
 
 namespace mx::core
 {
@@ -15,66 +17,58 @@ bool nameTokenIsNameChar(char c) noexcept
            c == ':' || c == '_';
 }
 
-NameToken::NameToken()
+bool nameTokenIsValid(std::string_view text) noexcept
 {
-    repair();
+    return !text.empty() && std::all_of(text.begin(), text.end(), nameTokenIsNameChar);
 }
 
-NameToken::NameToken(std::string value) : m_value{std::move(value)}
+// The nearest valid token.
+CompactString nameTokenRepaired(std::string_view value)
 {
-    repair();
-}
-
-void NameToken::setValue(std::string value)
-{
-    m_value = std::move(value);
-    repair();
-}
-
-void NameToken::repair()
-{
-    std::string cleaned;
-    cleaned.reserve(m_value.size());
-    for (const char c : m_value)
+    if (nameTokenIsValid(value))
     {
-        if (nameTokenIsNameChar(c))
-        {
-            cleaned.push_back(c);
-        }
+        return value;
     }
+    std::string cleaned;
+    std::copy_if(value.begin(), value.end(), std::back_inserter(cleaned), nameTokenIsNameChar);
     if (cleaned.empty())
     {
         cleaned = "X";
     }
-    m_value = std::move(cleaned);
+    return cleaned;
+}
+
+NameToken::NameToken() : m_value{"X"}
+{
+}
+
+NameToken::NameToken(std::string_view value) : m_value{nameTokenRepaired(value)}
+{
+}
+
+void NameToken::setValue(std::string_view value)
+{
+    m_value = nameTokenRepaired(value);
 }
 
 bool NameToken::tryParse(std::string_view text, NameToken &out)
 {
-    if (text.empty())
+    if (!nameTokenIsValid(text))
     {
         return false;
     }
-    for (const char c : text)
-    {
-        if (!nameTokenIsNameChar(c))
-        {
-            return false;
-        }
-    }
-    out = NameToken{std::string{text}};
+    out = NameToken{text};
     return true;
 }
 
 NameToken NameToken::parse(std::string_view text)
 {
-    return NameToken{std::string{text}};
+    return NameToken{text};
 }
 
 NameToken NameToken::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    NameToken strict;
-    outcome = tryParse(trimWhitespace(text), strict) ? ValueParseOutcome::valid : ValueParseOutcome::invalid;
+    outcome = nameTokenIsValid(trimWhitespace(text)) ? ValueParseOutcome::valid : ValueParseOutcome::invalid;
     return parse(text);
 }
 

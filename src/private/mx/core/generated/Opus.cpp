@@ -30,9 +30,9 @@ bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     case OpusAttr::xlinkType:
         return attributeSlotOp<TypeType>(op, to, from);
     case OpusAttr::xlinkRole:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case OpusAttr::xlinkTitle:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case OpusAttr::xlinkShow:
         return attributeSlotOp<ShowType>(op, to, from);
     case OpusAttr::xlinkActuate:
@@ -41,12 +41,12 @@ bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-const std::string &Opus::xlinkHref() const noexcept
+std::string_view Opus::xlinkHref() const noexcept
 {
     return m_xlinkHref;
 }
 
-void Opus::setXlinkHref(std::string value)
+void Opus::setXlinkHref(CompactString value)
 {
     m_xlinkHref = std::move(value);
 }
@@ -61,22 +61,22 @@ void Opus::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(OpusAttr::xlinkType, std::move(value));
 }
 
-OptRef<std::string> Opus::xlinkRole() const noexcept
+OptRef<CompactString> Opus::xlinkRole() const noexcept
 {
-    return m_attributes.get<std::string>(OpusAttr::xlinkRole);
+    return m_attributes.get<CompactString>(OpusAttr::xlinkRole);
 }
 
-void Opus::setXlinkRole(std::optional<std::string> value)
+void Opus::setXlinkRole(std::optional<CompactString> value)
 {
     m_attributes.set(OpusAttr::xlinkRole, std::move(value));
 }
 
-OptRef<std::string> Opus::xlinkTitle() const noexcept
+OptRef<CompactString> Opus::xlinkTitle() const noexcept
 {
-    return m_attributes.get<std::string>(OpusAttr::xlinkTitle);
+    return m_attributes.get<CompactString>(OpusAttr::xlinkTitle);
 }
 
-void Opus::setXlinkTitle(std::optional<std::string> value)
+void Opus::setXlinkTitle(std::optional<CompactString> value)
 {
     m_attributes.set(OpusAttr::xlinkTitle, std::move(value));
 }
@@ -114,7 +114,7 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
         if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value});
+            out.setXlinkHref(a.value);
         }
         else if (a.name == "xlink:type")
         {
@@ -122,11 +122,11 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value});
+            out.setXlinkRole(a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value});
+            out.setXlinkTitle(a.value);
         }
         else if (a.name == "xlink:show")
         {

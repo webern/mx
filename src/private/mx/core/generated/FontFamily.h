@@ -2,9 +2,9 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
-#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -17,30 +17,32 @@ namespace mx::core
 /// serif, sans-serif, handwritten, cursive, fantasy, and monospace. The music, engraved, and
 /// handwritten values refer to music fonts; the rest refer to text fonts. The fantasy style refers
 /// to decorative text such as found in older German-style printing.
-/// Structural representation: a never-empty list of non-empty,
-/// comma-free items. Construction repairs deterministically (commas inside
-/// an item become spaces, blank items drop, an empty list becomes ["-"]).
-/// That "-" is a placeholder: the next addItem replaces it.
+/// A never-empty list of non-empty, comma-free items. Construction repairs
+/// deterministically (commas inside an item become spaces, blank items drop,
+/// an empty list becomes ["-"]). That "-" is a placeholder: the next addItem
+/// replaces it.
 /// A value parsed from the wire keeps its exact spelling (the separator may
 /// be "," or ", "); a mutated value serializes items joined with ", ".
+/// Only that text is stored, and the items are read from it when they are
+/// asked for.
 class FontFamily final
 {
   public:
     /// The natural zero: the single item "-".
-    FontFamily();
+    FontFamily() = default;
 
     explicit FontFamily(std::vector<std::string> items);
 
-    std::span<const std::string> items() const noexcept
-    {
-        return m_items;
-    }
+    std::vector<std::string> items() const;
 
     void setItems(std::vector<std::string> items);
 
     void addItem(std::string item);
 
-    std::string toString() const;
+    std::string toString() const
+    {
+        return std::string{text()};
+    }
 
     /// Strict: at least one item, none empty.
     static bool tryParse(std::string_view text, FontFamily &out);
@@ -51,10 +53,8 @@ class FontFamily final
     /// Lenient, and says whether the text had to be repaired.
     static FontFamily parse(std::string_view text, ValueParseOutcome &outcome);
 
-    bool operator==(const FontFamily &other) const noexcept
-    {
-        return m_items == other.m_items;
-    }
+    /// Compares the items. The spelling of the separators does not matter.
+    bool operator==(const FontFamily &other) const noexcept;
 
     bool operator!=(const FontFamily &other) const noexcept
     {
@@ -62,11 +62,18 @@ class FontFamily final
     }
 
   private:
-    void repair();
+    std::string_view text() const noexcept
+    {
+        return m_text == "" ? std::string_view{"-"} : m_text.view();
+    }
 
-    std::vector<std::string> m_items;
-    std::string m_text;            // preserved wire spelling; empty = none
-    bool m_hasPlaceholder = false; // m_items holds only the "-" that repair made
+    // The items and their separators. Empty stands for the placeholder, which
+    // tells it apart from a "-" that was given as an item.
+    CompactString m_text;
 };
+
+/// The only member is a CompactString, so this can be moved as one can.
+template <> inline constexpr bool kAttributeRelocatable<FontFamily> = true;
+static_assert(kAttributeInPlace<FontFamily>);
 
 } // namespace mx::core

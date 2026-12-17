@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -33,10 +34,10 @@ public:
     /// The natural zero: the {{#multi_prefix}}first {{/multi_prefix}}prefix{{#suffix_required}} plus the placeholder suffix{{/suffix_required}}.
     {{ident}}();
 
-    explicit {{ident}}(std::string suffix);
+    explicit {{ident}}(std::string_view suffix);
 
 {{#multi_prefix}}
-    {{ident}}(Prefix prefix, std::string suffix);
+    {{ident}}(Prefix prefix, std::string_view suffix);
 
     Prefix prefix() const noexcept
     {
@@ -46,12 +47,13 @@ public:
     void setPrefix(Prefix value) noexcept;
 
 {{/multi_prefix}}
-    const std::string &suffix() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view suffix() const noexcept MX_LIFETIMEBOUND
     {
         return m_suffix;
     }
 
-    void setSuffix(std::string value);
+    void setSuffix(std::string_view value);
 
     std::string toString() const;
 
@@ -72,7 +74,12 @@ private:
 {{#multi_prefix}}
     Prefix m_prefix{Prefix::{{#prefixes}}{{#is_first}}{{ident}}{{/is_first}}{{/prefixes}}};
 {{/multi_prefix}}
-    std::string m_suffix;
+    CompactString m_suffix;
 };
+
+/// {{#multi_prefix}}The members are an enumeration and a CompactString{{/multi_prefix}}{{^multi_prefix}}The only member is a CompactString{{/multi_prefix}}, so this can be moved
+/// as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<{{ident}}> = true;
+static_assert(kAttributeInPlace<{{ident}}>);
 
 } // namespace {{vars.namespace}}

@@ -156,12 +156,12 @@ void GroupName::setJustify(std::optional<LeftCenterRight> value)
     m_attributes.set(GroupNameAttr::justify, std::move(value));
 }
 
-const std::string &GroupName::value() const noexcept
+std::string_view GroupName::value() const noexcept
 {
     return m_value;
 }
 
-void GroupName::setValue(std::string value)
+void GroupName::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -226,7 +226,7 @@ GroupName parseGroupName(Cursor &in, const ParseContext &context)
 
 void parseGroupNameContent(GroupName &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

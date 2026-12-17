@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &Feature::type() const noexcept
+const std::optional<CompactString> &Feature::type() const noexcept
 {
     return m_type;
 }
 
-void Feature::setType(std::optional<std::string> value)
+void Feature::setType(std::optional<CompactString> value)
 {
     m_type = std::move(value);
 }
 
-const std::string &Feature::value() const noexcept
+std::string_view Feature::value() const noexcept
 {
     return m_value;
 }
 
-void Feature::setValue(std::string value)
+void Feature::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -44,7 +44,7 @@ Feature parseFeature(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(std::string{a.value});
+            out.setType(a.value);
         }
         else
         {
@@ -57,7 +57,7 @@ Feature parseFeature(Cursor &in, const ParseContext &context)
 
 void parseFeatureContent(Feature &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

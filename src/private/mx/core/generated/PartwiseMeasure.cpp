@@ -41,12 +41,12 @@ bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, Attribut
     return true;
 }
 
-const std::string &PartwiseMeasure::number() const noexcept
+std::string_view PartwiseMeasure::number() const noexcept
 {
     return m_number;
 }
 
-void PartwiseMeasure::setNumber(std::string value)
+void PartwiseMeasure::setNumber(CompactString value)
 {
     m_number = std::move(value);
 }
@@ -129,7 +129,7 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(std::string{a.value});
+            out.setNumber(a.value);
         }
         else if (a.name == "text")
         {

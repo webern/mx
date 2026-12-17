@@ -53,12 +53,12 @@ void Identification::setEncoding(std::optional<Encoding> value)
     m_encoding = std::move(value);
 }
 
-const std::optional<std::string> &Identification::source() const noexcept
+const std::optional<CompactString> &Identification::source() const noexcept
 {
     return m_source;
 }
 
-void Identification::setSource(std::optional<std::string> value)
+void Identification::setSource(std::optional<CompactString> value)
 {
     m_source = std::move(value);
 }
@@ -123,7 +123,7 @@ void parseIdentificationContent(Identification &out, Cursor &in, const ParseCont
     }
     if (in.is("source"))
     {
-        out.setSource(std::string{in.text()});
+        out.setSource(in.text());
         in.next();
     }
     while (in.is("relation"))

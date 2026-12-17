@@ -33,7 +33,7 @@ bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     switch (static_cast<DegreeTypeAttr>(bit))
     {
     case DegreeTypeAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case DegreeTypeAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case DegreeTypeAttr::defaultY:
@@ -56,12 +56,12 @@ bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
     return true;
 }
 
-OptRef<std::string> DegreeType::text() const noexcept
+OptRef<CompactString> DegreeType::text() const noexcept
 {
-    return m_attributes.get<std::string>(DegreeTypeAttr::text);
+    return m_attributes.get<CompactString>(DegreeTypeAttr::text);
 }
 
-void DegreeType::setText(std::optional<std::string> value)
+void DegreeType::setText(std::optional<CompactString> value)
 {
     m_attributes.set(DegreeTypeAttr::text, std::move(value));
 }
@@ -177,7 +177,7 @@ DegreeType parseDegreeType(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

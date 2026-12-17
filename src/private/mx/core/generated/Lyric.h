@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
@@ -49,8 +50,8 @@ class Lyric final
   public:
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    OptRef<std::string> name() const noexcept MX_LIFETIMEBOUND;
-    void setName(std::optional<std::string> value);
+    OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
+    void setName(std::optional<CompactString> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
     OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;

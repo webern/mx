@@ -162,7 +162,7 @@ api::SoundData readSoundData(const core::Sound &inSound, const std::string &inst
         }
 
         const auto &instrumentChange = *group.instrumentChange();
-        const auto &changedId = instrumentChange.id().value();
+        const std::string changedId = instrumentChange.id().toString();
 
         if (changedId != instrumentId || out.instrumentChange.has_value())
         {

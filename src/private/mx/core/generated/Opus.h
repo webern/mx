@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"
@@ -26,14 +27,15 @@ bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 class Opus final
 {
   public:
-    const std::string &xlinkHref() const noexcept;
-    void setXlinkHref(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view xlinkHref() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkHref(CompactString value);
     OptRef<TypeType> xlinkType() const noexcept MX_LIFETIMEBOUND;
     void setXlinkType(std::optional<TypeType> value);
-    OptRef<std::string> xlinkRole() const noexcept MX_LIFETIMEBOUND;
-    void setXlinkRole(std::optional<std::string> value);
-    OptRef<std::string> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
-    void setXlinkTitle(std::optional<std::string> value);
+    OptRef<CompactString> xlinkRole() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkRole(std::optional<CompactString> value);
+    OptRef<CompactString> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkTitle(std::optional<CompactString> value);
     OptRef<ShowType> xlinkShow() const noexcept MX_LIFETIMEBOUND;
     void setXlinkShow(std::optional<ShowType> value);
     OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
@@ -42,7 +44,7 @@ class Opus final
 
   private:
     AttributeSet<OpusAttr, &attributeOpsOpus> m_attributes;
-    std::string m_xlinkHref{};
+    CompactString m_xlinkHref{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

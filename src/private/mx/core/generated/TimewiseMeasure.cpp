@@ -41,12 +41,12 @@ bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, Attribut
     return true;
 }
 
-const std::string &TimewiseMeasure::number() const noexcept
+std::string_view TimewiseMeasure::number() const noexcept
 {
     return m_number;
 }
 
-void TimewiseMeasure::setNumber(std::string value)
+void TimewiseMeasure::setNumber(CompactString value)
 {
     m_number = std::move(value);
 }
@@ -129,7 +129,7 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(std::string{a.value});
+            out.setNumber(a.value);
         }
         else if (a.name == "text")
         {

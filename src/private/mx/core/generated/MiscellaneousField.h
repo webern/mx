@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
+
 #include <optional>
 #include <string>
 
@@ -18,15 +20,17 @@ class ParseContext;
 class MiscellaneousField final
 {
   public:
-    const std::string &name() const noexcept;
-    void setName(std::string value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view name() const noexcept MX_LIFETIMEBOUND;
+    void setName(CompactString value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const MiscellaneousField &other) const = default;
 
   private:
-    std::string m_name{};
-    std::string m_value{};
+    CompactString m_name{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

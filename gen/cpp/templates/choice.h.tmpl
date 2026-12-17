@@ -5,6 +5,9 @@
 {{#deps}}
 #include "mx/core/generated/{{ident}}.h"
 {{/deps}}
+{{#any_string}}
+#include "mx/core/CompactString.h"
+{{/any_string}}
 {{#any_decimal}}
 #include "mx/core/Decimal.h"
 {{/any_decimal}}
@@ -60,8 +63,7 @@ public:
         return m_value.index() == {{index0}};
     }
 
-    /// Precondition: is{{name.pascal}}().
-    const {{>alt_payload_type}} &as{{name.pascal}}() const noexcept
+{{>alt_getter_decl}}
     {
         assert(is{{name.pascal}}());
         return *std::get_if<{{index0}}>(&m_value);

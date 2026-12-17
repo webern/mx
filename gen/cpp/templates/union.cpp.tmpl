@@ -59,7 +59,7 @@ std::string {{ident}}::toString() const
         return formatInt(*std::get_if<{{index0}}>(&m_value));
 {{/is_primitive_integer}}
 {{#is_primitive_string}}
-        return *std::get_if<{{index0}}>(&m_value);
+        return std::string{std::get_if<{{index0}}>(&m_value)->view()};
 {{/is_primitive_string}}
 {{#is_primitive_decimal}}
         return std::get_if<{{index0}}>(&m_value)->toString();
@@ -115,7 +115,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
     }
 {{/is_primitive_decimal}}
 {{#is_primitive_string}}
-    out = {{ident}}::{{tag_ident}}(std::string{text});
+    out = {{ident}}::{{tag_ident}}(text);
     return true;
 {{/is_primitive_string}}
 {{#is_enum}}
@@ -212,7 +212,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
     return {{ident}}::{{tag_ident}}(Decimal::parse(text));
 {{/is_primitive_decimal}}
 {{#is_primitive_string}}
-    return {{ident}}::{{tag_ident}}(std::string{text});
+    return {{ident}}::{{tag_ident}}(text);
 {{/is_primitive_string}}
 {{#is_enum}}
     return {{ident}}::{{tag_ident}}({{ref.ident}}::parse(text));

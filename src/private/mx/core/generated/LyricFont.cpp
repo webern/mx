@@ -31,7 +31,7 @@ bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     case LyricFontAttr::number:
         return attributeSlotOp<NameToken>(op, to, from);
     case LyricFontAttr::name:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case LyricFontAttr::fontFamily:
         return attributeSlotOp<FontFamily>(op, to, from);
     case LyricFontAttr::fontStyle:
@@ -54,12 +54,12 @@ void LyricFont::setNumber(std::optional<NameToken> value)
     m_attributes.set(LyricFontAttr::number, std::move(value));
 }
 
-OptRef<std::string> LyricFont::name() const noexcept
+OptRef<CompactString> LyricFont::name() const noexcept
 {
-    return m_attributes.get<std::string>(LyricFontAttr::name);
+    return m_attributes.get<CompactString>(LyricFontAttr::name);
 }
 
-void LyricFont::setName(std::optional<std::string> value)
+void LyricFont::setName(std::optional<CompactString> value)
 {
     m_attributes.set(LyricFontAttr::name, std::move(value));
 }
@@ -119,7 +119,7 @@ LyricFont parseLyricFont(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "name")
         {
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else if (a.name == "font-family")
         {

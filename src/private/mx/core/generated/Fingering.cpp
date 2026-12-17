@@ -182,12 +182,12 @@ void Fingering::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(FingeringAttr::placement, std::move(value));
 }
 
-const std::string &Fingering::value() const noexcept
+std::string_view Fingering::value() const noexcept
 {
     return m_value;
 }
 
-void Fingering::setValue(std::string value)
+void Fingering::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -260,7 +260,7 @@ Fingering parseFingering(Cursor &in, const ParseContext &context)
 
 void parseFingeringContent(Fingering &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

@@ -23,7 +23,7 @@ TimeChoice TimeChoice::group(TimeChoiceGroup value)
     return TimeChoice{Storage{std::in_place_index<0>, std::move(value)}};
 }
 
-TimeChoice TimeChoice::senzaMisura(std::string value)
+TimeChoice TimeChoice::senzaMisura(CompactString value)
 {
     return TimeChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
@@ -36,7 +36,7 @@ TimeChoice parseTimeChoice(Cursor &in, const ParseContext &context)
     }
     if ((in.is("senza-misura")))
     {
-        std::string value = std::string{in.text()};
+        CompactString value = in.text();
         in.next();
         return TimeChoice::senzaMisura(std::move(value));
     }

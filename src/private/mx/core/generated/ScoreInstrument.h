@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
@@ -34,18 +35,19 @@ class ScoreInstrument final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const std::string &instrumentName() const noexcept;
-    void setInstrumentName(std::string value);
-    const std::optional<std::string> &instrumentAbbreviation() const noexcept;
-    void setInstrumentAbbreviation(std::optional<std::string> value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view instrumentName() const noexcept MX_LIFETIMEBOUND;
+    void setInstrumentName(CompactString value);
+    const std::optional<CompactString> &instrumentAbbreviation() const noexcept;
+    void setInstrumentAbbreviation(std::optional<CompactString> value);
     const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);
     bool operator==(const ScoreInstrument &other) const = default;
 
   private:
     Token m_id{};
-    std::string m_instrumentName{};
-    std::optional<std::string> m_instrumentAbbreviation;
+    CompactString m_instrumentName{};
+    std::optional<CompactString> m_instrumentAbbreviation;
     VirtualInstrumentDataGroup m_virtualInstrumentData{};
 };
 

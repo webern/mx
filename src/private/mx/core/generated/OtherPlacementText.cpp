@@ -169,12 +169,12 @@ void OtherPlacementText::setSmufl(std::optional<SmuflGlyphName> value)
     m_attributes.set(OtherPlacementTextAttr::smufl, std::move(value));
 }
 
-const std::string &OtherPlacementText::value() const noexcept
+std::string_view OtherPlacementText::value() const noexcept
 {
     return m_value;
 }
 
-void OtherPlacementText::setValue(std::string value)
+void OtherPlacementText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -243,7 +243,7 @@ OtherPlacementText parseOtherPlacementText(Cursor &in, const ParseContext &conte
 
 void parseOtherPlacementTextContent(OtherPlacementText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

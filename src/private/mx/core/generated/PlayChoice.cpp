@@ -15,10 +15,10 @@ namespace mx::core
 
 PlayChoice::PlayChoice()
 {
-    *this = PlayChoice::ipa(std::string{});
+    *this = PlayChoice::ipa(CompactString{});
 }
 
-PlayChoice PlayChoice::ipa(std::string value)
+PlayChoice PlayChoice::ipa(CompactString value)
 {
     return PlayChoice{Storage{std::in_place_index<0>, std::move(value)}};
 }
@@ -42,7 +42,7 @@ PlayChoice parsePlayChoice(Cursor &in, const ParseContext &context)
 {
     if ((in.is("ipa")))
     {
-        std::string value = std::string{in.text()};
+        CompactString value = in.text();
         in.next();
         return PlayChoice::ipa(std::move(value));
     }

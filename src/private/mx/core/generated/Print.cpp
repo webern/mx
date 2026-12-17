@@ -37,7 +37,7 @@ bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     case PrintAttr::blankPage:
         return attributeSlotOp<PositiveInteger>(op, to, from);
     case PrintAttr::pageNumber:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case PrintAttr::id:
         return attributeSlotOp<Token>(op, to, from);
     }
@@ -84,12 +84,12 @@ void Print::setBlankPage(std::optional<PositiveInteger> value)
     m_attributes.set(PrintAttr::blankPage, std::move(value));
 }
 
-OptRef<std::string> Print::pageNumber() const noexcept
+OptRef<CompactString> Print::pageNumber() const noexcept
 {
-    return m_attributes.get<std::string>(PrintAttr::pageNumber);
+    return m_attributes.get<CompactString>(PrintAttr::pageNumber);
 }
 
-void Print::setPageNumber(std::optional<std::string> value)
+void Print::setPageNumber(std::optional<CompactString> value)
 {
     m_attributes.set(PrintAttr::pageNumber, std::move(value));
 }
@@ -181,7 +181,7 @@ Print parsePrint(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "page-number")
         {
-            out.setPageNumber(std::string{a.value});
+            out.setPageNumber(a.value);
         }
         else if (a.name == "id")
         {

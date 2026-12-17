@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace mx::core
 {
@@ -25,22 +24,22 @@ SmuflPictogramGlyphName::SmuflPictogramGlyphName()
     repair();
 }
 
-SmuflPictogramGlyphName::SmuflPictogramGlyphName(std::string suffix) : m_suffix{std::move(suffix)}
+SmuflPictogramGlyphName::SmuflPictogramGlyphName(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
-void SmuflPictogramGlyphName::setSuffix(std::string value)
+void SmuflPictogramGlyphName::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
 void SmuflPictogramGlyphName::repair()
 {
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameCharSmuflPictogramGlyphName(c))
         {
@@ -51,13 +50,13 @@ void SmuflPictogramGlyphName::repair()
     {
         cleaned = "X";
     }
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string SmuflPictogramGlyphName::toString() const
 {
     std::string out{kSmuflPictogramGlyphNamePrefix[0]};
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -88,7 +87,7 @@ bool SmuflPictogramGlyphName::tryParse(std::string_view text, SmuflPictogramGlyp
         {
             continue;
         }
-        out = SmuflPictogramGlyphName{std::string{suffix}};
+        out = SmuflPictogramGlyphName{suffix};
         return true;
     }
     return false;
@@ -102,7 +101,7 @@ SmuflPictogramGlyphName SmuflPictogramGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return SmuflPictogramGlyphName{std::string{text}};
+    return SmuflPictogramGlyphName{text};
 }
 
 SmuflPictogramGlyphName SmuflPictogramGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

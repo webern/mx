@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::string &TimeSignatureGroup::beats() const noexcept
+std::string_view TimeSignatureGroup::beats() const noexcept
 {
     return m_beats;
 }
 
-void TimeSignatureGroup::setBeats(std::string value)
+void TimeSignatureGroup::setBeats(CompactString value)
 {
     m_beats = std::move(value);
 }
 
-const std::string &TimeSignatureGroup::beatType() const noexcept
+std::string_view TimeSignatureGroup::beatType() const noexcept
 {
     return m_beatType;
 }
 
-void TimeSignatureGroup::setBeatType(std::string value)
+void TimeSignatureGroup::setBeatType(CompactString value)
 {
     m_beatType = std::move(value);
 }
@@ -38,7 +38,7 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
     TimeSignatureGroup out;
     if (in.is("beats"))
     {
-        out.setBeats(std::string{in.text()});
+        out.setBeats(in.text());
         in.next();
     }
     else
@@ -47,7 +47,7 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
     }
     if (in.is("beat-type"))
     {
-        out.setBeatType(std::string{in.text()});
+        out.setBeatType(in.text());
         in.next();
     }
     else

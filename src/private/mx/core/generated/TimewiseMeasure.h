@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
@@ -33,8 +34,9 @@ bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, Attribut
 class TimewiseMeasure final
 {
   public:
-    const std::string &number() const noexcept;
-    void setNumber(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view number() const noexcept MX_LIFETIMEBOUND;
+    void setNumber(CompactString value);
     OptRef<MeasureText> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<MeasureText> value);
     OptRef<YesNo> implicit() const noexcept MX_LIFETIMEBOUND;
@@ -52,7 +54,7 @@ class TimewiseMeasure final
 
   private:
     AttributeSet<TimewiseMeasureAttr, &attributeOpsTimewiseMeasure> m_attributes;
-    std::string m_number{};
+    CompactString m_number{};
     OneOrMore<TimewisePart> m_part;
 };
 

@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -56,19 +57,19 @@ class Hole final
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<std::string> &holeType() const noexcept;
-    void setHoleType(std::optional<std::string> value);
+    const std::optional<CompactString> &holeType() const noexcept;
+    void setHoleType(std::optional<CompactString> value);
     const HoleClosed &holeClosed() const noexcept;
     void setHoleClosed(HoleClosed value);
-    const std::optional<std::string> &holeShape() const noexcept;
-    void setHoleShape(std::optional<std::string> value);
+    const std::optional<CompactString> &holeShape() const noexcept;
+    void setHoleShape(std::optional<CompactString> value);
     bool operator==(const Hole &other) const = default;
 
   private:
     AttributeSet<HoleAttr, &attributeOpsHole> m_attributes;
-    std::optional<std::string> m_holeType;
+    std::optional<CompactString> m_holeType;
     HoleClosed m_holeClosed{};
-    std::optional<std::string> m_holeShape;
+    std::optional<CompactString> m_holeShape;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

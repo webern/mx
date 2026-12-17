@@ -202,12 +202,12 @@ void PrincipalVoice::setID(std::optional<Token> value)
     m_attributes.set(PrincipalVoiceAttr::id, std::move(value));
 }
 
-const std::string &PrincipalVoice::value() const noexcept
+std::string_view PrincipalVoice::value() const noexcept
 {
     return m_value;
 }
 
-void PrincipalVoice::setValue(std::string value)
+void PrincipalVoice::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -300,7 +300,7 @@ PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
 
 void parsePrincipalVoiceContent(PrincipalVoice &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

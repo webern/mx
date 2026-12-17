@@ -28,12 +28,12 @@ EncodingChoice EncodingChoice::encoder(TypedText value)
     return EncodingChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-EncodingChoice EncodingChoice::software(std::string value)
+EncodingChoice EncodingChoice::software(CompactString value)
 {
     return EncodingChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-EncodingChoice EncodingChoice::encodingDescription(std::string value)
+EncodingChoice EncodingChoice::encodingDescription(CompactString value)
 {
     return EncodingChoice{Storage{std::in_place_index<3>, std::move(value)}};
 }
@@ -59,13 +59,13 @@ EncodingChoice parseEncodingChoice(Cursor &in, const ParseContext &context)
     }
     if ((in.is("software")))
     {
-        std::string value = std::string{in.text()};
+        CompactString value = in.text();
         in.next();
         return EncodingChoice::software(std::move(value));
     }
     if ((in.is("encoding-description")))
     {
-        std::string value = std::string{in.text()};
+        CompactString value = in.text();
         in.next();
         return EncodingChoice::encodingDescription(std::move(value));
     }

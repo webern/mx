@@ -5,6 +5,9 @@
 {{#structural_deps}}
 #include "mx/core/generated/{{ident}}.h"
 {{/structural_deps}}
+{{#any_string}}
+#include "mx/core/CompactString.h"
+{{/any_string}}
 {{#any_decimal}}
 #include "mx/core/Decimal.h"
 {{/any_decimal}}
@@ -39,7 +42,7 @@ class {{ident}}{{^is_base}} final{{/is_base}}
 public:
 {{>attributes_api}}
 {{#value}}
-    const {{type_ref.ident}} &{{ident}}() const noexcept;
+{{>required_getter_decl}}
     void set{{name.pascal}}({{type_ref.ident}} value);
 {{/value}}
     bool operator==(const {{ident}} &other) const = default;

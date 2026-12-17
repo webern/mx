@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const std::string &MetronomeChoiceGroup2Group::metronomeRelation() const noexcept
+std::string_view MetronomeChoiceGroup2Group::metronomeRelation() const noexcept
 {
     return m_metronomeRelation;
 }
 
-void MetronomeChoiceGroup2Group::setMetronomeRelation(std::string value)
+void MetronomeChoiceGroup2Group::setMetronomeRelation(CompactString value)
 {
     m_metronomeRelation = std::move(value);
 }
@@ -43,7 +43,7 @@ MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const Par
     MetronomeChoiceGroup2Group out;
     if (in.is("metronome-relation"))
     {
-        out.setMetronomeRelation(std::string{in.text()});
+        out.setMetronomeRelation(in.text());
         in.next();
     }
     else
