@@ -131,13 +131,10 @@ if(NOT MX_XML_BACKEND STREQUAL "vendored")
 endif()
 
 # mx_core: the generated C++ typed model plus its hand-written runtime
-# (Cursor, Emitter, Decimal, Result, Error, Lexical, ParseContext, Token,
-# NameToken, Language, OneOrMore, AttributeSet, Xml) and the mx::xml seam
-# (src/private/mx/xml: the backend concepts, the pugixml adapter, and the value
-# handles in Xml.h). The generated per-type sources live in
-# src/private/mx/core/generated/ (their own directory, so generator-owned code is
-# recognizable at a glance) and arrive via sources.cmake (emitted by
-# `python3 -m gen gen/cpp/config.toml`).
+# (src/private/mx/core) and the mx::xml seam (src/private/mx/xml). The generated
+# per-type sources live in src/private/mx/core/generated/ (their own directory,
+# so generator-owned code is recognizable at a glance) and arrive via
+# sources.cmake (emitted by `python3 -m gen gen/cpp/config.toml`).
 set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Attribution.cpp
     ${PRIVATE_DIR}/mx/core/Attribution.h
