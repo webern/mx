@@ -288,6 +288,9 @@ struct PackField
     std::uint8_t align;
     PackKind kind;
 
+    /// Only a value can be required.
+    bool isRequired;
+
     /// Returns the value that a required member has when it is absent. Null for
     /// every other member.
     const void *(*defaultValue)() noexcept;
@@ -308,8 +311,9 @@ template <typename T> consteval PackField packFieldOf(PackKind kind)
     // could not be undone.
     static_assert(std::is_nothrow_move_constructible_v<T> && std::is_nothrow_move_assignable_v<T> &&
                   std::is_nothrow_destructible_v<T>);
-    return PackField{&kPackOps<T>, static_cast<std::uint16_t>(sizeof(T)), static_cast<std::uint8_t>(alignof(T)), kind,
-                     nullptr};
+    return PackField{
+        &kPackOps<T>, static_cast<std::uint16_t>(sizeof(T)), static_cast<std::uint8_t>(alignof(T)), kind, false,
+        nullptr};
 }
 
 /// Describes an optional member that holds one T.
@@ -322,6 +326,7 @@ template <typename T> consteval PackField packValue()
 template <typename T> consteval PackField packRequiredValue()
 {
     PackField field = packFieldOf<T>(PackKind::value);
+    field.isRequired = true;
     field.defaultValue = &packDefaultValue<T>;
     return field;
 }
@@ -329,7 +334,7 @@ template <typename T> consteval PackField packRequiredValue()
 /// Describes a member that is only present or absent.
 consteval PackField packFlag()
 {
-    return PackField{nullptr, 0, 1, PackKind::flag, nullptr};
+    return PackField{nullptr, 0, 1, PackKind::flag, false, nullptr};
 }
 
 /// Describes a member that holds any number of T.
@@ -413,7 +418,7 @@ template <std::size_t N> consteval PackLayout packLayout(const PackField (&field
             {
                 layout.inlineBits |= packBit(bit);
             }
-            if (field.defaultValue != nullptr)
+            if (field.isRequired)
             {
                 layout.requiredBits |= packBit(bit);
             }
