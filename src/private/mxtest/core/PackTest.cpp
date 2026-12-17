@@ -1474,11 +1474,13 @@ TEST(RandomChangesMatchOrdinaryMembers, Pack)
 {
     constexpr unsigned seeds = 40;
     constexpr int steps = 250;
-    const std::int64_t alive = PackTestCounted::alive;
-    const std::int64_t live = gPackTestLive;
     // Checked after each step, but reported once, because thousands of CHECKs
     // take longer than the changes.
     std::string failure;
+    // Counted after the string exists, because in a debug build of the Microsoft
+    // library even an empty string allocates.
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = gPackTestLive;
     for (unsigned seed = 0; seed < seeds && failure.empty(); ++seed)
     {
         PackTestMutator mutator{seed};
