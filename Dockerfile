@@ -7,7 +7,7 @@
 # below for native installs, so this is the only place the version is pinned.
 # Bookworm's glibc is older than Ubuntu 24.04's, so the binary runs there.
 FROM rust:1.91.1-slim-bookworm AS deslag
-ARG DESLAG_VERSION=0.0.6
+ARG DESLAG_VERSION=0.0.8
 RUN cargo install deslag --version ${DESLAG_VERSION} --locked --root /opt/deslag
 
 FROM ubuntu:24.04

@@ -65,8 +65,8 @@ namespace api
 // at the end of the score. To find the listed system that a measure belongs to, take the last system
 // that begins at or before it.
 //
-// A listed system is a line break that the score asks for, not a promise that its measures fit on
-// one line. The program that lays out the score may still break a long system into several lines.
+// A listed system is a line break that the score asks for.
+// The program that lays out the score may still break a long system into several lines.
 // The system's layout and staff distances then apply to the first of those lines only, and the
 // lines after it use the defaults. Set SystemData::keepTogether to ask for one line. When every
 // listed system fits on its line and the list begins at measure 0, systems[2] is the third line of

@@ -159,7 +159,7 @@ struct DirectionData
     std::vector<ChordData> chords;
 
     // Figured-bass figures anchored at this direction's musical position. Like chords, these
-    // serialize as their own <figured-bass> elements, not as direction-type content.
+    // serialize as their own <figured-bass> elements.
     std::vector<FiguredBassData> figuredBasses;
 
     // The editorial status of the direction's content (see LevelData), for example a dynamic the

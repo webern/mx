@@ -268,7 +268,7 @@ struct LevelData
 std::optional<LevelData> level;
 ```
 
-- Presence is the optional, not the text. `<level parentheses="yes"/>` has empty content, so an
+- The optional alone signals presence. `<level parentheses="yes"/>` has empty content, so an
   empty `text` must still mean "present".
 - Keep `type` in, even for note-only. rpatters1 raised the chord-parentheses question in the spec
   thread himself; he'll want start/stop on the first and last notes of a chord. The api carries the
@@ -277,8 +277,8 @@ std::optional<LevelData> level;
 - The required test: put `level`, `miscData` and a voice on one note and check all three survive a
   round trip. All three share `EditorialVoiceGroup`, and dropping one is the likeliest bug.
 - Header comment: say what it is for a musician ("editorial status of this note; for example,
-  parentheses around a rest the editor added") and say that a rest's parentheses go here, not on the
-  notehead.
+  parentheses around a rest the editor added") and say that `level`, rather than the notehead, holds
+  a rest's parentheses.
 
 Scope recommendation, unchanged: note only. The XSD's `reference` example is on `<attributes>`
 (original clef/key/time). That's the strongest case for another element, but `mx::api` doesn't model
@@ -287,6 +287,6 @@ Scope recommendation, unchanged: note only. The XSD's `reference` example is on 
 Naming recommendation: `NoteData::level` and `LevelData` keep the MusicXML name searchable; the
 comment explains the meaning. `editorialLevel` is an alternative.
 
-Side items I'd raise as issues, not PR scope:
+Side items outside the PR scope that I'd raise as issues:
 - The `NoteData.h:269-278` misc-data comment describes the wrong format.
 - `ChordData::miscData` is silently dropped on write (`DirectionWriter.cpp:1729`).

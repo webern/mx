@@ -170,7 +170,7 @@ the vocabulary the rest of the staff uses instead of MusicXML's voice strings.
 
 Each new field gets a default and an `MXAPI_EQUALS_MEMBER` line. Two styles continue a run when
 they are equal ignoring `tickTimePosition` and `stopTickTimePosition`; `mx::impl` holds that
-comparison, not the public headers.
+comparison.
 
 ### Reading
 

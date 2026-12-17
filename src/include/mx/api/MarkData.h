@@ -63,8 +63,8 @@ enum class MarkType
     mordent,
     invertedMordent,
     schleifer,
-    // One-note tremolos: slashes struck through the stem of a single note, not a spanner across
-    // two. MusicXML allows 1 through 8 of them. SMuFL provides a precomposed glyph for only the
+    // One-note tremolos: slashes struck through the stem of a single note.
+    // MusicXML allows 1 through 8 of them. SMuFL provides a precomposed glyph for only the
     // first five (tremolo1 through tremolo5); because those are combining marks, a renderer builds
     // the higher counts by stacking them.
     tremoloSingleOne,   ///< A one-note tremolo with 1 slash

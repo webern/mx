@@ -1,7 +1,7 @@
 # The Swift release target builds the
 # Mx XCFramework from commit A and emits the two artifacts the release system
 # consumes -- the publishable archive and the metadata the prep job commits as B.
-# Called only from release-build.yml (workflow_call); never triggered directly.
+# Called only from release-build.yml (workflow_call).
 name: _release-target-swift
 
 on:
@@ -44,7 +44,7 @@ jobs:
       # builds only the `mx` target and its dependency mx_core, then libtool merges
       # the two .a files so each XCFramework slice carries a single library.
       # Deployment floors: macOS 11.0 (first arm64 macOS), iOS 13.0 -- raise
-      # deliberately, never by accident.
+      # them deliberately.
       - name: Build slices (macOS universal, iOS device, iOS simulator)
         run: |
           set -euxo pipefail

@@ -130,8 +130,8 @@ class ScoreData
     std::vector<RightsData> additionalRights;
 
     // Where the music came from: the edition, manuscript, or other publication this score was
-    // made from. This is MusicXML's <source> element. It names the origin of the music, not of
-    // the file. Leave it empty when the score does not name one.
+    // made from. This is MusicXML's <source> element.
+    // Leave it empty when the score does not name one.
     std::optional<std::string> source;
 
     EncodingData encoding;

@@ -124,7 +124,7 @@ player is inserted or removed. This is the same trade `NoteData::instruments` ma
 `InstrumentData::uniqueId`, and it fails the same way: a reference to a player the part does not
 declare is not written, and the write reports an error diagnostic.
 
-A sync change is stored as an event at its position, not denormalized onto each measure. Sync state
+A sync change is stored as an event at its position. Sync state
 is held per player and per pass, changes mid-measure, and has an application-defined starting
 state, so a per-measure field would have to be a positioned map of maps. `SoundData::tempo` and
 `SoundData::pizzicato` are also from-here-onward changes, and the api already stores them as

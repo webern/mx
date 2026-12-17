@@ -186,7 +186,7 @@ class NoteData
     std::optional<TieLetRing> tieLetRing;
 
     // A tie that arrives at this note from a note that is not just before it, drawn as a short
-    // tie into the note from the left. The note is held, not struck again. For example, the first
+    // tie into the note from the left. The note is held. For example, the first
     // note of a second ending, held from a note before the first ending. In MusicXML this is a
     // <tie type="stop"> and a <tied type="start"> followed by a <tied type="stop">. It can be set
     // along with isTieStart, for a note that is also tied on to the next note. Do not also set

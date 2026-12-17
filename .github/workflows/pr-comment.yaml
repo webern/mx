@@ -31,8 +31,8 @@ jobs:
 
     steps:
       # run-id + github-token fetch artifacts from the triggering CI run (a
-      # different run than this one). continue-on-error so a run that staged no
-      # comment artifacts doesn't red-X this workflow.
+      # different run than this one). continue-on-error so a run that did not
+      # stage comment artifacts doesn't red-X this workflow.
       - name: Download comment artifacts
         id: download
         continue-on-error: true

@@ -114,8 +114,7 @@ users feel. It is noisy, and the comparison marks it as such. Where the processo
 be read, `mxbench` also records each step's instruction count, the repeatable stand-in for time.
 
 Everything above runs natively, with no Docker: it needs the compiler, CMake and Python that any
-mx build already needs. The `mx-sdk` image is a convenience for matching CI's toolchain, not a
-requirement.
+mx build already needs. The `mx-sdk` image is an optional convenience for matching CI's toolchain.
 
 The numbers say which step is expensive and whether a change helped, but not which functions are
 responsible. For that, `mxbench` also serves as the program a profiler runs. Given one step and
@@ -238,8 +237,8 @@ missing on one side are listed apart from the comparison.
 ### Choosing the bench set
 
 `python3 -m audit bench-set` runs the greedy selection over the wild files' sidecars, breaking
-ties toward the smaller file. It takes each file's path from where its sidecar sits, not from the
-path recorded inside it.
+ties toward the smaller file. It takes each file's path from where its sidecar sits and ignores
+the path recorded inside it.
 
 It then adds the two largest wild files, `logicpro/logic01a_homoSapiens.xml` (19 MB) and
 `foundsuite/Berlioz_Le_Corsaire.xml` (10 MB), unless the selection already picked them, and
@@ -321,9 +320,10 @@ instructions around each counted step, natively:
 
 Docker's default seccomp profile refuses `perf_event_open`, so instructions are counted in native
 runs only, and `SUDO=1` is refused with `MX_TOOLCHAIN=docker`. A read that the kernel could not
-complete is recorded as `null`, not as zero. On an Intel processor with two kinds of core that
-can happen when the thread moves between them; `taskset` avoids it. On macOS the event is looked up by name in the system's event database and placed on a
-configurable counter, because only those can be limited to user mode.
+complete is recorded as `null`. On an Intel processor with two kinds of core that can happen when
+the thread moves between them; `taskset` avoids it. On macOS the event is looked up by name in the
+system's event database and placed on a configurable counter, because only those can be limited to
+user mode.
 
 `kperf` is a private Apple framework, the same one Instruments uses for its CPU Counters. Apple does
 not publish a header for it, so `InstructionCounter.cpp` declares the few functions it calls and loads them

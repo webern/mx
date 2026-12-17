@@ -60,8 +60,8 @@ jobs:
               core.info(`Could not add reaction: ${e.message}`);
             }
 
-      # workflow_dispatch checks out the triggering ref directly. The comment
-      # path carries no PR ref in the event, so resolve the PR head SHA first.
+      # workflow_dispatch checks out the triggering ref directly. On the comment
+      # path the event does not carry a PR ref, so resolve the PR head SHA first.
       - name: Resolve PR head
         id: pr
         if: github.event_name == 'issue_comment'
