@@ -180,6 +180,10 @@ Normalization that only the api round-trip harness uses, such as accepting anoth
 `<notations>` children, lives in `src/private/mxtest/apiroundtrip/`. The core round-trip does not
 use it.
 
+The storage of core elements (`src/private/mx/core/Pack.h`) manages memory by hand. When you change
+it, run `make core-unit-sanitize`, which runs the core unit tests under AddressSanitizer and
+UndefinedBehaviorSanitizer.
+
 `make wasm-test` builds `mx::api` for Emscripten and runs the examples under Node: CI's check that
 mx still compiles and works client-side in a browser (a consumer, denigma, depends on this; issue
 #386). `make symbol-check` fails when the default build of mx has a symbol of pugixml in it.

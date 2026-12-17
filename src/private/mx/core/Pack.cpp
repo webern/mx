@@ -1,0 +1,580 @@
+// MusicXML Class Library
+// Copyright (c) by Matthew James Briggs
+// Distributed under the MIT License
+
+// Pack.h explains how an element is stored, and the rules that these functions
+// keep. Read it first.
+//
+// A block is memory from ::operator new or the 8 bytes of a handle. Nothing here
+// knows the types of the members. Trivial values are copied as bytes, and
+// everything else goes through the PackOps of the member.
+
+#include "mx/core/Pack.h"
+
+namespace mx::core
+{
+
+// The count of a list is in the first 4 bytes of its header.
+
+static std::uint32_t packLoadCount(const std::byte *header) noexcept
+{
+    return packLoad<std::uint32_t>(header);
+}
+
+static void packStoreCount(std::byte *header, std::uint32_t count) noexcept
+{
+    packStore<std::uint64_t>(header, count);
+}
+
+static void packStoreMask(std::byte *block, const PackLayout &layout, PackMask mask) noexcept
+{
+    switch (layout.maskBytes)
+    {
+    case 1:
+        packStore(block, static_cast<std::uint8_t>(mask));
+        break;
+    case 2:
+        packStore(block, static_cast<std::uint16_t>(mask));
+        break;
+    case 4:
+        packStore(block, static_cast<std::uint32_t>(mask));
+        break;
+    default:
+        packStore(block, mask);
+        break;
+    }
+}
+
+// --- Going through a block --------------------------------------------------
+
+/// A member that takes up space in a block. A value is treated like a list of one
+/// item that does not have a header, so most code does not need to tell them
+/// apart.
+struct PackMember
+{
+    unsigned bit;
+    const PackField &field;
+
+    /// Where the value or the first item is, counted from the start of the
+    /// block.
+    std::size_t offset;
+
+    std::uint32_t count;
+
+    bool isList() const noexcept
+    {
+        return field.kind == PackKind::list;
+    }
+
+    /// Where the header of a list is.
+    std::size_t header() const noexcept
+    {
+        return offset - kPackListHeaderBytes;
+    }
+};
+
+/// Works out the place of each member in `mask` and calls visit(member), in the
+/// order in which they are stored. Returns the size of the block, which is where
+/// the last member ends.
+///
+/// The mask does not say how long a list is. countOf(bit, header) returns that,
+/// where `header` is the offset of the header of the list.
+template <typename CountOf, typename Visit>
+static std::size_t packWalk(PackMask mask, const PackLayout &layout, CountOf countOf, Visit visit)
+{
+    std::size_t end = layout.maskBytes;
+    for (PackMask rest = mask & layout.valueBits; rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const PackField &field = layout.field(bit);
+        const std::size_t offset = packRoundUp(end, field.align);
+        visit(PackMember{bit, field, offset, 1});
+        end = offset + field.size;
+    }
+    for (PackMask rest = mask & layout.listBits; rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const PackField &field = layout.field(bit);
+        const std::size_t header = packRoundUp(end, kPackListHeaderBytes);
+        const std::uint32_t count = countOf(bit, header);
+        visit(PackMember{bit, field, header + kPackListHeaderBytes, count});
+        end = header + kPackListHeaderBytes + std::size_t{count} * field.size;
+    }
+    return end;
+}
+
+/// Goes through the members that a block has. `mask` is the mask of the block.
+template <typename Visit>
+static std::size_t packWalkBlock(const std::byte *block, PackMask mask, const PackLayout &layout, Visit visit)
+{
+    return packWalk(
+        mask, layout, [block](unsigned, std::size_t header) { return packLoadCount(block + header); }, visit);
+}
+
+/// The places of all the members of one block, for code that needs them in
+/// another order than the one they are stored in. Only the entries of members
+/// that are present have a meaning.
+struct PackPlan
+{
+    std::size_t offset[64];
+    std::uint32_t count[64];
+    std::size_t size;
+
+    void add(const PackMember &member) noexcept
+    {
+        offset[member.bit] = member.offset;
+        count[member.bit] = member.count;
+    }
+};
+
+/// How many bytes of a block its members may use. `raw` is its mask with the tag,
+/// and `size` is the number of bytes that they use now.
+static std::size_t packRoom(PackMask raw, std::size_t size, const PackLayout &layout) noexcept
+{
+    return (raw & kPackTag) != 0 ? size : packCapacity(size, layout);
+}
+
+static bool packFitsInline(PackMask mask, std::size_t size, const PackLayout &layout) noexcept
+{
+    return size <= kPackHandleBytes && (mask & ~layout.inlineBits) == 0;
+}
+
+static std::byte *packAllocate(std::size_t bytes)
+{
+    return static_cast<std::byte *>(::operator new(bytes));
+}
+
+// --- Items ------------------------------------------------------------------
+
+static void packDestroyItems(std::byte *items, std::uint32_t count, const PackField &field) noexcept
+{
+    if (field.ops->isTrivial)
+    {
+        return;
+    }
+    for (std::uint32_t i = 0; i < count; ++i)
+    {
+        field.ops->destroy(items + std::size_t{i} * field.size);
+    }
+}
+
+/// Moves `count` objects from `from` to `to`, where the two ranges may overlap.
+/// `up` says that `to` is the higher address. The last object then has to move
+/// first, so that none is overwritten before it has moved.
+static void packMoveItems(std::byte *to, std::byte *from, std::uint32_t count, const PackField &field, bool up) noexcept
+{
+    if (to == from)
+    {
+        return;
+    }
+    if (field.ops->isRelocatable)
+    {
+        std::memmove(to, from, std::size_t{count} * field.size);
+        return;
+    }
+    for (std::uint32_t i = 0; i < count; ++i)
+    {
+        const std::size_t at = std::size_t{up ? count - 1 - i : i} * field.size;
+        field.ops->relocate(to + at, from + at);
+    }
+}
+
+// --- Changing the members ---------------------------------------------------
+
+/// Every change that can move members goes through here. The member `bit` keeps
+/// its first `kept` items, its other items are destroyed, and `added` new ones
+/// follow. For a value, count it as a list of one item. If no item is left, the
+/// member is removed.
+///
+/// Returns the address for the new items, which the caller has to construct. The
+/// mask and the count already include them.
+///
+/// The first half decides where the members go, and allocates. It can throw, and
+/// does not change anything. The second half moves them and cannot throw.
+static std::byte *packReshape(PackHandle &handle, const PackLayout &layout, unsigned bit, std::uint32_t kept,
+                              std::uint32_t added)
+{
+    std::byte *const from = handle.block();
+    const PackMask oldRaw = from ? packLoadMask(from, layout) : 0;
+    const PackMask oldMask = oldRaw & ~kPackTag;
+    const std::uint32_t newCount = kept + added;
+    const PackMask newMask = newCount != 0 ? oldMask | packBit(bit) : oldMask & ~packBit(bit);
+
+    if (newMask == 0)
+    {
+        packDestroy(handle, layout);
+        return nullptr;
+    }
+
+    PackPlan before;
+    before.count[bit] = 0;
+    before.size = packWalkBlock(from, oldMask, layout, [&before](const PackMember &member) { before.add(member); });
+    const std::uint32_t oldCount = before.count[bit];
+
+    PackPlan after;
+    after.size = packWalk(
+        newMask, layout,
+        [&before, bit, newCount](unsigned list, std::size_t) { return list == bit ? newCount : before.count[list]; },
+        [&after](const PackMember &member) { after.add(member); });
+
+    // An inline block stays inline while it can, and a heap block stays where it
+    // is while it has room. A heap block that has become small enough for the
+    // handle is not moved there, because it is probably about to grow again.
+    std::byte *to;
+    PackMask tag;
+    if (!handle.isHeap() && packFitsInline(newMask, after.size, layout))
+    {
+        to = handle.word();
+        tag = kPackTag;
+    }
+    else if (handle.isHeap() && after.size <= packRoom(oldRaw, before.size, layout))
+    {
+        to = from;
+        tag = oldRaw & kPackTag;
+    }
+    else
+    {
+        to = packAllocate(packCapacity(after.size, layout)); // The only line that can throw.
+        tag = 0;
+    }
+
+    if (oldCount > kept)
+    {
+        const PackField &field = layout.field(bit);
+        packDestroyItems(from + before.offset[bit] + std::size_t{kept} * field.size, oldCount - kept, field);
+    }
+
+    // In the same block, the members before `bit` stay where they are. If `bit`
+    // gets larger, the ones after it move up, and if it gets smaller, they move
+    // down. As with the items of a list, the order has to be from the last to the
+    // first to move up, and from the first to the last to move down. In a new
+    // block the order does not matter.
+    const bool up = newCount >= oldCount;
+    PackMask rest = oldMask & (layout.valueBits | layout.listBits);
+    if (kept == 0)
+    {
+        rest &= ~packBit(bit);
+    }
+    while (rest != 0)
+    {
+        const unsigned moved = up ? packTakeHighest(rest) : packTakeLowest(rest);
+        const std::uint32_t count = moved == bit ? kept : before.count[moved];
+        packMoveItems(to + after.offset[moved], from + before.offset[moved], count, layout.field(moved), up);
+    }
+
+    // The headers come last, because their new places may have held items that
+    // had not moved yet.
+    for (PackMask lists = newMask & layout.listBits; lists != 0;)
+    {
+        const unsigned list = packTakeLowest(lists);
+        packStoreCount(to + after.offset[list] - kPackListHeaderBytes, after.count[list]);
+    }
+    packStoreMask(to, layout, newMask | tag);
+
+    if (to != handle.word() && to != from)
+    {
+        if (handle.isHeap())
+        {
+            ::operator delete(from);
+        }
+        handle.setHeap(to);
+    }
+    return newCount != 0 ? to + after.offset[bit] + std::size_t{kept} * layout.field(bit).size : nullptr;
+}
+
+/// The number of items in a list of `count` items that gets `added` more. Throws
+/// if that is more than a header can hold, or if the size of the block would not
+/// fit in a size_t.
+static std::uint32_t packCheckedCount(std::uint32_t count, std::size_t added, const PackField &field)
+{
+    constexpr std::uint32_t mostItems = std::numeric_limits<std::uint32_t>::max();
+    // With this limit a list takes at most a quarter of all addresses. A block
+    // is at most half of them, because an allocator does not hand out more, so a
+    // block and one more list can be added up without an overflow.
+    constexpr std::uint64_t mostBytes = std::numeric_limits<std::size_t>::max() / 4;
+    if (added > mostItems - count)
+    {
+        throw std::bad_alloc{};
+    }
+    const std::uint32_t total = count + static_cast<std::uint32_t>(added);
+    // The size of an item has 16 bits, so this product has at most 48.
+    if (std::uint64_t{total} * field.size > mostBytes)
+    {
+        throw std::bad_alloc{};
+    }
+    return total;
+}
+
+void *packInsert(PackHandle &handle, const PackLayout &layout, unsigned bit)
+{
+    assert((layout.valueBits & packBit(bit)) != 0 && !packHas(handle, layout, bit));
+
+    // The usual case when an element is built: the new value comes after all the
+    // others, and there is room for it. Only the mask changes.
+    const PackField &field = layout.field(bit);
+    if (std::byte *const block = handle.block(); block != nullptr)
+    {
+        const PackMask raw = packLoadMask(block, layout);
+        const PackMask after = layout.listBits | (layout.valueBits & packBitsAbove(bit));
+        if ((raw & after) == 0 && (!handle.isInline() || field.ops->isTrivial))
+        {
+            const std::size_t end = packValueEnd(raw, layout);
+            const std::size_t offset = packRoundUp(end, field.align);
+            const std::size_t room = handle.isInline() ? kPackHandleBytes : packRoom(raw, end, layout);
+            if (offset + field.size <= room)
+            {
+                packStoreMask(block, layout, raw | packBit(bit));
+                return block + offset;
+            }
+        }
+    }
+    return packReshape(handle, layout, bit, 0, 1);
+}
+
+void *packAppend(PackHandle &handle, const PackLayout &layout, unsigned bit)
+{
+    assert((layout.listBits & packBit(bit)) != 0);
+
+    const PackField &field = layout.field(bit);
+    const PackItems old = packItems(handle, layout, bit);
+    packCheckedCount(old.count, 1, field);
+
+    // The usual case when an element is built: the list is the last member, and
+    // there is room for another item. Only the count changes.
+    if (old.count != 0)
+    {
+        std::byte *const block = handle.block();
+        const PackMask raw = packLoadMask(block, layout);
+        if ((raw & layout.listBits & packBitsAbove(bit)) == 0)
+        {
+            const auto first = static_cast<std::size_t>(old.first - block);
+            const std::size_t end = first + std::size_t{old.count} * field.size;
+            if (end + field.size <= packRoom(raw, end, layout))
+            {
+                packStoreCount(block + first - kPackListHeaderBytes, old.count + 1);
+                return block + end;
+            }
+        }
+    }
+    return packReshape(handle, layout, bit, old.count, 1);
+}
+
+void *packReplaceList(PackHandle &handle, const PackLayout &layout, unsigned bit, std::size_t count)
+{
+    assert((layout.listBits & packBit(bit)) != 0);
+    return packReshape(handle, layout, bit, 0, packCheckedCount(0, count, layout.field(bit)));
+}
+
+void packSetFlags(PackHandle &handle, const PackLayout &layout, PackMask which, PackMask on) noexcept
+{
+    assert((which & (kPackTag | layout.valueBits | layout.listBits | packBitsAbove(layout.fieldCount))) == 0);
+
+    // A flag does not take up space, so the other members stay where they are.
+    std::byte *block = handle.block();
+    PackMask raw = ((block ? packLoadMask(block, layout) : 0) & ~which) | (on & which);
+    if ((raw & ~kPackTag) == 0)
+    {
+        packDestroy(handle, layout);
+        return;
+    }
+    if (block == nullptr)
+    {
+        // The first member of an element. A mask always fits in the handle.
+        block = handle.word();
+        raw |= kPackTag;
+    }
+    packStoreMask(block, layout, raw);
+}
+
+// packReshape does not allocate here. The block does not get larger, so it stays
+// where it is.
+void packErase(PackHandle &handle, const PackLayout &layout, unsigned bit) noexcept
+{
+    if (!packHas(handle, layout, bit))
+    {
+        return;
+    }
+    if (layout.field(bit).kind == PackKind::flag)
+    {
+        packSetFlags(handle, layout, packBit(bit), 0);
+        return;
+    }
+    packReshape(handle, layout, bit, 0, 0);
+}
+
+void packEraseAll(PackHandle &handle, const PackLayout &layout, PackMask bits) noexcept
+{
+    // From the last to the first, so that fewer members have to move.
+    for (PackMask rest = packMask(handle, layout) & bits; rest != 0;)
+    {
+        packErase(handle, layout, packTakeHighest(rest));
+    }
+}
+
+// --- Whole elements ---------------------------------------------------------
+
+PackItems packItems(const PackHandle &handle, const PackLayout &layout, unsigned bit) noexcept
+{
+    PackItems items{nullptr, 0};
+    const PackMask mask = packMask(handle, layout);
+    if ((mask & packBit(bit)) != 0)
+    {
+        // Only the members up to this one matter for its place.
+        const std::byte *const block = handle.block();
+        packWalkBlock(block, mask & (packBitsBelow(bit) | packBit(bit)), layout,
+                      [&items, block](const PackMember &member) { items = {block + member.offset, member.count}; });
+    }
+    return items;
+}
+
+void packDestroy(PackHandle &handle, const PackLayout &layout) noexcept
+{
+    // The members of an inline block are trivial and do not have to be destroyed.
+    if (handle.isHeap())
+    {
+        std::byte *const block = handle.block();
+        packWalkBlock(block, packMask(handle, layout), layout, [block](const PackMember &member) {
+            packDestroyItems(block + member.offset, member.count, member.field);
+        });
+        ::operator delete(block);
+    }
+    handle.clear();
+}
+
+void packCopy(PackHandle &to, const PackHandle &from, const PackLayout &layout)
+{
+    assert(to.isEmpty());
+    if (from.isEmpty())
+    {
+        return;
+    }
+    const std::byte *const source = from.block();
+    const PackMask mask = packMask(from, layout);
+    const std::size_t size = packWalkBlock(source, mask, layout, [](const PackMember &) {});
+
+    if (packFitsInline(mask, size, layout))
+    {
+        // The source may be a heap block. Its members have the same places.
+        std::memcpy(to.word(), source, size);
+        packStoreMask(to.word(), layout, mask | kPackTag);
+        return;
+    }
+
+    // `copied` has the members that exist in the new block. They are copied in
+    // order, so the new block with `copied` as its mask is a correct block at any
+    // time, and packDestroy can clean it up if a copy throws.
+    std::byte *const block = packAllocate(size);
+    PackMask copied = mask & ~(layout.valueBits | layout.listBits);
+    try
+    {
+        packWalkBlock(source, mask, layout, [&](const PackMember &member) {
+            std::byte *const items = block + member.offset;
+            if (member.field.ops->isTrivial)
+            {
+                std::memcpy(items, source + member.offset, std::size_t{member.count} * member.field.size);
+            }
+            else
+            {
+                for (std::uint32_t i = 0; i < member.count; ++i)
+                {
+                    const std::size_t at = std::size_t{i} * member.field.size;
+                    member.field.ops->copy(items + at, source + member.offset + at);
+                    if (member.isList())
+                    {
+                        // If the next item throws, this many have to be destroyed.
+                        packStoreCount(block + member.header(), i + 1);
+                        copied |= packBit(member.bit);
+                    }
+                }
+            }
+            if (member.isList())
+            {
+                packStoreCount(block + member.header(), member.count);
+            }
+            copied |= packBit(member.bit);
+        });
+    }
+    catch (...)
+    {
+        packStoreMask(block, layout, copied);
+        PackHandle partial;
+        partial.setHeap(block);
+        packDestroy(partial, layout);
+        throw;
+    }
+    packStoreMask(block, layout, mask | kPackTag);
+    to.setHeap(block);
+}
+
+bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept
+{
+    const PackMask mask = packMask(a, layout);
+    if (mask != packMask(b, layout))
+    {
+        return false;
+    }
+    if (mask == 0)
+    {
+        return true;
+    }
+    // With the same members, and lists of the same lengths, every member has the
+    // same place in both blocks. After the first difference, the places in b may
+    // be wrong, so b is not read any more.
+    const std::byte *const blockA = a.block();
+    const std::byte *const blockB = b.block();
+    bool equal = true;
+    packWalkBlock(blockA, mask, layout, [&equal, blockA, blockB](const PackMember &member) {
+        equal = equal && (!member.isList() || packLoadCount(blockB + member.header()) == member.count);
+        for (std::uint32_t i = 0; equal && i < member.count; ++i)
+        {
+            const std::size_t at = member.offset + std::size_t{i} * member.field.size;
+            equal = member.field.ops->equal(blockA + at, blockB + at);
+        }
+    });
+    return equal;
+}
+
+void packTrim(PackHandle &handle, const PackLayout &layout)
+{
+    if (!handle.isHeap())
+    {
+        return;
+    }
+    std::byte *const from = handle.block();
+    const PackMask raw = packLoadMask(from, layout);
+    if ((raw & kPackTag) != 0)
+    {
+        return; // It is already exact.
+    }
+    const std::size_t size = packWalkBlock(from, raw, layout, [](const PackMember &) {});
+
+    if (packFitsInline(raw, size, layout))
+    {
+        // All the members are trivial, and they have the same places.
+        handle.clear();
+        std::memcpy(handle.word(), from, size);
+        packStoreMask(handle.word(), layout, raw | kPackTag);
+        ::operator delete(from);
+        return;
+    }
+    if (packCapacity(size, layout) - size < kPackTrimBytes)
+    {
+        // Not worth a move. Calling the block exact saves looking at it again.
+        packStoreMask(from, layout, raw | kPackTag);
+        return;
+    }
+
+    std::byte *const to = packAllocate(size); // The only line that can throw.
+    packWalkBlock(from, raw, layout, [from, to](const PackMember &member) {
+        if (member.isList())
+        {
+            packStoreCount(to + member.header(), member.count);
+        }
+        packMoveItems(to + member.offset, from + member.offset, member.count, member.field, true);
+    });
+    packStoreMask(to, layout, raw | kPackTag);
+    ::operator delete(from);
+    handle.setHeap(to);
+}
+
+} // namespace mx::core

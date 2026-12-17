@@ -61,7 +61,7 @@ namespace mx::core
 /// The view borrows from the element it came from. Calling any setter on that
 /// element, or destroying it, ends the view, because setting one attribute
 /// can move the others. To keep a value longer, copy it or assign the view to
-/// a std::optional. Only an AttributeSet can make a view of a value.
+/// a std::optional. Only the code that stores the values can make a view of one.
 template <typename T> class OptRef final
 {
   public:
@@ -156,12 +156,14 @@ template <typename T> class OptRef final
     }
 
   private:
-    // C++ note: friend classes. This lets AttributeSet, and no other class,
-    // use the private members. The constructor below takes any pointer and
-    // cannot check it. It is correct only for a pointer to a live value that
-    // stays alive as long as the view is used. Keeping it private means that
-    // one function, AttributeSet::get, has to get this right.
+    // C++ note: friend classes. This lets AttributeSet and PackAccess (Pack.h),
+    // and no other class, use the private members. The constructor below takes
+    // any pointer and cannot check it. It is correct only for a pointer to a
+    // live value that stays alive as long as the view is used. Keeping it
+    // private means that only the code that stores the values has to get this
+    // right.
     template <typename Attr, auto Ops> friend class AttributeSet;
+    friend struct PackAccess;
 
     /// A view of `value`, which must not be nullptr.
     explicit OptRef(const T *value) noexcept : m_value{value}
