@@ -8,7 +8,7 @@ namespace mx::core
 {
 
 /// The MusicXML version of the schema this model was generated from
-/// (emitted from the pinned XSD's stem, so retargeting cannot leave it
+/// (emitted from the XSD file's stem, so retargeting cannot leave it
 /// stale). A document declaring a NEWER version is rejected at parse with
 /// ErrorCode::unsupportedVersion.
 inline constexpr std::string_view SupportedMusicXMLVersion = "4.0";

@@ -179,7 +179,7 @@ TEST(writeStatesVersionFourWhenTheScoreHasNoVersion, MusicXml)
 T_END
 
 // --- Golden metadata extraction ---------------------------------------------
-// Pins the reader against a frozen reference file. The corpus survival tests
+// Checks the reader against a frozen reference file. The corpus survival tests
 // only assert "loads without crashing"; these assert the actual values.
 
 TEST(musicXmlType, MusicXml)
@@ -996,7 +996,7 @@ TEST(writeMxVersion_offSuppressesStamp, MusicXml)
 T_END
 
 // --- Error reporting -------------------------------------------------------
-// The api never lets an exception through; it returns errors. These pin what
+// The api never lets an exception through; it returns errors. These check what
 // an error carries: the reason, the place in the score, and, for caught
 // exceptions, the exception itself.
 

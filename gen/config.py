@@ -22,7 +22,7 @@ from pathlib import Path
 from gen.names import CONVENTIONS
 
 # Keys allowed in a rename entry table: a fundamental rename (all casings
-# re-expand from the new root) or per-convention overrides (pin one flavor).
+# re-expand from the new root) or per-convention overrides (set one flavor).
 _ENTRY_KEYS = frozenset(CONVENTIONS) | {"fundamental"}
 
 # Rename kinds the Plates build consumes today. `group` and `attribute-group`
@@ -38,7 +38,7 @@ class ConfigError(ValueError):
 
 @dataclass
 class RenameEntry:
-    """One rename: an optional fundamental root plus per-convention pins."""
+    """One rename: an optional fundamental root plus per-convention overrides."""
 
     fundamental: str | None = None
     cased: dict[str, str] = field(default_factory=dict)
@@ -184,7 +184,7 @@ def load(config_path) -> Config:
     # keys and [rename.*] entries; the target's own win on any conflict.
     data = _apply_extends(data, base)
 
-    # Each target pins its own MusicXML version: the schema it generates from
+    # Each target sets its own MusicXML version: the schema it generates from
     # is part of the target's identity, not a global default.
     xsd = None
     inp = data.get("input", {})

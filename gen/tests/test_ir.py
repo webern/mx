@@ -174,7 +174,7 @@ class DeadTypeRegression(unittest.TestCase):
 class ImportedVocabulary(unittest.TestCase):
     """The imported xml/xlink schema declarations: the closed vocabularies
     those schemas declare arrive as ordinary value types with the schema's own
-    members, the refs the IR pins to an XSD BUILTIN (xml:lang, the anyURI
+    members, the refs the IR maps to an XSD BUILTIN (xml:lang, the anyURI
     links) stay primitives, and an imported type nothing references never
     enters the IR."""
 
@@ -213,7 +213,7 @@ class ImportedVocabulary(unittest.TestCase):
         m = build_ir(parse(XSD_40), "musicxml-4.0")
         for resolved in ("xml:space", "xlink:type", "xlink:show", "xlink:actuate"):
             self.assertNotIn(resolved, m.builtins)
-        # The pinned refs name an XSD builtin rather than a declaration; the
+        # The listed refs name an XSD builtin rather than a declaration; the
         # two builtins they reach carry the IR's lexical facts.
         self.assertEqual(m.builtins["xml:lang"], "language")
         self.assertEqual(m.builtins["xlink:href"], "string")

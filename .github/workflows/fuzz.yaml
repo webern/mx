@@ -1,9 +1,9 @@
 name: Fuzz the XML reader
 
-# Looks for a document that mx's own XML reader gets wrong (src/private/mxtest/fuzz),
+# Looks for a document that mx's XML reader gets wrong (src/private/mxtest/fuzz),
 # and reports it as an issue. docs/ai/design/xml-backend.md says how to read and
 # replay a failure. Runs by itself every third night and from the "Run workflow"
-# button, not on pull requests.
+# button.
 on:
   schedule:
     # 03:23 UTC on the 2nd, 5th, 8th and so on until the 29th. After that it can
@@ -71,8 +71,8 @@ jobs:
 
       # Only when there is a failing document. When anything else goes wrong, such
       # as the build, the failed job is the only notice. If the upload failed, the
-      # text has no download link, but it still has the document. On a branch the
-      # text is in the job summary, and nothing is posted.
+      # text does not have a download link, but it still has the document. On a
+      # branch the text is in the job summary, and nothing is posted.
       - name: Report
         if: failure() && hashFiles('build/fuzz/failures/**') != ''
         shell: bash

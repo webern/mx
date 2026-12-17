@@ -24,9 +24,9 @@ a machine-readable `build/api/classified.json`; this skill interprets it for a h
 ## What the classifier reports (and what it does not)
 
 Classification is purely measured from each expected/actual pair. It does not consult any record of
-what `mx::api` was believed to "support". Whether a drop is intended is a present-day human decision (#214), not something the tool asserts. So do not describe
-any drop as "by-design" on the classifier's authority; report what was dropped and let the human
-decide.
+what `mx::api` was believed to "support". Whether a drop is intended is a present-day human decision
+(#214). So do not describe any drop as "by-design" on the classifier's authority; report what was
+dropped and let the human decide.
 
 Each difference is a signature, and a file's distance to passing is its count of unique signatures:
 
@@ -131,12 +131,12 @@ structure (fill the numbers and signatures from Step 2; do not invent them):
    a file green now. This is the front of the worklist.
 4. Small fix-sets: the distance-2/3 candidates and the union of signatures that would unblock a
    batch, stated as "add these N features and these M files pass."
-5. Reorder-blocked: count them, name the top `reorder:` parents, and note they are deferred to test
-   normalization (#214), not part of the first-pass worklist.
+5. Reorder-blocked: count them, name the top `reorder:` parents, and leave them off the first-pass
+   worklist: they are deferred to test normalization (#214).
 6. High-frequency drops that are not sole blockers: large `files_blocked` with low `sole_blocker`
    means the fix helps many files but does not flip any file alone. Flag it as enabling, with a
    lower immediate yield.
 
-Be honest about caveats: the comparison is strict full-DOM, and if the pinned baseline
-(`roundtrip-baseline.txt`) is ungrown, almost the whole corpus shows as failing. These are the raw
-landscape, not a regression.
+Be honest about caveats: the comparison is strict full-DOM, and if the baseline
+(`roundtrip-baseline.txt`) is ungrown, almost the whole corpus shows as failing. Those failures are
+the raw landscape and do not indicate a regression.

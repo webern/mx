@@ -20,7 +20,7 @@ What changed:
 
 - No `api.features.xml`. The support cross-reference (old Layer 3 and the
   B/D/E/G category logic) is removed. Whether a drop is intended is a present-day
-  human decision (#214), not a property the classifier asserts.
+  human decision (#214).
 - Categories -> signatures. Every difference is reduced to a signature:
   `drop:<tag>`, `add:<tag>`, `value:<tag>`, `value:<tag>@<attr>`,
   `attr:<tag>@<attr>`, `reorder:<parent>`. A file's distance to passing is
@@ -34,8 +34,8 @@ What changed:
   candidate files it is the sole blocker of (fixing it flips them green now),
   then by total candidate files blocked.
 
-Layers 1 (multiset for drops/adds) and 4 (alignment, now also used for
-value/attr, not just reorder) below are unchanged and still describe the engine.
+Layers 1 (multiset for drops/adds) and 4 (alignment, now used for
+value/attr as well as reorder) below are unchanged and still describe the engine.
 Layer 3, "Category G", and the old JSON schema are retained only as historical
 rationale; the current schema is at the end of this section.
 
@@ -177,11 +177,11 @@ prioritized api-addition worklist.
 Two refinements from the regression-triage literature (e.g. BuildSheriff, ICSE'22:
 failures cluster around a few root causes; fixing one unblocks a cluster):
 
-1. Rank by files unblocked, not occurrence count. A tag appearing 10,000 times
+1. Rank by files unblocked. A tag appearing 10,000 times
    in one file is lower yield than a tag that is the sole blocker of 200 files.
    The y-axis is "count of files whose single blocking class is tag X."
-2. Histogram on the categorical root cause (missing tag), not the edit-distance
-   scalar. Keep the scalar as a within-cluster severity tie-breaker.
+2. Histogram on the categorical root cause (missing tag). Keep the edit-distance
+   scalar as a within-cluster severity tie-breaker.
 
 This belongs to Phase 3 (#212) ranking, but the per-file fields it needs
 (`distinct_missing_count`, `missing_elements`, single-blocker flag) are emitted
@@ -226,7 +226,7 @@ Category G (and the B/D/E categories) existed only because classification used t
 read `api.features.xml`. With that cross-reference gone, every dropped tag is just
 a `drop:<tag>` signature regardless of any prior belief about whether it was
 "supported"; the supported-vs-by-design judgment is a present-day human call
-(#214), not the classifier's. `part-group` (marked `support="full"` yet dropped;
+(#214). `part-group` (marked `support="full"` yet dropped;
 #224) was the case that proved the `support` field could not be trusted as a
 classification input - which is what motivated removing it. The drop is still
 reported, now as `drop:part-group`, ranked purely by how many files it blocks.

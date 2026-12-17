@@ -169,7 +169,7 @@ api-roundtrip + api-wellformed), the deep gate CI runs on Linux (see `make help`
 `WriteBytesTest.cpp` checks the exact bytes that mx writes. When a test only asks whether an element
 was written, use `WrittenXml.h`, which does not depend on the layout.
 
-Adding/removing a `data/` file: bump the pinned count in `CoreRoundtripTest.cpp`, run `make audit`
+Adding/removing a `data/` file: bump the expected count in `CoreRoundtripTest.cpp`, run `make audit`
 (regenerates `corpus.xml` + `*.features.xml`), confirm round-trip via `make core-roundtrip-test`.
 
 `ApiLoadSmokeTest` proves a file imports without crashing, not that the data is correct. The

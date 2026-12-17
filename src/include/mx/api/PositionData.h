@@ -65,8 +65,7 @@
 // so the two features should be interpreted together.
 //
 // As elsewhere in the MusicXML format, tenths are the global tenths defined
-// by the scaling element, not the local tenths of a staff resized by the
-// staff-size element.
+// by the scaling element, even on a staff resized by the staff-size element.
 
 namespace mx
 {

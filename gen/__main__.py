@@ -73,7 +73,7 @@ def _ir(args: list[str]) -> int:
         cfg = load_config(config_path)
 
     # XSD precedence: an explicit positional argument wins, else the target
-    # config's pinned version, else the 4.0 default.
+    # config's version, else the 4.0 default.
     if rest:
         xsd = Path(rest[0])
     elif cfg is not None and cfg.xsd is not None:

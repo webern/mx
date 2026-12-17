@@ -7,7 +7,7 @@ Two layers:
      run with the spec's own semantics (lenient misses, HTML escaping) via
      the engine's test-affordance parameters, so the resolution, section,
      standalone-whitespace, set-delimiter, and partial-indentation machinery
-     is pinned to the spec with zero skips.
+     is held to the spec with zero skips.
   2. The three documented deviations, under production defaults: missing
      keys raise with template:line, interpolation is verbatim, callables are
      refused.

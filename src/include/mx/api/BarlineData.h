@@ -145,7 +145,7 @@ class BarlineData
     // downbeat barline is forward, otherwise backward -- or set it to control the direction.
     RepeatDirection repeatDirection;
     // The repeat's `after-jump` attribute: when yes, the repeat is only taken after a da capo or
-    // dal segno jump reaches it, not on the first pass. Leave unspecified to omit the attribute.
+    // dal segno jump reaches it. Leave unspecified to omit the attribute.
     Bool repeatAfterJump;
     // The winged extensions drawn above and below the repeat barline. RepeatWinged::none is an
     // explicit `winged="none"`; leave unspecified to omit the attribute.

@@ -2,7 +2,7 @@
 # push re-verifies commit B's provenance record against primary sources and
 # publishes the already-built artifacts. Publishing never rebuilds anything: the
 # bytes attached to the Release are the bytes release-build validated, fetched
-# from that run by the run ID pinned inside B. Any check failing means no
+# from that run by the run ID recorded inside B. Any check failing means no
 # release, loudly -- recovery is always: delete the tag, fix the
 # cause, re-push.
 #
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # create the GitHub Release
-      actions: read # read the pinned run's metadata + download its artifacts
+      actions: read # read the recorded run's metadata + download its artifacts
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
@@ -106,7 +106,7 @@ jobs:
             echo "RUN_ID=$RUN_ID"
           } >> "$GITHUB_ENV"
 
-      - name: Verify the pinned build run (check 5)
+      - name: Verify the recorded build run (check 5)
         run: |
           set -euo pipefail
           fail() {

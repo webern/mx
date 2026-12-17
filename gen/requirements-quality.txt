@@ -1,5 +1,5 @@
-# Pinned analyzers for `make gen-quality` and `make gen-lint`. The
-# gen-quality floor compares an exact score, so these must not float.
+# Analyzers for `make gen-quality` and `make gen-lint`, at exact versions.
+# The gen-quality floor compares an exact score, so these must not float.
 radon==6.0.1
 astroid==4.0.4
 pylint==4.0.5

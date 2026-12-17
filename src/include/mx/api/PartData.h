@@ -157,7 +157,7 @@ class PartData
     // This is NOT the "real"/visual part grouping mechanism -- braces and brackets tying
     // staves together on the page are PartGroupData (see ScoreData::partGroups), a
     // completely different element (<part-group>, declared in <part-list> around a run of
-    // <score-part> entries, not inside one).
+    // <score-part> entries).
     std::vector<std::string> groups;
 
     // The instrument that plays the part. See InstrumentData.
@@ -170,8 +170,8 @@ class PartData
 
     /// The initial transposition for the part. If the music entered into the part is not in
     /// concert pitch, then this field is used to specify the transposition that is in-
-    /// effect. Note, MusicXML encodes transposition in the measure data, not in the part
-    /// data. Here we offer a convenient way to set the transposition in the first measure of
+    /// effect. Note, MusicXML encodes transposition in the measure data.
+    /// Here we offer a convenient way to set the transposition in the first measure of
     /// the part. Subsequent transposition changes are not currently supported by mx::api.
     std::optional<TransposeData> transposition;
 

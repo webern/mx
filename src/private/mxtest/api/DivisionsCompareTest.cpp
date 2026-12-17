@@ -399,7 +399,7 @@ class XsdDivisionsItems
 };
 
 // The product test's score: two parts that each hold harmonies, one at 4 divisions and one at 12,
-// with an offset in the last measure. Without the two parts' divisions it is the pinned corpus
+// with an offset in the last measure. Without the two parts' divisions it is the baseline corpus
 // file mjbsuite/chords_simple.xml, which round-trips.
 inline std::string chordsPart(const std::string &inId, const std::string &inDivisions, const std::string &inOffset)
 {

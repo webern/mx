@@ -246,7 +246,7 @@ TEST(OutOfOrderTorture, DirectionData)
 T_END;
 
 // Parse the synthetic rehearsal file and confirm that mx::api reads the text and enclosure.
-// This pins the core -> api read path and would fail if parseRehearsal regresses.
+// This checks the core -> api read path and would fail if parseRehearsal regresses.
 TEST(RehearsalSyntheticFileRead, DirectionData)
 {
     const std::string path = mxtest::getResourcesDirectoryPath() + "synthetic/rehearsal.3.1.xml";

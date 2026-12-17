@@ -13,11 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Pin the Docker build-volume name so CI's bind-backed "mx-build" volume
+# Set the Docker build-volume name so CI's bind-backed "mx-build" volume
 # (created per-job below) is the one the Makefile actually mounts. Without
 # this the Makefile computes a CURDIR-hashed name (for worktree isolation)
-# that doesn't match the pre-created volume. The cache volume needs no pin:
-# "mx-cache" is already the Makefile's default name.
+# that doesn't match the pre-created volume. The cache volume does not need
+# this: "mx-cache" is already the Makefile's default name.
 env:
   DOCKER_VOLUME: mx-build
 
@@ -25,7 +25,7 @@ env:
 # expensive and run only on demand from .github/workflows/coverage.yaml (the
 # "Run workflow" button or a `/coverage` PR comment).
 #
-# Every Linux job runs its make targets inside the pinned mx-sdk Docker
+# Every Linux job runs its make targets inside the mx-sdk Docker
 # toolchain (ccache baked into the image); the macOS and Windows jobs build
 # natively to catch AppleClang and MSVC fallout, kept incremental across runs by
 # a content-addressed compiler cache -- ccache on macOS, sccache on Windows.
@@ -59,7 +59,7 @@ jobs:
 
   # The deep gate: every C++ suite -- the mx::core substrate (corert + unit)
   # and the mx::api product surface (mxtest + examples + corpus round-trip +
-  # well-formed output) -- built once through the pinned mx-sdk toolchain. This
+  # well-formed output) -- built once through the mx-sdk toolchain. This
   # is the one place the core suites run, so it is the authoritative C++
   # correctness check.
   test-linux:
@@ -100,7 +100,7 @@ jobs:
           key: ccache-${{ runner.os }}-test-${{ github.sha }}
           restore-keys: ccache-${{ runner.os }}-test-
 
-      # corert file counts are pinned by an in-suite counts case (see CoreRoundtripTest.cpp).
+      # corert file counts are checked by an in-suite counts case (see CoreRoundtripTest.cpp).
       - name: All C++ suites (core roundtrip + unit, api mxtest + examples + roundtrip + well-formed)
         run: make test-all
 
@@ -110,7 +110,7 @@ jobs:
       - name: "Symbol check (no pugixml in mx)"
         run: make symbol-check
 
-  # mx::api cross-compiled to WebAssembly via the pinned mx-sdk emsdk install
+  # mx::api cross-compiled to WebAssembly via the mx-sdk emsdk install
   # (#386) -- denigma (rpatters1/denigma) depends on this path staying green.
   emscripten:
     name: emscripten
@@ -133,7 +133,7 @@ jobs:
             --opt type=none --opt o=bind \
             --opt device="$GITHUB_WORKSPACE/build/docker-cache" mx-cache
 
-      # ccache for mx's own object files; the em dir (below) is Emscripten's
+      # ccache for mx's object files; the em dir (below) is Emscripten's
       # separate cache for its compiled system libraries.
       - name: Cache ccache
         uses: actions/cache@v4
@@ -191,13 +191,13 @@ jobs:
 
   # The api product surface, built natively with AppleClang. macOS is a
   # portability check on the product tier only (the core suites run on Linux in
-  # test-linux); this is the only C++ job off the pinned toolchain, by design,
+  # test-linux); this is the only C++ job off the mx-sdk toolchain, by design,
   # to keep finding AppleClang fallout.
   #
   # Incremental across runs via ccache (content-addressed, like the mx-sdk image
   # bakes in for Linux). This replaces an earlier build/-dir cache keyed on
-  # hashFiles('src/**') -- that key was busted by every source change, so it gave
-  # nothing on exactly the PRs that recompile.
+  # hashFiles('src/**') -- that key was busted by every source change, so it did
+  # not help on exactly the PRs that recompile.
   test-macos:
     runs-on: macos-latest
 
@@ -232,8 +232,8 @@ jobs:
         run: make api-wellformed
 
   # The api product surface, built natively with the real MSVC toolchain to keep
-  # finding Windows portability fallout. Windows has no make/Unix tools, so this
-  # job drives CMake directly.
+  # finding Windows portability fallout. Windows does not have make or Unix tools,
+  # so this job drives CMake directly.
   #
   # Generator is Ninja, not the Visual Studio generator: the VS generator ignores
   # CMAKE_<LANG>_COMPILER_LAUNCHER, so sccache (the MSVC-capable compiler cache)
@@ -300,12 +300,12 @@ jobs:
 
   # Proves mx compiles as a Swift package under AppleClang/SPM on every PR --
   # the path komp takes when it depends on a sibling mx via `.package(path:)`.
-  # Runs no test suites; the binary xcframework ships from release-build.yml, not from CI.
+  # Does not run test suites; the binary xcframework ships from release-build.yml.
   #
-  # SwiftPM has no compiler-launcher hook, so incremental builds come from caching
-  # its .build tree: llbuild tracks inputs by content signature, so a restored
-  # tree rebuilds only what changed. The per-commit key suffix makes each run save
-  # an updated tree while restore-keys pulls the newest prior one.
+  # SwiftPM does not have a compiler-launcher hook, so incremental builds come
+  # from caching its .build tree: llbuild tracks inputs by content signature, so a
+  # restored tree rebuilds only what changed. The per-commit key suffix makes each
+  # run save an updated tree while restore-keys pulls the newest prior one.
   swift:
     runs-on: macos-latest
 
@@ -327,9 +327,9 @@ jobs:
       - name: Build the Mx Swift package (local-checkout source mode)
         run: swift build --product Mx
 
-  # Repo-wide, compiles no C++: the clang-format gate plus a generated-output
+  # Repo-wide, does not compile C++: the clang-format gate plus a generated-output
   # drift check (regenerate every target, then fail on any tracked-file diff).
-  # Always runs -- both apply to the whole repo, not just gen/.
+  # Always runs -- both apply to the whole repo.
   quality:
     runs-on: ubuntu-latest
 
@@ -444,9 +444,9 @@ jobs:
       # Fork PRs run with a read-only token, so this job can't post the comment
       # itself. Stage the body + PR number as an artifact; pr-comment.yaml posts
       # it after CI completes. always() so a gate failure still reports why.
-      # Guarded on the report file existing so the comment-sending job gets no
-      # artifact -- and gracefully posts nothing -- if gen-quality crashed
-      # before writing it.
+      # Guarded on the report file existing: if gen-quality crashed before
+      # writing it, the comment-sending job does not get an artifact and
+      # gracefully skips the post.
       - name: Stage gen-quality PR comment
         if: always() && github.event_name == 'pull_request'
         run: |

@@ -158,7 +158,7 @@ def sanitize_identifier(ident: str, reserved: frozenset[str], invalid_prefix: st
 class NameFactory:
     """Builds Name bundles: tokenize once, expand every registered convention,
     honoring a fundamental rename (re-expands all casings from the new root)
-    and per-convention overrides (pin one flavor, leave the rest expanded)."""
+    and per-convention overrides (set one flavor, leave the rest expanded)."""
 
     def __init__(self, acronyms=DEFAULT_ACRONYMS):
         # The acronym set matches against already-lowercased words, so it is

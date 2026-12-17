@@ -147,7 +147,7 @@ version ccache --version
 if [ -x "$DESLAG" ]; then
     row deslag "$("$DESLAG" --version 2>/dev/null | awk 'NF { print; exit }' | cut -c1-60)"
 fi
-echo 'CI pins its own tool versions in the mx-sdk image; a different local'
+echo 'CI uses the tool versions in the mx-sdk image; a different local'
 echo 'version is usually fine and CI is the final check.'
 
 exit 0

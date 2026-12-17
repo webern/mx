@@ -185,7 +185,7 @@ class DirectionChoice
 
   private:
     // Alternatives are in Kind order; kind() is the variant index. SpannerStart/SpannerStop each
-    // appear twice (bracket and dashes), so dispatch is by index, never by type.
+    // appear twice (bracket and dashes), so dispatch is by index.
     using Storage = std::variant<TempoData, MarkData, WedgeStart, WedgeStop, OttavaStart, OttavaStop, SpannerStart,
                                  SpannerStop, SpannerStart, SpannerStop, PedalLineData, std::vector<WordsChoice>,
                                  SegnoData, CodaData, RehearsalData, DampData, DampAllData, EyeglassesData,

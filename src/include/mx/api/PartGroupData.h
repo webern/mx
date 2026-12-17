@@ -46,8 +46,8 @@ enum class GroupBarline
 // the first score-part in the group. The part-group stop element appears after the
 // last score-part in the group.
 
-// The number attribute is used to distinguish overlapping and nested part-groups, not
-// the sequence of groups. As with parts, groups can have a name and abbreviation.
+// The number attribute is only used to distinguish overlapping and nested part-groups.
+// As with parts, groups can have a name and abbreviation.
 // Values for the child elements are ignored at the stop of a group.
 
 // A part-group element is not needed for a single multi-staff part. By default, multi-
@@ -92,8 +92,8 @@ class PartGroupData
     // it is written on the <part-group> element that starts the group.
     std::optional<FootnoteData> footnote;
 
-    // The number attribute is used to distinguish overlapping
-    // and nested part-groups, not the sequence of groups.
+    // The number attribute is only used to distinguish overlapping
+    // and nested part-groups.
     // NUMBER_LEVEL_UNSPECIFIED indicates the absence of a number attribute
     int number;
 

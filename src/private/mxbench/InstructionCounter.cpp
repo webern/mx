@@ -124,10 +124,11 @@ InstructionCounter::InstructionCounter() : m_platform{std::make_unique<Instructi
     attributes.disabled = 1;
     attributes.exclude_kernel = 1;
     attributes.exclude_hv = 1;
-    // Pinned, so the counter is never shared out with other events and the
-    // count is never an estimate. A pinned event that cannot get a counter
-    // goes into an error state instead, and then reads nothing; stop checks
-    // for that, and for a running time shorter than the enabled time.
+    // Keep the event on a counter the whole time, so the counter is never shared
+    // out with other events and the count is never an estimate. An event set up
+    // this way that cannot get a counter goes into an error state instead, and
+    // then reads nothing; stop checks for that, and for a running time shorter
+    // than the enabled time.
     attributes.pinned = 1;
     attributes.read_format = PERF_FORMAT_TOTAL_TIME_ENABLED | PERF_FORMAT_TOTAL_TIME_RUNNING;
 
