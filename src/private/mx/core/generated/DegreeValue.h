@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class DegreeValue final
     PositiveInteger m_value{};
 };
 
-DegreeValue parseDegreeValue(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context);
 
-void parseDegreeValueContent(DegreeValue &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDegreeValueContent(DegreeValue &out, Cursor &in, const ParseContext &context);
 
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag);
 

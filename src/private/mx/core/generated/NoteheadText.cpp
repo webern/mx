@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteheadText.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,42 +28,42 @@ void NoteheadText::setChoice(OneOrMore<NoteheadTextChoice> value)
     m_choice = std::move(value);
 }
 
-NoteheadText parseNoteheadText(mx::xml::Node el, const ParseContext &context)
+NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)
 {
     NoteheadText out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseNoteheadTextContent(out, el, context);
+    parseNoteheadTextContent(out, in, context);
     return out;
 }
 
-void parseNoteheadTextContent(NoteheadText &out, mx::xml::Node el, const ParseContext &context)
+void parseNoteheadTextContent(NoteheadText &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!(cursor && (cursorIs(cursor, "display-text") || cursorIs(cursor, "accidental-text"))))
+    in.descend();
+    if (!((in.is("display-text") || in.is("accidental-text"))))
     {
-        throwMissingElement(el, "display-text");
+        throwMissingElement(in, "display-text");
     }
-    out.setChoice(OneOrMore<NoteheadTextChoice>{parseNoteheadTextChoice(el, cursor, context)});
-    while (cursor && (cursorIs(cursor, "display-text") || cursorIs(cursor, "accidental-text")))
+    out.setChoice(OneOrMore<NoteheadTextChoice>{parseNoteheadTextChoice(in, context)});
+    while ((in.is("display-text") || in.is("accidental-text")))
     {
-        out.addChoice(parseNoteheadTextChoice(el, cursor, context));
+        out.addChoice(parseNoteheadTextChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "display-text") || cursorIs(cursor, "accidental-text"))
+        if (in.is("display-text") || in.is("accidental-text"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNoteheadText(const NoteheadText &v, Emitter &out, const char *tag)

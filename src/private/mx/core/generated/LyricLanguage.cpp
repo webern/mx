@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricLanguage.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,53 +43,54 @@ void LyricLanguage::setXMLLang(Language value)
     m_xmlLang = std::move(value);
 }
 
-LyricLanguage parseLyricLanguage(mx::xml::Node el, const ParseContext &context)
+LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
 {
     LyricLanguage out;
     bool seen_xmlLang = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
         }
-        else if (aname == "name")
+        else if (a.name == "name")
         {
-            out.setName(std::string{a.value()});
+            out.setName(std::string{a.value});
         }
-        else if (aname == "xml:lang")
+        else if (a.name == "xml:lang")
         {
             seen_xmlLang = true;
-            out.setXMLLang(parseValue<Language>(a.value(), context, el, "xml:lang"));
+            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_xmlLang)
     {
         // Configured import repair: inject the default.
         out.setXMLLang(Language::parse("und"));
-        reportAttributeDefaulted(context, el, "xml:lang", "und");
+        reportAttributeDefaulted(context, in, "xml:lang", "und");
     }
-    parseLyricLanguageContent(out, el, context);
+    parseLyricLanguageContent(out, in, context);
     return out;
 }
 
-void parseLyricLanguageContent(LyricLanguage &out, mx::xml::Node el, const ParseContext &context)
+void parseLyricLanguageContent(LyricLanguage &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)

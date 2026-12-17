@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Notehead.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -139,64 +140,65 @@ void Notehead::setValue(NoteheadValue value)
     m_value = std::move(value);
 }
 
-Notehead parseNotehead(mx::xml::Node el, const ParseContext &context)
+Notehead parseNotehead(Cursor &in, const ParseContext &context)
 {
     Notehead out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "filled")
+        if (a.name == "filled")
         {
-            out.setFilled(parseValue<YesNo>(a.value(), context, el, "filled"));
+            out.setFilled(parseValue<YesNo>(a.value, context, in, "filled"));
         }
-        else if (aname == "parentheses")
+        else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value(), context, el, "parentheses"));
+            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "smufl")
+        else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteheadContent(out, el, context);
+    parseNoteheadContent(out, in, context);
     return out;
 }
 
-void parseNoteheadContent(Notehead &out, mx::xml::Node el, const ParseContext &context)
+void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<NoteheadValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<NoteheadValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)

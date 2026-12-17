@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureRepeat.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,46 +43,47 @@ void MeasureRepeat::setValue(PositiveIntegerOrEmpty value)
     m_value = std::move(value);
 }
 
-MeasureRepeat parseMeasureRepeat(mx::xml::Node el, const ParseContext &context)
+MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
 {
     MeasureRepeat out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "slashes")
+        else if (a.name == "slashes")
         {
-            out.setSlashes(parseValue<PositiveInteger>(a.value(), context, el, "slashes"));
+            out.setSlashes(parseValue<PositiveInteger>(a.value, context, in, "slashes"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseMeasureRepeatContent(out, el, context);
+    parseMeasureRepeatContent(out, in, context);
     return out;
 }
 
-void parseMeasureRepeatContent(MeasureRepeat &out, mx::xml::Node el, const ParseContext &context)
+void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<PositiveIntegerOrEmpty>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag)

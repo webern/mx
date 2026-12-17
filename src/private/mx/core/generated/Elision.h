@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -59,9 +55,12 @@ class Elision final
     std::string m_value{};
 };
 
-Elision parseElision(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Elision parseElision(Cursor &in, const ParseContext &context);
 
-void parseElisionContent(Elision &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseElisionContent(Elision &out, Cursor &in, const ParseContext &context);
 
 void serializeElision(const Elision &v, Emitter &out, const char *tag);
 

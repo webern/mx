@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FirstFret.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,40 +43,41 @@ void FirstFret::setValue(PositiveInteger value)
     m_value = std::move(value);
 }
 
-FirstFret parseFirstFret(mx::xml::Node el, const ParseContext &context)
+FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
 {
     FirstFret out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "text")
+        if (a.name == "text")
         {
-            out.setText(std::string{a.value()});
+            out.setText(std::string{a.value});
         }
-        else if (aname == "location")
+        else if (a.name == "location")
         {
-            out.setLocation(parseValue<LeftRight>(a.value(), context, el, "location"));
+            out.setLocation(parseValue<LeftRight>(a.value, context, in, "location"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseFirstFretContent(out, el, context);
+    parseFirstFretContent(out, in, context);
     return out;
 }
 
-void parseFirstFretContent(FirstFret &out, mx::xml::Node el, const ParseContext &context)
+void parseFirstFretContent(FirstFret &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<PositiveInteger>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)

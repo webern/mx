@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,12 @@ class LyricLanguage final
     Language m_xmlLang{};
 };
 
-LyricLanguage parseLyricLanguage(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context);
 
-void parseLyricLanguageContent(LyricLanguage &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseLyricLanguageContent(LyricLanguage &out, Cursor &in, const ParseContext &context);
 
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag);
 

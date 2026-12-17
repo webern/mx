@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScoreInstrument.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,67 +53,65 @@ void ScoreInstrument::setVirtualInstrumentData(VirtualInstrumentDataGroup value)
     m_virtualInstrumentData = std::move(value);
 }
 
-ScoreInstrument parseScoreInstrument(mx::xml::Node el, const ParseContext &context)
+ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
 {
     ScoreInstrument out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseScoreInstrumentContent(out, el, context);
+    parseScoreInstrumentContent(out, in, context);
     return out;
 }
 
-void parseScoreInstrumentContent(ScoreInstrument &out, mx::xml::Node el, const ParseContext &context)
+void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "instrument-name"))
+    in.descend();
+    if (in.is("instrument-name"))
     {
-        out.setInstrumentName(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setInstrumentName(std::string{in.text()});
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "instrument-name");
+        throwMissingOrMisplaced(in, "instrument-name");
     }
-    if (cursorIs(cursor, "instrument-abbreviation"))
+    if (in.is("instrument-abbreviation"))
     {
-        out.setInstrumentAbbreviation(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setInstrumentAbbreviation(std::string{in.text()});
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "instrument-sound") || cursorIs(cursor, "solo") || cursorIs(cursor, "ensemble") ||
-                   cursorIs(cursor, "virtual-instrument")))
+    if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))
     {
-        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(el, cursor, context));
+        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "instrument-name") || cursorIs(cursor, "instrument-abbreviation") ||
-            cursorIs(cursor, "instrument-sound") || cursorIs(cursor, "solo") || cursorIs(cursor, "ensemble") ||
-            cursorIs(cursor, "virtual-instrument"))
+        if (in.is("instrument-name") || in.is("instrument-abbreviation") || in.is("instrument-sound") ||
+            in.is("solo") || in.is("ensemble") || in.is("virtual-instrument"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag)

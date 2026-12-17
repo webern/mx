@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -55,9 +51,12 @@ class BeatRepeat final
     BoxedOptional<SlashGroup> m_slash;
 };
 
-BeatRepeat parseBeatRepeat(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context);
 
-void parseBeatRepeatContent(BeatRepeat &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &context);
 
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag);
 

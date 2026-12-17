@@ -18,14 +18,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -60,9 +56,12 @@ class TimewiseMeasure final
     OneOrMore<TimewisePart> m_part;
 };
 
-TimewiseMeasure parseTimewiseMeasure(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context);
 
-void parseTimewiseMeasureContent(TimewiseMeasure &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseContext &context);
 
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag);
 

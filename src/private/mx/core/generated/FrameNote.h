@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -48,9 +44,12 @@ class FrameNote final
     std::optional<Barre> m_barre;
 };
 
-FrameNote parseFrameNote(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+FrameNote parseFrameNote(Cursor &in, const ParseContext &context);
 
-void parseFrameNoteContent(FrameNote &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &context);
 
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag);
 

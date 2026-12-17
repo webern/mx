@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PercussionChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -72,79 +73,79 @@ PercussionChoice PercussionChoice::otherPercussion(OtherText value)
     return PercussionChoice{Storage{std::in_place_index<10>, std::move(value)}};
 }
 
-PercussionChoice parsePercussionChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+PercussionChoice parsePercussionChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "glass")))
+    if ((in.is("glass")))
     {
-        Glass value = parseGlass(cursor, context);
-        cursor = nextElement(cursor);
+        Glass value = parseGlass(in, context);
+        in.next();
         return PercussionChoice::glass(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "metal")))
+    if ((in.is("metal")))
     {
-        Metal value = parseMetal(cursor, context);
-        cursor = nextElement(cursor);
+        Metal value = parseMetal(in, context);
+        in.next();
         return PercussionChoice::metal(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "wood")))
+    if ((in.is("wood")))
     {
-        Wood value = parseWood(cursor, context);
-        cursor = nextElement(cursor);
+        Wood value = parseWood(in, context);
+        in.next();
         return PercussionChoice::wood(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pitched")))
+    if ((in.is("pitched")))
     {
-        Pitched value = parsePitched(cursor, context);
-        cursor = nextElement(cursor);
+        Pitched value = parsePitched(in, context);
+        in.next();
         return PercussionChoice::pitched(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "membrane")))
+    if ((in.is("membrane")))
     {
-        Membrane value = parseMembrane(cursor, context);
-        cursor = nextElement(cursor);
+        Membrane value = parseMembrane(in, context);
+        in.next();
         return PercussionChoice::membrane(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "effect")))
+    if ((in.is("effect")))
     {
-        Effect value = parseEffect(cursor, context);
-        cursor = nextElement(cursor);
+        Effect value = parseEffect(in, context);
+        in.next();
         return PercussionChoice::effect(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "timpani")))
+    if ((in.is("timpani")))
     {
-        Timpani value = parseTimpani(cursor, context);
-        cursor = nextElement(cursor);
+        Timpani value = parseTimpani(in, context);
+        in.next();
         return PercussionChoice::timpani(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "beater")))
+    if ((in.is("beater")))
     {
-        Beater value = parseBeater(cursor, context);
-        cursor = nextElement(cursor);
+        Beater value = parseBeater(in, context);
+        in.next();
         return PercussionChoice::beater(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "stick")))
+    if ((in.is("stick")))
     {
-        Stick value = parseStick(cursor, context);
-        cursor = nextElement(cursor);
+        Stick value = parseStick(in, context);
+        in.next();
         return PercussionChoice::stick(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "stick-location")))
+    if ((in.is("stick-location")))
     {
-        StickLocation value = parseValue<StickLocation>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        StickLocation value = parseValue<StickLocation>(in.text(), context, in, nullptr);
+        in.next();
         return PercussionChoice::stickLocation(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-percussion")))
+    if ((in.is("other-percussion")))
     {
-        OtherText value = parseOtherText(cursor, context);
-        cursor = nextElement(cursor);
+        OtherText value = parseOtherText(in, context);
+        in.next();
         return PercussionChoice::otherPercussion(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "glass");
+    throwMissingElement(in, "glass");
 }
 
 void serializePercussionChoice(const PercussionChoice &v, Emitter &out)

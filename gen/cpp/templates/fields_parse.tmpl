@@ -1,59 +1,59 @@
 {{#fields}}
 {{#skip_before}}
-    skipElements(cursor, {{value_q}}, context);
+    skipElements(in, {{value_q}}, context);
 {{/skip_before}}
 {{#is_element}}
 {{#is_required}}
-    if (cursorIs(cursor, {{tag_q}}))
+    if (in.is({{tag_q}}))
     {
         out.set{{name.pascal}}({{>field_parse_expr}});
-        cursor = nextElement(cursor);
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, {{tag_q}});
+        throwMissingOrMisplaced(in, {{tag_q}});
     }
 {{/is_required}}
 {{#is_optional}}
-    if (cursorIs(cursor, {{tag_q}}))
+    if (in.is({{tag_q}}))
     {
 {{#presence}}
-        parse{{type_ref.ident}}(cursor, context);
+        parse{{type_ref.ident}}(in, context);
         out.set{{name.pascal}}(true);
 {{/presence}}
 {{^presence}}
         out.set{{name.pascal}}({{>field_parse_expr}});
 {{/presence}}
-        cursor = nextElement(cursor);
+        in.next();
     }
 {{/is_optional}}
 {{#is_vector}}
 {{#min1}}
-    if (!cursorIs(cursor, {{tag_q}}))
+    if (!in.is({{tag_q}}))
     {
-        throwMissingOrMisplaced(el, cursor, {{tag_q}});
+        throwMissingOrMisplaced(in, {{tag_q}});
     }
     out.set{{name.pascal}}(OneOrMore<{{type_ref.ident}}>{ {{>field_parse_expr}} });
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, {{tag_q}}))
+    in.next();
+    while (in.is({{tag_q}}))
     {
         out.add{{name.pascal}}({{>field_parse_expr}});
-        cursor = nextElement(cursor);
+        in.next();
     }
 {{/min1}}
 {{^min1}}
-    while (cursorIs(cursor, {{tag_q}}))
+    while (in.is({{tag_q}}))
     {
 {{#max}}
         if (!out.add{{name.pascal}}({{>field_parse_expr}}))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
 {{/max}}
 {{^max}}
         out.add{{name.pascal}}({{>field_parse_expr}});
 {{/max}}
-        cursor = nextElement(cursor);
+        in.next();
     }
 {{/min1}}
 {{/is_vector}}
@@ -62,37 +62,37 @@
 {{#is_required}}
     if ({{>field_first_match}})
     {
-        out.set{{name.pascal}}(parse{{type_ref.ident}}(el, cursor, context));
+        out.set{{name.pascal}}(parse{{type_ref.ident}}(in, context));
     }
 {{^nullable}}
     else
     {
-        throwMissingElement(el, {{#first}}{{#is_first}}{{value_q}}{{/is_first}}{{/first}});
+        throwMissingElement(in, {{#first}}{{#is_first}}{{value_q}}{{/is_first}}{{/first}});
     }
 {{/nullable}}
 {{/is_required}}
 {{#is_optional}}
     if ({{>field_first_match}})
     {
-        out.set{{name.pascal}}(parse{{type_ref.ident}}(el, cursor, context));
+        out.set{{name.pascal}}(parse{{type_ref.ident}}(in, context));
     }
 {{/is_optional}}
 {{#is_vector}}
 {{#min1}}
     if (!({{>field_first_match}}))
     {
-        throwMissingElement(el, {{#first}}{{#is_first}}{{value_q}}{{/is_first}}{{/first}});
+        throwMissingElement(in, {{#first}}{{#is_first}}{{value_q}}{{/is_first}}{{/first}});
     }
-    out.set{{name.pascal}}(OneOrMore<{{type_ref.ident}}>{parse{{type_ref.ident}}(el, cursor, context)});
+    out.set{{name.pascal}}(OneOrMore<{{type_ref.ident}}>{parse{{type_ref.ident}}(in, context)});
     while ({{>field_first_match}})
     {
-        out.add{{name.pascal}}(parse{{type_ref.ident}}(el, cursor, context));
+        out.add{{name.pascal}}(parse{{type_ref.ident}}(in, context));
     }
 {{/min1}}
 {{^min1}}
     while ({{>field_first_match}})
     {
-        out.add{{name.pascal}}(parse{{type_ref.ident}}(el, cursor, context));
+        out.add{{name.pascal}}(parse{{type_ref.ident}}(in, context));
     }
 {{/min1}}
 {{/is_vector}}

@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -40,9 +36,12 @@ class Listen final
     OneOrMore<ListenChoice> m_choice;
 };
 
-Listen parseListen(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Listen parseListen(Cursor &in, const ParseContext &context);
 
-void parseListenContent(Listen &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseListenContent(Listen &out, Cursor &in, const ParseContext &context);
 
 void serializeListen(const Listen &v, Emitter &out, const char *tag);
 

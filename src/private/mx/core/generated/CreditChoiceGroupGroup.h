@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -45,10 +41,9 @@ class CreditChoiceGroupGroup final
     CreditChoiceGroupGroupChoice m_choice{};
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-CreditChoiceGroupGroup parseCreditChoiceGroupGroup(mx::xml::Node el, mx::xml::Node &cursor,
-                                                   const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContext &context);
 
 void serializeCreditChoiceGroupGroup(const CreditChoiceGroupGroup &v, Emitter &out);
 

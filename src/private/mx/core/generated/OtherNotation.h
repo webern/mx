@@ -21,14 +21,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -84,9 +80,12 @@ class OtherNotation final
     std::string m_value{};
 };
 
-OtherNotation parseOtherNotation(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context);
 
-void parseOtherNotationContent(OtherNotation &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseOtherNotationContent(OtherNotation &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag);
 

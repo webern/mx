@@ -8,7 +8,7 @@
 
 #include "mx/core/Diagnostic.h"
 #include "mx/core/SerializeOptions.h"
-#include "mx/xml/Xml.h"
+#include "mx/xml/Backend.h"
 
 #include <cstddef>
 #include <functional>

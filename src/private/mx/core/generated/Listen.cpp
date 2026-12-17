@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Listen.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,42 +28,42 @@ void Listen::setChoice(OneOrMore<ListenChoice> value)
     m_choice = std::move(value);
 }
 
-Listen parseListen(mx::xml::Node el, const ParseContext &context)
+Listen parseListen(Cursor &in, const ParseContext &context)
 {
     Listen out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseListenContent(out, el, context);
+    parseListenContent(out, in, context);
     return out;
 }
 
-void parseListenContent(Listen &out, mx::xml::Node el, const ParseContext &context)
+void parseListenContent(Listen &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!(cursor && (cursorIs(cursor, "assess") || cursorIs(cursor, "wait") || cursorIs(cursor, "other-listen"))))
+    in.descend();
+    if (!((in.is("assess") || in.is("wait") || in.is("other-listen"))))
     {
-        throwMissingElement(el, "assess");
+        throwMissingElement(in, "assess");
     }
-    out.setChoice(OneOrMore<ListenChoice>{parseListenChoice(el, cursor, context)});
-    while (cursor && (cursorIs(cursor, "assess") || cursorIs(cursor, "wait") || cursorIs(cursor, "other-listen")))
+    out.setChoice(OneOrMore<ListenChoice>{parseListenChoice(in, context)});
+    while ((in.is("assess") || in.is("wait") || in.is("other-listen")))
     {
-        out.addChoice(parseListenChoice(el, cursor, context));
+        out.addChoice(parseListenChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "assess") || cursorIs(cursor, "wait") || cursorIs(cursor, "other-listen"))
+        if (in.is("assess") || in.is("wait") || in.is("other-listen"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeListen(const Listen &v, Emitter &out, const char *tag)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TupletPortion.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -47,48 +48,48 @@ void TupletPortion::setTupletDot(std::vector<TupletDot> value)
     m_tupletDot = std::move(value);
 }
 
-TupletPortion parseTupletPortion(mx::xml::Node el, const ParseContext &context)
+TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
 {
     TupletPortion out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseTupletPortionContent(out, el, context);
+    parseTupletPortionContent(out, in, context);
     return out;
 }
 
-void parseTupletPortionContent(TupletPortion &out, mx::xml::Node el, const ParseContext &context)
+void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "tuplet-number"))
+    in.descend();
+    if (in.is("tuplet-number"))
     {
-        out.setTupletNumber(parseTupletNumber(cursor, context));
-        cursor = nextElement(cursor);
+        out.setTupletNumber(parseTupletNumber(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "tuplet-type"))
+    if (in.is("tuplet-type"))
     {
-        out.setTupletType(parseTupletType(cursor, context));
-        cursor = nextElement(cursor);
+        out.setTupletType(parseTupletType(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "tuplet-dot"))
+    while (in.is("tuplet-dot"))
     {
-        out.addTupletDot(parseTupletDot(cursor, context));
-        cursor = nextElement(cursor);
+        out.addTupletDot(parseTupletDot(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "tuplet-number") || cursorIs(cursor, "tuplet-type") || cursorIs(cursor, "tuplet-dot"))
+        if (in.is("tuplet-number") || in.is("tuplet-type") || in.is("tuplet-dot"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag)

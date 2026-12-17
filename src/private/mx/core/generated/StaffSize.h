@@ -7,14 +7,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class StaffSize final
     NonNegativeDecimal m_value{};
 };
 
-StaffSize parseStaffSize(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+StaffSize parseStaffSize(Cursor &in, const ParseContext &context);
 
-void parseStaffSizeContent(StaffSize &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseStaffSizeContent(StaffSize &out, Cursor &in, const ParseContext &context);
 
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag);
 

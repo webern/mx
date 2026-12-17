@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NormalNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,34 +53,33 @@ void NormalNoteGroup::clearTie() noexcept
     m_tie.clear();
 }
 
-NormalNoteGroup parseNormalNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
     NormalNoteGroup out;
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(el, cursor, context));
+        out.setFullNote(parseFullNoteGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "chord");
+        throwMissingElement(in, "chord");
     }
-    if (cursorIs(cursor, "duration"))
+    if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "duration");
+        throwMissingOrMisplaced(in, "duration");
     }
-    while (cursorIs(cursor, "tie"))
+    while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(cursor, context)))
+        if (!out.addTie(parseTie(in, context)))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
-        cursor = nextElement(cursor);
+        in.next();
     }
     return out;
 }

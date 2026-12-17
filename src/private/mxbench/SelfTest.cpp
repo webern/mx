@@ -6,7 +6,7 @@
 
 #include "mx/api/Diagnostics.h"
 #include "mx/api/MusicXml.h"
-#include "mx/xml/Xml.h"
+#include "mx/xml/Backend.h"
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/AllocationStacks.h"
 #include "mxbench/GeneratedScore.h"
@@ -286,8 +286,8 @@ void selfTestXmlTree(SelfTestReport &report, bool xmlTreeCounted)
     AllocationTotals loaded;
     bool parsed = false;
     {
-        mx::xml::Document document;
-        parsed = static_cast<bool>(document.loadString(kSelfTestMusicXml));
+        mx::xml::Reader reader;
+        parsed = static_cast<bool>(reader.openString(kSelfTestMusicXml));
         loaded = scope.finish();
     }
     const AllocationTotals destroyed = scope.finish();

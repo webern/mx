@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeTuplet.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,40 +43,39 @@ void MetronomeTuplet::setShowNumber(std::optional<ShowTuplet> value)
     m_showNumber = std::move(value);
 }
 
-MetronomeTuplet parseMetronomeTuplet(mx::xml::Node el, const ParseContext &context)
+MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
 {
     MetronomeTuplet out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "bracket")
+        else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value(), context, el, "bracket"));
+            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
         }
-        else if (aname == "show-number")
+        else if (a.name == "show-number")
         {
-            out.setShowNumber(parseValue<ShowTuplet>(a.value(), context, el, "show-number"));
+            out.setShowNumber(parseValue<ShowTuplet>(a.value, context, in, "show-number"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseTimeModificationContent(out, el, context);
+    parseTimeModificationContent(out, in, context);
     return out;
 }
 

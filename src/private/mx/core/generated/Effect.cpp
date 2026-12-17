@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Effect.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Effect::setValue(EffectValue value)
     m_value = std::move(value);
 }
 
-Effect parseEffect(mx::xml::Node el, const ParseContext &context)
+Effect parseEffect(Cursor &in, const ParseContext &context)
 {
     Effect out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "smufl")
+        if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseEffectContent(out, el, context);
+    parseEffectContent(out, in, context);
     return out;
 }
 
-void parseEffectContent(Effect &out, mx::xml::Node el, const ParseContext &context)
+void parseEffectContent(Effect &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<EffectValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<EffectValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeEffect(const Effect &v, Emitter &out, const char *tag)

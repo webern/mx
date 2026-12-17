@@ -19,14 +19,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -75,9 +71,12 @@ class Hole final
     std::optional<std::string> m_holeShape;
 };
 
-Hole parseHole(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Hole parseHole(Cursor &in, const ParseContext &context);
 
-void parseHoleContent(Hole &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context);
 
 void serializeHole(const Hole &v, Emitter &out, const char *tag);
 

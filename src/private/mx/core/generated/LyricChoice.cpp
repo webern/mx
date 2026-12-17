@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LyricChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,35 +38,35 @@ LyricChoice LyricChoice::humming(Empty value)
     return LyricChoice{Storage{std::in_place_index<3>, std::move(value)}};
 }
 
-LyricChoice parseLyricChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+LyricChoice parseLyricChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "syllabic") || cursorIs(cursor, "text")))
+    if ((in.is("syllabic") || in.is("text")))
     {
-        return LyricChoice::lyricTextGroup(parseLyricTextGroup(el, cursor, context));
+        return LyricChoice::lyricTextGroup(parseLyricTextGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "extend")))
+    if ((in.is("extend")))
     {
-        Extend value = parseExtend(cursor, context);
-        cursor = nextElement(cursor);
+        Extend value = parseExtend(in, context);
+        in.next();
         return LyricChoice::extend(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "laughing")))
+    if ((in.is("laughing")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return LyricChoice::laughing(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "humming")))
+    if ((in.is("humming")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return LyricChoice::humming(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "syllabic");
+    throwMissingElement(in, "syllabic");
 }
 
 void serializeLyricChoice(const LyricChoice &v, Emitter &out)

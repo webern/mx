@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Technical.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,65 +38,56 @@ void Technical::setChoice(std::vector<TechnicalChoice> value)
     m_choice = std::move(value);
 }
 
-Technical parseTechnical(mx::xml::Node el, const ParseContext &context)
+Technical parseTechnical(Cursor &in, const ParseContext &context)
 {
     Technical out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseTechnicalContent(out, el, context);
+    parseTechnicalContent(out, in, context);
     return out;
 }
 
-void parseTechnicalContent(Technical &out, mx::xml::Node el, const ParseContext &context)
+void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor &&
-           (cursorIs(cursor, "up-bow") || cursorIs(cursor, "down-bow") || cursorIs(cursor, "harmonic") ||
-            cursorIs(cursor, "open-string") || cursorIs(cursor, "thumb-position") || cursorIs(cursor, "fingering") ||
-            cursorIs(cursor, "pluck") || cursorIs(cursor, "double-tongue") || cursorIs(cursor, "triple-tongue") ||
-            cursorIs(cursor, "stopped") || cursorIs(cursor, "snap-pizzicato") || cursorIs(cursor, "fret") ||
-            cursorIs(cursor, "string") || cursorIs(cursor, "hammer-on") || cursorIs(cursor, "pull-off") ||
-            cursorIs(cursor, "bend") || cursorIs(cursor, "tap") || cursorIs(cursor, "heel") ||
-            cursorIs(cursor, "toe") || cursorIs(cursor, "fingernails") || cursorIs(cursor, "hole") ||
-            cursorIs(cursor, "arrow") || cursorIs(cursor, "handbell") || cursorIs(cursor, "brass-bend") ||
-            cursorIs(cursor, "flip") || cursorIs(cursor, "smear") || cursorIs(cursor, "open") ||
-            cursorIs(cursor, "half-muted") || cursorIs(cursor, "harmon-mute") || cursorIs(cursor, "golpe") ||
-            cursorIs(cursor, "other-technical")))
+    in.descend();
+    while ((in.is("up-bow") || in.is("down-bow") || in.is("harmonic") || in.is("open-string") ||
+            in.is("thumb-position") || in.is("fingering") || in.is("pluck") || in.is("double-tongue") ||
+            in.is("triple-tongue") || in.is("stopped") || in.is("snap-pizzicato") || in.is("fret") || in.is("string") ||
+            in.is("hammer-on") || in.is("pull-off") || in.is("bend") || in.is("tap") || in.is("heel") || in.is("toe") ||
+            in.is("fingernails") || in.is("hole") || in.is("arrow") || in.is("handbell") || in.is("brass-bend") ||
+            in.is("flip") || in.is("smear") || in.is("open") || in.is("half-muted") || in.is("harmon-mute") ||
+            in.is("golpe") || in.is("other-technical")))
     {
-        out.addChoice(parseTechnicalChoice(el, cursor, context));
+        out.addChoice(parseTechnicalChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "up-bow") || cursorIs(cursor, "down-bow") || cursorIs(cursor, "harmonic") ||
-            cursorIs(cursor, "open-string") || cursorIs(cursor, "thumb-position") || cursorIs(cursor, "fingering") ||
-            cursorIs(cursor, "pluck") || cursorIs(cursor, "double-tongue") || cursorIs(cursor, "triple-tongue") ||
-            cursorIs(cursor, "stopped") || cursorIs(cursor, "snap-pizzicato") || cursorIs(cursor, "fret") ||
-            cursorIs(cursor, "string") || cursorIs(cursor, "hammer-on") || cursorIs(cursor, "pull-off") ||
-            cursorIs(cursor, "bend") || cursorIs(cursor, "tap") || cursorIs(cursor, "heel") ||
-            cursorIs(cursor, "toe") || cursorIs(cursor, "fingernails") || cursorIs(cursor, "hole") ||
-            cursorIs(cursor, "arrow") || cursorIs(cursor, "handbell") || cursorIs(cursor, "brass-bend") ||
-            cursorIs(cursor, "flip") || cursorIs(cursor, "smear") || cursorIs(cursor, "open") ||
-            cursorIs(cursor, "half-muted") || cursorIs(cursor, "harmon-mute") || cursorIs(cursor, "golpe") ||
-            cursorIs(cursor, "other-technical"))
+        if (in.is("up-bow") || in.is("down-bow") || in.is("harmonic") || in.is("open-string") ||
+            in.is("thumb-position") || in.is("fingering") || in.is("pluck") || in.is("double-tongue") ||
+            in.is("triple-tongue") || in.is("stopped") || in.is("snap-pizzicato") || in.is("fret") || in.is("string") ||
+            in.is("hammer-on") || in.is("pull-off") || in.is("bend") || in.is("tap") || in.is("heel") || in.is("toe") ||
+            in.is("fingernails") || in.is("hole") || in.is("arrow") || in.is("handbell") || in.is("brass-bend") ||
+            in.is("flip") || in.is("smear") || in.is("open") || in.is("half-muted") || in.is("harmon-mute") ||
+            in.is("golpe") || in.is("other-technical"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag)

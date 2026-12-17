@@ -20,7 +20,6 @@
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePartwise.h"
 
-#include "mx/xml/Xml.h"
 #include "mxpugi/mxpugi.hpp"
 
 #include <sstream>
@@ -117,9 +116,7 @@ TEST(DoesNotAccumulateAcrossRoundTrips, Attribution)
     Document doc;
 
     // Parsing mx's own output, then re-writing, must still yield one stamp.
-    mx::xml::Document first;
-    CHECK(first.loadString(attributionTestText(doc)));
-    const auto reparsed = parse(first, ParseContext{});
+    const auto reparsed = parseString(attributionTestText(doc), ParseContext{});
     CHECK(reparsed.ok());
     if (reparsed.ok())
     {
@@ -153,9 +150,7 @@ TEST(ReplacesAStampFromADifferentVersion, Attribution)
 
 Document parseAttributionTestScore(const char *xml)
 {
-    mx::xml::Document in;
-    REQUIRE(in.loadString(xml));
-    auto parsed = parse(in, ParseContext{});
+    auto parsed = parseString(xml, ParseContext{});
     REQUIRE(parsed.ok());
     return std::move(parsed).value();
 }

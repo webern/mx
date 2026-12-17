@@ -17,14 +17,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -59,9 +55,12 @@ class PartwiseMeasure final
     std::vector<MusicDataChoice> m_musicData;
 };
 
-PartwiseMeasure parsePartwiseMeasure(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context);
 
-void parsePartwiseMeasureContent(PartwiseMeasure &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseContext &context);
 
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag);
 

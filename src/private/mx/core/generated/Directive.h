@@ -15,14 +15,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -61,9 +57,12 @@ class Directive final
     std::string m_value{};
 };
 
-Directive parseDirective(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Directive parseDirective(Cursor &in, const ParseContext &context);
 
-void parseDirectiveContent(Directive &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDirectiveContent(Directive &out, Cursor &in, const ParseContext &context);
 
 void serializeDirective(const Directive &v, Emitter &out, const char *tag);
 

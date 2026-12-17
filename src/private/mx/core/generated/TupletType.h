@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -52,9 +48,12 @@ class TupletType final
     NoteTypeValue m_value{};
 };
 
-TupletType parseTupletType(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+TupletType parseTupletType(Cursor &in, const ParseContext &context);
 
-void parseTupletTypeContent(TupletType &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTupletTypeContent(TupletType &out, Cursor &in, const ParseContext &context);
 
 void serializeTupletType(const TupletType &v, Emitter &out, const char *tag);
 

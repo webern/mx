@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartTranspose.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,42 +23,41 @@ void PartTranspose::setTranspose(TransposeGroup value)
     m_transpose = std::move(value);
 }
 
-PartTranspose parsePartTranspose(mx::xml::Node el, const ParseContext &context)
+PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
 {
     PartTranspose out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePartTransposeContent(out, el, context);
+    parsePartTransposeContent(out, in, context);
     return out;
 }
 
-void parsePartTransposeContent(PartTranspose &out, mx::xml::Node el, const ParseContext &context)
+void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "diatonic") || cursorIs(cursor, "chromatic")))
+    in.descend();
+    if ((in.is("diatonic") || in.is("chromatic")))
     {
-        out.setTranspose(parseTransposeGroup(el, cursor, context));
+        out.setTranspose(parseTransposeGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "diatonic");
+        throwMissingElement(in, "diatonic");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "diatonic") || cursorIs(cursor, "chromatic") || cursorIs(cursor, "octave-change") ||
-            cursorIs(cursor, "double"))
+        if (in.is("diatonic") || in.is("chromatic") || in.is("octave-change") || in.is("double"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag)

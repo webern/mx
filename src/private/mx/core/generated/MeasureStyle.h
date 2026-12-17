@@ -20,14 +20,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -69,9 +65,12 @@ class MeasureStyle final
     MeasureStyleChoice m_choice{};
 };
 
-MeasureStyle parseMeasureStyle(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context);
 
-void parseMeasureStyleContent(MeasureStyle &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag);
 

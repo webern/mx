@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Percussion.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -204,102 +205,100 @@ void Percussion::setChoice(PercussionChoice value)
     m_choice = std::move(value);
 }
 
-Percussion parsePercussion(mx::xml::Node el, const ParseContext &context)
+Percussion parsePercussion(Cursor &in, const ParseContext &context)
 {
     Percussion out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "enclosure")
+        else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value(), context, el, "enclosure"));
+            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePercussionContent(out, el, context);
+    parsePercussionContent(out, in, context);
     return out;
 }
 
-void parsePercussionContent(Percussion &out, mx::xml::Node el, const ParseContext &context)
+void parsePercussionContent(Percussion &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "glass") || cursorIs(cursor, "metal") || cursorIs(cursor, "wood") ||
-                   cursorIs(cursor, "pitched") || cursorIs(cursor, "membrane") || cursorIs(cursor, "effect") ||
-                   cursorIs(cursor, "timpani") || cursorIs(cursor, "beater") || cursorIs(cursor, "stick") ||
-                   cursorIs(cursor, "stick-location") || cursorIs(cursor, "other-percussion")))
+    in.descend();
+    if ((in.is("glass") || in.is("metal") || in.is("wood") || in.is("pitched") || in.is("membrane") ||
+         in.is("effect") || in.is("timpani") || in.is("beater") || in.is("stick") || in.is("stick-location") ||
+         in.is("other-percussion")))
     {
-        out.setChoice(parsePercussionChoice(el, cursor, context));
+        out.setChoice(parsePercussionChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "glass");
+        throwMissingElement(in, "glass");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "glass") || cursorIs(cursor, "metal") || cursorIs(cursor, "wood") ||
-            cursorIs(cursor, "pitched") || cursorIs(cursor, "membrane") || cursorIs(cursor, "effect") ||
-            cursorIs(cursor, "timpani") || cursorIs(cursor, "beater") || cursorIs(cursor, "stick") ||
-            cursorIs(cursor, "stick-location") || cursorIs(cursor, "other-percussion"))
+        if (in.is("glass") || in.is("metal") || in.is("wood") || in.is("pitched") || in.is("membrane") ||
+            in.is("effect") || in.is("timpani") || in.is("beater") || in.is("stick") || in.is("stick-location") ||
+            in.is("other-percussion"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePercussion(const Percussion &v, Emitter &out, const char *tag)

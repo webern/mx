@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Beam.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -100,52 +101,53 @@ void Beam::setValue(BeamValue value)
     m_value = std::move(value);
 }
 
-Beam parseBeam(mx::xml::Node el, const ParseContext &context)
+Beam parseBeam(Cursor &in, const ParseContext &context)
 {
     Beam out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "repeater")
+        else if (a.name == "repeater")
         {
-            out.setRepeater(parseValue<YesNo>(a.value(), context, el, "repeater"));
+            out.setRepeater(parseValue<YesNo>(a.value, context, in, "repeater"));
         }
-        else if (aname == "fan")
+        else if (a.name == "fan")
         {
-            out.setFan(parseValue<Fan>(a.value(), context, el, "fan"));
+            out.setFan(parseValue<Fan>(a.value, context, in, "fan"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeamContent(out, el, context);
+    parseBeamContent(out, in, context);
     return out;
 }
 
-void parseBeamContent(Beam &out, mx::xml::Node el, const ParseContext &context)
+void parseBeamContent(Beam &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<BeamValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBeam(const Beam &v, Emitter &out, const char *tag)

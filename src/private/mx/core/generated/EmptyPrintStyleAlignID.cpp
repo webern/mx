@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EmptyPrintStyleAlignID.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -181,81 +182,82 @@ void EmptyPrintStyleAlignID::setID(std::optional<Token> value)
     m_attributes.set(EmptyPrintStyleAlignIDAttr::id, std::move(value));
 }
 
-EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(mx::xml::Node el, const ParseContext &context)
+EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(Cursor &in, const ParseContext &context)
 {
     EmptyPrintStyleAlignID out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseEmptyPrintStyleAlignIDContent(out, el, context);
+    parseEmptyPrintStyleAlignIDContent(out, in, context);
     return out;
 }
 
-void parseEmptyPrintStyleAlignIDContent(EmptyPrintStyleAlignID &out, mx::xml::Node el, const ParseContext &context)
+void parseEmptyPrintStyleAlignIDContent(EmptyPrintStyleAlignID &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeEmptyPrintStyleAlignID(const EmptyPrintStyleAlignID &v, Emitter &out, const char *tag)

@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -57,9 +53,12 @@ class Identification final
     std::optional<Miscellaneous> m_miscellaneous;
 };
 
-Identification parseIdentification(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Identification parseIdentification(Cursor &in, const ParseContext &context);
 
-void parseIdentificationContent(Identification &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context);
 
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag);
 

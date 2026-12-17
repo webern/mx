@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Release.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,26 +23,25 @@ void Release::setOffset(std::optional<Divisions> value)
     m_offset = std::move(value);
 }
 
-Release parseRelease(mx::xml::Node el, const ParseContext &context)
+Release parseRelease(Cursor &in, const ParseContext &context)
 {
     Release out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "offset")
+        if (a.name == "offset")
         {
-            out.setOffset(parseValue<Divisions>(a.value(), context, el, "offset"));
+            out.setOffset(parseValue<Divisions>(a.value, context, in, "offset"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseEmptyContent(out, el, context);
+    parseEmptyContent(out, in, context);
     return out;
 }
 

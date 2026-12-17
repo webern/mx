@@ -2,10 +2,11 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The reading half of the XML seam. mx::core parses from these three types and
-// nothing else, so the XML library underneath is a build-time choice (Backend.h
-// makes it). The writing half is mx::xml::Writer, which the same choice
-// selects; Concept.h describes it.
+// Handles for a whole XML tree, which can be read in any order. Nothing in mx
+// uses them any more: mx::core reads through mx::xml::Reader and writes through
+// mx::xml::Writer (see Concept.h). Only pugixml/Backend.cpp includes this header,
+// to check that the pugixml adapter still fits it. A custom backend does not need
+// the Backend struct that the handles forward to.
 //
 // Node and Attribute are small value handles into a tree that a Document
 // owns; copying one copies the reference, the way copying a pointer does.
@@ -13,9 +14,8 @@
 // An optimizing build inlines the whole chain and pays nothing for the
 // indirection; a debug build pays a call per layer.
 //
-// The surface is what mx::core, mx::api and the tests use. It is not a
-// general XML library and does not expose the backend's own types, so code
-// on this side of the seam cannot come to depend on one backend.
+// This is not a general XML library, and it does not expose the backend's own
+// types.
 
 #pragma once
 
@@ -32,8 +32,6 @@ namespace mx::xml
 
 static_assert(XmlBackend<Backend>,
               "the selected XML backend does not satisfy mx::xml::XmlBackend; see mx/xml/Concept.h");
-static_assert(XmlWriter<Writer>,
-              "the selected XML backend's Writer does not satisfy mx::xml::XmlWriter; see mx/xml/Concept.h");
 
 class Node;
 class NodeRange;

@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -34,9 +30,12 @@ class BarStyleColor final
     BarStyle m_value{};
 };
 
-BarStyleColor parseBarStyleColor(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context);
 
-void parseBarStyleColorContent(BarStyleColor &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context);
 
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag);
 

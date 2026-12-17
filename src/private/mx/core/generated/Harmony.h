@@ -30,14 +30,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -114,9 +110,12 @@ class Harmony final
     std::optional<PositiveInteger> m_staff;
 };
 
-Harmony parseHarmony(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Harmony parseHarmony(Cursor &in, const ParseContext &context);
 
-void parseHarmonyContent(Harmony &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context);
 
 void serializeHarmony(const Harmony &v, Emitter &out, const char *tag);
 

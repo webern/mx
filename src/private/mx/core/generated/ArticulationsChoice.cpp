@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArticulationsChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -102,115 +103,115 @@ ArticulationsChoice ArticulationsChoice::otherArticulation(OtherPlacementText va
     return ArticulationsChoice{Storage{std::in_place_index<16>, std::move(value)}};
 }
 
-ArticulationsChoice parseArticulationsChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ArticulationsChoice parseArticulationsChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "accent")))
+    if ((in.is("accent")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::accent(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "strong-accent")))
+    if ((in.is("strong-accent")))
     {
-        StrongAccent value = parseStrongAccent(cursor, context);
-        cursor = nextElement(cursor);
+        StrongAccent value = parseStrongAccent(in, context);
+        in.next();
         return ArticulationsChoice::strongAccent(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "staccato")))
+    if ((in.is("staccato")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::staccato(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "tenuto")))
+    if ((in.is("tenuto")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::tenuto(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "detached-legato")))
+    if ((in.is("detached-legato")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::detachedLegato(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "staccatissimo")))
+    if ((in.is("staccatissimo")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::staccatissimo(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "spiccato")))
+    if ((in.is("spiccato")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::spiccato(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "scoop")))
+    if ((in.is("scoop")))
     {
-        EmptyLine value = parseEmptyLine(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyLine value = parseEmptyLine(in, context);
+        in.next();
         return ArticulationsChoice::scoop(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "plop")))
+    if ((in.is("plop")))
     {
-        EmptyLine value = parseEmptyLine(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyLine value = parseEmptyLine(in, context);
+        in.next();
         return ArticulationsChoice::plop(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "doit")))
+    if ((in.is("doit")))
     {
-        EmptyLine value = parseEmptyLine(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyLine value = parseEmptyLine(in, context);
+        in.next();
         return ArticulationsChoice::doit(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "falloff")))
+    if ((in.is("falloff")))
     {
-        EmptyLine value = parseEmptyLine(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyLine value = parseEmptyLine(in, context);
+        in.next();
         return ArticulationsChoice::falloff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "breath-mark")))
+    if ((in.is("breath-mark")))
     {
-        BreathMark value = parseBreathMark(cursor, context);
-        cursor = nextElement(cursor);
+        BreathMark value = parseBreathMark(in, context);
+        in.next();
         return ArticulationsChoice::breathMark(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "caesura")))
+    if ((in.is("caesura")))
     {
-        Caesura value = parseCaesura(cursor, context);
-        cursor = nextElement(cursor);
+        Caesura value = parseCaesura(in, context);
+        in.next();
         return ArticulationsChoice::caesura(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "stress")))
+    if ((in.is("stress")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::stress(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "unstress")))
+    if ((in.is("unstress")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::unstress(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "soft-accent")))
+    if ((in.is("soft-accent")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return ArticulationsChoice::softAccent(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-articulation")))
+    if ((in.is("other-articulation")))
     {
-        OtherPlacementText value = parseOtherPlacementText(cursor, context);
-        cursor = nextElement(cursor);
+        OtherPlacementText value = parseOtherPlacementText(in, context);
+        in.next();
         return ArticulationsChoice::otherArticulation(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "accent");
+    throwMissingElement(in, "accent");
 }
 
 void serializeArticulationsChoice(const ArticulationsChoice &v, Emitter &out)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Player.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,55 +33,55 @@ void Player::setPlayerName(std::string value)
     m_playerName = std::move(value);
 }
 
-Player parsePlayer(mx::xml::Node el, const ParseContext &context)
+Player parsePlayer(Cursor &in, const ParseContext &context)
 {
     Player out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parsePlayerContent(out, el, context);
+    parsePlayerContent(out, in, context);
     return out;
 }
 
-void parsePlayerContent(Player &out, mx::xml::Node el, const ParseContext &context)
+void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "player-name"))
+    in.descend();
+    if (in.is("player-name"))
     {
-        out.setPlayerName(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setPlayerName(std::string{in.text()});
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "player-name");
+        throwMissingOrMisplaced(in, "player-name");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "player-name"))
+        if (in.is("player-name"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePlayer(const Player &v, Emitter &out, const char *tag)

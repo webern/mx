@@ -194,26 +194,12 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
             return prepared;
         }
 
-        const auto parseTree = [&]() -> bool {
-            prepared.m_xmlTree = std::make_unique<mx::xml::Document>();
-            const auto loaded = prepared.m_xmlTree->loadString(subject.text);
-            if (!loaded)
-            {
-                skip(StepId::xmlParse, loaded.description);
-                return false;
-            }
-            return true;
-        };
         const auto parseCore = [&]() -> bool {
-            if (!parseTree())
-            {
-                return false;
-            }
-            auto parsed = mx::core::parse(*prepared.m_xmlTree, mx::core::ParseContext{});
-            prepared.m_xmlTree.reset();
+            auto parsed = mx::core::parseString(subject.text, mx::core::ParseContext{});
             if (!parsed)
             {
-                skip(StepId::coreRead, parsed.error().message);
+                const bool syntax = parsed.error().code == mx::core::ErrorCode::malformedXml;
+                skip(syntax ? StepId::xmlParse : StepId::coreRead, parsed.error().message);
                 return false;
             }
             prepared.m_coreDocument = std::make_unique<mx::core::Document>(std::move(parsed).value());
@@ -258,7 +244,11 @@ PreparedStep PreparedStep::prepare(StepId step, const Subject &subject)
         case StepId::read:
             break;
         case StepId::coreRead:
-            parseTree();
+            // freshInput opens the text for every run. Here it is only checked.
+            if (const auto opened = mx::xml::Reader{}.openString(subject.text); !opened)
+            {
+                skip(StepId::xmlParse, opened.description);
+            }
             break;
         case StepId::apiRead:
             readMusicXml();
@@ -297,6 +287,10 @@ StepInput PreparedStep::freshInput() const
     case StepId::read:
         input.m_stream = std::make_unique<std::istringstream>(m_subject->text);
         break;
+    case StepId::coreRead:
+        input.m_cursor = std::make_unique<mx::core::Cursor>(mx::core::ParseContext{});
+        input.m_cursor->openString(m_subject->text);
+        break;
     default:
         break;
     }
@@ -313,19 +307,19 @@ StepStatus PreparedStep::run(StepInput &input, StepProbe &probe, std::string &er
         {
         case StepId::xmlParse: {
             probe.begin();
-            mx::xml::Document tree;
-            const auto loaded = tree.loadString(m_subject->text);
+            mx::xml::Reader reader;
+            const auto opened = reader.openString(m_subject->text);
             probe.end();
-            if (!loaded)
+            if (!opened)
             {
-                error = loaded.description;
+                error = opened.description;
                 return StepStatus::failed;
             }
             return StepStatus::ok;
         }
         case StepId::coreRead: {
             probe.begin();
-            auto parsed = mx::core::parse(*m_xmlTree, mx::core::ParseContext{});
+            auto parsed = mx::core::parse(*input.m_cursor);
             probe.end();
             if (!parsed)
             {

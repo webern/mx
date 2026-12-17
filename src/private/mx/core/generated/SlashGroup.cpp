@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SlashGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,17 +38,17 @@ void SlashGroup::setExceptVoice(std::vector<std::string> value)
     m_exceptVoice = std::move(value);
 }
 
-SlashGroup parseSlashGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
 {
     SlashGroup out;
-    if (cursor && (cursorIs(cursor, "slash-type")))
+    if ((in.is("slash-type")))
     {
-        out.setGroup(parseSlashGroupGroup(el, cursor, context));
+        out.setGroup(parseSlashGroupGroup(in, context));
     }
-    while (cursorIs(cursor, "except-voice"))
+    while (in.is("except-voice"))
     {
-        out.addExceptVoice(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.addExceptVoice(std::string{in.text()});
+        in.next();
     }
     return out;
 }

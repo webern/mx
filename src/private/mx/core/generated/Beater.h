@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -35,9 +31,12 @@ class Beater final
     BeaterValue m_value{};
 };
 
-Beater parseBeater(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Beater parseBeater(Cursor &in, const ParseContext &context);
 
-void parseBeaterContent(Beater &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBeaterContent(Beater &out, Cursor &in, const ParseContext &context);
 
 void serializeBeater(const Beater &v, Emitter &out, const char *tag);
 

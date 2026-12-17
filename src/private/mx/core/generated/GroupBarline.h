@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -34,9 +30,12 @@ class GroupBarline final
     GroupBarlineValue m_value{};
 };
 
-GroupBarline parseGroupBarline(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context);
 
-void parseGroupBarlineContent(GroupBarline &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context);
 
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag);
 

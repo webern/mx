@@ -15,14 +15,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -72,9 +68,12 @@ class Credit final
     CreditChoice m_choice{};
 };
 
-Credit parseCredit(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Credit parseCredit(Cursor &in, const ParseContext &context);
 
-void parseCreditContent(Credit &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context);
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag);
 

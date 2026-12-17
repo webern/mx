@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,12 @@ class BeatUnitTied final
     BeatUnitGroup m_beatUnit{};
 };
 
-BeatUnitTied parseBeatUnitTied(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context);
 
-void parseBeatUnitTiedContent(BeatUnitTied &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext &context);
 
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag);
 

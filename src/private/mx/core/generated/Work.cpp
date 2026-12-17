@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Work.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,48 +43,48 @@ void Work::setOpus(BoxedOptional<Opus> value)
     m_opus = std::move(value);
 }
 
-Work parseWork(mx::xml::Node el, const ParseContext &context)
+Work parseWork(Cursor &in, const ParseContext &context)
 {
     Work out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseWorkContent(out, el, context);
+    parseWorkContent(out, in, context);
     return out;
 }
 
-void parseWorkContent(Work &out, mx::xml::Node el, const ParseContext &context)
+void parseWorkContent(Work &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "work-number"))
+    in.descend();
+    if (in.is("work-number"))
     {
-        out.setWorkNumber(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setWorkNumber(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "work-title"))
+    if (in.is("work-title"))
     {
-        out.setWorkTitle(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setWorkTitle(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "opus"))
+    if (in.is("opus"))
     {
-        out.setOpus(parseOpus(cursor, context));
-        cursor = nextElement(cursor);
+        out.setOpus(parseOpus(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "work-number") || cursorIs(cursor, "work-title") || cursorIs(cursor, "opus"))
+        if (in.is("work-number") || in.is("work-title") || in.is("opus"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeWork(const Work &v, Emitter &out, const char *tag)

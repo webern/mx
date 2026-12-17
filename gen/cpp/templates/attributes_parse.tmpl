@@ -3,15 +3,14 @@
     bool seen_{{ident}} = false;
 {{/is_required}}
 {{/merged_attributes}}
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
 {{#merged_attributes}}
-        {{#is_first}}if{{/is_first}}{{^is_first}}else if{{/is_first}} (aname == {{name.wire_q}})
+        {{#is_first}}if{{/is_first}}{{^is_first}}else if{{/is_first}} (a.name == {{name.wire_q}})
         {
             {{#is_required}}seen_{{ident}} = true;
             {{/is_required}}out.set{{name.pascal}}({{>attr_parse_expr}});
@@ -20,11 +19,11 @@
 {{#has_merged_attributes}}
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
 {{/has_merged_attributes}}
 {{^has_merged_attributes}}
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
 {{/has_merged_attributes}}
     }
 {{#merged_attributes}}
@@ -34,10 +33,10 @@
 {{#import_default}}
         // Configured import repair: inject the default.
         out.set{{name.pascal}}({{>attr_default_expr}});
-        reportAttributeDefaulted(context, el, {{name.wire_q}}, {{import_default_q}});
+        reportAttributeDefaulted(context, in, {{name.wire_q}}, {{import_default_q}});
 {{/import_default}}
 {{^import_default}}
-        throwMissingAttribute(el, {{name.wire_q}});
+        throwMissingAttribute(in, {{name.wire_q}});
 {{/import_default}}
     }
 {{/is_required}}

@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,9 @@ class ArrowChoiceGroup final
     bool m_arrowhead{false};
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-ArrowChoiceGroup parseArrowChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context);
 
 void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out);
 

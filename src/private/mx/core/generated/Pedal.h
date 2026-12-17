@@ -21,14 +21,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -87,9 +83,12 @@ class Pedal final
     PedalType m_type{};
 };
 
-Pedal parsePedal(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Pedal parsePedal(Cursor &in, const ParseContext &context);
 
-void parsePedalContent(Pedal &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePedalContent(Pedal &out, Cursor &in, const ParseContext &context);
 
 void serializePedal(const Pedal &v, Emitter &out, const char *tag);
 

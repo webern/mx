@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -37,9 +33,12 @@ class LineWidth final
     Tenths m_value{};
 };
 
-LineWidth parseLineWidth(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+LineWidth parseLineWidth(Cursor &in, const ParseContext &context);
 
-void parseLineWidthContent(LineWidth &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseLineWidthContent(LineWidth &out, Cursor &in, const ParseContext &context);
 
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag);
 

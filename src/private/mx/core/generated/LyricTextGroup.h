@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -48,9 +44,9 @@ class LyricTextGroup final
     BoxedOptional<Extend> m_extend;
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-LyricTextGroup parseLyricTextGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context);
 
 void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out);
 

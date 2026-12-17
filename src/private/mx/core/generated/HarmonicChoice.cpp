@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonicChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,25 +28,25 @@ HarmonicChoice HarmonicChoice::artificial(Empty value)
     return HarmonicChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-HarmonicChoice parseHarmonicChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+HarmonicChoice parseHarmonicChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "natural")))
+    if ((in.is("natural")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return HarmonicChoice::natural(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "artificial")))
+    if ((in.is("artificial")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return HarmonicChoice::artificial(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "natural");
+    throwMissingElement(in, "natural");
 }
 
 void serializeHarmonicChoice(const HarmonicChoice &v, Emitter &out)

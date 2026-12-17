@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/LineDetail.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,59 +88,60 @@ void LineDetail::setPrintObject(std::optional<YesNo> value)
     m_attributes.set(LineDetailAttr::printObject, std::move(value));
 }
 
-LineDetail parseLineDetail(mx::xml::Node el, const ParseContext &context)
+LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
 {
     LineDetail out;
     bool seen_line = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "line")
+        if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value(), context, el, "line"));
+            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
         }
-        else if (aname == "width")
+        else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value(), context, el, "width"));
+            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "line-type")
+        else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value(), context, el, "line-type"));
+            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_line)
     {
-        throwMissingAttribute(el, "line");
+        throwMissingAttribute(in, "line");
     }
-    parseLineDetailContent(out, el, context);
+    parseLineDetailContent(out, in, context);
     return out;
 }
 
-void parseLineDetailContent(LineDetail &out, mx::xml::Node el, const ParseContext &context)
+void parseLineDetailContent(LineDetail &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)

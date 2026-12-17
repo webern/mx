@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -35,9 +31,12 @@ class InstrumentLink final
     Token m_id{};
 };
 
-InstrumentLink parseInstrumentLink(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+InstrumentLink parseInstrumentLink(Cursor &in, const ParseContext &context);
 
-void parseInstrumentLinkContent(InstrumentLink &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseInstrumentLinkContent(InstrumentLink &out, Cursor &in, const ParseContext &context);
 
 void serializeInstrumentLink(const InstrumentLink &v, Emitter &out, const char *tag);
 

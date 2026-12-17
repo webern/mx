@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,26 @@ void DisplayStepOctaveGroup::setDisplayOctave(Octave value)
     m_displayOctave = std::move(value);
 }
 
-DisplayStepOctaveGroup parseDisplayStepOctaveGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContext &context)
 {
     DisplayStepOctaveGroup out;
-    if (cursorIs(cursor, "display-step"))
+    if (in.is("display-step"))
     {
-        out.setDisplayStep(parseValue<Step>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDisplayStep(parseValue<Step>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "display-step");
+        throwMissingOrMisplaced(in, "display-step");
     }
-    if (cursorIs(cursor, "display-octave"))
+    if (in.is("display-octave"))
     {
-        out.setDisplayOctave(parseValue<Octave>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDisplayOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "display-octave");
+        throwMissingOrMisplaced(in, "display-octave");
     }
     return out;
 }

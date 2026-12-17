@@ -19,14 +19,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class HarmonMute final
     HarmonClosed m_harmonClosed{};
 };
 
-HarmonMute parseHarmonMute(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context);
 
-void parseHarmonMuteContent(HarmonMute &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHarmonMuteContent(HarmonMute &out, Cursor &in, const ParseContext &context);
 
 void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag);
 

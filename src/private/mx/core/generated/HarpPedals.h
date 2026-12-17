@@ -23,14 +23,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -80,9 +76,12 @@ class HarpPedals final
     OneOrMore<PedalTuning> m_pedalTuning;
 };
 
-HarpPedals parseHarpPedals(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context);
 
-void parseHarpPedalsContent(HarpPedals &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHarpPedalsContent(HarpPedals &out, Cursor &in, const ParseContext &context);
 
 void serializeHarpPedals(const HarpPedals &v, Emitter &out, const char *tag);
 

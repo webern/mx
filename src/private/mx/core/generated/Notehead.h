@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class Notehead final
     NoteheadValue m_value{};
 };
 
-Notehead parseNotehead(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Notehead parseNotehead(Cursor &in, const ParseContext &context);
 
-void parseNoteheadContent(Notehead &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context);
 
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag);
 

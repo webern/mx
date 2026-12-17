@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -42,9 +38,12 @@ class Root final
     BoxedOptional<HarmonyAlter> m_rootAlter;
 };
 
-Root parseRoot(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Root parseRoot(Cursor &in, const ParseContext &context);
 
-void parseRootContent(Root &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseRootContent(Root &out, Cursor &in, const ParseContext &context);
 
 void serializeRoot(const Root &v, Emitter &out, const char *tag);
 

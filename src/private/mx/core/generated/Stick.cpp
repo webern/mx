@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Stick.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -84,66 +85,66 @@ void Stick::setStickMaterial(StickMaterial value)
     m_stickMaterial = std::move(value);
 }
 
-Stick parseStick(mx::xml::Node el, const ParseContext &context)
+Stick parseStick(Cursor &in, const ParseContext &context)
 {
     Stick out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "tip")
+        if (a.name == "tip")
         {
-            out.setTip(parseValue<TipDirection>(a.value(), context, el, "tip"));
+            out.setTip(parseValue<TipDirection>(a.value, context, in, "tip"));
         }
-        else if (aname == "parentheses")
+        else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value(), context, el, "parentheses"));
+            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
-        else if (aname == "dashed-circle")
+        else if (a.name == "dashed-circle")
         {
-            out.setDashedCircle(parseValue<YesNo>(a.value(), context, el, "dashed-circle"));
+            out.setDashedCircle(parseValue<YesNo>(a.value, context, in, "dashed-circle"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseStickContent(out, el, context);
+    parseStickContent(out, in, context);
     return out;
 }
 
-void parseStickContent(Stick &out, mx::xml::Node el, const ParseContext &context)
+void parseStickContent(Stick &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "stick-type"))
+    in.descend();
+    if (in.is("stick-type"))
     {
-        out.setStickType(parseValue<StickType>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStickType(parseValue<StickType>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "stick-type");
+        throwMissingOrMisplaced(in, "stick-type");
     }
-    if (cursorIs(cursor, "stick-material"))
+    if (in.is("stick-material"))
     {
-        out.setStickMaterial(parseValue<StickMaterial>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStickMaterial(parseValue<StickMaterial>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "stick-material");
+        throwMissingOrMisplaced(in, "stick-material");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "stick-type") || cursorIs(cursor, "stick-material"))
+        if (in.is("stick-type") || in.is("stick-material"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeStick(const Stick &v, Emitter &out, const char *tag)

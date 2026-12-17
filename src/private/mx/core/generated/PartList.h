@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -50,9 +46,12 @@ class PartList final
     std::vector<PartListChoice> m_choice;
 };
 
-PartList parsePartList(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartList parsePartList(Cursor &in, const ParseContext &context);
 
-void parsePartListContent(PartList &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context);
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag);
 

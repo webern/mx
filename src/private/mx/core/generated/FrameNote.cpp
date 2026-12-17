@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/FrameNote.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,62 +53,61 @@ void FrameNote::setBarre(std::optional<Barre> value)
     m_barre = std::move(value);
 }
 
-FrameNote parseFrameNote(mx::xml::Node el, const ParseContext &context)
+FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
 {
     FrameNote out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseFrameNoteContent(out, el, context);
+    parseFrameNoteContent(out, in, context);
     return out;
 }
 
-void parseFrameNoteContent(FrameNote &out, mx::xml::Node el, const ParseContext &context)
+void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "string"))
+    in.descend();
+    if (in.is("string"))
     {
-        out.setString(parseString(cursor, context));
-        cursor = nextElement(cursor);
+        out.setString(parseString(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "string");
+        throwMissingOrMisplaced(in, "string");
     }
-    if (cursorIs(cursor, "fret"))
+    if (in.is("fret"))
     {
-        out.setFret(parseFret(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFret(parseFret(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "fret");
+        throwMissingOrMisplaced(in, "fret");
     }
-    if (cursorIs(cursor, "fingering"))
+    if (in.is("fingering"))
     {
-        out.setFingering(parseFingering(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFingering(parseFingering(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "barre"))
+    if (in.is("barre"))
     {
-        out.setBarre(parseBarre(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBarre(parseBarre(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "string") || cursorIs(cursor, "fret") || cursorIs(cursor, "fingering") ||
-            cursorIs(cursor, "barre"))
+        if (in.is("string") || in.is("fret") || in.is("fingering") || in.is("barre"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag)

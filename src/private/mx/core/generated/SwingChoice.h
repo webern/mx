@@ -10,14 +10,10 @@
 #include <variant>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -81,9 +77,9 @@ class SwingChoice final
     Storage m_value;
 };
 
-/// Consumes one alternative starting at `cursor` (which advances); `el` is
-/// the enclosing element, for error paths.
-SwingChoice parseSwingChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes one alternative. `in` starts on its first element, and ends on the
+/// first sibling after it, or at the end.
+SwingChoice parseSwingChoice(Cursor &in, const ParseContext &context);
 
 void serializeSwingChoice(const SwingChoice &v, Emitter &out);
 

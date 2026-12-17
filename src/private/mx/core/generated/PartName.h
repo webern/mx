@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -67,9 +63,12 @@ class PartName final
     std::string m_value{};
 };
 
-PartName parsePartName(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartName parsePartName(Cursor &in, const ParseContext &context);
 
-void parsePartNameContent(PartName &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartNameContent(PartName &out, Cursor &in, const ParseContext &context);
 
 void serializePartName(const PartName &v, Emitter &out, const char *tag);
 

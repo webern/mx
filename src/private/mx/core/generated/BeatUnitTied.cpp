@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BeatUnitTied.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,41 +23,41 @@ void BeatUnitTied::setBeatUnit(BeatUnitGroup value)
     m_beatUnit = std::move(value);
 }
 
-BeatUnitTied parseBeatUnitTied(mx::xml::Node el, const ParseContext &context)
+BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
 {
     BeatUnitTied out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseBeatUnitTiedContent(out, el, context);
+    parseBeatUnitTiedContent(out, in, context);
     return out;
 }
 
-void parseBeatUnitTiedContent(BeatUnitTied &out, mx::xml::Node el, const ParseContext &context)
+void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "beat-unit")))
+    in.descend();
+    if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(el, cursor, context));
+        out.setBeatUnit(parseBeatUnitGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "beat-unit");
+        throwMissingElement(in, "beat-unit");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "beat-unit") || cursorIs(cursor, "beat-unit-dot"))
+        if (in.is("beat-unit") || in.is("beat-unit-dot"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag)

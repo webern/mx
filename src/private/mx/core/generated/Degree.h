@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -52,9 +48,12 @@ class Degree final
     DegreeType m_degreeType{};
 };
 
-Degree parseDegree(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Degree parseDegree(Cursor &in, const ParseContext &context);
 
-void parseDegreeContent(Degree &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context);
 
 void serializeDegree(const Degree &v, Emitter &out, const char *tag);
 

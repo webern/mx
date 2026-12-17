@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TransposeGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,32 +53,32 @@ void TransposeGroup::setDouble(std::optional<Double> value)
     m_double_ = std::move(value);
 }
 
-TransposeGroup parseTransposeGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)
 {
     TransposeGroup out;
-    if (cursorIs(cursor, "diatonic"))
+    if (in.is("diatonic"))
     {
-        out.setDiatonic(parseIntegerValue(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setDiatonic(parseIntegerValue(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "chromatic"))
+    if (in.is("chromatic"))
     {
-        out.setChromatic(parseValue<Semitones>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setChromatic(parseValue<Semitones>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "chromatic");
+        throwMissingOrMisplaced(in, "chromatic");
     }
-    if (cursorIs(cursor, "octave-change"))
+    if (in.is("octave-change"))
     {
-        out.setOctaveChange(parseIntegerValue(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setOctaveChange(parseIntegerValue(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "double"))
+    if (in.is("double"))
     {
-        out.setDouble(parseDouble(cursor, context));
-        cursor = nextElement(cursor);
+        out.setDouble(parseDouble(in, context));
+        in.next();
     }
     return out;
 }

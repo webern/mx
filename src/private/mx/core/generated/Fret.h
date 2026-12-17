@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -52,9 +48,12 @@ class Fret final
     NonNegativeInteger m_value{};
 };
 
-Fret parseFret(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Fret parseFret(Cursor &in, const ParseContext &context);
 
-void parseFretContent(Fret &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFretContent(Fret &out, Cursor &in, const ParseContext &context);
 
 void serializeFret(const Fret &v, Emitter &out, const char *tag);
 

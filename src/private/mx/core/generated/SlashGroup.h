@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -42,9 +38,9 @@ class SlashGroup final
     std::vector<std::string> m_exceptVoice;
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-SlashGroup parseSlashGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context);
 
 void serializeSlashGroup(const SlashGroup &v, Emitter &out);
 

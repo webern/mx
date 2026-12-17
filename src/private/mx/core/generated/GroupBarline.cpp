@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GroupBarline.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void GroupBarline::setValue(GroupBarlineValue value)
     m_value = std::move(value);
 }
 
-GroupBarline parseGroupBarline(mx::xml::Node el, const ParseContext &context)
+GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
 {
     GroupBarline out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "color")
+        if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseGroupBarlineContent(out, el, context);
+    parseGroupBarlineContent(out, in, context);
     return out;
 }
 
-void parseGroupBarlineContent(GroupBarline &out, mx::xml::Node el, const ParseContext &context)
+void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<GroupBarlineValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<GroupBarlineValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)

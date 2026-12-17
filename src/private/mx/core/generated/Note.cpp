@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Note.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -488,231 +489,226 @@ void Note::setListen(BoxedOptional<Listen> value)
     m_listen = std::move(value);
 }
 
-Note parseNote(mx::xml::Node el, const ParseContext &context)
+Note parseNote(Cursor &in, const ParseContext &context)
 {
     Note out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "print-leger")
+        if (a.name == "print-leger")
         {
-            out.setPrintLeger(parseValue<YesNo>(a.value(), context, el, "print-leger"));
+            out.setPrintLeger(parseValue<YesNo>(a.value, context, in, "print-leger"));
         }
-        else if (aname == "dynamics")
+        else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value(), context, el, "dynamics"));
+            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
-        else if (aname == "end-dynamics")
+        else if (a.name == "end-dynamics")
         {
-            out.setEndDynamics(parseValue<NonNegativeDecimal>(a.value(), context, el, "end-dynamics"));
+            out.setEndDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "end-dynamics"));
         }
-        else if (aname == "attack")
+        else if (a.name == "attack")
         {
-            out.setAttack(parseValue<Divisions>(a.value(), context, el, "attack"));
+            out.setAttack(parseValue<Divisions>(a.value, context, in, "attack"));
         }
-        else if (aname == "release")
+        else if (a.name == "release")
         {
-            out.setRelease(parseValue<Divisions>(a.value(), context, el, "release"));
+            out.setRelease(parseValue<Divisions>(a.value, context, in, "release"));
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
-        else if (aname == "pizzicato")
+        else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value(), context, el, "pizzicato"));
+            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "print-dot")
+        else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value(), context, el, "print-dot"));
+            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
-        else if (aname == "print-lyric")
+        else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value(), context, el, "print-lyric"));
+            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "print-spacing")
+        else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value(), context, el, "print-spacing"));
+            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteContent(out, el, context);
+    parseNoteContent(out, in, context);
     return out;
 }
 
-void parseNoteContent(Note &out, mx::xml::Node el, const ParseContext &context)
+void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    skipElements(cursor, "tie", context);
-    if (cursor && (cursorIs(cursor, "grace") || cursorIs(cursor, "cue") || cursorIs(cursor, "chord") ||
-                   cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") || cursorIs(cursor, "rest")))
+    in.descend();
+    skipElements(in, "tie", context);
+    if ((in.is("grace") || in.is("cue") || in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseNoteChoice(el, cursor, context));
+        out.setChoice(parseNoteChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "grace");
+        throwMissingElement(in, "grace");
     }
-    skipElements(cursor, "tie", context);
-    while (cursorIs(cursor, "instrument"))
+    skipElements(in, "tie", context);
+    while (in.is("instrument"))
     {
-        out.addInstrument(parseInstrument(cursor, context));
-        cursor = nextElement(cursor);
+        out.addInstrument(parseInstrument(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "voice")))
+    skipElements(in, "tie", context);
+    if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(el, cursor, context));
+        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "type"))
+    skipElements(in, "tie", context);
+    if (in.is("type"))
     {
-        out.setType(parseNoteType(cursor, context));
-        cursor = nextElement(cursor);
+        out.setType(parseNoteType(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    while (cursorIs(cursor, "dot"))
+    skipElements(in, "tie", context);
+    while (in.is("dot"))
     {
-        out.addDot(parseEmptyPlacement(cursor, context));
-        cursor = nextElement(cursor);
+        out.addDot(parseEmptyPlacement(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "accidental"))
+    skipElements(in, "tie", context);
+    if (in.is("accidental"))
     {
-        out.setAccidental(parseAccidental(cursor, context));
-        cursor = nextElement(cursor);
+        out.setAccidental(parseAccidental(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "time-modification"))
+    skipElements(in, "tie", context);
+    if (in.is("time-modification"))
     {
-        out.setTimeModification(parseTimeModification(cursor, context));
-        cursor = nextElement(cursor);
+        out.setTimeModification(parseTimeModification(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "stem"))
+    skipElements(in, "tie", context);
+    if (in.is("stem"))
     {
-        out.setStem(parseStem(cursor, context));
-        cursor = nextElement(cursor);
+        out.setStem(parseStem(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "notehead"))
+    skipElements(in, "tie", context);
+    if (in.is("notehead"))
     {
-        out.setNotehead(parseNotehead(cursor, context));
-        cursor = nextElement(cursor);
+        out.setNotehead(parseNotehead(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "notehead-text"))
+    skipElements(in, "tie", context);
+    if (in.is("notehead-text"))
     {
-        out.setNoteheadText(parseNoteheadText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setNoteheadText(parseNoteheadText(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "staff"))
+    skipElements(in, "tie", context);
+    if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    while (cursorIs(cursor, "beam"))
+    skipElements(in, "tie", context);
+    while (in.is("beam"))
     {
-        if (!out.addBeam(parseBeam(cursor, context)))
+        if (!out.addBeam(parseBeam(in, context)))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
-        cursor = nextElement(cursor);
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    while (cursorIs(cursor, "notations"))
+    skipElements(in, "tie", context);
+    while (in.is("notations"))
     {
-        out.addNotations(parseNotations(cursor, context));
-        cursor = nextElement(cursor);
+        out.addNotations(parseNotations(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    while (cursorIs(cursor, "lyric"))
+    skipElements(in, "tie", context);
+    while (in.is("lyric"))
     {
-        out.addLyric(parseLyric(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLyric(parseLyric(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "play"))
+    skipElements(in, "tie", context);
+    if (in.is("play"))
     {
-        out.setPlay(parsePlay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPlay(parsePlay(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursorIs(cursor, "listen"))
+    skipElements(in, "tie", context);
+    if (in.is("listen"))
     {
-        out.setListen(parseListen(cursor, context));
-        cursor = nextElement(cursor);
+        out.setListen(parseListen(in, context));
+        in.next();
     }
-    skipElements(cursor, "tie", context);
-    if (cursor)
+    skipElements(in, "tie", context);
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "grace") || cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") ||
-            cursorIs(cursor, "unpitched") || cursorIs(cursor, "rest") || cursorIs(cursor, "tie") ||
-            cursorIs(cursor, "cue") || cursorIs(cursor, "duration") || cursorIs(cursor, "instrument") ||
-            cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "voice") ||
-            cursorIs(cursor, "type") || cursorIs(cursor, "dot") || cursorIs(cursor, "accidental") ||
-            cursorIs(cursor, "time-modification") || cursorIs(cursor, "stem") || cursorIs(cursor, "notehead") ||
-            cursorIs(cursor, "notehead-text") || cursorIs(cursor, "staff") || cursorIs(cursor, "beam") ||
-            cursorIs(cursor, "notations") || cursorIs(cursor, "lyric") || cursorIs(cursor, "play") ||
-            cursorIs(cursor, "listen"))
+        if (in.is("grace") || in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest") || in.is("tie") ||
+            in.is("cue") || in.is("duration") || in.is("instrument") || in.is("footnote") || in.is("level") ||
+            in.is("voice") || in.is("type") || in.is("dot") || in.is("accidental") || in.is("time-modification") ||
+            in.is("stem") || in.is("notehead") || in.is("notehead-text") || in.is("staff") || in.is("beam") ||
+            in.is("notations") || in.is("lyric") || in.is("play") || in.is("listen"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNote(const Note &v, Emitter &out, const char *tag)

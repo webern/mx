@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Rest.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,44 +33,44 @@ void Rest::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
     m_displayStepOctave = std::move(value);
 }
 
-Rest parseRest(mx::xml::Node el, const ParseContext &context)
+Rest parseRest(Cursor &in, const ParseContext &context)
 {
     Rest out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "measure")
+        if (a.name == "measure")
         {
-            out.setMeasure(parseValue<YesNo>(a.value(), context, el, "measure"));
+            out.setMeasure(parseValue<YesNo>(a.value, context, in, "measure"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseRestContent(out, el, context);
+    parseRestContent(out, in, context);
     return out;
 }
 
-void parseRestContent(Rest &out, mx::xml::Node el, const ParseContext &context)
+void parseRestContent(Rest &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "display-step")))
+    in.descend();
+    if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(el, cursor, context));
+        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "display-step") || cursorIs(cursor, "display-octave"))
+        if (in.is("display-step") || in.is("display-octave"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeRest(const Rest &v, Emitter &out, const char *tag)

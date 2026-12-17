@@ -8,12 +8,9 @@
 
 #include "cpul/cpulTestHarness.h"
 
-#include "mx/core/Emitter.h"
 #include "mx/core/IdIntegrity.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/generated/Document.h"
-
-#include "mx/xml/Xml.h"
 
 #include <sstream>
 #include <string>
@@ -37,12 +34,18 @@ inline std::string idIntegrityInstrumentPart(const std::string &partId, const st
            "\"><instrument-name>x</instrument-name></score-instrument></score-part>";
 }
 
+// What is reported about ids when the XML is read. Other diagnostics are left
+// out.
 inline std::vector<Diagnostic> idIntegrityCheck(const std::string &xml)
 {
-    mx::xml::Document doc;
-    CHECK(doc.loadString(xml.c_str()));
     std::vector<Diagnostic> out;
-    checkIds(doc, [&out](const Diagnostic &diagnostic) { out.push_back(diagnostic); });
+    const ParseContext context{[&out](const Diagnostic &diagnostic) {
+        if (diagnostic.code == DiagnosticCode::duplicateId || diagnostic.code == DiagnosticCode::danglingIdReference)
+        {
+            out.push_back(diagnostic);
+        }
+    }};
+    CHECK(parseString(xml, context).ok());
     return out;
 }
 
@@ -56,9 +59,7 @@ struct IdIntegrityWritten
 // diagnostics of the write are returned.
 inline IdIntegrityWritten idIntegrityWrite(const std::string &xml)
 {
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString(xml));
-    const auto parsed = parse(doc, ParseContext{});
+    const auto parsed = parseString(xml, ParseContext{});
     REQUIRE(parsed.ok());
     IdIntegrityWritten out;
     std::ostringstream stream;
@@ -90,8 +91,7 @@ TEST(ReportsDuplicateId, IdIntegrity)
     CHECK(diagnostics.at(0).code == DiagnosticCode::duplicateId);
     CHECK_EQUAL(std::string{"/score-partwise/part-list[1]/score-part[2]"}, diagnostics.at(0).path);
     // The message names the element that got there first.
-    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; /score-partwise/part-list[1]/score-part[1] already uses it"},
-                diagnostics.at(0).message);
+    CHECK_EQUAL(std::string{"duplicate ID \"P1\"; an earlier <score-part> already uses it"}, diagnostics.at(0).message);
 }
 
 TEST(ReportsDuplicateAcrossElementKinds, IdIntegrity)
@@ -141,7 +141,7 @@ TEST(ReferenceToRightElementIsQuiet, IdIntegrity)
 {
     const auto diagnostics = idIntegrityCheck(idIntegrityScore(
         idIntegrityInstrumentPart("P1", "I1"), "<part id=\"P1\"><measure number=\"1\">"
-                                               "<note><instrument id=\"I1\"/><duration>1</duration></note>"
+                                               "<note><rest/><duration>1</duration><instrument id=\"I1\"/></note>"
                                                "</measure></part>"));
     CHECK_EQUAL(std::size_t{0}, diagnostics.size());
 }
@@ -152,12 +152,12 @@ TEST(ReadingChangesNothing, IdIntegrity)
     // duplicate survives the read.
     const std::string xml = idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
                                              "<part id=\"P1\"><measure number=\"1\"/></part>");
-    mx::xml::Document doc;
-    CHECK(doc.loadString(xml.c_str()));
-    checkIds(doc, [](const Diagnostic &) {});
-    const mx::xml::Node first = doc.documentElement().child("part-list").child("score-part");
-    CHECK_EQUAL(std::string{"P1"}, std::string{first.attribute("id").value()});
-    CHECK_EQUAL(std::string{"P1"}, std::string{first.nextSibling().attribute("id").value()});
+    const auto parsed = parseString(xml, ParseContext{});
+    REQUIRE(parsed.ok());
+    const PartList &partList = parsed.value().asScorePartwise().scoreHeader().partList();
+    CHECK_EQUAL(std::string{"P1"}, partList.scorePart().id().value());
+    REQUIRE(partList.choice().size() == 1);
+    CHECK_EQUAL(std::string{"P1"}, partList.choice()[0].asScorePart().id().value());
 }
 
 TEST(WriteRenamesDuplicate, IdIntegrity)
@@ -226,10 +226,9 @@ TEST(WriteRenamesWithoutAHandler, IdIntegrity)
 {
     // The rename keeps the output valid, so it happens whether or not
     // anybody is listening.
-    mx::xml::Document doc;
-    REQUIRE(doc.loadString(idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
-                                            "<part id=\"P1\"><measure number=\"1\"/></part>")));
-    const auto parsed = parse(doc, ParseContext{});
+    const std::string xml = idIntegrityScore(idIntegrityScorePart("P1") + idIntegrityScorePart("P1"),
+                                             "<part id=\"P1\"><measure number=\"1\"/></part>");
+    const auto parsed = parseString(xml, ParseContext{});
     REQUIRE(parsed.ok());
     std::ostringstream stream;
     CHECK(serialize(parsed.value(), stream));

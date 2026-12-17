@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -64,9 +60,12 @@ class Handbell final
     HandbellValue m_value{};
 };
 
-Handbell parseHandbell(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Handbell parseHandbell(Cursor &in, const ParseContext &context);
 
-void parseHandbellContent(Handbell &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseHandbellContent(Handbell &out, Cursor &in, const ParseContext &context);
 
 void serializeHandbell(const Handbell &v, Emitter &out, const char *tag);
 

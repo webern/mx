@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimewisePart.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,58 +38,54 @@ void TimewisePart::setMusicData(std::vector<MusicDataChoice> value)
     m_musicData = std::move(value);
 }
 
-TimewisePart parseTimewisePart(mx::xml::Node el, const ParseContext &context)
+TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
 {
     TimewisePart out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseTimewisePartContent(out, el, context);
+    parseTimewisePartContent(out, in, context);
     return out;
 }
 
-void parseTimewisePartContent(TimewisePart &out, mx::xml::Node el, const ParseContext &context)
+void parseTimewisePartContent(TimewisePart &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "note") || cursorIs(cursor, "backup") || cursorIs(cursor, "forward") ||
-                      cursorIs(cursor, "direction") || cursorIs(cursor, "attributes") || cursorIs(cursor, "harmony") ||
-                      cursorIs(cursor, "figured-bass") || cursorIs(cursor, "print") || cursorIs(cursor, "sound") ||
-                      cursorIs(cursor, "listening") || cursorIs(cursor, "barline") || cursorIs(cursor, "grouping") ||
-                      cursorIs(cursor, "link") || cursorIs(cursor, "bookmark")))
+    in.descend();
+    while ((in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
+            in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
+            in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark")))
     {
-        out.addMusicData(parseMusicDataChoice(el, cursor, context));
+        out.addMusicData(parseMusicDataChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "note") || cursorIs(cursor, "backup") || cursorIs(cursor, "forward") ||
-            cursorIs(cursor, "direction") || cursorIs(cursor, "attributes") || cursorIs(cursor, "harmony") ||
-            cursorIs(cursor, "figured-bass") || cursorIs(cursor, "print") || cursorIs(cursor, "sound") ||
-            cursorIs(cursor, "listening") || cursorIs(cursor, "barline") || cursorIs(cursor, "grouping") ||
-            cursorIs(cursor, "link") || cursorIs(cursor, "bookmark"))
+        if (in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
+            in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
+            in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag)

@@ -13,14 +13,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class Scordatura final
     OneOrMore<Accord> m_accord;
 };
 
-Scordatura parseScordatura(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Scordatura parseScordatura(Cursor &in, const ParseContext &context);
 
-void parseScordaturaContent(Scordatura &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &context);
 
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag);
 

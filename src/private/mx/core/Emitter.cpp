@@ -497,7 +497,7 @@ void Emitter::referToId(const IdAttribute &attribute, std::string_view value)
     m_openReferences.push_back(OpenReference{&attribute, std::string{value}, path()});
 }
 
-// The path of the innermost open element, in the form that nodePath gives:
+// The path of the innermost open element, in the form that Cursor::path gives:
 // /score-partwise/part-list[1]/score-part[2]. The root does not have an index.
 std::string Emitter::path() const
 {

@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class DegreeAlter final
     Semitones m_value{};
 };
 
-DegreeAlter parseDegreeAlter(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+DegreeAlter parseDegreeAlter(Cursor &in, const ParseContext &context);
 
-void parseDegreeAlterContent(DegreeAlter &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDegreeAlterContent(DegreeAlter &out, Cursor &in, const ParseContext &context);
 
 void serializeDegreeAlter(const DegreeAlter &v, Emitter &out, const char *tag);
 

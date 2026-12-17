@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,23 +43,22 @@ void VirtualInstrumentDataGroup::setVirtualInstrument(BoxedOptional<VirtualInstr
     m_virtualInstrument = std::move(value);
 }
 
-VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(mx::xml::Node el, mx::xml::Node &cursor,
-                                                           const ParseContext &context)
+VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context)
 {
     VirtualInstrumentDataGroup out;
-    if (cursorIs(cursor, "instrument-sound"))
+    if (in.is("instrument-sound"))
     {
-        out.setInstrumentSound(parseValue<InstrumentSound>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setInstrumentSound(parseValue<InstrumentSound>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "solo") || cursorIs(cursor, "ensemble")))
+    if ((in.is("solo") || in.is("ensemble")))
     {
-        out.setChoice(parseVirtualInstrumentDataGroupChoice(el, cursor, context));
+        out.setChoice(parseVirtualInstrumentDataGroupChoice(in, context));
     }
-    if (cursorIs(cursor, "virtual-instrument"))
+    if (in.is("virtual-instrument"))
     {
-        out.setVirtualInstrument(parseVirtualInstrument(cursor, context));
-        cursor = nextElement(cursor);
+        out.setVirtualInstrument(parseVirtualInstrument(in, context));
+        in.next();
     }
     return out;
 }

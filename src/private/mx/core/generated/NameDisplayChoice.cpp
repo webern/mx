@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NameDisplayChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,25 +28,25 @@ NameDisplayChoice NameDisplayChoice::accidentalText(AccidentalText value)
     return NameDisplayChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-NameDisplayChoice parseNameDisplayChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+NameDisplayChoice parseNameDisplayChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "display-text")))
+    if ((in.is("display-text")))
     {
-        FormattedText value = parseFormattedText(cursor, context);
-        cursor = nextElement(cursor);
+        FormattedText value = parseFormattedText(in, context);
+        in.next();
         return NameDisplayChoice::displayText(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "accidental-text")))
+    if ((in.is("accidental-text")))
     {
-        AccidentalText value = parseAccidentalText(cursor, context);
-        cursor = nextElement(cursor);
+        AccidentalText value = parseAccidentalText(in, context);
+        in.next();
         return NameDisplayChoice::accidentalText(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "display-text");
+    throwMissingElement(in, "display-text");
 }
 
 void serializeNameDisplayChoice(const NameDisplayChoice &v, Emitter &out)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Metronome.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -230,107 +231,105 @@ void Metronome::setChoice(MetronomeChoice value)
     m_choice = std::move(value);
 }
 
-Metronome parseMetronome(mx::xml::Node el, const ParseContext &context)
+Metronome parseMetronome(Cursor &in, const ParseContext &context)
 {
     Metronome out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "parentheses")
+        if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value(), context, el, "parentheses"));
+            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "justify")
+        else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value(), context, el, "justify"));
+            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetronomeContent(out, el, context);
+    parseMetronomeContent(out, in, context);
     return out;
 }
 
-void parseMetronomeContent(Metronome &out, mx::xml::Node el, const ParseContext &context)
+void parseMetronomeContent(Metronome &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor &&
-        (cursorIs(cursor, "beat-unit") || cursorIs(cursor, "metronome-arrows") || cursorIs(cursor, "metronome-note")))
+    in.descend();
+    if ((in.is("beat-unit") || in.is("metronome-arrows") || in.is("metronome-note")))
     {
-        out.setChoice(parseMetronomeChoice(el, cursor, context));
+        out.setChoice(parseMetronomeChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "beat-unit");
+        throwMissingElement(in, "beat-unit");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "beat-unit") || cursorIs(cursor, "beat-unit-dot") || cursorIs(cursor, "beat-unit-tied") ||
-            cursorIs(cursor, "per-minute") || cursorIs(cursor, "metronome-arrows") ||
-            cursorIs(cursor, "metronome-note") || cursorIs(cursor, "metronome-relation"))
+        if (in.is("beat-unit") || in.is("beat-unit-dot") || in.is("beat-unit-tied") || in.is("per-minute") ||
+            in.is("metronome-arrows") || in.is("metronome-note") || in.is("metronome-relation"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMetronome(const Metronome &v, Emitter &out, const char *tag)

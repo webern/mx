@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NotationsChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,97 +88,97 @@ NotationsChoice NotationsChoice::otherNotation(OtherNotation value)
     return NotationsChoice{Storage{std::in_place_index<13>, std::move(value)}};
 }
 
-NotationsChoice parseNotationsChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+NotationsChoice parseNotationsChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "tied")))
+    if ((in.is("tied")))
     {
-        Tied value = parseTied(cursor, context);
-        cursor = nextElement(cursor);
+        Tied value = parseTied(in, context);
+        in.next();
         return NotationsChoice::tied(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "slur")))
+    if ((in.is("slur")))
     {
-        Slur value = parseSlur(cursor, context);
-        cursor = nextElement(cursor);
+        Slur value = parseSlur(in, context);
+        in.next();
         return NotationsChoice::slur(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "tuplet")))
+    if ((in.is("tuplet")))
     {
-        Tuplet value = parseTuplet(cursor, context);
-        cursor = nextElement(cursor);
+        Tuplet value = parseTuplet(in, context);
+        in.next();
         return NotationsChoice::tuplet(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "glissando")))
+    if ((in.is("glissando")))
     {
-        Glissando value = parseGlissando(cursor, context);
-        cursor = nextElement(cursor);
+        Glissando value = parseGlissando(in, context);
+        in.next();
         return NotationsChoice::glissando(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "slide")))
+    if ((in.is("slide")))
     {
-        Slide value = parseSlide(cursor, context);
-        cursor = nextElement(cursor);
+        Slide value = parseSlide(in, context);
+        in.next();
         return NotationsChoice::slide(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ornaments")))
+    if ((in.is("ornaments")))
     {
-        Ornaments value = parseOrnaments(cursor, context);
-        cursor = nextElement(cursor);
+        Ornaments value = parseOrnaments(in, context);
+        in.next();
         return NotationsChoice::ornaments(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "technical")))
+    if ((in.is("technical")))
     {
-        Technical value = parseTechnical(cursor, context);
-        cursor = nextElement(cursor);
+        Technical value = parseTechnical(in, context);
+        in.next();
         return NotationsChoice::technical(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "articulations")))
+    if ((in.is("articulations")))
     {
-        Articulations value = parseArticulations(cursor, context);
-        cursor = nextElement(cursor);
+        Articulations value = parseArticulations(in, context);
+        in.next();
         return NotationsChoice::articulations(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "dynamics")))
+    if ((in.is("dynamics")))
     {
-        Dynamics value = parseDynamics(cursor, context);
-        cursor = nextElement(cursor);
+        Dynamics value = parseDynamics(in, context);
+        in.next();
         return NotationsChoice::dynamics(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fermata")))
+    if ((in.is("fermata")))
     {
-        Fermata value = parseFermata(cursor, context);
-        cursor = nextElement(cursor);
+        Fermata value = parseFermata(in, context);
+        in.next();
         return NotationsChoice::fermata(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "arpeggiate")))
+    if ((in.is("arpeggiate")))
     {
-        Arpeggiate value = parseArpeggiate(cursor, context);
-        cursor = nextElement(cursor);
+        Arpeggiate value = parseArpeggiate(in, context);
+        in.next();
         return NotationsChoice::arpeggiate(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "non-arpeggiate")))
+    if ((in.is("non-arpeggiate")))
     {
-        NonArpeggiate value = parseNonArpeggiate(cursor, context);
-        cursor = nextElement(cursor);
+        NonArpeggiate value = parseNonArpeggiate(in, context);
+        in.next();
         return NotationsChoice::nonArpeggiate(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "accidental-mark")))
+    if ((in.is("accidental-mark")))
     {
-        AccidentalMark value = parseAccidentalMark(cursor, context);
-        cursor = nextElement(cursor);
+        AccidentalMark value = parseAccidentalMark(in, context);
+        in.next();
         return NotationsChoice::accidentalMark(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-notation")))
+    if ((in.is("other-notation")))
     {
-        OtherNotation value = parseOtherNotation(cursor, context);
-        cursor = nextElement(cursor);
+        OtherNotation value = parseOtherNotation(in, context);
+        in.next();
         return NotationsChoice::otherNotation(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "tied");
+    throwMissingElement(in, "tied");
 }
 
 void serializeNotationsChoice(const NotationsChoice &v, Emitter &out)

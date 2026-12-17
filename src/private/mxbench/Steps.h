@@ -5,7 +5,7 @@
 // The steps and operations mxbench measures. A step is one translation
 // between two neighboring representations of a score:
 //
-//   read:   MusicXML text  ->  XML tree  ->  mx::core::Document  ->  mx::api::ScoreData
+//   read:   MusicXML text  ->  open reader  ->  mx::core::Document  ->  mx::api::ScoreData
 //   write:  mx::api::ScoreData  ->  mx::core::Document  ->  MusicXML text
 //
 // An operation is a public api call made of several steps: a read or a
@@ -16,8 +16,9 @@
 
 #include "mx/api/MusicXml.h"
 #include "mx/api/ScoreData.h"
+#include "mx/core/Cursor.h"
 #include "mx/core/generated/Document.h"
-#include "mx/xml/Xml.h"
+#include "mx/xml/Backend.h"
 #include "mxbench/AllocationCounter.h"
 #include "mxbench/GeneratedScore.h"
 
@@ -36,9 +37,10 @@ class InstructionCounter;
 
 enum class StepId
 {
-    // text in memory to XML tree: mx::xml::Document::loadString
+    // text in memory to a reader on the root: mx::xml::Reader::openString. With
+    // the pugixml reader this builds the XML tree.
     xmlParse,
-    // XML tree to mx::core::Document: mx::core::parse
+    // an open mx::core::Cursor to mx::core::Document: mx::core::parse
     coreRead,
     // MusicXml to ScoreData: getScore
     apiRead,
@@ -111,6 +113,7 @@ class StepInput
     friend class PreparedStep;
     std::optional<mx::api::ScoreData> m_score;
     std::unique_ptr<std::istringstream> m_stream;
+    std::unique_ptr<mx::core::Cursor> m_cursor;
 };
 
 // A step with its input ready. Prepare it once, then run it as often as
@@ -153,7 +156,6 @@ class PreparedStep
     StepStatus m_status = StepStatus::ok;
     std::string m_error;
 
-    std::unique_ptr<mx::xml::Document> m_xmlTree;
     std::unique_ptr<mx::core::Document> m_coreDocument;
     std::optional<mx::api::MusicXml> m_musicXml;
     std::optional<mx::api::ScoreData> m_score;

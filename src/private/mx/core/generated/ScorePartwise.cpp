@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScorePartwise.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -47,63 +48,61 @@ void ScorePartwise::setPart(OneOrMore<PartwisePart> value)
     m_part = std::move(value);
 }
 
-ScorePartwise parseScorePartwise(mx::xml::Node el, const ParseContext &context)
+ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
 {
     ScorePartwise out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "version")
+        if (a.name == "version")
         {
-            out.setVersion(std::string{a.value()});
+            out.setVersion(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseScorePartwiseContent(out, el, context);
+    parseScorePartwiseContent(out, in, context);
     return out;
 }
 
-void parseScorePartwiseContent(ScorePartwise &out, mx::xml::Node el, const ParseContext &context)
+void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "work") || cursorIs(cursor, "movement-number") ||
-                   cursorIs(cursor, "movement-title") || cursorIs(cursor, "identification") ||
-                   cursorIs(cursor, "defaults") || cursorIs(cursor, "credit") || cursorIs(cursor, "part-list")))
+    in.descend();
+    if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
+         in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(el, cursor, context));
+        out.setScoreHeader(parseScoreHeaderGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "work");
+        throwMissingElement(in, "work");
     }
-    if (!cursorIs(cursor, "part"))
+    if (!in.is("part"))
     {
-        throwMissingOrMisplaced(el, cursor, "part");
+        throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<PartwisePart>{parsePartwisePart(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "part"))
+    out.setPart(OneOrMore<PartwisePart>{parsePartwisePart(in, context)});
+    in.next();
+    while (in.is("part"))
     {
-        out.addPart(parsePartwisePart(cursor, context));
-        cursor = nextElement(cursor);
+        out.addPart(parsePartwisePart(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "work") || cursorIs(cursor, "movement-number") || cursorIs(cursor, "movement-title") ||
-            cursorIs(cursor, "identification") || cursorIs(cursor, "defaults") || cursorIs(cursor, "credit") ||
-            cursorIs(cursor, "part-list") || cursorIs(cursor, "part"))
+        if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
+            in.is("defaults") || in.is("credit") || in.is("part-list") || in.is("part"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)

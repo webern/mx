@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartwiseMeasure.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -115,78 +116,74 @@ void PartwiseMeasure::setMusicData(std::vector<MusicDataChoice> value)
     m_musicData = std::move(value);
 }
 
-PartwiseMeasure parsePartwiseMeasure(mx::xml::Node el, const ParseContext &context)
+PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
 {
     PartwiseMeasure out;
     bool seen_number = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(std::string{a.value()});
+            out.setNumber(std::string{a.value});
         }
-        else if (aname == "text")
+        else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value(), context, el, "text"));
+            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
         }
-        else if (aname == "implicit")
+        else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value(), context, el, "implicit"));
+            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
         }
-        else if (aname == "non-controlling")
+        else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value(), context, el, "non-controlling"));
+            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
-        else if (aname == "width")
+        else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value(), context, el, "width"));
+            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_number)
     {
-        throwMissingAttribute(el, "number");
+        throwMissingAttribute(in, "number");
     }
-    parsePartwiseMeasureContent(out, el, context);
+    parsePartwiseMeasureContent(out, in, context);
     return out;
 }
 
-void parsePartwiseMeasureContent(PartwiseMeasure &out, mx::xml::Node el, const ParseContext &context)
+void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "note") || cursorIs(cursor, "backup") || cursorIs(cursor, "forward") ||
-                      cursorIs(cursor, "direction") || cursorIs(cursor, "attributes") || cursorIs(cursor, "harmony") ||
-                      cursorIs(cursor, "figured-bass") || cursorIs(cursor, "print") || cursorIs(cursor, "sound") ||
-                      cursorIs(cursor, "listening") || cursorIs(cursor, "barline") || cursorIs(cursor, "grouping") ||
-                      cursorIs(cursor, "link") || cursorIs(cursor, "bookmark")))
+    in.descend();
+    while ((in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
+            in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
+            in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark")))
     {
-        out.addMusicData(parseMusicDataChoice(el, cursor, context));
+        out.addMusicData(parseMusicDataChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "note") || cursorIs(cursor, "backup") || cursorIs(cursor, "forward") ||
-            cursorIs(cursor, "direction") || cursorIs(cursor, "attributes") || cursorIs(cursor, "harmony") ||
-            cursorIs(cursor, "figured-bass") || cursorIs(cursor, "print") || cursorIs(cursor, "sound") ||
-            cursorIs(cursor, "listening") || cursorIs(cursor, "barline") || cursorIs(cursor, "grouping") ||
-            cursorIs(cursor, "link") || cursorIs(cursor, "bookmark"))
+        if (in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
+            in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
+            in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag)

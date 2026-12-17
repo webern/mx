@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -40,9 +36,12 @@ class Accord final
     TuningGroup m_tuning{};
 };
 
-Accord parseAccord(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Accord parseAccord(Cursor &in, const ParseContext &context);
 
-void parseAccordContent(Accord &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context);
 
 void serializeAccord(const Accord &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HarmonClosed.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void HarmonClosed::setValue(HarmonClosedValue value)
     m_value = std::move(value);
 }
 
-HarmonClosed parseHarmonClosed(mx::xml::Node el, const ParseContext &context)
+HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
 {
     HarmonClosed out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "location")
+        if (a.name == "location")
         {
-            out.setLocation(parseValue<HarmonClosedLocation>(a.value(), context, el, "location"));
+            out.setLocation(parseValue<HarmonClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonClosedContent(out, el, context);
+    parseHarmonClosedContent(out, in, context);
     return out;
 }
 
-void parseHarmonClosedContent(HarmonClosed &out, mx::xml::Node el, const ParseContext &context)
+void parseHarmonClosedContent(HarmonClosed &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<HarmonClosedValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<HarmonClosedValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)

@@ -5,14 +5,12 @@
 #include "mx/api/MusicXml.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
-#include "mx/core/IdIntegrity.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/generated/Document.h"
 #include "mx/impl/ScoreConversions.h"
 #include "mx/impl/ScoreReader.h"
 #include "mx/impl/ScoreWriter.h"
 #include "mx/impl/WriteRefusal.h"
-#include "mx/xml/Xml.h"
 
 #include <fstream>
 #include <ios>
@@ -45,6 +43,10 @@ ResultCode mirrorToApiResultCode(core::ErrorCode code)
         return ResultCode::invalidDocument;
     case core::ErrorCode::unsupportedVersion:
         return ResultCode::unsupportedVersion;
+    case core::ErrorCode::unreadableInput:
+        return ResultCode::ioError;
+    case core::ErrorCode::malformedXml:
+        return ResultCode::xmlSyntaxError;
     default:
         return ResultCode::internalError;
     }
@@ -54,6 +56,10 @@ ApiError mirrorToApiError(const core::Error &error)
 {
     Location location;
     location.xmlPath = error.path;
+    if (error.offset >= 0)
+    {
+        location.byteOffset = error.offset;
+    }
     return ApiError{mirrorToApiResultCode(error.code), location, error.message};
 }
 
@@ -186,38 +192,23 @@ Result<MusicXml> MusicXml::fromFile(const std::string &filePath, Diagnostics &di
 {
     try
     {
-        xml::Document xdoc;
-        const xml::ParseResult loaded = xdoc.loadFile(filePath.c_str());
-        if (!loaded)
-        {
-            // Anything other than a parse failure is a problem with the
-            // file itself.
-            if (loaded.status != xml::ParseStatus::malformed)
-            {
-                return ApiError{ResultCode::ioError, Location{},
-                                "could not read '" + filePath + "' (" + loaded.description + ")"};
-            }
-            Location location;
-            location.byteOffset = loaded.offset;
-            if (musicXmlFileExtension(filePath) == "mxl")
-            {
-                std::stringstream ss;
-                ss << "it looks like you are trying to parse a compressed musicxml file, which is currently "
-                   << "unsupported. https://github.com/webern/mx/issues/66 (" << loaded.description << ")";
-                return ApiError{ResultCode::xmlSyntaxError, location, ss.str()};
-            }
-            return ApiError{ResultCode::xmlSyntaxError, location, loaded.description};
-        }
-
-        auto parsed = core::parse(xdoc, parseContextReportingTo(diagnostics));
+        auto parsed = core::parseFile(filePath.c_str(), parseContextReportingTo(diagnostics));
         if (!parsed)
         {
-            return mirrorToApiError(parsed.error());
+            ApiError error = mirrorToApiError(parsed.error());
+            if (error.code == ResultCode::ioError)
+            {
+                error.location = Location{};
+                error.message = "could not read '" + filePath + "' (" + error.message + ")";
+            }
+            else if (error.code == ResultCode::xmlSyntaxError && musicXmlFileExtension(filePath) == "mxl")
+            {
+                error.message = "it looks like you are trying to parse a compressed musicxml file, which is currently "
+                                "unsupported. https://github.com/webern/mx/issues/66 (" +
+                                error.message + ")";
+            }
+            return error;
         }
-
-        // After the parse, so that a repaired id is reported before any
-        // collision the repair caused.
-        core::checkIds(xdoc, handlerReportingTo(diagnostics));
 
         return MusicXml{core::Document{std::move(parsed).value()}, true};
     }
@@ -245,24 +236,17 @@ Result<MusicXml> MusicXml::fromStream(std::istream &stream, Diagnostics &diagnos
 {
     try
     {
-        xml::Document xdoc;
-        const xml::ParseResult loaded = xdoc.load(stream);
-        if (!loaded)
-        {
-            Location location;
-            location.byteOffset = loaded.offset;
-            return ApiError{ResultCode::xmlSyntaxError, location, loaded.description};
-        }
-
-        auto parsed = core::parse(xdoc, parseContextReportingTo(diagnostics));
+        auto parsed = core::parseStream(stream, parseContextReportingTo(diagnostics));
         if (!parsed)
         {
-            return mirrorToApiError(parsed.error());
+            ApiError error = mirrorToApiError(parsed.error());
+            // For a stream, mx::api does not tell the two apart.
+            if (error.code == ResultCode::ioError)
+            {
+                error.code = ResultCode::xmlSyntaxError;
+            }
+            return error;
         }
-
-        // After the parse, so that a repaired id is reported before any
-        // collision the repair caused.
-        core::checkIds(xdoc, handlerReportingTo(diagnostics));
 
         return MusicXml{core::Document{std::move(parsed).value()}, true};
     }

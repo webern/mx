@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -28,7 +29,7 @@ namespace {{vars.namespace}}
 }
 
 {{/alternatives}}
-{{ident}} parse{{ident}}(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
 {{#alternatives}}
     if ({{>field_first_match}})
@@ -36,17 +37,17 @@ namespace {{vars.namespace}}
 {{#is_element}}
 {{#is_required}}
         {{type_ref.ident}} value = {{>field_parse_expr}};
-        cursor = nextElement(cursor);
+        in.next();
         return {{type.ident}}::{{ident}}(std::move(value));
 {{/is_required}}
 {{#is_vector}}
 {{#min1}}
         OneOrMore<{{type_ref.ident}}> items{ {{>field_parse_expr}} };
-        cursor = nextElement(cursor);
+        in.next();
         while ({{>field_first_match}})
         {
             items.add({{>field_parse_expr}});
-            cursor = nextElement(cursor);
+            in.next();
         }
 {{/min1}}
 {{^min1}}
@@ -54,7 +55,7 @@ namespace {{vars.namespace}}
         while ({{>field_first_match}})
         {
             items.push_back({{>field_parse_expr}});
-            cursor = nextElement(cursor);
+            in.next();
         }
 {{/min1}}
         return {{type.ident}}::{{ident}}(std::move(items));
@@ -62,21 +63,21 @@ namespace {{vars.namespace}}
 {{/is_element}}
 {{^is_element}}
 {{#is_required}}
-        return {{type.ident}}::{{ident}}(parse{{type_ref.ident}}(el, cursor, context));
+        return {{type.ident}}::{{ident}}(parse{{type_ref.ident}}(in, context));
 {{/is_required}}
 {{#is_vector}}
 {{#min1}}
-        OneOrMore<{{type_ref.ident}}> items{parse{{type_ref.ident}}(el, cursor, context)};
+        OneOrMore<{{type_ref.ident}}> items{parse{{type_ref.ident}}(in, context)};
         while ({{>field_first_match}})
         {
-            items.add(parse{{type_ref.ident}}(el, cursor, context));
+            items.add(parse{{type_ref.ident}}(in, context));
         }
 {{/min1}}
 {{^min1}}
         std::vector<{{type_ref.ident}}> items;
         while ({{>field_first_match}})
         {
-            items.push_back(parse{{type_ref.ident}}(el, cursor, context));
+            items.push_back(parse{{type_ref.ident}}(in, context));
         }
 {{/min1}}
         return {{type.ident}}::{{ident}}(std::move(items));
@@ -84,11 +85,11 @@ namespace {{vars.namespace}}
 {{/is_element}}
     }
 {{/alternatives}}
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, {{#element_names}}{{#is_first}}{{value_q}}{{/is_first}}{{/element_names}});
+    throwMissingElement(in, {{#element_names}}{{#is_first}}{{value_q}}{{/is_first}}{{/element_names}});
 }
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out)

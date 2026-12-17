@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SystemMargins.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,41 +23,41 @@ void SystemMargins::setLeftRightMargins(LeftRightMarginsGroup value)
     m_leftRightMargins = std::move(value);
 }
 
-SystemMargins parseSystemMargins(mx::xml::Node el, const ParseContext &context)
+SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
 {
     SystemMargins out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseSystemMarginsContent(out, el, context);
+    parseSystemMarginsContent(out, in, context);
     return out;
 }
 
-void parseSystemMarginsContent(SystemMargins &out, mx::xml::Node el, const ParseContext &context)
+void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "left-margin")))
+    in.descend();
+    if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(el, cursor, context));
+        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "left-margin");
+        throwMissingElement(in, "left-margin");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "left-margin") || cursorIs(cursor, "right-margin"))
+        if (in.is("left-margin") || in.is("right-margin"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag)

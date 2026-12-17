@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -42,9 +38,12 @@ class DirectionType final
     DirectionTypeChoice m_choice{};
 };
 
-DirectionType parseDirectionType(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+DirectionType parseDirectionType(Cursor &in, const ParseContext &context);
 
-void parseDirectionTypeContent(DirectionType &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContext &context);
 
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag);
 

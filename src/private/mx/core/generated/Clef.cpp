@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Clef.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -230,104 +231,104 @@ void Clef::setClef(ClefGroup value)
     m_clef = std::move(value);
 }
 
-Clef parseClef(mx::xml::Node el, const ParseContext &context)
+Clef parseClef(Cursor &in, const ParseContext &context)
 {
     Clef out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
         }
-        else if (aname == "additional")
+        else if (a.name == "additional")
         {
-            out.setAdditional(parseValue<YesNo>(a.value(), context, el, "additional"));
+            out.setAdditional(parseValue<YesNo>(a.value, context, in, "additional"));
         }
-        else if (aname == "size")
+        else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value(), context, el, "size"));
+            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
         }
-        else if (aname == "after-barline")
+        else if (a.name == "after-barline")
         {
-            out.setAfterBarline(parseValue<YesNo>(a.value(), context, el, "after-barline"));
+            out.setAfterBarline(parseValue<YesNo>(a.value, context, in, "after-barline"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "print-object")
+        else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value(), context, el, "print-object"));
+            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseClefContent(out, el, context);
+    parseClefContent(out, in, context);
     return out;
 }
 
-void parseClefContent(Clef &out, mx::xml::Node el, const ParseContext &context)
+void parseClefContent(Clef &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "sign")))
+    in.descend();
+    if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(el, cursor, context));
+        out.setClef(parseClefGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "sign");
+        throwMissingElement(in, "sign");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "sign") || cursorIs(cursor, "line") || cursorIs(cursor, "clef-octave-change"))
+        if (in.is("sign") || in.is("line") || in.is("clef-octave-change"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeClef(const Clef &v, Emitter &out, const char *tag)

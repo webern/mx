@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,7 +32,9 @@ class Release : public Empty
     std::optional<Divisions> m_offset;
 };
 
-Release parseRelease(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Release parseRelease(Cursor &in, const ParseContext &context);
 
 void serializeRelease(const Release &v, Emitter &out, const char *tag);
 

@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class SystemMargins final
     LeftRightMarginsGroup m_leftRightMargins{};
 };
 
-SystemMargins parseSystemMargins(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context);
 
-void parseSystemMarginsContent(SystemMargins &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContext &context);
 
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag);
 

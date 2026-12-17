@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -45,10 +41,9 @@ class EditorialVoiceDirectionGroup final
     std::optional<std::string> m_voice;
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(mx::xml::Node el, mx::xml::Node &cursor,
-                                                               const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out);
 

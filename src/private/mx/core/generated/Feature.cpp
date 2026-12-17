@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Feature.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Feature::setValue(std::string value)
     m_value = std::move(value);
 }
 
-Feature parseFeature(mx::xml::Node el, const ParseContext &context)
+Feature parseFeature(Cursor &in, const ParseContext &context)
 {
     Feature out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
-            out.setType(std::string{a.value()});
+            out.setType(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseFeatureContent(out, el, context);
+    parseFeatureContent(out, in, context);
     return out;
 }
 
-void parseFeatureContent(Feature &out, mx::xml::Node el, const ParseContext &context)
+void parseFeatureContent(Feature &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeFeature(const Feature &v, Emitter &out, const char *tag)

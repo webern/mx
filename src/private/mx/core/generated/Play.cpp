@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Play.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,46 +38,44 @@ void Play::setChoice(std::vector<PlayChoice> value)
     m_choice = std::move(value);
 }
 
-Play parsePlay(mx::xml::Node el, const ParseContext &context)
+Play parsePlay(Cursor &in, const ParseContext &context)
 {
     Play out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parsePlayContent(out, el, context);
+    parsePlayContent(out, in, context);
     return out;
 }
 
-void parsePlayContent(Play &out, mx::xml::Node el, const ParseContext &context)
+void parsePlayContent(Play &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursor && (cursorIs(cursor, "ipa") || cursorIs(cursor, "mute") || cursorIs(cursor, "semi-pitched") ||
-                      cursorIs(cursor, "other-play")))
+    in.descend();
+    while ((in.is("ipa") || in.is("mute") || in.is("semi-pitched") || in.is("other-play")))
     {
-        out.addChoice(parsePlayChoice(el, cursor, context));
+        out.addChoice(parsePlayChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "ipa") || cursorIs(cursor, "mute") || cursorIs(cursor, "semi-pitched") ||
-            cursorIs(cursor, "other-play"))
+        if (in.is("ipa") || in.is("mute") || in.is("semi-pitched") || in.is("other-play"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePlay(const Play &v, Emitter &out, const char *tag)

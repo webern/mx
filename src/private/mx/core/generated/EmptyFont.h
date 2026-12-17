@@ -12,14 +12,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -44,9 +40,12 @@ class EmptyFont final
     AttributeSet<EmptyFontAttr, &attributeOpsEmptyFont> m_attributes;
 };
 
-EmptyFont parseEmptyFont(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context);
 
-void parseEmptyFontContent(EmptyFont &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseEmptyFontContent(EmptyFont &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag);
 

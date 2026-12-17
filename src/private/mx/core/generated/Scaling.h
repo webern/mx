@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class Scaling final
     Tenths m_tenths{};
 };
 
-Scaling parseScaling(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Scaling parseScaling(Cursor &in, const ParseContext &context);
 
-void parseScalingContent(Scaling &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context);
 
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag);
 

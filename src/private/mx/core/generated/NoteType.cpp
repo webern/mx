@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteType.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void NoteType::setValue(NoteTypeValue value)
     m_value = std::move(value);
 }
 
-NoteType parseNoteType(mx::xml::Node el, const ParseContext &context)
+NoteType parseNoteType(Cursor &in, const ParseContext &context)
 {
     NoteType out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "size")
+        if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value(), context, el, "size"));
+            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteTypeContent(out, el, context);
+    parseNoteTypeContent(out, in, context);
     return out;
 }
 
-void parseNoteTypeContent(NoteType &out, mx::xml::Node el, const ParseContext &context)
+void parseNoteTypeContent(NoteType &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<NoteTypeValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag)

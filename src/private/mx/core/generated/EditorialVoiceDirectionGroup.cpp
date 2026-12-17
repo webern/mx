@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/EditorialVoiceDirectionGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,24 +43,23 @@ void EditorialVoiceDirectionGroup::setVoice(std::optional<std::string> value)
     m_voice = std::move(value);
 }
 
-EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(mx::xml::Node el, mx::xml::Node &cursor,
-                                                               const ParseContext &context)
+EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context)
 {
     EditorialVoiceDirectionGroup out;
-    if (cursorIs(cursor, "footnote"))
+    if (in.is("footnote"))
     {
-        out.setFootnote(parseFormattedText(cursor, context));
-        cursor = nextElement(cursor);
+        out.setFootnote(parseFormattedText(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "level"))
+    if (in.is("level"))
     {
-        out.setLevel(parseLevel(cursor, context));
-        cursor = nextElement(cursor);
+        out.setLevel(parseLevel(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "voice"))
+    if (in.is("voice"))
     {
-        out.setVoice(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setVoice(std::string{in.text()});
+        in.next();
     }
     return out;
 }

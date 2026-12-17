@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CueNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,35 +43,34 @@ void CueNoteGroup::setDuration(PositiveDivisions value)
     m_duration = std::move(value);
 }
 
-CueNoteGroup parseCueNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
 {
     CueNoteGroup out;
-    if (cursorIs(cursor, "cue"))
+    if (in.is("cue"))
     {
-        out.setCue(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.setCue(parseEmpty(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "cue");
+        throwMissingOrMisplaced(in, "cue");
     }
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(el, cursor, context));
-    }
-    else
-    {
-        throwMissingElement(el, "chord");
-    }
-    if (cursorIs(cursor, "duration"))
-    {
-        out.setDuration(parseValue<PositiveDivisions>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setFullNote(parseFullNoteGroup(in, context));
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "duration");
+        throwMissingElement(in, "chord");
+    }
+    if (in.is("duration"))
+    {
+        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        in.next();
+    }
+    else
+    {
+        throwMissingOrMisplaced(in, "duration");
     }
     return out;
 }

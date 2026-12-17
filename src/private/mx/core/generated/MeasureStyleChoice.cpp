@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MeasureStyleChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,37 +38,37 @@ MeasureStyleChoice MeasureStyleChoice::slash(Slash value)
     return MeasureStyleChoice{Storage{std::in_place_index<3>, std::move(value)}};
 }
 
-MeasureStyleChoice parseMeasureStyleChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+MeasureStyleChoice parseMeasureStyleChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "multiple-rest")))
+    if ((in.is("multiple-rest")))
     {
-        MultipleRest value = parseMultipleRest(cursor, context);
-        cursor = nextElement(cursor);
+        MultipleRest value = parseMultipleRest(in, context);
+        in.next();
         return MeasureStyleChoice::multipleRest(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "measure-repeat")))
+    if ((in.is("measure-repeat")))
     {
-        MeasureRepeat value = parseMeasureRepeat(cursor, context);
-        cursor = nextElement(cursor);
+        MeasureRepeat value = parseMeasureRepeat(in, context);
+        in.next();
         return MeasureStyleChoice::measureRepeat(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "beat-repeat")))
+    if ((in.is("beat-repeat")))
     {
-        BeatRepeat value = parseBeatRepeat(cursor, context);
-        cursor = nextElement(cursor);
+        BeatRepeat value = parseBeatRepeat(in, context);
+        in.next();
         return MeasureStyleChoice::beatRepeat(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "slash")))
+    if ((in.is("slash")))
     {
-        Slash value = parseSlash(cursor, context);
-        cursor = nextElement(cursor);
+        Slash value = parseSlash(in, context);
+        in.next();
         return MeasureStyleChoice::slash(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "multiple-rest");
+    throwMissingElement(in, "multiple-rest");
 }
 
 void serializeMeasureStyleChoice(const MeasureStyleChoice &v, Emitter &out)

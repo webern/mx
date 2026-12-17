@@ -74,8 +74,8 @@ For each file, `mxbench` prepares each step's input without counting it, then co
 
 | Step | From | To | What runs |
 |---|---|---|---|
-| `xml-parse` | text in memory | XML tree | `mx::xml::Document::loadString` |
-| `core-read` | XML tree | `mx::core::Document` | `mx::core::parse` |
+| `xml-parse` | text in memory | open reader | `mx::xml::Reader::openString` |
+| `core-read` | open `mx::core::Cursor` | `mx::core::Document` | `mx::core::parse` |
 | `api-read` | `MusicXml` | `ScoreData` | `getScore` |
 | `api-write` | `ScoreData` | `MusicXml` | `fromScore(std::move(score))` |
 | `core-write` | `mx::core::Document` | text in memory | `mx::core::serialize` |

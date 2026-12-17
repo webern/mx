@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -46,9 +42,12 @@ class TimeModification
     BoxedOptional<TimeModificationGroup> m_group;
 };
 
-TimeModification parseTimeModification(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+TimeModification parseTimeModification(Cursor &in, const ParseContext &context);
 
-void parseTimeModificationContent(TimeModification &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTimeModificationContent(TimeModification &out, Cursor &in, const ParseContext &context);
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag);
 

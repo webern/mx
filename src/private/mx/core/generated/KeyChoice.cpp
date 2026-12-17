@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/KeyChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,26 +28,26 @@ KeyChoice KeyChoice::nonTraditionalKey(std::vector<NonTraditionalKeyGroup> value
     return KeyChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-KeyChoice parseKeyChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "cancel") || cursorIs(cursor, "fifths")))
+    if ((in.is("cancel") || in.is("fifths")))
     {
-        return KeyChoice::traditionalKey(parseTraditionalKeyGroup(el, cursor, context));
+        return KeyChoice::traditionalKey(parseTraditionalKeyGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "key-step")))
+    if ((in.is("key-step")))
     {
         std::vector<NonTraditionalKeyGroup> items;
-        while (cursor && (cursorIs(cursor, "key-step")))
+        while ((in.is("key-step")))
         {
-            items.push_back(parseNonTraditionalKeyGroup(el, cursor, context));
+            items.push_back(parseNonTraditionalKeyGroup(in, context));
         }
         return KeyChoice::nonTraditionalKey(std::move(items));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "cancel");
+    throwMissingElement(in, "cancel");
 }
 
 void serializeKeyChoice(const KeyChoice &v, Emitter &out)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoiceGroup2Group.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,29 +38,28 @@ void MetronomeChoiceGroup2Group::setMetronomeNote(OneOrMore<MetronomeNote> value
     m_metronomeNote = std::move(value);
 }
 
-MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(mx::xml::Node el, mx::xml::Node &cursor,
-                                                           const ParseContext &context)
+MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const ParseContext &context)
 {
     MetronomeChoiceGroup2Group out;
-    if (cursorIs(cursor, "metronome-relation"))
+    if (in.is("metronome-relation"))
     {
-        out.setMetronomeRelation(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setMetronomeRelation(std::string{in.text()});
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "metronome-relation");
+        throwMissingOrMisplaced(in, "metronome-relation");
     }
-    if (!cursorIs(cursor, "metronome-note"))
+    if (!in.is("metronome-note"))
     {
-        throwMissingOrMisplaced(el, cursor, "metronome-note");
+        throwMissingOrMisplaced(in, "metronome-note");
     }
-    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "metronome-note"))
+    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(in, context)});
+    in.next();
+    while (in.is("metronome-note"))
     {
-        out.addMetronomeNote(parseMetronomeNote(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMetronomeNote(parseMetronomeNote(in, context));
+        in.next();
     }
     return out;
 }

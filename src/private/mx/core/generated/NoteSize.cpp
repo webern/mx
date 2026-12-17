@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteSize.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,42 +33,43 @@ void NoteSize::setValue(NonNegativeDecimal value)
     m_value = std::move(value);
 }
 
-NoteSize parseNoteSize(mx::xml::Node el, const ParseContext &context)
+NoteSize parseNoteSize(Cursor &in, const ParseContext &context)
 {
     NoteSize out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<NoteSizeType>(a.value(), context, el, "type"));
+            out.setType(parseValue<NoteSizeType>(a.value, context, in, "type"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseNoteSizeContent(out, el, context);
+    parseNoteSizeContent(out, in, context);
     return out;
 }
 
-void parseNoteSizeContent(NoteSize &out, mx::xml::Node el, const ParseContext &context)
+void parseNoteSizeContent(NoteSize &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<NonNegativeDecimal>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag)

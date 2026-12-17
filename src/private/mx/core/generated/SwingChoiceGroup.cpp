@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SwingChoiceGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,31 +43,31 @@ void SwingChoiceGroup::setSwingType(std::optional<SwingTypeValue> value)
     m_swingType = std::move(value);
 }
 
-SwingChoiceGroup parseSwingChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
 {
     SwingChoiceGroup out;
-    if (cursorIs(cursor, "first"))
+    if (in.is("first"))
     {
-        out.setFirst(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setFirst(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "first");
+        throwMissingOrMisplaced(in, "first");
     }
-    if (cursorIs(cursor, "second"))
+    if (in.is("second"))
     {
-        out.setSecond(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSecond(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "second");
+        throwMissingOrMisplaced(in, "second");
     }
-    if (cursorIs(cursor, "swing-type"))
+    if (in.is("swing-type"))
     {
-        out.setSwingType(parseValue<SwingTypeValue>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSwingType(parseValue<SwingTypeValue>(in.text(), context, in, nullptr));
+        in.next();
     }
     return out;
 }

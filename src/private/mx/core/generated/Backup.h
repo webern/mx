@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -43,9 +39,12 @@ class Backup final
     EditorialGroup m_editorial{};
 };
 
-Backup parseBackup(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Backup parseBackup(Cursor &in, const ParseContext &context);
 
-void parseBackupContent(Backup &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context);
 
 void serializeBackup(const Backup &v, Emitter &out, const char *tag);
 

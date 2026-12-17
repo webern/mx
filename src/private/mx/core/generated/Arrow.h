@@ -20,14 +20,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -75,9 +71,12 @@ class Arrow final
     ArrowChoice m_choice{};
 };
 
-Arrow parseArrow(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Arrow parseArrow(Cursor &in, const ParseContext &context);
 
-void parseArrowContent(Arrow &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseArrowContent(Arrow &out, Cursor &in, const ParseContext &context);
 
 void serializeArrow(const Arrow &v, Emitter &out, const char *tag);
 

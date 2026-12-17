@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PageLayoutGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,26 @@ void PageLayoutGroup::setPageWidth(Tenths value)
     m_pageWidth = std::move(value);
 }
 
-PageLayoutGroup parsePageLayoutGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
 {
     PageLayoutGroup out;
-    if (cursorIs(cursor, "page-height"))
+    if (in.is("page-height"))
     {
-        out.setPageHeight(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setPageHeight(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "page-height");
+        throwMissingOrMisplaced(in, "page-height");
     }
-    if (cursorIs(cursor, "page-width"))
+    if (in.is("page-width"))
     {
-        out.setPageWidth(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setPageWidth(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "page-width");
+        throwMissingOrMisplaced(in, "page-width");
     }
     return out;
 }

@@ -11,14 +11,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -46,7 +42,9 @@ class Mordent : public EmptyTrillSound
     AttributeSet<MordentAttr, &attributeOpsMordent> m_attributes;
 };
 
-Mordent parseMordent(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Mordent parseMordent(Cursor &in, const ParseContext &context);
 
 void serializeMordent(const Mordent &v, Emitter &out, const char *tag);
 

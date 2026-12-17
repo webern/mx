@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PlayChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,37 +38,37 @@ PlayChoice PlayChoice::otherPlay(OtherPlay value)
     return PlayChoice{Storage{std::in_place_index<3>, std::move(value)}};
 }
 
-PlayChoice parsePlayChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+PlayChoice parsePlayChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "ipa")))
+    if ((in.is("ipa")))
     {
-        std::string value = std::string{childText(cursor)};
-        cursor = nextElement(cursor);
+        std::string value = std::string{in.text()};
+        in.next();
         return PlayChoice::ipa(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "mute")))
+    if ((in.is("mute")))
     {
-        Mute value = parseValue<Mute>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        Mute value = parseValue<Mute>(in.text(), context, in, nullptr);
+        in.next();
         return PlayChoice::mute(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "semi-pitched")))
+    if ((in.is("semi-pitched")))
     {
-        SemiPitched value = parseValue<SemiPitched>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        SemiPitched value = parseValue<SemiPitched>(in.text(), context, in, nullptr);
+        in.next();
         return PlayChoice::semiPitched(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-play")))
+    if ((in.is("other-play")))
     {
-        OtherPlay value = parseOtherPlay(cursor, context);
-        cursor = nextElement(cursor);
+        OtherPlay value = parseOtherPlay(in, context);
+        in.next();
         return PlayChoice::otherPlay(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "ipa");
+    throwMissingElement(in, "ipa");
 }
 
 void serializePlayChoice(const PlayChoice &v, Emitter &out)

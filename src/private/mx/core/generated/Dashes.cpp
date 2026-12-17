@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Dashes.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -152,79 +153,80 @@ void Dashes::setID(std::optional<Token> value)
     m_attributes.set(DashesAttr::id, std::move(value));
 }
 
-Dashes parseDashes(mx::xml::Node el, const ParseContext &context)
+Dashes parseDashes(Cursor &in, const ParseContext &context)
 {
     Dashes out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "dash-length")
+        else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value(), context, el, "dash-length"));
+            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
-        else if (aname == "space-length")
+        else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value(), context, el, "space-length"));
+            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseDashesContent(out, el, context);
+    parseDashesContent(out, in, context);
     return out;
 }
 
-void parseDashesContent(Dashes &out, mx::xml::Node el, const ParseContext &context)
+void parseDashesContent(Dashes &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDashes(const Dashes &v, Emitter &out, const char *tag)

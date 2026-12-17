@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Direction.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -142,89 +143,88 @@ void Direction::setListening(BoxedOptional<Listening> value)
     m_listening = std::move(value);
 }
 
-Direction parseDirection(mx::xml::Node el, const ParseContext &context)
+Direction parseDirection(Cursor &in, const ParseContext &context)
 {
     Direction out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "placement")
+        if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "directive")
+        else if (a.name == "directive")
         {
-            out.setDirective(parseValue<YesNo>(a.value(), context, el, "directive"));
+            out.setDirective(parseValue<YesNo>(a.value, context, in, "directive"));
         }
-        else if (aname == "system")
+        else if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelation>(a.value(), context, el, "system"));
+            out.setSystem(parseValue<SystemRelation>(a.value, context, in, "system"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseDirectionContent(out, el, context);
+    parseDirectionContent(out, in, context);
     return out;
 }
 
-void parseDirectionContent(Direction &out, mx::xml::Node el, const ParseContext &context)
+void parseDirectionContent(Direction &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (!cursorIs(cursor, "direction-type"))
+    in.descend();
+    if (!in.is("direction-type"))
     {
-        throwMissingOrMisplaced(el, cursor, "direction-type");
+        throwMissingOrMisplaced(in, "direction-type");
     }
-    out.setDirectionType(OneOrMore<DirectionType>{parseDirectionType(cursor, context)});
-    cursor = nextElement(cursor);
-    while (cursorIs(cursor, "direction-type"))
+    out.setDirectionType(OneOrMore<DirectionType>{parseDirectionType(in, context)});
+    in.next();
+    while (in.is("direction-type"))
     {
-        out.addDirectionType(parseDirectionType(cursor, context));
-        cursor = nextElement(cursor);
+        out.addDirectionType(parseDirectionType(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "offset"))
+    if (in.is("offset"))
     {
-        out.setOffset(parseOffset(cursor, context));
-        cursor = nextElement(cursor);
+        out.setOffset(parseOffset(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level") || cursorIs(cursor, "voice")))
+    if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoiceDirection(parseEditorialVoiceDirectionGroup(el, cursor, context));
+        out.setEditorialVoiceDirection(parseEditorialVoiceDirectionGroup(in, context));
     }
-    if (cursorIs(cursor, "staff"))
+    if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "sound"))
+    if (in.is("sound"))
     {
-        out.setSound(parseSound(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSound(parseSound(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "listening"))
+    if (in.is("listening"))
     {
-        out.setListening(parseListening(cursor, context));
-        cursor = nextElement(cursor);
+        out.setListening(parseListening(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "direction-type") || cursorIs(cursor, "offset") || cursorIs(cursor, "footnote") ||
-            cursorIs(cursor, "level") || cursorIs(cursor, "voice") || cursorIs(cursor, "staff") ||
-            cursorIs(cursor, "sound") || cursorIs(cursor, "listening"))
+        if (in.is("direction-type") || in.is("offset") || in.is("footnote") || in.is("level") || in.is("voice") ||
+            in.is("staff") || in.is("sound") || in.is("listening"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDirection(const Direction &v, Emitter &out, const char *tag)

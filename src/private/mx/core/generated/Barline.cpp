@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Barline.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -180,100 +181,99 @@ void Barline::setRepeat(BoxedOptional<Repeat> value)
     m_repeat = std::move(value);
 }
 
-Barline parseBarline(mx::xml::Node el, const ParseContext &context)
+Barline parseBarline(Cursor &in, const ParseContext &context)
 {
     Barline out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "location")
+        if (a.name == "location")
         {
-            out.setLocation(parseValue<RightLeftMiddle>(a.value(), context, el, "location"));
+            out.setLocation(parseValue<RightLeftMiddle>(a.value, context, in, "location"));
         }
-        else if (aname == "segno")
+        else if (a.name == "segno")
         {
-            out.setSegnoSound(std::string{a.value()});
+            out.setSegnoSound(std::string{a.value});
         }
-        else if (aname == "coda")
+        else if (a.name == "coda")
         {
-            out.setCodaSound(std::string{a.value()});
+            out.setCodaSound(std::string{a.value});
         }
-        else if (aname == "divisions")
+        else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value(), context, el, "divisions"));
+            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarlineContent(out, el, context);
+    parseBarlineContent(out, in, context);
     return out;
 }
 
-void parseBarlineContent(Barline &out, mx::xml::Node el, const ParseContext &context)
+void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "bar-style"))
+    in.descend();
+    if (in.is("bar-style"))
     {
-        out.setBarStyle(parseBarStyleColor(cursor, context));
-        cursor = nextElement(cursor);
+        out.setBarStyle(parseBarStyleColor(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursorIs(cursor, "wavy-line"))
+    if (in.is("wavy-line"))
     {
-        out.setWavyLine(parseWavyLine(cursor, context));
-        cursor = nextElement(cursor);
+        out.setWavyLine(parseWavyLine(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "segno"))
+    if (in.is("segno"))
     {
-        out.setSegno(parseSegno(cursor, context));
-        cursor = nextElement(cursor);
+        out.setSegno(parseSegno(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "coda"))
+    if (in.is("coda"))
     {
-        out.setCoda(parseCoda(cursor, context));
-        cursor = nextElement(cursor);
+        out.setCoda(parseCoda(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "fermata"))
+    while (in.is("fermata"))
     {
-        if (!out.addFermata(parseFermata(cursor, context)))
+        if (!out.addFermata(parseFermata(in, context)))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursorIs(cursor, "ending"))
+    if (in.is("ending"))
     {
-        out.setEnding(parseEnding(cursor, context));
-        cursor = nextElement(cursor);
+        out.setEnding(parseEnding(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "repeat"))
+    if (in.is("repeat"))
     {
-        out.setRepeat(parseRepeat(cursor, context));
-        cursor = nextElement(cursor);
+        out.setRepeat(parseRepeat(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "bar-style") || cursorIs(cursor, "footnote") || cursorIs(cursor, "level") ||
-            cursorIs(cursor, "wavy-line") || cursorIs(cursor, "segno") || cursorIs(cursor, "coda") ||
-            cursorIs(cursor, "fermata") || cursorIs(cursor, "ending") || cursorIs(cursor, "repeat"))
+        if (in.is("bar-style") || in.is("footnote") || in.is("level") || in.is("wavy-line") || in.is("segno") ||
+            in.is("coda") || in.is("fermata") || in.is("ending") || in.is("repeat"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBarline(const Barline &v, Emitter &out, const char *tag)

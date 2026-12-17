@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeChoiceGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,22 @@ void TimeChoiceGroup::setInterchangeable(BoxedOptional<Interchangeable> value)
     m_interchangeable = std::move(value);
 }
 
-TimeChoiceGroup parseTimeChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)
 {
     TimeChoiceGroup out;
-    if (!(cursor && (cursorIs(cursor, "beats"))))
+    if (!((in.is("beats"))))
     {
-        throwMissingElement(el, "beats");
+        throwMissingElement(in, "beats");
     }
-    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(el, cursor, context)});
-    while (cursor && (cursorIs(cursor, "beats")))
+    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(in, context)});
+    while ((in.is("beats")))
     {
-        out.addTimeSignature(parseTimeSignatureGroup(el, cursor, context));
+        out.addTimeSignature(parseTimeSignatureGroup(in, context));
     }
-    if (cursorIs(cursor, "interchangeable"))
+    if (in.is("interchangeable"))
     {
-        out.setInterchangeable(parseInterchangeable(cursor, context));
-        cursor = nextElement(cursor);
+        out.setInterchangeable(parseInterchangeable(in, context));
+        in.next();
     }
     return out;
 }

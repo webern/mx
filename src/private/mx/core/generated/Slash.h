@@ -12,14 +12,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -50,9 +46,12 @@ class Slash final
     BoxedOptional<SlashGroup> m_slash;
 };
 
-Slash parseSlash(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Slash parseSlash(Cursor &in, const ParseContext &context);
 
-void parseSlashContent(Slash &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context);
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag);
 

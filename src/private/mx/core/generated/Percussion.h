@@ -23,14 +23,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -81,9 +77,12 @@ class Percussion final
     PercussionChoice m_choice{};
 };
 
-Percussion parsePercussion(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Percussion parsePercussion(Cursor &in, const ParseContext &context);
 
-void parsePercussionContent(Percussion &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePercussionContent(Percussion &out, Cursor &in, const ParseContext &context);
 
 void serializePercussion(const Percussion &v, Emitter &out, const char *tag);
 

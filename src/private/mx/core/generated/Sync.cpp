@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Sync.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -74,55 +75,56 @@ void Sync::setTimeOnly(std::optional<TimeOnly> value)
     m_attributes.set(SyncAttr::timeOnly, std::move(value));
 }
 
-Sync parseSync(mx::xml::Node el, const ParseContext &context)
+Sync parseSync(Cursor &in, const ParseContext &context)
 {
     Sync out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<SyncType>(a.value(), context, el, "type"));
+            out.setType(parseValue<SyncType>(a.value, context, in, "type"));
         }
-        else if (aname == "latency")
+        else if (a.name == "latency")
         {
-            out.setLatency(parseValue<Milliseconds>(a.value(), context, el, "latency"));
+            out.setLatency(parseValue<Milliseconds>(a.value, context, in, "latency"));
         }
-        else if (aname == "player")
+        else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value(), context, el, "player"));
+            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseSyncContent(out, el, context);
+    parseSyncContent(out, in, context);
     return out;
 }
 
-void parseSyncContent(Sync &out, mx::xml::Node el, const ParseContext &context)
+void parseSyncContent(Sync &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeSync(const Sync &v, Emitter &out, const char *tag)

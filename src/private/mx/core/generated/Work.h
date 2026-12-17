@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -42,9 +38,12 @@ class Work final
     BoxedOptional<Opus> m_opus;
 };
 
-Work parseWork(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Work parseWork(Cursor &in, const ParseContext &context);
 
-void parseWorkContent(Work &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseWorkContent(Work &out, Cursor &in, const ParseContext &context);
 
 void serializeWork(const Work &v, Emitter &out, const char *tag);
 

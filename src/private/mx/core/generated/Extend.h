@@ -11,14 +11,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -49,9 +45,12 @@ class Extend final
     AttributeSet<ExtendAttr, &attributeOpsExtend> m_attributes;
 };
 
-Extend parseExtend(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Extend parseExtend(Cursor &in, const ParseContext &context);
 
-void parseExtendContent(Extend &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseExtendContent(Extend &out, Cursor &in, const ParseContext &context);
 
 void serializeExtend(const Extend &v, Emitter &out, const char *tag);
 

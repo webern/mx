@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Barre.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,47 +33,48 @@ void Barre::setColor(std::optional<Color> value)
     m_color = std::move(value);
 }
 
-Barre parseBarre(mx::xml::Node el, const ParseContext &context)
+Barre parseBarre(Cursor &in, const ParseContext &context)
 {
     Barre out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseBarreContent(out, el, context);
+    parseBarreContent(out, in, context);
     return out;
 }
 
-void parseBarreContent(Barre &out, mx::xml::Node el, const ParseContext &context)
+void parseBarreContent(Barre &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBarre(const Barre &v, Emitter &out, const char *tag)

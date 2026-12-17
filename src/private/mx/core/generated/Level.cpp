@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Level.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -100,52 +101,53 @@ void Level::setValue(std::string value)
     m_value = std::move(value);
 }
 
-Level parseLevel(mx::xml::Node el, const ParseContext &context)
+Level parseLevel(Cursor &in, const ParseContext &context)
 {
     Level out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "reference")
+        if (a.name == "reference")
         {
-            out.setReference(parseValue<YesNo>(a.value(), context, el, "reference"));
+            out.setReference(parseValue<YesNo>(a.value, context, in, "reference"));
         }
-        else if (aname == "type")
+        else if (a.name == "type")
         {
-            out.setType(parseValue<StartStopSingle>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
-        else if (aname == "parentheses")
+        else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value(), context, el, "parentheses"));
+            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
-        else if (aname == "bracket")
+        else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value(), context, el, "bracket"));
+            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
         }
-        else if (aname == "size")
+        else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value(), context, el, "size"));
+            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseLevelContent(out, el, context);
+    parseLevelContent(out, in, context);
     return out;
 }
 
-void parseLevelContent(Level &out, mx::xml::Node el, const ParseContext &context)
+void parseLevelContent(Level &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{childText(el)});
-    if (firstElement(el))
+    out.setValue(std::string{in.text()});
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeLevel(const Level &v, Emitter &out, const char *tag)

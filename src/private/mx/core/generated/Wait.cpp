@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Wait.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,41 +33,42 @@ void Wait::setTimeOnly(std::optional<TimeOnly> value)
     m_timeOnly = std::move(value);
 }
 
-Wait parseWait(mx::xml::Node el, const ParseContext &context)
+Wait parseWait(Cursor &in, const ParseContext &context)
 {
     Wait out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "player")
+        if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value(), context, el, "player"));
+            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
         }
-        else if (aname == "time-only")
+        else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value(), context, el, "time-only"));
+            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseWaitContent(out, el, context);
+    parseWaitContent(out, in, context);
     return out;
 }
 
-void parseWaitContent(Wait &out, mx::xml::Node el, const ParseContext &context)
+void parseWaitContent(Wait &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeWait(const Wait &v, Emitter &out, const char *tag)

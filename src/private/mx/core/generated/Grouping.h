@@ -15,14 +15,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -60,9 +56,12 @@ class Grouping final
     std::vector<Feature> m_feature;
 };
 
-Grouping parseGrouping(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Grouping parseGrouping(Cursor &in, const ParseContext &context);
 
-void parseGroupingContent(Grouping &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context);
 
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag);
 

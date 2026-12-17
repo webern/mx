@@ -21,14 +21,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -80,9 +76,12 @@ class EmptyTrillSound
     AttributeSet<EmptyTrillSoundAttr, &attributeOpsEmptyTrillSound> m_attributes;
 };
 
-EmptyTrillSound parseEmptyTrillSound(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context);
 
-void parseEmptyTrillSoundContent(EmptyTrillSound &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseEmptyTrillSoundContent(EmptyTrillSound &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyTrillSound(const EmptyTrillSound &v, Emitter &out, const char *tag);
 

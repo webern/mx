@@ -20,14 +20,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -79,9 +75,12 @@ class OtherDirection final
     std::string m_value{};
 };
 
-OtherDirection parseOtherDirection(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context);
 
-void parseOtherDirectionContent(OtherDirection &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseOtherDirectionContent(OtherDirection &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherDirection(const OtherDirection &v, Emitter &out, const char *tag);
 

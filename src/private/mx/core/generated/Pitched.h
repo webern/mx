@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class Pitched final
     PitchedValue m_value{};
 };
 
-Pitched parsePitched(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Pitched parsePitched(Cursor &in, const ParseContext &context);
 
-void parsePitchedContent(Pitched &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePitchedContent(Pitched &out, Cursor &in, const ParseContext &context);
 
 void serializePitched(const Pitched &v, Emitter &out, const char *tag);
 

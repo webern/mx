@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/WavyLine.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -230,103 +231,104 @@ void WavyLine::setLastBeat(std::optional<Percent> value)
     m_attributes.set(WavyLineAttr::lastBeat, std::move(value));
 }
 
-WavyLine parseWavyLine(mx::xml::Node el, const ParseContext &context)
+WavyLine parseWavyLine(Cursor &in, const ParseContext &context)
 {
     WavyLine out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "smufl")
+        else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflWavyLineGlyphName>(a.value(), context, el, "smufl"));
+            out.setSmufl(parseValue<SmuflWavyLineGlyphName>(a.value, context, in, "smufl"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "start-note")
+        else if (a.name == "start-note")
         {
-            out.setStartNote(parseValue<StartNote>(a.value(), context, el, "start-note"));
+            out.setStartNote(parseValue<StartNote>(a.value, context, in, "start-note"));
         }
-        else if (aname == "trill-step")
+        else if (a.name == "trill-step")
         {
-            out.setTrillStep(parseValue<TrillStep>(a.value(), context, el, "trill-step"));
+            out.setTrillStep(parseValue<TrillStep>(a.value, context, in, "trill-step"));
         }
-        else if (aname == "two-note-turn")
+        else if (a.name == "two-note-turn")
         {
-            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value(), context, el, "two-note-turn"));
+            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
         }
-        else if (aname == "accelerate")
+        else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value(), context, el, "accelerate"));
+            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
-        else if (aname == "beats")
+        else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value(), context, el, "beats"));
+            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
-        else if (aname == "second-beat")
+        else if (a.name == "second-beat")
         {
-            out.setSecondBeat(parseValue<Percent>(a.value(), context, el, "second-beat"));
+            out.setSecondBeat(parseValue<Percent>(a.value, context, in, "second-beat"));
         }
-        else if (aname == "last-beat")
+        else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value(), context, el, "last-beat"));
+            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseWavyLineContent(out, el, context);
+    parseWavyLineContent(out, in, context);
     return out;
 }
 
-void parseWavyLineContent(WavyLine &out, mx::xml::Node el, const ParseContext &context)
+void parseWavyLineContent(WavyLine &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag)

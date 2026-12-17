@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/NoteChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,25 @@ NoteChoice NoteChoice::normalNoteGroup(NormalNoteGroup value)
     return NoteChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-NoteChoice parseNoteChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "grace")))
+    if ((in.is("grace")))
     {
-        return NoteChoice::graceNoteGroup(parseGraceNoteGroup(el, cursor, context));
+        return NoteChoice::graceNoteGroup(parseGraceNoteGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "cue")))
+    if ((in.is("cue")))
     {
-        return NoteChoice::cueNoteGroup(parseCueNoteGroup(el, cursor, context));
+        return NoteChoice::cueNoteGroup(parseCueNoteGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        return NoteChoice::normalNoteGroup(parseNormalNoteGroup(el, cursor, context));
+        return NoteChoice::normalNoteGroup(parseNormalNoteGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "grace");
+    throwMissingElement(in, "grace");
 }
 
 void serializeNoteChoice(const NoteChoice &v, Emitter &out)

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartLink.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -130,76 +131,76 @@ void PartLink::setGroupLink(std::vector<std::string> value)
     m_groupLink = std::move(value);
 }
 
-PartLink parsePartLink(mx::xml::Node el, const ParseContext &context)
+PartLink parsePartLink(Cursor &in, const ParseContext &context)
 {
     PartLink out;
     bool seen_xlinkHref = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "xlink:href")
+        if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value()});
+            out.setXlinkHref(std::string{a.value});
         }
-        else if (aname == "xlink:type")
+        else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value(), context, el, "xlink:type"));
+            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
-        else if (aname == "xlink:role")
+        else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value()});
+            out.setXlinkRole(std::string{a.value});
         }
-        else if (aname == "xlink:title")
+        else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value()});
+            out.setXlinkTitle(std::string{a.value});
         }
-        else if (aname == "xlink:show")
+        else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value(), context, el, "xlink:show"));
+            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
-        else if (aname == "xlink:actuate")
+        else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value(), context, el, "xlink:actuate"));
+            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_xlinkHref)
     {
-        throwMissingAttribute(el, "xlink:href");
+        throwMissingAttribute(in, "xlink:href");
     }
-    parsePartLinkContent(out, el, context);
+    parsePartLinkContent(out, in, context);
     return out;
 }
 
-void parsePartLinkContent(PartLink &out, mx::xml::Node el, const ParseContext &context)
+void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "instrument-link"))
+    in.descend();
+    while (in.is("instrument-link"))
     {
-        out.addInstrumentLink(parseInstrumentLink(cursor, context));
-        cursor = nextElement(cursor);
+        out.addInstrumentLink(parseInstrumentLink(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "group-link"))
+    while (in.is("group-link"))
     {
-        out.addGroupLink(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.addGroupLink(std::string{in.text()});
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "instrument-link") || cursorIs(cursor, "group-link"))
+        if (in.is("instrument-link") || in.is("group-link"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag)

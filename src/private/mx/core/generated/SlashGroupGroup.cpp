@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SlashGroupGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,22 @@ void SlashGroupGroup::setSlashDot(std::vector<Empty> value)
     m_slashDot = std::move(value);
 }
 
-SlashGroupGroup parseSlashGroupGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
 {
     SlashGroupGroup out;
-    if (cursorIs(cursor, "slash-type"))
+    if (in.is("slash-type"))
     {
-        out.setSlashType(parseValue<NoteTypeValue>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setSlashType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "slash-type");
+        throwMissingOrMisplaced(in, "slash-type");
     }
-    while (cursorIs(cursor, "slash-dot"))
+    while (in.is("slash-dot"))
     {
-        out.addSlashDot(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.addSlashDot(parseEmpty(in, context));
+        in.next();
     }
     return out;
 }

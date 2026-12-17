@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNoteChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,22 +28,21 @@ GraceNoteChoice GraceNoteChoice::graceCueNoteGroup(GraceCueNoteGroup value)
     return GraceNoteChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-GraceNoteChoice parseGraceNoteChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        return GraceNoteChoice::graceNormalNoteGroup(parseGraceNormalNoteGroup(el, cursor, context));
+        return GraceNoteChoice::graceNormalNoteGroup(parseGraceNormalNoteGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "cue")))
+    if ((in.is("cue")))
     {
-        return GraceNoteChoice::graceCueNoteGroup(parseGraceCueNoteGroup(el, cursor, context));
+        return GraceNoteChoice::graceCueNoteGroup(parseGraceCueNoteGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "chord");
+    throwMissingElement(in, "chord");
 }
 
 void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out)

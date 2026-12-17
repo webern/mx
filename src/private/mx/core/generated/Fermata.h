@@ -18,14 +18,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -68,9 +64,12 @@ class Fermata final
     FermataShape m_value{};
 };
 
-Fermata parseFermata(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Fermata parseFermata(Cursor &in, const ParseContext &context);
 
-void parseFermataContent(Fermata &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseFermataContent(Fermata &out, Cursor &in, const ParseContext &context);
 
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag);
 

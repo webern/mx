@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/BeatUnitGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -37,22 +38,22 @@ void BeatUnitGroup::setBeatUnitDot(std::vector<Empty> value)
     m_beatUnitDot = std::move(value);
 }
 
-BeatUnitGroup parseBeatUnitGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
 {
     BeatUnitGroup out;
-    if (cursorIs(cursor, "beat-unit"))
+    if (in.is("beat-unit"))
     {
-        out.setBeatUnit(parseValue<NoteTypeValue>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setBeatUnit(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "beat-unit");
+        throwMissingOrMisplaced(in, "beat-unit");
     }
-    while (cursorIs(cursor, "beat-unit-dot"))
+    while (in.is("beat-unit-dot"))
     {
-        out.addBeatUnitDot(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.addBeatUnitDot(parseEmpty(in, context));
+        in.next();
     }
     return out;
 }

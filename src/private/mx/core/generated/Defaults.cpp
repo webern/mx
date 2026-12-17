@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Defaults.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -102,77 +103,75 @@ void Defaults::setLyricLanguage(std::vector<LyricLanguage> value)
     m_lyricLanguage = std::move(value);
 }
 
-Defaults parseDefaults(mx::xml::Node el, const ParseContext &context)
+Defaults parseDefaults(Cursor &in, const ParseContext &context)
 {
     Defaults out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseDefaultsContent(out, el, context);
+    parseDefaultsContent(out, in, context);
     return out;
 }
 
-void parseDefaultsContent(Defaults &out, mx::xml::Node el, const ParseContext &context)
+void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "scaling"))
+    in.descend();
+    if (in.is("scaling"))
     {
-        out.setScaling(parseScaling(cursor, context));
-        cursor = nextElement(cursor);
+        out.setScaling(parseScaling(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "concert-score"))
+    if (in.is("concert-score"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setConcertScore(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor &&
-        (cursorIs(cursor, "page-layout") || cursorIs(cursor, "system-layout") || cursorIs(cursor, "staff-layout")))
+    if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(el, cursor, context));
+        out.setLayout(parseLayoutGroup(in, context));
     }
-    if (cursorIs(cursor, "appearance"))
+    if (in.is("appearance"))
     {
-        out.setAppearance(parseAppearance(cursor, context));
-        cursor = nextElement(cursor);
+        out.setAppearance(parseAppearance(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "music-font"))
+    if (in.is("music-font"))
     {
-        out.setMusicFont(parseEmptyFont(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMusicFont(parseEmptyFont(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "word-font"))
+    if (in.is("word-font"))
     {
-        out.setWordFont(parseEmptyFont(cursor, context));
-        cursor = nextElement(cursor);
+        out.setWordFont(parseEmptyFont(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "lyric-font"))
+    while (in.is("lyric-font"))
     {
-        out.addLyricFont(parseLyricFont(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLyricFont(parseLyricFont(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "lyric-language"))
+    while (in.is("lyric-language"))
     {
-        out.addLyricLanguage(parseLyricLanguage(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLyricLanguage(parseLyricLanguage(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "scaling") || cursorIs(cursor, "concert-score") || cursorIs(cursor, "page-layout") ||
-            cursorIs(cursor, "system-layout") || cursorIs(cursor, "staff-layout") || cursorIs(cursor, "appearance") ||
-            cursorIs(cursor, "music-font") || cursorIs(cursor, "word-font") || cursorIs(cursor, "lyric-font") ||
-            cursorIs(cursor, "lyric-language"))
+        if (in.is("scaling") || in.is("concert-score") || in.is("page-layout") || in.is("system-layout") ||
+            in.is("staff-layout") || in.is("appearance") || in.is("music-font") || in.is("word-font") ||
+            in.is("lyric-font") || in.is("lyric-language"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)

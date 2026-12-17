@@ -23,14 +23,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -86,9 +82,12 @@ class AccordionRegistration final
     bool m_accordionLow{false};
 };
 
-AccordionRegistration parseAccordionRegistration(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext &context);
 
-void parseAccordionRegistrationContent(AccordionRegistration &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseAccordionRegistrationContent(AccordionRegistration &out, Cursor &in, const ParseContext &context);
 
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag);
 

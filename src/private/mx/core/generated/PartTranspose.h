@@ -10,14 +10,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -36,9 +32,12 @@ class PartTranspose final
     TransposeGroup m_transpose{};
 };
 
-PartTranspose parsePartTranspose(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context);
 
-void parsePartTransposeContent(PartTranspose &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context);
 
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag);
 

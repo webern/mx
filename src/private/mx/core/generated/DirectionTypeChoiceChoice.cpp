@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DirectionTypeChoiceChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,26 +28,25 @@ DirectionTypeChoiceChoice DirectionTypeChoiceChoice::symbol(FormattedSymbolID va
     return DirectionTypeChoiceChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-DirectionTypeChoiceChoice parseDirectionTypeChoiceChoice(mx::xml::Node el, mx::xml::Node &cursor,
-                                                         const ParseContext &context)
+DirectionTypeChoiceChoice parseDirectionTypeChoiceChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "words")))
+    if ((in.is("words")))
     {
-        FormattedTextID value = parseFormattedTextID(cursor, context);
-        cursor = nextElement(cursor);
+        FormattedTextID value = parseFormattedTextID(in, context);
+        in.next();
         return DirectionTypeChoiceChoice::words(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "symbol")))
+    if ((in.is("symbol")))
     {
-        FormattedSymbolID value = parseFormattedSymbolID(cursor, context);
-        cursor = nextElement(cursor);
+        FormattedSymbolID value = parseFormattedSymbolID(in, context);
+        in.next();
         return DirectionTypeChoiceChoice::symbol(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "words");
+    throwMissingElement(in, "words");
 }
 
 void serializeDirectionTypeChoiceChoice(const DirectionTypeChoiceChoice &v, Emitter &out)

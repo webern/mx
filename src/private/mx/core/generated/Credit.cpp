@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Credit.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,69 +88,68 @@ void Credit::setChoice(CreditChoice value)
     m_choice = std::move(value);
 }
 
-Credit parseCredit(mx::xml::Node el, const ParseContext &context)
+Credit parseCredit(Cursor &in, const ParseContext &context)
 {
     Credit out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "page")
+        if (a.name == "page")
         {
-            out.setPage(parseValue<PositiveInteger>(a.value(), context, el, "page"));
+            out.setPage(parseValue<PositiveInteger>(a.value, context, in, "page"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseCreditContent(out, el, context);
+    parseCreditContent(out, in, context);
     return out;
 }
 
-void parseCreditContent(Credit &out, mx::xml::Node el, const ParseContext &context)
+void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "credit-type"))
+    in.descend();
+    while (in.is("credit-type"))
     {
-        out.addCreditType(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.addCreditType(std::string{in.text()});
+        in.next();
     }
-    while (cursorIs(cursor, "link"))
+    while (in.is("link"))
     {
-        out.addLink(parseLink(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLink(parseLink(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "bookmark"))
+    while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(cursor, context));
-        cursor = nextElement(cursor);
+        out.addBookmark(parseBookmark(in, context));
+        in.next();
     }
-    if (cursor &&
-        (cursorIs(cursor, "credit-image") || cursorIs(cursor, "credit-words") || cursorIs(cursor, "credit-symbol")))
+    if ((in.is("credit-image") || in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoice(el, cursor, context));
+        out.setChoice(parseCreditChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "credit-image");
+        throwMissingElement(in, "credit-image");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "credit-type") || cursorIs(cursor, "link") || cursorIs(cursor, "bookmark") ||
-            cursorIs(cursor, "credit-image") || cursorIs(cursor, "credit-words") || cursorIs(cursor, "credit-symbol"))
+        if (in.is("credit-type") || in.is("link") || in.is("bookmark") || in.is("credit-image") ||
+            in.is("credit-words") || in.is("credit-symbol"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag)

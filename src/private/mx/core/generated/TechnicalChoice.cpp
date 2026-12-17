@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TechnicalChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -172,199 +173,199 @@ TechnicalChoice TechnicalChoice::otherTechnical(OtherPlacementText value)
     return TechnicalChoice{Storage{std::in_place_index<30>, std::move(value)}};
 }
 
-TechnicalChoice parseTechnicalChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TechnicalChoice parseTechnicalChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "up-bow")))
+    if ((in.is("up-bow")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::upBow(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "down-bow")))
+    if ((in.is("down-bow")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::downBow(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "harmonic")))
+    if ((in.is("harmonic")))
     {
-        Harmonic value = parseHarmonic(cursor, context);
-        cursor = nextElement(cursor);
+        Harmonic value = parseHarmonic(in, context);
+        in.next();
         return TechnicalChoice::harmonic(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "open-string")))
+    if ((in.is("open-string")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::openString(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "thumb-position")))
+    if ((in.is("thumb-position")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::thumbPosition(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fingering")))
+    if ((in.is("fingering")))
     {
-        Fingering value = parseFingering(cursor, context);
-        cursor = nextElement(cursor);
+        Fingering value = parseFingering(in, context);
+        in.next();
         return TechnicalChoice::fingering(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pluck")))
+    if ((in.is("pluck")))
     {
-        PlacementText value = parsePlacementText(cursor, context);
-        cursor = nextElement(cursor);
+        PlacementText value = parsePlacementText(in, context);
+        in.next();
         return TechnicalChoice::pluck(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "double-tongue")))
+    if ((in.is("double-tongue")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::doubleTongue(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "triple-tongue")))
+    if ((in.is("triple-tongue")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::tripleTongue(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "stopped")))
+    if ((in.is("stopped")))
     {
-        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(in, context);
+        in.next();
         return TechnicalChoice::stopped(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "snap-pizzicato")))
+    if ((in.is("snap-pizzicato")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::snapPizzicato(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fret")))
+    if ((in.is("fret")))
     {
-        Fret value = parseFret(cursor, context);
-        cursor = nextElement(cursor);
+        Fret value = parseFret(in, context);
+        in.next();
         return TechnicalChoice::fret(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "string")))
+    if ((in.is("string")))
     {
-        String value = parseString(cursor, context);
-        cursor = nextElement(cursor);
+        String value = parseString(in, context);
+        in.next();
         return TechnicalChoice::string(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "hammer-on")))
+    if ((in.is("hammer-on")))
     {
-        HammerOnPullOff value = parseHammerOnPullOff(cursor, context);
-        cursor = nextElement(cursor);
+        HammerOnPullOff value = parseHammerOnPullOff(in, context);
+        in.next();
         return TechnicalChoice::hammerOn(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pull-off")))
+    if ((in.is("pull-off")))
     {
-        HammerOnPullOff value = parseHammerOnPullOff(cursor, context);
-        cursor = nextElement(cursor);
+        HammerOnPullOff value = parseHammerOnPullOff(in, context);
+        in.next();
         return TechnicalChoice::pullOff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "bend")))
+    if ((in.is("bend")))
     {
-        Bend value = parseBend(cursor, context);
-        cursor = nextElement(cursor);
+        Bend value = parseBend(in, context);
+        in.next();
         return TechnicalChoice::bend(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "tap")))
+    if ((in.is("tap")))
     {
-        Tap value = parseTap(cursor, context);
-        cursor = nextElement(cursor);
+        Tap value = parseTap(in, context);
+        in.next();
         return TechnicalChoice::tap(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "heel")))
+    if ((in.is("heel")))
     {
-        HeelToe value = parseHeelToe(cursor, context);
-        cursor = nextElement(cursor);
+        HeelToe value = parseHeelToe(in, context);
+        in.next();
         return TechnicalChoice::heel(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "toe")))
+    if ((in.is("toe")))
     {
-        HeelToe value = parseHeelToe(cursor, context);
-        cursor = nextElement(cursor);
+        HeelToe value = parseHeelToe(in, context);
+        in.next();
         return TechnicalChoice::toe(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fingernails")))
+    if ((in.is("fingernails")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::fingernails(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "hole")))
+    if ((in.is("hole")))
     {
-        Hole value = parseHole(cursor, context);
-        cursor = nextElement(cursor);
+        Hole value = parseHole(in, context);
+        in.next();
         return TechnicalChoice::hole(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "arrow")))
+    if ((in.is("arrow")))
     {
-        Arrow value = parseArrow(cursor, context);
-        cursor = nextElement(cursor);
+        Arrow value = parseArrow(in, context);
+        in.next();
         return TechnicalChoice::arrow(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "handbell")))
+    if ((in.is("handbell")))
     {
-        Handbell value = parseHandbell(cursor, context);
-        cursor = nextElement(cursor);
+        Handbell value = parseHandbell(in, context);
+        in.next();
         return TechnicalChoice::handbell(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "brass-bend")))
+    if ((in.is("brass-bend")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::brassBend(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "flip")))
+    if ((in.is("flip")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::flip(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "smear")))
+    if ((in.is("smear")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::smear(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "open")))
+    if ((in.is("open")))
     {
-        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(in, context);
+        in.next();
         return TechnicalChoice::open(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "half-muted")))
+    if ((in.is("half-muted")))
     {
-        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacementSmufl value = parseEmptyPlacementSmufl(in, context);
+        in.next();
         return TechnicalChoice::halfMuted(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "harmon-mute")))
+    if ((in.is("harmon-mute")))
     {
-        HarmonMute value = parseHarmonMute(cursor, context);
-        cursor = nextElement(cursor);
+        HarmonMute value = parseHarmonMute(in, context);
+        in.next();
         return TechnicalChoice::harmonMute(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "golpe")))
+    if ((in.is("golpe")))
     {
-        EmptyPlacement value = parseEmptyPlacement(cursor, context);
-        cursor = nextElement(cursor);
+        EmptyPlacement value = parseEmptyPlacement(in, context);
+        in.next();
         return TechnicalChoice::golpe(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-technical")))
+    if ((in.is("other-technical")))
     {
-        OtherPlacementText value = parseOtherPlacementText(cursor, context);
-        cursor = nextElement(cursor);
+        OtherPlacementText value = parseOtherPlacementText(in, context);
+        in.next();
         return TechnicalChoice::otherTechnical(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "up-bow");
+    throwMissingElement(in, "up-bow");
 }
 
 void serializeTechnicalChoice(const TechnicalChoice &v, Emitter &out)

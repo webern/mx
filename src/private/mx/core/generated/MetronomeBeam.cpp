@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeBeam.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void MetronomeBeam::setValue(BeamValue value)
     m_value = std::move(value);
 }
 
-MetronomeBeam parseMetronomeBeam(mx::xml::Node el, const ParseContext &context)
+MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
 {
     MetronomeBeam out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetronomeBeamContent(out, el, context);
+    parseMetronomeBeamContent(out, in, context);
     return out;
 }
 
-void parseMetronomeBeamContent(MetronomeBeam &out, mx::xml::Node el, const ParseContext &context)
+void parseMetronomeBeamContent(MetronomeBeam &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<BeamValue>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)

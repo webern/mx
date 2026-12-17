@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TimeSignatureGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,26 @@ void TimeSignatureGroup::setBeatType(std::string value)
     m_beatType = std::move(value);
 }
 
-TimeSignatureGroup parseTimeSignatureGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &context)
 {
     TimeSignatureGroup out;
-    if (cursorIs(cursor, "beats"))
+    if (in.is("beats"))
     {
-        out.setBeats(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setBeats(std::string{in.text()});
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "beats");
+        throwMissingOrMisplaced(in, "beats");
     }
-    if (cursorIs(cursor, "beat-type"))
+    if (in.is("beat-type"))
     {
-        out.setBeatType(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setBeatType(std::string{in.text()});
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "beat-type");
+        throwMissingOrMisplaced(in, "beat-type");
     }
     return out;
 }

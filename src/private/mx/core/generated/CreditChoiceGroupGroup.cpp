@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/CreditChoiceGroupGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,26 +53,26 @@ void CreditChoiceGroupGroup::setChoice(CreditChoiceGroupGroupChoice value)
     m_choice = std::move(value);
 }
 
-CreditChoiceGroupGroup parseCreditChoiceGroupGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContext &context)
 {
     CreditChoiceGroupGroup out;
-    while (cursorIs(cursor, "link"))
+    while (in.is("link"))
     {
-        out.addLink(parseLink(cursor, context));
-        cursor = nextElement(cursor);
+        out.addLink(parseLink(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "bookmark"))
+    while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(cursor, context));
-        cursor = nextElement(cursor);
+        out.addBookmark(parseBookmark(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "credit-words") || cursorIs(cursor, "credit-symbol")))
+    if ((in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoiceGroupGroupChoice(el, cursor, context));
+        out.setChoice(parseCreditChoiceGroupGroupChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "credit-words");
+        throwMissingElement(in, "credit-words");
     }
     return out;
 }

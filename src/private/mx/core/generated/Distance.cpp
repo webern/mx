@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Distance.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,42 +33,43 @@ void Distance::setValue(Tenths value)
     m_value = std::move(value);
 }
 
-Distance parseDistance(mx::xml::Node el, const ParseContext &context)
+Distance parseDistance(Cursor &in, const ParseContext &context)
 {
     Distance out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<DistanceType>(a.value(), context, el, "type"));
+            out.setType(parseValue<DistanceType>(a.value, context, in, "type"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseDistanceContent(out, el, context);
+    parseDistanceContent(out, in, context);
     return out;
 }
 
-void parseDistanceContent(Distance &out, mx::xml::Node el, const ParseContext &context)
+void parseDistanceContent(Distance &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<Tenths>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<Tenths>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDistance(const Distance &v, Emitter &out, const char *tag)

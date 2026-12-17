@@ -9,14 +9,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,9 @@ class TimeSignatureGroup final
     std::string m_beatType{};
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-TimeSignatureGroup parseTimeSignatureGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &context);
 
 void serializeTimeSignatureGroup(const TimeSignatureGroup &v, Emitter &out);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Bracket.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -188,97 +189,98 @@ void Bracket::setID(std::optional<Token> value)
     m_attributes.set(BracketAttr::id, std::move(value));
 }
 
-Bracket parseBracket(mx::xml::Node el, const ParseContext &context)
+Bracket parseBracket(Cursor &in, const ParseContext &context)
 {
     Bracket out;
     bool seen_type = false;
     bool seen_lineEnd = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
         }
-        else if (aname == "line-end")
+        else if (a.name == "line-end")
         {
             seen_lineEnd = true;
-            out.setLineEnd(parseValue<LineEnd>(a.value(), context, el, "line-end"));
+            out.setLineEnd(parseValue<LineEnd>(a.value, context, in, "line-end"));
         }
-        else if (aname == "end-length")
+        else if (a.name == "end-length")
         {
-            out.setEndLength(parseValue<Tenths>(a.value(), context, el, "end-length"));
+            out.setEndLength(parseValue<Tenths>(a.value, context, in, "end-length"));
         }
-        else if (aname == "line-type")
+        else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value(), context, el, "line-type"));
+            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
         }
-        else if (aname == "dash-length")
+        else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value(), context, el, "dash-length"));
+            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
-        else if (aname == "space-length")
+        else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value(), context, el, "space-length"));
+            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
     if (!seen_lineEnd)
     {
-        throwMissingAttribute(el, "line-end");
+        throwMissingAttribute(in, "line-end");
     }
-    parseBracketContent(out, el, context);
+    parseBracketContent(out, in, context);
     return out;
 }
 
-void parseBracketContent(Bracket &out, mx::xml::Node el, const ParseContext &context)
+void parseBracketContent(Bracket &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeBracket(const Bracket &v, Emitter &out, const char *tag)

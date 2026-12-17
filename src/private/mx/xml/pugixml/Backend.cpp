@@ -4,6 +4,10 @@
 
 #include "mx/xml/pugixml/Backend.h"
 
+// Nothing else in the library includes the handles. They are included here so
+// that they are compiled and the adapter is checked against XmlBackend.
+#include "mx/xml/Xml.h"
+
 #include <istream>
 
 namespace mx::xml

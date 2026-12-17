@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceNormalNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,25 +43,24 @@ void GraceNormalNoteGroup::clearTie() noexcept
     m_tie.clear();
 }
 
-GraceNormalNoteGroup parseGraceNormalNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
     GraceNormalNoteGroup out;
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(el, cursor, context));
+        out.setFullNote(parseFullNoteGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "chord");
+        throwMissingElement(in, "chord");
     }
-    while (cursorIs(cursor, "tie"))
+    while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(cursor, context)))
+        if (!out.addTie(parseTie(in, context)))
         {
-            throwTooManyElements(cursor);
+            throwTooManyElements(in);
         }
-        cursor = nextElement(cursor);
+        in.next();
     }
     return out;
 }

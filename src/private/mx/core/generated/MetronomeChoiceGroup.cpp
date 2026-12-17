@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoiceGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -47,29 +48,29 @@ void MetronomeChoiceGroup::setChoice(MetronomeChoiceGroupChoice value)
     m_choice = std::move(value);
 }
 
-MetronomeChoiceGroup parseMetronomeChoiceGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &context)
 {
     MetronomeChoiceGroup out;
-    if (cursor && (cursorIs(cursor, "beat-unit")))
+    if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(el, cursor, context));
+        out.setBeatUnit(parseBeatUnitGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "beat-unit");
+        throwMissingElement(in, "beat-unit");
     }
-    while (cursorIs(cursor, "beat-unit-tied"))
+    while (in.is("beat-unit-tied"))
     {
-        out.addBeatUnitTied(parseBeatUnitTied(cursor, context));
-        cursor = nextElement(cursor);
+        out.addBeatUnitTied(parseBeatUnitTied(in, context));
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "per-minute") || cursorIs(cursor, "beat-unit")))
+    if ((in.is("per-minute") || in.is("beat-unit")))
     {
-        out.setChoice(parseMetronomeChoiceGroupChoice(el, cursor, context));
+        out.setChoice(parseMetronomeChoiceGroupChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "per-minute");
+        throwMissingElement(in, "per-minute");
     }
     return out;
 }

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MusicDataChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -87,97 +88,97 @@ MusicDataChoice MusicDataChoice::bookmark(Bookmark value)
     return MusicDataChoice{Storage{std::in_place_index<13>, std::move(value)}};
 }
 
-MusicDataChoice parseMusicDataChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+MusicDataChoice parseMusicDataChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "note")))
+    if ((in.is("note")))
     {
-        Note value = parseNote(cursor, context);
-        cursor = nextElement(cursor);
+        Note value = parseNote(in, context);
+        in.next();
         return MusicDataChoice::note(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "backup")))
+    if ((in.is("backup")))
     {
-        Backup value = parseBackup(cursor, context);
-        cursor = nextElement(cursor);
+        Backup value = parseBackup(in, context);
+        in.next();
         return MusicDataChoice::backup(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "forward")))
+    if ((in.is("forward")))
     {
-        Forward value = parseForward(cursor, context);
-        cursor = nextElement(cursor);
+        Forward value = parseForward(in, context);
+        in.next();
         return MusicDataChoice::forward(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "direction")))
+    if ((in.is("direction")))
     {
-        Direction value = parseDirection(cursor, context);
-        cursor = nextElement(cursor);
+        Direction value = parseDirection(in, context);
+        in.next();
         return MusicDataChoice::direction(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "attributes")))
+    if ((in.is("attributes")))
     {
-        Attributes value = parseAttributes(cursor, context);
-        cursor = nextElement(cursor);
+        Attributes value = parseAttributes(in, context);
+        in.next();
         return MusicDataChoice::attributes(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "harmony")))
+    if ((in.is("harmony")))
     {
-        Harmony value = parseHarmony(cursor, context);
-        cursor = nextElement(cursor);
+        Harmony value = parseHarmony(in, context);
+        in.next();
         return MusicDataChoice::harmony(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "figured-bass")))
+    if ((in.is("figured-bass")))
     {
-        FiguredBass value = parseFiguredBass(cursor, context);
-        cursor = nextElement(cursor);
+        FiguredBass value = parseFiguredBass(in, context);
+        in.next();
         return MusicDataChoice::figuredBass(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "print")))
+    if ((in.is("print")))
     {
-        Print value = parsePrint(cursor, context);
-        cursor = nextElement(cursor);
+        Print value = parsePrint(in, context);
+        in.next();
         return MusicDataChoice::print(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sound")))
+    if ((in.is("sound")))
     {
-        Sound value = parseSound(cursor, context);
-        cursor = nextElement(cursor);
+        Sound value = parseSound(in, context);
+        in.next();
         return MusicDataChoice::sound(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "listening")))
+    if ((in.is("listening")))
     {
-        Listening value = parseListening(cursor, context);
-        cursor = nextElement(cursor);
+        Listening value = parseListening(in, context);
+        in.next();
         return MusicDataChoice::listening(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "barline")))
+    if ((in.is("barline")))
     {
-        Barline value = parseBarline(cursor, context);
-        cursor = nextElement(cursor);
+        Barline value = parseBarline(in, context);
+        in.next();
         return MusicDataChoice::barline(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "grouping")))
+    if ((in.is("grouping")))
     {
-        Grouping value = parseGrouping(cursor, context);
-        cursor = nextElement(cursor);
+        Grouping value = parseGrouping(in, context);
+        in.next();
         return MusicDataChoice::grouping(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "link")))
+    if ((in.is("link")))
     {
-        Link value = parseLink(cursor, context);
-        cursor = nextElement(cursor);
+        Link value = parseLink(in, context);
+        in.next();
         return MusicDataChoice::link(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "bookmark")))
+    if ((in.is("bookmark")))
     {
-        Bookmark value = parseBookmark(cursor, context);
-        cursor = nextElement(cursor);
+        Bookmark value = parseBookmark(in, context);
+        in.next();
         return MusicDataChoice::bookmark(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "note");
+    throwMissingElement(in, "note");
 }
 
 void serializeMusicDataChoice(const MusicDataChoice &v, Emitter &out)

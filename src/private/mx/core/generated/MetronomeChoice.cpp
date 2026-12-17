@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,21 +28,21 @@ MetronomeChoice MetronomeChoice::group2(MetronomeChoiceGroup2 value)
     return MetronomeChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-MetronomeChoice parseMetronomeChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+MetronomeChoice parseMetronomeChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "beat-unit")))
+    if ((in.is("beat-unit")))
     {
-        return MetronomeChoice::group(parseMetronomeChoiceGroup(el, cursor, context));
+        return MetronomeChoice::group(parseMetronomeChoiceGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "metronome-arrows") || cursorIs(cursor, "metronome-note")))
+    if ((in.is("metronome-arrows") || in.is("metronome-note")))
     {
-        return MetronomeChoice::group2(parseMetronomeChoiceGroup2(el, cursor, context));
+        return MetronomeChoice::group2(parseMetronomeChoiceGroup2(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "beat-unit");
+    throwMissingElement(in, "beat-unit");
 }
 
 void serializeMetronomeChoice(const MetronomeChoice &v, Emitter &out)

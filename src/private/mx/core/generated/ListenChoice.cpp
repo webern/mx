@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ListenChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,31 +33,31 @@ ListenChoice ListenChoice::otherListen(OtherListening value)
     return ListenChoice{Storage{std::in_place_index<2>, std::move(value)}};
 }
 
-ListenChoice parseListenChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ListenChoice parseListenChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "assess")))
+    if ((in.is("assess")))
     {
-        Assess value = parseAssess(cursor, context);
-        cursor = nextElement(cursor);
+        Assess value = parseAssess(in, context);
+        in.next();
         return ListenChoice::assess(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "wait")))
+    if ((in.is("wait")))
     {
-        Wait value = parseWait(cursor, context);
-        cursor = nextElement(cursor);
+        Wait value = parseWait(in, context);
+        in.next();
         return ListenChoice::wait(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-listen")))
+    if ((in.is("other-listen")))
     {
-        OtherListening value = parseOtherListening(cursor, context);
-        cursor = nextElement(cursor);
+        OtherListening value = parseOtherListening(in, context);
+        in.next();
         return ListenChoice::otherListen(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "assess");
+    throwMissingElement(in, "assess");
 }
 
 void serializeListenChoice(const ListenChoice &v, Emitter &out)

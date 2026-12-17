@@ -6,8 +6,10 @@
 
 #pragma once
 
+#include <cstddef>
 #include <exception>
 #include <string>
+#include <utility>
 
 namespace mx::core
 {
@@ -24,6 +26,12 @@ enum class ErrorCode
     tooManyElements,
     invalidDocument,
     unsupportedVersion,
+
+    /// The file or stream could not be read.
+    unreadableInput,
+
+    /// The input is not well-formed XML.
+    malformedXml,
 };
 
 struct Error
@@ -31,6 +39,11 @@ struct Error
     ErrorCode code;
     std::string path; // e.g. /score-partwise/part[1]/measure[3]/note[2]
     std::string message;
+
+    /// For unreadableInput and malformedXml, how many bytes into the input the
+    /// problem is, counted after the input is converted to UTF-8. -1 for every
+    /// other error, which has a path instead.
+    std::ptrdiff_t offset = -1;
 };
 
 /// Internal: generated per-type parse functions throw this; the document

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DirectionType.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,64 +33,57 @@ void DirectionType::setChoice(DirectionTypeChoice value)
     m_choice = std::move(value);
 }
 
-DirectionType parseDirectionType(mx::xml::Node el, const ParseContext &context)
+DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
 {
     DirectionType out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseDirectionTypeContent(out, el, context);
+    parseDirectionTypeContent(out, in, context);
     return out;
 }
 
-void parseDirectionTypeContent(DirectionType &out, mx::xml::Node el, const ParseContext &context)
+void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "rehearsal") || cursorIs(cursor, "segno") || cursorIs(cursor, "coda") ||
-                   cursorIs(cursor, "words") || cursorIs(cursor, "symbol") || cursorIs(cursor, "wedge") ||
-                   cursorIs(cursor, "dynamics") || cursorIs(cursor, "dashes") || cursorIs(cursor, "bracket") ||
-                   cursorIs(cursor, "pedal") || cursorIs(cursor, "metronome") || cursorIs(cursor, "octave-shift") ||
-                   cursorIs(cursor, "harp-pedals") || cursorIs(cursor, "damp") || cursorIs(cursor, "damp-all") ||
-                   cursorIs(cursor, "eyeglasses") || cursorIs(cursor, "string-mute") ||
-                   cursorIs(cursor, "scordatura") || cursorIs(cursor, "image") || cursorIs(cursor, "principal-voice") ||
-                   cursorIs(cursor, "percussion") || cursorIs(cursor, "accordion-registration") ||
-                   cursorIs(cursor, "staff-divide") || cursorIs(cursor, "other-direction")))
+    in.descend();
+    if ((in.is("rehearsal") || in.is("segno") || in.is("coda") || in.is("words") || in.is("symbol") || in.is("wedge") ||
+         in.is("dynamics") || in.is("dashes") || in.is("bracket") || in.is("pedal") || in.is("metronome") ||
+         in.is("octave-shift") || in.is("harp-pedals") || in.is("damp") || in.is("damp-all") || in.is("eyeglasses") ||
+         in.is("string-mute") || in.is("scordatura") || in.is("image") || in.is("principal-voice") ||
+         in.is("percussion") || in.is("accordion-registration") || in.is("staff-divide") || in.is("other-direction")))
     {
-        out.setChoice(parseDirectionTypeChoice(el, cursor, context));
+        out.setChoice(parseDirectionTypeChoice(in, context));
     }
     else
     {
-        throwMissingElement(el, "rehearsal");
+        throwMissingElement(in, "rehearsal");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "rehearsal") || cursorIs(cursor, "segno") || cursorIs(cursor, "coda") ||
-            cursorIs(cursor, "words") || cursorIs(cursor, "symbol") || cursorIs(cursor, "wedge") ||
-            cursorIs(cursor, "dynamics") || cursorIs(cursor, "dashes") || cursorIs(cursor, "bracket") ||
-            cursorIs(cursor, "pedal") || cursorIs(cursor, "metronome") || cursorIs(cursor, "octave-shift") ||
-            cursorIs(cursor, "harp-pedals") || cursorIs(cursor, "damp") || cursorIs(cursor, "damp-all") ||
-            cursorIs(cursor, "eyeglasses") || cursorIs(cursor, "string-mute") || cursorIs(cursor, "scordatura") ||
-            cursorIs(cursor, "image") || cursorIs(cursor, "principal-voice") || cursorIs(cursor, "percussion") ||
-            cursorIs(cursor, "accordion-registration") || cursorIs(cursor, "staff-divide") ||
-            cursorIs(cursor, "other-direction"))
+        if (in.is("rehearsal") || in.is("segno") || in.is("coda") || in.is("words") || in.is("symbol") ||
+            in.is("wedge") || in.is("dynamics") || in.is("dashes") || in.is("bracket") || in.is("pedal") ||
+            in.is("metronome") || in.is("octave-shift") || in.is("harp-pedals") || in.is("damp") || in.is("damp-all") ||
+            in.is("eyeglasses") || in.is("string-mute") || in.is("scordatura") || in.is("image") ||
+            in.is("principal-voice") || in.is("percussion") || in.is("accordion-registration") ||
+            in.is("staff-divide") || in.is("other-direction"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag)

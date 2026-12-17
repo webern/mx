@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/TraditionalKeyGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -42,27 +43,27 @@ void TraditionalKeyGroup::setMode(std::optional<Mode> value)
     m_mode = std::move(value);
 }
 
-TraditionalKeyGroup parseTraditionalKeyGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
     TraditionalKeyGroup out;
-    if (cursorIs(cursor, "cancel"))
+    if (in.is("cancel"))
     {
-        out.setCancel(parseCancel(cursor, context));
-        cursor = nextElement(cursor);
+        out.setCancel(parseCancel(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "fifths"))
+    if (in.is("fifths"))
     {
-        out.setFifths(parseValue<Fifths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "fifths");
+        throwMissingOrMisplaced(in, "fifths");
     }
-    if (cursorIs(cursor, "mode"))
+    if (in.is("mode"))
     {
-        out.setMode(parseValue<Mode>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMode(parseValue<Mode>(in.text(), context, in, nullptr));
+        in.next();
     }
     return out;
 }

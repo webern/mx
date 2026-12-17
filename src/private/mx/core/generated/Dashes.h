@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -59,9 +55,12 @@ class Dashes final
     StartStopContinue m_type{};
 };
 
-Dashes parseDashes(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Dashes parseDashes(Cursor &in, const ParseContext &context);
 
-void parseDashesContent(Dashes &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseDashesContent(Dashes &out, Cursor &in, const ParseContext &context);
 
 void serializeDashes(const Dashes &v, Emitter &out, const char *tag);
 

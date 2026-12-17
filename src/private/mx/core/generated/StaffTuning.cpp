@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffTuning.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,54 +33,54 @@ void StaffTuning::setTuning(TuningGroup value)
     m_tuning = std::move(value);
 }
 
-StaffTuning parseStaffTuning(mx::xml::Node el, const ParseContext &context)
+StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
 {
     StaffTuning out;
     bool seen_line = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "line")
+        if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value(), context, el, "line"));
+            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_line)
     {
-        throwMissingAttribute(el, "line");
+        throwMissingAttribute(in, "line");
     }
-    parseStaffTuningContent(out, el, context);
+    parseStaffTuningContent(out, in, context);
     return out;
 }
 
-void parseStaffTuningContent(StaffTuning &out, mx::xml::Node el, const ParseContext &context)
+void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "tuning-step")))
+    in.descend();
+    if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(el, cursor, context));
+        out.setTuning(parseTuningGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "tuning-step");
+        throwMissingElement(in, "tuning-step");
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "tuning-step") || cursorIs(cursor, "tuning-alter") || cursorIs(cursor, "tuning-octave"))
+        if (in.is("tuning-step") || in.is("tuning-alter") || in.is("tuning-octave"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag)

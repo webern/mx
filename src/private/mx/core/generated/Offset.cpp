@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Offset.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Offset::setValue(Divisions value)
     m_value = std::move(value);
 }
 
-Offset parseOffset(mx::xml::Node el, const ParseContext &context)
+Offset parseOffset(Cursor &in, const ParseContext &context)
 {
     Offset out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "sound")
+        if (a.name == "sound")
         {
-            out.setSound(parseValue<YesNo>(a.value(), context, el, "sound"));
+            out.setSound(parseValue<YesNo>(a.value, context, in, "sound"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseOffsetContent(out, el, context);
+    parseOffsetContent(out, in, context);
     return out;
 }
 
-void parseOffsetContent(Offset &out, mx::xml::Node el, const ParseContext &context)
+void parseOffsetContent(Offset &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<Divisions>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<Divisions>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeOffset(const Offset &v, Emitter &out, const char *tag)

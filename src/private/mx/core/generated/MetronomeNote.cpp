@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeNote.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -72,64 +73,63 @@ void MetronomeNote::setMetronomeTuplet(BoxedOptional<MetronomeTuplet> value)
     m_metronomeTuplet = std::move(value);
 }
 
-MetronomeNote parseMetronomeNote(mx::xml::Node el, const ParseContext &context)
+MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
 {
     MetronomeNote out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseMetronomeNoteContent(out, el, context);
+    parseMetronomeNoteContent(out, in, context);
     return out;
 }
 
-void parseMetronomeNoteContent(MetronomeNote &out, mx::xml::Node el, const ParseContext &context)
+void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "metronome-type"))
+    in.descend();
+    if (in.is("metronome-type"))
     {
-        out.setMetronomeType(parseValue<NoteTypeValue>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setMetronomeType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "metronome-type");
+        throwMissingOrMisplaced(in, "metronome-type");
     }
-    while (cursorIs(cursor, "metronome-dot"))
+    while (in.is("metronome-dot"))
     {
-        out.addMetronomeDot(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMetronomeDot(parseEmpty(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "metronome-beam"))
+    while (in.is("metronome-beam"))
     {
-        out.addMetronomeBeam(parseMetronomeBeam(cursor, context));
-        cursor = nextElement(cursor);
+        out.addMetronomeBeam(parseMetronomeBeam(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "metronome-tied"))
+    if (in.is("metronome-tied"))
     {
-        out.setMetronomeTied(parseMetronomeTied(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMetronomeTied(parseMetronomeTied(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "metronome-tuplet"))
+    if (in.is("metronome-tuplet"))
     {
-        out.setMetronomeTuplet(parseMetronomeTuplet(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMetronomeTuplet(parseMetronomeTuplet(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "metronome-type") || cursorIs(cursor, "metronome-dot") ||
-            cursorIs(cursor, "metronome-beam") || cursorIs(cursor, "metronome-tied") ||
-            cursorIs(cursor, "metronome-tuplet"))
+        if (in.is("metronome-type") || in.is("metronome-dot") || in.is("metronome-beam") || in.is("metronome-tied") ||
+            in.is("metronome-tuplet"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag)

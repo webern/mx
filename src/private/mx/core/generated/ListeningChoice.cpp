@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ListeningChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,25 +28,25 @@ ListeningChoice ListeningChoice::otherListening(OtherListening value)
     return ListeningChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-ListeningChoice parseListeningChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ListeningChoice parseListeningChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "sync")))
+    if ((in.is("sync")))
     {
-        Sync value = parseSync(cursor, context);
-        cursor = nextElement(cursor);
+        Sync value = parseSync(in, context);
+        in.next();
         return ListeningChoice::sync(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-listening")))
+    if ((in.is("other-listening")))
     {
-        OtherListening value = parseOtherListening(cursor, context);
-        cursor = nextElement(cursor);
+        OtherListening value = parseOtherListening(in, context);
+        in.next();
         return ListeningChoice::otherListening(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "sync");
+    throwMissingElement(in, "sync");
 }
 
 void serializeListeningChoice(const ListeningChoice &v, Emitter &out)

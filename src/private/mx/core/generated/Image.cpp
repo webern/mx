@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Image.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -162,89 +163,90 @@ void Image::setID(std::optional<Token> value)
     m_attributes.set(ImageAttr::id, std::move(value));
 }
 
-Image parseImage(mx::xml::Node el, const ParseContext &context)
+Image parseImage(Cursor &in, const ParseContext &context)
 {
     Image out;
     bool seen_source = false;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "source")
+        if (a.name == "source")
         {
             seen_source = true;
-            out.setSource(std::string{a.value()});
+            out.setSource(std::string{a.value});
         }
-        else if (aname == "type")
+        else if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value()});
+            out.setType(std::string{a.value});
         }
-        else if (aname == "height")
+        else if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value(), context, el, "height"));
+            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
         }
-        else if (aname == "width")
+        else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value(), context, el, "width"));
+            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_source)
     {
-        throwMissingAttribute(el, "source");
+        throwMissingAttribute(in, "source");
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseImageContent(out, el, context);
+    parseImageContent(out, in, context);
     return out;
 }
 
-void parseImageContent(Image &out, mx::xml::Node el, const ParseContext &context)
+void parseImageContent(Image &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeImage(const Image &v, Emitter &out, const char *tag)

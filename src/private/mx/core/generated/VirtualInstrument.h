@@ -9,14 +9,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -38,9 +34,12 @@ class VirtualInstrument final
     std::optional<std::string> m_virtualName;
 };
 
-VirtualInstrument parseVirtualInstrument(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context);
 
-void parseVirtualInstrumentContent(VirtualInstrument &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const ParseContext &context);
 
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag);
 

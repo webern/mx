@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ArrowChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,23 +28,23 @@ ArrowChoice ArrowChoice::circularArrow(CircularArrow value)
     return ArrowChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-ArrowChoice parseArrowChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+ArrowChoice parseArrowChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "arrow-direction")))
+    if ((in.is("arrow-direction")))
     {
-        return ArrowChoice::group(parseArrowChoiceGroup(el, cursor, context));
+        return ArrowChoice::group(parseArrowChoiceGroup(in, context));
     }
-    if (cursor && (cursorIs(cursor, "circular-arrow")))
+    if ((in.is("circular-arrow")))
     {
-        CircularArrow value = parseValue<CircularArrow>(childText(cursor), context, cursor, nullptr);
-        cursor = nextElement(cursor);
+        CircularArrow value = parseValue<CircularArrow>(in.text(), context, in, nullptr);
+        in.next();
         return ArrowChoice::circularArrow(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "arrow-direction");
+    throwMissingElement(in, "arrow-direction");
 }
 
 void serializeArrowChoice(const ArrowChoice &v, Emitter &out)

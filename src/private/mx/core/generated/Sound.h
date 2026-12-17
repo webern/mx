@@ -22,14 +22,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -131,9 +127,12 @@ class Sound final
     std::optional<Offset> m_offset;
 };
 
-Sound parseSound(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Sound parseSound(Cursor &in, const ParseContext &context);
 
-void parseSoundContent(Sound &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context);
 
 void serializeSound(const Sound &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/HorizontalTurn.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -259,105 +260,106 @@ void HorizontalTurn::setLastBeat(std::optional<Percent> value)
     m_attributes.set(HorizontalTurnAttr::lastBeat, std::move(value));
 }
 
-HorizontalTurn parseHorizontalTurn(mx::xml::Node el, const ParseContext &context)
+HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context)
 {
     HorizontalTurn out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "slash")
+        if (a.name == "slash")
         {
-            out.setSlash(parseValue<YesNo>(a.value(), context, el, "slash"));
+            out.setSlash(parseValue<YesNo>(a.value, context, in, "slash"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
-        else if (aname == "start-note")
+        else if (a.name == "start-note")
         {
-            out.setStartNote(parseValue<StartNote>(a.value(), context, el, "start-note"));
+            out.setStartNote(parseValue<StartNote>(a.value, context, in, "start-note"));
         }
-        else if (aname == "trill-step")
+        else if (a.name == "trill-step")
         {
-            out.setTrillStep(parseValue<TrillStep>(a.value(), context, el, "trill-step"));
+            out.setTrillStep(parseValue<TrillStep>(a.value, context, in, "trill-step"));
         }
-        else if (aname == "two-note-turn")
+        else if (a.name == "two-note-turn")
         {
-            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value(), context, el, "two-note-turn"));
+            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
         }
-        else if (aname == "accelerate")
+        else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value(), context, el, "accelerate"));
+            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
-        else if (aname == "beats")
+        else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value(), context, el, "beats"));
+            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
-        else if (aname == "second-beat")
+        else if (a.name == "second-beat")
         {
-            out.setSecondBeat(parseValue<Percent>(a.value(), context, el, "second-beat"));
+            out.setSecondBeat(parseValue<Percent>(a.value, context, in, "second-beat"));
         }
-        else if (aname == "last-beat")
+        else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value(), context, el, "last-beat"));
+            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseHorizontalTurnContent(out, el, context);
+    parseHorizontalTurnContent(out, in, context);
     return out;
 }
 
-void parseHorizontalTurnContent(HorizontalTurn &out, mx::xml::Node el, const ParseContext &context)
+void parseHorizontalTurnContent(HorizontalTurn &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag)

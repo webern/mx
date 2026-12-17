@@ -9,14 +9,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -39,9 +35,12 @@ class Wait final
     std::optional<TimeOnly> m_timeOnly;
 };
 
-Wait parseWait(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Wait parseWait(Cursor &in, const ParseContext &context);
 
-void parseWaitContent(Wait &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseWaitContent(Wait &out, Cursor &in, const ParseContext &context);
 
 void serializeWait(const Wait &v, Emitter &out, const char *tag);
 

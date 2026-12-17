@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/AccordionRegistration.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -211,102 +212,101 @@ void AccordionRegistration::setAccordionLow(bool value) noexcept
     m_accordionLow = value;
 }
 
-AccordionRegistration parseAccordionRegistration(mx::xml::Node el, const ParseContext &context)
+AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext &context)
 {
     AccordionRegistration out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "halign")
+        else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value(), context, el, "halign"));
+            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
-        else if (aname == "valign")
+        else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value(), context, el, "valign"));
+            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccordionRegistrationContent(out, el, context);
+    parseAccordionRegistrationContent(out, in, context);
     return out;
 }
 
-void parseAccordionRegistrationContent(AccordionRegistration &out, mx::xml::Node el, const ParseContext &context)
+void parseAccordionRegistrationContent(AccordionRegistration &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "accordion-high"))
+    in.descend();
+    if (in.is("accordion-high"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setAccordionHigh(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursorIs(cursor, "accordion-middle"))
+    if (in.is("accordion-middle"))
     {
-        out.setAccordionMiddle(parseValue<AccordionMiddle>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setAccordionMiddle(parseValue<AccordionMiddle>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursorIs(cursor, "accordion-low"))
+    if (in.is("accordion-low"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setAccordionLow(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "accordion-high") || cursorIs(cursor, "accordion-middle") ||
-            cursorIs(cursor, "accordion-low"))
+        if (in.is("accordion-high") || in.is("accordion-middle") || in.is("accordion-low"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag)

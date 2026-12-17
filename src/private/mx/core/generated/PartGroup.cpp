@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -112,93 +113,92 @@ void PartGroup::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-PartGroup parsePartGroup(mx::xml::Node el, const ParseContext &context)
+PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
 {
     PartGroup out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(std::string{a.value()});
+            out.setNumber(std::string{a.value});
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parsePartGroupContent(out, el, context);
+    parsePartGroupContent(out, in, context);
     return out;
 }
 
-void parsePartGroupContent(PartGroup &out, mx::xml::Node el, const ParseContext &context)
+void parsePartGroupContent(PartGroup &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "group-name"))
+    in.descend();
+    if (in.is("group-name"))
     {
-        out.setGroupName(parseGroupName(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupName(parseGroupName(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-name-display"))
+    if (in.is("group-name-display"))
     {
-        out.setGroupNameDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupNameDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-abbreviation"))
+    if (in.is("group-abbreviation"))
     {
-        out.setGroupAbbreviation(parseGroupName(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupAbbreviation(parseGroupName(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-abbreviation-display"))
+    if (in.is("group-abbreviation-display"))
     {
-        out.setGroupAbbreviationDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupAbbreviationDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-symbol"))
+    if (in.is("group-symbol"))
     {
-        out.setGroupSymbol(parseGroupSymbol(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupSymbol(parseGroupSymbol(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-barline"))
+    if (in.is("group-barline"))
     {
-        out.setGroupBarline(parseGroupBarline(cursor, context));
-        cursor = nextElement(cursor);
+        out.setGroupBarline(parseGroupBarline(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "group-time"))
+    if (in.is("group-time"))
     {
-        parseEmpty(cursor, context);
+        parseEmpty(in, context);
         out.setGroupTime(true);
-        cursor = nextElement(cursor);
+        in.next();
     }
-    if (cursor && (cursorIs(cursor, "footnote") || cursorIs(cursor, "level")))
+    if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(el, cursor, context));
+        out.setEditorial(parseEditorialGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "group-name") || cursorIs(cursor, "group-name-display") ||
-            cursorIs(cursor, "group-abbreviation") || cursorIs(cursor, "group-abbreviation-display") ||
-            cursorIs(cursor, "group-symbol") || cursorIs(cursor, "group-barline") || cursorIs(cursor, "group-time") ||
-            cursorIs(cursor, "footnote") || cursorIs(cursor, "level"))
+        if (in.is("group-name") || in.is("group-name-display") || in.is("group-abbreviation") ||
+            in.is("group-abbreviation-display") || in.is("group-symbol") || in.is("group-barline") ||
+            in.is("group-time") || in.is("footnote") || in.is("level"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)

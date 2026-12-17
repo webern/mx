@@ -8,14 +8,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -34,7 +30,9 @@ class StrongAccent : public EmptyPlacement
     std::optional<UpDown> m_type;
 };
 
-StrongAccent parseStrongAccent(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+StrongAccent parseStrongAccent(Cursor &in, const ParseContext &context);
 
 void serializeStrongAccent(const StrongAccent &v, Emitter &out, const char *tag);
 

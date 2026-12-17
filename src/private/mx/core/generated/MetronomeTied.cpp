@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/MetronomeTied.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,43 +23,44 @@ void MetronomeTied::setType(StartStop value)
     m_type = std::move(value);
 }
 
-MetronomeTied parseMetronomeTied(mx::xml::Node el, const ParseContext &context)
+MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
 {
     MetronomeTied out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseMetronomeTiedContent(out, el, context);
+    parseMetronomeTiedContent(out, in, context);
     return out;
 }
 
-void parseMetronomeTiedContent(MetronomeTied &out, mx::xml::Node el, const ParseContext &context)
+void parseMetronomeTiedContent(MetronomeTied &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag)

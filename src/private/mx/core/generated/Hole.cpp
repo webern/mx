@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Hole.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -185,95 +186,95 @@ void Hole::setHoleShape(std::optional<std::string> value)
     m_holeShape = std::move(value);
 }
 
-Hole parseHole(mx::xml::Node el, const ParseContext &context)
+Hole parseHole(Cursor &in, const ParseContext &context)
 {
     Hole out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "default-x")
+        if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
-        else if (aname == "font-family")
+        else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value(), context, el, "font-family"));
+            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
-        else if (aname == "font-style")
+        else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value(), context, el, "font-style"));
+            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
-        else if (aname == "font-size")
+        else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value(), context, el, "font-size"));
+            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
         }
-        else if (aname == "font-weight")
+        else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value(), context, el, "font-weight"));
+            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
-        else if (aname == "color")
+        else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value(), context, el, "color"));
+            out.setColor(parseValue<Color>(a.value, context, in, "color"));
         }
-        else if (aname == "placement")
+        else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value(), context, el, "placement"));
+            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseHoleContent(out, el, context);
+    parseHoleContent(out, in, context);
     return out;
 }
 
-void parseHoleContent(Hole &out, mx::xml::Node el, const ParseContext &context)
+void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "hole-type"))
+    in.descend();
+    if (in.is("hole-type"))
     {
-        out.setHoleType(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setHoleType(std::string{in.text()});
+        in.next();
     }
-    if (cursorIs(cursor, "hole-closed"))
+    if (in.is("hole-closed"))
     {
-        out.setHoleClosed(parseHoleClosed(cursor, context));
-        cursor = nextElement(cursor);
+        out.setHoleClosed(parseHoleClosed(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "hole-closed");
+        throwMissingOrMisplaced(in, "hole-closed");
     }
-    if (cursorIs(cursor, "hole-shape"))
+    if (in.is("hole-shape"))
     {
-        out.setHoleShape(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.setHoleShape(std::string{in.text()});
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "hole-type") || cursorIs(cursor, "hole-closed") || cursorIs(cursor, "hole-shape"))
+        if (in.is("hole-type") || in.is("hole-closed") || in.is("hole-shape"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeHole(const Hole &v, Emitter &out, const char *tag)

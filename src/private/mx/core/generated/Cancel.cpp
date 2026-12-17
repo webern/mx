@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Cancel.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,36 +33,37 @@ void Cancel::setValue(Fifths value)
     m_value = std::move(value);
 }
 
-Cancel parseCancel(mx::xml::Node el, const ParseContext &context)
+Cancel parseCancel(Cursor &in, const ParseContext &context)
 {
     Cancel out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "location")
+        if (a.name == "location")
         {
-            out.setLocation(parseValue<CancelLocation>(a.value(), context, el, "location"));
+            out.setLocation(parseValue<CancelLocation>(a.value, context, in, "location"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseCancelContent(out, el, context);
+    parseCancelContent(out, in, context);
     return out;
 }
 
-void parseCancelContent(Cancel &out, mx::xml::Node el, const ParseContext &context)
+void parseCancelContent(Cancel &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(parseValue<Fifths>(childText(el), context, el, nullptr));
-    if (firstElement(el))
+    out.setValue(parseValue<Fifths>(in.text(), context, in, nullptr));
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag)

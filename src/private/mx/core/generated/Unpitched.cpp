@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Unpitched.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -22,37 +23,37 @@ void Unpitched::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value
     m_displayStepOctave = std::move(value);
 }
 
-Unpitched parseUnpitched(mx::xml::Node el, const ParseContext &context)
+Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
 {
     Unpitched out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseUnpitchedContent(out, el, context);
+    parseUnpitchedContent(out, in, context);
     return out;
 }
 
-void parseUnpitchedContent(Unpitched &out, mx::xml::Node el, const ParseContext &context)
+void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursor && (cursorIs(cursor, "display-step")))
+    in.descend();
+    if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(el, cursor, context));
+        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "display-step") || cursorIs(cursor, "display-octave"))
+        if (in.is("display-step") || in.is("display-octave"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)

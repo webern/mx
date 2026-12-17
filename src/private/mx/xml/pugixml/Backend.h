@@ -10,6 +10,7 @@
 
 #include "mx/xml/Concept.h"
 #include "mx/xml/pugixml/Pugixml.h"
+#include "mx/xml/pugixml/TreeReader.h"
 #include "mx/xml/pugixml/TreeWriter.h"
 #include "mx/xml/text/TextWriter.h"
 
@@ -151,6 +152,8 @@ struct Backend
 
     static ParseResult load(DocumentHandle &document, std::istream &in);
 };
+
+using Reader = TreeReader;
 
 /// Writing does not need pugixml, so a build uses mx's own writer unless it asks
 /// for the one that goes through pugixml. CMake defines this macro for

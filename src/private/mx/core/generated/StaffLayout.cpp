@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/StaffLayout.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,45 +33,45 @@ void StaffLayout::setStaffDistance(std::optional<Tenths> value)
     m_staffDistance = std::move(value);
 }
 
-StaffLayout parseStaffLayout(mx::xml::Node el, const ParseContext &context)
+StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
 {
     StaffLayout out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "number")
+        if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value(), context, el, "number"));
+            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffLayoutContent(out, el, context);
+    parseStaffLayoutContent(out, in, context);
     return out;
 }
 
-void parseStaffLayoutContent(StaffLayout &out, mx::xml::Node el, const ParseContext &context)
+void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "staff-distance"))
+    in.descend();
+    if (in.is("staff-distance"))
     {
-        out.setStaffDistance(parseValue<Tenths>(childText(cursor), context, cursor, nullptr));
-        cursor = nextElement(cursor);
+        out.setStaffDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "staff-distance"))
+        if (in.is("staff-distance"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)

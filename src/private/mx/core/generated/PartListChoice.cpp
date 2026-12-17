@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartListChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -27,25 +28,25 @@ PartListChoice PartListChoice::scorePart(ScorePart value)
     return PartListChoice{Storage{std::in_place_index<1>, std::move(value)}};
 }
 
-PartListChoice parsePartListChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+PartListChoice parsePartListChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "part-group")))
+    if ((in.is("part-group")))
     {
-        PartGroup value = parsePartGroup(cursor, context);
-        cursor = nextElement(cursor);
+        PartGroup value = parsePartGroup(in, context);
+        in.next();
         return PartListChoice::partGroup(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "score-part")))
+    if ((in.is("score-part")))
     {
-        ScorePart value = parseScorePart(cursor, context);
-        cursor = nextElement(cursor);
+        ScorePart value = parseScorePart(in, context);
+        in.next();
         return PartListChoice::scorePart(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "part-group");
+    throwMissingElement(in, "part-group");
 }
 
 void serializePartListChoice(const PartListChoice &v, Emitter &out)

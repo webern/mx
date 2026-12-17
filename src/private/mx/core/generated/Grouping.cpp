@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Grouping.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -89,63 +90,63 @@ void Grouping::setFeature(std::vector<Feature> value)
     m_feature = std::move(value);
 }
 
-Grouping parseGrouping(mx::xml::Node el, const ParseContext &context)
+Grouping parseGrouping(Cursor &in, const ParseContext &context)
 {
     Grouping out;
     bool seen_type = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "type")
+        if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopSingle>(a.value(), context, el, "type"));
+            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
-        else if (aname == "number")
+        else if (a.name == "number")
         {
-            out.setNumber(std::string{a.value()});
+            out.setNumber(std::string{a.value});
         }
-        else if (aname == "member-of")
+        else if (a.name == "member-of")
         {
-            out.setMemberOf(std::string{a.value()});
+            out.setMemberOf(std::string{a.value});
         }
-        else if (aname == "id")
+        else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_type)
     {
-        throwMissingAttribute(el, "type");
+        throwMissingAttribute(in, "type");
     }
-    parseGroupingContent(out, el, context);
+    parseGroupingContent(out, in, context);
     return out;
 }
 
-void parseGroupingContent(Grouping &out, mx::xml::Node el, const ParseContext &context)
+void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "feature"))
+    in.descend();
+    while (in.is("feature"))
     {
-        out.addFeature(parseFeature(cursor, context));
-        cursor = nextElement(cursor);
+        out.addFeature(parseFeature(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "feature"))
+        if (in.is("feature"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag)

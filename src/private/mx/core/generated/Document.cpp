@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Document.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
@@ -15,44 +16,77 @@
 namespace mx::core
 {
 
-Result<Document> parse(const mx::xml::Document &doc, const ParseContext &context)
+Result<Document> parseFile(const char *path, const ParseContext &context)
+{
+    Cursor in{context};
+    if (const mx::xml::ParseResult opened = in.openFile(path); !opened)
+    {
+        return readerError(opened);
+    }
+    return parse(in);
+}
+
+Result<Document> parseString(std::string_view text, const ParseContext &context)
+{
+    Cursor in{context};
+    if (const mx::xml::ParseResult opened = in.openString(text); !opened)
+    {
+        return readerError(opened);
+    }
+    return parse(in);
+}
+
+Result<Document> parseStream(std::istream &stream, const ParseContext &context)
+{
+    Cursor in{context};
+    if (const mx::xml::ParseResult opened = in.openStream(stream); !opened)
+    {
+        return readerError(opened);
+    }
+    return parse(in);
+}
+
+Result<Document> parse(Cursor &in)
 {
     try
     {
-        mx::xml::Node root = doc.documentElement();
-        if (!root)
+        if (!in.atElement())
         {
             return Error{ErrorCode::invalidDocument, "/", "document has no root element"};
         }
-        const std::string_view declared = root.attribute("version").value();
-        if (!declared.empty() && musicXmlVersionExceeds(declared, SupportedMusicXMLVersion))
+        const mx::xml::AttributeView *version = in.attribute("version");
+        if (version && !version->value.empty() && musicXmlVersionExceeds(version->value, SupportedMusicXMLVersion))
         {
-            return Error{ErrorCode::unsupportedVersion, nodePath(root),
-                         "document declares MusicXML " + std::string{declared} + "; this model supports up to " +
-                             std::string{SupportedMusicXMLVersion}};
+            Error error{ErrorCode::unsupportedVersion, in.path(),
+                        "document declares MusicXML " + std::string{version->value} + "; this model supports up to " +
+                            std::string{SupportedMusicXMLVersion}};
+            in.scanToEnd();
+            return error;
         }
         std::vector<RootExtraAttribute> extraAttributes;
-        for (mx::xml::Attribute a : root.attributes())
+        for (const mx::xml::AttributeView &a : in.attributes())
         {
-            if (isNonSchemaAttribute(a.name()))
+            if (isNonSchemaAttribute(a.name))
             {
-                extraAttributes.push_back(RootExtraAttribute{a.name(), a.value()});
+                extraAttributes.push_back(RootExtraAttribute{std::string{a.name}, std::string{a.value}});
             }
         }
-        const std::string_view tag = root.name();
         Document d;
-        if (tag == "score-partwise")
+        if (in.is("score-partwise"))
         {
-            d = Document{parseScorePartwise(root, context)};
+            d = Document{parseScorePartwise(in, in.context())};
         }
-        else if (tag == "score-timewise")
+        else if (in.is("score-timewise"))
         {
-            d = Document{parseScoreTimewise(root, context)};
+            d = Document{parseScoreTimewise(in, in.context())};
         }
         else
         {
-            return Error{ErrorCode::invalidDocument, "/", std::string{"unknown root element <"} + root.name() + ">"};
+            Error error{ErrorCode::invalidDocument, "/", "unknown root element <" + std::string{in.name()} + ">"};
+            in.scanToEnd();
+            return error;
         }
+        in.finish();
         d.setRootExtraAttributes(std::move(extraAttributes));
         return d;
     }

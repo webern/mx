@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/DynamicsChoice.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -152,175 +153,175 @@ DynamicsChoice DynamicsChoice::otherDynamics(OtherText value)
     return DynamicsChoice{Storage{std::in_place_index<26>, std::move(value)}};
 }
 
-DynamicsChoice parseDynamicsChoice(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+DynamicsChoice parseDynamicsChoice(Cursor &in, const ParseContext &context)
 {
-    if (cursor && (cursorIs(cursor, "p")))
+    if ((in.is("p")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::p(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pp")))
+    if ((in.is("pp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::pp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ppp")))
+    if ((in.is("ppp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::ppp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pppp")))
+    if ((in.is("pppp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::pppp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ppppp")))
+    if ((in.is("ppppp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::ppppp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pppppp")))
+    if ((in.is("pppppp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::pppppp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "f")))
+    if ((in.is("f")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::f(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ff")))
+    if ((in.is("ff")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::ff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fff")))
+    if ((in.is("fff")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::fff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ffff")))
+    if ((in.is("ffff")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::ffff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fffff")))
+    if ((in.is("fffff")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::fffff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "ffffff")))
+    if ((in.is("ffffff")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::ffffff(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "mp")))
+    if ((in.is("mp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::mp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "mf")))
+    if ((in.is("mf")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::mf(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sf")))
+    if ((in.is("sf")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sf(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sfp")))
+    if ((in.is("sfp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sfp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sfpp")))
+    if ((in.is("sfpp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sfpp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fp")))
+    if ((in.is("fp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::fp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "rf")))
+    if ((in.is("rf")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::rf(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "rfz")))
+    if ((in.is("rfz")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::rfz(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sfz")))
+    if ((in.is("sfz")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sfz(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sffz")))
+    if ((in.is("sffz")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sffz(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "fz")))
+    if ((in.is("fz")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::fz(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "n")))
+    if ((in.is("n")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::n(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "pf")))
+    if ((in.is("pf")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::pf(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "sfzp")))
+    if ((in.is("sfzp")))
     {
-        Empty value = parseEmpty(cursor, context);
-        cursor = nextElement(cursor);
+        Empty value = parseEmpty(in, context);
+        in.next();
         return DynamicsChoice::sfzp(std::move(value));
     }
-    if (cursor && (cursorIs(cursor, "other-dynamics")))
+    if ((in.is("other-dynamics")))
     {
-        OtherText value = parseOtherText(cursor, context);
-        cursor = nextElement(cursor);
+        OtherText value = parseOtherText(in, context);
+        in.next();
         return DynamicsChoice::otherDynamics(std::move(value));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
-    throwMissingElement(el, "p");
+    throwMissingElement(in, "p");
 }
 
 void serializeDynamicsChoice(const DynamicsChoice &v, Emitter &out)

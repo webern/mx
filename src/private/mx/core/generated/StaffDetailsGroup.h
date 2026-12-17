@@ -11,14 +11,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -40,9 +36,9 @@ class StaffDetailsGroup final
     std::vector<LineDetail> m_lineDetail;
 };
 
-/// Consumes matching siblings starting at `cursor` (which advances); `el`
-/// is the enclosing element, for error paths.
-StaffDetailsGroup parseStaffDetailsGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context);
+/// Consumes matching siblings. `in` starts on the first of them, and ends on
+/// the first sibling that does not belong to the group, or at the end.
+StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context);
 
 void serializeStaffDetailsGroup(const StaffDetailsGroup &v, Emitter &out);
 

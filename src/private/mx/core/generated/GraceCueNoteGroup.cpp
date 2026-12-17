@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/GraceCueNoteGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,26 +33,25 @@ void GraceCueNoteGroup::setFullNote(FullNoteGroup value)
     m_fullNote = std::move(value);
 }
 
-GraceCueNoteGroup parseGraceCueNoteGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context)
 {
     GraceCueNoteGroup out;
-    if (cursorIs(cursor, "cue"))
+    if (in.is("cue"))
     {
-        out.setCue(parseEmpty(cursor, context));
-        cursor = nextElement(cursor);
+        out.setCue(parseEmpty(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "cue");
+        throwMissingOrMisplaced(in, "cue");
     }
-    if (cursor && (cursorIs(cursor, "chord") || cursorIs(cursor, "pitch") || cursorIs(cursor, "unpitched") ||
-                   cursorIs(cursor, "rest")))
+    if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(el, cursor, context));
+        out.setFullNote(parseFullNoteGroup(in, context));
     }
     else
     {
-        throwMissingElement(el, "chord");
+        throwMissingElement(in, "chord");
     }
     return out;
 }

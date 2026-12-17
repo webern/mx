@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -63,9 +59,12 @@ class EmptyPlacementSmufl final
     AttributeSet<EmptyPlacementSmuflAttr, &attributeOpsEmptyPlacementSmufl> m_attributes;
 };
 
-EmptyPlacementSmufl parseEmptyPlacementSmufl(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+EmptyPlacementSmufl parseEmptyPlacementSmufl(Cursor &in, const ParseContext &context);
 
-void parseEmptyPlacementSmuflContent(EmptyPlacementSmufl &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseEmptyPlacementSmuflContent(EmptyPlacementSmufl &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyPlacementSmufl(const EmptyPlacementSmufl &v, Emitter &out, const char *tag);
 

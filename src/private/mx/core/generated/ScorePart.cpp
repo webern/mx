@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/ScorePart.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -147,103 +148,101 @@ void ScorePart::setMIDIGroup(std::vector<ScorePartMIDIGroup> value)
     m_midiGroup = std::move(value);
 }
 
-ScorePart parseScorePart(mx::xml::Node el, const ParseContext &context)
+ScorePart parseScorePart(Cursor &in, const ParseContext &context)
 {
     ScorePart out;
     bool seen_id = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "id")
+        if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value(), context, el, "id"));
+            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_id)
     {
-        throwMissingAttribute(el, "id");
+        throwMissingAttribute(in, "id");
     }
-    parseScorePartContent(out, el, context);
+    parseScorePartContent(out, in, context);
     return out;
 }
 
-void parseScorePartContent(ScorePart &out, mx::xml::Node el, const ParseContext &context)
+void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "identification"))
+    in.descend();
+    if (in.is("identification"))
     {
-        out.setIdentification(parseIdentification(cursor, context));
-        cursor = nextElement(cursor);
+        out.setIdentification(parseIdentification(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "part-link"))
+    while (in.is("part-link"))
     {
-        out.addPartLink(parsePartLink(cursor, context));
-        cursor = nextElement(cursor);
+        out.addPartLink(parsePartLink(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-name"))
+    if (in.is("part-name"))
     {
-        out.setPartName(parsePartName(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartName(parsePartName(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "part-name");
+        throwMissingOrMisplaced(in, "part-name");
     }
-    if (cursorIs(cursor, "part-name-display"))
+    if (in.is("part-name-display"))
     {
-        out.setPartNameDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartNameDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-abbreviation"))
+    if (in.is("part-abbreviation"))
     {
-        out.setPartAbbreviation(parsePartName(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartAbbreviation(parsePartName(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "part-abbreviation-display"))
+    if (in.is("part-abbreviation-display"))
     {
-        out.setPartAbbreviationDisplay(parseNameDisplay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPartAbbreviationDisplay(parseNameDisplay(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "group"))
+    while (in.is("group"))
     {
-        out.addGroup(std::string{childText(cursor)});
-        cursor = nextElement(cursor);
+        out.addGroup(std::string{in.text()});
+        in.next();
     }
-    while (cursorIs(cursor, "score-instrument"))
+    while (in.is("score-instrument"))
     {
-        out.addScoreInstrument(parseScoreInstrument(cursor, context));
-        cursor = nextElement(cursor);
+        out.addScoreInstrument(parseScoreInstrument(in, context));
+        in.next();
     }
-    while (cursorIs(cursor, "player"))
+    while (in.is("player"))
     {
-        out.addPlayer(parsePlayer(cursor, context));
-        cursor = nextElement(cursor);
+        out.addPlayer(parsePlayer(in, context));
+        in.next();
     }
-    while (cursor && (cursorIs(cursor, "midi-device") || cursorIs(cursor, "midi-instrument")))
+    while ((in.is("midi-device") || in.is("midi-instrument")))
     {
-        out.addMIDIGroup(parseScorePartMIDIGroup(el, cursor, context));
+        out.addMIDIGroup(parseScorePartMIDIGroup(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "identification") || cursorIs(cursor, "part-link") || cursorIs(cursor, "part-name") ||
-            cursorIs(cursor, "part-name-display") || cursorIs(cursor, "part-abbreviation") ||
-            cursorIs(cursor, "part-abbreviation-display") || cursorIs(cursor, "group") ||
-            cursorIs(cursor, "score-instrument") || cursorIs(cursor, "player") || cursorIs(cursor, "midi-device") ||
-            cursorIs(cursor, "midi-instrument"))
+        if (in.is("identification") || in.is("part-link") || in.is("part-name") || in.is("part-name-display") ||
+            in.is("part-abbreviation") || in.is("part-abbreviation-display") || in.is("group") ||
+            in.is("score-instrument") || in.is("player") || in.is("midi-device") || in.is("midi-instrument"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag)

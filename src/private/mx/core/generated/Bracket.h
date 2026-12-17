@@ -16,14 +16,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -71,9 +67,12 @@ class Bracket final
     LineEnd m_lineEnd{};
 };
 
-Bracket parseBracket(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Bracket parseBracket(Cursor &in, const ParseContext &context);
 
-void parseBracketContent(Bracket &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseBracketContent(Bracket &out, Cursor &in, const ParseContext &context);
 
 void serializeBracket(const Bracket &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/PartList.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,51 +53,51 @@ void PartList::setChoice(std::vector<PartListChoice> value)
     m_choice = std::move(value);
 }
 
-PartList parsePartList(mx::xml::Node el, const ParseContext &context)
+PartList parsePartList(Cursor &in, const ParseContext &context)
 {
     PartList out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parsePartListContent(out, el, context);
+    parsePartListContent(out, in, context);
     return out;
 }
 
-void parsePartListContent(PartList &out, mx::xml::Node el, const ParseContext &context)
+void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    while (cursorIs(cursor, "part-group"))
+    in.descend();
+    while (in.is("part-group"))
     {
-        out.addPartGroup(parsePartGroup(cursor, context));
-        cursor = nextElement(cursor);
+        out.addPartGroup(parsePartGroup(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "score-part"))
+    if (in.is("score-part"))
     {
-        out.setScorePart(parseScorePart(cursor, context));
-        cursor = nextElement(cursor);
+        out.setScorePart(parseScorePart(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "score-part");
+        throwMissingOrMisplaced(in, "score-part");
     }
-    while (cursor && (cursorIs(cursor, "part-group") || cursorIs(cursor, "score-part")))
+    while ((in.is("part-group") || in.is("score-part")))
     {
-        out.addChoice(parsePartListChoice(el, cursor, context));
+        out.addChoice(parsePartListChoice(in, context));
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "part-group") || cursorIs(cursor, "score-part"))
+        if (in.is("part-group") || in.is("score-part"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag)

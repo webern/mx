@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Link.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -191,91 +192,92 @@ void Link::setRelativeY(std::optional<Tenths> value)
     m_attributes.set(LinkAttr::relativeY, std::move(value));
 }
 
-Link parseLink(mx::xml::Node el, const ParseContext &context)
+Link parseLink(Cursor &in, const ParseContext &context)
 {
     Link out;
     bool seen_xlinkHref = false;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        if (aname == "name")
+        if (a.name == "name")
         {
-            out.setName(std::string{a.value()});
+            out.setName(std::string{a.value});
         }
-        else if (aname == "xlink:href")
+        else if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value()});
+            out.setXlinkHref(std::string{a.value});
         }
-        else if (aname == "xlink:type")
+        else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value(), context, el, "xlink:type"));
+            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
-        else if (aname == "xlink:role")
+        else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value()});
+            out.setXlinkRole(std::string{a.value});
         }
-        else if (aname == "xlink:title")
+        else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value()});
+            out.setXlinkTitle(std::string{a.value});
         }
-        else if (aname == "xlink:show")
+        else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value(), context, el, "xlink:show"));
+            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
-        else if (aname == "xlink:actuate")
+        else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value(), context, el, "xlink:actuate"));
+            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
-        else if (aname == "element")
+        else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value(), context, el, "element"));
+            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
         }
-        else if (aname == "position")
+        else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value(), context, el, "position"));
+            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
-        else if (aname == "default-x")
+        else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value(), context, el, "default-x"));
+            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
         }
-        else if (aname == "default-y")
+        else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value(), context, el, "default-y"));
+            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
         }
-        else if (aname == "relative-x")
+        else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value(), context, el, "relative-x"));
+            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
-        else if (aname == "relative-y")
+        else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value(), context, el, "relative-y"));
+            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else
         {
-            throwUnknownAttribute(el, a.name());
+            throwUnknownAttribute(in, a.name);
         }
     }
     if (!seen_xlinkHref)
     {
-        throwMissingAttribute(el, "xlink:href");
+        throwMissingAttribute(in, "xlink:href");
     }
-    parseLinkContent(out, el, context);
+    parseLinkContent(out, in, context);
     return out;
 }
 
-void parseLinkContent(Link &out, mx::xml::Node el, const ParseContext &context)
+void parseLinkContent(Link &out, Cursor &in, const ParseContext &context)
 {
     (void)out;
     (void)context;
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeLink(const Link &v, Emitter &out, const char *tag)

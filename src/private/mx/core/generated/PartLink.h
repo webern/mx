@@ -15,14 +15,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -65,9 +61,12 @@ class PartLink final
     std::vector<std::string> m_groupLink;
 };
 
-PartLink parsePartLink(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+PartLink parsePartLink(Cursor &in, const ParseContext &context);
 
-void parsePartLinkContent(PartLink &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context);
 
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag);
 

@@ -14,14 +14,10 @@
 #include <optional>
 #include <string>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -51,9 +47,12 @@ class TupletNumber final
     NonNegativeInteger m_value{};
 };
 
-TupletNumber parseTupletNumber(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context);
 
-void parseTupletNumberContent(TupletNumber &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseTupletNumberContent(TupletNumber &out, Cursor &in, const ParseContext &context);
 
 void serializeTupletNumber(const TupletNumber &v, Emitter &out, const char *tag);
 

@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/SoundGroup.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -52,28 +53,28 @@ void SoundGroup::setPlay(BoxedOptional<Play> value)
     m_play = std::move(value);
 }
 
-SoundGroup parseSoundGroup(mx::xml::Node el, mx::xml::Node &cursor, const ParseContext &context)
+SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
 {
     SoundGroup out;
-    if (cursorIs(cursor, "instrument-change"))
+    if (in.is("instrument-change"))
     {
-        out.setInstrumentChange(parseInstrumentChange(cursor, context));
-        cursor = nextElement(cursor);
+        out.setInstrumentChange(parseInstrumentChange(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "midi-device"))
+    if (in.is("midi-device"))
     {
-        out.setMIDIDevice(parseMIDIDevice(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMIDIDevice(parseMIDIDevice(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "midi-instrument"))
+    if (in.is("midi-instrument"))
     {
-        out.setMIDIInstrument(parseMIDIInstrument(cursor, context));
-        cursor = nextElement(cursor);
+        out.setMIDIInstrument(parseMIDIInstrument(in, context));
+        in.next();
     }
-    if (cursorIs(cursor, "play"))
+    if (in.is("play"))
     {
-        out.setPlay(parsePlay(cursor, context));
-        cursor = nextElement(cursor);
+        out.setPlay(parsePlay(in, context));
+        in.next();
     }
     return out;
 }

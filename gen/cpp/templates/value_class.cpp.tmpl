@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -25,23 +26,25 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 }
 
 {{/value}}
-{{ident}} parse{{ident}}(mx::xml::Node el, const ParseContext &context)
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
     {{ident}} out;
 {{>attributes_parse}}
-    parse{{ident}}Content(out, el, context);
+    parse{{ident}}Content(out, in, context);
     return out;
 }
 
-void parse{{ident}}Content({{ident}} &out, mx::xml::Node el, const ParseContext &context)
+void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context)
 {
 {{#value}}
-    out.set{{name.pascal}}({{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(childText(el), context, el, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}std::string{childText(el)}{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(childText(el), context, el, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(childText(el), context, el, nullptr){{/type_ref.is_primitive_decimal}});
+    out.set{{name.pascal}}({{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(in.text(), context, in, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}std::string{in.text()}{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_decimal}});
 {{/value}}
-    if (firstElement(el))
+    in.descend();
+    if (in.atElement())
     {
-        throwUnknownElement(firstElement(el));
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)

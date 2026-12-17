@@ -14,14 +14,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -52,9 +48,12 @@ class Notations final
     std::vector<NotationsChoice> m_choice;
 };
 
-Notations parseNotations(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+Notations parseNotations(Cursor &in, const ParseContext &context);
 
-void parseNotationsContent(Notations &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context);
 
 void serializeNotations(const Notations &v, Emitter &out, const char *tag);
 

@@ -14,14 +14,10 @@
 #include <string>
 #include <vector>
 
-namespace mx::xml
-{
-class Node;
-}
-
 namespace mx::core
 {
 
+class Cursor;
 class Emitter;
 class ParseContext;
 
@@ -53,9 +49,12 @@ class MetronomeNote final
     BoxedOptional<MetronomeTuplet> m_metronomeTuplet;
 };
 
-MetronomeNote parseMetronomeNote(mx::xml::Node el, const ParseContext &context);
+/// `in` is on the element, and it is on the same element afterwards. The caller
+/// moves on with in.next().
+MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context);
 
-void parseMetronomeNoteContent(MetronomeNote &out, mx::xml::Node el, const ParseContext &context);
+/// Parses what is inside the element, after its attributes.
+void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context);
 
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag);
 

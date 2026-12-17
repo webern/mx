@@ -2,6 +2,7 @@
 
 #include "mx/core/generated/Root.h"
 
+#include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
@@ -32,47 +33,47 @@ void Root::setRootAlter(BoxedOptional<HarmonyAlter> value)
     m_rootAlter = std::move(value);
 }
 
-Root parseRoot(mx::xml::Node el, const ParseContext &context)
+Root parseRoot(Cursor &in, const ParseContext &context)
 {
     Root out;
-    for (mx::xml::Attribute a : el.attributes())
+    for (const mx::xml::AttributeView &a : in.attributes())
     {
-        const std::string_view aname{a.name()};
-        if (isNonSchemaAttribute(aname))
+        if (isNonSchemaAttribute(a.name))
         {
             continue;
         }
-        throwUnknownAttribute(el, a.name());
+        throwUnknownAttribute(in, a.name);
     }
-    parseRootContent(out, el, context);
+    parseRootContent(out, in, context);
     return out;
 }
 
-void parseRootContent(Root &out, mx::xml::Node el, const ParseContext &context)
+void parseRootContent(Root &out, Cursor &in, const ParseContext &context)
 {
-    mx::xml::Node cursor = firstElement(el);
-    if (cursorIs(cursor, "root-step"))
+    in.descend();
+    if (in.is("root-step"))
     {
-        out.setRootStep(parseRootStep(cursor, context));
-        cursor = nextElement(cursor);
+        out.setRootStep(parseRootStep(in, context));
+        in.next();
     }
     else
     {
-        throwMissingOrMisplaced(el, cursor, "root-step");
+        throwMissingOrMisplaced(in, "root-step");
     }
-    if (cursorIs(cursor, "root-alter"))
+    if (in.is("root-alter"))
     {
-        out.setRootAlter(parseHarmonyAlter(cursor, context));
-        cursor = nextElement(cursor);
+        out.setRootAlter(parseHarmonyAlter(in, context));
+        in.next();
     }
-    if (cursor)
+    if (in.atElement())
     {
-        if (cursorIs(cursor, "root-step") || cursorIs(cursor, "root-alter"))
+        if (in.is("root-step") || in.is("root-alter"))
         {
-            throwMisplacedElement(cursor);
+            throwMisplacedElement(in);
         }
-        throwUnknownElement(cursor);
+        throwUnknownElement(in);
     }
+    in.ascend();
 }
 
 void serializeRoot(const Root &v, Emitter &out, const char *tag)
