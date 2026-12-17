@@ -5,7 +5,17 @@
 #pragma once
 
 #include "mx/api/LyricData.h"
+#include "mx/core/generated/AccidentalValue.h"
+#include "mx/core/generated/Beam.h"
+#include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/Note.h"
+#include "mx/core/generated/NoteChoice.h"
+#include "mx/core/generated/NoteTypeValue.h"
+#include "mx/core/generated/NoteheadValue.h"
+#include "mx/core/generated/StemValue.h"
+#include "mx/core/generated/Step.h"
+#include "mx/core/generated/Tie.h"
+#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>

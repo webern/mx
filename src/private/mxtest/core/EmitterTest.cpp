@@ -10,7 +10,9 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/Attribution.h"
+#include "mx/core/Diagnostic.h"
 #include "mx/core/Emitter.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/Xml.h"
 
 #include <cstddef>

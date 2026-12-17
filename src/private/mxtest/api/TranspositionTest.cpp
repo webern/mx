@@ -6,6 +6,7 @@
 #ifdef MX_COMPILE_API_TESTS
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mx/core/Decimal.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/AttributesChoice.h"
 #include "mx/core/generated/Document.h"

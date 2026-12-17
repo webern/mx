@@ -4,7 +4,10 @@
 
 #include "mx/impl/DirectionReader.h"
 #include "mx/api/WedgeData.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Accord.h"
 #include "mx/core/generated/AccordionRegistration.h"
 #include "mx/core/generated/Barre.h"
@@ -31,6 +34,7 @@
 #include "mx/core/generated/FrameNote.h"
 #include "mx/core/generated/Fret.h"
 #include "mx/core/generated/Glass.h"
+#include "mx/core/generated/Harmony.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/HarmonyChordGroup.h"
 #include "mx/core/generated/HarmonyChordGroupChoice.h"

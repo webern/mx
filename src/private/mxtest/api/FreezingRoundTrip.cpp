@@ -12,6 +12,7 @@
 #include "mx/core/generated/DynamicsChoice.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/NoteTypeValue.h"
+#include "mx/core/generated/ScorePartwise.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/file/MxFileRepository.h"
 #include "mxtest/file/StupidFileFunctions.h"

@@ -4,10 +4,12 @@
 
 #pragma once
 
+#include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/Articulations.h"
 #include "mx/core/generated/Notations.h"
 #include "mx/core/generated/NotationsChoice.h"
 #include "mx/core/generated/Ornaments.h"
+#include "mx/core/generated/OrnamentsGroup.h"
 #include "mx/core/generated/Technical.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MeasureCursor.h"

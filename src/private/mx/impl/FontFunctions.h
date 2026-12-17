@@ -6,6 +6,7 @@
 
 #include "mx/api/FontData.h"
 #include "mx/core/Decimal.h"
+#include "mx/core/generated/CSSFontSize.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"

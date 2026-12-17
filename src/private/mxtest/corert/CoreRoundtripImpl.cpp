@@ -6,6 +6,7 @@
 
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Version.h"
 #include "mxtest/corert/Compare.h"

@@ -7,6 +7,8 @@
 #include "mx/core/generated/BeatRepeat.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MeasureRepeat.h"
+#include "mx/core/generated/MeasureStyle.h"
+#include "mx/core/generated/MeasureStyleChoice.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/PositiveIntegerOrEmpty.h"
 #include "mx/core/generated/Slash.h"

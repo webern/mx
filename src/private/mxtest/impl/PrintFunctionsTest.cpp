@@ -7,8 +7,15 @@
 #ifdef MX_COMPILE_IMPL_TESTS
 
 #include "cpul/cpulTestHarness.h"
+#include "mx/core/Decimal.h"
+#include "mx/core/generated/Color.h"
 #include "mx/core/generated/Dynamics.h"
 #include "mx/core/generated/Fermata.h"
+#include "mx/core/generated/FontFamily.h"
+#include "mx/core/generated/FontSize.h"
+#include "mx/core/generated/FontStyle.h"
+#include "mx/core/generated/FontWeight.h"
+#include "mx/core/generated/NumberOfLines.h"
 #include "mx/impl/PrintFunctions.h"
 
 using namespace mx;

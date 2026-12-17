@@ -5,6 +5,7 @@
 #include "mx/impl/SoundFunctions.h"
 #include "mx/core/Decimal.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Token.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/InstrumentChange.h"
 #include "mx/core/generated/NonNegativeDecimal.h"

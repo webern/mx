@@ -5,6 +5,7 @@
 #include "mxbench/Steps.h"
 
 #include "mx/core/ParseContext.h"
+#include "mx/core/generated/Document.h"
 #include "mxbench/Callgrind.h"
 #include "mxbench/InstructionCounter.h"
 

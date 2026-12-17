@@ -4,12 +4,16 @@
 
 #include "mx/impl/EncodingFunctions.h"
 #include "mx/core/Attribution.h"
+#include "mx/core/NameToken.h"
+#include "mx/core/generated/Encoding.h"
 #include "mx/core/generated/EncodingChoice.h"
 #include "mx/core/generated/Identification.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/MiscellaneousField.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/Supports.h"
 #include "mx/core/generated/TypedText.h"
+#include "mx/core/generated/YesNo.h"
 #include "mx/core/generated/YyyyMmDd.h"
 
 namespace mx

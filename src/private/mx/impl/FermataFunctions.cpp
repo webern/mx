@@ -4,6 +4,8 @@
 
 #include "mx/impl/FermataFunctions.h"
 #include "mx/core/generated/Fermata.h"
+#include "mx/core/generated/FermataShape.h"
+#include "mx/core/generated/UprightInverted.h"
 #include "mx/impl/MarkDataFunctions.h"
 
 namespace mx

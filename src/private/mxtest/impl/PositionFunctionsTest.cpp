@@ -7,9 +7,12 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mx/core/Decimal.h"
+#include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Bracket.h"
 #include "mx/core/generated/Direction.h"
 #include "mx/core/generated/Stem.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/impl/PositionFunctions.h"
 
 #include <sstream>

@@ -6,6 +6,7 @@
 #include "mx/api/ComplexTimeSignature.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Interchangeable.h"
+#include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Time.h"
 #include "mx/core/generated/TimeChoice.h"
 #include "mx/core/generated/TimeChoiceGroup.h"

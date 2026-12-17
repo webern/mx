@@ -9,8 +9,10 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Cancel.h"
+#include "mx/core/generated/CancelLocation.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Key.h"
 #include "mx/core/generated/KeyChoice.h"
@@ -19,6 +21,7 @@
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/Step.h"
 #include "mx/core/generated/TraditionalKeyGroup.h"
 #include "mxtest/api/TestHelpers.h"
 

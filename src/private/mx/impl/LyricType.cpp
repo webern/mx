@@ -3,6 +3,7 @@
 // Distributed under the MIT License
 
 #include "mx/impl/LyricType.h"
+#include "mx/core/generated/Syllabic.h"
 
 namespace mx
 {

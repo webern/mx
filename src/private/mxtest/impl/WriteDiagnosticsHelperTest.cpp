@@ -8,6 +8,8 @@
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/Diagnostics.h"
 #include "mx/api/IdAccess.h"
+#include "mx/core/Decimal.h"
+#include "mx/core/Token.h"
 #include "mx/core/generated/MIDI16.h"
 #include "mx/core/generated/Percent.h"
 #include "mx/impl/DiagnosticsContext.h"

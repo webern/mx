@@ -5,6 +5,8 @@
 #include "mx/api/Id.h"
 
 #include "mx/api/IdAccess.h"
+#include "mx/core/Lexical.h"
+#include "mx/core/Token.h"
 
 #include <optional>
 #include <string>

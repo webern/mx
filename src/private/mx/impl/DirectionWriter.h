@@ -6,9 +6,12 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/DirectionData.h"
+#include "mx/core/generated/Direction.h"
+#include "mx/core/generated/DirectionType.h"
 #include "mx/core/generated/EmptyPrintStyleAlignID.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/PercussionChoice.h"
+#include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/DiagnosticsContext.h"
 #include "mx/impl/MeasureCursor.h"

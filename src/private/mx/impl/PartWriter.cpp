@@ -4,6 +4,7 @@
 
 #include "mx/impl/PartWriter.h"
 #include "mx/core/Decimal.h"
+#include "mx/core/Lexical.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/FormattedText.h"
