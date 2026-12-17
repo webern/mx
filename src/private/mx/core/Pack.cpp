@@ -508,30 +508,50 @@ void packCopy(PackHandle &to, const PackHandle &from, const PackLayout &layout)
 
 bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept
 {
-    const PackMask mask = packMask(a, layout);
-    if (mask != packMask(b, layout))
+    const PackMask maskA = packMask(a, layout);
+    const PackMask maskB = packMask(b, layout);
+    // XOR leaves the members that only one of them has.
+    if (((maskA ^ maskB) & ~layout.requiredBits) != 0)
     {
         return false;
     }
-    if (mask == 0)
-    {
-        return true;
-    }
-    // With the same members, and lists of the same lengths, every member has the
-    // same place in both blocks. After the first difference, the places in b may
-    // be wrong, so b is not read any more.
+
     const std::byte *const blockA = a.block();
     const std::byte *const blockB = b.block();
-    bool equal = true;
-    packWalkBlock(blockA, mask, layout, [&equal, blockA, blockB](const PackMember &member) {
-        equal = equal && (!member.isList() || packLoadCount(blockB + member.header()) == member.count);
-        for (std::uint32_t i = 0; equal && i < member.count; ++i)
+    PackPlan planA;
+    PackPlan planB;
+    packWalkBlock(blockA, maskA, layout, [&planA](const PackMember &member) { planA.add(member); });
+    packWalkBlock(blockB, maskB, layout, [&planB](const PackMember &member) { planB.add(member); });
+
+    for (PackMask rest = (maskA | maskB) & (layout.valueBits | layout.listBits); rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const PackField &field = layout.field(bit);
+        const bool inA = (maskA & packBit(bit)) != 0;
+        const bool inB = (maskB & packBit(bit)) != 0;
+        if (inA != inB)
         {
-            const std::size_t at = member.offset + std::size_t{i} * member.field.size;
-            equal = member.field.ops->equal(blockA + at, blockB + at);
+            const std::byte *const value = inA ? blockA + planA.offset[bit] : blockB + planB.offset[bit];
+            if (!field.ops->equal(value, field.defaultValue()))
+            {
+                return false;
+            }
+            continue;
         }
-    });
-    return equal;
+        if (planA.count[bit] != planB.count[bit])
+        {
+            return false;
+        }
+        for (std::uint32_t i = 0; i < planA.count[bit]; ++i)
+        {
+            const std::size_t at = std::size_t{i} * field.size;
+            if (!field.ops->equal(blockA + planA.offset[bit] + at, blockB + planB.offset[bit] + at))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 void packTrim(PackHandle &handle, const PackLayout &layout)

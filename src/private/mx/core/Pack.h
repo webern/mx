@@ -69,6 +69,8 @@
 // - A function that can throw does so before it changes the element. The only
 //   exceptions are std::bad_alloc, and whatever the copy constructor of a member
 //   throws.
+// - A required member that is absent has its default value, in getters and in
+//   comparisons. See packSetRequired.
 // - Reading does not write, so two threads can read the same element.
 // - Any change to an element can move all of its members. A reference, OptRef or
 //   span that came from an element is no longer valid after that.
@@ -285,7 +287,16 @@ struct PackField
 
     std::uint8_t align;
     PackKind kind;
+
+    /// Returns the value that a required member has when it is absent. Null for
+    /// every other member.
+    const void *(*defaultValue)() noexcept;
 };
+
+template <typename T> const void *packDefaultValue() noexcept
+{
+    return &OptRef<T>{}.value();
+}
 
 /// What values and list items have in common. `packValue` and `packList` are the
 /// functions to call.
@@ -297,19 +308,28 @@ template <typename T> consteval PackField packFieldOf(PackKind kind)
     // could not be undone.
     static_assert(std::is_nothrow_move_constructible_v<T> && std::is_nothrow_move_assignable_v<T> &&
                   std::is_nothrow_destructible_v<T>);
-    return PackField{&kPackOps<T>, static_cast<std::uint16_t>(sizeof(T)), static_cast<std::uint8_t>(alignof(T)), kind};
+    return PackField{&kPackOps<T>, static_cast<std::uint16_t>(sizeof(T)), static_cast<std::uint8_t>(alignof(T)), kind,
+                     nullptr};
 }
 
-/// Describes a member that holds one T.
+/// Describes an optional member that holds one T.
 template <typename T> consteval PackField packValue()
 {
     return packFieldOf<T>(PackKind::value);
 }
 
+/// Describes a required member that holds one T.
+template <typename T> consteval PackField packRequiredValue()
+{
+    PackField field = packFieldOf<T>(PackKind::value);
+    field.defaultValue = &packDefaultValue<T>;
+    return field;
+}
+
 /// Describes a member that is only present or absent.
 consteval PackField packFlag()
 {
-    return PackField{nullptr, 0, 1, PackKind::flag};
+    return PackField{nullptr, 0, 1, PackKind::flag, nullptr};
 }
 
 /// Describes a member that holds any number of T.
@@ -338,6 +358,9 @@ struct PackLayout
     /// The members of each kind, as masks. A bit that is in neither is a flag.
     PackMask valueBits;
     PackMask listBits;
+
+    /// The values that are required.
+    PackMask requiredBits;
 
     /// The members that can be in an inline block: the flags, and the values
     /// that are trivial.
@@ -389,6 +412,10 @@ template <std::size_t N> consteval PackLayout packLayout(const PackField (&field
             if (field.ops->isTrivial)
             {
                 layout.inlineBits |= packBit(bit);
+            }
+            if (field.defaultValue != nullptr)
+            {
+                layout.requiredBits |= packBit(bit);
             }
             break;
         case PackKind::flag:
@@ -634,7 +661,8 @@ void packDestroy(PackHandle &handle, const PackLayout &layout) noexcept;
 /// exact.
 void packCopy(PackHandle &to, const PackHandle &from, const PackLayout &layout);
 
-/// True when both have the same members with equal values.
+/// True when both have the same members with equal values. A required member that
+/// is absent counts as its default value.
 bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept;
 
 /// Gives back memory that a finished element does not need. A heap block that
@@ -778,6 +806,7 @@ OptRef<T> packOptional(const PackHandle &handle MX_LIFETIMEBOUND, const PackLayo
 template <typename T>
 const T &packRequired(const PackHandle &handle MX_LIFETIMEBOUND, const PackLayout &layout, unsigned bit) noexcept
 {
+    assert((layout.requiredBits & packBit(bit)) != 0);
     return packOptional<T>(handle, layout, bit).value();
 }
 
@@ -824,6 +853,7 @@ void packSet(PackHandle &handle, const PackLayout &layout, unsigned bit, std::ty
 template <typename T>
 void packSetOptional(PackHandle &handle, const PackLayout &layout, unsigned bit, std::optional<T> &&value)
 {
+    assert((layout.requiredBits & packBit(bit)) == 0);
     if (value)
     {
         packSet<T>(handle, layout, bit, std::move(*value));
@@ -834,13 +864,43 @@ void packSetOptional(PackHandle &handle, const PackLayout &layout, unsigned bit,
     }
 }
 
-/// Stores a required value. The default value is not stored. This saves memory,
-/// and it means that two elements with equal members have the same mask, which
-/// packEqual relies on.
+// Only declared, for a `requires` that asks whether a class derives from Packed.
+template <const PackLayout &Layout> void packDerivesFromPacked(const Packed<Layout> &);
+
+/// True when the bytes of a T show whether it is the same as T{}.
+///
+/// That is so for numbers, enums and simple structs of them, if they have only one
+/// way to write each value and do not have unused bytes. It is also so for an
+/// element, whose bytes are all zero only when it is empty. The size makes sure
+/// that the handle is all there is, because a class that derives from an element
+/// can add more.
+template <typename T>
+inline constexpr bool kPackBytesShowDefault =
+    std::has_unique_object_representations_v<T> ||
+    (sizeof(T) == kPackHandleBytes && requires(const T &value) { packDerivesFromPacked(value); });
+
+/// True when nothing can tell `value` from T{}. Being equal is not enough. A
+/// Decimal that was read from "0.00" is equal to Decimal{}, but it remembers how
+/// it was written. When the type does not let us find out, the answer is false.
+template <typename T> bool packIsDefault(const T &value) noexcept
+{
+    if constexpr (kPackBytesShowDefault<T>)
+    {
+        return std::memcmp(&value, packDefaultValue<T>(), sizeof(T)) == 0;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+/// Stores a required value. To save memory, it is left out if nothing can tell it
+/// from the default value, which is what the getter returns for an absent member.
 template <typename T>
 void packSetRequired(PackHandle &handle, const PackLayout &layout, unsigned bit, std::type_identity_t<T> &&value)
 {
-    if (value == OptRef<T>{}.value())
+    assert((layout.requiredBits & packBit(bit)) != 0);
+    if (packIsDefault(value))
     {
         packErase(handle, layout, bit);
     }

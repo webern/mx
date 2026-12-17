@@ -14,6 +14,7 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Decimal.h"
 #include "mx/core/Pack.h"
 
 #include <array>
@@ -26,6 +27,7 @@
 #include <random>
 #include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -267,7 +269,7 @@ static_assert(kPackOps<double>.isRelocatable && kPackOps<double>.isTrivial);
 // A small element. It is inline unless it has the double.
 extern const PackLayout kPackTestLeafLayout;
 
-class PackTestLeaf final : public Packed<kPackTestLeafLayout>
+class PackTestLeaf : public Packed<kPackTestLeafLayout>
 {
   public:
     using Packed::handle;
@@ -277,7 +279,8 @@ class PackTestLeaf final : public Packed<kPackTestLeafLayout>
         letterBit = 1,
         numberBit,
         wideBit,
-        markBit
+        markBit,
+        marginBit
     };
 
     OptRef<char> letter() const noexcept;
@@ -288,10 +291,12 @@ class PackTestLeaf final : public Packed<kPackTestLeafLayout>
     void setWide(std::optional<double> value);
     bool mark() const noexcept;
     void setMark(bool value);
+    const Decimal &margin() const noexcept;
+    void setMargin(Decimal value);
 };
 
 constexpr PackField kPackTestLeafFields[] = {packValue<char>(), packValue<std::int32_t>(), packValue<double>(),
-                                             packFlag()};
+                                             packFlag(), packRequiredValue<Decimal>()};
 constexpr PackLayout kPackTestLeafLayoutValue = packLayout(kPackTestLeafFields);
 const PackLayout kPackTestLeafLayout = kPackTestLeafLayoutValue;
 
@@ -335,6 +340,16 @@ void PackTestLeaf::setMark(bool value)
     packSetFlags(handle(), kPackTestLeafLayoutValue, packBit(markBit), value ? packBit(markBit) : 0);
 }
 
+const Decimal &PackTestLeaf::margin() const noexcept
+{
+    return packRequired<Decimal>(handle(), kPackTestLeafLayoutValue, marginBit);
+}
+
+void PackTestLeaf::setMargin(Decimal value)
+{
+    packSetRequired<Decimal>(handle(), kPackTestLeafLayoutValue, marginBit, std::move(value));
+}
+
 // An element with a member of every kind, and with two lists, so that one has to
 // move when the other changes its length. The hint is not a multiple of 16 on purpose:
 // the layout has to round it up, or the capacities would be wrong.
@@ -356,6 +371,7 @@ class PackTestElement final : public Packed<kPackTestElementLayout>
         weightBit,
         kindBit, // Two flags hold a number from 0 to 3.
         kindHighBit,
+        marginBit,
         leavesBit,
         textsBit
     };
@@ -376,6 +392,8 @@ class PackTestElement final : public Packed<kPackTestElementLayout>
     void setWeight(std::optional<std::int16_t> value);
     unsigned kind() const noexcept;
     void setKind(unsigned value);
+    const Decimal &margin() const noexcept;
+    void setMargin(Decimal value);
     std::span<const PackTestLeaf> leaves() const noexcept;
     void addLeaf(PackTestLeaf value);
     void setLeaves(std::vector<PackTestLeaf> values);
@@ -384,15 +402,16 @@ class PackTestElement final : public Packed<kPackTestElementLayout>
     void setTexts(std::vector<PackTestCounted> values);
 };
 
-constexpr PackField kPackTestElementFields[] = {packValue<std::int32_t>(),
+constexpr PackField kPackTestElementFields[] = {packRequiredValue<std::int32_t>(),
                                                 packValue<PackTestCounted>(),
                                                 packValue<PackTestLeaf>(),
-                                                packValue<PackTestLeaf>(),
+                                                packRequiredValue<PackTestLeaf>(),
                                                 packFlag(),
                                                 packValue<PackTestOwner>(),
                                                 packValue<std::int16_t>(),
                                                 packFlag(),
                                                 packFlag(),
+                                                packRequiredValue<Decimal>(),
                                                 packList<PackTestLeaf>(),
                                                 packList<PackTestCounted>()};
 constexpr PackLayout kPackTestElementLayoutValue = packLayout(kPackTestElementFields, 100);
@@ -476,6 +495,16 @@ unsigned PackTestElement::kind() const noexcept
 void PackTestElement::setKind(unsigned value)
 {
     packSetKind(handle(), kPackTestElementLayoutValue, kindBit, 2, value);
+}
+
+const Decimal &PackTestElement::margin() const noexcept
+{
+    return packRequired<Decimal>(handle(), kPackTestElementLayoutValue, marginBit);
+}
+
+void PackTestElement::setMargin(Decimal value)
+{
+    packSetRequired<Decimal>(handle(), kPackTestElementLayoutValue, marginBit, std::move(value));
 }
 
 std::span<const PackTestLeaf> PackTestElement::leaves() const noexcept
@@ -967,6 +996,110 @@ TEST(RequiredMemberWithItsDefaultIsNotStored, Pack)
     CHECK(element == PackTestElement{});
 }
 
+// A Decimal compares by its number, but it also remembers how it was written, and
+// has to be written that way again.
+TEST(RequiredDecimalKeepsTheSpellingOfZero, Pack)
+{
+    for (const std::string_view zero : {"0.00", "-0.00", "-0", "0"})
+    {
+        PackTestElement element;
+        element.setMargin(Decimal::parse(zero));
+        CHECK(element.margin().toString() == zero);
+
+        // It is equal to the default, also in a child that has nothing else. The
+        // child must not be left out, or the spelling is lost with it.
+        PackTestLeaf child;
+        child.setMargin(Decimal::parse(zero));
+        element.setNeeded(std::move(child));
+        CHECK(element.needed().margin().toString() == zero);
+
+        const PackTestElement copy = element;
+        CHECK(copy.margin().toString() == zero);
+        CHECK(copy.needed().margin().toString() == zero);
+    }
+    CHECK(PackTestElement{}.margin().toString() == "0");
+}
+
+TEST(AbsentRequiredMemberIsEqualToItsDefault, Pack)
+{
+    PackTestElement zeros;
+    zeros.setMargin(Decimal::parse("0.00"));
+    PackTestLeaf child;
+    child.setMargin(Decimal::parse("-0.00"));
+    zeros.setNeeded(std::move(child));
+    const PackMask required = packBit(PackTestElement::marginBit) | packBit(PackTestElement::neededBit);
+    CHECK(packMask(zeros.handle(), kPackTestElementLayoutValue) == required);
+
+    // One of the two can be empty, or both can have members that the other one
+    // does not have.
+    CHECK(zeros == PackTestElement{});
+    CHECK(PackTestElement{} == zeros);
+    PackTestElement onlyMargin;
+    onlyMargin.setMargin(Decimal::parse("0.0"));
+    PackTestElement onlyNeeded;
+    onlyNeeded.setNeeded(zeros.needed());
+    CHECK(onlyMargin == onlyNeeded);
+
+    // The members after the one that is absent have other places.
+    PackTestElement plain;
+    for (PackTestElement *const element : {&zeros, &plain})
+    {
+        element->setCount(3);
+        element->setWeight(std::int16_t{4});
+        element->addLeaf(packTestLeaf('a'));
+        element->addText(PackTestCounted{5});
+    }
+    CHECK(zeros == plain);
+    CHECK(plain == zeros);
+    plain.setTexts({PackTestCounted{6}});
+    CHECK(zeros != plain);
+    CHECK(plain != zeros);
+
+    // Not the default.
+    PackTestElement other;
+    other.setMargin(Decimal::parse("0.01"));
+    CHECK(other != PackTestElement{});
+    CHECK(PackTestElement{} != other);
+
+    // An optional member is different: a zero is not the same as nothing.
+    PackTestLeaf zero;
+    zero.setNumber(0);
+    CHECK(zero != PackTestLeaf{});
+    PackTestElement emptyChild;
+    emptyChild.setChild(PackTestLeaf{});
+    CHECK(emptyChild != PackTestElement{});
+}
+
+// A class that adds something to an element. Comparing only the handle would miss
+// it.
+class PackTestLeafAndMore final : public PackTestLeaf
+{
+  public:
+    bool operator==(const PackTestLeafAndMore &) const = default;
+
+    int more = 0;
+};
+
+TEST(WhatCountsAsTheDefault, Pack)
+{
+    CHECK(packIsDefault(0));
+    CHECK(!packIsDefault(1));
+    CHECK(packIsDefault(PackTestLeaf{}));
+    CHECK(!packIsDefault(packTestLeaf('a')));
+    // A leaf that has lost its content is empty again.
+    PackTestLeaf leaf = packTestLeaf('a');
+    leaf.setLetter(std::nullopt);
+    CHECK(packIsDefault(leaf));
+
+    static_assert(kPackBytesShowDefault<PackTestElement>);
+    static_assert(!kPackBytesShowDefault<Decimal>);
+    static_assert(!kPackBytesShowDefault<double>);
+    static_assert(!kPackBytesShowDefault<PackTestLeafAndMore>);
+    PackTestLeafAndMore more;
+    more.more = 1;
+    CHECK(!packIsDefault(more));
+}
+
 TEST(KindInFlags, Pack)
 {
     PackTestElement element;
@@ -1053,7 +1186,7 @@ consteval PackTestFields<63> packTestWideFields()
     PackTestFields<63> fields{};
     for (PackField &field : fields.all)
     {
-        field = packValue<std::uint8_t>();
+        field = packRequiredValue<std::uint8_t>();
     }
     fields.all[62] = packList<std::uint8_t>();
     return fields;
@@ -1208,7 +1341,7 @@ TEST(SelfAssignment, Pack)
 TEST(EqualityLooksAtEveryMember, Pack)
 {
     const PackTestElement element = packTestFullElement();
-    std::vector<PackTestElement> others(12, element);
+    std::vector<PackTestElement> others(13, element);
     others[0].setCount(9);
     others[1].setText(PackTestCounted{9});
     others[2].setChild(packTestLeaf('a'));
@@ -1221,6 +1354,7 @@ TEST(EqualityLooksAtEveryMember, Pack)
     others[9].setLeaves({packTestLeaf('l'), packTestLeaf('l')});
     others[10].setTexts({PackTestCounted{5}, PackTestCounted{9}});
     others[11].setWeight(std::nullopt);
+    others[12].setMargin(Decimal{9.0});
     for (const PackTestElement &other : others)
     {
         CHECK(other != element);
@@ -1240,6 +1374,7 @@ struct PackTestLeafShadow
     std::optional<std::int32_t> number;
     std::optional<double> wide;
     bool mark = false;
+    std::string margin = "0";
 };
 
 struct PackTestShadow
@@ -1252,6 +1387,7 @@ struct PackTestShadow
     std::optional<int> owner;
     std::optional<std::int16_t> weight;
     unsigned kind = 0;
+    std::string margin = "0";
     std::vector<PackTestLeafShadow> leaves;
     std::vector<int> texts;
 };
@@ -1259,13 +1395,13 @@ struct PackTestShadow
 bool packTestMatches(const PackTestLeaf &leaf, const PackTestLeafShadow &shadow)
 {
     return leaf.letter() == shadow.letter && leaf.number() == shadow.number && leaf.wide() == shadow.wide &&
-           leaf.mark() == shadow.mark;
+           leaf.mark() == shadow.mark && leaf.margin().toString() == shadow.margin;
 }
 
 bool packTestMatches(const PackTestElement &element, const PackTestShadow &shadow)
 {
     bool good = element.count() == shadow.count && element.chord() == shadow.chord && element.kind() == shadow.kind &&
-                element.weight() == shadow.weight;
+                element.weight() == shadow.weight && element.margin().toString() == shadow.margin;
     good = good && element.text().has_value() == shadow.text.has_value() &&
            (!shadow.text || element.text()->value() == *shadow.text);
     good = good && element.child().has_value() == shadow.child.has_value() &&
@@ -1292,6 +1428,7 @@ PackTestLeaf packTestBuild(const PackTestLeafShadow &shadow)
     leaf.setNumber(shadow.number);
     leaf.setWide(shadow.wide);
     leaf.setMark(shadow.mark);
+    leaf.setMargin(Decimal::parse(shadow.margin));
     return leaf;
 }
 
@@ -1337,9 +1474,37 @@ PackTestElement packTestBuild(const PackTestShadow &shadow)
     }
     element.setWeight(shadow.weight);
     element.setKind(shadow.kind);
+    element.setMargin(Decimal::parse(shadow.margin));
     element.setLeaves(packTestBuild(shadow.leaves));
     element.setTexts(packTestBuild(shadow.texts));
     return element;
+}
+
+// Writes every zero in the required decimals another way. The element that is
+// built from it has to be equal, although it stores other members.
+PackTestShadow packTestRespell(PackTestShadow shadow)
+{
+    const auto respell = [](std::string &margin) {
+        if (margin == "0")
+        {
+            margin = "0.00";
+        }
+        else if (Decimal::parse(margin).value() == 0.0)
+        {
+            margin = "0";
+        }
+    };
+    respell(shadow.margin);
+    respell(shadow.needed.margin);
+    if (shadow.child)
+    {
+        respell(shadow.child->margin);
+    }
+    for (PackTestLeafShadow &leaf : shadow.leaves)
+    {
+        respell(leaf.margin);
+    }
+    return shadow;
 }
 
 // Makes random changes to an element, and the same ones to its shadow.
@@ -1355,7 +1520,7 @@ class PackTestMutator
 
     void change()
     {
-        switch (pick(17))
+        switch (pick(18))
         {
         case 0:
             shadow.count = pick(3);
@@ -1414,6 +1579,10 @@ class PackTestMutator
         case 15:
             replaceAList();
             break;
+        case 16:
+            shadow.margin = randomMargin();
+            element.setMargin(Decimal::parse(shadow.margin));
+            break;
         default:
             copyAndMove();
             break;
@@ -1426,6 +1595,12 @@ class PackTestMutator
         // The distributions of the standard library give different numbers on
         // different platforms, so this does not use them.
         return static_cast<int>(m_random() % static_cast<unsigned>(count));
+    }
+
+    const char *randomMargin()
+    {
+        constexpr std::array<const char *, 6> margins = {"0", "0.00", "-0.00", "-0", "1.50", "70"};
+        return margins[static_cast<std::size_t>(pick(static_cast<int>(margins.size())))];
     }
 
     PackTestLeafShadow randomLeaf()
@@ -1444,6 +1619,10 @@ class PackTestMutator
             leaf.wide = pick(100) / 4.0;
         }
         leaf.mark = pick(3) == 0;
+        if (pick(3) == 0)
+        {
+            leaf.margin = randomMargin();
+        }
         return leaf;
     }
 
@@ -1515,7 +1694,8 @@ TEST(RandomChangesMatchOrdinaryMembers, Pack)
             mutator.change();
             const PackTestElement built = packTestBuild(mutator.shadow);
             if (!packTestMatches(mutator.element, mutator.shadow) || mutator.element != built ||
-                !(PackTestElement{mutator.element} == built) || PackTestCounted::misplaced != 0)
+                !(PackTestElement{mutator.element} == built) ||
+                mutator.element != packTestBuild(packTestRespell(mutator.shadow)) || PackTestCounted::misplaced != 0)
             {
                 failure = "seed " + std::to_string(seed) + ", step " + std::to_string(step);
             }
