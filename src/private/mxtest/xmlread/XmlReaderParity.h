@@ -21,16 +21,15 @@
 namespace mxtest
 {
 
-// What was found in a document, one thing on each line: the start of an element, its attributes, its text if
-// there is any, and its end. Or, when the document is malformed, only the error. The strings come from a
-// reader or a tree and are not copied before `toString` is called. That is after the whole document was read,
-// so a string that the reader changed later is noticed.
+// What is in a document, one thing on each line: the start of an element, its attributes, its text if there is
+// any, and its end. The strings come from a reader or a tree and are not copied before `toString` is called.
+// That is after the whole document was read, so a string that the reader changed later is noticed.
 class XmlReaderParityLog
 {
   public:
     void start(std::string_view name)
     {
-        m_lines.push_back({"start ", name});
+        m_lines.push_back({"start ", name, {}});
     }
 
     void attribute(std::string_view name, std::string_view value)
@@ -42,19 +41,13 @@ class XmlReaderParityLog
     {
         if (!text.empty())
         {
-            m_lines.push_back({"text ", text});
+            m_lines.push_back({"text ", text, {}});
         }
     }
 
     void end()
     {
-        m_lines.push_back({"end"});
-    }
-
-    // What came before the error is forgotten. pugixml and the reader do not have to agree on that.
-    void error(std::string_view description, std::ptrdiff_t offset)
-    {
-        m_lines = {{kError, description, {}, offset}};
+        m_lines.push_back({"end", {}, {}});
     }
 
     std::string toString() const
@@ -63,10 +56,6 @@ class XmlReaderParityLog
         for (const Line &line : m_lines)
         {
             out.append(line.kind).append(line.first);
-            if (line.kind == kError)
-            {
-                return out + " at " + std::to_string(line.offset);
-            }
             if (!line.second.empty())
             {
                 out.append("=").append(line.second);
@@ -76,33 +65,36 @@ class XmlReaderParityLog
         return out;
     }
 
-    bool operator==(const XmlReaderParityLog &) const = default;
-
   private:
-    static constexpr std::string_view kError = "error: ";
-
     struct Line
     {
         std::string_view kind;
-        std::string_view first = {};
-        std::string_view second = {};
-        std::ptrdiff_t offset = 0;
-
-        bool operator==(const Line &) const = default;
+        std::string_view first;
+        std::string_view second;
     };
 
     std::vector<Line> m_lines;
 };
 
-// Logs the reason why reading stopped, if it did.
-inline void xmlReaderParityLogError(const mx::xml::TextReader &reader, XmlReaderParityLog &log)
+// No line of a log begins like this.
+constexpr std::string_view kXmlReaderParityError = "error: ";
+
+inline std::string xmlReaderParityError(std::string_view description, std::ptrdiff_t offset)
+{
+    return std::string{kXmlReaderParityError}.append(description) + " at " + std::to_string(offset);
+}
+
+// What the reader found, or only the error when reading stopped at one. pugixml and the reader do not have to
+// agree on what came before an error.
+inline std::string xmlReaderParityResult(const mx::xml::TextReader &reader, const XmlReaderParityLog &log)
 {
     const mx::xml::ParseResult &error = reader.error();
-    if (!error)
+    if (error)
     {
-        const bool isMalformed = error.status == mx::xml::ParseStatus::malformed;
-        log.error(isMalformed ? std::string_view{error.description} : "the status is not malformed", error.offset);
+        return log.toString();
     }
+    const bool isMalformed = error.status == mx::xml::ParseStatus::malformed;
+    return xmlReaderParityError(isMalformed ? error.description : "the status is not malformed", error.offset);
 }
 
 inline void xmlReaderParityWalkTree(mxpugi::xml_node parent, XmlReaderParityLog &log)
@@ -142,13 +134,12 @@ inline void xmlReaderParityWalk(mx::xml::TextReader &reader, XmlReaderParityLog 
     }
 }
 
-// What is in the document, or the error, after the reader was opened.
+// Reads everything in a document that was opened.
 inline std::string xmlReaderParityReadAll(mx::xml::TextReader &reader)
 {
     XmlReaderParityLog log;
     xmlReaderParityWalk(reader, log);
-    xmlReaderParityLogError(reader, log);
-    return log.toString();
+    return xmlReaderParityResult(reader, log);
 }
 
 // Returns the node, or the first element after it when it is a comment or text, for example. Null when there
@@ -200,50 +191,45 @@ inline void xmlReaderParityWalkRandomly(mx::xml::TextReader &reader, mxpugi::xml
     }
 }
 
-// Compares what was found on one walk through the document. `walk` says what kind of walk it was. Returns what
-// xmlReaderParityDifference does.
-inline std::string xmlReaderParityCompare(std::string_view walk, const mxpugi::xml_parse_result &result,
-                                          XmlReaderParityLog pugixmlLog, const mx::xml::TextReader &reader,
-                                          XmlReaderParityLog readerLog)
+// Describes the difference between the results of one walk through a document. `walk` says what kind of walk it
+// was. Returns an empty string when there is no difference.
+//
+// The first line says which of four kinds of difference it is. The fuzzer takes two failures of one kind for the
+// same, so there are only a few, and they do not say more. A single mistake in the reader can make it go wrong in
+// many places and report all sorts of errors.
+inline std::string xmlReaderParityCompare(std::string_view walk, const std::string &pugixml, const std::string &reader)
 {
-    if (!result)
-    {
-        pugixmlLog.error(result.description(), result.offset);
-    }
-    xmlReaderParityLogError(reader, readerLog);
-    if (pugixmlLog == readerLog)
+    if (pugixml == reader)
     {
         return {};
     }
-    const bool pugixmlFails = !result;
-    const bool readerFails = !reader.error();
+    const bool pugixmlFails = pugixml.starts_with(kXmlReaderParityError);
+    const bool readerFails = reader.starts_with(kXmlReaderParityError);
     const std::string kind = pugixmlFails && readerFails ? "TextReader has another error than pugixml"
                              : pugixmlFails              ? "pugixml has an error and TextReader does not"
                              : readerFails               ? "TextReader has an error and pugixml does not"
                                                          : "TextReader finds something else than pugixml";
     return kind + "\nwhen " + std::string{walk} + ", with pugixml's result as the expected one\n" +
-           writeBytesDifference(pugixmlLog.toString(), readerLog.toString());
+           writeBytesDifference(pugixml, reader);
 }
 
 // Compares TextReader with pugixml. Whichever way a caller goes through the document, it has to find the same
-// things and get the same error. Returns an empty string when the two agree.
-//
-// Otherwise it describes the first difference. The first line says which of four kinds it is. The fuzzer takes
-// two failures of one kind for the same, so there are only a few, and they do not say more. A single mistake in
-// the reader can make it go wrong in many places and report all sorts of errors.
+// things and get the same error. Returns a description of the first difference, or an empty string when the two
+// agree.
 inline std::string xmlReaderParityDifference(std::string_view bytes, std::mt19937 &random)
 {
     mxpugi::xml_document tree;
-    const mxpugi::xml_parse_result result =
+    const mxpugi::xml_parse_result parsed =
         tree.load_buffer(bytes.data(), bytes.size(), mxpugi::parse_default | mxpugi::parse_doctype);
+    // When pugixml has an error, that is its result, whatever the walk.
+    const std::string error = parsed ? "" : xmlReaderParityError(parsed.description(), parsed.offset);
 
-    XmlReaderParityLog pugixmlLog;
-    XmlReaderParityLog readerLog;
-    xmlReaderParityWalkTree(tree, pugixmlLog);
+    XmlReaderParityLog everything;
+    xmlReaderParityWalkTree(tree, everything);
     mx::xml::TextReader full;
     full.openString(bytes);
-    xmlReaderParityWalk(full, readerLog);
-    std::string difference = xmlReaderParityCompare("reading everything", result, pugixmlLog, full, readerLog);
+    std::string difference = xmlReaderParityCompare("reading everything", parsed ? everything.toString() : error,
+                                                    xmlReaderParityReadAll(full));
     if (!difference.empty())
     {
         return difference;
@@ -255,16 +241,17 @@ inline std::string xmlReaderParityDifference(std::string_view bytes, std::mt1993
     {
         skipping.next();
     }
-    difference = xmlReaderParityCompare("skipping everything", result, {}, skipping, {});
+    difference = xmlReaderParityCompare("skipping everything", error, xmlReaderParityResult(skipping, {}));
 
     for (int walks = 0; walks < 2 && difference.empty(); ++walks)
     {
-        pugixmlLog = {};
-        readerLog = {};
+        XmlReaderParityLog pugixmlLog;
+        XmlReaderParityLog readerLog;
         mx::xml::TextReader mixed;
         mixed.openString(bytes);
         xmlReaderParityWalkRandomly(mixed, tree.first_child(), random, pugixmlLog, readerLog);
-        difference = xmlReaderParityCompare("reading some elements", result, pugixmlLog, mixed, readerLog);
+        difference = xmlReaderParityCompare("reading some elements", parsed ? pugixmlLog.toString() : error,
+                                            xmlReaderParityResult(mixed, readerLog));
     }
     return difference;
 }
