@@ -103,9 +103,9 @@ BENCH_COMMIT_ARG    = $(if $(BENCH_COMMIT),--commit '$(BENCH_COMMIT)')
 BENCH_BASE_COMMIT_ARG = $(if $(BENCH_BASE_COMMIT),--commit '$(BENCH_BASE_COMMIT)')
 BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
 
-# The fuzzer of mx's own XML reader (src/private/mxtest/fuzz). FUZZ_SECONDS is how
-# long `make fuzz` looks for failures. FUZZ_CXX is a Clang that has libFuzzer.
-# FILE is the document that `make fuzz-replay` reads.
+# The fuzzer of mx's own XML reader (src/private/mxtest/fuzz). FUZZ_SECONDS is
+# how long `make fuzz` looks for failures. FUZZ_CXX is a Clang that has
+# libFuzzer. FILE is the document that `make fuzz-replay` reads.
 FUZZ_DIR     := $(BUILD_ROOT)/fuzz
 FUZZ_SECONDS ?= 60
 FUZZ_CXX     ?= clang++
@@ -119,7 +119,8 @@ FUZZ_SOURCES := src/private/mxtest/fuzz/mxfuzz.cpp src/private/mxpugi/mxpugi.cpp
 # millisecond. Memory leaks are not looked for, because Apple's Clang cannot
 # do that, and a failure has to show on a Mac too.
 FUZZ_MAX_BYTES := 4096
-FUZZ_RUN       := $(FUZZ_DIR)/mxfuzz -max_len=$(FUZZ_MAX_BYTES) -timeout=10 -detect_leaks=0
+FUZZ_TIMEOUT   := 10
+FUZZ_RUN       := $(FUZZ_DIR)/mxfuzz -max_len=$(FUZZ_MAX_BYTES) -timeout=$(FUZZ_TIMEOUT) -detect_leaks=0
 
 # For GitHub Actions. When present, push/pull the Docker layer cache to the
 # GitHub Actions cache.
@@ -300,9 +301,11 @@ vendor-pugixml:
 #
 # -fork runs one process on each core, and -ignore_crashes goes on after a
 # failure, so that a known failure does not hide others. The failing documents
-# go to found/. fuzz_report.py sorts them into failures/ and fails when there
-# are any. The exit status of mxfuzz itself only counts when there are none:
-# then it means that mxfuzz could not run.
+# go to found/. fuzz_report.py runs them again, sorts them into failures/, and
+# fails when there are any, also when one does not fail a second time. The exit
+# status of mxfuzz cannot say that. It is the one of the last process that
+# ended, so it can be 0 after another process failed. It is only used when
+# nothing was found, to notice when mxfuzz does not run at all.
 fuzz:
 	rm -rf $(FUZZ_DIR)/seeds $(FUZZ_DIR)/found $(FUZZ_DIR)/failures
 	mkdir -p $(FUZZ_DIR)/working $(FUZZ_DIR)/seeds $(FUZZ_DIR)/found
@@ -318,7 +321,7 @@ fuzz:
 fuzz-replay:
 	@test -f '$(FILE)' || { echo 'usage: make fuzz-replay FILE=<the document to read>'; exit 1; }
 	@mkdir -p $(FUZZ_DIR)
-	$(CXX) $(FUZZ_FLAGS) -DMXFUZZ_REPLAY $(FUZZ_SOURCES) -o $(FUZZ_DIR)/mxfuzz-replay
+	$(CXX) $(FUZZ_FLAGS) -DMXFUZZ_REPLAY_SECONDS=$(FUZZ_TIMEOUT) $(FUZZ_SOURCES) -o $(FUZZ_DIR)/mxfuzz-replay
 	$(FUZZ_DIR)/mxfuzz-replay '$(FILE)'
 
 # Removes only what belongs to this worktree. The stamp goes too, so the next

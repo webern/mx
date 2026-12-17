@@ -6,7 +6,7 @@
 // pugixml does. `make fuzz` builds this with libFuzzer, which has the main function, makes up the documents and
 // calls LLVMFuzzerTestOneInput with each. `make fuzz-replay` builds it with the main function at the end, which
 // reads one document from a file, because not every compiler has libFuzzer. Both stop at a memory error or
-// undefined behavior, which the compiler's sanitizers find.
+// undefined behavior, which the compiler's sanitizers find, and when one document takes too long.
 //
 // When a document fails, scripts/fuzz_report.py takes the reason from what is printed here.
 
@@ -25,6 +25,12 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#ifdef MXFUZZ_REPLAY_SECONDS
+#include <csignal>
+#include <sanitizer/common_interface_defs.h>
+#include <unistd.h>
+#endif
 
 // The sanitizers call these two functions to get their options.
 //
@@ -114,7 +120,16 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
     return 0;
 }
 
-#ifdef MXFUZZ_REPLAY
+#ifdef MXFUZZ_REPLAY_SECONDS
+// Called when reading takes too long, like in an endless loop. Shows where the program is.
+void mxfuzzTimeIsUp(int)
+{
+    std::fprintf(stderr, "Failure: reading the document took longer than %d seconds. It was here:\n",
+                 MXFUZZ_REPLAY_SECONDS);
+    __sanitizer_print_stack_trace();
+    _exit(1);
+}
+
 int main(int argc, char *argv[])
 {
     std::ifstream file{argc == 2 ? argv[1] : "", std::ios::binary};
@@ -128,6 +143,8 @@ int main(int argc, char *argv[])
     // reading past its end is an error.
     const auto document = std::make_unique<std::uint8_t[]>(contents.size());
     std::copy(contents.begin(), contents.end(), document.get());
+    std::signal(SIGALRM, mxfuzzTimeIsUp);
+    alarm(MXFUZZ_REPLAY_SECONDS);
     LLVMFuzzerTestOneInput(document.get(), contents.size());
     std::printf("No failure: TextReader and pugixml agree about %s (%zu bytes).\n", argv[1], contents.size());
 }

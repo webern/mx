@@ -229,7 +229,11 @@ checks it, and close the issue. If the two are meant to differ, change the compa
 `src/private/mxtest/xmlread/XmlReaderParity.h`.
 
 Failures of one kind count as the same one, and the kinds are broad. A second mistake of the same
-kind is reported by the first run after the issue was closed.
+kind is reported by the first run after the issue was closed. An open issue also weakens later runs:
+when many documents fail, the fuzzer spends its time on starting again, and tries far fewer.
+
+When the job fails without an issue, its log says why. A document that does not fail a second time
+is such a case.
 
 ### Gates
 

@@ -13,9 +13,12 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
+        # A list, because the job is stopped after its timeout-minutes, and then
+        # nothing is reported.
         description: How many minutes to fuzz
-        type: number
-        default: 15
+        type: choice
+        options: ['5', '15', '30', '60']
+        default: '15'
 
 # Two runs at the same time could both open an issue.
 concurrency: fuzz
@@ -27,8 +30,9 @@ permissions:
 jobs:
   fuzz:
     runs-on: ubuntu-latest
-    # Usually 20 minutes. When a mistake breaks many documents, the fuzzer spends
-    # longer on starting again after each, and on sorting the failures.
+    # A run of 60 minutes can take 80. The fuzzer can need 5 more until its last
+    # process ends, and sorting the failures can take 10 and making the last one
+    # smaller another 2.
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
@@ -65,11 +69,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-      # Only when there is a failing document. Anything else that goes wrong is
-      # not a mistake in the reader, and GitHub's email about the failed job has
-      # to do. On a branch the text is in the job summary, and nothing is posted.
+      # Only when there is a failing document. When anything else goes wrong, such
+      # as the build, the failed job is the only notice. If the upload failed, the
+      # text has no download link, but it still has the document. On a branch the
+      # text is in the job summary, and nothing is posted.
       - name: Report
-        if: failure() && steps.upload.outputs.artifact-url
+        if: failure() && hashFiles('build/fuzz/failures/**') != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
