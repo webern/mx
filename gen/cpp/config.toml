@@ -101,7 +101,9 @@ non_negative_integer = "int"
 
 [reserved]
 # The templates name the attribute enumeration of a class {{ident}}Attr.
-type-suffixes = ["Attr"]
+# {{ident}}View is kept free for a class that reads a type's members out of the
+# element that stores them.
+type-suffixes = ["Attr", "View"]
 
 # C++ keywords (including alternative tokens) a generated identifier must not be.
 # "small" is also here though it is not a keyword: the Windows SDK's rpcndr.h

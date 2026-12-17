@@ -478,6 +478,10 @@ reference to any language:
 - `[target] attribute-set-min`: complex types with at least this many optional attributes are
   marked `ComplexPlate.attribute_set`. The C++ target stores only the attributes that are present
   in such a type. A marked type may have at most 32 optional attributes.
+- `[target] flatten-types`: groups and choices to store in the element that contains them.
+  `ComplexPlate.slots` lists what each complex type then stores, and `ComplexPlate.flattened` maps
+  the members of the listed types to it. A listed type must be a required member wherever it is
+  used, and a group or choice that contains it must be listed too.
 - `[types]`: primitive -> spelling map. Required for any target emitting typed code.
 - `[reserved] words`, `members`, `type-suffixes`: keyword lists plus names the templates
   synthesize (e.g. Go's `Children` field), fed to the existing collision gate.

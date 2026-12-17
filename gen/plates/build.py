@@ -45,6 +45,7 @@ from gen.plates.model import (
     UnionPlateMember,
     Variant,
 )
+from gen.plates.slots import add_slots
 
 
 # Primitive-implied lower bounds the schema leaves unstated; part of the
@@ -270,7 +271,8 @@ class PlatesError(Exception):
 
 def build_plates(m: ir.Ir, config: Config) -> Plates:
     plates = _Builder(m, config).build()
-    errors = run_checks(plates)
+    errors = add_slots(plates, config.target.flatten_types)
+    errors += run_checks(plates)
     if errors:
         raise PlatesError(errors)
     return plates
