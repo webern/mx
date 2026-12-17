@@ -7,22 +7,24 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace {{vars.namespace}}
 {
 
+{{>layout}}
 {{>attributes_impl}}
 {{#value}}
 {{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
-    return m_{{ident}};
+    return packRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {
-    m_{{ident}} = std::move(value);
+    packSetRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/value}}

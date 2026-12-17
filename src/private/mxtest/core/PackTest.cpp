@@ -20,6 +20,7 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -965,6 +966,147 @@ TEST(WhatCountsAsTheDefault, Pack)
     PackTestLeafAndMore more;
     more.more = 1;
     CHECK(!packIsDefault(more));
+}
+
+// An element with a list that has at least one item, in front of another list.
+extern const PackLayout kPackTestAtLeastOneLayout;
+
+class PackTestAtLeastOne final : public Packed<kPackTestAtLeastOneLayout>
+{
+  public:
+    using Packed::handle;
+
+    std::span<const Decimal> needed() const noexcept;
+    void addNeeded(Decimal value);
+    void setNeeded(OneOrMore<Decimal> value);
+    std::span<const PackTestCounted> texts() const noexcept;
+    void addText(PackTestCounted value);
+};
+
+constexpr PackField kPackTestAtLeastOneFields[] = {packRequiredList<Decimal>(), packList<PackTestCounted>()};
+constexpr PackLayout kPackTestAtLeastOneLayoutValue = packLayout(kPackTestAtLeastOneFields);
+const PackLayout kPackTestAtLeastOneLayout = kPackTestAtLeastOneLayoutValue;
+static_assert(kPackTestAtLeastOneLayoutValue.requiredBits == packBit(1));
+
+std::span<const Decimal> PackTestAtLeastOne::needed() const noexcept
+{
+    return packRequiredSpan<Decimal>(handle(), kPackTestAtLeastOneLayoutValue, 1);
+}
+
+void PackTestAtLeastOne::addNeeded(Decimal value)
+{
+    packAdd<Decimal>(handle(), kPackTestAtLeastOneLayoutValue, 1, std::move(value));
+}
+
+void PackTestAtLeastOne::setNeeded(OneOrMore<Decimal> value)
+{
+    packSetRequiredList(handle(), kPackTestAtLeastOneLayoutValue, 1, std::move(value));
+}
+
+std::span<const PackTestCounted> PackTestAtLeastOne::texts() const noexcept
+{
+    return packSpan<PackTestCounted>(handle(), kPackTestAtLeastOneLayoutValue, 2);
+}
+
+void PackTestAtLeastOne::addText(PackTestCounted value)
+{
+    packAdd<PackTestCounted>(handle(), kPackTestAtLeastOneLayoutValue, 2, std::move(value));
+}
+
+TEST(RequiredListIsNeverEmpty, Pack)
+{
+    PackTestAtLeastOne element;
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{});
+    CHECK(element.handle().isEmpty());
+
+    // The first item that is added takes the place of the default one.
+    element.addNeeded(Decimal{5.0});
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{5.0});
+    element.addNeeded(Decimal{6.0});
+    CHECK(element.needed().size() == 2);
+
+    // A OneOrMore with only its placeholder takes the list back to the start.
+    element.setNeeded(OneOrMore<Decimal>{});
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{});
+    CHECK(element.handle().isEmpty());
+    element.addNeeded(Decimal{7.0});
+    CHECK(element.needed().size() == 1);
+
+    // An item that has the default value is an item like any other.
+    element.setNeeded(OneOrMore<Decimal>{Decimal::parse("0.00")});
+    CHECK(element.needed()[0].toString() == "0.00");
+    element.addNeeded(Decimal{7.0});
+    CHECK(element.needed().size() == 2);
+}
+
+TEST(AbsentRequiredListIsEqualToOneDefaultItem, Pack)
+{
+    const PackTestAtLeastOne absent;
+    PackTestAtLeastOne one;
+    one.addNeeded(Decimal{});
+    CHECK(absent == one);
+    CHECK(one == absent);
+
+    PackTestAtLeastOne two = one;
+    two.addNeeded(Decimal{});
+    CHECK(absent != two);
+    CHECK(two != absent);
+    CHECK(one != two);
+
+    PackTestAtLeastOne other;
+    other.addNeeded(Decimal{5.0});
+    CHECK(absent != other);
+    CHECK(other != absent);
+
+    // The same with another list in the block.
+    PackTestAtLeastOne absentAndText;
+    absentAndText.addText(PackTestCounted{1});
+    CHECK(absentAndText != one);
+    one.addText(PackTestCounted{1});
+    CHECK(absentAndText == one);
+    CHECK(one == absentAndText);
+}
+
+// A OneOrMore shows what the list has to do.
+TEST(RandomChangesToARequiredListMatchAOneOrMore, Pack)
+{
+    std::mt19937 random{7};
+    PackTestAtLeastOne elements[2];
+    OneOrMore<Decimal> shadows[2];
+    for (int step = 0; step < 2000; ++step)
+    {
+        const std::size_t which = random() % 2;
+        PackTestAtLeastOne &element = elements[which];
+        OneOrMore<Decimal> &shadow = shadows[which];
+        const Decimal value{static_cast<double>(random() % 2)};
+        switch (random() % 6)
+        {
+        case 0:
+            element.setNeeded(OneOrMore<Decimal>{});
+            shadow = OneOrMore<Decimal>{};
+            break;
+        case 1:
+            element.setNeeded(OneOrMore<Decimal>{value});
+            shadow = OneOrMore<Decimal>{value};
+            break;
+        case 2:
+            element = elements[1 - which];
+            shadow = shadows[1 - which];
+            break;
+        case 3:
+            element.packTrimForParent();
+            break;
+        default:
+            element.addNeeded(value);
+            shadow.add(value);
+            break;
+        }
+        CHECK(std::ranges::equal(element.needed(), shadow.items()));
+        CHECK((elements[0] == elements[1]) == (shadows[0] == shadows[1]));
+    }
 }
 
 TEST(KindInFlags, Pack)

@@ -24,12 +24,9 @@
 {{#any_bounded}}
 #include "mx/core/Result.h"
 {{/any_bounded}}
-#include "mx/core/BoxedOptional.h"
-{{>attributes_include}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
-{{#attribute_set}}
-#include <cstdint>
-{{/attribute_set}}
 #include <optional>
 #include <span>
 #include <string>
@@ -42,22 +39,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-{{>attributes_decl}}
+extern const PackLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class {{ident}}{{^is_base}} final{{/is_base}}
+class {{ident}}{{^is_base}} final{{/is_base}} : public Packed<k{{ident}}Layout>
 {
 public:
 {{>attributes_api}}
 {{>fields_api}}
-    bool operator==(const {{ident}} &other) const = default;
-
-private:
-{{>attributes_members}}
-{{>fields_members}}
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

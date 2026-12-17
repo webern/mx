@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "mx/core/AttributeSlots.h"
+#include "mx/core/Relocatable.h"
 
 #include <cstdint>
 #include <string>
@@ -121,6 +121,6 @@ static_assert(sizeof(Decimal) == 8);
 
 /// A Decimal holds digits or a pointer to the heap, and no pointer into
 /// itself, so its bytes can be moved.
-template <> inline constexpr bool kAttributeRelocatable<Decimal> = true;
+template <> inline constexpr bool kRelocatable<Decimal> = true;
 
 } // namespace mx::core

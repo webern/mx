@@ -14,11 +14,12 @@
 {{#any_min1}}
 #include "mx/core/OneOrMore.h"
 {{/any_min1}}
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {{vars.namespace}}
@@ -28,6 +29,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
@@ -35,7 +38,7 @@ class ParseContext;
 /// of the schema){{/synthesized}}: exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class {{ident}} final
+class {{ident}} final : public PackedChoice<k{{ident}}Layout>
 {
 public:
     enum class Kind
@@ -55,21 +58,20 @@ public:
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
 {{#alternatives}}
     bool is{{name.pascal}}() const noexcept
     {
-        return m_value.index() == {{index0}};
+        return kind() == Kind::{{ident}};
     }
 
-    /// Precondition: is{{name.pascal}}().
+    /// The default value of its type when the choice has another alternative.
 {{#is_required}}
 {{>alt_getter_decl}}
     {
-        assert(is{{name.pascal}}());
-        return *std::get_if<{{index0}}>(&m_value);
+        return packGet<{{type_ref.ident}}>({{index0}});
     }
 {{/is_required}}
 {{#is_vector}}
@@ -77,20 +79,10 @@ public:
 {{/is_vector}}
 
 {{/alternatives}}
-    bool operator==(const {{ident}} &other) const = default;
-
 private:
-    using Storage = std::variant<
-{{#alternatives}}
-        {{>alt_payload_type}}{{^is_last}},{{/is_last}}
-{{/alternatives}}
-        >;
-
-    explicit {{ident}}(Storage value) : m_value{std::move(value)}
+    template <typename T> {{ident}}(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

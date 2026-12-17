@@ -506,46 +506,81 @@ void packCopy(PackHandle &to, const PackHandle &from, const PackLayout &layout)
     to.setHeap(block);
 }
 
-bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept
+/// One of the two blocks that packEqual goes through.
+struct PackSide
 {
-    const PackMask maskA = packMask(a, layout);
-    const PackMask maskB = packMask(b, layout);
-    // XOR leaves the members that only one of them has.
-    if (((maskA ^ maskB) & ~layout.requiredBits) != 0)
+    const std::byte *block;
+    PackMask mask;
+
+    /// Where the members that were taken so far end.
+    std::size_t end;
+
+    /// The items of a member, or none if the block does not have it. The members
+    /// have to be taken in the order in which they are stored.
+    PackItems take(unsigned bit, const PackField &field) noexcept
+    {
+        if ((mask & packBit(bit)) == 0)
+        {
+            return {nullptr, 0};
+        }
+        std::uint32_t count = 1;
+        std::size_t offset = packRoundUp(end, field.align);
+        if (field.kind == PackKind::list)
+        {
+            const std::size_t header = packRoundUp(end, kPackListHeaderBytes);
+            count = packLoadCount(block + header);
+            offset = header + kPackListHeaderBytes;
+        }
+        end = offset + std::size_t{count} * field.size;
+        return {block + offset, count};
+    }
+};
+
+static bool packEqualMember(const PackItems &a, const PackItems &b, const PackField &field) noexcept
+{
+    if (a.count == 0 || b.count == 0)
+    {
+        // The absent one has its default value. For a list, that is one item.
+        const PackItems &present = a.count != 0 ? a : b;
+        return present.count == 1 && field.ops->equal(present.first, field.defaultValue());
+    }
+    if (a.count != b.count)
     {
         return false;
     }
-
-    const std::byte *const blockA = a.block();
-    const std::byte *const blockB = b.block();
-    PackPlan planA;
-    PackPlan planB;
-    packWalkBlock(blockA, maskA, layout, [&planA](const PackMember &member) { planA.add(member); });
-    packWalkBlock(blockB, maskB, layout, [&planB](const PackMember &member) { planB.add(member); });
-
-    for (PackMask rest = (maskA | maskB) & (layout.valueBits | layout.listBits); rest != 0;)
+    for (std::uint32_t i = 0; i < a.count; ++i)
     {
-        const unsigned bit = packTakeLowest(rest);
-        const PackField &field = layout.field(bit);
-        const bool inA = (maskA & packBit(bit)) != 0;
-        const bool inB = (maskB & packBit(bit)) != 0;
-        if (inA != inB)
-        {
-            const std::byte *const value = inA ? blockA + planA.offset[bit] : blockB + planB.offset[bit];
-            if (!field.ops->equal(value, field.defaultValue()))
-            {
-                return false;
-            }
-            continue;
-        }
-        if (planA.count[bit] != planB.count[bit])
+        const std::size_t at = std::size_t{i} * field.size;
+        if (!field.ops->equal(a.first + at, b.first + at))
         {
             return false;
         }
-        for (std::uint32_t i = 0; i < planA.count[bit]; ++i)
+    }
+    return true;
+}
+
+// Comparing two elements compares the elements inside them in the same way, so
+// this is called again for every level of a document. It goes through both blocks
+// at once, because two PackPlans at each level would need a lot of stack.
+bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept
+{
+    PackSide sideA{a.block(), packMask(a, layout), layout.maskBytes};
+    PackSide sideB{b.block(), packMask(b, layout), layout.maskBytes};
+    // XOR leaves the members that only one of them has.
+    if (((sideA.mask ^ sideB.mask) & ~layout.requiredBits) != 0)
+    {
+        return false;
+    }
+    const PackMask either = sideA.mask | sideB.mask;
+    for (const PackMask stored : {layout.valueBits, layout.listBits})
+    {
+        for (PackMask rest = either & stored; rest != 0;)
         {
-            const std::size_t at = std::size_t{i} * field.size;
-            if (!field.ops->equal(blockA + planA.offset[bit] + at, blockB + planB.offset[bit] + at))
+            const unsigned bit = packTakeLowest(rest);
+            const PackField &field = layout.field(bit);
+            const PackItems inA = sideA.take(bit, field);
+            const PackItems inB = sideB.take(bit, field);
+            if (!packEqualMember(inA, inB, field))
             {
                 return false;
             }

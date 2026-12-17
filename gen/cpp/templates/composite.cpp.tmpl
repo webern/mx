@@ -7,12 +7,14 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace {{vars.namespace}}
 {
 
+{{>layout}}
 {{>attributes_impl}}
 {{>fields_impl}}
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)

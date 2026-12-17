@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -79,7 +80,6 @@ private:
 
 /// {{#multi_prefix}}The members are an enumeration and a CompactString{{/multi_prefix}}{{^multi_prefix}}The only member is a CompactString{{/multi_prefix}}, so this can be moved
 /// as a CompactString can.
-template <> inline constexpr bool kAttributeRelocatable<{{ident}}> = true;
-static_assert(kAttributeInPlace<{{ident}}>);
+template <> inline constexpr bool kRelocatable<{{ident}}> = true;
 
 } // namespace {{vars.namespace}}

@@ -17,8 +17,8 @@
 {{#any_bounded}}
 #include "mx/core/Result.h"
 {{/any_bounded}}
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <span>
@@ -32,20 +32,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
 /// A shared content group{{#synthesized}} (synthesized from an anonymous
 /// particle of the schema){{/synthesized}}: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class {{ident}} final
+class {{ident}} final : public Packed<k{{ident}}Layout>
 {
 public:
 {{>fields_api}}
-    bool operator==(const {{ident}} &other) const = default;
-
-private:
-{{>fields_members}}
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

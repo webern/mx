@@ -159,11 +159,6 @@ target_include_directories(mxpugi PUBLIC ${PRIVATE_DIR})
 set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Attribution.cpp
     ${PRIVATE_DIR}/mx/core/Attribution.h
-    ${PRIVATE_DIR}/mx/core/AttributeSet.h
-    ${PRIVATE_DIR}/mx/core/AttributeSlots.cpp
-    ${PRIVATE_DIR}/mx/core/AttributeSlots.h
-    ${PRIVATE_DIR}/mx/core/Box.h
-    ${PRIVATE_DIR}/mx/core/BoxedOptional.h
     ${PRIVATE_DIR}/mx/core/CompactString.cpp
     ${PRIVATE_DIR}/mx/core/CompactString.h
     ${PRIVATE_DIR}/mx/core/Cursor.cpp
@@ -189,6 +184,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/PackChoice.h
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
+    ${PRIVATE_DIR}/mx/core/Relocatable.h
     ${PRIVATE_DIR}/mx/core/Result.h
     ${PRIVATE_DIR}/mx/core/SerializeOptions.h
     ${PRIVATE_DIR}/mx/core/Token.cpp

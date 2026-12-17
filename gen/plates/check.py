@@ -14,10 +14,6 @@ from __future__ import annotations
 from gen.plates.model import ComplexPlate, EnumPlate, Plates, UnionPlate
 
 
-# The most optional attributes an attribute set can hold.
-_ATTRIBUTE_SET_MAX = 32
-
-
 def run_checks(plates: Plates) -> list[str]:
     errors: list[str] = []
     if plates.target.variant_scope == "composed":
@@ -28,20 +24,7 @@ def run_checks(plates: Plates) -> list[str]:
     _check_members(plates, errors)
     _check_template_reserved(plates, errors)
     _check_union_member_order(plates, errors)
-    _check_attribute_sets(plates, errors)
     return errors
-
-
-def _check_attribute_sets(plates: Plates, errors: list[str]) -> None:
-    """A type marked attribute_set must fit the set, which records the
-    attributes that are present in one 32-bit word."""
-    for p in plates.complex_types:
-        count = p.optional_attribute_count()
-        if p.attribute_set and count > _ATTRIBUTE_SET_MAX:
-            errors.append(
-                f"attribute set too large: '{p.name.wire}' has {count} optional "
-                f"attributes, and a set holds at most {_ATTRIBUTE_SET_MAX}"
-            )
 
 
 def _check_union_member_order(plates: Plates, errors: list[str]) -> None:

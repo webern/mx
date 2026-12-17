@@ -77,8 +77,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSlots.h"
+#include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Relocatable.h"
 
 #include <bit>
 #include <cassert>
@@ -212,7 +213,7 @@ struct PackOps
     bool isTrivial;
 
     /// Copying the bytes moves the value, if the original is then forgotten. See
-    /// kAttributeRelocatable.
+    /// kRelocatable.
     bool isRelocatable;
 };
 
@@ -258,8 +259,8 @@ template <typename T> bool packOpEqual(const void *a, const void *b) noexcept
 
 template <typename T>
 inline constexpr PackOps kPackOps{
-    &packOpCopy<T>,          &packOpRelocate<T>, &packOpDestroy<T>, &packOpEqual<T>, std::is_trivially_copyable_v<T>,
-    kAttributeRelocatable<T>};
+    &packOpCopy<T>, &packOpRelocate<T>, &packOpDestroy<T>, &packOpEqual<T>, std::is_trivially_copyable_v<T>,
+    kRelocatable<T>};
 
 // --- The layout of a class --------------------------------------------------
 
@@ -288,13 +289,13 @@ struct PackField
     std::uint8_t align;
     PackKind kind;
 
-    /// Only a value can be required. This is not worked out from defaultValue,
-    /// because GCC with UndefinedBehaviorSanitizer cannot compare a function
-    /// pointer with null while compiling.
+    /// A value or a list can be required. This is not worked out from
+    /// defaultValue, because GCC with UndefinedBehaviorSanitizer cannot compare a
+    /// function pointer with null while compiling.
     bool isRequired;
 
-    /// Returns the value that a required member has when it is absent. Null for
-    /// every other member.
+    /// Returns the value that a required member has when it is absent, or the one
+    /// item that a required list has then. Null for every other member.
     const void *(*defaultValue)() noexcept;
 };
 
@@ -345,6 +346,16 @@ template <typename T> consteval PackField packList()
     return packFieldOf<T>(PackKind::list);
 }
 
+/// Describes a member that holds at least one T. When it is absent, it has one
+/// item, which is T{}. See OneOrMore.
+template <typename T> consteval PackField packRequiredList()
+{
+    PackField field = packFieldOf<T>(PackKind::list);
+    field.isRequired = true;
+    field.defaultValue = &packDefaultValue<T>;
+    return field;
+}
+
 /// Everything that Pack.cpp knows about a class.
 struct PackLayout
 {
@@ -366,7 +377,7 @@ struct PackLayout
     PackMask valueBits;
     PackMask listBits;
 
-    /// The values that are required.
+    /// The values and lists that are required.
     PackMask requiredBits;
 
     /// The members that can be in an inline block: the flags, and the values
@@ -406,6 +417,10 @@ template <std::size_t N> consteval PackLayout packLayout(const PackField (&field
     for (unsigned bit = 1; bit <= N; ++bit)
     {
         const PackField &field = fields[bit - 1];
+        if (field.isRequired)
+        {
+            layout.requiredBits |= packBit(bit);
+        }
         switch (field.kind)
         {
         case PackKind::value:
@@ -419,10 +434,6 @@ template <std::size_t N> consteval PackLayout packLayout(const PackField (&field
             if (field.ops->isTrivial)
             {
                 layout.inlineBits |= packBit(bit);
-            }
-            if (field.isRequired)
-            {
-                layout.requiredBits |= packBit(bit);
             }
             break;
         case PackKind::flag:
@@ -830,6 +841,16 @@ std::span<const T> packSpan(const PackHandle &handle MX_LIFETIMEBOUND, const Pac
     return {packObject<T>(static_cast<const void *>(items.first)), items.count};
 }
 
+/// Reads a required list, which is never empty.
+template <typename T>
+std::span<const T> packRequiredSpan(const PackHandle &handle MX_LIFETIMEBOUND, const PackLayout &layout,
+                                    unsigned bit) noexcept
+{
+    assert((layout.requiredBits & packBit(bit)) != 0);
+    const std::span<const T> items = packSpan<T>(handle, layout, bit);
+    return items.empty() ? std::span<const T>{&OptRef<T>{}.value(), 1} : items;
+}
+
 /// Trims a value that is about to become a member, if its type has spare memory
 /// to give back. An element class inherits packTrimForParent from Packed. A class
 /// that holds elements in another way can define it.
@@ -941,6 +962,28 @@ void packSetList(PackHandle &handle, const PackLayout &layout, unsigned bit, std
         ::new (static_cast<void *>(to)) T(std::move(item));
         to += sizeof(T);
     }
+}
+
+/// Replaces all the items of a required list. The placeholder of a OneOrMore is
+/// not stored, so packAdd then adds the first item, as OneOrMore::add does.
+template <typename T>
+void packSetRequiredList(PackHandle &handle, const PackLayout &layout, unsigned bit, OneOrMore<T> &&items)
+{
+    assert((layout.requiredBits & packBit(bit)) != 0);
+    if (items.isPlaceholder())
+    {
+        packErase(handle, layout, bit);
+    }
+    else
+    {
+        packSetList(handle, layout, bit, std::move(items).intoItems());
+    }
+}
+
+/// Sets or clears one flag.
+inline void packSetFlag(PackHandle &handle, const PackLayout &layout, unsigned bit, bool on) noexcept
+{
+    packSetFlags(handle, layout, packBit(bit), on ? packBit(bit) : 0);
 }
 
 // A small number, such as which alternative of a choice is active, can be kept

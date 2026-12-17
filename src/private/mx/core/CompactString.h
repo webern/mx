@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSlots.h"
 #include "mx/core/OptRef.h" // MX_LIFETIMEBOUND
+#include "mx/core/Relocatable.h"
 
 #include <bit>
 #include <cstddef>
@@ -231,7 +231,6 @@ template <typename T> class CompactStringOr final
 
 /// A CompactString holds its text or a pointer to the heap, and no pointer
 /// into itself, so its bytes can be moved.
-template <> inline constexpr bool kAttributeRelocatable<CompactString> = true;
-static_assert(kAttributeInPlace<CompactString>);
+template <> inline constexpr bool kRelocatable<CompactString> = true;
 
 } // namespace mx::core

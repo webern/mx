@@ -2,12 +2,12 @@
 {{#is_required}}
 {{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
-    return m_{{ident}};
+    return packRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {
-    m_{{ident}} = std::move(value);
+    packSetRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/is_required}}
@@ -15,24 +15,24 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {{#presence}}
 bool {{type.ident}}::{{ident}}() const noexcept
 {
-    return m_{{ident}};
+    return packHas(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 void {{type.ident}}::set{{name.pascal}}(bool value) noexcept
 {
-    m_{{ident}} = value;
+    packSetFlag(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, value);
 }
 
 {{/presence}}
 {{^presence}}
 OptRef<{{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
 {
-    return OptRef<{{type_ref.ident}}>::of(m_{{ident}});
+    return packOptional<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 void {{type.ident}}::set{{name.pascal}}(std::optional<{{type_ref.ident}}> value)
 {
-    m_{{ident}} = std::move(value);
+    packSetOptional(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/presence}}
@@ -41,52 +41,47 @@ void {{type.ident}}::set{{name.pascal}}(std::optional<{{type_ref.ident}}> value)
 std::span<const {{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
 {
 {{#min1}}
-    return m_{{ident}}.items();
+    return packRequiredSpan<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 {{/min1}}
 {{^min1}}
-    return m_{{ident}};
+    return packSpan<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 {{/min1}}
 }
 
 {{#max}}
 Result<void> {{type.ident}}::add{{name.pascal}}({{type_ref.ident}} value)
 {
-    if (m_{{ident}}.size() >= {{max}})
+    if ({{ident}}().size() >= {{max}})
     {
         return Error{ErrorCode::tooManyElements, {}, "at most {{max}} {{name.wire}} occurrences"};
     }
-    m_{{ident}}.push_back(std::move(value));
+    packAdd<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
     return {};
 }
 
 void {{type.ident}}::clear{{name.pascal}}() noexcept
 {
-    m_{{ident}}.clear();
+    packErase(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 {{/max}}
 {{^max}}
 void {{type.ident}}::add{{name.pascal}}({{type_ref.ident}} value)
 {
-{{#min1}}
-    m_{{ident}}.add(std::move(value));
-{{/min1}}
-{{^min1}}
-    m_{{ident}}.push_back(std::move(value));
-{{/min1}}
+    packAdd<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{#min1}}
 void {{type.ident}}::set{{name.pascal}}(OneOrMore<{{type_ref.ident}}> value)
 {
-    m_{{ident}} = std::move(value);
+    packSetRequiredList(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/min1}}
 {{^min1}}
 void {{type.ident}}::set{{name.pascal}}(std::vector<{{type_ref.ident}}> value)
 {
-    m_{{ident}} = std::move(value);
+    packSetList(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/min1}}

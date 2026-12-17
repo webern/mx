@@ -13,19 +13,24 @@
 namespace {{vars.namespace}}
 {
 
-{{ident}}::{{ident}}()
-{
+// In the order of {{ident}}::Kind.
+constexpr PackAlternative k{{ident}}Alternatives[] = {
+{{#alternatives}}
+    packAlternative<{{>alt_payload_type}}>(),
+{{/alternatives}}
+};
 {{#alternatives}}
 {{#default_alt}}
-    *this = {{type.ident}}::{{ident}}({{>alt_payload_type}}{});
+constinit const PackChoiceLayout k{{type.ident}}Layout = packChoiceLayout(k{{type.ident}}Alternatives, {{index0}});
 {{/default_alt}}
 {{/alternatives}}
-}
+
+{{ident}}::{{ident}}() = default;
 
 {{#alternatives}}
 {{type.ident}} {{type.ident}}::{{ident}}({{>alt_payload_type}} value)
 {
-    return {{type.ident}}{Storage{std::in_place_index<{{index0}}>, std::move(value)}};
+    return {{type.ident}}{Kind::{{ident}}, std::move(value)};
 }
 
 {{/alternatives}}

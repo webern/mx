@@ -18,11 +18,9 @@
 {{#any_language}}
 #include "mx/core/Language.h"
 {{/any_language}}
-{{>attributes_include}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
-{{#attribute_set}}
-#include <cstdint>
-{{/attribute_set}}
 #include <optional>
 #include <string>
 
@@ -33,24 +31,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-{{>attributes_decl}}
+extern const PackLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
-class {{ident}}{{^is_base}} final{{/is_base}}
+class {{ident}}{{^is_base}} final{{/is_base}} : public Packed<k{{ident}}Layout>
 {
 public:
 {{>attributes_api}}
 {{#value}}
 {{>required_getter_decl}}
     void set{{name.pascal}}({{type_ref.ident}} value);
-{{/value}}
-    bool operator==(const {{ident}} &other) const = default;
-
-private:
-{{>attributes_members}}
-{{#value}}
-    {{type_ref.ident}} m_{{ident}}{};
 {{/value}}
 };
 

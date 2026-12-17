@@ -1,0 +1,8 @@
+{{#attributes}}
+{{#is_required}}
+    packRequiredValue<{{type_ref.ident}}>(),
+{{/is_required}}
+{{#is_optional}}
+    packValue<{{type_ref.ident}}>(),
+{{/is_optional}}
+{{/attributes}}

@@ -1,0 +1,16 @@
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct {{ident}}Bit
+{
+    enum : unsigned
+    {
+        packTagBit,
+{{>fields_bits}}
+    };
+};
+
+constexpr PackField k{{ident}}Fields[] = {
+{{>fields_table}}
+};
+constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields, packHint({{ident_q}}));
+

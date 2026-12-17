@@ -39,6 +39,20 @@ template <typename T> class OneOrMore
         return m_items.front();
     }
 
+    /// True when the only item is the default one that stands for a missing
+    /// first item. add replaces it.
+    bool isPlaceholder() const noexcept
+    {
+        return m_hasPlaceholder;
+    }
+
+    /// Gives up the items. This object can only be assigned to or destroyed
+    /// after that.
+    std::vector<T> intoItems() &&
+    {
+        return std::move(m_items);
+    }
+
     void add(T item)
     {
         if (m_hasPlaceholder)

@@ -613,6 +613,71 @@ TEST(DefaultAlternativeOfAChoice, Pack)
     CHECK(allocations == 0);
 }
 
+// The getter of another alternative than the one a choice has is a mistake. It
+// returns a default value and does not read the slot as the wrong type.
+TEST(OtherAlternativesOfAChoiceHaveTheirDefault, Pack)
+{
+    PackTestNote loud;
+    loud.setText(PackTestCounted{3});
+    const PackTestChoice note = PackTestChoice::make(PackTestKind::note, std::move(loud));
+    CHECK(note.as<double>(PackTestKind::number) == 0.0);
+    CHECK(note.as<PackTestOwner>(PackTestKind::owner) == PackTestOwner{});
+    CHECK(note.as<PackTestDate>(PackTestKind::date) == PackTestDate{});
+    CHECK(note.as<PackTestCounted>(PackTestKind::counted) == PackTestCounted{});
+    CHECK(note.as<PackTestHolder>(PackTestKind::holder) == PackTestHolder{});
+    CHECK(note.listAs<PackTestNote>(PackTestKind::notes).empty());
+
+    const PackTestChoice number = PackTestChoice::make(PackTestKind::number, 1.5);
+    CHECK(number.as<PackTestNote>(PackTestKind::note) == PackTestNote{});
+}
+
+// A choice whose default alternative is a list that has at least one item.
+extern const PackChoiceLayout kPackTestAtLeastOneChoiceLayout;
+
+class PackTestAtLeastOneChoice final : public PackedChoice<kPackTestAtLeastOneChoiceLayout>
+{
+  public:
+    PackTestAtLeastOneChoice() = default;
+
+    template <typename T> PackTestAtLeastOneChoice(unsigned index, T &&value) : PackedChoice{index, std::move(value)}
+    {
+    }
+
+    std::span<const PackTestCounted> texts() const noexcept
+    {
+        return packGetRequiredList<PackTestCounted>(0);
+    }
+};
+
+constexpr PackAlternative kPackTestAtLeastOneAlternatives[] = {packAlternative<OneOrMore<PackTestCounted>>(),
+                                                               packAlternative<double>()};
+const PackChoiceLayout kPackTestAtLeastOneChoiceLayout = packChoiceLayout(kPackTestAtLeastOneAlternatives, 0);
+
+TEST(ChoiceWithARequiredList, Pack)
+{
+    using Texts = OneOrMore<PackTestCounted>;
+    const PackTestAtLeastOneChoice start;
+    CHECK(start.texts().size() == 1);
+    CHECK(start.texts()[0] == PackTestCounted{});
+    CHECK(start == PackTestAtLeastOneChoice{0, Texts{}});
+    CHECK(start == PackTestAtLeastOneChoice{0, Texts{PackTestCounted{}}});
+
+    Texts two{PackTestCounted{1}};
+    two.add(PackTestCounted{2});
+    const PackTestAtLeastOneChoice choice{0, Texts{two}};
+    CHECK(choice.texts().size() == 2);
+    CHECK(choice.texts()[1].value() == 2);
+    CHECK(choice != start);
+    const PackTestAtLeastOneChoice copy = choice;
+    CHECK(copy == choice);
+
+    // Another alternative is active.
+    const PackTestAtLeastOneChoice number{1, 1.5};
+    CHECK(number.texts().size() == 1);
+    CHECK(number.texts()[0] == PackTestCounted{});
+    CHECK(number != start);
+}
+
 // The same rule as for a required member: a zero is equal to the default, and is
 // still written as it was read.
 TEST(DefaultAlternativeKeepsTheSpellingOfZero, Pack)

@@ -152,7 +152,7 @@ class PackTestOwner
 
 namespace mx::core
 {
-template <> inline constexpr bool kAttributeRelocatable<PackTestOwner> = true;
+template <> inline constexpr bool kRelocatable<PackTestOwner> = true;
 } // namespace mx::core
 
 // --- Failing allocations ----------------------------------------------------
