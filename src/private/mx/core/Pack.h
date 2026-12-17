@@ -288,7 +288,9 @@ struct PackField
     std::uint8_t align;
     PackKind kind;
 
-    /// Only a value can be required.
+    /// Only a value can be required. This is not worked out from defaultValue,
+    /// because GCC with UndefinedBehaviorSanitizer cannot compare a function
+    /// pointer with null while compiling.
     bool isRequired;
 
     /// Returns the value that a required member has when it is absent. Null for
