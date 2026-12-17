@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -30,9 +31,9 @@ class Supports final
     void setType(YesNo value);
     const NameToken &element() const noexcept;
     void setElement(NameToken value);
-    const std::optional<NameToken> &attribute() const noexcept;
+    OptRef<NameToken> attribute() const noexcept MX_LIFETIMEBOUND;
     void setAttribute(std::optional<NameToken> value);
-    const std::optional<CompactString> &value() const noexcept;
+    OptRef<CompactString> value() const noexcept MX_LIFETIMEBOUND;
     void setValue(std::optional<CompactString> value);
     bool operator==(const Supports &other) const = default;
 

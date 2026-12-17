@@ -23,9 +23,9 @@ void ClefGroup::setSign(ClefSign value)
     m_sign = std::move(value);
 }
 
-const std::optional<StaffLinePosition> &ClefGroup::line() const noexcept
+OptRef<StaffLinePosition> ClefGroup::line() const noexcept
 {
-    return m_line;
+    return OptRef<StaffLinePosition>::of(m_line);
 }
 
 void ClefGroup::setLine(std::optional<StaffLinePosition> value)
@@ -33,9 +33,9 @@ void ClefGroup::setLine(std::optional<StaffLinePosition> value)
     m_line = std::move(value);
 }
 
-const std::optional<int> &ClefGroup::clefOctaveChange() const noexcept
+OptRef<int> ClefGroup::clefOctaveChange() const noexcept
 {
-    return m_clefOctaveChange;
+    return OptRef<int>::of(m_clefOctaveChange);
 }
 
 void ClefGroup::setClefOctaveChange(std::optional<int> value)

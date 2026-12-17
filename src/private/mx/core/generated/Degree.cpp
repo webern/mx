@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Degree::printObject() const noexcept
+OptRef<YesNo> Degree::printObject() const noexcept
 {
-    return m_printObject;
+    return OptRef<YesNo>::of(m_printObject);
 }
 
 void Degree::setPrintObject(std::optional<YesNo> value)

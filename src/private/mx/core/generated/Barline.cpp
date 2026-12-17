@@ -91,9 +91,9 @@ void Barline::setID(std::optional<Token> value)
     m_attributes.set(BarlineAttr::id, std::move(value));
 }
 
-const std::optional<BarStyleColor> &Barline::barStyle() const noexcept
+OptRef<BarStyleColor> Barline::barStyle() const noexcept
 {
-    return m_barStyle;
+    return OptRef<BarStyleColor>::of(m_barStyle);
 }
 
 void Barline::setBarStyle(std::optional<BarStyleColor> value)
@@ -111,32 +111,32 @@ void Barline::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-const BoxedOptional<WavyLine> &Barline::wavyLine() const noexcept
+OptRef<WavyLine> Barline::wavyLine() const noexcept
 {
-    return m_wavyLine;
+    return OptRef<WavyLine>::of(m_wavyLine);
 }
 
-void Barline::setWavyLine(BoxedOptional<WavyLine> value)
+void Barline::setWavyLine(std::optional<WavyLine> value)
 {
     m_wavyLine = std::move(value);
 }
 
-const BoxedOptional<Segno> &Barline::segno() const noexcept
+OptRef<Segno> Barline::segno() const noexcept
 {
-    return m_segno;
+    return OptRef<Segno>::of(m_segno);
 }
 
-void Barline::setSegno(BoxedOptional<Segno> value)
+void Barline::setSegno(std::optional<Segno> value)
 {
     m_segno = std::move(value);
 }
 
-const BoxedOptional<Coda> &Barline::coda() const noexcept
+OptRef<Coda> Barline::coda() const noexcept
 {
-    return m_coda;
+    return OptRef<Coda>::of(m_coda);
 }
 
-void Barline::setCoda(BoxedOptional<Coda> value)
+void Barline::setCoda(std::optional<Coda> value)
 {
     m_coda = std::move(value);
 }
@@ -161,22 +161,22 @@ void Barline::clearFermata() noexcept
     m_fermata.clear();
 }
 
-const BoxedOptional<Ending> &Barline::ending() const noexcept
+OptRef<Ending> Barline::ending() const noexcept
 {
-    return m_ending;
+    return OptRef<Ending>::of(m_ending);
 }
 
-void Barline::setEnding(BoxedOptional<Ending> value)
+void Barline::setEnding(std::optional<Ending> value)
 {
     m_ending = std::move(value);
 }
 
-const BoxedOptional<Repeat> &Barline::repeat() const noexcept
+OptRef<Repeat> Barline::repeat() const noexcept
 {
-    return m_repeat;
+    return OptRef<Repeat>::of(m_repeat);
 }
 
-void Barline::setRepeat(BoxedOptional<Repeat> value)
+void Barline::setRepeat(std::optional<Repeat> value)
 {
     m_repeat = std::move(value);
 }

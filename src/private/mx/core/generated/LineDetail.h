@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/LineType.h"
 #include "mx/core/generated/StaffLine.h"

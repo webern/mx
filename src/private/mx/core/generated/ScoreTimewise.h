@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/TimewiseMeasure.h"
 
@@ -25,7 +26,7 @@ class ParseContext;
 class ScoreTimewise final
 {
   public:
-    const std::optional<CompactString> &version() const noexcept;
+    OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
     const ScoreHeaderGroup &scoreHeader() const noexcept;
     void setScoreHeader(ScoreHeaderGroup value);

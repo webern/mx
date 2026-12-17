@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Divisions> &Release::offset() const noexcept
+OptRef<Divisions> Release::offset() const noexcept
 {
-    return m_offset;
+    return OptRef<Divisions>::of(m_offset);
 }
 
 void Release::setOffset(std::optional<Divisions> value)

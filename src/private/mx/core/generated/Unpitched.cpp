@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<DisplayStepOctaveGroup> &Unpitched::displayStepOctave() const noexcept
+OptRef<DisplayStepOctaveGroup> Unpitched::displayStepOctave() const noexcept
 {
-    return m_displayStepOctave;
+    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
 }
 
 void Unpitched::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Percent.h"
 #include "mx/core/generated/YesNo.h"

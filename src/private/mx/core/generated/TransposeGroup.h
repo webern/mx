@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Double.h"
 #include "mx/core/generated/Semitones.h"
 
@@ -25,13 +26,13 @@ class ParseContext;
 class TransposeGroup final
 {
   public:
-    const std::optional<int> &diatonic() const noexcept;
+    OptRef<int> diatonic() const noexcept MX_LIFETIMEBOUND;
     void setDiatonic(std::optional<int> value);
     const Semitones &chromatic() const noexcept;
     void setChromatic(Semitones value);
-    const std::optional<int> &octaveChange() const noexcept;
+    OptRef<int> octaveChange() const noexcept MX_LIFETIMEBOUND;
     void setOctaveChange(std::optional<int> value);
-    const std::optional<Double> &double_() const noexcept;
+    OptRef<Double> double_() const noexcept MX_LIFETIMEBOUND;
     void setDouble(std::optional<Double> value);
     bool operator==(const TransposeGroup &other) const = default;
 

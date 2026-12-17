@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Accord.h"
 
@@ -27,7 +28,7 @@ class ParseContext;
 class Scordatura final
 {
   public:
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const Accord> accord() const noexcept;
     void addAccord(Accord value);

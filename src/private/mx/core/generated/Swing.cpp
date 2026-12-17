@@ -23,9 +23,9 @@ void Swing::setChoice(SwingChoice value)
     m_choice = std::move(value);
 }
 
-const std::optional<CompactString> &Swing::swingStyle() const noexcept
+OptRef<CompactString> Swing::swingStyle() const noexcept
 {
-    return m_swingStyle;
+    return OptRef<CompactString>::of(m_swingStyle);
 }
 
 void Swing::setSwingStyle(std::optional<CompactString> value)

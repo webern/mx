@@ -13,29 +13,29 @@
 namespace mx::core
 {
 
-const BoxedOptional<FormattedText> &EditorialVoiceGroup::footnote() const noexcept
+OptRef<FormattedText> EditorialVoiceGroup::footnote() const noexcept
 {
-    return m_footnote;
+    return OptRef<FormattedText>::of(m_footnote);
 }
 
-void EditorialVoiceGroup::setFootnote(BoxedOptional<FormattedText> value)
+void EditorialVoiceGroup::setFootnote(std::optional<FormattedText> value)
 {
     m_footnote = std::move(value);
 }
 
-const BoxedOptional<Level> &EditorialVoiceGroup::level() const noexcept
+OptRef<Level> EditorialVoiceGroup::level() const noexcept
 {
-    return m_level;
+    return OptRef<Level>::of(m_level);
 }
 
-void EditorialVoiceGroup::setLevel(BoxedOptional<Level> value)
+void EditorialVoiceGroup::setLevel(std::optional<Level> value)
 {
     m_level = std::move(value);
 }
 
-const std::optional<CompactString> &EditorialVoiceGroup::voice() const noexcept
+OptRef<CompactString> EditorialVoiceGroup::voice() const noexcept
 {
-    return m_voice;
+    return OptRef<CompactString>::of(m_voice);
 }
 
 void EditorialVoiceGroup::setVoice(std::optional<CompactString> value)

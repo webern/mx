@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -24,10 +25,10 @@ class ParseContext;
 class EditorialGroup final
 {
   public:
-    const BoxedOptional<FormattedText> &footnote() const noexcept;
-    void setFootnote(BoxedOptional<FormattedText> value);
-    const BoxedOptional<Level> &level() const noexcept;
-    void setLevel(BoxedOptional<Level> value);
+    OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
+    void setFootnote(std::optional<FormattedText> value);
+    OptRef<Level> level() const noexcept MX_LIFETIMEBOUND;
+    void setLevel(std::optional<Level> value);
     bool operator==(const EditorialGroup &other) const = default;
 
   private:

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<HoleClosedLocation> &HoleClosed::location() const noexcept
+OptRef<HoleClosedLocation> HoleClosed::location() const noexcept
 {
-    return m_location;
+    return OptRef<HoleClosedLocation>::of(m_location);
 }
 
 void HoleClosed::setLocation(std::optional<HoleClosedLocation> value)

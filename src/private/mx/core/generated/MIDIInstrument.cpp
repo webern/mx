@@ -23,9 +23,9 @@ void MIDIInstrument::setID(Token value)
     m_id = std::move(value);
 }
 
-const std::optional<MIDI16> &MIDIInstrument::midiChannel() const noexcept
+OptRef<MIDI16> MIDIInstrument::midiChannel() const noexcept
 {
-    return m_midiChannel;
+    return OptRef<MIDI16>::of(m_midiChannel);
 }
 
 void MIDIInstrument::setMIDIChannel(std::optional<MIDI16> value)
@@ -33,9 +33,9 @@ void MIDIInstrument::setMIDIChannel(std::optional<MIDI16> value)
     m_midiChannel = std::move(value);
 }
 
-const std::optional<CompactString> &MIDIInstrument::midiName() const noexcept
+OptRef<CompactString> MIDIInstrument::midiName() const noexcept
 {
-    return m_midiName;
+    return OptRef<CompactString>::of(m_midiName);
 }
 
 void MIDIInstrument::setMIDIName(std::optional<CompactString> value)
@@ -43,9 +43,9 @@ void MIDIInstrument::setMIDIName(std::optional<CompactString> value)
     m_midiName = std::move(value);
 }
 
-const std::optional<MIDI16384> &MIDIInstrument::midiBank() const noexcept
+OptRef<MIDI16384> MIDIInstrument::midiBank() const noexcept
 {
-    return m_midiBank;
+    return OptRef<MIDI16384>::of(m_midiBank);
 }
 
 void MIDIInstrument::setMIDIBank(std::optional<MIDI16384> value)
@@ -53,9 +53,9 @@ void MIDIInstrument::setMIDIBank(std::optional<MIDI16384> value)
     m_midiBank = std::move(value);
 }
 
-const std::optional<MIDI128> &MIDIInstrument::midiProgram() const noexcept
+OptRef<MIDI128> MIDIInstrument::midiProgram() const noexcept
 {
-    return m_midiProgram;
+    return OptRef<MIDI128>::of(m_midiProgram);
 }
 
 void MIDIInstrument::setMIDIProgram(std::optional<MIDI128> value)
@@ -63,9 +63,9 @@ void MIDIInstrument::setMIDIProgram(std::optional<MIDI128> value)
     m_midiProgram = std::move(value);
 }
 
-const std::optional<MIDI128> &MIDIInstrument::midiUnpitched() const noexcept
+OptRef<MIDI128> MIDIInstrument::midiUnpitched() const noexcept
 {
-    return m_midiUnpitched;
+    return OptRef<MIDI128>::of(m_midiUnpitched);
 }
 
 void MIDIInstrument::setMIDIUnpitched(std::optional<MIDI128> value)
@@ -73,9 +73,9 @@ void MIDIInstrument::setMIDIUnpitched(std::optional<MIDI128> value)
     m_midiUnpitched = std::move(value);
 }
 
-const std::optional<Percent> &MIDIInstrument::volume() const noexcept
+OptRef<Percent> MIDIInstrument::volume() const noexcept
 {
-    return m_volume;
+    return OptRef<Percent>::of(m_volume);
 }
 
 void MIDIInstrument::setVolume(std::optional<Percent> value)
@@ -83,9 +83,9 @@ void MIDIInstrument::setVolume(std::optional<Percent> value)
     m_volume = std::move(value);
 }
 
-const std::optional<RotationDegrees> &MIDIInstrument::pan() const noexcept
+OptRef<RotationDegrees> MIDIInstrument::pan() const noexcept
 {
-    return m_pan;
+    return OptRef<RotationDegrees>::of(m_pan);
 }
 
 void MIDIInstrument::setPan(std::optional<RotationDegrees> value)
@@ -93,9 +93,9 @@ void MIDIInstrument::setPan(std::optional<RotationDegrees> value)
     m_pan = std::move(value);
 }
 
-const std::optional<RotationDegrees> &MIDIInstrument::elevation() const noexcept
+OptRef<RotationDegrees> MIDIInstrument::elevation() const noexcept
 {
-    return m_elevation;
+    return OptRef<RotationDegrees>::of(m_elevation);
 }
 
 void MIDIInstrument::setElevation(std::optional<RotationDegrees> value)

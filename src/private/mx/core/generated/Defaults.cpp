@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const BoxedOptional<Scaling> &Defaults::scaling() const noexcept
+OptRef<Scaling> Defaults::scaling() const noexcept
 {
-    return m_scaling;
+    return OptRef<Scaling>::of(m_scaling);
 }
 
-void Defaults::setScaling(BoxedOptional<Scaling> value)
+void Defaults::setScaling(std::optional<Scaling> value)
 {
     m_scaling = std::move(value);
 }
@@ -43,32 +43,32 @@ void Defaults::setLayout(LayoutGroup value)
     m_layout = std::move(value);
 }
 
-const BoxedOptional<Appearance> &Defaults::appearance() const noexcept
+OptRef<Appearance> Defaults::appearance() const noexcept
 {
-    return m_appearance;
+    return OptRef<Appearance>::of(m_appearance);
 }
 
-void Defaults::setAppearance(BoxedOptional<Appearance> value)
+void Defaults::setAppearance(std::optional<Appearance> value)
 {
     m_appearance = std::move(value);
 }
 
-const BoxedOptional<EmptyFont> &Defaults::musicFont() const noexcept
+OptRef<EmptyFont> Defaults::musicFont() const noexcept
 {
-    return m_musicFont;
+    return OptRef<EmptyFont>::of(m_musicFont);
 }
 
-void Defaults::setMusicFont(BoxedOptional<EmptyFont> value)
+void Defaults::setMusicFont(std::optional<EmptyFont> value)
 {
     m_musicFont = std::move(value);
 }
 
-const BoxedOptional<EmptyFont> &Defaults::wordFont() const noexcept
+OptRef<EmptyFont> Defaults::wordFont() const noexcept
 {
-    return m_wordFont;
+    return OptRef<EmptyFont>::of(m_wordFont);
 }
 
-void Defaults::setWordFont(BoxedOptional<EmptyFont> value)
+void Defaults::setWordFont(std::optional<EmptyFont> value)
 {
     m_wordFont = std::move(value);
 }

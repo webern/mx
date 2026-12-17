@@ -1541,7 +1541,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         {
             chord.frameData.isFirstFretSpecified = true;
             chord.frameData.firstFret = frame.firstFret()->value().value();
-            chord.frameData.firstFretText = frame.firstFret()->text();
+            chord.frameData.firstFretText = directionReaderText(frame.firstFret()->text());
             if (frame.firstFret()->location().has_value())
             {
                 chord.frameData.firstFretLocation = myConverter.convert(*frame.firstFret()->location());

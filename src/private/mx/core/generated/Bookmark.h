@@ -5,6 +5,7 @@
 #include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PositiveInteger.h"
 

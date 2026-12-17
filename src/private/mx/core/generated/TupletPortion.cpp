@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const BoxedOptional<TupletNumber> &TupletPortion::tupletNumber() const noexcept
+OptRef<TupletNumber> TupletPortion::tupletNumber() const noexcept
 {
-    return m_tupletNumber;
+    return OptRef<TupletNumber>::of(m_tupletNumber);
 }
 
-void TupletPortion::setTupletNumber(BoxedOptional<TupletNumber> value)
+void TupletPortion::setTupletNumber(std::optional<TupletNumber> value)
 {
     m_tupletNumber = std::move(value);
 }
 
-const BoxedOptional<TupletType> &TupletPortion::tupletType() const noexcept
+OptRef<TupletType> TupletPortion::tupletType() const noexcept
 {
-    return m_tupletType;
+    return OptRef<TupletType>::of(m_tupletType);
 }
 
-void TupletPortion::setTupletType(BoxedOptional<TupletType> value)
+void TupletPortion::setTupletType(std::optional<TupletType> value)
 {
     m_tupletType = std::move(value);
 }

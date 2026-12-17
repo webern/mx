@@ -23,9 +23,9 @@ void TuningGroup::setTuningStep(Step value)
     m_tuningStep = std::move(value);
 }
 
-const std::optional<Semitones> &TuningGroup::tuningAlter() const noexcept
+OptRef<Semitones> TuningGroup::tuningAlter() const noexcept
 {
-    return m_tuningAlter;
+    return OptRef<Semitones>::of(m_tuningAlter);
 }
 
 void TuningGroup::setTuningAlter(std::optional<Semitones> value)

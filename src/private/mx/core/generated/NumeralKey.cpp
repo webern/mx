@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &NumeralKey::printObject() const noexcept
+OptRef<YesNo> NumeralKey::printObject() const noexcept
 {
-    return m_printObject;
+    return OptRef<YesNo>::of(m_printObject);
 }
 
 void NumeralKey::setPrintObject(std::optional<YesNo> value)

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/NonNegativeDecimal.h"
 
 #include <optional>
@@ -28,7 +29,7 @@ class ParseContext;
 class StaffSize final
 {
   public:
-    const std::optional<NonNegativeDecimal> &scaling() const noexcept;
+    OptRef<NonNegativeDecimal> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<NonNegativeDecimal> value);
     const NonNegativeDecimal &value() const noexcept;
     void setValue(NonNegativeDecimal value);

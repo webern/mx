@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BeatUnitGroup.h"
 #include "mx/core/generated/BeatUnitTied.h"
 #include "mx/core/generated/MetronomeChoiceGroupChoice.h"

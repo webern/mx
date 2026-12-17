@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"

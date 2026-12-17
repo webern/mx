@@ -23,9 +23,9 @@ void ArrowChoiceGroup::setArrowDirection(ArrowDirection value)
     m_arrowDirection = std::move(value);
 }
 
-const std::optional<ArrowStyle> &ArrowChoiceGroup::arrowStyle() const noexcept
+OptRef<ArrowStyle> ArrowChoiceGroup::arrowStyle() const noexcept
 {
-    return m_arrowStyle;
+    return OptRef<ArrowStyle>::of(m_arrowStyle);
 }
 
 void ArrowChoiceGroup::setArrowStyle(std::optional<ArrowStyle> value)

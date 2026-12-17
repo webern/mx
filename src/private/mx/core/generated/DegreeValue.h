@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/DegreeSymbolValue.h"
 #include "mx/core/generated/FontFamily.h"

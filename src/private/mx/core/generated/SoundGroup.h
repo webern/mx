@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/InstrumentChange.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
@@ -26,14 +27,14 @@ class ParseContext;
 class SoundGroup final
 {
   public:
-    const BoxedOptional<InstrumentChange> &instrumentChange() const noexcept;
-    void setInstrumentChange(BoxedOptional<InstrumentChange> value);
-    const BoxedOptional<MIDIDevice> &midiDevice() const noexcept;
-    void setMIDIDevice(BoxedOptional<MIDIDevice> value);
-    const BoxedOptional<MIDIInstrument> &midiInstrument() const noexcept;
-    void setMIDIInstrument(BoxedOptional<MIDIInstrument> value);
-    const BoxedOptional<Play> &play() const noexcept;
-    void setPlay(BoxedOptional<Play> value);
+    OptRef<InstrumentChange> instrumentChange() const noexcept MX_LIFETIMEBOUND;
+    void setInstrumentChange(std::optional<InstrumentChange> value);
+    OptRef<MIDIDevice> midiDevice() const noexcept MX_LIFETIMEBOUND;
+    void setMIDIDevice(std::optional<MIDIDevice> value);
+    OptRef<MIDIInstrument> midiInstrument() const noexcept MX_LIFETIMEBOUND;
+    void setMIDIInstrument(std::optional<MIDIInstrument> value);
+    OptRef<Play> play() const noexcept MX_LIFETIMEBOUND;
+    void setPlay(std::optional<Play> value);
     bool operator==(const SoundGroup &other) const = default;
 
   private:

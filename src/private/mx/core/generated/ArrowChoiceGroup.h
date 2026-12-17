@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ArrowDirection.h"
 #include "mx/core/generated/ArrowStyle.h"
 #include "mx/core/generated/Empty.h"
@@ -27,7 +28,7 @@ class ArrowChoiceGroup final
   public:
     const ArrowDirection &arrowDirection() const noexcept;
     void setArrowDirection(ArrowDirection value);
-    const std::optional<ArrowStyle> &arrowStyle() const noexcept;
+    OptRef<ArrowStyle> arrowStyle() const noexcept MX_LIFETIMEBOUND;
     void setArrowStyle(std::optional<ArrowStyle> value);
     bool arrowhead() const noexcept;
     void setArrowhead(bool value) noexcept;

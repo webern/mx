@@ -189,12 +189,12 @@ void Frame::setFrameFrets(PositiveInteger value)
     m_frameFrets = std::move(value);
 }
 
-const BoxedOptional<FirstFret> &Frame::firstFret() const noexcept
+OptRef<FirstFret> Frame::firstFret() const noexcept
 {
-    return m_firstFret;
+    return OptRef<FirstFret>::of(m_firstFret);
 }
 
-void Frame::setFirstFret(BoxedOptional<FirstFret> value)
+void Frame::setFirstFret(std::optional<FirstFret> value)
 {
     m_firstFret = std::move(value);
 }

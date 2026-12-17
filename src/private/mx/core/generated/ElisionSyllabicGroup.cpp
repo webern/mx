@@ -23,9 +23,9 @@ void ElisionSyllabicGroup::setElision(Elision value)
     m_elision = std::move(value);
 }
 
-const std::optional<Syllabic> &ElisionSyllabicGroup::syllabic() const noexcept
+OptRef<Syllabic> ElisionSyllabicGroup::syllabic() const noexcept
 {
-    return m_syllabic;
+    return OptRef<Syllabic>::of(m_syllabic);
 }
 
 void ElisionSyllabicGroup::setSyllabic(std::optional<Syllabic> value)

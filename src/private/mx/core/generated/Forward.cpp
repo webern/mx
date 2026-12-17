@@ -33,9 +33,9 @@ void Forward::setEditorialVoice(EditorialVoiceGroup value)
     m_editorialVoice = std::move(value);
 }
 
-const std::optional<PositiveInteger> &Forward::staff() const noexcept
+OptRef<PositiveInteger> Forward::staff() const noexcept
 {
-    return m_staff;
+    return OptRef<PositiveInteger>::of(m_staff);
 }
 
 void Forward::setStaff(std::optional<PositiveInteger> value)

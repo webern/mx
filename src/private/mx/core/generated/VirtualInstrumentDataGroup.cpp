@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<InstrumentSound> &VirtualInstrumentDataGroup::instrumentSound() const noexcept
+OptRef<InstrumentSound> VirtualInstrumentDataGroup::instrumentSound() const noexcept
 {
-    return m_instrumentSound;
+    return OptRef<InstrumentSound>::of(m_instrumentSound);
 }
 
 void VirtualInstrumentDataGroup::setInstrumentSound(std::optional<InstrumentSound> value)
@@ -23,9 +23,9 @@ void VirtualInstrumentDataGroup::setInstrumentSound(std::optional<InstrumentSoun
     m_instrumentSound = std::move(value);
 }
 
-const std::optional<VirtualInstrumentDataGroupChoice> &VirtualInstrumentDataGroup::choice() const noexcept
+OptRef<VirtualInstrumentDataGroupChoice> VirtualInstrumentDataGroup::choice() const noexcept
 {
-    return m_choice;
+    return OptRef<VirtualInstrumentDataGroupChoice>::of(m_choice);
 }
 
 void VirtualInstrumentDataGroup::setChoice(std::optional<VirtualInstrumentDataGroupChoice> value)
@@ -33,12 +33,12 @@ void VirtualInstrumentDataGroup::setChoice(std::optional<VirtualInstrumentDataGr
     m_choice = std::move(value);
 }
 
-const BoxedOptional<VirtualInstrument> &VirtualInstrumentDataGroup::virtualInstrument() const noexcept
+OptRef<VirtualInstrument> VirtualInstrumentDataGroup::virtualInstrument() const noexcept
 {
-    return m_virtualInstrument;
+    return OptRef<VirtualInstrument>::of(m_virtualInstrument);
 }
 
-void VirtualInstrumentDataGroup::setVirtualInstrument(BoxedOptional<VirtualInstrument> value)
+void VirtualInstrumentDataGroup::setVirtualInstrument(std::optional<VirtualInstrument> value)
 {
     m_virtualInstrument = std::move(value);
 }

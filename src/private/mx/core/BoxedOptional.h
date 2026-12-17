@@ -38,7 +38,7 @@ template <typename T> class BoxedOptional
     {
     }
 
-    BoxedOptional(std::optional<T> value)
+    BoxedOptional(std::optional<T> &&value)
     {
         if (value)
         {

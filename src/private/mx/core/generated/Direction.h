@@ -7,6 +7,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/DirectionType.h"
@@ -58,16 +59,16 @@ class Direction final
     std::span<const DirectionType> directionType() const noexcept;
     void addDirectionType(DirectionType value);
     void setDirectionType(OneOrMore<DirectionType> value);
-    const std::optional<Offset> &offset() const noexcept;
+    OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
     const EditorialVoiceDirectionGroup &editorialVoiceDirection() const noexcept;
     void setEditorialVoiceDirection(EditorialVoiceDirectionGroup value);
-    const std::optional<PositiveInteger> &staff() const noexcept;
+    OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
-    const BoxedOptional<Sound> &sound() const noexcept;
-    void setSound(BoxedOptional<Sound> value);
-    const BoxedOptional<Listening> &listening() const noexcept;
-    void setListening(BoxedOptional<Listening> value);
+    OptRef<Sound> sound() const noexcept MX_LIFETIMEBOUND;
+    void setSound(std::optional<Sound> value);
+    OptRef<Listening> listening() const noexcept MX_LIFETIMEBOUND;
+    void setListening(std::optional<Listening> value);
     bool operator==(const Direction &other) const = default;
 
   private:

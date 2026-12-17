@@ -23,9 +23,9 @@ void BeatRepeat::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<PositiveInteger> &BeatRepeat::slashes() const noexcept
+OptRef<PositiveInteger> BeatRepeat::slashes() const noexcept
 {
-    return m_slashes;
+    return OptRef<PositiveInteger>::of(m_slashes);
 }
 
 void BeatRepeat::setSlashes(std::optional<PositiveInteger> value)
@@ -33,9 +33,9 @@ void BeatRepeat::setSlashes(std::optional<PositiveInteger> value)
     m_slashes = std::move(value);
 }
 
-const std::optional<YesNo> &BeatRepeat::useDots() const noexcept
+OptRef<YesNo> BeatRepeat::useDots() const noexcept
 {
-    return m_useDots;
+    return OptRef<YesNo>::of(m_useDots);
 }
 
 void BeatRepeat::setUseDots(std::optional<YesNo> value)
@@ -43,12 +43,12 @@ void BeatRepeat::setUseDots(std::optional<YesNo> value)
     m_useDots = std::move(value);
 }
 
-const BoxedOptional<SlashGroup> &BeatRepeat::slash() const noexcept
+OptRef<SlashGroup> BeatRepeat::slash() const noexcept
 {
-    return m_slash;
+    return OptRef<SlashGroup>::of(m_slash);
 }
 
-void BeatRepeat::setSlash(BoxedOptional<SlashGroup> value)
+void BeatRepeat::setSlash(std::optional<SlashGroup> value)
 {
     m_slash = std::move(value);
 }

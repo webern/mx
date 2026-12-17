@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -64,9 +65,9 @@ class Harmonic final
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<HarmonicChoice> &choice() const noexcept;
+    OptRef<HarmonicChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(std::optional<HarmonicChoice> value);
-    const std::optional<HarmonicChoice2> &choice2() const noexcept;
+    OptRef<HarmonicChoice2> choice2() const noexcept MX_LIFETIMEBOUND;
     void setChoice2(std::optional<HarmonicChoice2> value);
     bool operator==(const Harmonic &other) const = default;
 

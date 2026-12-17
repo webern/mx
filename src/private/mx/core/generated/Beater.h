@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BeaterValue.h"
 #include "mx/core/generated/TipDirection.h"
 
@@ -20,7 +21,7 @@ class ParseContext;
 class Beater final
 {
   public:
-    const std::optional<TipDirection> &tip() const noexcept;
+    OptRef<TipDirection> tip() const noexcept MX_LIFETIMEBOUND;
     void setTip(std::optional<TipDirection> value);
     const BeaterValue &value() const noexcept;
     void setValue(BeaterValue value);

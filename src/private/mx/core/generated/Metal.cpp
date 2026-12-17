@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflPictogramGlyphName> &Metal::smufl() const noexcept
+OptRef<SmuflPictogramGlyphName> Metal::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
 }
 
 void Metal::setSmufl(std::optional<SmuflPictogramGlyphName> value)

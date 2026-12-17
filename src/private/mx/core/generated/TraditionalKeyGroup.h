@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Cancel.h"
 #include "mx/core/generated/Fifths.h"
 #include "mx/core/generated/Mode.h"
@@ -25,11 +26,11 @@ class ParseContext;
 class TraditionalKeyGroup final
 {
   public:
-    const std::optional<Cancel> &cancel() const noexcept;
+    OptRef<Cancel> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<Cancel> value);
     const Fifths &fifths() const noexcept;
     void setFifths(Fifths value);
-    const std::optional<Mode> &mode() const noexcept;
+    OptRef<Mode> mode() const noexcept MX_LIFETIMEBOUND;
     void setMode(std::optional<Mode> value);
     bool operator==(const TraditionalKeyGroup &other) const = default;
 

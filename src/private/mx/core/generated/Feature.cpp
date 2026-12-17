@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &Feature::type() const noexcept
+OptRef<CompactString> Feature::type() const noexcept
 {
-    return m_type;
+    return OptRef<CompactString>::of(m_type);
 }
 
 void Feature::setType(std::optional<CompactString> value)

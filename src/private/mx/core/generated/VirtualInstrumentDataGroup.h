@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/VirtualInstrument.h"
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
@@ -26,12 +27,12 @@ class ParseContext;
 class VirtualInstrumentDataGroup final
 {
   public:
-    const std::optional<InstrumentSound> &instrumentSound() const noexcept;
+    OptRef<InstrumentSound> instrumentSound() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentSound(std::optional<InstrumentSound> value);
-    const std::optional<VirtualInstrumentDataGroupChoice> &choice() const noexcept;
+    OptRef<VirtualInstrumentDataGroupChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(std::optional<VirtualInstrumentDataGroupChoice> value);
-    const BoxedOptional<VirtualInstrument> &virtualInstrument() const noexcept;
-    void setVirtualInstrument(BoxedOptional<VirtualInstrument> value);
+    OptRef<VirtualInstrument> virtualInstrument() const noexcept MX_LIFETIMEBOUND;
+    void setVirtualInstrument(std::optional<VirtualInstrument> value);
     bool operator==(const VirtualInstrumentDataGroup &other) const = default;
 
   private:

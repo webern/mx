@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<MarginType> &PageMargins::type() const noexcept
+OptRef<MarginType> PageMargins::type() const noexcept
 {
-    return m_type;
+    return OptRef<MarginType>::of(m_type);
 }
 
 void PageMargins::setType(std::optional<MarginType> value)

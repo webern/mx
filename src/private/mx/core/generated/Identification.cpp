@@ -43,9 +43,9 @@ void Identification::setRights(std::vector<TypedText> value)
     m_rights = std::move(value);
 }
 
-const std::optional<Encoding> &Identification::encoding() const noexcept
+OptRef<Encoding> Identification::encoding() const noexcept
 {
-    return m_encoding;
+    return OptRef<Encoding>::of(m_encoding);
 }
 
 void Identification::setEncoding(std::optional<Encoding> value)
@@ -53,9 +53,9 @@ void Identification::setEncoding(std::optional<Encoding> value)
     m_encoding = std::move(value);
 }
 
-const std::optional<CompactString> &Identification::source() const noexcept
+OptRef<CompactString> Identification::source() const noexcept
 {
-    return m_source;
+    return OptRef<CompactString>::of(m_source);
 }
 
 void Identification::setSource(std::optional<CompactString> value)
@@ -78,9 +78,9 @@ void Identification::setRelation(std::vector<TypedText> value)
     m_relation = std::move(value);
 }
 
-const std::optional<Miscellaneous> &Identification::miscellaneous() const noexcept
+OptRef<Miscellaneous> Identification::miscellaneous() const noexcept
 {
-    return m_miscellaneous;
+    return OptRef<Miscellaneous>::of(m_miscellaneous);
 }
 
 void Identification::setMiscellaneous(std::optional<Miscellaneous> value)

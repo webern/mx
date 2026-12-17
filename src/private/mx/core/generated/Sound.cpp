@@ -275,19 +275,19 @@ void Sound::setGroup(std::vector<SoundGroup> value)
     m_group = std::move(value);
 }
 
-const BoxedOptional<Swing> &Sound::swing() const noexcept
+OptRef<Swing> Sound::swing() const noexcept
 {
-    return m_swing;
+    return OptRef<Swing>::of(m_swing);
 }
 
-void Sound::setSwing(BoxedOptional<Swing> value)
+void Sound::setSwing(std::optional<Swing> value)
 {
     m_swing = std::move(value);
 }
 
-const std::optional<Offset> &Sound::offset() const noexcept
+OptRef<Offset> Sound::offset() const noexcept
 {
-    return m_offset;
+    return OptRef<Offset>::of(m_offset);
 }
 
 void Sound::setOffset(std::optional<Offset> value)

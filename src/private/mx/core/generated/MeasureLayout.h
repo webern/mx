@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Tenths.h"
 
 #include <optional>
@@ -24,7 +25,7 @@ class ParseContext;
 class MeasureLayout final
 {
   public:
-    const std::optional<Tenths> &measureDistance() const noexcept;
+    OptRef<Tenths> measureDistance() const noexcept MX_LIFETIMEBOUND;
     void setMeasureDistance(std::optional<Tenths> value);
     bool operator==(const MeasureLayout &other) const = default;
 

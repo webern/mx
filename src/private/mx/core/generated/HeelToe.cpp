@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &HeelToe::substitution() const noexcept
+OptRef<YesNo> HeelToe::substitution() const noexcept
 {
-    return m_substitution;
+    return OptRef<YesNo>::of(m_substitution);
 }
 
 void HeelToe::setSubstitution(std::optional<YesNo> value)

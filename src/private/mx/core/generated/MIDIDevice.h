@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI16.h"
 
@@ -26,9 +27,9 @@ class ParseContext;
 class MIDIDevice final
 {
   public:
-    const std::optional<MIDI16> &port() const noexcept;
+    OptRef<MIDI16> port() const noexcept MX_LIFETIMEBOUND;
     void setPort(std::optional<MIDI16> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;

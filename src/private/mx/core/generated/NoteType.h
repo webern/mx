@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/NoteTypeValue.h"
 #include "mx/core/generated/SymbolSize.h"
 
@@ -22,7 +23,7 @@ class ParseContext;
 class NoteType final
 {
   public:
-    const std::optional<SymbolSize> &size() const noexcept;
+    OptRef<SymbolSize> size() const noexcept MX_LIFETIMEBOUND;
     void setSize(std::optional<SymbolSize> value);
     const NoteTypeValue &value() const noexcept;
     void setValue(NoteTypeValue value);

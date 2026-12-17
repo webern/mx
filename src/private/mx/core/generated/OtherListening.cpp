@@ -23,9 +23,9 @@ void OtherListening::setType(CompactString value)
     m_type = std::move(value);
 }
 
-const std::optional<Token> &OtherListening::player() const noexcept
+OptRef<Token> OtherListening::player() const noexcept
 {
-    return m_player;
+    return OptRef<Token>::of(m_player);
 }
 
 void OtherListening::setPlayer(std::optional<Token> value)
@@ -33,9 +33,9 @@ void OtherListening::setPlayer(std::optional<Token> value)
     m_player = std::move(value);
 }
 
-const std::optional<TimeOnly> &OtherListening::timeOnly() const noexcept
+OptRef<TimeOnly> OtherListening::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return OptRef<TimeOnly>::of(m_timeOnly);
 }
 
 void OtherListening::setTimeOnly(std::optional<TimeOnly> value)

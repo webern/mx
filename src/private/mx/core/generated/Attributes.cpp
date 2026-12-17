@@ -23,9 +23,9 @@ void Attributes::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-const std::optional<PositiveDivisions> &Attributes::divisions() const noexcept
+OptRef<PositiveDivisions> Attributes::divisions() const noexcept
 {
-    return m_divisions;
+    return OptRef<PositiveDivisions>::of(m_divisions);
 }
 
 void Attributes::setDivisions(std::optional<PositiveDivisions> value)
@@ -63,9 +63,9 @@ void Attributes::setTime(std::vector<Time> value)
     m_time = std::move(value);
 }
 
-const std::optional<NonNegativeInteger> &Attributes::staves() const noexcept
+OptRef<NonNegativeInteger> Attributes::staves() const noexcept
 {
-    return m_staves;
+    return OptRef<NonNegativeInteger>::of(m_staves);
 }
 
 void Attributes::setStaves(std::optional<NonNegativeInteger> value)
@@ -73,19 +73,19 @@ void Attributes::setStaves(std::optional<NonNegativeInteger> value)
     m_staves = std::move(value);
 }
 
-const BoxedOptional<PartSymbol> &Attributes::partSymbol() const noexcept
+OptRef<PartSymbol> Attributes::partSymbol() const noexcept
 {
-    return m_partSymbol;
+    return OptRef<PartSymbol>::of(m_partSymbol);
 }
 
-void Attributes::setPartSymbol(BoxedOptional<PartSymbol> value)
+void Attributes::setPartSymbol(std::optional<PartSymbol> value)
 {
     m_partSymbol = std::move(value);
 }
 
-const std::optional<NonNegativeInteger> &Attributes::instruments() const noexcept
+OptRef<NonNegativeInteger> Attributes::instruments() const noexcept
 {
-    return m_instruments;
+    return OptRef<NonNegativeInteger>::of(m_instruments);
 }
 
 void Attributes::setInstruments(std::optional<NonNegativeInteger> value)

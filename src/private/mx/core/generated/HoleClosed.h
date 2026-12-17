@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/HoleClosedLocation.h"
 #include "mx/core/generated/HoleClosedValue.h"
 
@@ -21,7 +22,7 @@ class ParseContext;
 class HoleClosed final
 {
   public:
-    const std::optional<HoleClosedLocation> &location() const noexcept;
+    OptRef<HoleClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HoleClosedLocation> value);
     const HoleClosedValue &value() const noexcept;
     void setValue(HoleClosedValue value);

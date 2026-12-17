@@ -2,16 +2,20 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Tests for the storage of optional attributes: AttributeSet, and the
-// OptRef view that reads from it.
+// Tests for the storage of optional attributes, AttributeSet, and for OptRef,
+// the view that the getter of any optional member returns.
 
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
+#include "mx/core/generated/Opus.h"
 #include "mx/core/generated/Tenths.h"
+#include "mx/core/generated/Work.h"
 
 #include <algorithm>
 #include <array>
@@ -456,7 +460,7 @@ AttributeSetTestSet attributeSetTestWithTenths(double value)
     return set;
 }
 
-// Only an AttributeSet can make a view of a value.
+// A view cannot be made from any value or pointer.
 static_assert(!std::is_constructible_v<OptRef<Tenths>, const Tenths *>);
 static_assert(!std::is_constructible_v<OptRef<Tenths>, const Tenths &>);
 
@@ -518,4 +522,121 @@ TEST(ComparesLikeStdOptional, OptRef)
     CHECK(present != std::nullopt);
     CHECK(absent == std::nullopt);
     CHECK(std::nullopt == absent);
+}
+
+// True when OptRef::of accepts this type. A temporary has to be rejected,
+// because the view would outlive it.
+template <typename Member>
+constexpr bool kOptRefTestAccepts = requires(Member &&member) { OptRef<Tenths>::of(std::forward<Member>(member)); };
+
+static_assert(kOptRefTestAccepts<const std::optional<Tenths> &>);
+static_assert(kOptRefTestAccepts<const BoxedOptional<Tenths> &>);
+static_assert(!kOptRefTestAccepts<std::optional<Tenths>>);
+static_assert(!kOptRefTestAccepts<const std::optional<Tenths>>);
+static_assert(!kOptRefTestAccepts<BoxedOptional<Tenths>>);
+static_assert(!kOptRefTestAccepts<const BoxedOptional<Tenths>>);
+static_assert(!kOptRefTestAccepts<const Tenths &>);
+
+// Checks a view of a member of type Member, which is one of the two types that
+// an element uses for an optional member outside an AttributeSet.
+template <typename Member> void optRefTestViewOfMember()
+{
+    const Tenths five{Decimal{5.0}};
+    const Tenths six{Decimal{6.0}};
+    const Member presentMember{five};
+    const Member absentMember;
+    const OptRef<Tenths> present = OptRef<Tenths>::of(presentMember);
+    const OptRef<Tenths> absent = OptRef<Tenths>::of(absentMember);
+
+    // The view refers to the value in the member. It is not a copy.
+    CHECK(present);
+    CHECK(present.has_value());
+    CHECK(&*present == &*presentMember);
+    CHECK(&present.value() == &*presentMember);
+    CHECK_EQUAL(5.0, present->value().value());
+
+    // An absent value reads as the default and does not throw.
+    CHECK(!absent);
+    CHECK(!absent.has_value());
+    CHECK(*absent == Tenths{});
+    CHECK(absent.value() == Tenths{});
+    CHECK_EQUAL(0.0, absent->value().value());
+    CHECK(absent.value_or(six) == six);
+
+    // A std::optional made from a view is a copy, so a later change of the
+    // member does not reach it.
+    Member changing{five};
+    const std::optional<Tenths> copied = OptRef<Tenths>::of(changing);
+    changing = six;
+    CHECK(OptRef<Tenths>::of(changing) == six);
+    CHECK(copied == five);
+    const std::optional<Tenths> copiedAbsent = absent;
+    CHECK(!copiedAbsent.has_value());
+
+    const Member otherFive{five};
+    const Member otherSix{six};
+    CHECK(present == OptRef<Tenths>::of(otherFive));
+    CHECK(present != OptRef<Tenths>::of(otherSix));
+    CHECK(present != absent);
+    CHECK(present == five);
+    CHECK(present == std::optional<Tenths>{five});
+    CHECK(absent == std::optional<Tenths>{});
+    CHECK(absent == std::nullopt);
+    CHECK(absent != Tenths{}); // absent is not the same as the default value
+}
+
+TEST(ViewOfAStdOptionalMember, OptRef)
+{
+    optRefTestViewOfMember<std::optional<Tenths>>();
+}
+
+TEST(ViewOfABoxedOptionalMember, OptRef)
+{
+    optRefTestViewOfMember<BoxedOptional<Tenths>>();
+}
+
+TEST(ViewsOfDifferentStorageCompareByValue, OptRef)
+{
+    const Tenths five{Decimal{5.0}};
+    const AttributeSetTestSet set = attributeSetTestWithTenths(5.0);
+    const std::optional<Tenths> inPlace{five};
+    const BoxedOptional<Tenths> boxed{five};
+    CHECK(set.get<Tenths>(AttributeSetTestAttr::tenths) == OptRef<Tenths>::of(inPlace));
+    CHECK(OptRef<Tenths>::of(inPlace) == OptRef<Tenths>::of(boxed));
+}
+
+TEST(ElementGettersReturnViews, OptRef)
+{
+    // Work keeps its title in a std::optional and its opus in a BoxedOptional.
+    static_assert(std::is_same_v<decltype(std::declval<const Work &>().workTitle()), OptRef<CompactString>>);
+    static_assert(std::is_same_v<decltype(std::declval<const Work &>().opus()), OptRef<Opus>>);
+
+    Work work;
+    CHECK(!work.workTitle());
+    CHECK(work.workTitle()->view().empty());
+    CHECK(!work.opus());
+    CHECK(*work.opus() == Opus{});
+
+    Opus opus;
+    opus.setXlinkHref("opus.xml");
+    work.setWorkTitle("Sonata");
+    work.setOpus(opus);
+    CHECK(work.workTitle()->view() == "Sonata");
+    CHECK(work.opus() == opus);
+
+    // The getter of one element can feed the setter of another. The copy is
+    // deep, so the two do not share the child.
+    Work copy;
+    copy.setWorkTitle(work.workTitle());
+    copy.setOpus(work.opus());
+    CHECK(copy == work);
+    CHECK(&*copy.opus() != &*work.opus());
+
+    // An element can also be given its own child.
+    work.setOpus(work.opus());
+    CHECK(copy == work);
+
+    work.setOpus(std::nullopt);
+    CHECK(work.opus() == std::nullopt);
+    CHECK(copy.opus() == opus);
 }

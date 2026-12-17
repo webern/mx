@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/EditorialVoiceGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
 #include "mx/core/generated/PositiveInteger.h"
@@ -33,7 +34,7 @@ class Forward final
     void setDuration(PositiveDivisions value);
     const EditorialVoiceGroup &editorialVoice() const noexcept;
     void setEditorialVoice(EditorialVoiceGroup value);
-    const std::optional<PositiveInteger> &staff() const noexcept;
+    OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
     bool operator==(const Forward &other) const = default;
 

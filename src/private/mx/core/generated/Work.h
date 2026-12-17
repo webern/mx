@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Opus.h"
 
 #include <optional>
@@ -25,12 +26,12 @@ class ParseContext;
 class Work final
 {
   public:
-    const std::optional<CompactString> &workNumber() const noexcept;
+    OptRef<CompactString> workNumber() const noexcept MX_LIFETIMEBOUND;
     void setWorkNumber(std::optional<CompactString> value);
-    const std::optional<CompactString> &workTitle() const noexcept;
+    OptRef<CompactString> workTitle() const noexcept MX_LIFETIMEBOUND;
     void setWorkTitle(std::optional<CompactString> value);
-    const BoxedOptional<Opus> &opus() const noexcept;
-    void setOpus(BoxedOptional<Opus> value);
+    OptRef<Opus> opus() const noexcept MX_LIFETIMEBOUND;
+    void setOpus(std::optional<Opus> value);
     bool operator==(const Work &other) const = default;
 
   private:

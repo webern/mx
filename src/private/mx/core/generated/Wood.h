@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 #include "mx/core/generated/WoodValue.h"
 
@@ -20,7 +21,7 @@ class ParseContext;
 class Wood final
 {
   public:
-    const std::optional<SmuflPictogramGlyphName> &smufl() const noexcept;
+    OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const WoodValue &value() const noexcept;
     void setValue(WoodValue value);

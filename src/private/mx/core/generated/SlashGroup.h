@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SlashGroupGroup.h"
 
 #include <optional>
@@ -27,8 +28,8 @@ class ParseContext;
 class SlashGroup final
 {
   public:
-    const BoxedOptional<SlashGroupGroup> &group() const noexcept;
-    void setGroup(BoxedOptional<SlashGroupGroup> value);
+    OptRef<SlashGroupGroup> group() const noexcept MX_LIFETIMEBOUND;
+    void setGroup(std::optional<SlashGroupGroup> value);
     std::span<const CompactString> exceptVoice() const noexcept;
     void addExceptVoice(CompactString value);
     void setExceptVoice(std::vector<CompactString> value);

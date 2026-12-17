@@ -33,22 +33,22 @@ void HarmonyChordGroup::setKind(Kind value)
     m_kind = std::move(value);
 }
 
-const BoxedOptional<Inversion> &HarmonyChordGroup::inversion() const noexcept
+OptRef<Inversion> HarmonyChordGroup::inversion() const noexcept
 {
-    return m_inversion;
+    return OptRef<Inversion>::of(m_inversion);
 }
 
-void HarmonyChordGroup::setInversion(BoxedOptional<Inversion> value)
+void HarmonyChordGroup::setInversion(std::optional<Inversion> value)
 {
     m_inversion = std::move(value);
 }
 
-const BoxedOptional<Bass> &HarmonyChordGroup::bass() const noexcept
+OptRef<Bass> HarmonyChordGroup::bass() const noexcept
 {
-    return m_bass;
+    return OptRef<Bass>::of(m_bass);
 }
 
-void HarmonyChordGroup::setBass(BoxedOptional<Bass> value)
+void HarmonyChordGroup::setBass(std::optional<Bass> value)
 {
     m_bass = std::move(value);
 }

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<PositiveInteger> &Credit::page() const noexcept
+OptRef<PositiveInteger> Credit::page() const noexcept
 {
-    return m_page;
+    return OptRef<PositiveInteger>::of(m_page);
 }
 
 void Credit::setPage(std::optional<PositiveInteger> value)
@@ -23,9 +23,9 @@ void Credit::setPage(std::optional<PositiveInteger> value)
     m_page = std::move(value);
 }
 
-const std::optional<Token> &Credit::id() const noexcept
+OptRef<Token> Credit::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Credit::setID(std::optional<Token> value)

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &Wait::player() const noexcept
+OptRef<Token> Wait::player() const noexcept
 {
-    return m_player;
+    return OptRef<Token>::of(m_player);
 }
 
 void Wait::setPlayer(std::optional<Token> value)
@@ -23,9 +23,9 @@ void Wait::setPlayer(std::optional<Token> value)
     m_player = std::move(value);
 }
 
-const std::optional<TimeOnly> &Wait::timeOnly() const noexcept
+OptRef<TimeOnly> Wait::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return OptRef<TimeOnly>::of(m_timeOnly);
 }
 
 void Wait::setTimeOnly(std::optional<TimeOnly> value)

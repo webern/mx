@@ -5,6 +5,7 @@
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/LineShape.h"
@@ -73,10 +74,10 @@ class Tuplet final
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const BoxedOptional<TupletPortion> &tupletActual() const noexcept;
-    void setTupletActual(BoxedOptional<TupletPortion> value);
-    const BoxedOptional<TupletPortion> &tupletNormal() const noexcept;
-    void setTupletNormal(BoxedOptional<TupletPortion> value);
+    OptRef<TupletPortion> tupletActual() const noexcept MX_LIFETIMEBOUND;
+    void setTupletActual(std::optional<TupletPortion> value);
+    OptRef<TupletPortion> tupletNormal() const noexcept MX_LIFETIMEBOUND;
+    void setTupletNormal(std::optional<TupletPortion> value);
     bool operator==(const Tuplet &other) const = default;
 
   private:

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<HarmonyArrangement> &Bass::arrangement() const noexcept
+OptRef<HarmonyArrangement> Bass::arrangement() const noexcept
 {
-    return m_arrangement;
+    return OptRef<HarmonyArrangement>::of(m_arrangement);
 }
 
 void Bass::setArrangement(std::optional<HarmonyArrangement> value)
@@ -23,12 +23,12 @@ void Bass::setArrangement(std::optional<HarmonyArrangement> value)
     m_arrangement = std::move(value);
 }
 
-const BoxedOptional<StyleText> &Bass::bassSeparator() const noexcept
+OptRef<StyleText> Bass::bassSeparator() const noexcept
 {
-    return m_bassSeparator;
+    return OptRef<StyleText>::of(m_bassSeparator);
 }
 
-void Bass::setBassSeparator(BoxedOptional<StyleText> value)
+void Bass::setBassSeparator(std::optional<StyleText> value)
 {
     m_bassSeparator = std::move(value);
 }
@@ -43,12 +43,12 @@ void Bass::setBassStep(BassStep value)
     m_bassStep = std::move(value);
 }
 
-const BoxedOptional<HarmonyAlter> &Bass::bassAlter() const noexcept
+OptRef<HarmonyAlter> Bass::bassAlter() const noexcept
 {
-    return m_bassAlter;
+    return OptRef<HarmonyAlter>::of(m_bassAlter);
 }
 
-void Bass::setBassAlter(BoxedOptional<HarmonyAlter> value)
+void Bass::setBassAlter(std::optional<HarmonyAlter> value)
 {
     m_bassAlter = std::move(value);
 }

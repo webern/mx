@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Appearance.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/EmptyFont.h"
@@ -32,18 +33,18 @@ class ParseContext;
 class Defaults final
 {
   public:
-    const BoxedOptional<Scaling> &scaling() const noexcept;
-    void setScaling(BoxedOptional<Scaling> value);
+    OptRef<Scaling> scaling() const noexcept MX_LIFETIMEBOUND;
+    void setScaling(std::optional<Scaling> value);
     bool concertScore() const noexcept;
     void setConcertScore(bool value) noexcept;
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
-    const BoxedOptional<Appearance> &appearance() const noexcept;
-    void setAppearance(BoxedOptional<Appearance> value);
-    const BoxedOptional<EmptyFont> &musicFont() const noexcept;
-    void setMusicFont(BoxedOptional<EmptyFont> value);
-    const BoxedOptional<EmptyFont> &wordFont() const noexcept;
-    void setWordFont(BoxedOptional<EmptyFont> value);
+    OptRef<Appearance> appearance() const noexcept MX_LIFETIMEBOUND;
+    void setAppearance(std::optional<Appearance> value);
+    OptRef<EmptyFont> musicFont() const noexcept MX_LIFETIMEBOUND;
+    void setMusicFont(std::optional<EmptyFont> value);
+    OptRef<EmptyFont> wordFont() const noexcept MX_LIFETIMEBOUND;
+    void setWordFont(std::optional<EmptyFont> value);
     std::span<const LyricFont> lyricFont() const noexcept;
     void addLyricFont(LyricFont value);
     void setLyricFont(std::vector<LyricFont> value);

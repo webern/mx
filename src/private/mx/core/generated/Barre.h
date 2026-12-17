@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/StartStop.h"
 
@@ -23,7 +24,7 @@ class Barre final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     bool operator==(const Barre &other) const = default;
 

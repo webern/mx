@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Rest::measure() const noexcept
+OptRef<YesNo> Rest::measure() const noexcept
 {
-    return m_measure;
+    return OptRef<YesNo>::of(m_measure);
 }
 
 void Rest::setMeasure(std::optional<YesNo> value)
@@ -23,9 +23,9 @@ void Rest::setMeasure(std::optional<YesNo> value)
     m_measure = std::move(value);
 }
 
-const std::optional<DisplayStepOctaveGroup> &Rest::displayStepOctave() const noexcept
+OptRef<DisplayStepOctaveGroup> Rest::displayStepOctave() const noexcept
 {
-    return m_displayStepOctave;
+    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
 }
 
 void Rest::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)

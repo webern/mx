@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CancelLocation> &Cancel::location() const noexcept
+OptRef<CancelLocation> Cancel::location() const noexcept
 {
-    return m_location;
+    return OptRef<CancelLocation>::of(m_location);
 }
 
 void Cancel::setLocation(std::optional<CancelLocation> value)

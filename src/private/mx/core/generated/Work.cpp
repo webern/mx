@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &Work::workNumber() const noexcept
+OptRef<CompactString> Work::workNumber() const noexcept
 {
-    return m_workNumber;
+    return OptRef<CompactString>::of(m_workNumber);
 }
 
 void Work::setWorkNumber(std::optional<CompactString> value)
@@ -23,9 +23,9 @@ void Work::setWorkNumber(std::optional<CompactString> value)
     m_workNumber = std::move(value);
 }
 
-const std::optional<CompactString> &Work::workTitle() const noexcept
+OptRef<CompactString> Work::workTitle() const noexcept
 {
-    return m_workTitle;
+    return OptRef<CompactString>::of(m_workTitle);
 }
 
 void Work::setWorkTitle(std::optional<CompactString> value)
@@ -33,12 +33,12 @@ void Work::setWorkTitle(std::optional<CompactString> value)
     m_workTitle = std::move(value);
 }
 
-const BoxedOptional<Opus> &Work::opus() const noexcept
+OptRef<Opus> Work::opus() const noexcept
 {
-    return m_opus;
+    return OptRef<Opus>::of(m_opus);
 }
 
-void Work::setOpus(BoxedOptional<Opus> value)
+void Work::setOpus(std::optional<Opus> value)
 {
     m_opus = std::move(value);
 }

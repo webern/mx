@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SymbolSize> &NoteType::size() const noexcept
+OptRef<SymbolSize> NoteType::size() const noexcept
 {
-    return m_size;
+    return OptRef<SymbolSize>::of(m_size);
 }
 
 void NoteType::setSize(std::optional<SymbolSize> value)

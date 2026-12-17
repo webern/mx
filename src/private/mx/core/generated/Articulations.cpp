@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &Articulations::id() const noexcept
+OptRef<Token> Articulations::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Articulations::setID(std::optional<Token> value)

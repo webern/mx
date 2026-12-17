@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/HarmonClosedLocation.h"
 #include "mx/core/generated/HarmonClosedValue.h"
 
@@ -21,7 +22,7 @@ class ParseContext;
 class HarmonClosed final
 {
   public:
-    const std::optional<HarmonClosedLocation> &location() const noexcept;
+    OptRef<HarmonClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HarmonClosedLocation> value);
     const HarmonClosedValue &value() const noexcept;
     void setValue(HarmonClosedValue value);

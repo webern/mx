@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Tenths> &MeasureLayout::measureDistance() const noexcept
+OptRef<Tenths> MeasureLayout::measureDistance() const noexcept
 {
-    return m_measureDistance;
+    return OptRef<Tenths>::of(m_measureDistance);
 }
 
 void MeasureLayout::setMeasureDistance(std::optional<Tenths> value)

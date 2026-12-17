@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -26,7 +27,7 @@ class ParseContext;
 class Offset final
 {
   public:
-    const std::optional<YesNo> &sound() const noexcept;
+    OptRef<YesNo> sound() const noexcept MX_LIFETIMEBOUND;
     void setSound(std::optional<YesNo> value);
     const Divisions &value() const noexcept;
     void setValue(Divisions value);

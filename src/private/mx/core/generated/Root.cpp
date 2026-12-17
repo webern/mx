@@ -23,12 +23,12 @@ void Root::setRootStep(RootStep value)
     m_rootStep = std::move(value);
 }
 
-const BoxedOptional<HarmonyAlter> &Root::rootAlter() const noexcept
+OptRef<HarmonyAlter> Root::rootAlter() const noexcept
 {
-    return m_rootAlter;
+    return OptRef<HarmonyAlter>::of(m_rootAlter);
 }
 
-void Root::setRootAlter(BoxedOptional<HarmonyAlter> value)
+void Root::setRootAlter(std::optional<HarmonyAlter> value)
 {
     m_rootAlter = std::move(value);
 }

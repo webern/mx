@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<MIDI16> &MIDIDevice::port() const noexcept
+OptRef<MIDI16> MIDIDevice::port() const noexcept
 {
-    return m_port;
+    return OptRef<MIDI16>::of(m_port);
 }
 
 void MIDIDevice::setPort(std::optional<MIDI16> value)
@@ -23,9 +23,9 @@ void MIDIDevice::setPort(std::optional<MIDI16> value)
     m_port = std::move(value);
 }
 
-const std::optional<Token> &MIDIDevice::id() const noexcept
+OptRef<Token> MIDIDevice::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void MIDIDevice::setID(std::optional<Token> value)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ClefSign.h"
 #include "mx/core/generated/StaffLinePosition.h"
 
@@ -26,9 +27,9 @@ class ClefGroup final
   public:
     const ClefSign &sign() const noexcept;
     void setSign(ClefSign value);
-    const std::optional<StaffLinePosition> &line() const noexcept;
+    OptRef<StaffLinePosition> line() const noexcept MX_LIFETIMEBOUND;
     void setLine(std::optional<StaffLinePosition> value);
-    const std::optional<int> &clefOctaveChange() const noexcept;
+    OptRef<int> clefOctaveChange() const noexcept MX_LIFETIMEBOUND;
     void setClefOctaveChange(std::optional<int> value);
     bool operator==(const ClefGroup &other) const = default;
 

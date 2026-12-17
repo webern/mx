@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/NameDisplayChoice.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -27,7 +28,7 @@ class ParseContext;
 class NameDisplay final
 {
   public:
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     std::span<const NameDisplayChoice> choice() const noexcept;
     void addChoice(NameDisplayChoice value);

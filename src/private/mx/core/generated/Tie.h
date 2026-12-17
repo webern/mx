@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeOnly.h"
 
@@ -23,7 +24,7 @@ class Tie final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
     bool operator==(const Tie &other) const = default;
 

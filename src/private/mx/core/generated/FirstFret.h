@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/LeftRight.h"
 #include "mx/core/generated/PositiveInteger.h"
 
@@ -23,9 +24,9 @@ class ParseContext;
 class FirstFret final
 {
   public:
-    const std::optional<CompactString> &text() const noexcept;
+    OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
-    const std::optional<LeftRight> &location() const noexcept;
+    OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<LeftRight> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);

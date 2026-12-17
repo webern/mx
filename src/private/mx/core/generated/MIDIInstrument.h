@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI128.h"
 #include "mx/core/generated/MIDI16.h"
@@ -34,21 +35,21 @@ class MIDIInstrument final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const std::optional<MIDI16> &midiChannel() const noexcept;
+    OptRef<MIDI16> midiChannel() const noexcept MX_LIFETIMEBOUND;
     void setMIDIChannel(std::optional<MIDI16> value);
-    const std::optional<CompactString> &midiName() const noexcept;
+    OptRef<CompactString> midiName() const noexcept MX_LIFETIMEBOUND;
     void setMIDIName(std::optional<CompactString> value);
-    const std::optional<MIDI16384> &midiBank() const noexcept;
+    OptRef<MIDI16384> midiBank() const noexcept MX_LIFETIMEBOUND;
     void setMIDIBank(std::optional<MIDI16384> value);
-    const std::optional<MIDI128> &midiProgram() const noexcept;
+    OptRef<MIDI128> midiProgram() const noexcept MX_LIFETIMEBOUND;
     void setMIDIProgram(std::optional<MIDI128> value);
-    const std::optional<MIDI128> &midiUnpitched() const noexcept;
+    OptRef<MIDI128> midiUnpitched() const noexcept MX_LIFETIMEBOUND;
     void setMIDIUnpitched(std::optional<MIDI128> value);
-    const std::optional<Percent> &volume() const noexcept;
+    OptRef<Percent> volume() const noexcept MX_LIFETIMEBOUND;
     void setVolume(std::optional<Percent> value);
-    const std::optional<RotationDegrees> &pan() const noexcept;
+    OptRef<RotationDegrees> pan() const noexcept MX_LIFETIMEBOUND;
     void setPan(std::optional<RotationDegrees> value);
-    const std::optional<RotationDegrees> &elevation() const noexcept;
+    OptRef<RotationDegrees> elevation() const noexcept MX_LIFETIMEBOUND;
     void setElevation(std::optional<RotationDegrees> value);
     bool operator==(const MIDIInstrument &other) const = default;
 

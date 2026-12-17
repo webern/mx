@@ -33,12 +33,12 @@ void TimeModification::setNormalNotes(NonNegativeInteger value)
     m_normalNotes = std::move(value);
 }
 
-const BoxedOptional<TimeModificationGroup> &TimeModification::group() const noexcept
+OptRef<TimeModificationGroup> TimeModification::group() const noexcept
 {
-    return m_group;
+    return OptRef<TimeModificationGroup>::of(m_group);
 }
 
-void TimeModification::setGroup(BoxedOptional<TimeModificationGroup> value)
+void TimeModification::setGroup(std::optional<TimeModificationGroup> value)
 {
     m_group = std::move(value);
 }

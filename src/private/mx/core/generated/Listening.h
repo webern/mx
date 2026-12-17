@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ListeningChoice.h"
 #include "mx/core/generated/Offset.h"
 
@@ -37,7 +38,7 @@ class Listening final
     std::span<const ListeningChoice> choice() const noexcept;
     void addChoice(ListeningChoice value);
     void setChoice(OneOrMore<ListeningChoice> value);
-    const std::optional<Offset> &offset() const noexcept;
+    OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
     bool operator==(const Listening &other) const = default;
 

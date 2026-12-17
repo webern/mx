@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<TipDirection> &Beater::tip() const noexcept
+OptRef<TipDirection> Beater::tip() const noexcept
 {
-    return m_tip;
+    return OptRef<TipDirection>::of(m_tip);
 }
 
 void Beater::setTip(std::optional<TipDirection> value)

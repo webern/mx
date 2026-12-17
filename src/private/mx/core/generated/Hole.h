@@ -5,6 +5,7 @@
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -57,11 +58,11 @@ class Hole final
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const std::optional<CompactString> &holeType() const noexcept;
+    OptRef<CompactString> holeType() const noexcept MX_LIFETIMEBOUND;
     void setHoleType(std::optional<CompactString> value);
     const HoleClosed &holeClosed() const noexcept;
     void setHoleClosed(HoleClosed value);
-    const std::optional<CompactString> &holeShape() const noexcept;
+    OptRef<CompactString> holeShape() const noexcept MX_LIFETIMEBOUND;
     void setHoleShape(std::optional<CompactString> value);
     bool operator==(const Hole &other) const = default;
 

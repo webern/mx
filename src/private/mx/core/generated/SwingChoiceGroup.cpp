@@ -33,9 +33,9 @@ void SwingChoiceGroup::setSecond(PositiveInteger value)
     m_second = std::move(value);
 }
 
-const std::optional<SwingTypeValue> &SwingChoiceGroup::swingType() const noexcept
+OptRef<SwingTypeValue> SwingChoiceGroup::swingType() const noexcept
 {
-    return m_swingType;
+    return OptRef<SwingTypeValue>::of(m_swingType);
 }
 
 void SwingChoiceGroup::setSwingType(std::optional<SwingTypeValue> value)

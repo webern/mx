@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/TransposeGroup.h"
@@ -29,9 +30,9 @@ class ParseContext;
 class Transpose final
 {
   public:
-    const std::optional<StaffNumber> &number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const TransposeGroup &transpose() const noexcept;
     void setTranspose(TransposeGroup value);

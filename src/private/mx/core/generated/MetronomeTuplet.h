@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ShowTuplet.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeModification.h"
@@ -26,9 +27,9 @@ class MetronomeTuplet : public TimeModification
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<YesNo> &bracket() const noexcept;
+    OptRef<YesNo> bracket() const noexcept MX_LIFETIMEBOUND;
     void setBracket(std::optional<YesNo> value);
-    const std::optional<ShowTuplet> &showNumber() const noexcept;
+    OptRef<ShowTuplet> showNumber() const noexcept MX_LIFETIMEBOUND;
     void setShowNumber(std::optional<ShowTuplet> value);
     bool operator==(const MetronomeTuplet &other) const = default;
 

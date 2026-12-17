@@ -14,13 +14,17 @@
 //
 // AttributeSlots.h explains the layout and how to read the C++ notes.
 //
-// A getter such as Stem::defaultX cannot return a reference to a std::optional
-// member, because an element does not have one. It could return a new
-// std::optional, but that would copy the value, and some values hold text. So
-// it returns an OptRef, which is a pointer to the value in its slot, or null
-// when the attribute is absent. Rust would write Option<&T>.
+// The getter of every optional attribute and child element returns an OptRef.
+// The value may be in a slot of an AttributeSet, in a std::optional member, or
+// on the heap behind a BoxedOptional, so a getter cannot always return a
+// reference to a std::optional. It could return a new std::optional, but that
+// would copy the value, and some values are whole elements. So it returns an
+// OptRef, which is a pointer to the value wherever it is, or null when the
+// value is absent. Rust would write Option<&T>.
 
 #pragma once
+
+#include "mx/core/BoxedOptional.h"
 
 #include <optional>
 #include <utility>
@@ -44,7 +48,8 @@
 // GCC and MSVC do not know this attribute and could warn about it, so for them
 // the macro is empty.
 
-// Marks a member function whose result refers to the object it was called on.
+// Marks a member function whose result refers to the object it was called on, or
+// a parameter that the result refers to.
 #if defined(__clang__) && __has_cpp_attribute(clang::lifetimebound)
 #define MX_LIFETIMEBOUND [[clang::lifetimebound]]
 #else
@@ -54,14 +59,14 @@
 namespace mx::core
 {
 
-/// A view of an attribute that may be absent. It reads like std::optional,
-/// and every access is defined: an absent attribute reads as T's
+/// A view of an attribute or a child element that may be absent. It reads like
+/// std::optional, and every access is defined: an absent value reads as T's
 /// default-constructed value, so nothing here throws.
 ///
 /// The view borrows from the element it came from. Calling any setter on that
 /// element, or destroying it, ends the view, because setting one attribute
 /// can move the others. To keep a value longer, copy it or assign the view to
-/// a std::optional. Only the code that stores the values can make a view of one.
+/// a std::optional.
 template <typename T> class OptRef final
 {
   public:
@@ -69,8 +74,31 @@ template <typename T> class OptRef final
     // ask either one for its type.
     using value_type = T;
 
-    /// An absent attribute.
+    /// An absent value.
     OptRef() noexcept = default;
+
+    // These are named functions and not constructors. With a constructor,
+    // passing a std::optional where an OptRef is expected could make a view
+    // without anyone noticing.
+
+    /// A view of the value in `member`, which must outlive the view.
+    static OptRef of(const std::optional<T> &member MX_LIFETIMEBOUND) noexcept
+    {
+        return member ? OptRef{&*member} : OptRef{};
+    }
+
+    /// A view of the value in `member`, which must outlive the view.
+    static OptRef of(const BoxedOptional<T> &member MX_LIFETIMEBOUND) noexcept
+    {
+        return member ? OptRef{&*member} : OptRef{};
+    }
+
+    // C++ note: = delete makes a call that picks this function an error. The
+    // compiler picks these two for a temporary, such as the result of a
+    // function. It is gone at the end of the statement, so a view of it would
+    // dangle.
+    static OptRef of(const std::optional<T> &&) = delete;
+    static OptRef of(const BoxedOptional<T> &&) = delete;
 
     bool has_value() const noexcept
     {
@@ -100,7 +128,7 @@ template <typename T> class OptRef final
         return &value();
     }
 
-    /// The value, or T's default value when the attribute is absent.
+    /// The value, or T's default value when it is absent.
     const T &value() const noexcept
     {
         return m_value ? *m_value : defaultValue();
@@ -160,12 +188,12 @@ template <typename T> class OptRef final
     // and no other class, use the private members. The constructor below takes
     // any pointer and cannot check it. It is correct only for a pointer to a
     // live value that stays alive as long as the view is used. Keeping it
-    // private means that only the code that stores the values has to get this
-    // right.
+    // private means that only the code that stores the values, and the functions
+    // named `of`, have to get this right.
     template <typename Attr, auto Ops> friend class AttributeSet;
     friend struct PackAccess;
 
-    /// A view of `value`, which must not be nullptr.
+    /// A view of `*value`. `value` must not be nullptr.
     explicit OptRef(const T *value) noexcept : m_value{value}
     {
     }

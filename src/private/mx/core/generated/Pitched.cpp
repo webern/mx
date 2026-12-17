@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflPictogramGlyphName> &Pitched::smufl() const noexcept
+OptRef<SmuflPictogramGlyphName> Pitched::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
 }
 
 void Pitched::setSmufl(std::optional<SmuflPictogramGlyphName> value)

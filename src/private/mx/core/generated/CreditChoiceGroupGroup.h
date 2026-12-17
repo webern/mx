@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Bookmark.h"
 #include "mx/core/generated/CreditChoiceGroupGroupChoice.h"
 #include "mx/core/generated/Link.h"

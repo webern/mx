@@ -53,9 +53,9 @@ void MetronomeNote::setMetronomeBeam(std::vector<MetronomeBeam> value)
     m_metronomeBeam = std::move(value);
 }
 
-const std::optional<MetronomeTied> &MetronomeNote::metronomeTied() const noexcept
+OptRef<MetronomeTied> MetronomeNote::metronomeTied() const noexcept
 {
-    return m_metronomeTied;
+    return OptRef<MetronomeTied>::of(m_metronomeTied);
 }
 
 void MetronomeNote::setMetronomeTied(std::optional<MetronomeTied> value)
@@ -63,12 +63,12 @@ void MetronomeNote::setMetronomeTied(std::optional<MetronomeTied> value)
     m_metronomeTied = std::move(value);
 }
 
-const BoxedOptional<MetronomeTuplet> &MetronomeNote::metronomeTuplet() const noexcept
+OptRef<MetronomeTuplet> MetronomeNote::metronomeTuplet() const noexcept
 {
-    return m_metronomeTuplet;
+    return OptRef<MetronomeTuplet>::of(m_metronomeTuplet);
 }
 
-void MetronomeNote::setMetronomeTuplet(BoxedOptional<MetronomeTuplet> value)
+void MetronomeNote::setMetronomeTuplet(std::optional<MetronomeTuplet> value)
 {
     m_metronomeTuplet = std::move(value);
 }

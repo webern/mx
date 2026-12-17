@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflPictogramGlyphName> &Glass::smufl() const noexcept
+OptRef<SmuflPictogramGlyphName> Glass::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
 }
 
 void Glass::setSmufl(std::optional<SmuflPictogramGlyphName> value)

@@ -13,12 +13,12 @@
 namespace mx::core
 {
 
-const BoxedOptional<SlashGroupGroup> &SlashGroup::group() const noexcept
+OptRef<SlashGroupGroup> SlashGroup::group() const noexcept
 {
-    return m_group;
+    return OptRef<SlashGroupGroup>::of(m_group);
 }
 
-void SlashGroup::setGroup(BoxedOptional<SlashGroupGroup> value)
+void SlashGroup::setGroup(std::optional<SlashGroupGroup> value)
 {
     m_group = std::move(value);
 }

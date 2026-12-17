@@ -13,42 +13,42 @@
 namespace mx::core
 {
 
-const BoxedOptional<StyleText> &Figure::prefix() const noexcept
+OptRef<StyleText> Figure::prefix() const noexcept
 {
-    return m_prefix;
+    return OptRef<StyleText>::of(m_prefix);
 }
 
-void Figure::setPrefix(BoxedOptional<StyleText> value)
+void Figure::setPrefix(std::optional<StyleText> value)
 {
     m_prefix = std::move(value);
 }
 
-const BoxedOptional<StyleText> &Figure::figureNumber() const noexcept
+OptRef<StyleText> Figure::figureNumber() const noexcept
 {
-    return m_figureNumber;
+    return OptRef<StyleText>::of(m_figureNumber);
 }
 
-void Figure::setFigureNumber(BoxedOptional<StyleText> value)
+void Figure::setFigureNumber(std::optional<StyleText> value)
 {
     m_figureNumber = std::move(value);
 }
 
-const BoxedOptional<StyleText> &Figure::suffix() const noexcept
+OptRef<StyleText> Figure::suffix() const noexcept
 {
-    return m_suffix;
+    return OptRef<StyleText>::of(m_suffix);
 }
 
-void Figure::setSuffix(BoxedOptional<StyleText> value)
+void Figure::setSuffix(std::optional<StyleText> value)
 {
     m_suffix = std::move(value);
 }
 
-const BoxedOptional<Extend> &Figure::extend() const noexcept
+OptRef<Extend> Figure::extend() const noexcept
 {
-    return m_extend;
+    return OptRef<Extend>::of(m_extend);
 }
 
-void Figure::setExtend(BoxedOptional<Extend> value)
+void Figure::setExtend(std::optional<Extend> value)
 {
     m_extend = std::move(value);
 }

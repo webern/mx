@@ -13,42 +13,42 @@
 namespace mx::core
 {
 
-const BoxedOptional<InstrumentChange> &SoundGroup::instrumentChange() const noexcept
+OptRef<InstrumentChange> SoundGroup::instrumentChange() const noexcept
 {
-    return m_instrumentChange;
+    return OptRef<InstrumentChange>::of(m_instrumentChange);
 }
 
-void SoundGroup::setInstrumentChange(BoxedOptional<InstrumentChange> value)
+void SoundGroup::setInstrumentChange(std::optional<InstrumentChange> value)
 {
     m_instrumentChange = std::move(value);
 }
 
-const BoxedOptional<MIDIDevice> &SoundGroup::midiDevice() const noexcept
+OptRef<MIDIDevice> SoundGroup::midiDevice() const noexcept
 {
-    return m_midiDevice;
+    return OptRef<MIDIDevice>::of(m_midiDevice);
 }
 
-void SoundGroup::setMIDIDevice(BoxedOptional<MIDIDevice> value)
+void SoundGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
     m_midiDevice = std::move(value);
 }
 
-const BoxedOptional<MIDIInstrument> &SoundGroup::midiInstrument() const noexcept
+OptRef<MIDIInstrument> SoundGroup::midiInstrument() const noexcept
 {
-    return m_midiInstrument;
+    return OptRef<MIDIInstrument>::of(m_midiInstrument);
 }
 
-void SoundGroup::setMIDIInstrument(BoxedOptional<MIDIInstrument> value)
+void SoundGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
     m_midiInstrument = std::move(value);
 }
 
-const BoxedOptional<Play> &SoundGroup::play() const noexcept
+OptRef<Play> SoundGroup::play() const noexcept
 {
-    return m_play;
+    return OptRef<Play>::of(m_play);
 }
 
-void SoundGroup::setPlay(BoxedOptional<Play> value)
+void SoundGroup::setPlay(std::optional<Play> value)
 {
     m_play = std::move(value);
 }

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
 
@@ -24,10 +25,10 @@ class ParseContext;
 class ScorePartMIDIGroup final
 {
   public:
-    const BoxedOptional<MIDIDevice> &midiDevice() const noexcept;
-    void setMIDIDevice(BoxedOptional<MIDIDevice> value);
-    const BoxedOptional<MIDIInstrument> &midiInstrument() const noexcept;
-    void setMIDIInstrument(BoxedOptional<MIDIInstrument> value);
+    OptRef<MIDIDevice> midiDevice() const noexcept MX_LIFETIMEBOUND;
+    void setMIDIDevice(std::optional<MIDIDevice> value);
+    OptRef<MIDIInstrument> midiInstrument() const noexcept MX_LIFETIMEBOUND;
+    void setMIDIInstrument(std::optional<MIDIInstrument> value);
     bool operator==(const ScorePartMIDIGroup &other) const = default;
 
   private:

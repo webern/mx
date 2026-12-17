@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/GroupBarline.h"
@@ -41,19 +42,19 @@ class PartGroup final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<CompactString> &number() const noexcept;
+    OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<CompactString> value);
-    const BoxedOptional<GroupName> &groupName() const noexcept;
-    void setGroupName(BoxedOptional<GroupName> value);
-    const BoxedOptional<NameDisplay> &groupNameDisplay() const noexcept;
-    void setGroupNameDisplay(BoxedOptional<NameDisplay> value);
-    const BoxedOptional<GroupName> &groupAbbreviation() const noexcept;
-    void setGroupAbbreviation(BoxedOptional<GroupName> value);
-    const BoxedOptional<NameDisplay> &groupAbbreviationDisplay() const noexcept;
-    void setGroupAbbreviationDisplay(BoxedOptional<NameDisplay> value);
-    const BoxedOptional<GroupSymbol> &groupSymbol() const noexcept;
-    void setGroupSymbol(BoxedOptional<GroupSymbol> value);
-    const std::optional<GroupBarline> &groupBarline() const noexcept;
+    OptRef<GroupName> groupName() const noexcept MX_LIFETIMEBOUND;
+    void setGroupName(std::optional<GroupName> value);
+    OptRef<NameDisplay> groupNameDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setGroupNameDisplay(std::optional<NameDisplay> value);
+    OptRef<GroupName> groupAbbreviation() const noexcept MX_LIFETIMEBOUND;
+    void setGroupAbbreviation(std::optional<GroupName> value);
+    OptRef<NameDisplay> groupAbbreviationDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setGroupAbbreviationDisplay(std::optional<NameDisplay> value);
+    OptRef<GroupSymbol> groupSymbol() const noexcept MX_LIFETIMEBOUND;
+    void setGroupSymbol(std::optional<GroupSymbol> value);
+    OptRef<GroupBarline> groupBarline() const noexcept MX_LIFETIMEBOUND;
     void setGroupBarline(std::optional<GroupBarline> value);
     bool groupTime() const noexcept;
     void setGroupTime(bool value) noexcept;

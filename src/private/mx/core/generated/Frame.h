@@ -7,6 +7,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FirstFret.h"
@@ -68,8 +69,8 @@ class Frame final
     void setFrameStrings(PositiveInteger value);
     const PositiveInteger &frameFrets() const noexcept;
     void setFrameFrets(PositiveInteger value);
-    const BoxedOptional<FirstFret> &firstFret() const noexcept;
-    void setFirstFret(BoxedOptional<FirstFret> value);
+    OptRef<FirstFret> firstFret() const noexcept MX_LIFETIMEBOUND;
+    void setFirstFret(std::optional<FirstFret> value);
     std::span<const FrameNote> frameNote() const noexcept;
     void addFrameNote(FrameNote value);
     void setFrameNote(OneOrMore<FrameNote> value);

@@ -192,9 +192,9 @@ void AccordionRegistration::setAccordionHigh(bool value) noexcept
     m_accordionHigh = value;
 }
 
-const std::optional<AccordionMiddle> &AccordionRegistration::accordionMiddle() const noexcept
+OptRef<AccordionMiddle> AccordionRegistration::accordionMiddle() const noexcept
 {
-    return m_accordionMiddle;
+    return OptRef<AccordionMiddle>::of(m_accordionMiddle);
 }
 
 void AccordionRegistration::setAccordionMiddle(std::optional<AccordionMiddle> value)

@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Identification.h"
 #include "mx/core/generated/NameDisplay.h"
@@ -38,19 +39,19 @@ class ScorePart final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const BoxedOptional<Identification> &identification() const noexcept;
-    void setIdentification(BoxedOptional<Identification> value);
+    OptRef<Identification> identification() const noexcept MX_LIFETIMEBOUND;
+    void setIdentification(std::optional<Identification> value);
     std::span<const PartLink> partLink() const noexcept;
     void addPartLink(PartLink value);
     void setPartLink(std::vector<PartLink> value);
     const PartName &partName() const noexcept;
     void setPartName(PartName value);
-    const BoxedOptional<NameDisplay> &partNameDisplay() const noexcept;
-    void setPartNameDisplay(BoxedOptional<NameDisplay> value);
-    const BoxedOptional<PartName> &partAbbreviation() const noexcept;
-    void setPartAbbreviation(BoxedOptional<PartName> value);
-    const BoxedOptional<NameDisplay> &partAbbreviationDisplay() const noexcept;
-    void setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value);
+    OptRef<NameDisplay> partNameDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setPartNameDisplay(std::optional<NameDisplay> value);
+    OptRef<PartName> partAbbreviation() const noexcept MX_LIFETIMEBOUND;
+    void setPartAbbreviation(std::optional<PartName> value);
+    OptRef<NameDisplay> partAbbreviationDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
     std::span<const CompactString> group() const noexcept;
     void addGroup(CompactString value);
     void setGroup(std::vector<CompactString> value);

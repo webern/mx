@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/Tenths.h"
 
@@ -29,9 +30,9 @@ class ParseContext;
 class StaffLayout final
 {
   public:
-    const std::optional<StaffNumber> &number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    const std::optional<Tenths> &staffDistance() const noexcept;
+    OptRef<Tenths> staffDistance() const noexcept MX_LIFETIMEBOUND;
     void setStaffDistance(std::optional<Tenths> value);
     bool operator==(const StaffLayout &other) const = default;
 

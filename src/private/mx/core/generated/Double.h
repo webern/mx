@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/YesNo.h"
 
 #include <optional>
@@ -21,7 +22,7 @@ class ParseContext;
 class Double final
 {
   public:
-    const std::optional<YesNo> &above() const noexcept;
+    OptRef<YesNo> above() const noexcept MX_LIFETIMEBOUND;
     void setAbove(std::optional<YesNo> value);
     bool operator==(const Double &other) const = default;
 

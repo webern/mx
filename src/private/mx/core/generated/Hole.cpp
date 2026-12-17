@@ -156,9 +156,9 @@ void Hole::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HoleAttr::placement, std::move(value));
 }
 
-const std::optional<CompactString> &Hole::holeType() const noexcept
+OptRef<CompactString> Hole::holeType() const noexcept
 {
-    return m_holeType;
+    return OptRef<CompactString>::of(m_holeType);
 }
 
 void Hole::setHoleType(std::optional<CompactString> value)
@@ -176,9 +176,9 @@ void Hole::setHoleClosed(HoleClosed value)
     m_holeClosed = std::move(value);
 }
 
-const std::optional<CompactString> &Hole::holeShape() const noexcept
+OptRef<CompactString> Hole::holeShape() const noexcept
 {
-    return m_holeShape;
+    return OptRef<CompactString>::of(m_holeShape);
 }
 
 void Hole::setHoleShape(std::optional<CompactString> value)

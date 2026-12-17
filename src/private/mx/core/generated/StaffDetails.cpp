@@ -78,9 +78,9 @@ void StaffDetails::setPrintSpacing(std::optional<YesNo> value)
     m_attributes.set(StaffDetailsAttr::printSpacing, std::move(value));
 }
 
-const std::optional<StaffType> &StaffDetails::staffType() const noexcept
+OptRef<StaffType> StaffDetails::staffType() const noexcept
 {
-    return m_staffType;
+    return OptRef<StaffType>::of(m_staffType);
 }
 
 void StaffDetails::setStaffType(std::optional<StaffType> value)
@@ -88,12 +88,12 @@ void StaffDetails::setStaffType(std::optional<StaffType> value)
     m_staffType = std::move(value);
 }
 
-const BoxedOptional<StaffDetailsGroup> &StaffDetails::group() const noexcept
+OptRef<StaffDetailsGroup> StaffDetails::group() const noexcept
 {
-    return m_group;
+    return OptRef<StaffDetailsGroup>::of(m_group);
 }
 
-void StaffDetails::setGroup(BoxedOptional<StaffDetailsGroup> value)
+void StaffDetails::setGroup(std::optional<StaffDetailsGroup> value)
 {
     m_group = std::move(value);
 }
@@ -113,9 +113,9 @@ void StaffDetails::setStaffTuning(std::vector<StaffTuning> value)
     m_staffTuning = std::move(value);
 }
 
-const std::optional<NonNegativeInteger> &StaffDetails::capo() const noexcept
+OptRef<NonNegativeInteger> StaffDetails::capo() const noexcept
 {
-    return m_capo;
+    return OptRef<NonNegativeInteger>::of(m_capo);
 }
 
 void StaffDetails::setCapo(std::optional<NonNegativeInteger> value)
@@ -123,12 +123,12 @@ void StaffDetails::setCapo(std::optional<NonNegativeInteger> value)
     m_capo = std::move(value);
 }
 
-const BoxedOptional<StaffSize> &StaffDetails::staffSize() const noexcept
+OptRef<StaffSize> StaffDetails::staffSize() const noexcept
 {
-    return m_staffSize;
+    return OptRef<StaffSize>::of(m_staffSize);
 }
 
-void StaffDetails::setStaffSize(BoxedOptional<StaffSize> value)
+void StaffDetails::setStaffSize(std::optional<StaffSize> value)
 {
     m_staffSize = std::move(value);
 }

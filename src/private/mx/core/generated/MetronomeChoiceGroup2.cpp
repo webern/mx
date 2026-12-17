@@ -38,12 +38,12 @@ void MetronomeChoiceGroup2::setMetronomeNote(OneOrMore<MetronomeNote> value)
     m_metronomeNote = std::move(value);
 }
 
-const BoxedOptional<MetronomeChoiceGroup2Group> &MetronomeChoiceGroup2::group() const noexcept
+OptRef<MetronomeChoiceGroup2Group> MetronomeChoiceGroup2::group() const noexcept
 {
-    return m_group;
+    return OptRef<MetronomeChoiceGroup2Group>::of(m_group);
 }
 
-void MetronomeChoiceGroup2::setGroup(BoxedOptional<MetronomeChoiceGroup2Group> value)
+void MetronomeChoiceGroup2::setGroup(std::optional<MetronomeChoiceGroup2Group> value)
 {
     m_group = std::move(value);
 }

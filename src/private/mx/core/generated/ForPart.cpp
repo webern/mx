@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &ForPart::number() const noexcept
+OptRef<StaffNumber> ForPart::number() const noexcept
 {
-    return m_number;
+    return OptRef<StaffNumber>::of(m_number);
 }
 
 void ForPart::setNumber(std::optional<StaffNumber> value)
@@ -23,9 +23,9 @@ void ForPart::setNumber(std::optional<StaffNumber> value)
     m_number = std::move(value);
 }
 
-const std::optional<Token> &ForPart::id() const noexcept
+OptRef<Token> ForPart::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void ForPart::setID(std::optional<Token> value)
@@ -33,9 +33,9 @@ void ForPart::setID(std::optional<Token> value)
     m_id = std::move(value);
 }
 
-const std::optional<PartClef> &ForPart::partClef() const noexcept
+OptRef<PartClef> ForPart::partClef() const noexcept
 {
-    return m_partClef;
+    return OptRef<PartClef>::of(m_partClef);
 }
 
 void ForPart::setPartClef(std::optional<PartClef> value)

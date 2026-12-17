@@ -23,9 +23,9 @@ void Assess::setType(YesNo value)
     m_type = std::move(value);
 }
 
-const std::optional<Token> &Assess::player() const noexcept
+OptRef<Token> Assess::player() const noexcept
 {
-    return m_player;
+    return OptRef<Token>::of(m_player);
 }
 
 void Assess::setPlayer(std::optional<Token> value)
@@ -33,9 +33,9 @@ void Assess::setPlayer(std::optional<Token> value)
     m_player = std::move(value);
 }
 
-const std::optional<TimeOnly> &Assess::timeOnly() const noexcept
+OptRef<TimeOnly> Assess::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return OptRef<TimeOnly>::of(m_timeOnly);
 }
 
 void Assess::setTimeOnly(std::optional<TimeOnly> value)

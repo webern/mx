@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/EmptyTrillSound.h"
 #include "mx/core/generated/YesNo.h"

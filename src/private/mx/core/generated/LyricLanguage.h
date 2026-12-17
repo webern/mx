@@ -5,6 +5,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 
 #include <optional>
@@ -21,9 +22,9 @@ class ParseContext;
 class LyricLanguage final
 {
   public:
-    const std::optional<NameToken> &number() const noexcept;
+    OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
-    const std::optional<CompactString> &name() const noexcept;
+    OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<CompactString> value);
     const Language &xmlLang() const noexcept;
     void setXMLLang(Language value);
