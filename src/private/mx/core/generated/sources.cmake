@@ -746,6 +746,7 @@ set(MX_CORE_GENERATED_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/OtherPlay.h
     ${CMAKE_CURRENT_LIST_DIR}/OtherText.h
     ${CMAKE_CURRENT_LIST_DIR}/OverUnder.h
+    ${CMAKE_CURRENT_LIST_DIR}/PackHints.h
     ${CMAKE_CURRENT_LIST_DIR}/PageLayout.h
     ${CMAKE_CURRENT_LIST_DIR}/PageLayoutGroup.h
     ${CMAKE_CURRENT_LIST_DIR}/PageMargins.h

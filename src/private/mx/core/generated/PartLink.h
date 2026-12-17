@@ -2,16 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/InstrumentLink.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -24,8 +22,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PartLinkAttr : std::uint32_t;
-bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPartLinkLayout;
 
 /// The part-link type allows MusicXML data for both score and parts to be contained within a single
 /// compressed MusicXML file. It links a score-part from a score document to MusicXML documents that
@@ -33,7 +30,7 @@ bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 /// paths that are relative to the root folder of the zip file.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartLink final
+class PartLink final : public Packed<kPartLinkLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -55,13 +52,6 @@ class PartLink final
     std::span<const CompactString> groupLink() const noexcept;
     void addGroupLink(CompactString value);
     void setGroupLink(std::vector<CompactString> value);
-    bool operator==(const PartLink &other) const = default;
-
-  private:
-    AttributeSet<PartLinkAttr, &attributeOpsPartLink> m_attributes;
-    CompactString m_xlinkHref{};
-    std::vector<InstrumentLink> m_instrumentLink;
-    std::vector<CompactString> m_groupLink;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

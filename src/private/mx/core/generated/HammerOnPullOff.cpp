@@ -7,186 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of HammerOnPullOff, numbered in schema order.
-enum class HammerOnPullOffAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HammerOnPullOffBit
 {
-    number,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsHammerOnPullOff(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HammerOnPullOffAttr>(bit))
-    {
-    case HammerOnPullOffAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case HammerOnPullOffAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HammerOnPullOffAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HammerOnPullOffAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HammerOnPullOffAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HammerOnPullOffAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HammerOnPullOffAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HammerOnPullOffAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HammerOnPullOffAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HammerOnPullOffAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HammerOnPullOffAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kHammerOnPullOffFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<NumberLevel>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kHammerOnPullOffLayout = packLayout(kHammerOnPullOffFields, packHint("HammerOnPullOff"));
 
 const StartStop &HammerOnPullOff::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::type);
 }
 
 void HammerOnPullOff::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> HammerOnPullOff::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(HammerOnPullOffAttr::number);
+    return packOptional<NumberLevel>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::number);
 }
 
 void HammerOnPullOff::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::number, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::number, std::move(value));
 }
 
 OptRef<Tenths> HammerOnPullOff::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HammerOnPullOffAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::defaultX);
 }
 
 void HammerOnPullOff::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> HammerOnPullOff::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HammerOnPullOffAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::defaultY);
 }
 
 void HammerOnPullOff::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> HammerOnPullOff::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HammerOnPullOffAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::relativeX);
 }
 
 void HammerOnPullOff::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> HammerOnPullOff::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HammerOnPullOffAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::relativeY);
 }
 
 void HammerOnPullOff::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> HammerOnPullOff::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HammerOnPullOffAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontFamily);
 }
 
 void HammerOnPullOff::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> HammerOnPullOff::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HammerOnPullOffAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontStyle);
 }
 
 void HammerOnPullOff::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> HammerOnPullOff::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HammerOnPullOffAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontSize);
 }
 
 void HammerOnPullOff::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> HammerOnPullOff::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HammerOnPullOffAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontWeight);
 }
 
 void HammerOnPullOff::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> HammerOnPullOff::color() const noexcept
 {
-    return m_attributes.get<Color>(HammerOnPullOffAttr::color);
+    return packOptional<Color>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::color);
 }
 
 void HammerOnPullOff::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::color, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> HammerOnPullOff::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HammerOnPullOffAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::placement);
 }
 
 void HammerOnPullOff::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HammerOnPullOffAttr::placement, std::move(value));
+    packSetOptional(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::placement, std::move(value));
 }
 
 std::string_view HammerOnPullOff::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::value);
 }
 
 void HammerOnPullOff::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kHammerOnPullOffLayout, HammerOnPullOffBit::value, std::move(value));
 }
 
 HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context)

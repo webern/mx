@@ -7,62 +7,67 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Mordent, numbered in schema order.
-enum class MordentAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MordentBit
 {
-    long_,
-    approach,
-    departure,
+    enum : unsigned
+    {
+        packTagBit,
+        long_,
+        approach,
+        departure,
+    };
 };
 
-bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<MordentAttr>(bit))
-    {
-    case MordentAttr::long_:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case MordentAttr::approach:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case MordentAttr::departure:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kMordentFields[] = {
+    packValue<YesNo>(),
+    packValue<AboveBelow>(),
+    packValue<AboveBelow>(),
+};
+constinit const PackLayout kMordentLayout = packLayout(kMordentFields, packHint("Mordent"));
 
 OptRef<YesNo> Mordent::long_() const noexcept
 {
-    return m_attributes.get<YesNo>(MordentAttr::long_);
+    return packOptional<YesNo>(handle(), kMordentLayout, MordentBit::long_);
 }
 
 void Mordent::setLong(std::optional<YesNo> value)
 {
-    m_attributes.set(MordentAttr::long_, std::move(value));
+    packSetOptional(handle(), kMordentLayout, MordentBit::long_, std::move(value));
 }
 
 OptRef<AboveBelow> Mordent::approach() const noexcept
 {
-    return m_attributes.get<AboveBelow>(MordentAttr::approach);
+    return packOptional<AboveBelow>(handle(), kMordentLayout, MordentBit::approach);
 }
 
 void Mordent::setApproach(std::optional<AboveBelow> value)
 {
-    m_attributes.set(MordentAttr::approach, std::move(value));
+    packSetOptional(handle(), kMordentLayout, MordentBit::approach, std::move(value));
 }
 
 OptRef<AboveBelow> Mordent::departure() const noexcept
 {
-    return m_attributes.get<AboveBelow>(MordentAttr::departure);
+    return packOptional<AboveBelow>(handle(), kMordentLayout, MordentBit::departure);
 }
 
 void Mordent::setDeparture(std::optional<AboveBelow> value)
 {
-    m_attributes.set(MordentAttr::departure, std::move(value));
+    packSetOptional(handle(), kMordentLayout, MordentBit::departure, std::move(value));
+}
+
+void Mordent::packTrimForParent()
+{
+    packTrimMember(static_cast<EmptyTrillSound &>(*this));
+    m_added.packTrimForParent();
 }
 
 Mordent parseMordent(Cursor &in, const ParseContext &context)

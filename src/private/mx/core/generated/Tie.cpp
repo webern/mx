@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TieBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        timeOnly,
+    };
+};
+
+constexpr PackField kTieFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<TimeOnly>(),
+};
+constinit const PackLayout kTieLayout = packLayout(kTieFields, packHint("Tie"));
+
 const StartStop &Tie::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kTieLayout, TieBit::type);
 }
 
 void Tie::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kTieLayout, TieBit::type, std::move(value));
 }
 
 OptRef<TimeOnly> Tie::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kTieLayout, TieBit::timeOnly);
 }
 
 void Tie::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kTieLayout, TieBit::timeOnly, std::move(value));
 }
 
 Tie parseTie(Cursor &in, const ParseContext &context)

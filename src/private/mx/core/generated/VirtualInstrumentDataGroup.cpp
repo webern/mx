@@ -7,40 +7,68 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct VirtualInstrumentDataGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        instrumentSound,
+        choice,
+        virtualInstrument,
+    };
+};
+
+constexpr PackField kVirtualInstrumentDataGroupFields[] = {
+    packValue<InstrumentSound>(),
+    packValue<VirtualInstrumentDataGroupChoice>(),
+    packValue<VirtualInstrument>(),
+};
+constinit const PackLayout kVirtualInstrumentDataGroupLayout =
+    packLayout(kVirtualInstrumentDataGroupFields, packHint("VirtualInstrumentDataGroup"));
+
 OptRef<InstrumentSound> VirtualInstrumentDataGroup::instrumentSound() const noexcept
 {
-    return OptRef<InstrumentSound>::of(m_instrumentSound);
+    return packOptional<InstrumentSound>(handle(), kVirtualInstrumentDataGroupLayout,
+                                         VirtualInstrumentDataGroupBit::instrumentSound);
 }
 
 void VirtualInstrumentDataGroup::setInstrumentSound(std::optional<InstrumentSound> value)
 {
-    m_instrumentSound = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::instrumentSound,
+                    std::move(value));
 }
 
 OptRef<VirtualInstrumentDataGroupChoice> VirtualInstrumentDataGroup::choice() const noexcept
 {
-    return OptRef<VirtualInstrumentDataGroupChoice>::of(m_choice);
+    return packOptional<VirtualInstrumentDataGroupChoice>(handle(), kVirtualInstrumentDataGroupLayout,
+                                                          VirtualInstrumentDataGroupBit::choice);
 }
 
 void VirtualInstrumentDataGroup::setChoice(std::optional<VirtualInstrumentDataGroupChoice> value)
 {
-    m_choice = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::choice,
+                    std::move(value));
 }
 
 OptRef<VirtualInstrument> VirtualInstrumentDataGroup::virtualInstrument() const noexcept
 {
-    return OptRef<VirtualInstrument>::of(m_virtualInstrument);
+    return packOptional<VirtualInstrument>(handle(), kVirtualInstrumentDataGroupLayout,
+                                           VirtualInstrumentDataGroupBit::virtualInstrument);
 }
 
 void VirtualInstrumentDataGroup::setVirtualInstrument(std::optional<VirtualInstrument> value)
 {
-    m_virtualInstrument = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::virtualInstrument,
+                    std::move(value));
 }
 
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context)

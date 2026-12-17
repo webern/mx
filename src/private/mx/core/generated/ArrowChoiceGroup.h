@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ArrowDirection.h"
 #include "mx/core/generated/ArrowStyle.h"
 #include "mx/core/generated/Empty.h"
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kArrowChoiceGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ArrowChoiceGroup final
+class ArrowChoiceGroup final : public Packed<kArrowChoiceGroupLayout>
 {
   public:
     const ArrowDirection &arrowDirection() const noexcept;
@@ -32,12 +34,6 @@ class ArrowChoiceGroup final
     void setArrowStyle(std::optional<ArrowStyle> value);
     bool arrowhead() const noexcept;
     void setArrowhead(bool value) noexcept;
-    bool operator==(const ArrowChoiceGroup &other) const = default;
-
-  private:
-    ArrowDirection m_arrowDirection{};
-    std::optional<ArrowStyle> m_arrowStyle;
-    bool m_arrowhead{false};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

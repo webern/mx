@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        staffDistance,
+    };
+};
+
+constexpr PackField kStaffLayoutFields[] = {
+    packValue<StaffNumber>(),
+    packValue<Tenths>(),
+};
+constinit const PackLayout kStaffLayoutLayout = packLayout(kStaffLayoutFields, packHint("StaffLayout"));
+
 OptRef<StaffNumber> StaffLayout::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kStaffLayoutLayout, StaffLayoutBit::number);
 }
 
 void StaffLayout::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kStaffLayoutLayout, StaffLayoutBit::number, std::move(value));
 }
 
 OptRef<Tenths> StaffLayout::staffDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_staffDistance);
+    return packOptional<Tenths>(handle(), kStaffLayoutLayout, StaffLayoutBit::staffDistance);
 }
 
 void StaffLayout::setStaffDistance(std::optional<Tenths> value)
 {
-    m_staffDistance = std::move(value);
+    packSetOptional(handle(), kStaffLayoutLayout, StaffLayoutBit::staffDistance, std::move(value));
 }
 
 StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)

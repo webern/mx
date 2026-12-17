@@ -7,35 +7,56 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CreditChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        group,
+    };
+};
+
+constexpr PackField kCreditChoiceGroupFields[] = {
+    packRequiredValue<CreditChoiceGroupChoice>(),
+    packList<CreditChoiceGroupGroup>(),
+};
+constinit const PackLayout kCreditChoiceGroupLayout =
+    packLayout(kCreditChoiceGroupFields, packHint("CreditChoiceGroup"));
+
 const CreditChoiceGroupChoice &CreditChoiceGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<CreditChoiceGroupChoice>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::choice);
 }
 
 void CreditChoiceGroup::setChoice(CreditChoiceGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<CreditChoiceGroupChoice>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::choice,
+                                             std::move(value));
 }
 
 std::span<const CreditChoiceGroupGroup> CreditChoiceGroup::group() const noexcept
 {
-    return m_group;
+    return packSpan<CreditChoiceGroupGroup>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group);
 }
 
 void CreditChoiceGroup::addGroup(CreditChoiceGroupGroup value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<CreditChoiceGroupGroup>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group, std::move(value));
 }
 
 void CreditChoiceGroup::setGroup(std::vector<CreditChoiceGroupGroup> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group, std::move(value));
 }
 
 CreditChoiceGroup parseCreditChoiceGroup(Cursor &in, const ParseContext &context)

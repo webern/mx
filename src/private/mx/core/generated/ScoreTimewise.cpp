@@ -7,45 +7,66 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreTimewiseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        version,
+        scoreHeader,
+        measure,
+    };
+};
+
+constexpr PackField kScoreTimewiseFields[] = {
+    packValue<CompactString>(),
+    packRequiredValue<ScoreHeaderGroup>(),
+    packRequiredList<TimewiseMeasure>(),
+};
+constinit const PackLayout kScoreTimewiseLayout = packLayout(kScoreTimewiseFields, packHint("ScoreTimewise"));
+
 OptRef<CompactString> ScoreTimewise::version() const noexcept
 {
-    return OptRef<CompactString>::of(m_version);
+    return packOptional<CompactString>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::version);
 }
 
 void ScoreTimewise::setVersion(std::optional<CompactString> value)
 {
-    m_version = std::move(value);
+    packSetOptional(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::version, std::move(value));
 }
 
 const ScoreHeaderGroup &ScoreTimewise::scoreHeader() const noexcept
 {
-    return m_scoreHeader;
+    return packRequired<ScoreHeaderGroup>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::scoreHeader);
 }
 
 void ScoreTimewise::setScoreHeader(ScoreHeaderGroup value)
 {
-    m_scoreHeader = std::move(value);
+    packSetRequired<ScoreHeaderGroup>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::scoreHeader, std::move(value));
 }
 
 std::span<const TimewiseMeasure> ScoreTimewise::measure() const noexcept
 {
-    return m_measure.items();
+    return packRequiredSpan<TimewiseMeasure>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure);
 }
 
 void ScoreTimewise::addMeasure(TimewiseMeasure value)
 {
-    m_measure.add(std::move(value));
+    packAdd<TimewiseMeasure>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure, std::move(value));
 }
 
 void ScoreTimewise::setMeasure(OneOrMore<TimewiseMeasure> value)
 {
-    m_measure = std::move(value);
+    packSetRequiredList(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure, std::move(value));
 }
 
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)

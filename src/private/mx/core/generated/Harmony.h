@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -25,7 +24,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -38,8 +36,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HarmonyAttr : std::uint32_t;
-bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHarmonyLayout;
 
 /// The harmony type represents harmony analysis, including chord symbols in popular music as well as
 /// functional harmony analysis in classical music. If there are alternate harmonies possible, this
@@ -54,7 +51,7 @@ bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 /// arrangement are separated by diagonal lines or slashes.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Harmony final
+class Harmony final : public Packed<kHarmonyLayout>
 {
   public:
     OptRef<HarmonyType> type() const noexcept MX_LIFETIMEBOUND;
@@ -100,15 +97,6 @@ class Harmony final
     void setEditorial(EditorialGroup value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
-    bool operator==(const Harmony &other) const = default;
-
-  private:
-    AttributeSet<HarmonyAttr, &attributeOpsHarmony> m_attributes;
-    OneOrMore<HarmonyChordGroup> m_harmonyChord;
-    BoxedOptional<Frame> m_frame;
-    std::optional<Offset> m_offset;
-    EditorialGroup m_editorial{};
-    std::optional<PositiveInteger> m_staff;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

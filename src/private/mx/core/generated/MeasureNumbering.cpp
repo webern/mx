@@ -7,228 +7,218 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of MeasureNumbering, numbered in schema order.
-enum class MeasureNumberingAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureNumberingBit
 {
-    system,
-    staff,
-    multipleRestAlways,
-    multipleRestRange,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
+    enum : unsigned
+    {
+        packTagBit,
+        system,
+        staff,
+        multipleRestAlways,
+        multipleRestRange,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        value,
+    };
 };
 
-bool attributeOpsMeasureNumbering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<MeasureNumberingAttr>(bit))
-    {
-    case MeasureNumberingAttr::system:
-        return attributeSlotOp<SystemRelationNumber>(op, to, from);
-    case MeasureNumberingAttr::staff:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case MeasureNumberingAttr::multipleRestAlways:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case MeasureNumberingAttr::multipleRestRange:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case MeasureNumberingAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case MeasureNumberingAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case MeasureNumberingAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case MeasureNumberingAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case MeasureNumberingAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case MeasureNumberingAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case MeasureNumberingAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case MeasureNumberingAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case MeasureNumberingAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case MeasureNumberingAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case MeasureNumberingAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kMeasureNumberingFields[] = {
+    packValue<SystemRelationNumber>(),
+    packValue<StaffNumber>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packRequiredValue<MeasureNumberingValue>(),
+};
+constinit const PackLayout kMeasureNumberingLayout = packLayout(kMeasureNumberingFields, packHint("MeasureNumbering"));
 
 OptRef<SystemRelationNumber> MeasureNumbering::system() const noexcept
 {
-    return m_attributes.get<SystemRelationNumber>(MeasureNumberingAttr::system);
+    return packOptional<SystemRelationNumber>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::system);
 }
 
 void MeasureNumbering::setSystem(std::optional<SystemRelationNumber> value)
 {
-    m_attributes.set(MeasureNumberingAttr::system, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::system, std::move(value));
 }
 
 OptRef<StaffNumber> MeasureNumbering::staff() const noexcept
 {
-    return m_attributes.get<StaffNumber>(MeasureNumberingAttr::staff);
+    return packOptional<StaffNumber>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::staff);
 }
 
 void MeasureNumbering::setStaff(std::optional<StaffNumber> value)
 {
-    m_attributes.set(MeasureNumberingAttr::staff, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::staff, std::move(value));
 }
 
 OptRef<YesNo> MeasureNumbering::multipleRestAlways() const noexcept
 {
-    return m_attributes.get<YesNo>(MeasureNumberingAttr::multipleRestAlways);
+    return packOptional<YesNo>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::multipleRestAlways);
 }
 
 void MeasureNumbering::setMultipleRestAlways(std::optional<YesNo> value)
 {
-    m_attributes.set(MeasureNumberingAttr::multipleRestAlways, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::multipleRestAlways, std::move(value));
 }
 
 OptRef<YesNo> MeasureNumbering::multipleRestRange() const noexcept
 {
-    return m_attributes.get<YesNo>(MeasureNumberingAttr::multipleRestRange);
+    return packOptional<YesNo>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::multipleRestRange);
 }
 
 void MeasureNumbering::setMultipleRestRange(std::optional<YesNo> value)
 {
-    m_attributes.set(MeasureNumberingAttr::multipleRestRange, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::multipleRestRange, std::move(value));
 }
 
 OptRef<Tenths> MeasureNumbering::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(MeasureNumberingAttr::defaultX);
+    return packOptional<Tenths>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::defaultX);
 }
 
 void MeasureNumbering::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(MeasureNumberingAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> MeasureNumbering::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(MeasureNumberingAttr::defaultY);
+    return packOptional<Tenths>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::defaultY);
 }
 
 void MeasureNumbering::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(MeasureNumberingAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> MeasureNumbering::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(MeasureNumberingAttr::relativeX);
+    return packOptional<Tenths>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::relativeX);
 }
 
 void MeasureNumbering::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(MeasureNumberingAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> MeasureNumbering::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(MeasureNumberingAttr::relativeY);
+    return packOptional<Tenths>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::relativeY);
 }
 
 void MeasureNumbering::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(MeasureNumberingAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> MeasureNumbering::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(MeasureNumberingAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontFamily);
 }
 
 void MeasureNumbering::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(MeasureNumberingAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> MeasureNumbering::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(MeasureNumberingAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontStyle);
 }
 
 void MeasureNumbering::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(MeasureNumberingAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> MeasureNumbering::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(MeasureNumberingAttr::fontSize);
+    return packOptional<FontSize>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontSize);
 }
 
 void MeasureNumbering::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(MeasureNumberingAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> MeasureNumbering::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(MeasureNumberingAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontWeight);
 }
 
 void MeasureNumbering::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(MeasureNumberingAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> MeasureNumbering::color() const noexcept
 {
-    return m_attributes.get<Color>(MeasureNumberingAttr::color);
+    return packOptional<Color>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::color);
 }
 
 void MeasureNumbering::setColor(std::optional<Color> value)
 {
-    m_attributes.set(MeasureNumberingAttr::color, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> MeasureNumbering::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(MeasureNumberingAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::halign);
 }
 
 void MeasureNumbering::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(MeasureNumberingAttr::halign, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::halign, std::move(value));
 }
 
 OptRef<Valign> MeasureNumbering::valign() const noexcept
 {
-    return m_attributes.get<Valign>(MeasureNumberingAttr::valign);
+    return packOptional<Valign>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::valign);
 }
 
 void MeasureNumbering::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(MeasureNumberingAttr::valign, std::move(value));
+    packSetOptional(handle(), kMeasureNumberingLayout, MeasureNumberingBit::valign, std::move(value));
 }
 
 const MeasureNumberingValue &MeasureNumbering::value() const noexcept
 {
-    return m_value;
+    return packRequired<MeasureNumberingValue>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::value);
 }
 
 void MeasureNumbering::setValue(MeasureNumberingValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<MeasureNumberingValue>(handle(), kMeasureNumberingLayout, MeasureNumberingBit::value,
+                                           std::move(value));
 }
 
 MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context)

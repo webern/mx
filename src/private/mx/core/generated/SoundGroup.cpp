@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SoundGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        instrumentChange,
+        midiDevice,
+        midiInstrument,
+        play,
+    };
+};
+
+constexpr PackField kSoundGroupFields[] = {
+    packValue<InstrumentChange>(),
+    packValue<MIDIDevice>(),
+    packValue<MIDIInstrument>(),
+    packValue<Play>(),
+};
+constinit const PackLayout kSoundGroupLayout = packLayout(kSoundGroupFields, packHint("SoundGroup"));
+
 OptRef<InstrumentChange> SoundGroup::instrumentChange() const noexcept
 {
-    return OptRef<InstrumentChange>::of(m_instrumentChange);
+    return packOptional<InstrumentChange>(handle(), kSoundGroupLayout, SoundGroupBit::instrumentChange);
 }
 
 void SoundGroup::setInstrumentChange(std::optional<InstrumentChange> value)
 {
-    m_instrumentChange = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::instrumentChange, std::move(value));
 }
 
 OptRef<MIDIDevice> SoundGroup::midiDevice() const noexcept
 {
-    return OptRef<MIDIDevice>::of(m_midiDevice);
+    return packOptional<MIDIDevice>(handle(), kSoundGroupLayout, SoundGroupBit::midiDevice);
 }
 
 void SoundGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
-    m_midiDevice = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::midiDevice, std::move(value));
 }
 
 OptRef<MIDIInstrument> SoundGroup::midiInstrument() const noexcept
 {
-    return OptRef<MIDIInstrument>::of(m_midiInstrument);
+    return packOptional<MIDIInstrument>(handle(), kSoundGroupLayout, SoundGroupBit::midiInstrument);
 }
 
 void SoundGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
-    m_midiInstrument = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::midiInstrument, std::move(value));
 }
 
 OptRef<Play> SoundGroup::play() const noexcept
 {
-    return OptRef<Play>::of(m_play);
+    return packOptional<Play>(handle(), kSoundGroupLayout, SoundGroupBit::play);
 }
 
 void SoundGroup::setPlay(std::optional<Play> value)
 {
-    m_play = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::play, std::move(value));
 }
 
 SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)

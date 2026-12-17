@@ -7,30 +7,52 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricSyllableGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        elisionSyllabicGroup,
+        text,
+    };
+};
+
+constexpr PackField kLyricSyllableGroupFields[] = {
+    packValue<ElisionSyllabicGroup>(),
+    packRequiredValue<TextElementData>(),
+};
+constinit const PackLayout kLyricSyllableGroupLayout =
+    packLayout(kLyricSyllableGroupFields, packHint("LyricSyllableGroup"));
+
 OptRef<ElisionSyllabicGroup> LyricSyllableGroup::elisionSyllabicGroup() const noexcept
 {
-    return OptRef<ElisionSyllabicGroup>::of(m_elisionSyllabicGroup);
+    return packOptional<ElisionSyllabicGroup>(handle(), kLyricSyllableGroupLayout,
+                                              LyricSyllableGroupBit::elisionSyllabicGroup);
 }
 
 void LyricSyllableGroup::setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value)
 {
-    m_elisionSyllabicGroup = std::move(value);
+    packSetOptional(handle(), kLyricSyllableGroupLayout, LyricSyllableGroupBit::elisionSyllabicGroup, std::move(value));
 }
 
 const TextElementData &LyricSyllableGroup::text() const noexcept
 {
-    return m_text;
+    return packRequired<TextElementData>(handle(), kLyricSyllableGroupLayout, LyricSyllableGroupBit::text);
 }
 
 void LyricSyllableGroup::setText(TextElementData value)
 {
-    m_text = std::move(value);
+    packSetRequired<TextElementData>(handle(), kLyricSyllableGroupLayout, LyricSyllableGroupBit::text,
+                                     std::move(value));
 }
 
 LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &context)

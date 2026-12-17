@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <span>
@@ -18,11 +18,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimeSignatureGroupLayout;
+
 /// Time signatures are represented by the beats element for the numerator and the beat-type element
 /// for the denominator.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TimeSignatureGroup final
+class TimeSignatureGroup final : public Packed<kTimeSignatureGroupLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -31,11 +33,6 @@ class TimeSignatureGroup final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view beatType() const noexcept MX_LIFETIMEBOUND;
     void setBeatType(CompactString value);
-    bool operator==(const TimeSignatureGroup &other) const = default;
-
-  private:
-    CompactString m_beats{};
-    CompactString m_beatType{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

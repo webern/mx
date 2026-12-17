@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ShowTuplet.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeModification.h"
@@ -17,6 +18,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+/// The layout of the attributes that MetronomeTuplet adds to its base class.
+extern const PackLayout kMetronomeTupletLayout;
 
 /// The metronome-tuplet type uses the same element structure as the time-modification element along
 /// with some attributes from the tuplet element.
@@ -33,10 +37,29 @@ class MetronomeTuplet : public TimeModification
     void setShowNumber(std::optional<ShowTuplet> value);
     bool operator==(const MetronomeTuplet &other) const = default;
 
+    void packTrimForParent();
+
   private:
-    StartStop m_type{};
-    std::optional<YesNo> m_bracket;
-    std::optional<ShowTuplet> m_showNumber;
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kMetronomeTupletLayout>
+    {
+      public:
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartwisePartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        measure,
+    };
+};
+
+constexpr PackField kPartwisePartFields[] = {
+    packRequiredValue<Token>(),
+    packRequiredList<PartwiseMeasure>(),
+};
+constinit const PackLayout kPartwisePartLayout = packLayout(kPartwisePartFields, packHint("PartwisePart"));
+
 const Token &PartwisePart::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kPartwisePartLayout, PartwisePartBit::id);
 }
 
 void PartwisePart::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kPartwisePartLayout, PartwisePartBit::id, std::move(value));
 }
 
 std::span<const PartwiseMeasure> PartwisePart::measure() const noexcept
 {
-    return m_measure.items();
+    return packRequiredSpan<PartwiseMeasure>(handle(), kPartwisePartLayout, PartwisePartBit::measure);
 }
 
 void PartwisePart::addMeasure(PartwiseMeasure value)
 {
-    m_measure.add(std::move(value));
+    packAdd<PartwiseMeasure>(handle(), kPartwisePartLayout, PartwisePartBit::measure, std::move(value));
 }
 
 void PartwisePart::setMeasure(OneOrMore<PartwiseMeasure> value)
 {
-    m_measure = std::move(value);
+    packSetRequiredList(handle(), kPartwisePartLayout, PartwisePartBit::measure, std::move(value));
 }
 
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)

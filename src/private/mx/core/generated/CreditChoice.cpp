@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-CreditChoice::CreditChoice()
-{
-    *this = CreditChoice::creditImage(Image{});
-}
+// In the order of CreditChoice::Kind.
+constexpr PackAlternative kCreditChoiceAlternatives[] = {
+    packAlternative<Image>(),
+    packAlternative<CreditChoiceGroup>(),
+};
+constinit const PackChoiceLayout kCreditChoiceLayout = packChoiceLayout(kCreditChoiceAlternatives, 0);
+
+CreditChoice::CreditChoice() = default;
 
 CreditChoice CreditChoice::creditImage(Image value)
 {
-    return CreditChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return CreditChoice{Kind::creditImage, std::move(value)};
 }
 
 CreditChoice CreditChoice::group(CreditChoiceGroup value)
 {
-    return CreditChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return CreditChoice{Kind::group, std::move(value)};
 }
 
 CreditChoice parseCreditChoice(Cursor &in, const ParseContext &context)

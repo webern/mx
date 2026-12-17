@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PlayerBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        playerName,
+    };
+};
+
+constexpr PackField kPlayerFields[] = {
+    packRequiredValue<Token>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kPlayerLayout = packLayout(kPlayerFields, packHint("Player"));
+
 const Token &Player::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kPlayerLayout, PlayerBit::id);
 }
 
 void Player::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kPlayerLayout, PlayerBit::id, std::move(value));
 }
 
 std::string_view Player::playerName() const noexcept
 {
-    return m_playerName;
+    return packRequired<CompactString>(handle(), kPlayerLayout, PlayerBit::playerName);
 }
 
 void Player::setPlayerName(CompactString value)
 {
-    m_playerName = std::move(value);
+    packSetRequired<CompactString>(handle(), kPlayerLayout, PlayerBit::playerName, std::move(value));
 }
 
 Player parsePlayer(Cursor &in, const ParseContext &context)

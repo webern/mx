@@ -7,257 +7,228 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of HorizontalTurn, numbered in schema order.
-enum class HorizontalTurnAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HorizontalTurnBit
 {
-    slash,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    startNote,
-    trillStep,
-    twoNoteTurn,
-    accelerate,
-    beats,
-    secondBeat,
-    lastBeat,
+    enum : unsigned
+    {
+        packTagBit,
+        slash,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        startNote,
+        trillStep,
+        twoNoteTurn,
+        accelerate,
+        beats,
+        secondBeat,
+        lastBeat,
+    };
 };
 
-bool attributeOpsHorizontalTurn(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HorizontalTurnAttr>(bit))
-    {
-    case HorizontalTurnAttr::slash:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case HorizontalTurnAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HorizontalTurnAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HorizontalTurnAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HorizontalTurnAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HorizontalTurnAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HorizontalTurnAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HorizontalTurnAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HorizontalTurnAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HorizontalTurnAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HorizontalTurnAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case HorizontalTurnAttr::startNote:
-        return attributeSlotOp<StartNote>(op, to, from);
-    case HorizontalTurnAttr::trillStep:
-        return attributeSlotOp<TrillStep>(op, to, from);
-    case HorizontalTurnAttr::twoNoteTurn:
-        return attributeSlotOp<TwoNoteTurn>(op, to, from);
-    case HorizontalTurnAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case HorizontalTurnAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case HorizontalTurnAttr::secondBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case HorizontalTurnAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kHorizontalTurnFields[] = {
+    packValue<YesNo>(),      packValue<Tenths>(),      packValue<Tenths>(),     packValue<Tenths>(),
+    packValue<Tenths>(),     packValue<FontFamily>(),  packValue<FontStyle>(),  packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),       packValue<AboveBelow>(), packValue<StartNote>(),
+    packValue<TrillStep>(),  packValue<TwoNoteTurn>(), packValue<YesNo>(),      packValue<TrillBeats>(),
+    packValue<Percent>(),    packValue<Percent>(),
+};
+constinit const PackLayout kHorizontalTurnLayout = packLayout(kHorizontalTurnFields, packHint("HorizontalTurn"));
 
 OptRef<YesNo> HorizontalTurn::slash() const noexcept
 {
-    return m_attributes.get<YesNo>(HorizontalTurnAttr::slash);
+    return packOptional<YesNo>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::slash);
 }
 
 void HorizontalTurn::setSlash(std::optional<YesNo> value)
 {
-    m_attributes.set(HorizontalTurnAttr::slash, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::slash, std::move(value));
 }
 
 OptRef<Tenths> HorizontalTurn::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HorizontalTurnAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::defaultX);
 }
 
 void HorizontalTurn::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HorizontalTurnAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> HorizontalTurn::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HorizontalTurnAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::defaultY);
 }
 
 void HorizontalTurn::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HorizontalTurnAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> HorizontalTurn::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HorizontalTurnAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::relativeX);
 }
 
 void HorizontalTurn::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HorizontalTurnAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> HorizontalTurn::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HorizontalTurnAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::relativeY);
 }
 
 void HorizontalTurn::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HorizontalTurnAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> HorizontalTurn::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HorizontalTurnAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontFamily);
 }
 
 void HorizontalTurn::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HorizontalTurnAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> HorizontalTurn::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HorizontalTurnAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontStyle);
 }
 
 void HorizontalTurn::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HorizontalTurnAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> HorizontalTurn::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HorizontalTurnAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontSize);
 }
 
 void HorizontalTurn::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HorizontalTurnAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> HorizontalTurn::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HorizontalTurnAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontWeight);
 }
 
 void HorizontalTurn::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HorizontalTurnAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> HorizontalTurn::color() const noexcept
 {
-    return m_attributes.get<Color>(HorizontalTurnAttr::color);
+    return packOptional<Color>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::color);
 }
 
 void HorizontalTurn::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HorizontalTurnAttr::color, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> HorizontalTurn::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HorizontalTurnAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::placement);
 }
 
 void HorizontalTurn::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HorizontalTurnAttr::placement, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::placement, std::move(value));
 }
 
 OptRef<StartNote> HorizontalTurn::startNote() const noexcept
 {
-    return m_attributes.get<StartNote>(HorizontalTurnAttr::startNote);
+    return packOptional<StartNote>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::startNote);
 }
 
 void HorizontalTurn::setStartNote(std::optional<StartNote> value)
 {
-    m_attributes.set(HorizontalTurnAttr::startNote, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::startNote, std::move(value));
 }
 
 OptRef<TrillStep> HorizontalTurn::trillStep() const noexcept
 {
-    return m_attributes.get<TrillStep>(HorizontalTurnAttr::trillStep);
+    return packOptional<TrillStep>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::trillStep);
 }
 
 void HorizontalTurn::setTrillStep(std::optional<TrillStep> value)
 {
-    m_attributes.set(HorizontalTurnAttr::trillStep, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::trillStep, std::move(value));
 }
 
 OptRef<TwoNoteTurn> HorizontalTurn::twoNoteTurn() const noexcept
 {
-    return m_attributes.get<TwoNoteTurn>(HorizontalTurnAttr::twoNoteTurn);
+    return packOptional<TwoNoteTurn>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::twoNoteTurn);
 }
 
 void HorizontalTurn::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
 {
-    m_attributes.set(HorizontalTurnAttr::twoNoteTurn, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::twoNoteTurn, std::move(value));
 }
 
 OptRef<YesNo> HorizontalTurn::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(HorizontalTurnAttr::accelerate);
+    return packOptional<YesNo>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::accelerate);
 }
 
 void HorizontalTurn::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(HorizontalTurnAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> HorizontalTurn::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(HorizontalTurnAttr::beats);
+    return packOptional<TrillBeats>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::beats);
 }
 
 void HorizontalTurn::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(HorizontalTurnAttr::beats, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::beats, std::move(value));
 }
 
 OptRef<Percent> HorizontalTurn::secondBeat() const noexcept
 {
-    return m_attributes.get<Percent>(HorizontalTurnAttr::secondBeat);
+    return packOptional<Percent>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::secondBeat);
 }
 
 void HorizontalTurn::setSecondBeat(std::optional<Percent> value)
 {
-    m_attributes.set(HorizontalTurnAttr::secondBeat, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::secondBeat, std::move(value));
 }
 
 OptRef<Percent> HorizontalTurn::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(HorizontalTurnAttr::lastBeat);
+    return packOptional<Percent>(handle(), kHorizontalTurnLayout, HorizontalTurnBit::lastBeat);
 }
 
 void HorizontalTurn::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(HorizontalTurnAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kHorizontalTurnLayout, HorizontalTurnBit::lastBeat, std::move(value));
 }
 
 HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context)

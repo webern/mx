@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,12 +26,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StaffDivideAttr : std::uint32_t;
-bool attributeOpsStaffDivide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStaffDivideLayout;
 
 /// The staff-divide element represents the staff division arrow symbols found at SMuFL code points
 /// U+E00B, U+E00C, and U+E00D.
-class StaffDivide final
+class StaffDivide final : public Packed<kStaffDivideLayout>
 {
   public:
     const StaffDivideSymbol &type() const noexcept;
@@ -61,11 +59,6 @@ class StaffDivide final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const StaffDivide &other) const = default;
-
-  private:
-    AttributeSet<StaffDivideAttr, &attributeOpsStaffDivide> m_attributes;
-    StaffDivideSymbol m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

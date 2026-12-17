@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ListenChoice.h"
 
 #include <optional>
@@ -19,22 +19,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kListenLayout;
+
 /// The listen and listening types, new in Version 4.0, specify different ways that a score following
 /// or machine listening application can interact with a performer. The listen type handles
 /// interactions that are specific to a note. If multiple child elements of the same type are
 /// present, they should have distinct player and/or time-only attributes.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Listen final
+class Listen final : public Packed<kListenLayout>
 {
   public:
     std::span<const ListenChoice> choice() const noexcept;
     void addChoice(ListenChoice value);
     void setChoice(OneOrMore<ListenChoice> value);
-    bool operator==(const Listen &other) const = default;
-
-  private:
-    OneOrMore<ListenChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

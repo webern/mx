@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        interchangeable,
+        timeSignature,
+    };
+};
+
+constexpr PackField kTimeChoiceGroupFields[] = {
+    packValue<Interchangeable>(),
+    packRequiredList<TimeSignatureGroup>(),
+};
+constinit const PackLayout kTimeChoiceGroupLayout = packLayout(kTimeChoiceGroupFields, packHint("TimeChoiceGroup"));
+
 std::span<const TimeSignatureGroup> TimeChoiceGroup::timeSignature() const noexcept
 {
-    return m_timeSignature.items();
+    return packRequiredSpan<TimeSignatureGroup>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature);
 }
 
 void TimeChoiceGroup::addTimeSignature(TimeSignatureGroup value)
 {
-    m_timeSignature.add(std::move(value));
+    packAdd<TimeSignatureGroup>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature, std::move(value));
 }
 
 void TimeChoiceGroup::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
 {
-    m_timeSignature = std::move(value);
+    packSetRequiredList(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature, std::move(value));
 }
 
 OptRef<Interchangeable> TimeChoiceGroup::interchangeable() const noexcept
 {
-    return OptRef<Interchangeable>::of(m_interchangeable);
+    return packOptional<Interchangeable>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::interchangeable);
 }
 
 void TimeChoiceGroup::setInterchangeable(std::optional<Interchangeable> value)
 {
-    m_interchangeable = std::move(value);
+    packSetOptional(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::interchangeable, std::move(value));
 }
 
 TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)

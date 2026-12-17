@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of NumeralRoot, numbered in schema order.
-enum class NumeralRootAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NumeralRootBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsNumeralRoot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<NumeralRootAttr>(bit))
-    {
-    case NumeralRootAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case NumeralRootAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NumeralRootAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NumeralRootAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NumeralRootAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NumeralRootAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case NumeralRootAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case NumeralRootAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case NumeralRootAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case NumeralRootAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kNumeralRootFields[] = {
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<NumeralValue>(),
+};
+constinit const PackLayout kNumeralRootLayout = packLayout(kNumeralRootFields, packHint("NumeralRoot"));
 
 OptRef<CompactString> NumeralRoot::text() const noexcept
 {
-    return m_attributes.get<CompactString>(NumeralRootAttr::text);
+    return packOptional<CompactString>(handle(), kNumeralRootLayout, NumeralRootBit::text);
 }
 
 void NumeralRoot::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(NumeralRootAttr::text, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::text, std::move(value));
 }
 
 OptRef<Tenths> NumeralRoot::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(NumeralRootAttr::defaultX);
+    return packOptional<Tenths>(handle(), kNumeralRootLayout, NumeralRootBit::defaultX);
 }
 
 void NumeralRoot::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(NumeralRootAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> NumeralRoot::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(NumeralRootAttr::defaultY);
+    return packOptional<Tenths>(handle(), kNumeralRootLayout, NumeralRootBit::defaultY);
 }
 
 void NumeralRoot::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(NumeralRootAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> NumeralRoot::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(NumeralRootAttr::relativeX);
+    return packOptional<Tenths>(handle(), kNumeralRootLayout, NumeralRootBit::relativeX);
 }
 
 void NumeralRoot::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(NumeralRootAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> NumeralRoot::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(NumeralRootAttr::relativeY);
+    return packOptional<Tenths>(handle(), kNumeralRootLayout, NumeralRootBit::relativeY);
 }
 
 void NumeralRoot::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(NumeralRootAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> NumeralRoot::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(NumeralRootAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kNumeralRootLayout, NumeralRootBit::fontFamily);
 }
 
 void NumeralRoot::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(NumeralRootAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> NumeralRoot::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(NumeralRootAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kNumeralRootLayout, NumeralRootBit::fontStyle);
 }
 
 void NumeralRoot::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(NumeralRootAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> NumeralRoot::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(NumeralRootAttr::fontSize);
+    return packOptional<FontSize>(handle(), kNumeralRootLayout, NumeralRootBit::fontSize);
 }
 
 void NumeralRoot::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(NumeralRootAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> NumeralRoot::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(NumeralRootAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kNumeralRootLayout, NumeralRootBit::fontWeight);
 }
 
 void NumeralRoot::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(NumeralRootAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> NumeralRoot::color() const noexcept
 {
-    return m_attributes.get<Color>(NumeralRootAttr::color);
+    return packOptional<Color>(handle(), kNumeralRootLayout, NumeralRootBit::color);
 }
 
 void NumeralRoot::setColor(std::optional<Color> value)
 {
-    m_attributes.set(NumeralRootAttr::color, std::move(value));
+    packSetOptional(handle(), kNumeralRootLayout, NumeralRootBit::color, std::move(value));
 }
 
 const NumeralValue &NumeralRoot::value() const noexcept
 {
-    return m_value;
+    return packRequired<NumeralValue>(handle(), kNumeralRootLayout, NumeralRootBit::value);
 }
 
 void NumeralRoot::setValue(NumeralValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<NumeralValue>(handle(), kNumeralRootLayout, NumeralRootBit::value, std::move(value));
 }
 
 NumeralRoot parseNumeralRoot(Cursor &in, const ParseContext &context)

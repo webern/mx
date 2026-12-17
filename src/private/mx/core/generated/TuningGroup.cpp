@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TuningGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tuningStep,
+        tuningAlter,
+        tuningOctave,
+    };
+};
+
+constexpr PackField kTuningGroupFields[] = {
+    packRequiredValue<Step>(),
+    packValue<Semitones>(),
+    packRequiredValue<Octave>(),
+};
+constinit const PackLayout kTuningGroupLayout = packLayout(kTuningGroupFields, packHint("TuningGroup"));
+
 const Step &TuningGroup::tuningStep() const noexcept
 {
-    return m_tuningStep;
+    return packRequired<Step>(handle(), kTuningGroupLayout, TuningGroupBit::tuningStep);
 }
 
 void TuningGroup::setTuningStep(Step value)
 {
-    m_tuningStep = std::move(value);
+    packSetRequired<Step>(handle(), kTuningGroupLayout, TuningGroupBit::tuningStep, std::move(value));
 }
 
 OptRef<Semitones> TuningGroup::tuningAlter() const noexcept
 {
-    return OptRef<Semitones>::of(m_tuningAlter);
+    return packOptional<Semitones>(handle(), kTuningGroupLayout, TuningGroupBit::tuningAlter);
 }
 
 void TuningGroup::setTuningAlter(std::optional<Semitones> value)
 {
-    m_tuningAlter = std::move(value);
+    packSetOptional(handle(), kTuningGroupLayout, TuningGroupBit::tuningAlter, std::move(value));
 }
 
 const Octave &TuningGroup::tuningOctave() const noexcept
 {
-    return m_tuningOctave;
+    return packRequired<Octave>(handle(), kTuningGroupLayout, TuningGroupBit::tuningOctave);
 }
 
 void TuningGroup::setTuningOctave(Octave value)
 {
-    m_tuningOctave = std::move(value);
+    packSetRequired<Octave>(handle(), kTuningGroupLayout, TuningGroupBit::tuningOctave, std::move(value));
 }
 
 TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)

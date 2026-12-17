@@ -7,40 +7,62 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TraditionalKeyGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        cancel,
+        fifths,
+        mode,
+    };
+};
+
+constexpr PackField kTraditionalKeyGroupFields[] = {
+    packValue<Cancel>(),
+    packRequiredValue<Fifths>(),
+    packValue<Mode>(),
+};
+constinit const PackLayout kTraditionalKeyGroupLayout =
+    packLayout(kTraditionalKeyGroupFields, packHint("TraditionalKeyGroup"));
+
 OptRef<Cancel> TraditionalKeyGroup::cancel() const noexcept
 {
-    return OptRef<Cancel>::of(m_cancel);
+    return packOptional<Cancel>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::cancel);
 }
 
 void TraditionalKeyGroup::setCancel(std::optional<Cancel> value)
 {
-    m_cancel = std::move(value);
+    packSetOptional(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::cancel, std::move(value));
 }
 
 const Fifths &TraditionalKeyGroup::fifths() const noexcept
 {
-    return m_fifths;
+    return packRequired<Fifths>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::fifths);
 }
 
 void TraditionalKeyGroup::setFifths(Fifths value)
 {
-    m_fifths = std::move(value);
+    packSetRequired<Fifths>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::fifths, std::move(value));
 }
 
 OptRef<Mode> TraditionalKeyGroup::mode() const noexcept
 {
-    return OptRef<Mode>::of(m_mode);
+    return packOptional<Mode>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::mode);
 }
 
 void TraditionalKeyGroup::setMode(std::optional<Mode> value)
 {
-    m_mode = std::move(value);
+    packSetOptional(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::mode, std::move(value));
 }
 
 TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context)

@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ForPartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        id,
+        partClef,
+        partTranspose,
+    };
+};
+
+constexpr PackField kForPartFields[] = {
+    packValue<StaffNumber>(),
+    packValue<Token>(),
+    packValue<PartClef>(),
+    packRequiredValue<PartTranspose>(),
+};
+constinit const PackLayout kForPartLayout = packLayout(kForPartFields, packHint("ForPart"));
+
 OptRef<StaffNumber> ForPart::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kForPartLayout, ForPartBit::number);
 }
 
 void ForPart::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::number, std::move(value));
 }
 
 OptRef<Token> ForPart::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kForPartLayout, ForPartBit::id);
 }
 
 void ForPart::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::id, std::move(value));
 }
 
 OptRef<PartClef> ForPart::partClef() const noexcept
 {
-    return OptRef<PartClef>::of(m_partClef);
+    return packOptional<PartClef>(handle(), kForPartLayout, ForPartBit::partClef);
 }
 
 void ForPart::setPartClef(std::optional<PartClef> value)
 {
-    m_partClef = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::partClef, std::move(value));
 }
 
 const PartTranspose &ForPart::partTranspose() const noexcept
 {
-    return m_partTranspose;
+    return packRequired<PartTranspose>(handle(), kForPartLayout, ForPartBit::partTranspose);
 }
 
 void ForPart::setPartTranspose(PartTranspose value)
 {
-    m_partTranspose = std::move(value);
+    packSetRequired<PartTranspose>(handle(), kForPartLayout, ForPartBit::partTranspose, std::move(value));
 }
 
 ForPart parseForPart(Cursor &in, const ParseContext &context)

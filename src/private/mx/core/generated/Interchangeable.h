@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/TimeRelation.h"
 #include "mx/core/generated/TimeSeparator.h"
 #include "mx/core/generated/TimeSignatureGroup.h"
@@ -23,12 +23,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kInterchangeableLayout;
+
 /// The interchangeable type is used to represent the second in a pair of interchangeable dual time
 /// signatures, such as the 6/8 in 3/4 (6/8). A separate symbol attribute value is available compared
 /// to the time element's symbol attribute, which applies to the first of the dual time signatures.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Interchangeable final
+class Interchangeable final : public Packed<kInterchangeableLayout>
 {
   public:
     OptRef<TimeSymbol> symbol() const noexcept MX_LIFETIMEBOUND;
@@ -40,13 +42,6 @@ class Interchangeable final
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
-    bool operator==(const Interchangeable &other) const = default;
-
-  private:
-    std::optional<TimeSymbol> m_symbol;
-    std::optional<TimeSeparator> m_separator;
-    std::optional<TimeRelation> m_timeRelation;
-    OneOrMore<TimeSignatureGroup> m_timeSignature;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -51,7 +51,6 @@ class Semitones final
 };
 
 /// The only member is a Decimal, so this can be moved as a Decimal can.
-template <> inline constexpr bool kAttributeRelocatable<Semitones> = true;
-static_assert(kAttributeInPlace<Semitones>);
+template <> inline constexpr bool kRelocatable<Semitones> = true;
 
 } // namespace mx::core

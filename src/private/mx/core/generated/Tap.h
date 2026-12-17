@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/TapHand.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,15 +24,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TapAttr : std::uint32_t;
-bool attributeOpsTap(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTapLayout;
 
 /// The tap type indicates a tap on the fretboard. The text content allows specification of the
 /// notation; + and T are common choices. If the element is empty, the hand attribute is used to
 /// specify the symbol to use. The hand attribute is ignored if the tap glyph is already specified by
 /// the text content. If neither text content nor the hand attribute are present, the display is
 /// application-specific.
-class Tap final
+class Tap final : public Packed<kTapLayout>
 {
   public:
     OptRef<TapHand> hand() const noexcept MX_LIFETIMEBOUND;
@@ -61,11 +59,6 @@ class Tap final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Tap &other) const = default;
-
-  private:
-    AttributeSet<TapAttr, &attributeOpsTap> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

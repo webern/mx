@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of TupletType, numbered in schema order.
-enum class TupletTypeAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletTypeBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsTupletType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TupletTypeAttr>(bit))
-    {
-    case TupletTypeAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TupletTypeAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TupletTypeAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TupletTypeAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TupletTypeAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTupletTypeFields[] = {
+    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),     packRequiredValue<NoteTypeValue>(),
+};
+constinit const PackLayout kTupletTypeLayout = packLayout(kTupletTypeFields, packHint("TupletType"));
 
 OptRef<FontFamily> TupletType::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TupletTypeAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTupletTypeLayout, TupletTypeBit::fontFamily);
 }
 
 void TupletType::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TupletTypeAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTupletTypeLayout, TupletTypeBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> TupletType::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TupletTypeAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTupletTypeLayout, TupletTypeBit::fontStyle);
 }
 
 void TupletType::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TupletTypeAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTupletTypeLayout, TupletTypeBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> TupletType::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TupletTypeAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTupletTypeLayout, TupletTypeBit::fontSize);
 }
 
 void TupletType::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TupletTypeAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTupletTypeLayout, TupletTypeBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> TupletType::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TupletTypeAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTupletTypeLayout, TupletTypeBit::fontWeight);
 }
 
 void TupletType::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TupletTypeAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTupletTypeLayout, TupletTypeBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> TupletType::color() const noexcept
 {
-    return m_attributes.get<Color>(TupletTypeAttr::color);
+    return packOptional<Color>(handle(), kTupletTypeLayout, TupletTypeBit::color);
 }
 
 void TupletType::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TupletTypeAttr::color, std::move(value));
+    packSetOptional(handle(), kTupletTypeLayout, TupletTypeBit::color, std::move(value));
 }
 
 const NoteTypeValue &TupletType::value() const noexcept
 {
-    return m_value;
+    return packRequired<NoteTypeValue>(handle(), kTupletTypeLayout, TupletTypeBit::value);
 }
 
 void TupletType::setValue(NoteTypeValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kTupletTypeLayout, TupletTypeBit::value, std::move(value));
 }
 
 TupletType parseTupletType(Cursor &in, const ParseContext &context)

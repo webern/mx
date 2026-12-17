@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarreBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        color,
+    };
+};
+
+constexpr PackField kBarreFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<Color>(),
+};
+constinit const PackLayout kBarreLayout = packLayout(kBarreFields, packHint("Barre"));
+
 const StartStop &Barre::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kBarreLayout, BarreBit::type);
 }
 
 void Barre::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kBarreLayout, BarreBit::type, std::move(value));
 }
 
 OptRef<Color> Barre::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kBarreLayout, BarreBit::color);
 }
 
 void Barre::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kBarreLayout, BarreBit::color, std::move(value));
 }
 
 Barre parseBarre(Cursor &in, const ParseContext &context)

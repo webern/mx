@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PedalTuningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        pedalStep,
+        pedalAlter,
+    };
+};
+
+constexpr PackField kPedalTuningFields[] = {
+    packRequiredValue<Step>(),
+    packRequiredValue<Semitones>(),
+};
+constinit const PackLayout kPedalTuningLayout = packLayout(kPedalTuningFields, packHint("PedalTuning"));
+
 const Step &PedalTuning::pedalStep() const noexcept
 {
-    return m_pedalStep;
+    return packRequired<Step>(handle(), kPedalTuningLayout, PedalTuningBit::pedalStep);
 }
 
 void PedalTuning::setPedalStep(Step value)
 {
-    m_pedalStep = std::move(value);
+    packSetRequired<Step>(handle(), kPedalTuningLayout, PedalTuningBit::pedalStep, std::move(value));
 }
 
 const Semitones &PedalTuning::pedalAlter() const noexcept
 {
-    return m_pedalAlter;
+    return packRequired<Semitones>(handle(), kPedalTuningLayout, PedalTuningBit::pedalAlter);
 }
 
 void PedalTuning::setPedalAlter(Semitones value)
 {
-    m_pedalAlter = std::move(value);
+    packSetRequired<Semitones>(handle(), kPedalTuningLayout, PedalTuningBit::pedalAlter, std::move(value));
 }
 
 PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)

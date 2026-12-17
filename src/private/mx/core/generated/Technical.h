@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TechnicalChoice.h"
 
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTechnicalLayout;
+
 /// Technical indications give performance information for individual instruments.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Technical final
+class Technical final : public Packed<kTechnicalLayout>
 {
   public:
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -31,11 +33,6 @@ class Technical final
     std::span<const TechnicalChoice> choice() const noexcept;
     void addChoice(TechnicalChoice value);
     void setChoice(std::vector<TechnicalChoice> value);
-    bool operator==(const Technical &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    std::vector<TechnicalChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

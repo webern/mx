@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/CancelLocation.h"
 #include "mx/core/generated/Fifths.h"
 
@@ -16,23 +17,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kCancelLayout;
+
 /// A cancel element indicates that the old key signature should be cancelled before the new one
 /// appears. This will always happen when changing to C major or A minor and need not be specified
 /// then. The cancel value matches the fifths value of the cancelled key signature (e.g., a cancel of
 /// -2 will provide an explicit cancellation for changing from B flat major to F major). The optional
 /// location attribute indicates where the cancellation appears relative to the new key signature.
-class Cancel final
+class Cancel final : public Packed<kCancelLayout>
 {
   public:
     OptRef<CancelLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<CancelLocation> value);
     const Fifths &value() const noexcept;
     void setValue(Fifths value);
-    bool operator==(const Cancel &other) const = default;
-
-  private:
-    std::optional<CancelLocation> m_location;
-    Fifths m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TechnicalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr PackField kTechnicalFields[] = {
+    packValue<Token>(),
+    packList<TechnicalChoice>(),
+};
+constinit const PackLayout kTechnicalLayout = packLayout(kTechnicalFields, packHint("Technical"));
+
 OptRef<Token> Technical::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kTechnicalLayout, TechnicalBit::id);
 }
 
 void Technical::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kTechnicalLayout, TechnicalBit::id, std::move(value));
 }
 
 std::span<const TechnicalChoice> Technical::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<TechnicalChoice>(handle(), kTechnicalLayout, TechnicalBit::choice);
 }
 
 void Technical::addChoice(TechnicalChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<TechnicalChoice>(handle(), kTechnicalLayout, TechnicalBit::choice, std::move(value));
 }
 
 void Technical::setChoice(std::vector<TechnicalChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kTechnicalLayout, TechnicalBit::choice, std::move(value));
 }
 
 Technical parseTechnical(Cursor &in, const ParseContext &context)

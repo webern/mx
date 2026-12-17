@@ -7,176 +7,160 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of PartName, numbered in schema order.
-enum class PartNameAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartNameBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printObject,
-    justify,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printObject,
+        justify,
+        value,
+    };
 };
 
-bool attributeOpsPartName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PartNameAttr>(bit))
-    {
-    case PartNameAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PartNameAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PartNameAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PartNameAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case PartNameAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case PartNameAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PartNameAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kPartNameFields[] = {
+    packValue<Tenths>(),     packValue<Tenths>(),    packValue<Tenths>(),          packValue<Tenths>(),
+    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),        packValue<FontWeight>(),
+    packValue<Color>(),      packValue<YesNo>(),     packValue<LeftCenterRight>(), packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kPartNameLayout = packLayout(kPartNameFields, packHint("PartName"));
 
 OptRef<Tenths> PartName::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::defaultX);
 }
 
 void PartName::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> PartName::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::defaultY);
 }
 
 void PartName::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> PartName::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::relativeX);
 }
 
 void PartName::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> PartName::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::relativeY);
 }
 
 void PartName::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> PartName::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PartNameAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPartNameLayout, PartNameBit::fontFamily);
 }
 
 void PartName::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PartNameAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> PartName::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PartNameAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPartNameLayout, PartNameBit::fontStyle);
 }
 
 void PartName::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PartNameAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> PartName::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PartNameAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPartNameLayout, PartNameBit::fontSize);
 }
 
 void PartName::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PartNameAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> PartName::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PartNameAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPartNameLayout, PartNameBit::fontWeight);
 }
 
 void PartName::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PartNameAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> PartName::color() const noexcept
 {
-    return m_attributes.get<Color>(PartNameAttr::color);
+    return packOptional<Color>(handle(), kPartNameLayout, PartNameBit::color);
 }
 
 void PartName::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PartNameAttr::color, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::color, std::move(value));
 }
 
 OptRef<YesNo> PartName::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(PartNameAttr::printObject);
+    return packOptional<YesNo>(handle(), kPartNameLayout, PartNameBit::printObject);
 }
 
 void PartName::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(PartNameAttr::printObject, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::printObject, std::move(value));
 }
 
 OptRef<LeftCenterRight> PartName::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(PartNameAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kPartNameLayout, PartNameBit::justify);
 }
 
 void PartName::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(PartNameAttr::justify, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::justify, std::move(value));
 }
 
 std::string_view PartName::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kPartNameLayout, PartNameBit::value);
 }
 
 void PartName::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kPartNameLayout, PartNameBit::value, std::move(value));
 }
 
 PartName parsePartName(Cursor &in, const ParseContext &context)

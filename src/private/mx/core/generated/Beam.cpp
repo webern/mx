@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Beam, numbered in schema order.
-enum class BeamAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeamBit
 {
-    number,
-    repeater,
-    fan,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        repeater,
+        fan,
+        color,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BeamAttr>(bit))
-    {
-    case BeamAttr::number:
-        return attributeSlotOp<BeamLevel>(op, to, from);
-    case BeamAttr::repeater:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case BeamAttr::fan:
-        return attributeSlotOp<Fan>(op, to, from);
-    case BeamAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case BeamAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kBeamFields[] = {
+    packValue<BeamLevel>(), packValue<YesNo>(), packValue<Fan>(),
+    packValue<Color>(),     packValue<Token>(), packRequiredValue<BeamValue>(),
+};
+constinit const PackLayout kBeamLayout = packLayout(kBeamFields, packHint("Beam"));
 
 OptRef<BeamLevel> Beam::number() const noexcept
 {
-    return m_attributes.get<BeamLevel>(BeamAttr::number);
+    return packOptional<BeamLevel>(handle(), kBeamLayout, BeamBit::number);
 }
 
 void Beam::setNumber(std::optional<BeamLevel> value)
 {
-    m_attributes.set(BeamAttr::number, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::number, std::move(value));
 }
 
 OptRef<YesNo> Beam::repeater() const noexcept
 {
-    return m_attributes.get<YesNo>(BeamAttr::repeater);
+    return packOptional<YesNo>(handle(), kBeamLayout, BeamBit::repeater);
 }
 
 void Beam::setRepeater(std::optional<YesNo> value)
 {
-    m_attributes.set(BeamAttr::repeater, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::repeater, std::move(value));
 }
 
 OptRef<Fan> Beam::fan() const noexcept
 {
-    return m_attributes.get<Fan>(BeamAttr::fan);
+    return packOptional<Fan>(handle(), kBeamLayout, BeamBit::fan);
 }
 
 void Beam::setFan(std::optional<Fan> value)
 {
-    m_attributes.set(BeamAttr::fan, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::fan, std::move(value));
 }
 
 OptRef<Color> Beam::color() const noexcept
 {
-    return m_attributes.get<Color>(BeamAttr::color);
+    return packOptional<Color>(handle(), kBeamLayout, BeamBit::color);
 }
 
 void Beam::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BeamAttr::color, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::color, std::move(value));
 }
 
 OptRef<Token> Beam::id() const noexcept
 {
-    return m_attributes.get<Token>(BeamAttr::id);
+    return packOptional<Token>(handle(), kBeamLayout, BeamBit::id);
 }
 
 void Beam::setID(std::optional<Token> value)
 {
-    m_attributes.set(BeamAttr::id, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::id, std::move(value));
 }
 
 const BeamValue &Beam::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeamValue>(handle(), kBeamLayout, BeamBit::value);
 }
 
 void Beam::setValue(BeamValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeamValue>(handle(), kBeamLayout, BeamBit::value, std::move(value));
 }
 
 Beam parseBeam(Cursor &in, const ParseContext &context)

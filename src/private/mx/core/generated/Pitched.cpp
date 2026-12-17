@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PitchedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kPitchedFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<PitchedValue>(),
+};
+constinit const PackLayout kPitchedLayout = packLayout(kPitchedFields, packHint("Pitched"));
+
 OptRef<SmuflPictogramGlyphName> Pitched::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kPitchedLayout, PitchedBit::smufl);
 }
 
 void Pitched::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kPitchedLayout, PitchedBit::smufl, std::move(value));
 }
 
 const PitchedValue &Pitched::value() const noexcept
 {
-    return m_value;
+    return packRequired<PitchedValue>(handle(), kPitchedLayout, PitchedBit::value);
 }
 
 void Pitched::setValue(PitchedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<PitchedValue>(handle(), kPitchedLayout, PitchedBit::value, std::move(value));
 }
 
 Pitched parsePitched(Cursor &in, const ParseContext &context)

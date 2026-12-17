@@ -7,25 +7,42 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteheadTextBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr PackField kNoteheadTextFields[] = {
+    packRequiredList<NoteheadTextChoice>(),
+};
+constinit const PackLayout kNoteheadTextLayout = packLayout(kNoteheadTextFields, packHint("NoteheadText"));
+
 std::span<const NoteheadTextChoice> NoteheadText::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<NoteheadTextChoice>(handle(), kNoteheadTextLayout, NoteheadTextBit::choice);
 }
 
 void NoteheadText::addChoice(NoteheadTextChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<NoteheadTextChoice>(handle(), kNoteheadTextLayout, NoteheadTextBit::choice, std::move(value));
 }
 
 void NoteheadText::setChoice(OneOrMore<NoteheadTextChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kNoteheadTextLayout, NoteheadTextBit::choice, std::move(value));
 }
 
 NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)

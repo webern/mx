@@ -7,225 +7,217 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Glissando, numbered in schema order.
-enum class GlissandoAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GlissandoBit
 {
-    number,
-    lineType,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        lineType,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsGlissando(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<GlissandoAttr>(bit))
-    {
-    case GlissandoAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case GlissandoAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case GlissandoAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GlissandoAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case GlissandoAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case GlissandoAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case GlissandoAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case GlissandoAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case GlissandoAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kGlissandoFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<NumberLevel>(),
+    packValue<LineType>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kGlissandoLayout = packLayout(kGlissandoFields, packHint("Glissando"));
 
 const StartStop &Glissando::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kGlissandoLayout, GlissandoBit::type);
 }
 
 void Glissando::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kGlissandoLayout, GlissandoBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Glissando::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(GlissandoAttr::number);
+    return packOptional<NumberLevel>(handle(), kGlissandoLayout, GlissandoBit::number);
 }
 
 void Glissando::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(GlissandoAttr::number, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::number, std::move(value));
 }
 
 OptRef<LineType> Glissando::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(GlissandoAttr::lineType);
+    return packOptional<LineType>(handle(), kGlissandoLayout, GlissandoBit::lineType);
 }
 
 void Glissando::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(GlissandoAttr::lineType, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::lineType, std::move(value));
 }
 
 OptRef<Tenths> Glissando::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::dashLength);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::dashLength);
 }
 
 void Glissando::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Glissando::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::spaceLength);
 }
 
 void Glissando::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Glissando::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::defaultX);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::defaultX);
 }
 
 void Glissando::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Glissando::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::defaultY);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::defaultY);
 }
 
 void Glissando::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Glissando::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::relativeX);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::relativeX);
 }
 
 void Glissando::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Glissando::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(GlissandoAttr::relativeY);
+    return packOptional<Tenths>(handle(), kGlissandoLayout, GlissandoBit::relativeY);
 }
 
 void Glissando::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(GlissandoAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Glissando::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(GlissandoAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kGlissandoLayout, GlissandoBit::fontFamily);
 }
 
 void Glissando::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(GlissandoAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Glissando::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(GlissandoAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kGlissandoLayout, GlissandoBit::fontStyle);
 }
 
 void Glissando::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(GlissandoAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Glissando::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(GlissandoAttr::fontSize);
+    return packOptional<FontSize>(handle(), kGlissandoLayout, GlissandoBit::fontSize);
 }
 
 void Glissando::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(GlissandoAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Glissando::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(GlissandoAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kGlissandoLayout, GlissandoBit::fontWeight);
 }
 
 void Glissando::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(GlissandoAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Glissando::color() const noexcept
 {
-    return m_attributes.get<Color>(GlissandoAttr::color);
+    return packOptional<Color>(handle(), kGlissandoLayout, GlissandoBit::color);
 }
 
 void Glissando::setColor(std::optional<Color> value)
 {
-    m_attributes.set(GlissandoAttr::color, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::color, std::move(value));
 }
 
 OptRef<Token> Glissando::id() const noexcept
 {
-    return m_attributes.get<Token>(GlissandoAttr::id);
+    return packOptional<Token>(handle(), kGlissandoLayout, GlissandoBit::id);
 }
 
 void Glissando::setID(std::optional<Token> value)
 {
-    m_attributes.set(GlissandoAttr::id, std::move(value));
+    packSetOptional(handle(), kGlissandoLayout, GlissandoBit::id, std::move(value));
 }
 
 std::string_view Glissando::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kGlissandoLayout, GlissandoBit::value);
 }
 
 void Glissando::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kGlissandoLayout, GlissandoBit::value, std::move(value));
 }
 
 Glissando parseGlissando(Cursor &in, const ParseContext &context)

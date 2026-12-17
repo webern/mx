@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/DistanceType.h"
 #include "mx/core/generated/Tenths.h"
 
@@ -16,21 +17,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDistanceLayout;
+
 /// The distance element represents standard distances between notation elements in tenths. The type
 /// attribute defines what type of distance is being defined. Valid values include hyphen (for
 /// hyphens in lyrics) and beam.
-class Distance final
+class Distance final : public Packed<kDistanceLayout>
 {
   public:
     const DistanceType &type() const noexcept;
     void setType(DistanceType value);
     const Tenths &value() const noexcept;
     void setValue(Tenths value);
-    bool operator==(const Distance &other) const = default;
-
-  private:
-    DistanceType m_type{};
-    Tenths m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

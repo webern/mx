@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct WoodBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kWoodFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<WoodValue>(),
+};
+constinit const PackLayout kWoodLayout = packLayout(kWoodFields, packHint("Wood"));
+
 OptRef<SmuflPictogramGlyphName> Wood::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kWoodLayout, WoodBit::smufl);
 }
 
 void Wood::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kWoodLayout, WoodBit::smufl, std::move(value));
 }
 
 const WoodValue &Wood::value() const noexcept
 {
-    return m_value;
+    return packRequired<WoodValue>(handle(), kWoodLayout, WoodBit::value);
 }
 
 void Wood::setValue(WoodValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<WoodValue>(handle(), kWoodLayout, WoodBit::value, std::move(value));
 }
 
 Wood parseWood(Cursor &in, const ParseContext &context)

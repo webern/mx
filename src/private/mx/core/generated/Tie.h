@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeOnly.h"
 
@@ -16,21 +17,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTieLayout;
+
 /// The tie element indicates that a tie begins or ends with this note. If the tie element applies
 /// only particular times through a repeat, the time-only attribute indicates which times to apply
 /// it. The tie element indicates sound; the tied element indicates notation.
-class Tie final
+class Tie final : public Packed<kTieLayout>
 {
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    bool operator==(const Tie &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<TimeOnly> m_timeOnly;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

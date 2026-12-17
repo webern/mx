@@ -7,55 +7,79 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricTextGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        syllabic,
+        text,
+        extend,
+        lyricSyllableGroup,
+    };
+};
+
+constexpr PackField kLyricTextGroupFields[] = {
+    packValue<Syllabic>(),
+    packRequiredValue<TextElementData>(),
+    packValue<Extend>(),
+    packList<LyricSyllableGroup>(),
+};
+constinit const PackLayout kLyricTextGroupLayout = packLayout(kLyricTextGroupFields, packHint("LyricTextGroup"));
+
 OptRef<Syllabic> LyricTextGroup::syllabic() const noexcept
 {
-    return OptRef<Syllabic>::of(m_syllabic);
+    return packOptional<Syllabic>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::syllabic);
 }
 
 void LyricTextGroup::setSyllabic(std::optional<Syllabic> value)
 {
-    m_syllabic = std::move(value);
+    packSetOptional(handle(), kLyricTextGroupLayout, LyricTextGroupBit::syllabic, std::move(value));
 }
 
 const TextElementData &LyricTextGroup::text() const noexcept
 {
-    return m_text;
+    return packRequired<TextElementData>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::text);
 }
 
 void LyricTextGroup::setText(TextElementData value)
 {
-    m_text = std::move(value);
+    packSetRequired<TextElementData>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::text, std::move(value));
 }
 
 std::span<const LyricSyllableGroup> LyricTextGroup::lyricSyllableGroup() const noexcept
 {
-    return m_lyricSyllableGroup;
+    return packSpan<LyricSyllableGroup>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup);
 }
 
 void LyricTextGroup::addLyricSyllableGroup(LyricSyllableGroup value)
 {
-    m_lyricSyllableGroup.push_back(std::move(value));
+    packAdd<LyricSyllableGroup>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup,
+                                std::move(value));
 }
 
 void LyricTextGroup::setLyricSyllableGroup(std::vector<LyricSyllableGroup> value)
 {
-    m_lyricSyllableGroup = std::move(value);
+    packSetList(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup, std::move(value));
 }
 
 OptRef<Extend> LyricTextGroup::extend() const noexcept
 {
-    return OptRef<Extend>::of(m_extend);
+    return packOptional<Extend>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::extend);
 }
 
 void LyricTextGroup::setExtend(std::optional<Extend> value)
 {
-    m_extend = std::move(value);
+    packSetOptional(handle(), kLyricTextGroupLayout, LyricTextGroupBit::extend, std::move(value));
 }
 
 LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)

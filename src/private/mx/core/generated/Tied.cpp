@@ -7,267 +7,239 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Tied, numbered in schema order.
-enum class TiedAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TiedBit
 {
-    number,
-    lineType,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    orientation,
-    bezierX,
-    bezierY,
-    bezierX2,
-    bezierY2,
-    bezierOffset,
-    bezierOffset2,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        lineType,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        orientation,
+        bezierX,
+        bezierY,
+        bezierX2,
+        bezierY2,
+        bezierOffset,
+        bezierOffset2,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsTied(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TiedAttr>(bit))
-    {
-    case TiedAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case TiedAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case TiedAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case TiedAttr::orientation:
-        return attributeSlotOp<OverUnder>(op, to, from);
-    case TiedAttr::bezierX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::bezierY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::bezierX2:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::bezierY2:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TiedAttr::bezierOffset:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case TiedAttr::bezierOffset2:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case TiedAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case TiedAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTiedFields[] = {
+    packRequiredValue<TiedType>(), packValue<NumberLevel>(), packValue<LineType>(),  packValue<Tenths>(),
+    packValue<Tenths>(),           packValue<Tenths>(),      packValue<Tenths>(),    packValue<Tenths>(),
+    packValue<Tenths>(),           packValue<AboveBelow>(),  packValue<OverUnder>(), packValue<Tenths>(),
+    packValue<Tenths>(),           packValue<Tenths>(),      packValue<Tenths>(),    packValue<Divisions>(),
+    packValue<Divisions>(),        packValue<Color>(),       packValue<Token>(),
+};
+constinit const PackLayout kTiedLayout = packLayout(kTiedFields, packHint("Tied"));
 
 const TiedType &Tied::type() const noexcept
 {
-    return m_type;
+    return packRequired<TiedType>(handle(), kTiedLayout, TiedBit::type);
 }
 
 void Tied::setType(TiedType value)
 {
-    m_type = std::move(value);
+    packSetRequired<TiedType>(handle(), kTiedLayout, TiedBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Tied::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(TiedAttr::number);
+    return packOptional<NumberLevel>(handle(), kTiedLayout, TiedBit::number);
 }
 
 void Tied::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(TiedAttr::number, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::number, std::move(value));
 }
 
 OptRef<LineType> Tied::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(TiedAttr::lineType);
+    return packOptional<LineType>(handle(), kTiedLayout, TiedBit::lineType);
 }
 
 void Tied::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(TiedAttr::lineType, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::lineType, std::move(value));
 }
 
 OptRef<Tenths> Tied::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::dashLength);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::dashLength);
 }
 
 void Tied::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Tied::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::spaceLength);
 }
 
 void Tied::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Tied::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::defaultX);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::defaultX);
 }
 
 void Tied::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Tied::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::defaultY);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::defaultY);
 }
 
 void Tied::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Tied::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::relativeX);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::relativeX);
 }
 
 void Tied::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Tied::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::relativeY);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::relativeY);
 }
 
 void Tied::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> Tied::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(TiedAttr::placement);
+    return packOptional<AboveBelow>(handle(), kTiedLayout, TiedBit::placement);
 }
 
 void Tied::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(TiedAttr::placement, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::placement, std::move(value));
 }
 
 OptRef<OverUnder> Tied::orientation() const noexcept
 {
-    return m_attributes.get<OverUnder>(TiedAttr::orientation);
+    return packOptional<OverUnder>(handle(), kTiedLayout, TiedBit::orientation);
 }
 
 void Tied::setOrientation(std::optional<OverUnder> value)
 {
-    m_attributes.set(TiedAttr::orientation, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::orientation, std::move(value));
 }
 
 OptRef<Tenths> Tied::bezierX() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::bezierX);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::bezierX);
 }
 
 void Tied::setBezierX(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::bezierX, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierX, std::move(value));
 }
 
 OptRef<Tenths> Tied::bezierY() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::bezierY);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::bezierY);
 }
 
 void Tied::setBezierY(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::bezierY, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierY, std::move(value));
 }
 
 OptRef<Tenths> Tied::bezierX2() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::bezierX2);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::bezierX2);
 }
 
 void Tied::setBezierX2(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::bezierX2, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierX2, std::move(value));
 }
 
 OptRef<Tenths> Tied::bezierY2() const noexcept
 {
-    return m_attributes.get<Tenths>(TiedAttr::bezierY2);
+    return packOptional<Tenths>(handle(), kTiedLayout, TiedBit::bezierY2);
 }
 
 void Tied::setBezierY2(std::optional<Tenths> value)
 {
-    m_attributes.set(TiedAttr::bezierY2, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierY2, std::move(value));
 }
 
 OptRef<Divisions> Tied::bezierOffset() const noexcept
 {
-    return m_attributes.get<Divisions>(TiedAttr::bezierOffset);
+    return packOptional<Divisions>(handle(), kTiedLayout, TiedBit::bezierOffset);
 }
 
 void Tied::setBezierOffset(std::optional<Divisions> value)
 {
-    m_attributes.set(TiedAttr::bezierOffset, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierOffset, std::move(value));
 }
 
 OptRef<Divisions> Tied::bezierOffset2() const noexcept
 {
-    return m_attributes.get<Divisions>(TiedAttr::bezierOffset2);
+    return packOptional<Divisions>(handle(), kTiedLayout, TiedBit::bezierOffset2);
 }
 
 void Tied::setBezierOffset2(std::optional<Divisions> value)
 {
-    m_attributes.set(TiedAttr::bezierOffset2, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::bezierOffset2, std::move(value));
 }
 
 OptRef<Color> Tied::color() const noexcept
 {
-    return m_attributes.get<Color>(TiedAttr::color);
+    return packOptional<Color>(handle(), kTiedLayout, TiedBit::color);
 }
 
 void Tied::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TiedAttr::color, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::color, std::move(value));
 }
 
 OptRef<Token> Tied::id() const noexcept
 {
-    return m_attributes.get<Token>(TiedAttr::id);
+    return packOptional<Token>(handle(), kTiedLayout, TiedBit::id);
 }
 
 void Tied::setID(std::optional<Token> value)
 {
-    m_attributes.set(TiedAttr::id, std::move(value));
+    packSetOptional(handle(), kTiedLayout, TiedBit::id, std::move(value));
 }
 
 Tied parseTied(Cursor &in, const ParseContext &context)

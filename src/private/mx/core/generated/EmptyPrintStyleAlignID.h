@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,12 +25,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyPrintStyleAlignIDAttr : std::uint32_t;
-bool attributeOpsEmptyPrintStyleAlignID(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyPrintStyleAlignIDLayout;
 
 /// The empty-print-style-align-id type represents an empty element with print-style-align and
 /// optional-unique-id attribute groups.
-class EmptyPrintStyleAlignID final
+class EmptyPrintStyleAlignID final : public Packed<kEmptyPrintStyleAlignIDLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -58,10 +56,6 @@ class EmptyPrintStyleAlignID final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const EmptyPrintStyleAlignID &other) const = default;
-
-  private:
-    AttributeSet<EmptyPrintStyleAlignIDAttr, &attributeOpsEmptyPrintStyleAlignID> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/VirtualInstrument.h"
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
@@ -20,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kVirtualInstrumentDataGroupLayout;
+
 /// Virtual instrument data can be part of either the score-instrument element at the start of a
 /// part, or an instrument-change element within a part.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class VirtualInstrumentDataGroup final
+class VirtualInstrumentDataGroup final : public Packed<kVirtualInstrumentDataGroupLayout>
 {
   public:
     OptRef<InstrumentSound> instrumentSound() const noexcept MX_LIFETIMEBOUND;
@@ -33,12 +35,6 @@ class VirtualInstrumentDataGroup final
     void setChoice(std::optional<VirtualInstrumentDataGroupChoice> value);
     OptRef<VirtualInstrument> virtualInstrument() const noexcept MX_LIFETIMEBOUND;
     void setVirtualInstrument(std::optional<VirtualInstrument> value);
-    bool operator==(const VirtualInstrumentDataGroup &other) const = default;
-
-  private:
-    std::optional<InstrumentSound> m_instrumentSound;
-    std::optional<VirtualInstrumentDataGroupChoice> m_choice;
-    BoxedOptional<VirtualInstrument> m_virtualInstrument;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

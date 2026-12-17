@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Inversion, numbered in schema order.
-enum class InversionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InversionBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<InversionAttr>(bit))
-    {
-    case InversionAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case InversionAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case InversionAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case InversionAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case InversionAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case InversionAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kInversionFields[] = {
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<NonNegativeInteger>(),
+};
+constinit const PackLayout kInversionLayout = packLayout(kInversionFields, packHint("Inversion"));
 
 OptRef<CompactString> Inversion::text() const noexcept
 {
-    return m_attributes.get<CompactString>(InversionAttr::text);
+    return packOptional<CompactString>(handle(), kInversionLayout, InversionBit::text);
 }
 
 void Inversion::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(InversionAttr::text, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::text, std::move(value));
 }
 
 OptRef<Tenths> Inversion::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::defaultX);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::defaultX);
 }
 
 void Inversion::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Inversion::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::defaultY);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::defaultY);
 }
 
 void Inversion::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Inversion::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::relativeX);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::relativeX);
 }
 
 void Inversion::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Inversion::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::relativeY);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::relativeY);
 }
 
 void Inversion::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Inversion::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(InversionAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kInversionLayout, InversionBit::fontFamily);
 }
 
 void Inversion::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(InversionAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Inversion::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(InversionAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kInversionLayout, InversionBit::fontStyle);
 }
 
 void Inversion::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(InversionAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Inversion::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(InversionAttr::fontSize);
+    return packOptional<FontSize>(handle(), kInversionLayout, InversionBit::fontSize);
 }
 
 void Inversion::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(InversionAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Inversion::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(InversionAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kInversionLayout, InversionBit::fontWeight);
 }
 
 void Inversion::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(InversionAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Inversion::color() const noexcept
 {
-    return m_attributes.get<Color>(InversionAttr::color);
+    return packOptional<Color>(handle(), kInversionLayout, InversionBit::color);
 }
 
 void Inversion::setColor(std::optional<Color> value)
 {
-    m_attributes.set(InversionAttr::color, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::color, std::move(value));
 }
 
 const NonNegativeInteger &Inversion::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeInteger>(handle(), kInversionLayout, InversionBit::value);
 }
 
 void Inversion::setValue(NonNegativeInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kInversionLayout, InversionBit::value, std::move(value));
 }
 
 Inversion parseInversion(Cursor &in, const ParseContext &context)

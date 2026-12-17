@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/StringNumber.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,12 +23,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StringAttr : std::uint32_t;
-bool attributeOpsString(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStringLayout;
 
 /// The string type is used with tablature notation, regular notation (where it is often circled),
 /// and chord diagrams. String numbers start with 1 for the highest pitched full-length string.
-class String final
+class String final : public Packed<kStringLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -54,11 +52,6 @@ class String final
     void setPlacement(std::optional<AboveBelow> value);
     const StringNumber &value() const noexcept;
     void setValue(StringNumber value);
-    bool operator==(const String &other) const = default;
-
-  private:
-    AttributeSet<StringAttr, &attributeOpsString> m_attributes;
-    StringNumber m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

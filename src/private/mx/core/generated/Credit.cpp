@@ -7,85 +7,108 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CreditBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        page,
+        id,
+        choice,
+        creditType,
+        link,
+        bookmark,
+    };
+};
+
+constexpr PackField kCreditFields[] = {
+    packValue<PositiveInteger>(), packValue<Token>(), packRequiredValue<CreditChoice>(),
+    packList<CompactString>(),    packList<Link>(),   packList<Bookmark>(),
+};
+constinit const PackLayout kCreditLayout = packLayout(kCreditFields, packHint("Credit"));
+
 OptRef<PositiveInteger> Credit::page() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_page);
+    return packOptional<PositiveInteger>(handle(), kCreditLayout, CreditBit::page);
 }
 
 void Credit::setPage(std::optional<PositiveInteger> value)
 {
-    m_page = std::move(value);
+    packSetOptional(handle(), kCreditLayout, CreditBit::page, std::move(value));
 }
 
 OptRef<Token> Credit::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kCreditLayout, CreditBit::id);
 }
 
 void Credit::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kCreditLayout, CreditBit::id, std::move(value));
 }
 
 std::span<const CompactString> Credit::creditType() const noexcept
 {
-    return m_creditType;
+    return packSpan<CompactString>(handle(), kCreditLayout, CreditBit::creditType);
 }
 
 void Credit::addCreditType(CompactString value)
 {
-    m_creditType.push_back(std::move(value));
+    packAdd<CompactString>(handle(), kCreditLayout, CreditBit::creditType, std::move(value));
 }
 
 void Credit::setCreditType(std::vector<CompactString> value)
 {
-    m_creditType = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::creditType, std::move(value));
 }
 
 std::span<const Link> Credit::link() const noexcept
 {
-    return m_link;
+    return packSpan<Link>(handle(), kCreditLayout, CreditBit::link);
 }
 
 void Credit::addLink(Link value)
 {
-    m_link.push_back(std::move(value));
+    packAdd<Link>(handle(), kCreditLayout, CreditBit::link, std::move(value));
 }
 
 void Credit::setLink(std::vector<Link> value)
 {
-    m_link = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::link, std::move(value));
 }
 
 std::span<const Bookmark> Credit::bookmark() const noexcept
 {
-    return m_bookmark;
+    return packSpan<Bookmark>(handle(), kCreditLayout, CreditBit::bookmark);
 }
 
 void Credit::addBookmark(Bookmark value)
 {
-    m_bookmark.push_back(std::move(value));
+    packAdd<Bookmark>(handle(), kCreditLayout, CreditBit::bookmark, std::move(value));
 }
 
 void Credit::setBookmark(std::vector<Bookmark> value)
 {
-    m_bookmark = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::bookmark, std::move(value));
 }
 
 const CreditChoice &Credit::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<CreditChoice>(handle(), kCreditLayout, CreditBit::choice);
 }
 
 void Credit::setChoice(CreditChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<CreditChoice>(handle(), kCreditLayout, CreditBit::choice, std::move(value));
 }
 
 Credit parseCredit(Cursor &in, const ParseContext &context)

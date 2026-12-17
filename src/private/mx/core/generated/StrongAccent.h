@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/UpDown.h"
 
@@ -16,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+/// The layout of the attributes that StrongAccent adds to its base class.
+extern const PackLayout kStrongAccentLayout;
+
 /// The strong-accent type indicates a vertical accent mark. The type attribute indicates if the
 /// point of the accent is down or up.
 /// The schema's complexContent extension: non-polymorphic public
@@ -27,8 +31,29 @@ class StrongAccent : public EmptyPlacement
     void setType(std::optional<UpDown> value);
     bool operator==(const StrongAccent &other) const = default;
 
+    void packTrimForParent();
+
   private:
-    std::optional<UpDown> m_type;
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kStrongAccentLayout>
+    {
+      public:
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

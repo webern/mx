@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartTransposeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        transpose,
+    };
+};
+
+constexpr PackField kPartTransposeFields[] = {
+    packRequiredValue<TransposeGroup>(),
+};
+constinit const PackLayout kPartTransposeLayout = packLayout(kPartTransposeFields, packHint("PartTranspose"));
+
 const TransposeGroup &PartTranspose::transpose() const noexcept
 {
-    return m_transpose;
+    return packRequired<TransposeGroup>(handle(), kPartTransposeLayout, PartTransposeBit::transpose);
 }
 
 void PartTranspose::setTranspose(TransposeGroup value)
 {
-    m_transpose = std::move(value);
+    packSetRequired<TransposeGroup>(handle(), kPartTransposeLayout, PartTransposeBit::transpose, std::move(value));
 }
 
 PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)

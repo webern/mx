@@ -7,25 +7,42 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MiscellaneousBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        miscellaneousField,
+    };
+};
+
+constexpr PackField kMiscellaneousFields[] = {
+    packList<MiscellaneousField>(),
+};
+constinit const PackLayout kMiscellaneousLayout = packLayout(kMiscellaneousFields, packHint("Miscellaneous"));
+
 std::span<const MiscellaneousField> Miscellaneous::miscellaneousField() const noexcept
 {
-    return m_miscellaneousField;
+    return packSpan<MiscellaneousField>(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField);
 }
 
 void Miscellaneous::addMiscellaneousField(MiscellaneousField value)
 {
-    m_miscellaneousField.push_back(std::move(value));
+    packAdd<MiscellaneousField>(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField, std::move(value));
 }
 
 void Miscellaneous::setMiscellaneousField(std::vector<MiscellaneousField> value)
 {
-    m_miscellaneousField = std::move(value);
+    packSetList(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField, std::move(value));
 }
 
 Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)

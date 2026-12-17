@@ -7,60 +7,85 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FigureBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        prefix,
+        figureNumber,
+        suffix,
+        extend,
+        editorial,
+    };
+};
+
+constexpr PackField kFigureFields[] = {
+    packValue<StyleText>(),
+    packValue<StyleText>(),
+    packValue<StyleText>(),
+    packValue<Extend>(),
+    packRequiredValue<EditorialGroup>(),
+};
+constinit const PackLayout kFigureLayout = packLayout(kFigureFields, packHint("Figure"));
+
 OptRef<StyleText> Figure::prefix() const noexcept
 {
-    return OptRef<StyleText>::of(m_prefix);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::prefix);
 }
 
 void Figure::setPrefix(std::optional<StyleText> value)
 {
-    m_prefix = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::prefix, std::move(value));
 }
 
 OptRef<StyleText> Figure::figureNumber() const noexcept
 {
-    return OptRef<StyleText>::of(m_figureNumber);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::figureNumber);
 }
 
 void Figure::setFigureNumber(std::optional<StyleText> value)
 {
-    m_figureNumber = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::figureNumber, std::move(value));
 }
 
 OptRef<StyleText> Figure::suffix() const noexcept
 {
-    return OptRef<StyleText>::of(m_suffix);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::suffix);
 }
 
 void Figure::setSuffix(std::optional<StyleText> value)
 {
-    m_suffix = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::suffix, std::move(value));
 }
 
 OptRef<Extend> Figure::extend() const noexcept
 {
-    return OptRef<Extend>::of(m_extend);
+    return packOptional<Extend>(handle(), kFigureLayout, FigureBit::extend);
 }
 
 void Figure::setExtend(std::optional<Extend> value)
 {
-    m_extend = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::extend, std::move(value));
 }
 
 const EditorialGroup &Figure::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kFigureLayout, FigureBit::editorial);
 }
 
 void Figure::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kFigureLayout, FigureBit::editorial, std::move(value));
 }
 
 Figure parseFigure(Cursor &in, const ParseContext &context)

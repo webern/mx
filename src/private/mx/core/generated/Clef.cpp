@@ -7,228 +7,205 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Clef, numbered in schema order.
-enum class ClefAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ClefBit
 {
-    number,
-    additional,
-    size,
-    afterBarline,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printObject,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        additional,
+        size,
+        afterBarline,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printObject,
+        id,
+        clef,
+    };
 };
 
-bool attributeOpsClef(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ClefAttr>(bit))
-    {
-    case ClefAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case ClefAttr::additional:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::size:
-        return attributeSlotOp<SymbolSize>(op, to, from);
-    case ClefAttr::afterBarline:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case ClefAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case ClefAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case ClefAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case ClefAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case ClefAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kClefFields[] = {
+    packValue<StaffNumber>(), packValue<YesNo>(),     packValue<SymbolSize>(), packValue<YesNo>(),
+    packValue<Tenths>(),      packValue<Tenths>(),    packValue<Tenths>(),     packValue<Tenths>(),
+    packValue<FontFamily>(),  packValue<FontStyle>(), packValue<FontSize>(),   packValue<FontWeight>(),
+    packValue<Color>(),       packValue<YesNo>(),     packValue<Token>(),      packRequiredValue<ClefGroup>(),
+};
+constinit const PackLayout kClefLayout = packLayout(kClefFields, packHint("Clef"));
 
 OptRef<StaffNumber> Clef::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(ClefAttr::number);
+    return packOptional<StaffNumber>(handle(), kClefLayout, ClefBit::number);
 }
 
 void Clef::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(ClefAttr::number, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::number, std::move(value));
 }
 
 OptRef<YesNo> Clef::additional() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::additional);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::additional);
 }
 
 void Clef::setAdditional(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::additional, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::additional, std::move(value));
 }
 
 OptRef<SymbolSize> Clef::size() const noexcept
 {
-    return m_attributes.get<SymbolSize>(ClefAttr::size);
+    return packOptional<SymbolSize>(handle(), kClefLayout, ClefBit::size);
 }
 
 void Clef::setSize(std::optional<SymbolSize> value)
 {
-    m_attributes.set(ClefAttr::size, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::size, std::move(value));
 }
 
 OptRef<YesNo> Clef::afterBarline() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::afterBarline);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::afterBarline);
 }
 
 void Clef::setAfterBarline(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::afterBarline, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::afterBarline, std::move(value));
 }
 
 OptRef<Tenths> Clef::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::defaultX);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::defaultX);
 }
 
 void Clef::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Clef::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::defaultY);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::defaultY);
 }
 
 void Clef::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Clef::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::relativeX);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::relativeX);
 }
 
 void Clef::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Clef::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::relativeY);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::relativeY);
 }
 
 void Clef::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Clef::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(ClefAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kClefLayout, ClefBit::fontFamily);
 }
 
 void Clef::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(ClefAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Clef::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(ClefAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kClefLayout, ClefBit::fontStyle);
 }
 
 void Clef::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(ClefAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Clef::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(ClefAttr::fontSize);
+    return packOptional<FontSize>(handle(), kClefLayout, ClefBit::fontSize);
 }
 
 void Clef::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(ClefAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Clef::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(ClefAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kClefLayout, ClefBit::fontWeight);
 }
 
 void Clef::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(ClefAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Clef::color() const noexcept
 {
-    return m_attributes.get<Color>(ClefAttr::color);
+    return packOptional<Color>(handle(), kClefLayout, ClefBit::color);
 }
 
 void Clef::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ClefAttr::color, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::color, std::move(value));
 }
 
 OptRef<YesNo> Clef::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::printObject);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::printObject);
 }
 
 void Clef::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::printObject, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::printObject, std::move(value));
 }
 
 OptRef<Token> Clef::id() const noexcept
 {
-    return m_attributes.get<Token>(ClefAttr::id);
+    return packOptional<Token>(handle(), kClefLayout, ClefBit::id);
 }
 
 void Clef::setID(std::optional<Token> value)
 {
-    m_attributes.set(ClefAttr::id, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::id, std::move(value));
 }
 
 const ClefGroup &Clef::clef() const noexcept
 {
-    return m_clef;
+    return packRequired<ClefGroup>(handle(), kClefLayout, ClefBit::clef);
 }
 
 void Clef::setClef(ClefGroup value)
 {
-    m_clef = std::move(value);
+    packSetRequired<ClefGroup>(handle(), kClefLayout, ClefBit::clef, std::move(value));
 }
 
 Clef parseClef(Cursor &in, const ParseContext &context)

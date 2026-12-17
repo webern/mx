@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SupportsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        element,
+        attribute,
+        value,
+    };
+};
+
+constexpr PackField kSupportsFields[] = {
+    packRequiredValue<YesNo>(),
+    packRequiredValue<NameToken>(),
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kSupportsLayout = packLayout(kSupportsFields, packHint("Supports"));
+
 const YesNo &Supports::type() const noexcept
 {
-    return m_type;
+    return packRequired<YesNo>(handle(), kSupportsLayout, SupportsBit::type);
 }
 
 void Supports::setType(YesNo value)
 {
-    m_type = std::move(value);
+    packSetRequired<YesNo>(handle(), kSupportsLayout, SupportsBit::type, std::move(value));
 }
 
 const NameToken &Supports::element() const noexcept
 {
-    return m_element;
+    return packRequired<NameToken>(handle(), kSupportsLayout, SupportsBit::element);
 }
 
 void Supports::setElement(NameToken value)
 {
-    m_element = std::move(value);
+    packSetRequired<NameToken>(handle(), kSupportsLayout, SupportsBit::element, std::move(value));
 }
 
 OptRef<NameToken> Supports::attribute() const noexcept
 {
-    return OptRef<NameToken>::of(m_attribute);
+    return packOptional<NameToken>(handle(), kSupportsLayout, SupportsBit::attribute);
 }
 
 void Supports::setAttribute(std::optional<NameToken> value)
 {
-    m_attribute = std::move(value);
+    packSetOptional(handle(), kSupportsLayout, SupportsBit::attribute, std::move(value));
 }
 
 OptRef<CompactString> Supports::value() const noexcept
 {
-    return OptRef<CompactString>::of(m_value);
+    return packOptional<CompactString>(handle(), kSupportsLayout, SupportsBit::value);
 }
 
 void Supports::setValue(std::optional<CompactString> value)
 {
-    m_value = std::move(value);
+    packSetOptional(handle(), kSupportsLayout, SupportsBit::value, std::move(value));
 }
 
 Supports parseSupports(Cursor &in, const ParseContext &context)

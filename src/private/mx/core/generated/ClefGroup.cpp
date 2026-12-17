@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ClefGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        sign,
+        line,
+        clefOctaveChange,
+    };
+};
+
+constexpr PackField kClefGroupFields[] = {
+    packRequiredValue<ClefSign>(),
+    packValue<StaffLinePosition>(),
+    packValue<int>(),
+};
+constinit const PackLayout kClefGroupLayout = packLayout(kClefGroupFields, packHint("ClefGroup"));
+
 const ClefSign &ClefGroup::sign() const noexcept
 {
-    return m_sign;
+    return packRequired<ClefSign>(handle(), kClefGroupLayout, ClefGroupBit::sign);
 }
 
 void ClefGroup::setSign(ClefSign value)
 {
-    m_sign = std::move(value);
+    packSetRequired<ClefSign>(handle(), kClefGroupLayout, ClefGroupBit::sign, std::move(value));
 }
 
 OptRef<StaffLinePosition> ClefGroup::line() const noexcept
 {
-    return OptRef<StaffLinePosition>::of(m_line);
+    return packOptional<StaffLinePosition>(handle(), kClefGroupLayout, ClefGroupBit::line);
 }
 
 void ClefGroup::setLine(std::optional<StaffLinePosition> value)
 {
-    m_line = std::move(value);
+    packSetOptional(handle(), kClefGroupLayout, ClefGroupBit::line, std::move(value));
 }
 
 OptRef<int> ClefGroup::clefOctaveChange() const noexcept
 {
-    return OptRef<int>::of(m_clefOctaveChange);
+    return packOptional<int>(handle(), kClefGroupLayout, ClefGroupBit::clefOctaveChange);
 }
 
 void ClefGroup::setClefOctaveChange(std::optional<int> value)
 {
-    m_clefOctaveChange = std::move(value);
+    packSetOptional(handle(), kClefGroupLayout, ClefGroupBit::clefOctaveChange, std::move(value));
 }
 
 ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)

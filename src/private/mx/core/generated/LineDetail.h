@@ -2,15 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/LineType.h"
 #include "mx/core/generated/StaffLine.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,8 +20,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class LineDetailAttr : std::uint32_t;
-bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kLineDetailLayout;
 
 /// If the staff-lines element is present, the appearance of each line may be individually specified
 /// with a line-detail type. Staff lines are numbered from bottom to top. The print-object attribute
@@ -31,7 +29,7 @@ bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 /// placed above the lower line. Hidden staff lines are included when specifying clef lines and
 /// determining display-step / display-octave values, but are not counted as lines for the purposes
 /// of the system-layout and staff-layout elements.
-class LineDetail final
+class LineDetail final : public Packed<kLineDetailLayout>
 {
   public:
     const StaffLine &line() const noexcept;
@@ -44,11 +42,6 @@ class LineDetail final
     void setLineType(std::optional<LineType> value);
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    bool operator==(const LineDetail &other) const = default;
-
-  private:
-    AttributeSet<LineDetailAttr, &attributeOpsLineDetail> m_attributes;
-    StaffLine m_line{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

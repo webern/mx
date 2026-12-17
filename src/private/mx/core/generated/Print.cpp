@@ -7,151 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Print, numbered in schema order.
-enum class PrintAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PrintBit
 {
-    staffSpacing,
-    newSystem,
-    newPage,
-    blankPage,
-    pageNumber,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        staffSpacing,
+        newSystem,
+        newPage,
+        blankPage,
+        pageNumber,
+        id,
+        layout,
+        measureLayout,
+        measureNumbering,
+        partNameDisplay,
+        partAbbreviationDisplay,
+    };
 };
 
-bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PrintAttr>(bit))
-    {
-    case PrintAttr::staffSpacing:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrintAttr::newSystem:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PrintAttr::newPage:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PrintAttr::blankPage:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    case PrintAttr::pageNumber:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case PrintAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kPrintFields[] = {
+    packValue<Tenths>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<PositiveInteger>(),
+    packValue<CompactString>(),
+    packValue<Token>(),
+    packRequiredValue<LayoutGroup>(),
+    packValue<MeasureLayout>(),
+    packValue<MeasureNumbering>(),
+    packValue<NameDisplay>(),
+    packValue<NameDisplay>(),
+};
+constinit const PackLayout kPrintLayout = packLayout(kPrintFields, packHint("Print"));
 
 OptRef<Tenths> Print::staffSpacing() const noexcept
 {
-    return m_attributes.get<Tenths>(PrintAttr::staffSpacing);
+    return packOptional<Tenths>(handle(), kPrintLayout, PrintBit::staffSpacing);
 }
 
 void Print::setStaffSpacing(std::optional<Tenths> value)
 {
-    m_attributes.set(PrintAttr::staffSpacing, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::staffSpacing, std::move(value));
 }
 
 OptRef<YesNo> Print::newSystem() const noexcept
 {
-    return m_attributes.get<YesNo>(PrintAttr::newSystem);
+    return packOptional<YesNo>(handle(), kPrintLayout, PrintBit::newSystem);
 }
 
 void Print::setNewSystem(std::optional<YesNo> value)
 {
-    m_attributes.set(PrintAttr::newSystem, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::newSystem, std::move(value));
 }
 
 OptRef<YesNo> Print::newPage() const noexcept
 {
-    return m_attributes.get<YesNo>(PrintAttr::newPage);
+    return packOptional<YesNo>(handle(), kPrintLayout, PrintBit::newPage);
 }
 
 void Print::setNewPage(std::optional<YesNo> value)
 {
-    m_attributes.set(PrintAttr::newPage, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::newPage, std::move(value));
 }
 
 OptRef<PositiveInteger> Print::blankPage() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(PrintAttr::blankPage);
+    return packOptional<PositiveInteger>(handle(), kPrintLayout, PrintBit::blankPage);
 }
 
 void Print::setBlankPage(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(PrintAttr::blankPage, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::blankPage, std::move(value));
 }
 
 OptRef<CompactString> Print::pageNumber() const noexcept
 {
-    return m_attributes.get<CompactString>(PrintAttr::pageNumber);
+    return packOptional<CompactString>(handle(), kPrintLayout, PrintBit::pageNumber);
 }
 
 void Print::setPageNumber(std::optional<CompactString> value)
 {
-    m_attributes.set(PrintAttr::pageNumber, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::pageNumber, std::move(value));
 }
 
 OptRef<Token> Print::id() const noexcept
 {
-    return m_attributes.get<Token>(PrintAttr::id);
+    return packOptional<Token>(handle(), kPrintLayout, PrintBit::id);
 }
 
 void Print::setID(std::optional<Token> value)
 {
-    m_attributes.set(PrintAttr::id, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::id, std::move(value));
 }
 
 const LayoutGroup &Print::layout() const noexcept
 {
-    return m_layout;
+    return packRequired<LayoutGroup>(handle(), kPrintLayout, PrintBit::layout);
 }
 
 void Print::setLayout(LayoutGroup value)
 {
-    m_layout = std::move(value);
+    packSetRequired<LayoutGroup>(handle(), kPrintLayout, PrintBit::layout, std::move(value));
 }
 
 OptRef<MeasureLayout> Print::measureLayout() const noexcept
 {
-    return OptRef<MeasureLayout>::of(m_measureLayout);
+    return packOptional<MeasureLayout>(handle(), kPrintLayout, PrintBit::measureLayout);
 }
 
 void Print::setMeasureLayout(std::optional<MeasureLayout> value)
 {
-    m_measureLayout = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::measureLayout, std::move(value));
 }
 
 OptRef<MeasureNumbering> Print::measureNumbering() const noexcept
 {
-    return OptRef<MeasureNumbering>::of(m_measureNumbering);
+    return packOptional<MeasureNumbering>(handle(), kPrintLayout, PrintBit::measureNumbering);
 }
 
 void Print::setMeasureNumbering(std::optional<MeasureNumbering> value)
 {
-    m_measureNumbering = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::measureNumbering, std::move(value));
 }
 
 OptRef<NameDisplay> Print::partNameDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partNameDisplay);
+    return packOptional<NameDisplay>(handle(), kPrintLayout, PrintBit::partNameDisplay);
 }
 
 void Print::setPartNameDisplay(std::optional<NameDisplay> value)
 {
-    m_partNameDisplay = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::partNameDisplay, std::move(value));
 }
 
 OptRef<NameDisplay> Print::partAbbreviationDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partAbbreviationDisplay);
+    return packOptional<NameDisplay>(handle(), kPrintLayout, PrintBit::partAbbreviationDisplay);
 }
 
 void Print::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
 {
-    m_partAbbreviationDisplay = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::partAbbreviationDisplay, std::move(value));
 }
 
 Print parsePrint(Cursor &in, const ParseContext &context)

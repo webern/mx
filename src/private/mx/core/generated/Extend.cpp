@@ -7,101 +7,97 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Extend, numbered in schema order.
-enum class ExtendAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ExtendBit
 {
-    type,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+    };
 };
 
-bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ExtendAttr>(bit))
-    {
-    case ExtendAttr::type:
-        return attributeSlotOp<StartStopContinue>(op, to, from);
-    case ExtendAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ExtendAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ExtendAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ExtendAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ExtendAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kExtendFields[] = {
+    packValue<StartStopContinue>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+};
+constinit const PackLayout kExtendLayout = packLayout(kExtendFields, packHint("Extend"));
 
 OptRef<StartStopContinue> Extend::type() const noexcept
 {
-    return m_attributes.get<StartStopContinue>(ExtendAttr::type);
+    return packOptional<StartStopContinue>(handle(), kExtendLayout, ExtendBit::type);
 }
 
 void Extend::setType(std::optional<StartStopContinue> value)
 {
-    m_attributes.set(ExtendAttr::type, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::type, std::move(value));
 }
 
 OptRef<Tenths> Extend::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ExtendAttr::defaultX);
+    return packOptional<Tenths>(handle(), kExtendLayout, ExtendBit::defaultX);
 }
 
 void Extend::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ExtendAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Extend::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ExtendAttr::defaultY);
+    return packOptional<Tenths>(handle(), kExtendLayout, ExtendBit::defaultY);
 }
 
 void Extend::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ExtendAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Extend::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ExtendAttr::relativeX);
+    return packOptional<Tenths>(handle(), kExtendLayout, ExtendBit::relativeX);
 }
 
 void Extend::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ExtendAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Extend::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ExtendAttr::relativeY);
+    return packOptional<Tenths>(handle(), kExtendLayout, ExtendBit::relativeY);
 }
 
 void Extend::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ExtendAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Extend::color() const noexcept
 {
-    return m_attributes.get<Color>(ExtendAttr::color);
+    return packOptional<Color>(handle(), kExtendLayout, ExtendBit::color);
 }
 
 void Extend::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ExtendAttr::color, std::move(value));
+    packSetOptional(handle(), kExtendLayout, ExtendBit::color, std::move(value));
 }
 
 Extend parseExtend(Cursor &in, const ParseContext &context)

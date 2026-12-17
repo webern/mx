@@ -7,30 +7,51 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeSignatureGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beats,
+        beatType,
+    };
+};
+
+constexpr PackField kTimeSignatureGroupFields[] = {
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kTimeSignatureGroupLayout =
+    packLayout(kTimeSignatureGroupFields, packHint("TimeSignatureGroup"));
+
 std::string_view TimeSignatureGroup::beats() const noexcept
 {
-    return m_beats;
+    return packRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beats);
 }
 
 void TimeSignatureGroup::setBeats(CompactString value)
 {
-    m_beats = std::move(value);
+    packSetRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beats, std::move(value));
 }
 
 std::string_view TimeSignatureGroup::beatType() const noexcept
 {
-    return m_beatType;
+    return packRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beatType);
 }
 
 void TimeSignatureGroup::setBeatType(CompactString value)
 {
-    m_beatType = std::move(value);
+    packSetRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beatType,
+                                   std::move(value));
 }
 
 TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &context)

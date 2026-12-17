@@ -7,166 +7,150 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of EmptyPlacementSmufl, numbered in schema order.
-enum class EmptyPlacementSmuflAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyPlacementSmuflBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    smufl,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        smufl,
+    };
 };
 
-bool attributeOpsEmptyPlacementSmufl(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyPlacementSmuflAttr>(bit))
-    {
-    case EmptyPlacementSmuflAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementSmuflAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementSmuflAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementSmuflAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementSmuflAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyPlacementSmuflAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyPlacementSmuflAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyPlacementSmuflAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EmptyPlacementSmuflAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EmptyPlacementSmuflAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case EmptyPlacementSmuflAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEmptyPlacementSmuflFields[] = {
+    packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),         packValue<Tenths>(),
+    packValue<FontFamily>(), packValue<FontStyle>(),  packValue<FontSize>(),       packValue<FontWeight>(),
+    packValue<Color>(),      packValue<AboveBelow>(), packValue<SmuflGlyphName>(),
+};
+constinit const PackLayout kEmptyPlacementSmuflLayout =
+    packLayout(kEmptyPlacementSmuflFields, packHint("EmptyPlacementSmufl"));
 
 OptRef<Tenths> EmptyPlacementSmufl::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::defaultX);
 }
 
 void EmptyPlacementSmufl::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacementSmufl::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::defaultY);
 }
 
 void EmptyPlacementSmufl::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacementSmufl::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::relativeX);
 }
 
 void EmptyPlacementSmufl::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacementSmufl::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementSmuflAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::relativeY);
 }
 
 void EmptyPlacementSmufl::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> EmptyPlacementSmufl::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyPlacementSmuflAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontFamily);
 }
 
 void EmptyPlacementSmufl::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyPlacementSmufl::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyPlacementSmuflAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontStyle);
 }
 
 void EmptyPlacementSmufl::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyPlacementSmufl::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyPlacementSmuflAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontSize);
 }
 
 void EmptyPlacementSmufl::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyPlacementSmufl::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyPlacementSmuflAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontWeight);
 }
 
 void EmptyPlacementSmufl::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> EmptyPlacementSmufl::color() const noexcept
 {
-    return m_attributes.get<Color>(EmptyPlacementSmuflAttr::color);
+    return packOptional<Color>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::color);
 }
 
 void EmptyPlacementSmufl::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::color, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> EmptyPlacementSmufl::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(EmptyPlacementSmuflAttr::placement);
+    return packOptional<AboveBelow>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::placement);
 }
 
 void EmptyPlacementSmufl::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::placement, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::placement, std::move(value));
 }
 
 OptRef<SmuflGlyphName> EmptyPlacementSmufl::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(EmptyPlacementSmuflAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::smufl);
 }
 
 void EmptyPlacementSmufl::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(EmptyPlacementSmuflAttr::smufl, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementSmuflLayout, EmptyPlacementSmuflBit::smufl, std::move(value));
 }
 
 EmptyPlacementSmufl parseEmptyPlacementSmufl(Cursor &in, const ParseContext &context)

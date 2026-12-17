@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSlots.h"
 #include "mx/core/Decimal.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -49,7 +49,6 @@ class NonNegativeDecimal final
 };
 
 /// The only member is a Decimal, so this can be moved as a Decimal can.
-template <> inline constexpr bool kAttributeRelocatable<NonNegativeDecimal> = true;
-static_assert(kAttributeInPlace<NonNegativeDecimal>);
+template <> inline constexpr bool kRelocatable<NonNegativeDecimal> = true;
 
 } // namespace mx::core

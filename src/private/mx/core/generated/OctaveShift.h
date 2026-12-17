@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/UpDownStopContinue.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,14 +26,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class OctaveShiftAttr : std::uint32_t;
-bool attributeOpsOctaveShift(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kOctaveShiftLayout;
 
 /// The octave shift type indicates where notes are shifted up or down from their true pitched values
 /// because of printing difficulty. Thus a treble clef line noted with 8va will be indicated with an
 /// octave-shift down from the pitch data indicated in the notes. A size of 8 indicates one octave; a
 /// size of 15 indicates two octaves.
-class OctaveShift final
+class OctaveShift final : public Packed<kOctaveShiftLayout>
 {
   public:
     const UpDownStopContinue &type() const noexcept;
@@ -67,11 +65,6 @@ class OctaveShift final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const OctaveShift &other) const = default;
-
-  private:
-    AttributeSet<OctaveShiftAttr, &attributeOpsOctaveShift> m_attributes;
-    UpDownStopContinue m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

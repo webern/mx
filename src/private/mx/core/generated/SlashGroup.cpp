@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlashGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        group,
+        exceptVoice,
+    };
+};
+
+constexpr PackField kSlashGroupFields[] = {
+    packValue<SlashGroupGroup>(),
+    packList<CompactString>(),
+};
+constinit const PackLayout kSlashGroupLayout = packLayout(kSlashGroupFields, packHint("SlashGroup"));
+
 OptRef<SlashGroupGroup> SlashGroup::group() const noexcept
 {
-    return OptRef<SlashGroupGroup>::of(m_group);
+    return packOptional<SlashGroupGroup>(handle(), kSlashGroupLayout, SlashGroupBit::group);
 }
 
 void SlashGroup::setGroup(std::optional<SlashGroupGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kSlashGroupLayout, SlashGroupBit::group, std::move(value));
 }
 
 std::span<const CompactString> SlashGroup::exceptVoice() const noexcept
 {
-    return m_exceptVoice;
+    return packSpan<CompactString>(handle(), kSlashGroupLayout, SlashGroupBit::exceptVoice);
 }
 
 void SlashGroup::addExceptVoice(CompactString value)
 {
-    m_exceptVoice.push_back(std::move(value));
+    packAdd<CompactString>(handle(), kSlashGroupLayout, SlashGroupBit::exceptVoice, std::move(value));
 }
 
 void SlashGroup::setExceptVoice(std::vector<CompactString> value)
 {
-    m_exceptVoice = std::move(value);
+    packSetList(handle(), kSlashGroupLayout, SlashGroupBit::exceptVoice, std::move(value));
 }
 
 SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)

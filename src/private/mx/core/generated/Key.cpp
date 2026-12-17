@@ -7,204 +7,198 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Key, numbered in schema order.
-enum class KeyAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KeyBit
 {
-    number,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printObject,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printObject,
+        id,
+        choice,
+        keyOctave,
+    };
 };
 
-bool attributeOpsKey(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<KeyAttr>(bit))
-    {
-    case KeyAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case KeyAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KeyAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KeyAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KeyAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KeyAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case KeyAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case KeyAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case KeyAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case KeyAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case KeyAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case KeyAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kKeyFields[] = {
+    packValue<StaffNumber>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<KeyChoice>(),
+    packList<KeyOctave>(),
+};
+constinit const PackLayout kKeyLayout = packLayout(kKeyFields, packHint("Key"));
 
 OptRef<StaffNumber> Key::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(KeyAttr::number);
+    return packOptional<StaffNumber>(handle(), kKeyLayout, KeyBit::number);
 }
 
 void Key::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(KeyAttr::number, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::number, std::move(value));
 }
 
 OptRef<Tenths> Key::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(KeyAttr::defaultX);
+    return packOptional<Tenths>(handle(), kKeyLayout, KeyBit::defaultX);
 }
 
 void Key::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(KeyAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Key::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(KeyAttr::defaultY);
+    return packOptional<Tenths>(handle(), kKeyLayout, KeyBit::defaultY);
 }
 
 void Key::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(KeyAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Key::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(KeyAttr::relativeX);
+    return packOptional<Tenths>(handle(), kKeyLayout, KeyBit::relativeX);
 }
 
 void Key::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(KeyAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Key::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(KeyAttr::relativeY);
+    return packOptional<Tenths>(handle(), kKeyLayout, KeyBit::relativeY);
 }
 
 void Key::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(KeyAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Key::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(KeyAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kKeyLayout, KeyBit::fontFamily);
 }
 
 void Key::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(KeyAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Key::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(KeyAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kKeyLayout, KeyBit::fontStyle);
 }
 
 void Key::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(KeyAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Key::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(KeyAttr::fontSize);
+    return packOptional<FontSize>(handle(), kKeyLayout, KeyBit::fontSize);
 }
 
 void Key::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(KeyAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Key::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(KeyAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kKeyLayout, KeyBit::fontWeight);
 }
 
 void Key::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(KeyAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Key::color() const noexcept
 {
-    return m_attributes.get<Color>(KeyAttr::color);
+    return packOptional<Color>(handle(), kKeyLayout, KeyBit::color);
 }
 
 void Key::setColor(std::optional<Color> value)
 {
-    m_attributes.set(KeyAttr::color, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::color, std::move(value));
 }
 
 OptRef<YesNo> Key::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(KeyAttr::printObject);
+    return packOptional<YesNo>(handle(), kKeyLayout, KeyBit::printObject);
 }
 
 void Key::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(KeyAttr::printObject, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::printObject, std::move(value));
 }
 
 OptRef<Token> Key::id() const noexcept
 {
-    return m_attributes.get<Token>(KeyAttr::id);
+    return packOptional<Token>(handle(), kKeyLayout, KeyBit::id);
 }
 
 void Key::setID(std::optional<Token> value)
 {
-    m_attributes.set(KeyAttr::id, std::move(value));
+    packSetOptional(handle(), kKeyLayout, KeyBit::id, std::move(value));
 }
 
 const KeyChoice &Key::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<KeyChoice>(handle(), kKeyLayout, KeyBit::choice);
 }
 
 void Key::setChoice(KeyChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<KeyChoice>(handle(), kKeyLayout, KeyBit::choice, std::move(value));
 }
 
 std::span<const KeyOctave> Key::keyOctave() const noexcept
 {
-    return m_keyOctave;
+    return packSpan<KeyOctave>(handle(), kKeyLayout, KeyBit::keyOctave);
 }
 
 void Key::addKeyOctave(KeyOctave value)
 {
-    m_keyOctave.push_back(std::move(value));
+    packAdd<KeyOctave>(handle(), kKeyLayout, KeyBit::keyOctave, std::move(value));
 }
 
 void Key::setKeyOctave(std::vector<KeyOctave> value)
 {
-    m_keyOctave = std::move(value);
+    packSetList(handle(), kKeyLayout, KeyBit::keyOctave, std::move(value));
 }
 
 Key parseKey(Cursor &in, const ParseContext &context)

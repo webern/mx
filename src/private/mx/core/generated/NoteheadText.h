@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NoteheadTextChoice.h"
 
 #include <optional>
@@ -19,22 +19,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNoteheadTextLayout;
+
 /// The notehead-text type represents text that is displayed inside a notehead, as is done in some
 /// educational music. It is not needed for the numbers used in tablature or jianpu notation. The
 /// presence of a TAB or jianpu clefs is sufficient to indicate that numbers are used. The
 /// display-text and accidental-text elements allow display of fully formatted text and accidentals.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class NoteheadText final
+class NoteheadText final : public Packed<kNoteheadTextLayout>
 {
   public:
     std::span<const NoteheadTextChoice> choice() const noexcept;
     void addChoice(NoteheadTextChoice value);
     void setChoice(OneOrMore<NoteheadTextChoice> value);
-    bool operator==(const NoteheadText &other) const = default;
-
-  private:
-    OneOrMore<NoteheadTextChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

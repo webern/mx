@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PartClef.h"
 #include "mx/core/generated/PartTranspose.h"
@@ -22,6 +22,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kForPartLayout;
+
 /// The for-part type is used in a concert score to indicate the transposition for a transposed part
 /// created from that score. It is only used in score files that contain a concert-score element in
 /// the defaults. This allows concert scores with transposed parts to be represented in a single
@@ -29,7 +31,7 @@ class ParseContext;
 /// bottom on the system. If absent, the child elements apply to all staves in the created part.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class ForPart final
+class ForPart final : public Packed<kForPartLayout>
 {
   public:
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
@@ -40,13 +42,6 @@ class ForPart final
     void setPartClef(std::optional<PartClef> value);
     const PartTranspose &partTranspose() const noexcept;
     void setPartTranspose(PartTranspose value);
-    bool operator==(const ForPart &other) const = default;
-
-  private:
-    std::optional<StaffNumber> m_number;
-    std::optional<Token> m_id;
-    std::optional<PartClef> m_partClef;
-    PartTranspose m_partTranspose{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

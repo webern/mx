@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-TimeChoice::TimeChoice()
-{
-    *this = TimeChoice::group(TimeChoiceGroup{});
-}
+// In the order of TimeChoice::Kind.
+constexpr PackAlternative kTimeChoiceAlternatives[] = {
+    packAlternative<TimeChoiceGroup>(),
+    packAlternative<CompactString>(),
+};
+constinit const PackChoiceLayout kTimeChoiceLayout = packChoiceLayout(kTimeChoiceAlternatives, 0);
+
+TimeChoice::TimeChoice() = default;
 
 TimeChoice TimeChoice::group(TimeChoiceGroup value)
 {
-    return TimeChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return TimeChoice{Kind::group, std::move(value)};
 }
 
 TimeChoice TimeChoice::senzaMisura(CompactString value)
 {
-    return TimeChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return TimeChoice{Kind::senzaMisura, std::move(value)};
 }
 
 TimeChoice parseTimeChoice(Cursor &in, const ParseContext &context)

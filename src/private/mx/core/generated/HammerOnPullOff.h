@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,15 +25,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HammerOnPullOffAttr : std::uint32_t;
-bool attributeOpsHammerOnPullOff(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHammerOnPullOffLayout;
 
 /// The hammer-on and pull-off elements are used in guitar and fretted instrument notation. Since a
 /// single slur can be marked over many notes, the hammer-on and pull-off elements are separate so
 /// the individual pair of notes can be specified. The element content can be used to specify how the
 /// hammer-on or pull-off should be notated. An empty element leaves this choice up to the
 /// application.
-class HammerOnPullOff final
+class HammerOnPullOff final : public Packed<kHammerOnPullOffLayout>
 {
   public:
     const StartStop &type() const noexcept;
@@ -64,12 +62,6 @@ class HammerOnPullOff final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const HammerOnPullOff &other) const = default;
-
-  private:
-    AttributeSet<HammerOnPullOffAttr, &attributeOpsHammerOnPullOff> m_attributes;
-    StartStop m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

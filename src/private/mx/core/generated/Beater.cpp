@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeaterBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tip,
+        value,
+    };
+};
+
+constexpr PackField kBeaterFields[] = {
+    packValue<TipDirection>(),
+    packRequiredValue<BeaterValue>(),
+};
+constinit const PackLayout kBeaterLayout = packLayout(kBeaterFields, packHint("Beater"));
+
 OptRef<TipDirection> Beater::tip() const noexcept
 {
-    return OptRef<TipDirection>::of(m_tip);
+    return packOptional<TipDirection>(handle(), kBeaterLayout, BeaterBit::tip);
 }
 
 void Beater::setTip(std::optional<TipDirection> value)
 {
-    m_tip = std::move(value);
+    packSetOptional(handle(), kBeaterLayout, BeaterBit::tip, std::move(value));
 }
 
 const BeaterValue &Beater::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeaterValue>(handle(), kBeaterLayout, BeaterBit::value);
 }
 
 void Beater::setValue(BeaterValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeaterValue>(handle(), kBeaterLayout, BeaterBit::value, std::move(value));
 }
 
 Beater parseBeater(Cursor &in, const ParseContext &context)

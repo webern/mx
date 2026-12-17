@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,13 +18,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ExtendAttr : std::uint32_t;
-bool attributeOpsExtend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kExtendLayout;
 
 /// The extend type represents lyric word extension / melisma lines as well as figured bass
 /// extensions. The optional type and position attributes are added in Version 3.0 to provide better
 /// formatting control.
-class Extend final
+class Extend final : public Packed<kExtendLayout>
 {
   public:
     OptRef<StartStopContinue> type() const noexcept MX_LIFETIMEBOUND;
@@ -40,10 +38,6 @@ class Extend final
     void setRelativeY(std::optional<Tenths> value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    bool operator==(const Extend &other) const = default;
-
-  private:
-    AttributeSet<ExtendAttr, &attributeOpsExtend> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

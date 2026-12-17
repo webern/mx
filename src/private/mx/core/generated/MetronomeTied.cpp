@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeTiedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+    };
+};
+
+constexpr PackField kMetronomeTiedFields[] = {
+    packRequiredValue<StartStop>(),
+};
+constinit const PackLayout kMetronomeTiedLayout = packLayout(kMetronomeTiedFields, packHint("MetronomeTied"));
+
 const StartStop &MetronomeTied::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMetronomeTiedLayout, MetronomeTiedBit::type);
 }
 
 void MetronomeTied::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMetronomeTiedLayout, MetronomeTiedBit::type, std::move(value));
 }
 
 MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)

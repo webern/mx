@@ -7,228 +7,217 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Accidental, numbered in schema order.
-enum class AccidentalAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AccidentalBit
 {
-    cautionary,
-    editorial,
-    smufl,
-    parentheses,
-    bracket,
-    size,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        cautionary,
+        editorial,
+        smufl,
+        parentheses,
+        bracket,
+        size,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsAccidental(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<AccidentalAttr>(bit))
-    {
-    case AccidentalAttr::cautionary:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case AccidentalAttr::editorial:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case AccidentalAttr::smufl:
-        return attributeSlotOp<SmuflAccidentalGlyphName>(op, to, from);
-    case AccidentalAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case AccidentalAttr::bracket:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case AccidentalAttr::size:
-        return attributeSlotOp<SymbolSize>(op, to, from);
-    case AccidentalAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case AccidentalAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case AccidentalAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case AccidentalAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case AccidentalAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kAccidentalFields[] = {
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SmuflAccidentalGlyphName>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SymbolSize>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<AccidentalValue>(),
+};
+constinit const PackLayout kAccidentalLayout = packLayout(kAccidentalFields, packHint("Accidental"));
 
 OptRef<YesNo> Accidental::cautionary() const noexcept
 {
-    return m_attributes.get<YesNo>(AccidentalAttr::cautionary);
+    return packOptional<YesNo>(handle(), kAccidentalLayout, AccidentalBit::cautionary);
 }
 
 void Accidental::setCautionary(std::optional<YesNo> value)
 {
-    m_attributes.set(AccidentalAttr::cautionary, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::cautionary, std::move(value));
 }
 
 OptRef<YesNo> Accidental::editorial() const noexcept
 {
-    return m_attributes.get<YesNo>(AccidentalAttr::editorial);
+    return packOptional<YesNo>(handle(), kAccidentalLayout, AccidentalBit::editorial);
 }
 
 void Accidental::setEditorial(std::optional<YesNo> value)
 {
-    m_attributes.set(AccidentalAttr::editorial, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::editorial, std::move(value));
 }
 
 OptRef<SmuflAccidentalGlyphName> Accidental::smufl() const noexcept
 {
-    return m_attributes.get<SmuflAccidentalGlyphName>(AccidentalAttr::smufl);
+    return packOptional<SmuflAccidentalGlyphName>(handle(), kAccidentalLayout, AccidentalBit::smufl);
 }
 
 void Accidental::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
 {
-    m_attributes.set(AccidentalAttr::smufl, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::smufl, std::move(value));
 }
 
 OptRef<YesNo> Accidental::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(AccidentalAttr::parentheses);
+    return packOptional<YesNo>(handle(), kAccidentalLayout, AccidentalBit::parentheses);
 }
 
 void Accidental::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(AccidentalAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::parentheses, std::move(value));
 }
 
 OptRef<YesNo> Accidental::bracket() const noexcept
 {
-    return m_attributes.get<YesNo>(AccidentalAttr::bracket);
+    return packOptional<YesNo>(handle(), kAccidentalLayout, AccidentalBit::bracket);
 }
 
 void Accidental::setBracket(std::optional<YesNo> value)
 {
-    m_attributes.set(AccidentalAttr::bracket, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::bracket, std::move(value));
 }
 
 OptRef<SymbolSize> Accidental::size() const noexcept
 {
-    return m_attributes.get<SymbolSize>(AccidentalAttr::size);
+    return packOptional<SymbolSize>(handle(), kAccidentalLayout, AccidentalBit::size);
 }
 
 void Accidental::setSize(std::optional<SymbolSize> value)
 {
-    m_attributes.set(AccidentalAttr::size, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::size, std::move(value));
 }
 
 OptRef<Tenths> Accidental::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalAttr::defaultX);
+    return packOptional<Tenths>(handle(), kAccidentalLayout, AccidentalBit::defaultX);
 }
 
 void Accidental::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Accidental::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalAttr::defaultY);
+    return packOptional<Tenths>(handle(), kAccidentalLayout, AccidentalBit::defaultY);
 }
 
 void Accidental::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Accidental::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalAttr::relativeX);
+    return packOptional<Tenths>(handle(), kAccidentalLayout, AccidentalBit::relativeX);
 }
 
 void Accidental::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Accidental::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalAttr::relativeY);
+    return packOptional<Tenths>(handle(), kAccidentalLayout, AccidentalBit::relativeY);
 }
 
 void Accidental::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Accidental::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(AccidentalAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kAccidentalLayout, AccidentalBit::fontFamily);
 }
 
 void Accidental::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(AccidentalAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Accidental::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(AccidentalAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kAccidentalLayout, AccidentalBit::fontStyle);
 }
 
 void Accidental::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(AccidentalAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Accidental::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(AccidentalAttr::fontSize);
+    return packOptional<FontSize>(handle(), kAccidentalLayout, AccidentalBit::fontSize);
 }
 
 void Accidental::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(AccidentalAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Accidental::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(AccidentalAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kAccidentalLayout, AccidentalBit::fontWeight);
 }
 
 void Accidental::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(AccidentalAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Accidental::color() const noexcept
 {
-    return m_attributes.get<Color>(AccidentalAttr::color);
+    return packOptional<Color>(handle(), kAccidentalLayout, AccidentalBit::color);
 }
 
 void Accidental::setColor(std::optional<Color> value)
 {
-    m_attributes.set(AccidentalAttr::color, std::move(value));
+    packSetOptional(handle(), kAccidentalLayout, AccidentalBit::color, std::move(value));
 }
 
 const AccidentalValue &Accidental::value() const noexcept
 {
-    return m_value;
+    return packRequired<AccidentalValue>(handle(), kAccidentalLayout, AccidentalBit::value);
 }
 
 void Accidental::setValue(AccidentalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<AccidentalValue>(handle(), kAccidentalLayout, AccidentalBit::value, std::move(value));
 }
 
 Accidental parseAccidental(Cursor &in, const ParseContext &context)

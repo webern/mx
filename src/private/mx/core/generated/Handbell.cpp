@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Handbell, numbered in schema order.
-enum class HandbellAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HandbellBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsHandbell(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HandbellAttr>(bit))
-    {
-    case HandbellAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HandbellAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HandbellAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HandbellAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HandbellAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HandbellAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HandbellAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HandbellAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HandbellAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HandbellAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kHandbellFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<HandbellValue>(),
+};
+constinit const PackLayout kHandbellLayout = packLayout(kHandbellFields, packHint("Handbell"));
 
 OptRef<Tenths> Handbell::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HandbellAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHandbellLayout, HandbellBit::defaultX);
 }
 
 void Handbell::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HandbellAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Handbell::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HandbellAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHandbellLayout, HandbellBit::defaultY);
 }
 
 void Handbell::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HandbellAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Handbell::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HandbellAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHandbellLayout, HandbellBit::relativeX);
 }
 
 void Handbell::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HandbellAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Handbell::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HandbellAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHandbellLayout, HandbellBit::relativeY);
 }
 
 void Handbell::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HandbellAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Handbell::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HandbellAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHandbellLayout, HandbellBit::fontFamily);
 }
 
 void Handbell::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HandbellAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Handbell::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HandbellAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHandbellLayout, HandbellBit::fontStyle);
 }
 
 void Handbell::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HandbellAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Handbell::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HandbellAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHandbellLayout, HandbellBit::fontSize);
 }
 
 void Handbell::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HandbellAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Handbell::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HandbellAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHandbellLayout, HandbellBit::fontWeight);
 }
 
 void Handbell::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HandbellAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Handbell::color() const noexcept
 {
-    return m_attributes.get<Color>(HandbellAttr::color);
+    return packOptional<Color>(handle(), kHandbellLayout, HandbellBit::color);
 }
 
 void Handbell::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HandbellAttr::color, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Handbell::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HandbellAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHandbellLayout, HandbellBit::placement);
 }
 
 void Handbell::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HandbellAttr::placement, std::move(value));
+    packSetOptional(handle(), kHandbellLayout, HandbellBit::placement, std::move(value));
 }
 
 const HandbellValue &Handbell::value() const noexcept
 {
-    return m_value;
+    return packRequired<HandbellValue>(handle(), kHandbellLayout, HandbellBit::value);
 }
 
 void Handbell::setValue(HandbellValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<HandbellValue>(handle(), kHandbellLayout, HandbellBit::value, std::move(value));
 }
 
 Handbell parseHandbell(Cursor &in, const ParseContext &context)

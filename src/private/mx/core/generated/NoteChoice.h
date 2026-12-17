@@ -2,14 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/CueNoteGroup.h"
 #include "mx/core/generated/GraceNoteGroup.h"
 #include "mx/core/generated/NormalNoteGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kNoteChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class NoteChoice final
+class NoteChoice final : public PackedChoice<kNoteChoiceLayout>
 {
   public:
     enum class Kind
@@ -42,55 +45,46 @@ class NoteChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGraceNoteGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::graceNoteGroup;
     }
 
-    /// Precondition: isGraceNoteGroup().
+    /// The default value of its type when the choice has another alternative.
     const GraceNoteGroup &asGraceNoteGroup() const noexcept
     {
-        assert(isGraceNoteGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<GraceNoteGroup>(0);
     }
 
     bool isCueNoteGroup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::cueNoteGroup;
     }
 
-    /// Precondition: isCueNoteGroup().
+    /// The default value of its type when the choice has another alternative.
     const CueNoteGroup &asCueNoteGroup() const noexcept
     {
-        assert(isCueNoteGroup());
-        return *std::get_if<1>(&m_value);
+        return packGet<CueNoteGroup>(1);
     }
 
     bool isNormalNoteGroup() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::normalNoteGroup;
     }
 
-    /// Precondition: isNormalNoteGroup().
+    /// The default value of its type when the choice has another alternative.
     const NormalNoteGroup &asNormalNoteGroup() const noexcept
     {
-        assert(isNormalNoteGroup());
-        return *std::get_if<2>(&m_value);
+        return packGet<NormalNoteGroup>(2);
     }
-
-    bool operator==(const NoteChoice &other) const = default;
 
   private:
-    using Storage = std::variant<GraceNoteGroup, CueNoteGroup, NormalNoteGroup>;
-
-    explicit NoteChoice(Storage value) : m_value{std::move(value)}
+    template <typename T> NoteChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

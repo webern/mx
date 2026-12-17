@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/LyricSyllableGroup.h"
 #include "mx/core/generated/Syllabic.h"
@@ -21,10 +21,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLyricTextGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class LyricTextGroup final
+class LyricTextGroup final : public Packed<kLyricTextGroupLayout>
 {
   public:
     OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
@@ -36,13 +38,6 @@ class LyricTextGroup final
     void setLyricSyllableGroup(std::vector<LyricSyllableGroup> value);
     OptRef<Extend> extend() const noexcept MX_LIFETIMEBOUND;
     void setExtend(std::optional<Extend> value);
-    bool operator==(const LyricTextGroup &other) const = default;
-
-  private:
-    std::optional<Syllabic> m_syllabic;
-    TextElementData m_text{};
-    std::vector<LyricSyllableGroup> m_lyricSyllableGroup;
-    BoxedOptional<Extend> m_extend;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

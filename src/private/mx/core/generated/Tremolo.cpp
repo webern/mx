@@ -7,189 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Tremolo, numbered in schema order.
-enum class TremoloAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TremoloBit
 {
-    type,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    smufl,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        smufl,
+        value,
+    };
 };
 
-bool attributeOpsTremolo(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TremoloAttr>(bit))
-    {
-    case TremoloAttr::type:
-        return attributeSlotOp<TremoloType>(op, to, from);
-    case TremoloAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TremoloAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TremoloAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TremoloAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TremoloAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TremoloAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TremoloAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TremoloAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TremoloAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case TremoloAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case TremoloAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTremoloFields[] = {
+    packValue<TremoloType>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<TremoloMarks>(),
+};
+constinit const PackLayout kTremoloLayout = packLayout(kTremoloFields, packHint("Tremolo"));
 
 OptRef<TremoloType> Tremolo::type() const noexcept
 {
-    return m_attributes.get<TremoloType>(TremoloAttr::type);
+    return packOptional<TremoloType>(handle(), kTremoloLayout, TremoloBit::type);
 }
 
 void Tremolo::setType(std::optional<TremoloType> value)
 {
-    m_attributes.set(TremoloAttr::type, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::type, std::move(value));
 }
 
 OptRef<Tenths> Tremolo::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(TremoloAttr::defaultX);
+    return packOptional<Tenths>(handle(), kTremoloLayout, TremoloBit::defaultX);
 }
 
 void Tremolo::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(TremoloAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Tremolo::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(TremoloAttr::defaultY);
+    return packOptional<Tenths>(handle(), kTremoloLayout, TremoloBit::defaultY);
 }
 
 void Tremolo::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(TremoloAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Tremolo::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(TremoloAttr::relativeX);
+    return packOptional<Tenths>(handle(), kTremoloLayout, TremoloBit::relativeX);
 }
 
 void Tremolo::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(TremoloAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Tremolo::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(TremoloAttr::relativeY);
+    return packOptional<Tenths>(handle(), kTremoloLayout, TremoloBit::relativeY);
 }
 
 void Tremolo::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(TremoloAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Tremolo::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TremoloAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTremoloLayout, TremoloBit::fontFamily);
 }
 
 void Tremolo::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TremoloAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Tremolo::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TremoloAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTremoloLayout, TremoloBit::fontStyle);
 }
 
 void Tremolo::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TremoloAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Tremolo::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TremoloAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTremoloLayout, TremoloBit::fontSize);
 }
 
 void Tremolo::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TremoloAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Tremolo::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TremoloAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTremoloLayout, TremoloBit::fontWeight);
 }
 
 void Tremolo::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TremoloAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Tremolo::color() const noexcept
 {
-    return m_attributes.get<Color>(TremoloAttr::color);
+    return packOptional<Color>(handle(), kTremoloLayout, TremoloBit::color);
 }
 
 void Tremolo::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TremoloAttr::color, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Tremolo::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(TremoloAttr::placement);
+    return packOptional<AboveBelow>(handle(), kTremoloLayout, TremoloBit::placement);
 }
 
 void Tremolo::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(TremoloAttr::placement, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::placement, std::move(value));
 }
 
 OptRef<SmuflGlyphName> Tremolo::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(TremoloAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kTremoloLayout, TremoloBit::smufl);
 }
 
 void Tremolo::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(TremoloAttr::smufl, std::move(value));
+    packSetOptional(handle(), kTremoloLayout, TremoloBit::smufl, std::move(value));
 }
 
 const TremoloMarks &Tremolo::value() const noexcept
 {
-    return m_value;
+    return packRequired<TremoloMarks>(handle(), kTremoloLayout, TremoloBit::value);
 }
 
 void Tremolo::setValue(TremoloMarks value)
 {
-    m_value = std::move(value);
+    packSetRequired<TremoloMarks>(handle(), kTremoloLayout, TremoloBit::value, std::move(value));
 }
 
 Tremolo parseTremolo(Cursor &in, const ParseContext &context)

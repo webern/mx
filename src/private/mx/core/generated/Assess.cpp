@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AssessBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        player,
+        timeOnly,
+    };
+};
+
+constexpr PackField kAssessFields[] = {
+    packRequiredValue<YesNo>(),
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+};
+constinit const PackLayout kAssessLayout = packLayout(kAssessFields, packHint("Assess"));
+
 const YesNo &Assess::type() const noexcept
 {
-    return m_type;
+    return packRequired<YesNo>(handle(), kAssessLayout, AssessBit::type);
 }
 
 void Assess::setType(YesNo value)
 {
-    m_type = std::move(value);
+    packSetRequired<YesNo>(handle(), kAssessLayout, AssessBit::type, std::move(value));
 }
 
 OptRef<Token> Assess::player() const noexcept
 {
-    return OptRef<Token>::of(m_player);
+    return packOptional<Token>(handle(), kAssessLayout, AssessBit::player);
 }
 
 void Assess::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    packSetOptional(handle(), kAssessLayout, AssessBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> Assess::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kAssessLayout, AssessBit::timeOnly);
 }
 
 void Assess::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kAssessLayout, AssessBit::timeOnly, std::move(value));
 }
 
 Assess parseAssess(Cursor &in, const ParseContext &context)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/HarmonClosedLocation.h"
 #include "mx/core/generated/HarmonClosedValue.h"
 
@@ -16,21 +17,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kHarmonClosedLayout;
+
 /// The harmon-closed type represents whether the harmon mute is closed, open, or half-open. The
 /// optional location attribute indicates which portion of the symbol is filled in when the element
 /// value is half.
-class HarmonClosed final
+class HarmonClosed final : public Packed<kHarmonClosedLayout>
 {
   public:
     OptRef<HarmonClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HarmonClosedLocation> value);
     const HarmonClosedValue &value() const noexcept;
     void setValue(HarmonClosedValue value);
-    bool operator==(const HarmonClosed &other) const = default;
-
-  private:
-    std::optional<HarmonClosedLocation> m_location;
-    HarmonClosedValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

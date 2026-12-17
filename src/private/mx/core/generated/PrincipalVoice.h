@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,15 +28,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PrincipalVoiceAttr : std::uint32_t;
-bool attributeOpsPrincipalVoice(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPrincipalVoiceLayout;
 
 /// The principal-voice type represents principal and secondary voices in a score, either for
 /// analysis or for square bracket symbols that appear in a score. The element content is used for
 /// analysis and may be any text value. The symbol attribute indicates the type of symbol used. When
 /// used for analysis separate from any printed score markings, it should be set to none. Otherwise
 /// if the type is stop it should be set to plain.
-class PrincipalVoice final
+class PrincipalVoice final : public Packed<kPrincipalVoiceLayout>
 {
   public:
     const StartStop &type() const noexcept;
@@ -71,13 +69,6 @@ class PrincipalVoice final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const PrincipalVoice &other) const = default;
-
-  private:
-    AttributeSet<PrincipalVoiceAttr, &attributeOpsPrincipalVoice> m_attributes;
-    StartStop m_type{};
-    PrincipalVoiceSymbol m_symbol{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

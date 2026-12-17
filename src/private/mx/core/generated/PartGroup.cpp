@@ -7,110 +7,145 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        groupName,
+        groupNameDisplay,
+        groupAbbreviation,
+        groupAbbreviationDisplay,
+        groupSymbol,
+        groupBarline,
+        groupTime,
+        editorial,
+    };
+};
+
+constexpr PackField kPartGroupFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<CompactString>(),
+    packValue<GroupName>(),
+    packValue<NameDisplay>(),
+    packValue<GroupName>(),
+    packValue<NameDisplay>(),
+    packValue<GroupSymbol>(),
+    packValue<GroupBarline>(),
+    packFlag(),
+    packRequiredValue<EditorialGroup>(),
+};
+constinit const PackLayout kPartGroupLayout = packLayout(kPartGroupFields, packHint("PartGroup"));
+
 const StartStop &PartGroup::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kPartGroupLayout, PartGroupBit::type);
 }
 
 void PartGroup::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kPartGroupLayout, PartGroupBit::type, std::move(value));
 }
 
 OptRef<CompactString> PartGroup::number() const noexcept
 {
-    return OptRef<CompactString>::of(m_number);
+    return packOptional<CompactString>(handle(), kPartGroupLayout, PartGroupBit::number);
 }
 
 void PartGroup::setNumber(std::optional<CompactString> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::number, std::move(value));
 }
 
 OptRef<GroupName> PartGroup::groupName() const noexcept
 {
-    return OptRef<GroupName>::of(m_groupName);
+    return packOptional<GroupName>(handle(), kPartGroupLayout, PartGroupBit::groupName);
 }
 
 void PartGroup::setGroupName(std::optional<GroupName> value)
 {
-    m_groupName = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupName, std::move(value));
 }
 
 OptRef<NameDisplay> PartGroup::groupNameDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_groupNameDisplay);
+    return packOptional<NameDisplay>(handle(), kPartGroupLayout, PartGroupBit::groupNameDisplay);
 }
 
 void PartGroup::setGroupNameDisplay(std::optional<NameDisplay> value)
 {
-    m_groupNameDisplay = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupNameDisplay, std::move(value));
 }
 
 OptRef<GroupName> PartGroup::groupAbbreviation() const noexcept
 {
-    return OptRef<GroupName>::of(m_groupAbbreviation);
+    return packOptional<GroupName>(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviation);
 }
 
 void PartGroup::setGroupAbbreviation(std::optional<GroupName> value)
 {
-    m_groupAbbreviation = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviation, std::move(value));
 }
 
 OptRef<NameDisplay> PartGroup::groupAbbreviationDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_groupAbbreviationDisplay);
+    return packOptional<NameDisplay>(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviationDisplay);
 }
 
 void PartGroup::setGroupAbbreviationDisplay(std::optional<NameDisplay> value)
 {
-    m_groupAbbreviationDisplay = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviationDisplay, std::move(value));
 }
 
 OptRef<GroupSymbol> PartGroup::groupSymbol() const noexcept
 {
-    return OptRef<GroupSymbol>::of(m_groupSymbol);
+    return packOptional<GroupSymbol>(handle(), kPartGroupLayout, PartGroupBit::groupSymbol);
 }
 
 void PartGroup::setGroupSymbol(std::optional<GroupSymbol> value)
 {
-    m_groupSymbol = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupSymbol, std::move(value));
 }
 
 OptRef<GroupBarline> PartGroup::groupBarline() const noexcept
 {
-    return OptRef<GroupBarline>::of(m_groupBarline);
+    return packOptional<GroupBarline>(handle(), kPartGroupLayout, PartGroupBit::groupBarline);
 }
 
 void PartGroup::setGroupBarline(std::optional<GroupBarline> value)
 {
-    m_groupBarline = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupBarline, std::move(value));
 }
 
 bool PartGroup::groupTime() const noexcept
 {
-    return m_groupTime;
+    return packHas(handle(), kPartGroupLayout, PartGroupBit::groupTime);
 }
 
 void PartGroup::setGroupTime(bool value) noexcept
 {
-    m_groupTime = value;
+    packSetFlag(handle(), kPartGroupLayout, PartGroupBit::groupTime, value);
 }
 
 const EditorialGroup &PartGroup::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kPartGroupLayout, PartGroupBit::editorial);
 }
 
 void PartGroup::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kPartGroupLayout, PartGroupBit::editorial, std::move(value));
 }
 
 PartGroup parsePartGroup(Cursor &in, const ParseContext &context)

@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HarpPedalsAttr : std::uint32_t;
-bool attributeOpsHarpPedals(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHarpPedalsLayout;
 
 /// The harp-pedals type is used to create harp pedal diagrams. The pedal-step and pedal-alter
 /// elements use the same values as the step and alter elements. For easiest reading, the
@@ -40,7 +37,7 @@ bool attributeOpsHarpPedals(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 /// E, F, G, and A.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class HarpPedals final
+class HarpPedals final : public Packed<kHarpPedalsLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -70,11 +67,6 @@ class HarpPedals final
     std::span<const PedalTuning> pedalTuning() const noexcept;
     void addPedalTuning(PedalTuning value);
     void setPedalTuning(OneOrMore<PedalTuning> value);
-    bool operator==(const HarpPedals &other) const = default;
-
-  private:
-    AttributeSet<HarpPedalsAttr, &attributeOpsHarpPedals> m_attributes;
-    OneOrMore<PedalTuning> m_pedalTuning;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

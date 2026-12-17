@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of DegreeType, numbered in schema order.
-enum class DegreeTypeAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DegreeTypeBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DegreeTypeAttr>(bit))
-    {
-    case DegreeTypeAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case DegreeTypeAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeTypeAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeTypeAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeTypeAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeTypeAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case DegreeTypeAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case DegreeTypeAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case DegreeTypeAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case DegreeTypeAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kDegreeTypeFields[] = {
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<DegreeTypeValue>(),
+};
+constinit const PackLayout kDegreeTypeLayout = packLayout(kDegreeTypeFields, packHint("DegreeType"));
 
 OptRef<CompactString> DegreeType::text() const noexcept
 {
-    return m_attributes.get<CompactString>(DegreeTypeAttr::text);
+    return packOptional<CompactString>(handle(), kDegreeTypeLayout, DegreeTypeBit::text);
 }
 
 void DegreeType::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(DegreeTypeAttr::text, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::text, std::move(value));
 }
 
 OptRef<Tenths> DegreeType::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeTypeAttr::defaultX);
+    return packOptional<Tenths>(handle(), kDegreeTypeLayout, DegreeTypeBit::defaultX);
 }
 
 void DegreeType::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeTypeAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> DegreeType::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeTypeAttr::defaultY);
+    return packOptional<Tenths>(handle(), kDegreeTypeLayout, DegreeTypeBit::defaultY);
 }
 
 void DegreeType::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeTypeAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> DegreeType::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeTypeAttr::relativeX);
+    return packOptional<Tenths>(handle(), kDegreeTypeLayout, DegreeTypeBit::relativeX);
 }
 
 void DegreeType::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeTypeAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> DegreeType::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeTypeAttr::relativeY);
+    return packOptional<Tenths>(handle(), kDegreeTypeLayout, DegreeTypeBit::relativeY);
 }
 
 void DegreeType::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeTypeAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> DegreeType::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(DegreeTypeAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kDegreeTypeLayout, DegreeTypeBit::fontFamily);
 }
 
 void DegreeType::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(DegreeTypeAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> DegreeType::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(DegreeTypeAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kDegreeTypeLayout, DegreeTypeBit::fontStyle);
 }
 
 void DegreeType::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(DegreeTypeAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> DegreeType::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(DegreeTypeAttr::fontSize);
+    return packOptional<FontSize>(handle(), kDegreeTypeLayout, DegreeTypeBit::fontSize);
 }
 
 void DegreeType::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(DegreeTypeAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> DegreeType::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(DegreeTypeAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kDegreeTypeLayout, DegreeTypeBit::fontWeight);
 }
 
 void DegreeType::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(DegreeTypeAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> DegreeType::color() const noexcept
 {
-    return m_attributes.get<Color>(DegreeTypeAttr::color);
+    return packOptional<Color>(handle(), kDegreeTypeLayout, DegreeTypeBit::color);
 }
 
 void DegreeType::setColor(std::optional<Color> value)
 {
-    m_attributes.set(DegreeTypeAttr::color, std::move(value));
+    packSetOptional(handle(), kDegreeTypeLayout, DegreeTypeBit::color, std::move(value));
 }
 
 const DegreeTypeValue &DegreeType::value() const noexcept
 {
-    return m_value;
+    return packRequired<DegreeTypeValue>(handle(), kDegreeTypeLayout, DegreeTypeBit::value);
 }
 
 void DegreeType::setValue(DegreeTypeValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<DegreeTypeValue>(handle(), kDegreeTypeLayout, DegreeTypeBit::value, std::move(value));
 }
 
 DegreeType parseDegreeType(Cursor &in, const ParseContext &context)

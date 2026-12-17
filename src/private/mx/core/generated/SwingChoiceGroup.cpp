@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SwingChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        first,
+        second,
+        swingType,
+    };
+};
+
+constexpr PackField kSwingChoiceGroupFields[] = {
+    packRequiredValue<PositiveInteger>(),
+    packRequiredValue<PositiveInteger>(),
+    packValue<SwingTypeValue>(),
+};
+constinit const PackLayout kSwingChoiceGroupLayout = packLayout(kSwingChoiceGroupFields, packHint("SwingChoiceGroup"));
+
 const PositiveInteger &SwingChoiceGroup::first() const noexcept
 {
-    return m_first;
+    return packRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::first);
 }
 
 void SwingChoiceGroup::setFirst(PositiveInteger value)
 {
-    m_first = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::first, std::move(value));
 }
 
 const PositiveInteger &SwingChoiceGroup::second() const noexcept
 {
-    return m_second;
+    return packRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::second);
 }
 
 void SwingChoiceGroup::setSecond(PositiveInteger value)
 {
-    m_second = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::second, std::move(value));
 }
 
 OptRef<SwingTypeValue> SwingChoiceGroup::swingType() const noexcept
 {
-    return OptRef<SwingTypeValue>::of(m_swingType);
+    return packOptional<SwingTypeValue>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::swingType);
 }
 
 void SwingChoiceGroup::setSwingType(std::optional<SwingTypeValue> value)
 {
-    m_swingType = std::move(value);
+    packSetOptional(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::swingType, std::move(value));
 }
 
 SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)

@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NumeralKeyBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        numeralFifths,
+        numeralMode,
+    };
+};
+
+constexpr PackField kNumeralKeyFields[] = {
+    packValue<YesNo>(),
+    packRequiredValue<Fifths>(),
+    packRequiredValue<NumeralMode>(),
+};
+constinit const PackLayout kNumeralKeyLayout = packLayout(kNumeralKeyFields, packHint("NumeralKey"));
+
 OptRef<YesNo> NumeralKey::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNumeralKeyLayout, NumeralKeyBit::printObject);
 }
 
 void NumeralKey::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNumeralKeyLayout, NumeralKeyBit::printObject, std::move(value));
 }
 
 const Fifths &NumeralKey::numeralFifths() const noexcept
 {
-    return m_numeralFifths;
+    return packRequired<Fifths>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralFifths);
 }
 
 void NumeralKey::setNumeralFifths(Fifths value)
 {
-    m_numeralFifths = std::move(value);
+    packSetRequired<Fifths>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralFifths, std::move(value));
 }
 
 const NumeralMode &NumeralKey::numeralMode() const noexcept
 {
-    return m_numeralMode;
+    return packRequired<NumeralMode>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralMode);
 }
 
 void NumeralKey::setNumeralMode(NumeralMode value)
 {
-    m_numeralMode = std::move(value);
+    packSetRequired<NumeralMode>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralMode, std::move(value));
 }
 
 NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/NumeralKey.h"
 #include "mx/core/generated/NumeralRoot.h"
@@ -20,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNumeralLayout;
+
 /// The numeral type represents the Roman numeral or Nashville number part of a harmony. It requires
 /// that the key be specified in the encoding, either with a key or numeral-key element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Numeral final
+class Numeral final : public Packed<kNumeralLayout>
 {
   public:
     const NumeralRoot &numeralRoot() const noexcept;
@@ -33,12 +35,6 @@ class Numeral final
     void setNumeralAlter(std::optional<HarmonyAlter> value);
     OptRef<NumeralKey> numeralKey() const noexcept MX_LIFETIMEBOUND;
     void setNumeralKey(std::optional<NumeralKey> value);
-    bool operator==(const Numeral &other) const = default;
-
-  private:
-    NumeralRoot m_numeralRoot{};
-    BoxedOptional<HarmonyAlter> m_numeralAlter;
-    std::optional<NumeralKey> m_numeralKey;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

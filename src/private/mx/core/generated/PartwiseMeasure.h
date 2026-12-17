@@ -2,18 +2,16 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MeasureText.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -26,12 +24,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PartwiseMeasureAttr : std::uint32_t;
-bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPartwiseMeasureLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartwiseMeasure final
+class PartwiseMeasure final : public Packed<kPartwiseMeasureLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -50,12 +47,6 @@ class PartwiseMeasure final
     std::span<const MusicDataChoice> musicData() const noexcept;
     void addMusicData(MusicDataChoice value);
     void setMusicData(std::vector<MusicDataChoice> value);
-    bool operator==(const PartwiseMeasure &other) const = default;
-
-  private:
-    AttributeSet<PartwiseMeasureAttr, &attributeOpsPartwiseMeasure> m_attributes;
-    CompactString m_number{};
-    std::vector<MusicDataChoice> m_musicData;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

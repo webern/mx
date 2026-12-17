@@ -7,209 +7,208 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of AccordionRegistration, numbered in schema order.
-enum class AccordionRegistrationAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AccordionRegistrationBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+        accordionHigh,
+        accordionMiddle,
+        accordionLow,
+    };
 };
 
-bool attributeOpsAccordionRegistration(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<AccordionRegistrationAttr>(bit))
-    {
-    case AccordionRegistrationAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccordionRegistrationAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccordionRegistrationAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccordionRegistrationAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccordionRegistrationAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case AccordionRegistrationAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case AccordionRegistrationAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case AccordionRegistrationAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case AccordionRegistrationAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case AccordionRegistrationAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case AccordionRegistrationAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case AccordionRegistrationAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kAccordionRegistrationFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+    packFlag(),
+    packValue<AccordionMiddle>(),
+    packFlag(),
+};
+constinit const PackLayout kAccordionRegistrationLayout =
+    packLayout(kAccordionRegistrationFields, packHint("AccordionRegistration"));
 
 OptRef<Tenths> AccordionRegistration::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccordionRegistrationAttr::defaultX);
+    return packOptional<Tenths>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::defaultX);
 }
 
 void AccordionRegistration::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> AccordionRegistration::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccordionRegistrationAttr::defaultY);
+    return packOptional<Tenths>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::defaultY);
 }
 
 void AccordionRegistration::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> AccordionRegistration::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccordionRegistrationAttr::relativeX);
+    return packOptional<Tenths>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::relativeX);
 }
 
 void AccordionRegistration::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> AccordionRegistration::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccordionRegistrationAttr::relativeY);
+    return packOptional<Tenths>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::relativeY);
 }
 
 void AccordionRegistration::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> AccordionRegistration::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(AccordionRegistrationAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontFamily);
 }
 
 void AccordionRegistration::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> AccordionRegistration::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(AccordionRegistrationAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontStyle);
 }
 
 void AccordionRegistration::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> AccordionRegistration::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(AccordionRegistrationAttr::fontSize);
+    return packOptional<FontSize>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontSize);
 }
 
 void AccordionRegistration::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> AccordionRegistration::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(AccordionRegistrationAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontWeight);
 }
 
 void AccordionRegistration::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> AccordionRegistration::color() const noexcept
 {
-    return m_attributes.get<Color>(AccordionRegistrationAttr::color);
+    return packOptional<Color>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::color);
 }
 
 void AccordionRegistration::setColor(std::optional<Color> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::color, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> AccordionRegistration::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(AccordionRegistrationAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::halign);
 }
 
 void AccordionRegistration::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::halign, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::halign, std::move(value));
 }
 
 OptRef<Valign> AccordionRegistration::valign() const noexcept
 {
-    return m_attributes.get<Valign>(AccordionRegistrationAttr::valign);
+    return packOptional<Valign>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::valign);
 }
 
 void AccordionRegistration::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::valign, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::valign, std::move(value));
 }
 
 OptRef<Token> AccordionRegistration::id() const noexcept
 {
-    return m_attributes.get<Token>(AccordionRegistrationAttr::id);
+    return packOptional<Token>(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::id);
 }
 
 void AccordionRegistration::setID(std::optional<Token> value)
 {
-    m_attributes.set(AccordionRegistrationAttr::id, std::move(value));
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::id, std::move(value));
 }
 
 bool AccordionRegistration::accordionHigh() const noexcept
 {
-    return m_accordionHigh;
+    return packHas(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionHigh);
 }
 
 void AccordionRegistration::setAccordionHigh(bool value) noexcept
 {
-    m_accordionHigh = value;
+    packSetFlag(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionHigh, value);
 }
 
 OptRef<AccordionMiddle> AccordionRegistration::accordionMiddle() const noexcept
 {
-    return OptRef<AccordionMiddle>::of(m_accordionMiddle);
+    return packOptional<AccordionMiddle>(handle(), kAccordionRegistrationLayout,
+                                         AccordionRegistrationBit::accordionMiddle);
 }
 
 void AccordionRegistration::setAccordionMiddle(std::optional<AccordionMiddle> value)
 {
-    m_accordionMiddle = std::move(value);
+    packSetOptional(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionMiddle,
+                    std::move(value));
 }
 
 bool AccordionRegistration::accordionLow() const noexcept
 {
-    return m_accordionLow;
+    return packHas(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionLow);
 }
 
 void AccordionRegistration::setAccordionLow(bool value) noexcept
 {
-    m_accordionLow = value;
+    packSetFlag(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionLow, value);
 }
 
 AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext &context)

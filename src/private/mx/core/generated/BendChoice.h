@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/Release.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kBendChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class BendChoice final
+class BendChoice final : public PackedChoice<kBendChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,43 +42,35 @@ class BendChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isPreBend() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::preBend;
     }
 
-    /// Precondition: isPreBend().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPreBend() const noexcept
     {
-        assert(isPreBend());
-        return *std::get_if<0>(&m_value);
+        return packGet<Empty>(0);
     }
 
     bool isRelease() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::release;
     }
 
-    /// Precondition: isRelease().
+    /// The default value of its type when the choice has another alternative.
     const Release &asRelease() const noexcept
     {
-        assert(isRelease());
-        return *std::get_if<1>(&m_value);
+        return packGet<Release>(1);
     }
-
-    bool operator==(const BendChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Empty, Release>;
-
-    explicit BendChoice(Storage value) : m_value{std::move(value)}
+    template <typename T> BendChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

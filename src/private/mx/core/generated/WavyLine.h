@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/NumberLevel.h"
@@ -17,7 +17,6 @@
 #include "mx/core/generated/TwoNoteTurn.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,13 +27,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class WavyLineAttr : std::uint32_t;
-bool attributeOpsWavyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kWavyLineLayout;
 
 /// Wavy lines are one way to indicate trills and vibrato. When used with a barline element, they
 /// should always have type="continue" set. The smufl attribute specifies a particular wavy line
 /// glyph from the SMuFL Multi-segment lines range.
-class WavyLine final
+class WavyLine final : public Packed<kWavyLineLayout>
 {
   public:
     const StartStopContinue &type() const noexcept;
@@ -69,11 +67,6 @@ class WavyLine final
     void setSecondBeat(std::optional<Percent> value);
     OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
-    bool operator==(const WavyLine &other) const = default;
-
-  private:
-    AttributeSet<WavyLineAttr, &attributeOpsWavyLine> m_attributes;
-    StartStopContinue m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

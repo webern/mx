@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of PlacementText, numbered in schema order.
-enum class PlacementTextAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PlacementTextBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsPlacementText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PlacementTextAttr>(bit))
-    {
-    case PlacementTextAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PlacementTextAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PlacementTextAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PlacementTextAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PlacementTextAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PlacementTextAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PlacementTextAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PlacementTextAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case PlacementTextAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case PlacementTextAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kPlacementTextFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kPlacementTextLayout = packLayout(kPlacementTextFields, packHint("PlacementText"));
 
 OptRef<Tenths> PlacementText::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PlacementTextAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPlacementTextLayout, PlacementTextBit::defaultX);
 }
 
 void PlacementText::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PlacementTextAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> PlacementText::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PlacementTextAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPlacementTextLayout, PlacementTextBit::defaultY);
 }
 
 void PlacementText::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PlacementTextAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> PlacementText::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PlacementTextAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPlacementTextLayout, PlacementTextBit::relativeX);
 }
 
 void PlacementText::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PlacementTextAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> PlacementText::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PlacementTextAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPlacementTextLayout, PlacementTextBit::relativeY);
 }
 
 void PlacementText::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PlacementTextAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> PlacementText::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PlacementTextAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPlacementTextLayout, PlacementTextBit::fontFamily);
 }
 
 void PlacementText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PlacementTextAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> PlacementText::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PlacementTextAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPlacementTextLayout, PlacementTextBit::fontStyle);
 }
 
 void PlacementText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PlacementTextAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> PlacementText::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PlacementTextAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPlacementTextLayout, PlacementTextBit::fontSize);
 }
 
 void PlacementText::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PlacementTextAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> PlacementText::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PlacementTextAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPlacementTextLayout, PlacementTextBit::fontWeight);
 }
 
 void PlacementText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PlacementTextAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> PlacementText::color() const noexcept
 {
-    return m_attributes.get<Color>(PlacementTextAttr::color);
+    return packOptional<Color>(handle(), kPlacementTextLayout, PlacementTextBit::color);
 }
 
 void PlacementText::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PlacementTextAttr::color, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> PlacementText::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(PlacementTextAttr::placement);
+    return packOptional<AboveBelow>(handle(), kPlacementTextLayout, PlacementTextBit::placement);
 }
 
 void PlacementText::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(PlacementTextAttr::placement, std::move(value));
+    packSetOptional(handle(), kPlacementTextLayout, PlacementTextBit::placement, std::move(value));
 }
 
 std::string_view PlacementText::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kPlacementTextLayout, PlacementTextBit::value);
 }
 
 void PlacementText::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kPlacementTextLayout, PlacementTextBit::value, std::move(value));
 }
 
 PlacementText parsePlacementText(Cursor &in, const ParseContext &context)

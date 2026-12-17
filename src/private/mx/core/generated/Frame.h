@@ -2,12 +2,11 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FirstFret.h"
@@ -17,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/ValignImage.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -30,8 +28,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FrameAttr : std::uint32_t;
-bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFrameLayout;
 
 /// The frame type represents a frame or fretboard diagram used together with a chord symbol. The
 /// representation is based on the NIFF guitar grid with additional information. The frame type's
@@ -40,7 +37,7 @@ bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// of the unplayed string is application-defined.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Frame final
+class Frame final : public Packed<kFrameLayout>
 {
   public:
     OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
@@ -74,14 +71,6 @@ class Frame final
     std::span<const FrameNote> frameNote() const noexcept;
     void addFrameNote(FrameNote value);
     void setFrameNote(OneOrMore<FrameNote> value);
-    bool operator==(const Frame &other) const = default;
-
-  private:
-    AttributeSet<FrameAttr, &attributeOpsFrame> m_attributes;
-    PositiveInteger m_frameStrings{};
-    PositiveInteger m_frameFrets{};
-    BoxedOptional<FirstFret> m_firstFret;
-    OneOrMore<FrameNote> m_frameNote;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,8 +26,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class KindAttr : std::uint32_t;
-bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kKindLayout;
 
 /// Kind indicates the type of chord. Degree elements can then add, subtract, or alter from these
 /// starting points The attributes are used to indicate the formatting of the symbol. Since the kind
@@ -49,7 +47,7 @@ bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// as "13sus" that refer to both the kind and one or more degree elements. In this case, the
 /// corresponding degree elements should have the print-object attribute set to "no" to keep
 /// redundant alterations from being displayed.
-class Kind final
+class Kind final : public Packed<kKindLayout>
 {
   public:
     OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
@@ -86,11 +84,6 @@ class Kind final
     void setValign(std::optional<Valign> value);
     const KindValue &value() const noexcept;
     void setValue(KindValue value);
-    bool operator==(const Kind &other) const = default;
-
-  private:
-    AttributeSet<KindAttr, &attributeOpsKind> m_attributes;
-    KindValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

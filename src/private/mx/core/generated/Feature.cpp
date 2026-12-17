@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FeatureBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kFeatureFields[] = {
+    packValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kFeatureLayout = packLayout(kFeatureFields, packHint("Feature"));
+
 OptRef<CompactString> Feature::type() const noexcept
 {
-    return OptRef<CompactString>::of(m_type);
+    return packOptional<CompactString>(handle(), kFeatureLayout, FeatureBit::type);
 }
 
 void Feature::setType(std::optional<CompactString> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kFeatureLayout, FeatureBit::type, std::move(value));
 }
 
 std::string_view Feature::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kFeatureLayout, FeatureBit::value);
 }
 
 void Feature::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kFeatureLayout, FeatureBit::value, std::move(value));
 }
 
 Feature parseFeature(Cursor &in, const ParseContext &context)

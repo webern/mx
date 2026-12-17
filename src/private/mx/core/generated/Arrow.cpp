@@ -7,176 +7,160 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Arrow, numbered in schema order.
-enum class ArrowAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArrowBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    smufl,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        smufl,
+        choice,
+    };
 };
 
-bool attributeOpsArrow(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ArrowAttr>(bit))
-    {
-    case ArrowAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case ArrowAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case ArrowAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case ArrowAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case ArrowAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case ArrowAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case ArrowAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kArrowFields[] = {
+    packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),         packValue<Tenths>(),
+    packValue<FontFamily>(), packValue<FontStyle>(),  packValue<FontSize>(),       packValue<FontWeight>(),
+    packValue<Color>(),      packValue<AboveBelow>(), packValue<SmuflGlyphName>(), packRequiredValue<ArrowChoice>(),
+};
+constinit const PackLayout kArrowLayout = packLayout(kArrowFields, packHint("Arrow"));
 
 OptRef<Tenths> Arrow::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::defaultX);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::defaultX);
 }
 
 void Arrow::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Arrow::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::defaultY);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::defaultY);
 }
 
 void Arrow::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Arrow::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::relativeX);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::relativeX);
 }
 
 void Arrow::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Arrow::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::relativeY);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::relativeY);
 }
 
 void Arrow::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Arrow::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(ArrowAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kArrowLayout, ArrowBit::fontFamily);
 }
 
 void Arrow::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(ArrowAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Arrow::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(ArrowAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kArrowLayout, ArrowBit::fontStyle);
 }
 
 void Arrow::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(ArrowAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Arrow::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(ArrowAttr::fontSize);
+    return packOptional<FontSize>(handle(), kArrowLayout, ArrowBit::fontSize);
 }
 
 void Arrow::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(ArrowAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Arrow::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(ArrowAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kArrowLayout, ArrowBit::fontWeight);
 }
 
 void Arrow::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(ArrowAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Arrow::color() const noexcept
 {
-    return m_attributes.get<Color>(ArrowAttr::color);
+    return packOptional<Color>(handle(), kArrowLayout, ArrowBit::color);
 }
 
 void Arrow::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ArrowAttr::color, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Arrow::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(ArrowAttr::placement);
+    return packOptional<AboveBelow>(handle(), kArrowLayout, ArrowBit::placement);
 }
 
 void Arrow::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(ArrowAttr::placement, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::placement, std::move(value));
 }
 
 OptRef<SmuflGlyphName> Arrow::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(ArrowAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kArrowLayout, ArrowBit::smufl);
 }
 
 void Arrow::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(ArrowAttr::smufl, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::smufl, std::move(value));
 }
 
 const ArrowChoice &Arrow::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<ArrowChoice>(handle(), kArrowLayout, ArrowBit::choice);
 }
 
 void Arrow::setChoice(ArrowChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<ArrowChoice>(handle(), kArrowLayout, ArrowBit::choice, std::move(value));
 }
 
 Arrow parseArrow(Cursor &in, const ParseContext &context)

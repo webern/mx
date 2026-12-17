@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffTuningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        line,
+        tuning,
+    };
+};
+
+constexpr PackField kStaffTuningFields[] = {
+    packRequiredValue<StaffLine>(),
+    packRequiredValue<TuningGroup>(),
+};
+constinit const PackLayout kStaffTuningLayout = packLayout(kStaffTuningFields, packHint("StaffTuning"));
+
 const StaffLine &StaffTuning::line() const noexcept
 {
-    return m_line;
+    return packRequired<StaffLine>(handle(), kStaffTuningLayout, StaffTuningBit::line);
 }
 
 void StaffTuning::setLine(StaffLine value)
 {
-    m_line = std::move(value);
+    packSetRequired<StaffLine>(handle(), kStaffTuningLayout, StaffTuningBit::line, std::move(value));
 }
 
 const TuningGroup &StaffTuning::tuning() const noexcept
 {
-    return m_tuning;
+    return packRequired<TuningGroup>(handle(), kStaffTuningLayout, StaffTuningBit::tuning);
 }
 
 void StaffTuning::setTuning(TuningGroup value)
 {
-    m_tuning = std::move(value);
+    packSetRequired<TuningGroup>(handle(), kStaffTuningLayout, StaffTuningBit::tuning, std::move(value));
 }
 
 StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)

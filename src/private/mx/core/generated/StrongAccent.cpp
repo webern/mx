@@ -7,20 +7,43 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StrongAccentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+    };
+};
+
+constexpr PackField kStrongAccentFields[] = {
+    packValue<UpDown>(),
+};
+constinit const PackLayout kStrongAccentLayout = packLayout(kStrongAccentFields, packHint("StrongAccent"));
+
 OptRef<UpDown> StrongAccent::type() const noexcept
 {
-    return OptRef<UpDown>::of(m_type);
+    return packOptional<UpDown>(handle(), kStrongAccentLayout, StrongAccentBit::type);
 }
 
 void StrongAccent::setType(std::optional<UpDown> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kStrongAccentLayout, StrongAccentBit::type, std::move(value));
+}
+
+void StrongAccent::packTrimForParent()
+{
+    packTrimMember(static_cast<EmptyPlacement &>(*this));
+    m_added.packTrimForParent();
 }
 
 StrongAccent parseStrongAccent(Cursor &in, const ParseContext &context)

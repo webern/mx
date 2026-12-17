@@ -7,244 +7,217 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of EmptyTrillSound, numbered in schema order.
-enum class EmptyTrillSoundAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyTrillSoundBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    startNote,
-    trillStep,
-    twoNoteTurn,
-    accelerate,
-    beats,
-    secondBeat,
-    lastBeat,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        startNote,
+        trillStep,
+        twoNoteTurn,
+        accelerate,
+        beats,
+        secondBeat,
+        lastBeat,
+    };
 };
 
-bool attributeOpsEmptyTrillSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyTrillSoundAttr>(bit))
-    {
-    case EmptyTrillSoundAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyTrillSoundAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyTrillSoundAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyTrillSoundAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyTrillSoundAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyTrillSoundAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyTrillSoundAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyTrillSoundAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EmptyTrillSoundAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EmptyTrillSoundAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case EmptyTrillSoundAttr::startNote:
-        return attributeSlotOp<StartNote>(op, to, from);
-    case EmptyTrillSoundAttr::trillStep:
-        return attributeSlotOp<TrillStep>(op, to, from);
-    case EmptyTrillSoundAttr::twoNoteTurn:
-        return attributeSlotOp<TwoNoteTurn>(op, to, from);
-    case EmptyTrillSoundAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case EmptyTrillSoundAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case EmptyTrillSoundAttr::secondBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case EmptyTrillSoundAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEmptyTrillSoundFields[] = {
+    packValue<Tenths>(),      packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),
+    packValue<FontFamily>(),  packValue<FontStyle>(),  packValue<FontSize>(),   packValue<FontWeight>(),
+    packValue<Color>(),       packValue<AboveBelow>(), packValue<StartNote>(),  packValue<TrillStep>(),
+    packValue<TwoNoteTurn>(), packValue<YesNo>(),      packValue<TrillBeats>(), packValue<Percent>(),
+    packValue<Percent>(),
+};
+constinit const PackLayout kEmptyTrillSoundLayout = packLayout(kEmptyTrillSoundFields, packHint("EmptyTrillSound"));
 
 OptRef<Tenths> EmptyTrillSound::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyTrillSoundAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::defaultX);
 }
 
 void EmptyTrillSound::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> EmptyTrillSound::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyTrillSoundAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::defaultY);
 }
 
 void EmptyTrillSound::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> EmptyTrillSound::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyTrillSoundAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::relativeX);
 }
 
 void EmptyTrillSound::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> EmptyTrillSound::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyTrillSoundAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::relativeY);
 }
 
 void EmptyTrillSound::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> EmptyTrillSound::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyTrillSoundAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontFamily);
 }
 
 void EmptyTrillSound::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyTrillSound::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyTrillSoundAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontStyle);
 }
 
 void EmptyTrillSound::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyTrillSound::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyTrillSoundAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontSize);
 }
 
 void EmptyTrillSound::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyTrillSound::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyTrillSoundAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontWeight);
 }
 
 void EmptyTrillSound::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> EmptyTrillSound::color() const noexcept
 {
-    return m_attributes.get<Color>(EmptyTrillSoundAttr::color);
+    return packOptional<Color>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::color);
 }
 
 void EmptyTrillSound::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::color, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> EmptyTrillSound::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(EmptyTrillSoundAttr::placement);
+    return packOptional<AboveBelow>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::placement);
 }
 
 void EmptyTrillSound::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::placement, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::placement, std::move(value));
 }
 
 OptRef<StartNote> EmptyTrillSound::startNote() const noexcept
 {
-    return m_attributes.get<StartNote>(EmptyTrillSoundAttr::startNote);
+    return packOptional<StartNote>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::startNote);
 }
 
 void EmptyTrillSound::setStartNote(std::optional<StartNote> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::startNote, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::startNote, std::move(value));
 }
 
 OptRef<TrillStep> EmptyTrillSound::trillStep() const noexcept
 {
-    return m_attributes.get<TrillStep>(EmptyTrillSoundAttr::trillStep);
+    return packOptional<TrillStep>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::trillStep);
 }
 
 void EmptyTrillSound::setTrillStep(std::optional<TrillStep> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::trillStep, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::trillStep, std::move(value));
 }
 
 OptRef<TwoNoteTurn> EmptyTrillSound::twoNoteTurn() const noexcept
 {
-    return m_attributes.get<TwoNoteTurn>(EmptyTrillSoundAttr::twoNoteTurn);
+    return packOptional<TwoNoteTurn>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::twoNoteTurn);
 }
 
 void EmptyTrillSound::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::twoNoteTurn, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::twoNoteTurn, std::move(value));
 }
 
 OptRef<YesNo> EmptyTrillSound::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(EmptyTrillSoundAttr::accelerate);
+    return packOptional<YesNo>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::accelerate);
 }
 
 void EmptyTrillSound::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> EmptyTrillSound::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(EmptyTrillSoundAttr::beats);
+    return packOptional<TrillBeats>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::beats);
 }
 
 void EmptyTrillSound::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::beats, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::beats, std::move(value));
 }
 
 OptRef<Percent> EmptyTrillSound::secondBeat() const noexcept
 {
-    return m_attributes.get<Percent>(EmptyTrillSoundAttr::secondBeat);
+    return packOptional<Percent>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::secondBeat);
 }
 
 void EmptyTrillSound::setSecondBeat(std::optional<Percent> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::secondBeat, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::secondBeat, std::move(value));
 }
 
 OptRef<Percent> EmptyTrillSound::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(EmptyTrillSoundAttr::lastBeat);
+    return packOptional<Percent>(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::lastBeat);
 }
 
 void EmptyTrillSound::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(EmptyTrillSoundAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kEmptyTrillSoundLayout, EmptyTrillSoundBit::lastBeat, std::move(value));
 }
 
 EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context)

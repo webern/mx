@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/EmptyTrillSound.h"
 #include "mx/core/generated/HorizontalTurn.h"
@@ -10,10 +12,9 @@
 #include "mx/core/generated/Tremolo.h"
 #include "mx/core/generated/WavyLine.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -23,11 +24,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kOrnamentsGroupChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class OrnamentsGroupChoice final
+class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -70,201 +73,179 @@ class OrnamentsGroupChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isTrillMark() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::trillMark;
     }
 
-    /// Precondition: isTrillMark().
+    /// The default value of its type when the choice has another alternative.
     const EmptyTrillSound &asTrillMark() const noexcept
     {
-        assert(isTrillMark());
-        return *std::get_if<0>(&m_value);
+        return packGet<EmptyTrillSound>(0);
     }
 
     bool isTurn() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::turn;
     }
 
-    /// Precondition: isTurn().
+    /// The default value of its type when the choice has another alternative.
     const HorizontalTurn &asTurn() const noexcept
     {
-        assert(isTurn());
-        return *std::get_if<1>(&m_value);
+        return packGet<HorizontalTurn>(1);
     }
 
     bool isDelayedTurn() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::delayedTurn;
     }
 
-    /// Precondition: isDelayedTurn().
+    /// The default value of its type when the choice has another alternative.
     const HorizontalTurn &asDelayedTurn() const noexcept
     {
-        assert(isDelayedTurn());
-        return *std::get_if<2>(&m_value);
+        return packGet<HorizontalTurn>(2);
     }
 
     bool isInvertedTurn() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::invertedTurn;
     }
 
-    /// Precondition: isInvertedTurn().
+    /// The default value of its type when the choice has another alternative.
     const HorizontalTurn &asInvertedTurn() const noexcept
     {
-        assert(isInvertedTurn());
-        return *std::get_if<3>(&m_value);
+        return packGet<HorizontalTurn>(3);
     }
 
     bool isDelayedInvertedTurn() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::delayedInvertedTurn;
     }
 
-    /// Precondition: isDelayedInvertedTurn().
+    /// The default value of its type when the choice has another alternative.
     const HorizontalTurn &asDelayedInvertedTurn() const noexcept
     {
-        assert(isDelayedInvertedTurn());
-        return *std::get_if<4>(&m_value);
+        return packGet<HorizontalTurn>(4);
     }
 
     bool isVerticalTurn() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::verticalTurn;
     }
 
-    /// Precondition: isVerticalTurn().
+    /// The default value of its type when the choice has another alternative.
     const EmptyTrillSound &asVerticalTurn() const noexcept
     {
-        assert(isVerticalTurn());
-        return *std::get_if<5>(&m_value);
+        return packGet<EmptyTrillSound>(5);
     }
 
     bool isInvertedVerticalTurn() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::invertedVerticalTurn;
     }
 
-    /// Precondition: isInvertedVerticalTurn().
+    /// The default value of its type when the choice has another alternative.
     const EmptyTrillSound &asInvertedVerticalTurn() const noexcept
     {
-        assert(isInvertedVerticalTurn());
-        return *std::get_if<6>(&m_value);
+        return packGet<EmptyTrillSound>(6);
     }
 
     bool isShake() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::shake;
     }
 
-    /// Precondition: isShake().
+    /// The default value of its type when the choice has another alternative.
     const EmptyTrillSound &asShake() const noexcept
     {
-        assert(isShake());
-        return *std::get_if<7>(&m_value);
+        return packGet<EmptyTrillSound>(7);
     }
 
     bool isWavyLine() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::wavyLine;
     }
 
-    /// Precondition: isWavyLine().
+    /// The default value of its type when the choice has another alternative.
     const WavyLine &asWavyLine() const noexcept
     {
-        assert(isWavyLine());
-        return *std::get_if<8>(&m_value);
+        return packGet<WavyLine>(8);
     }
 
     bool isMordent() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::mordent;
     }
 
-    /// Precondition: isMordent().
+    /// The default value of its type when the choice has another alternative.
     const Mordent &asMordent() const noexcept
     {
-        assert(isMordent());
-        return *std::get_if<9>(&m_value);
+        return packGet<Mordent>(9);
     }
 
     bool isInvertedMordent() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::invertedMordent;
     }
 
-    /// Precondition: isInvertedMordent().
+    /// The default value of its type when the choice has another alternative.
     const Mordent &asInvertedMordent() const noexcept
     {
-        assert(isInvertedMordent());
-        return *std::get_if<10>(&m_value);
+        return packGet<Mordent>(10);
     }
 
     bool isSchleifer() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::schleifer;
     }
 
-    /// Precondition: isSchleifer().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asSchleifer() const noexcept
     {
-        assert(isSchleifer());
-        return *std::get_if<11>(&m_value);
+        return packGet<EmptyPlacement>(11);
     }
 
     bool isTremolo() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::tremolo;
     }
 
-    /// Precondition: isTremolo().
+    /// The default value of its type when the choice has another alternative.
     const Tremolo &asTremolo() const noexcept
     {
-        assert(isTremolo());
-        return *std::get_if<12>(&m_value);
+        return packGet<Tremolo>(12);
     }
 
     bool isHaydn() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::haydn;
     }
 
-    /// Precondition: isHaydn().
+    /// The default value of its type when the choice has another alternative.
     const EmptyTrillSound &asHaydn() const noexcept
     {
-        assert(isHaydn());
-        return *std::get_if<13>(&m_value);
+        return packGet<EmptyTrillSound>(13);
     }
 
     bool isOtherOrnament() const noexcept
     {
-        return m_value.index() == 14;
+        return kind() == Kind::otherOrnament;
     }
 
-    /// Precondition: isOtherOrnament().
+    /// The default value of its type when the choice has another alternative.
     const OtherPlacementText &asOtherOrnament() const noexcept
     {
-        assert(isOtherOrnament());
-        return *std::get_if<14>(&m_value);
+        return packGet<OtherPlacementText>(14);
     }
-
-    bool operator==(const OrnamentsGroupChoice &other) const = default;
 
   private:
-    using Storage = std::variant<EmptyTrillSound, HorizontalTurn, HorizontalTurn, HorizontalTurn, HorizontalTurn,
-                                 EmptyTrillSound, EmptyTrillSound, EmptyTrillSound, WavyLine, Mordent, Mordent,
-                                 EmptyPlacement, Tremolo, EmptyTrillSound, OtherPlacementText>;
-
-    explicit OrnamentsGroupChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    OrnamentsGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

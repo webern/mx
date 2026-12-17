@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Fifths.h"
 #include "mx/core/generated/NumeralMode.h"
 #include "mx/core/generated/YesNo.h"
@@ -20,13 +20,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNumeralKeyLayout;
+
 /// The numeral-key type is used when the key for the numeral is different than the key specified by
 /// the key signature. The numeral-fifths element specifies the key in the same way as the fifths
 /// element. The numeral-mode element specifies the mode similar to the mode element, but with a
 /// restricted set of values
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class NumeralKey final
+class NumeralKey final : public Packed<kNumeralKeyLayout>
 {
   public:
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
@@ -35,12 +37,6 @@ class NumeralKey final
     void setNumeralFifths(Fifths value);
     const NumeralMode &numeralMode() const noexcept;
     void setNumeralMode(NumeralMode value);
-    bool operator==(const NumeralKey &other) const = default;
-
-  private:
-    std::optional<YesNo> m_printObject;
-    Fifths m_numeralFifths{};
-    NumeralMode m_numeralMode{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

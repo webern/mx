@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EffectBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kEffectFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<EffectValue>(),
+};
+constinit const PackLayout kEffectLayout = packLayout(kEffectFields, packHint("Effect"));
+
 OptRef<SmuflPictogramGlyphName> Effect::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kEffectLayout, EffectBit::smufl);
 }
 
 void Effect::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kEffectLayout, EffectBit::smufl, std::move(value));
 }
 
 const EffectValue &Effect::value() const noexcept
 {
-    return m_value;
+    return packRequired<EffectValue>(handle(), kEffectLayout, EffectBit::value);
 }
 
 void Effect::setValue(EffectValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<EffectValue>(handle(), kEffectLayout, EffectBit::value, std::move(value));
 }
 
 Effect parseEffect(Cursor &in, const ParseContext &context)

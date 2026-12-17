@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TransposeGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        diatonic,
+        chromatic,
+        octaveChange,
+        double_,
+    };
+};
+
+constexpr PackField kTransposeGroupFields[] = {
+    packValue<int>(),
+    packRequiredValue<Semitones>(),
+    packValue<int>(),
+    packValue<Double>(),
+};
+constinit const PackLayout kTransposeGroupLayout = packLayout(kTransposeGroupFields, packHint("TransposeGroup"));
+
 OptRef<int> TransposeGroup::diatonic() const noexcept
 {
-    return OptRef<int>::of(m_diatonic);
+    return packOptional<int>(handle(), kTransposeGroupLayout, TransposeGroupBit::diatonic);
 }
 
 void TransposeGroup::setDiatonic(std::optional<int> value)
 {
-    m_diatonic = std::move(value);
+    packSetOptional(handle(), kTransposeGroupLayout, TransposeGroupBit::diatonic, std::move(value));
 }
 
 const Semitones &TransposeGroup::chromatic() const noexcept
 {
-    return m_chromatic;
+    return packRequired<Semitones>(handle(), kTransposeGroupLayout, TransposeGroupBit::chromatic);
 }
 
 void TransposeGroup::setChromatic(Semitones value)
 {
-    m_chromatic = std::move(value);
+    packSetRequired<Semitones>(handle(), kTransposeGroupLayout, TransposeGroupBit::chromatic, std::move(value));
 }
 
 OptRef<int> TransposeGroup::octaveChange() const noexcept
 {
-    return OptRef<int>::of(m_octaveChange);
+    return packOptional<int>(handle(), kTransposeGroupLayout, TransposeGroupBit::octaveChange);
 }
 
 void TransposeGroup::setOctaveChange(std::optional<int> value)
 {
-    m_octaveChange = std::move(value);
+    packSetOptional(handle(), kTransposeGroupLayout, TransposeGroupBit::octaveChange, std::move(value));
 }
 
 OptRef<Double> TransposeGroup::double_() const noexcept
 {
-    return OptRef<Double>::of(m_double_);
+    return packOptional<Double>(handle(), kTransposeGroupLayout, TransposeGroupBit::double_);
 }
 
 void TransposeGroup::setDouble(std::optional<Double> value)
 {
-    m_double_ = std::move(value);
+    packSetOptional(handle(), kTransposeGroupLayout, TransposeGroupBit::double_, std::move(value));
 }
 
 TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)

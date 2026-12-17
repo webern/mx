@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KeyAccidentalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kKeyAccidentalFields[] = {
+    packValue<SmuflAccidentalGlyphName>(),
+    packRequiredValue<AccidentalValue>(),
+};
+constinit const PackLayout kKeyAccidentalLayout = packLayout(kKeyAccidentalFields, packHint("KeyAccidental"));
+
 OptRef<SmuflAccidentalGlyphName> KeyAccidental::smufl() const noexcept
 {
-    return OptRef<SmuflAccidentalGlyphName>::of(m_smufl);
+    return packOptional<SmuflAccidentalGlyphName>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::smufl);
 }
 
 void KeyAccidental::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kKeyAccidentalLayout, KeyAccidentalBit::smufl, std::move(value));
 }
 
 const AccidentalValue &KeyAccidental::value() const noexcept
 {
-    return m_value;
+    return packRequired<AccidentalValue>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::value);
 }
 
 void KeyAccidental::setValue(AccidentalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<AccidentalValue>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::value, std::move(value));
 }
 
 KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)

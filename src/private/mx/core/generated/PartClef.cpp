@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartClefBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        clef,
+    };
+};
+
+constexpr PackField kPartClefFields[] = {
+    packRequiredValue<ClefGroup>(),
+};
+constinit const PackLayout kPartClefLayout = packLayout(kPartClefFields, packHint("PartClef"));
+
 const ClefGroup &PartClef::clef() const noexcept
 {
-    return m_clef;
+    return packRequired<ClefGroup>(handle(), kPartClefLayout, PartClefBit::clef);
 }
 
 void PartClef::setClef(ClefGroup value)
 {
-    m_clef = std::move(value);
+    packSetRequired<ClefGroup>(handle(), kPartClefLayout, PartClefBit::clef, std::move(value));
 }
 
 PartClef parsePartClef(Cursor &in, const ParseContext &context)

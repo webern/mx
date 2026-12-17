@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of GroupSymbol, numbered in schema order.
-enum class GroupSymbolAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GroupSymbolBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsGroupSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<GroupSymbolAttr>(bit))
-    {
-    case GroupSymbolAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupSymbolAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupSymbolAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupSymbolAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupSymbolAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kGroupSymbolFields[] = {
+    packValue<Tenths>(), packValue<Tenths>(), packValue<Tenths>(),
+    packValue<Tenths>(), packValue<Color>(),  packRequiredValue<GroupSymbolValue>(),
+};
+constinit const PackLayout kGroupSymbolLayout = packLayout(kGroupSymbolFields, packHint("GroupSymbol"));
 
 OptRef<Tenths> GroupSymbol::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupSymbolAttr::defaultX);
+    return packOptional<Tenths>(handle(), kGroupSymbolLayout, GroupSymbolBit::defaultX);
 }
 
 void GroupSymbol::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupSymbolAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kGroupSymbolLayout, GroupSymbolBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> GroupSymbol::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupSymbolAttr::defaultY);
+    return packOptional<Tenths>(handle(), kGroupSymbolLayout, GroupSymbolBit::defaultY);
 }
 
 void GroupSymbol::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupSymbolAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kGroupSymbolLayout, GroupSymbolBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> GroupSymbol::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupSymbolAttr::relativeX);
+    return packOptional<Tenths>(handle(), kGroupSymbolLayout, GroupSymbolBit::relativeX);
 }
 
 void GroupSymbol::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupSymbolAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kGroupSymbolLayout, GroupSymbolBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> GroupSymbol::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupSymbolAttr::relativeY);
+    return packOptional<Tenths>(handle(), kGroupSymbolLayout, GroupSymbolBit::relativeY);
 }
 
 void GroupSymbol::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupSymbolAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kGroupSymbolLayout, GroupSymbolBit::relativeY, std::move(value));
 }
 
 OptRef<Color> GroupSymbol::color() const noexcept
 {
-    return m_attributes.get<Color>(GroupSymbolAttr::color);
+    return packOptional<Color>(handle(), kGroupSymbolLayout, GroupSymbolBit::color);
 }
 
 void GroupSymbol::setColor(std::optional<Color> value)
 {
-    m_attributes.set(GroupSymbolAttr::color, std::move(value));
+    packSetOptional(handle(), kGroupSymbolLayout, GroupSymbolBit::color, std::move(value));
 }
 
 const GroupSymbolValue &GroupSymbol::value() const noexcept
 {
-    return m_value;
+    return packRequired<GroupSymbolValue>(handle(), kGroupSymbolLayout, GroupSymbolBit::value);
 }
 
 void GroupSymbol::setValue(GroupSymbolValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GroupSymbolValue>(handle(), kGroupSymbolLayout, GroupSymbolBit::value, std::move(value));
 }
 
 GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context)

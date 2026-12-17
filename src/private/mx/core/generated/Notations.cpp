@@ -7,55 +7,78 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NotationsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        id,
+        editorial,
+        choice,
+    };
+};
+
+constexpr PackField kNotationsFields[] = {
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<EditorialGroup>(),
+    packList<NotationsChoice>(),
+};
+constinit const PackLayout kNotationsLayout = packLayout(kNotationsFields, packHint("Notations"));
+
 OptRef<YesNo> Notations::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNotationsLayout, NotationsBit::printObject);
 }
 
 void Notations::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNotationsLayout, NotationsBit::printObject, std::move(value));
 }
 
 OptRef<Token> Notations::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kNotationsLayout, NotationsBit::id);
 }
 
 void Notations::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kNotationsLayout, NotationsBit::id, std::move(value));
 }
 
 const EditorialGroup &Notations::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kNotationsLayout, NotationsBit::editorial);
 }
 
 void Notations::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kNotationsLayout, NotationsBit::editorial, std::move(value));
 }
 
 std::span<const NotationsChoice> Notations::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<NotationsChoice>(handle(), kNotationsLayout, NotationsBit::choice);
 }
 
 void Notations::addChoice(NotationsChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<NotationsChoice>(handle(), kNotationsLayout, NotationsBit::choice, std::move(value));
 }
 
 void Notations::setChoice(std::vector<NotationsChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kNotationsLayout, NotationsBit::choice, std::move(value));
 }
 
 Notations parseNotations(Cursor &in, const ParseContext &context)

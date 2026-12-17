@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -11,7 +11,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/NoteTypeValue.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,12 +21,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TupletTypeAttr : std::uint32_t;
-bool attributeOpsTupletType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTupletTypeLayout;
 
 /// The tuplet-type type indicates the graphical note type of the notes for this portion of the
 /// tuplet.
-class TupletType final
+class TupletType final : public Packed<kTupletTypeLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -42,11 +40,6 @@ class TupletType final
     void setColor(std::optional<Color> value);
     const NoteTypeValue &value() const noexcept;
     void setValue(NoteTypeValue value);
-    bool operator==(const TupletType &other) const = default;
-
-  private:
-    AttributeSet<TupletTypeAttr, &attributeOpsTupletType> m_attributes;
-    NoteTypeValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

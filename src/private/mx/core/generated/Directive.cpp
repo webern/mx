@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Directive, numbered in schema order.
-enum class DirectiveAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DirectiveBit
 {
-    xmlLang,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        xmlLang,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsDirective(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DirectiveAttr>(bit))
-    {
-    case DirectiveAttr::xmlLang:
-        return attributeSlotOp<Language>(op, to, from);
-    case DirectiveAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DirectiveAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DirectiveAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DirectiveAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DirectiveAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case DirectiveAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case DirectiveAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case DirectiveAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case DirectiveAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kDirectiveFields[] = {
+    packValue<Language>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kDirectiveLayout = packLayout(kDirectiveFields, packHint("Directive"));
 
 OptRef<Language> Directive::xmlLang() const noexcept
 {
-    return m_attributes.get<Language>(DirectiveAttr::xmlLang);
+    return packOptional<Language>(handle(), kDirectiveLayout, DirectiveBit::xmlLang);
 }
 
 void Directive::setXMLLang(std::optional<Language> value)
 {
-    m_attributes.set(DirectiveAttr::xmlLang, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::xmlLang, std::move(value));
 }
 
 OptRef<Tenths> Directive::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(DirectiveAttr::defaultX);
+    return packOptional<Tenths>(handle(), kDirectiveLayout, DirectiveBit::defaultX);
 }
 
 void Directive::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(DirectiveAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Directive::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(DirectiveAttr::defaultY);
+    return packOptional<Tenths>(handle(), kDirectiveLayout, DirectiveBit::defaultY);
 }
 
 void Directive::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(DirectiveAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Directive::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(DirectiveAttr::relativeX);
+    return packOptional<Tenths>(handle(), kDirectiveLayout, DirectiveBit::relativeX);
 }
 
 void Directive::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(DirectiveAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Directive::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(DirectiveAttr::relativeY);
+    return packOptional<Tenths>(handle(), kDirectiveLayout, DirectiveBit::relativeY);
 }
 
 void Directive::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(DirectiveAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Directive::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(DirectiveAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kDirectiveLayout, DirectiveBit::fontFamily);
 }
 
 void Directive::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(DirectiveAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Directive::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(DirectiveAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kDirectiveLayout, DirectiveBit::fontStyle);
 }
 
 void Directive::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(DirectiveAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Directive::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(DirectiveAttr::fontSize);
+    return packOptional<FontSize>(handle(), kDirectiveLayout, DirectiveBit::fontSize);
 }
 
 void Directive::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(DirectiveAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Directive::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(DirectiveAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kDirectiveLayout, DirectiveBit::fontWeight);
 }
 
 void Directive::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(DirectiveAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Directive::color() const noexcept
 {
-    return m_attributes.get<Color>(DirectiveAttr::color);
+    return packOptional<Color>(handle(), kDirectiveLayout, DirectiveBit::color);
 }
 
 void Directive::setColor(std::optional<Color> value)
 {
-    m_attributes.set(DirectiveAttr::color, std::move(value));
+    packSetOptional(handle(), kDirectiveLayout, DirectiveBit::color, std::move(value));
 }
 
 std::string_view Directive::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kDirectiveLayout, DirectiveBit::value);
 }
 
 void Directive::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kDirectiveLayout, DirectiveBit::value, std::move(value));
 }
 
 Directive parseDirective(Cursor &in, const ParseContext &context)

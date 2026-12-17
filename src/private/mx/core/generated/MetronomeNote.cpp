@@ -7,70 +7,92 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeNoteBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        metronomeType,
+        metronomeTied,
+        metronomeTuplet,
+        metronomeDot,
+        metronomeBeam,
+    };
+};
+
+constexpr PackField kMetronomeNoteFields[] = {
+    packRequiredValue<NoteTypeValue>(), packValue<MetronomeTied>(), packValue<MetronomeTuplet>(), packList<Empty>(),
+    packList<MetronomeBeam>(),
+};
+constinit const PackLayout kMetronomeNoteLayout = packLayout(kMetronomeNoteFields, packHint("MetronomeNote"));
+
 const NoteTypeValue &MetronomeNote::metronomeType() const noexcept
 {
-    return m_metronomeType;
+    return packRequired<NoteTypeValue>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeType);
 }
 
 void MetronomeNote::setMetronomeType(NoteTypeValue value)
 {
-    m_metronomeType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeType, std::move(value));
 }
 
 std::span<const Empty> MetronomeNote::metronomeDot() const noexcept
 {
-    return m_metronomeDot;
+    return packSpan<Empty>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot);
 }
 
 void MetronomeNote::addMetronomeDot(Empty value)
 {
-    m_metronomeDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot, std::move(value));
 }
 
 void MetronomeNote::setMetronomeDot(std::vector<Empty> value)
 {
-    m_metronomeDot = std::move(value);
+    packSetList(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot, std::move(value));
 }
 
 std::span<const MetronomeBeam> MetronomeNote::metronomeBeam() const noexcept
 {
-    return m_metronomeBeam;
+    return packSpan<MetronomeBeam>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam);
 }
 
 void MetronomeNote::addMetronomeBeam(MetronomeBeam value)
 {
-    m_metronomeBeam.push_back(std::move(value));
+    packAdd<MetronomeBeam>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam, std::move(value));
 }
 
 void MetronomeNote::setMetronomeBeam(std::vector<MetronomeBeam> value)
 {
-    m_metronomeBeam = std::move(value);
+    packSetList(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam, std::move(value));
 }
 
 OptRef<MetronomeTied> MetronomeNote::metronomeTied() const noexcept
 {
-    return OptRef<MetronomeTied>::of(m_metronomeTied);
+    return packOptional<MetronomeTied>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTied);
 }
 
 void MetronomeNote::setMetronomeTied(std::optional<MetronomeTied> value)
 {
-    m_metronomeTied = std::move(value);
+    packSetOptional(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTied, std::move(value));
 }
 
 OptRef<MetronomeTuplet> MetronomeNote::metronomeTuplet() const noexcept
 {
-    return OptRef<MetronomeTuplet>::of(m_metronomeTuplet);
+    return packOptional<MetronomeTuplet>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTuplet);
 }
 
 void MetronomeNote::setMetronomeTuplet(std::optional<MetronomeTuplet> value)
 {
-    m_metronomeTuplet = std::move(value);
+    packSetOptional(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTuplet, std::move(value));
 }
 
 MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)

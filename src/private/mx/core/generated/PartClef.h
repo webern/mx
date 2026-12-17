@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ClefGroup.h"
 
 #include <optional>
@@ -18,19 +18,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartClefLayout;
+
 /// The child elements of the part-clef type have the same meaning as for the clef type. However that
 /// meaning applies to a transposed part created from the existing score file.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartClef final
+class PartClef final : public Packed<kPartClefLayout>
 {
   public:
     const ClefGroup &clef() const noexcept;
     void setClef(ClefGroup value);
-    bool operator==(const PartClef &other) const = default;
-
-  private:
-    ClefGroup m_clef{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

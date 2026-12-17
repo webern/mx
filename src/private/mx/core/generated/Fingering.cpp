@@ -7,189 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Fingering, numbered in schema order.
-enum class FingeringAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FingeringBit
 {
-    substitution,
-    alternate,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        substitution,
+        alternate,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsFingering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FingeringAttr>(bit))
-    {
-    case FingeringAttr::substitution:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FingeringAttr::alternate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FingeringAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FingeringAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FingeringAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FingeringAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FingeringAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case FingeringAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case FingeringAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case FingeringAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case FingeringAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case FingeringAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kFingeringFields[] = {
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kFingeringLayout = packLayout(kFingeringFields, packHint("Fingering"));
 
 OptRef<YesNo> Fingering::substitution() const noexcept
 {
-    return m_attributes.get<YesNo>(FingeringAttr::substitution);
+    return packOptional<YesNo>(handle(), kFingeringLayout, FingeringBit::substitution);
 }
 
 void Fingering::setSubstitution(std::optional<YesNo> value)
 {
-    m_attributes.set(FingeringAttr::substitution, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::substitution, std::move(value));
 }
 
 OptRef<YesNo> Fingering::alternate() const noexcept
 {
-    return m_attributes.get<YesNo>(FingeringAttr::alternate);
+    return packOptional<YesNo>(handle(), kFingeringLayout, FingeringBit::alternate);
 }
 
 void Fingering::setAlternate(std::optional<YesNo> value)
 {
-    m_attributes.set(FingeringAttr::alternate, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::alternate, std::move(value));
 }
 
 OptRef<Tenths> Fingering::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(FingeringAttr::defaultX);
+    return packOptional<Tenths>(handle(), kFingeringLayout, FingeringBit::defaultX);
 }
 
 void Fingering::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(FingeringAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Fingering::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(FingeringAttr::defaultY);
+    return packOptional<Tenths>(handle(), kFingeringLayout, FingeringBit::defaultY);
 }
 
 void Fingering::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(FingeringAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Fingering::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(FingeringAttr::relativeX);
+    return packOptional<Tenths>(handle(), kFingeringLayout, FingeringBit::relativeX);
 }
 
 void Fingering::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(FingeringAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Fingering::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(FingeringAttr::relativeY);
+    return packOptional<Tenths>(handle(), kFingeringLayout, FingeringBit::relativeY);
 }
 
 void Fingering::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(FingeringAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Fingering::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(FingeringAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kFingeringLayout, FingeringBit::fontFamily);
 }
 
 void Fingering::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(FingeringAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Fingering::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(FingeringAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kFingeringLayout, FingeringBit::fontStyle);
 }
 
 void Fingering::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(FingeringAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Fingering::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(FingeringAttr::fontSize);
+    return packOptional<FontSize>(handle(), kFingeringLayout, FingeringBit::fontSize);
 }
 
 void Fingering::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(FingeringAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Fingering::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(FingeringAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kFingeringLayout, FingeringBit::fontWeight);
 }
 
 void Fingering::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(FingeringAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Fingering::color() const noexcept
 {
-    return m_attributes.get<Color>(FingeringAttr::color);
+    return packOptional<Color>(handle(), kFingeringLayout, FingeringBit::color);
 }
 
 void Fingering::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FingeringAttr::color, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Fingering::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(FingeringAttr::placement);
+    return packOptional<AboveBelow>(handle(), kFingeringLayout, FingeringBit::placement);
 }
 
 void Fingering::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(FingeringAttr::placement, std::move(value));
+    packSetOptional(handle(), kFingeringLayout, FingeringBit::placement, std::move(value));
 }
 
 std::string_view Fingering::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kFingeringLayout, FingeringBit::value);
 }
 
 void Fingering::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kFingeringLayout, FingeringBit::value, std::move(value));
 }
 
 Fingering parseFingering(Cursor &in, const ParseContext &context)

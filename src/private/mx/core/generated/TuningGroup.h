@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -20,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTuningGroupLayout;
+
 /// The tuning group contains the sequence of elements common to the staff-tuning and accord
 /// elements.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TuningGroup final
+class TuningGroup final : public Packed<kTuningGroupLayout>
 {
   public:
     const Step &tuningStep() const noexcept;
@@ -33,12 +35,6 @@ class TuningGroup final
     void setTuningAlter(std::optional<Semitones> value);
     const Octave &tuningOctave() const noexcept;
     void setTuningOctave(Octave value);
-    bool operator==(const TuningGroup &other) const = default;
-
-  private:
-    Step m_tuningStep{};
-    std::optional<Semitones> m_tuningAlter;
-    Octave m_tuningOctave{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

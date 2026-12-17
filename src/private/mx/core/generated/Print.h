@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LayoutGroup.h"
 #include "mx/core/generated/MeasureLayout.h"
@@ -16,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,8 +27,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PrintAttr : std::uint32_t;
-bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPrintLayout;
 
 /// The print type contains general printing parameters, including layout elements. The
 /// part-name-display and part-abbreviation-display elements may also be used here to change how a
@@ -40,7 +37,7 @@ bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// the default values from the layout determined by the defaults element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Print final
+class Print final : public Packed<kPrintLayout>
 {
   public:
     OptRef<Tenths> staffSpacing() const noexcept MX_LIFETIMEBOUND;
@@ -65,15 +62,6 @@ class Print final
     void setPartNameDisplay(std::optional<NameDisplay> value);
     OptRef<NameDisplay> partAbbreviationDisplay() const noexcept MX_LIFETIMEBOUND;
     void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
-    bool operator==(const Print &other) const = default;
-
-  private:
-    AttributeSet<PrintAttr, &attributeOpsPrint> m_attributes;
-    LayoutGroup m_layout{};
-    std::optional<MeasureLayout> m_measureLayout;
-    BoxedOptional<MeasureNumbering> m_measureNumbering;
-    BoxedOptional<NameDisplay> m_partNameDisplay;
-    BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

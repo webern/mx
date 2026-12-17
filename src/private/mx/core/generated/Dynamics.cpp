@@ -7,259 +7,233 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Dynamics, numbered in schema order.
-enum class DynamicsAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DynamicsBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    placement,
-    underline,
-    overline,
-    lineThrough,
-    enclosure,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        placement,
+        underline,
+        overline,
+        lineThrough,
+        enclosure,
+        id,
+        choice,
+    };
 };
 
-bool attributeOpsDynamics(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DynamicsAttr>(bit))
-    {
-    case DynamicsAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DynamicsAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DynamicsAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DynamicsAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DynamicsAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case DynamicsAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case DynamicsAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case DynamicsAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case DynamicsAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case DynamicsAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case DynamicsAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case DynamicsAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case DynamicsAttr::underline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case DynamicsAttr::overline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case DynamicsAttr::lineThrough:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case DynamicsAttr::enclosure:
-        return attributeSlotOp<EnclosureShape>(op, to, from);
-    case DynamicsAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kDynamicsFields[] = {
+    packValue<Tenths>(),        packValue<Tenths>(),          packValue<Tenths>(),        packValue<Tenths>(),
+    packValue<FontFamily>(),    packValue<FontStyle>(),       packValue<FontSize>(),      packValue<FontWeight>(),
+    packValue<Color>(),         packValue<LeftCenterRight>(), packValue<Valign>(),        packValue<AboveBelow>(),
+    packValue<NumberOfLines>(), packValue<NumberOfLines>(),   packValue<NumberOfLines>(), packValue<EnclosureShape>(),
+    packValue<Token>(),         packList<DynamicsChoice>(),
+};
+constinit const PackLayout kDynamicsLayout = packLayout(kDynamicsFields, packHint("Dynamics"));
 
 OptRef<Tenths> Dynamics::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(DynamicsAttr::defaultX);
+    return packOptional<Tenths>(handle(), kDynamicsLayout, DynamicsBit::defaultX);
 }
 
 void Dynamics::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(DynamicsAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Dynamics::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(DynamicsAttr::defaultY);
+    return packOptional<Tenths>(handle(), kDynamicsLayout, DynamicsBit::defaultY);
 }
 
 void Dynamics::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(DynamicsAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Dynamics::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(DynamicsAttr::relativeX);
+    return packOptional<Tenths>(handle(), kDynamicsLayout, DynamicsBit::relativeX);
 }
 
 void Dynamics::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(DynamicsAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Dynamics::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(DynamicsAttr::relativeY);
+    return packOptional<Tenths>(handle(), kDynamicsLayout, DynamicsBit::relativeY);
 }
 
 void Dynamics::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(DynamicsAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Dynamics::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(DynamicsAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kDynamicsLayout, DynamicsBit::fontFamily);
 }
 
 void Dynamics::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(DynamicsAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Dynamics::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(DynamicsAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kDynamicsLayout, DynamicsBit::fontStyle);
 }
 
 void Dynamics::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(DynamicsAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Dynamics::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(DynamicsAttr::fontSize);
+    return packOptional<FontSize>(handle(), kDynamicsLayout, DynamicsBit::fontSize);
 }
 
 void Dynamics::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(DynamicsAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Dynamics::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(DynamicsAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kDynamicsLayout, DynamicsBit::fontWeight);
 }
 
 void Dynamics::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(DynamicsAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Dynamics::color() const noexcept
 {
-    return m_attributes.get<Color>(DynamicsAttr::color);
+    return packOptional<Color>(handle(), kDynamicsLayout, DynamicsBit::color);
 }
 
 void Dynamics::setColor(std::optional<Color> value)
 {
-    m_attributes.set(DynamicsAttr::color, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Dynamics::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(DynamicsAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kDynamicsLayout, DynamicsBit::halign);
 }
 
 void Dynamics::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(DynamicsAttr::halign, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::halign, std::move(value));
 }
 
 OptRef<Valign> Dynamics::valign() const noexcept
 {
-    return m_attributes.get<Valign>(DynamicsAttr::valign);
+    return packOptional<Valign>(handle(), kDynamicsLayout, DynamicsBit::valign);
 }
 
 void Dynamics::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(DynamicsAttr::valign, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::valign, std::move(value));
 }
 
 OptRef<AboveBelow> Dynamics::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(DynamicsAttr::placement);
+    return packOptional<AboveBelow>(handle(), kDynamicsLayout, DynamicsBit::placement);
 }
 
 void Dynamics::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(DynamicsAttr::placement, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::placement, std::move(value));
 }
 
 OptRef<NumberOfLines> Dynamics::underline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(DynamicsAttr::underline);
+    return packOptional<NumberOfLines>(handle(), kDynamicsLayout, DynamicsBit::underline);
 }
 
 void Dynamics::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(DynamicsAttr::underline, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::underline, std::move(value));
 }
 
 OptRef<NumberOfLines> Dynamics::overline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(DynamicsAttr::overline);
+    return packOptional<NumberOfLines>(handle(), kDynamicsLayout, DynamicsBit::overline);
 }
 
 void Dynamics::setOverline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(DynamicsAttr::overline, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::overline, std::move(value));
 }
 
 OptRef<NumberOfLines> Dynamics::lineThrough() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(DynamicsAttr::lineThrough);
+    return packOptional<NumberOfLines>(handle(), kDynamicsLayout, DynamicsBit::lineThrough);
 }
 
 void Dynamics::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(DynamicsAttr::lineThrough, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::lineThrough, std::move(value));
 }
 
 OptRef<EnclosureShape> Dynamics::enclosure() const noexcept
 {
-    return m_attributes.get<EnclosureShape>(DynamicsAttr::enclosure);
+    return packOptional<EnclosureShape>(handle(), kDynamicsLayout, DynamicsBit::enclosure);
 }
 
 void Dynamics::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_attributes.set(DynamicsAttr::enclosure, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::enclosure, std::move(value));
 }
 
 OptRef<Token> Dynamics::id() const noexcept
 {
-    return m_attributes.get<Token>(DynamicsAttr::id);
+    return packOptional<Token>(handle(), kDynamicsLayout, DynamicsBit::id);
 }
 
 void Dynamics::setID(std::optional<Token> value)
 {
-    m_attributes.set(DynamicsAttr::id, std::move(value));
+    packSetOptional(handle(), kDynamicsLayout, DynamicsBit::id, std::move(value));
 }
 
 std::span<const DynamicsChoice> Dynamics::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<DynamicsChoice>(handle(), kDynamicsLayout, DynamicsBit::choice);
 }
 
 void Dynamics::addChoice(DynamicsChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<DynamicsChoice>(handle(), kDynamicsLayout, DynamicsBit::choice, std::move(value));
 }
 
 void Dynamics::setChoice(std::vector<DynamicsChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kDynamicsLayout, DynamicsBit::choice, std::move(value));
 }
 
 Dynamics parseDynamics(Cursor &in, const ParseContext &context)

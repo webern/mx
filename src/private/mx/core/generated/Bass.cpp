@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BassBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        arrangement,
+        bassSeparator,
+        bassStep,
+        bassAlter,
+    };
+};
+
+constexpr PackField kBassFields[] = {
+    packValue<HarmonyArrangement>(),
+    packValue<StyleText>(),
+    packRequiredValue<BassStep>(),
+    packValue<HarmonyAlter>(),
+};
+constinit const PackLayout kBassLayout = packLayout(kBassFields, packHint("Bass"));
+
 OptRef<HarmonyArrangement> Bass::arrangement() const noexcept
 {
-    return OptRef<HarmonyArrangement>::of(m_arrangement);
+    return packOptional<HarmonyArrangement>(handle(), kBassLayout, BassBit::arrangement);
 }
 
 void Bass::setArrangement(std::optional<HarmonyArrangement> value)
 {
-    m_arrangement = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::arrangement, std::move(value));
 }
 
 OptRef<StyleText> Bass::bassSeparator() const noexcept
 {
-    return OptRef<StyleText>::of(m_bassSeparator);
+    return packOptional<StyleText>(handle(), kBassLayout, BassBit::bassSeparator);
 }
 
 void Bass::setBassSeparator(std::optional<StyleText> value)
 {
-    m_bassSeparator = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::bassSeparator, std::move(value));
 }
 
 const BassStep &Bass::bassStep() const noexcept
 {
-    return m_bassStep;
+    return packRequired<BassStep>(handle(), kBassLayout, BassBit::bassStep);
 }
 
 void Bass::setBassStep(BassStep value)
 {
-    m_bassStep = std::move(value);
+    packSetRequired<BassStep>(handle(), kBassLayout, BassBit::bassStep, std::move(value));
 }
 
 OptRef<HarmonyAlter> Bass::bassAlter() const noexcept
 {
-    return OptRef<HarmonyAlter>::of(m_bassAlter);
+    return packOptional<HarmonyAlter>(handle(), kBassLayout, BassBit::bassAlter);
 }
 
 void Bass::setBassAlter(std::optional<HarmonyAlter> value)
 {
-    m_bassAlter = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::bassAlter, std::move(value));
 }
 
 Bass parseBass(Cursor &in, const ParseContext &context)

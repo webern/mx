@@ -7,111 +7,109 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Elision, numbered in schema order.
-enum class ElisionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ElisionBit
 {
-    smufl,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsElision(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ElisionAttr>(bit))
-    {
-    case ElisionAttr::smufl:
-        return attributeSlotOp<SmuflLyricsGlyphName>(op, to, from);
-    case ElisionAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case ElisionAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case ElisionAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case ElisionAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case ElisionAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kElisionFields[] = {
+    packValue<SmuflLyricsGlyphName>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kElisionLayout = packLayout(kElisionFields, packHint("Elision"));
 
 OptRef<SmuflLyricsGlyphName> Elision::smufl() const noexcept
 {
-    return m_attributes.get<SmuflLyricsGlyphName>(ElisionAttr::smufl);
+    return packOptional<SmuflLyricsGlyphName>(handle(), kElisionLayout, ElisionBit::smufl);
 }
 
 void Elision::setSmufl(std::optional<SmuflLyricsGlyphName> value)
 {
-    m_attributes.set(ElisionAttr::smufl, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::smufl, std::move(value));
 }
 
 OptRef<FontFamily> Elision::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(ElisionAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kElisionLayout, ElisionBit::fontFamily);
 }
 
 void Elision::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(ElisionAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Elision::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(ElisionAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kElisionLayout, ElisionBit::fontStyle);
 }
 
 void Elision::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(ElisionAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Elision::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(ElisionAttr::fontSize);
+    return packOptional<FontSize>(handle(), kElisionLayout, ElisionBit::fontSize);
 }
 
 void Elision::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(ElisionAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Elision::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(ElisionAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kElisionLayout, ElisionBit::fontWeight);
 }
 
 void Elision::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(ElisionAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Elision::color() const noexcept
 {
-    return m_attributes.get<Color>(ElisionAttr::color);
+    return packOptional<Color>(handle(), kElisionLayout, ElisionBit::color);
 }
 
 void Elision::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ElisionAttr::color, std::move(value));
+    packSetOptional(handle(), kElisionLayout, ElisionBit::color, std::move(value));
 }
 
 std::string_view Elision::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kElisionLayout, ElisionBit::value);
 }
 
 void Elision::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kElisionLayout, ElisionBit::value, std::move(value));
 }
 
 Elision parseElision(Cursor &in, const ParseContext &context)

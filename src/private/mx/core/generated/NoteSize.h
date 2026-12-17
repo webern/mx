@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NonNegativeDecimal.h"
 #include "mx/core/generated/NoteSizeType.h"
 
@@ -16,24 +17,21 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNoteSizeLayout;
+
 /// The note-size type indicates the percentage of the regular note size to use for notes with a cue
 /// and large size as defined in the type element. The grace type is used for notes of cue size that
 /// that include a grace element. The cue type is used for all other notes with cue size, whether
 /// defined explicitly or implicitly via a cue element. The large type is used for notes of large
 /// size. The text content represent the numeric percentage. A value of 100 would be identical to the
 /// size of a regular note as defined by the music font.
-class NoteSize final
+class NoteSize final : public Packed<kNoteSizeLayout>
 {
   public:
     const NoteSizeType &type() const noexcept;
     void setType(NoteSizeType value);
     const NonNegativeDecimal &value() const noexcept;
     void setValue(NonNegativeDecimal value);
-    bool operator==(const NoteSize &other) const = default;
-
-  private:
-    NoteSizeType m_type{};
-    NonNegativeDecimal m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

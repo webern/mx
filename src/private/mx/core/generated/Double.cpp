@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DoubleBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        above,
+    };
+};
+
+constexpr PackField kDoubleFields[] = {
+    packValue<YesNo>(),
+};
+constinit const PackLayout kDoubleLayout = packLayout(kDoubleFields, packHint("Double"));
+
 OptRef<YesNo> Double::above() const noexcept
 {
-    return OptRef<YesNo>::of(m_above);
+    return packOptional<YesNo>(handle(), kDoubleLayout, DoubleBit::above);
 }
 
 void Double::setAbove(std::optional<YesNo> value)
 {
-    m_above = std::move(value);
+    packSetOptional(handle(), kDoubleLayout, DoubleBit::above, std::move(value));
 }
 
 Double parseDouble(Cursor &in, const ParseContext &context)

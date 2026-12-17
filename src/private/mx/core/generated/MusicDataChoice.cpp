@@ -13,79 +13,86 @@
 namespace mx::core
 {
 
-MusicDataChoice::MusicDataChoice()
-{
-    *this = MusicDataChoice::note(Note{});
-}
+// In the order of MusicDataChoice::Kind.
+constexpr PackAlternative kMusicDataChoiceAlternatives[] = {
+    packAlternative<Note>(),        packAlternative<Backup>(),     packAlternative<Forward>(),
+    packAlternative<Direction>(),   packAlternative<Attributes>(), packAlternative<Harmony>(),
+    packAlternative<FiguredBass>(), packAlternative<Print>(),      packAlternative<Sound>(),
+    packAlternative<Listening>(),   packAlternative<Barline>(),    packAlternative<Grouping>(),
+    packAlternative<Link>(),        packAlternative<Bookmark>(),
+};
+constinit const PackChoiceLayout kMusicDataChoiceLayout = packChoiceLayout(kMusicDataChoiceAlternatives, 0);
+
+MusicDataChoice::MusicDataChoice() = default;
 
 MusicDataChoice MusicDataChoice::note(Note value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return MusicDataChoice{Kind::note, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::backup(Backup value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return MusicDataChoice{Kind::backup, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::forward(Forward value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return MusicDataChoice{Kind::forward, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::direction(Direction value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return MusicDataChoice{Kind::direction, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::attributes(Attributes value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return MusicDataChoice{Kind::attributes, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::harmony(Harmony value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return MusicDataChoice{Kind::harmony, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::figuredBass(FiguredBass value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return MusicDataChoice{Kind::figuredBass, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::print(Print value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return MusicDataChoice{Kind::print, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::sound(Sound value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return MusicDataChoice{Kind::sound, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::listening(Listening value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return MusicDataChoice{Kind::listening, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::barline(Barline value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return MusicDataChoice{Kind::barline, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::grouping(Grouping value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return MusicDataChoice{Kind::grouping, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::link(Link value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return MusicDataChoice{Kind::link, std::move(value)};
 }
 
 MusicDataChoice MusicDataChoice::bookmark(Bookmark value)
 {
-    return MusicDataChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return MusicDataChoice{Kind::bookmark, std::move(value)};
 }
 
 MusicDataChoice parseMusicDataChoice(Cursor &in, const ParseContext &context)

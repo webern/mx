@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PercussionAttr : std::uint32_t;
-bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPercussionLayout;
 
 /// The percussion element is used to define percussion pictogram symbols. Definitions for these
 /// symbols can be found in Kurt Stone's "Music Notation in the Twentieth Century" on pages 206-212
@@ -40,7 +37,7 @@ bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 /// Stone's book was published.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Percussion final
+class Percussion final : public Packed<kPercussionLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -71,11 +68,6 @@ class Percussion final
     void setID(std::optional<Token> value);
     const PercussionChoice &choice() const noexcept;
     void setChoice(PercussionChoice value);
-    bool operator==(const Percussion &other) const = default;
-
-  private:
-    AttributeSet<PercussionAttr, &attributeOpsPercussion> m_attributes;
-    PercussionChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

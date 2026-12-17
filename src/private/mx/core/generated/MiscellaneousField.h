@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,10 +16,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMiscellaneousFieldLayout;
+
 /// If a program has other metadata not yet supported in the MusicXML format, each type of metadata
 /// can go in a miscellaneous-field element. The required name attribute indicates the type of
 /// metadata the element content represents.
-class MiscellaneousField final
+class MiscellaneousField final : public Packed<kMiscellaneousFieldLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -27,11 +30,6 @@ class MiscellaneousField final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const MiscellaneousField &other) const = default;
-
-  private:
-    CompactString m_name{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

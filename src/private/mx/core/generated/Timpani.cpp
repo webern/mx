@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimpaniBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+    };
+};
+
+constexpr PackField kTimpaniFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+};
+constinit const PackLayout kTimpaniLayout = packLayout(kTimpaniFields, packHint("Timpani"));
+
 OptRef<SmuflPictogramGlyphName> Timpani::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kTimpaniLayout, TimpaniBit::smufl);
 }
 
 void Timpani::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kTimpaniLayout, TimpaniBit::smufl, std::move(value));
 }
 
 Timpani parseTimpani(Cursor &in, const ParseContext &context)

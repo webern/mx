@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GroupBarlineBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        color,
+        value,
+    };
+};
+
+constexpr PackField kGroupBarlineFields[] = {
+    packValue<Color>(),
+    packRequiredValue<GroupBarlineValue>(),
+};
+constinit const PackLayout kGroupBarlineLayout = packLayout(kGroupBarlineFields, packHint("GroupBarline"));
+
 OptRef<Color> GroupBarline::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kGroupBarlineLayout, GroupBarlineBit::color);
 }
 
 void GroupBarline::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kGroupBarlineLayout, GroupBarlineBit::color, std::move(value));
 }
 
 const GroupBarlineValue &GroupBarline::value() const noexcept
 {
-    return m_value;
+    return packRequired<GroupBarlineValue>(handle(), kGroupBarlineLayout, GroupBarlineBit::value);
 }
 
 void GroupBarline::setValue(GroupBarlineValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GroupBarlineValue>(handle(), kGroupBarlineLayout, GroupBarlineBit::value, std::move(value));
 }
 
 GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)

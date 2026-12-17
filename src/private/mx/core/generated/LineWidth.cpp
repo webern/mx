@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LineWidthBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kLineWidthFields[] = {
+    packRequiredValue<LineWidthType>(),
+    packRequiredValue<Tenths>(),
+};
+constinit const PackLayout kLineWidthLayout = packLayout(kLineWidthFields, packHint("LineWidth"));
+
 const LineWidthType &LineWidth::type() const noexcept
 {
-    return m_type;
+    return packRequired<LineWidthType>(handle(), kLineWidthLayout, LineWidthBit::type);
 }
 
 void LineWidth::setType(LineWidthType value)
 {
-    m_type = std::move(value);
+    packSetRequired<LineWidthType>(handle(), kLineWidthLayout, LineWidthBit::type, std::move(value));
 }
 
 const Tenths &LineWidth::value() const noexcept
 {
-    return m_value;
+    return packRequired<Tenths>(handle(), kLineWidthLayout, LineWidthBit::value);
 }
 
 void LineWidth::setValue(Tenths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Tenths>(handle(), kLineWidthLayout, LineWidthBit::value, std::move(value));
 }
 
 LineWidth parseLineWidth(Cursor &in, const ParseContext &context)

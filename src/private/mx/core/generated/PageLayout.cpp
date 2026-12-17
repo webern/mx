@@ -7,40 +7,59 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PageLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        group,
+        pageMargins,
+    };
+};
+
+constexpr PackField kPageLayoutFields[] = {
+    packValue<PageLayoutGroup>(),
+    packList<PageMargins>(),
+};
+constinit const PackLayout kPageLayoutLayout = packLayout(kPageLayoutFields, packHint("PageLayout"));
+
 OptRef<PageLayoutGroup> PageLayout::group() const noexcept
 {
-    return OptRef<PageLayoutGroup>::of(m_group);
+    return packOptional<PageLayoutGroup>(handle(), kPageLayoutLayout, PageLayoutBit::group);
 }
 
 void PageLayout::setGroup(std::optional<PageLayoutGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kPageLayoutLayout, PageLayoutBit::group, std::move(value));
 }
 
 std::span<const PageMargins> PageLayout::pageMargins() const noexcept
 {
-    return m_pageMargins;
+    return packSpan<PageMargins>(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins);
 }
 
 Result<void> PageLayout::addPageMargins(PageMargins value)
 {
-    if (m_pageMargins.size() >= 2)
+    if (pageMargins().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 page-margins occurrences"};
     }
-    m_pageMargins.push_back(std::move(value));
+    packAdd<PageMargins>(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins, std::move(value));
     return {};
 }
 
 void PageLayout::clearPageMargins() noexcept
 {
-    m_pageMargins.clear();
+    packErase(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins);
 }
 
 PageLayout parsePageLayout(Cursor &in, const ParseContext &context)

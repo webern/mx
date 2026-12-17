@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,12 +26,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class CodaAttr : std::uint32_t;
-bool attributeOpsCoda(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kCodaLayout;
 
 /// The coda type is the visual indicator of a coda sign. The exact glyph can be specified with the
 /// smufl attribute. A sound element is also needed to guide playback applications reliably.
-class Coda final
+class Coda final : public Packed<kCodaLayout>
 {
   public:
     OptRef<SmuflCodaGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
@@ -61,10 +59,6 @@ class Coda final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Coda &other) const = default;
-
-  private:
-    AttributeSet<CodaAttr, &attributeOpsCoda> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

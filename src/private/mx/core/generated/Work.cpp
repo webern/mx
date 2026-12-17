@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct WorkBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        workNumber,
+        workTitle,
+        opus,
+    };
+};
+
+constexpr PackField kWorkFields[] = {
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Opus>(),
+};
+constinit const PackLayout kWorkLayout = packLayout(kWorkFields, packHint("Work"));
+
 OptRef<CompactString> Work::workNumber() const noexcept
 {
-    return OptRef<CompactString>::of(m_workNumber);
+    return packOptional<CompactString>(handle(), kWorkLayout, WorkBit::workNumber);
 }
 
 void Work::setWorkNumber(std::optional<CompactString> value)
 {
-    m_workNumber = std::move(value);
+    packSetOptional(handle(), kWorkLayout, WorkBit::workNumber, std::move(value));
 }
 
 OptRef<CompactString> Work::workTitle() const noexcept
 {
-    return OptRef<CompactString>::of(m_workTitle);
+    return packOptional<CompactString>(handle(), kWorkLayout, WorkBit::workTitle);
 }
 
 void Work::setWorkTitle(std::optional<CompactString> value)
 {
-    m_workTitle = std::move(value);
+    packSetOptional(handle(), kWorkLayout, WorkBit::workTitle, std::move(value));
 }
 
 OptRef<Opus> Work::opus() const noexcept
 {
-    return OptRef<Opus>::of(m_opus);
+    return packOptional<Opus>(handle(), kWorkLayout, WorkBit::opus);
 }
 
 void Work::setOpus(std::optional<Opus> value)
 {
-    m_opus = std::move(value);
+    packSetOptional(handle(), kWorkLayout, WorkBit::opus, std::move(value));
 }
 
 Work parseWork(Cursor &in, const ParseContext &context)

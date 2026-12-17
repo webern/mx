@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/SwingTypeValue.h"
 
@@ -19,10 +19,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSwingChoiceGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class SwingChoiceGroup final
+class SwingChoiceGroup final : public Packed<kSwingChoiceGroupLayout>
 {
   public:
     const PositiveInteger &first() const noexcept;
@@ -31,12 +33,6 @@ class SwingChoiceGroup final
     void setSecond(PositiveInteger value);
     OptRef<SwingTypeValue> swingType() const noexcept MX_LIFETIMEBOUND;
     void setSwingType(std::optional<SwingTypeValue> value);
-    bool operator==(const SwingChoiceGroup &other) const = default;
-
-  private:
-    PositiveInteger m_first{};
-    PositiveInteger m_second{};
-    std::optional<SwingTypeValue> m_swingType;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

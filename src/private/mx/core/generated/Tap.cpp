@@ -7,176 +7,160 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Tap, numbered in schema order.
-enum class TapAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TapBit
 {
-    hand,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        hand,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsTap(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TapAttr>(bit))
-    {
-    case TapAttr::hand:
-        return attributeSlotOp<TapHand>(op, to, from);
-    case TapAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TapAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TapAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TapAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TapAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TapAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TapAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TapAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TapAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case TapAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTapFields[] = {
+    packValue<TapHand>(),    packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),
+    packValue<Tenths>(),     packValue<FontFamily>(), packValue<FontStyle>(),  packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),      packValue<AboveBelow>(), packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kTapLayout = packLayout(kTapFields, packHint("Tap"));
 
 OptRef<TapHand> Tap::hand() const noexcept
 {
-    return m_attributes.get<TapHand>(TapAttr::hand);
+    return packOptional<TapHand>(handle(), kTapLayout, TapBit::hand);
 }
 
 void Tap::setHand(std::optional<TapHand> value)
 {
-    m_attributes.set(TapAttr::hand, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::hand, std::move(value));
 }
 
 OptRef<Tenths> Tap::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(TapAttr::defaultX);
+    return packOptional<Tenths>(handle(), kTapLayout, TapBit::defaultX);
 }
 
 void Tap::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(TapAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Tap::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(TapAttr::defaultY);
+    return packOptional<Tenths>(handle(), kTapLayout, TapBit::defaultY);
 }
 
 void Tap::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(TapAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Tap::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(TapAttr::relativeX);
+    return packOptional<Tenths>(handle(), kTapLayout, TapBit::relativeX);
 }
 
 void Tap::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(TapAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Tap::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(TapAttr::relativeY);
+    return packOptional<Tenths>(handle(), kTapLayout, TapBit::relativeY);
 }
 
 void Tap::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(TapAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Tap::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TapAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTapLayout, TapBit::fontFamily);
 }
 
 void Tap::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TapAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Tap::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TapAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTapLayout, TapBit::fontStyle);
 }
 
 void Tap::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TapAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Tap::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TapAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTapLayout, TapBit::fontSize);
 }
 
 void Tap::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TapAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Tap::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TapAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTapLayout, TapBit::fontWeight);
 }
 
 void Tap::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TapAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Tap::color() const noexcept
 {
-    return m_attributes.get<Color>(TapAttr::color);
+    return packOptional<Color>(handle(), kTapLayout, TapBit::color);
 }
 
 void Tap::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TapAttr::color, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Tap::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(TapAttr::placement);
+    return packOptional<AboveBelow>(handle(), kTapLayout, TapBit::placement);
 }
 
 void Tap::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(TapAttr::placement, std::move(value));
+    packSetOptional(handle(), kTapLayout, TapBit::placement, std::move(value));
 }
 
 std::string_view Tap::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kTapLayout, TapBit::value);
 }
 
 void Tap::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kTapLayout, TapBit::value, std::move(value));
 }
 
 Tap parseTap(Cursor &in, const ParseContext &context)

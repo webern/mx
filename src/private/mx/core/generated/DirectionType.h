@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/DirectionTypeChoice.h"
 
@@ -20,23 +20,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDirectionTypeLayout;
+
 /// Textual direction types may have more than 1 component due to multiple fonts. The dynamics
 /// element may also be used in the notations element. Attribute groups related to print suggestions
 /// apply to the individual direction-type, not to the overall direction.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class DirectionType final
+class DirectionType final : public Packed<kDirectionTypeLayout>
 {
   public:
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const DirectionTypeChoice &choice() const noexcept;
     void setChoice(DirectionTypeChoice value);
-    bool operator==(const DirectionType &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    DirectionTypeChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

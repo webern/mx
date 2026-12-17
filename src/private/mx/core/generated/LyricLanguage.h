@@ -6,6 +6,7 @@
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 
 #include <optional>
@@ -18,8 +19,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLyricLanguageLayout;
+
 /// The lyric-language type specifies the default language for a particular name and number of lyric.
-class LyricLanguage final
+class LyricLanguage final : public Packed<kLyricLanguageLayout>
 {
   public:
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
@@ -28,12 +31,6 @@ class LyricLanguage final
     void setName(std::optional<CompactString> value);
     const Language &xmlLang() const noexcept;
     void setXMLLang(Language value);
-    bool operator==(const LyricLanguage &other) const = default;
-
-  private:
-    std::optional<NameToken> m_number;
-    std::optional<CompactString> m_name;
-    Language m_xmlLang{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

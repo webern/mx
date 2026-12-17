@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-PartListChoice::PartListChoice()
-{
-    *this = PartListChoice::partGroup(PartGroup{});
-}
+// In the order of PartListChoice::Kind.
+constexpr PackAlternative kPartListChoiceAlternatives[] = {
+    packAlternative<PartGroup>(),
+    packAlternative<ScorePart>(),
+};
+constinit const PackChoiceLayout kPartListChoiceLayout = packChoiceLayout(kPartListChoiceAlternatives, 0);
+
+PartListChoice::PartListChoice() = default;
 
 PartListChoice PartListChoice::partGroup(PartGroup value)
 {
-    return PartListChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return PartListChoice{Kind::partGroup, std::move(value)};
 }
 
 PartListChoice PartListChoice::scorePart(ScorePart value)
 {
-    return PartListChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return PartListChoice{Kind::scorePart, std::move(value)};
 }
 
 PartListChoice parsePartListChoice(Cursor &in, const ParseContext &context)

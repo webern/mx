@@ -7,189 +7,172 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of StringMute, numbered in schema order.
-enum class StringMuteAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StringMuteBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsStringMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StringMuteAttr>(bit))
-    {
-    case StringMuteAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringMuteAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringMuteAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringMuteAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringMuteAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case StringMuteAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case StringMuteAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case StringMuteAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case StringMuteAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case StringMuteAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case StringMuteAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case StringMuteAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kStringMuteFields[] = {
+    packRequiredValue<OnOff>(), packValue<Tenths>(),     packValue<Tenths>(),          packValue<Tenths>(),
+    packValue<Tenths>(),        packValue<FontFamily>(), packValue<FontStyle>(),       packValue<FontSize>(),
+    packValue<FontWeight>(),    packValue<Color>(),      packValue<LeftCenterRight>(), packValue<Valign>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kStringMuteLayout = packLayout(kStringMuteFields, packHint("StringMute"));
 
 const OnOff &StringMute::type() const noexcept
 {
-    return m_type;
+    return packRequired<OnOff>(handle(), kStringMuteLayout, StringMuteBit::type);
 }
 
 void StringMute::setType(OnOff value)
 {
-    m_type = std::move(value);
+    packSetRequired<OnOff>(handle(), kStringMuteLayout, StringMuteBit::type, std::move(value));
 }
 
 OptRef<Tenths> StringMute::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringMuteAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStringMuteLayout, StringMuteBit::defaultX);
 }
 
 void StringMute::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringMuteAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> StringMute::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringMuteAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStringMuteLayout, StringMuteBit::defaultY);
 }
 
 void StringMute::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringMuteAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> StringMute::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringMuteAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStringMuteLayout, StringMuteBit::relativeX);
 }
 
 void StringMute::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringMuteAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> StringMute::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringMuteAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStringMuteLayout, StringMuteBit::relativeY);
 }
 
 void StringMute::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringMuteAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> StringMute::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(StringMuteAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kStringMuteLayout, StringMuteBit::fontFamily);
 }
 
 void StringMute::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(StringMuteAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> StringMute::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(StringMuteAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kStringMuteLayout, StringMuteBit::fontStyle);
 }
 
 void StringMute::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(StringMuteAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> StringMute::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(StringMuteAttr::fontSize);
+    return packOptional<FontSize>(handle(), kStringMuteLayout, StringMuteBit::fontSize);
 }
 
 void StringMute::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(StringMuteAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> StringMute::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(StringMuteAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kStringMuteLayout, StringMuteBit::fontWeight);
 }
 
 void StringMute::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(StringMuteAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> StringMute::color() const noexcept
 {
-    return m_attributes.get<Color>(StringMuteAttr::color);
+    return packOptional<Color>(handle(), kStringMuteLayout, StringMuteBit::color);
 }
 
 void StringMute::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StringMuteAttr::color, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> StringMute::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(StringMuteAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kStringMuteLayout, StringMuteBit::halign);
 }
 
 void StringMute::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(StringMuteAttr::halign, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::halign, std::move(value));
 }
 
 OptRef<Valign> StringMute::valign() const noexcept
 {
-    return m_attributes.get<Valign>(StringMuteAttr::valign);
+    return packOptional<Valign>(handle(), kStringMuteLayout, StringMuteBit::valign);
 }
 
 void StringMute::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(StringMuteAttr::valign, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::valign, std::move(value));
 }
 
 OptRef<Token> StringMute::id() const noexcept
 {
-    return m_attributes.get<Token>(StringMuteAttr::id);
+    return packOptional<Token>(handle(), kStringMuteLayout, StringMuteBit::id);
 }
 
 void StringMute::setID(std::optional<Token> value)
 {
-    m_attributes.set(StringMuteAttr::id, std::move(value));
+    packSetOptional(handle(), kStringMuteLayout, StringMuteBit::id, std::move(value));
 }
 
 StringMute parseStringMute(Cursor &in, const ParseContext &context)

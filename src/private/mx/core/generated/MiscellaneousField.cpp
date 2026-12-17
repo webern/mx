@@ -7,30 +7,50 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MiscellaneousFieldBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        name,
+        value,
+    };
+};
+
+constexpr PackField kMiscellaneousFieldFields[] = {
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kMiscellaneousFieldLayout =
+    packLayout(kMiscellaneousFieldFields, packHint("MiscellaneousField"));
+
 std::string_view MiscellaneousField::name() const noexcept
 {
-    return m_name;
+    return packRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::name);
 }
 
 void MiscellaneousField::setName(CompactString value)
 {
-    m_name = std::move(value);
+    packSetRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::name, std::move(value));
 }
 
 std::string_view MiscellaneousField::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::value);
 }
 
 void MiscellaneousField::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::value, std::move(value));
 }
 
 MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context)

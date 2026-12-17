@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,10 +16,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOtherAppearanceLayout;
+
 /// The other-appearance type is used to define any graphical settings not yet in the current version
 /// of the MusicXML format. This allows extended representation, though without application
 /// interoperability.
-class OtherAppearance final
+class OtherAppearance final : public Packed<kOtherAppearanceLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -27,11 +30,6 @@ class OtherAppearance final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherAppearance &other) const = default;
-
-  private:
-    CompactString m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

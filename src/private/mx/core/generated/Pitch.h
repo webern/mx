@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -20,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPitchLayout;
+
 /// Pitch is represented as a combination of the step of the diatonic scale, the chromatic
 /// alteration, and the octave.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Pitch final
+class Pitch final : public Packed<kPitchLayout>
 {
   public:
     const Step &step() const noexcept;
@@ -33,12 +35,6 @@ class Pitch final
     void setAlter(std::optional<Semitones> value);
     const Octave &octave() const noexcept;
     void setOctave(Octave value);
-    bool operator==(const Pitch &other) const = default;
-
-  private:
-    Step m_step{};
-    std::optional<Semitones> m_alter;
-    Octave m_octave{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

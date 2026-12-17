@@ -7,241 +7,229 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Kind, numbered in schema order.
-enum class KindAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KindBit
 {
-    useSymbols,
-    text,
-    stackDegrees,
-    parenthesesDegrees,
-    bracketDegrees,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
+    enum : unsigned
+    {
+        packTagBit,
+        useSymbols,
+        text,
+        stackDegrees,
+        parenthesesDegrees,
+        bracketDegrees,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        value,
+    };
 };
 
-bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<KindAttr>(bit))
-    {
-    case KindAttr::useSymbols:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case KindAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case KindAttr::stackDegrees:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case KindAttr::parenthesesDegrees:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case KindAttr::bracketDegrees:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case KindAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KindAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KindAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KindAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case KindAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case KindAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case KindAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case KindAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case KindAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case KindAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case KindAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kKindFields[] = {
+    packValue<YesNo>(),
+    packValue<CompactString>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packRequiredValue<KindValue>(),
+};
+constinit const PackLayout kKindLayout = packLayout(kKindFields, packHint("Kind"));
 
 OptRef<YesNo> Kind::useSymbols() const noexcept
 {
-    return m_attributes.get<YesNo>(KindAttr::useSymbols);
+    return packOptional<YesNo>(handle(), kKindLayout, KindBit::useSymbols);
 }
 
 void Kind::setUseSymbols(std::optional<YesNo> value)
 {
-    m_attributes.set(KindAttr::useSymbols, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::useSymbols, std::move(value));
 }
 
 OptRef<CompactString> Kind::text() const noexcept
 {
-    return m_attributes.get<CompactString>(KindAttr::text);
+    return packOptional<CompactString>(handle(), kKindLayout, KindBit::text);
 }
 
 void Kind::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(KindAttr::text, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::text, std::move(value));
 }
 
 OptRef<YesNo> Kind::stackDegrees() const noexcept
 {
-    return m_attributes.get<YesNo>(KindAttr::stackDegrees);
+    return packOptional<YesNo>(handle(), kKindLayout, KindBit::stackDegrees);
 }
 
 void Kind::setStackDegrees(std::optional<YesNo> value)
 {
-    m_attributes.set(KindAttr::stackDegrees, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::stackDegrees, std::move(value));
 }
 
 OptRef<YesNo> Kind::parenthesesDegrees() const noexcept
 {
-    return m_attributes.get<YesNo>(KindAttr::parenthesesDegrees);
+    return packOptional<YesNo>(handle(), kKindLayout, KindBit::parenthesesDegrees);
 }
 
 void Kind::setParenthesesDegrees(std::optional<YesNo> value)
 {
-    m_attributes.set(KindAttr::parenthesesDegrees, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::parenthesesDegrees, std::move(value));
 }
 
 OptRef<YesNo> Kind::bracketDegrees() const noexcept
 {
-    return m_attributes.get<YesNo>(KindAttr::bracketDegrees);
+    return packOptional<YesNo>(handle(), kKindLayout, KindBit::bracketDegrees);
 }
 
 void Kind::setBracketDegrees(std::optional<YesNo> value)
 {
-    m_attributes.set(KindAttr::bracketDegrees, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::bracketDegrees, std::move(value));
 }
 
 OptRef<Tenths> Kind::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(KindAttr::defaultX);
+    return packOptional<Tenths>(handle(), kKindLayout, KindBit::defaultX);
 }
 
 void Kind::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(KindAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Kind::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(KindAttr::defaultY);
+    return packOptional<Tenths>(handle(), kKindLayout, KindBit::defaultY);
 }
 
 void Kind::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(KindAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Kind::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(KindAttr::relativeX);
+    return packOptional<Tenths>(handle(), kKindLayout, KindBit::relativeX);
 }
 
 void Kind::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(KindAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Kind::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(KindAttr::relativeY);
+    return packOptional<Tenths>(handle(), kKindLayout, KindBit::relativeY);
 }
 
 void Kind::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(KindAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Kind::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(KindAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kKindLayout, KindBit::fontFamily);
 }
 
 void Kind::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(KindAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Kind::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(KindAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kKindLayout, KindBit::fontStyle);
 }
 
 void Kind::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(KindAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Kind::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(KindAttr::fontSize);
+    return packOptional<FontSize>(handle(), kKindLayout, KindBit::fontSize);
 }
 
 void Kind::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(KindAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Kind::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(KindAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kKindLayout, KindBit::fontWeight);
 }
 
 void Kind::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(KindAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Kind::color() const noexcept
 {
-    return m_attributes.get<Color>(KindAttr::color);
+    return packOptional<Color>(handle(), kKindLayout, KindBit::color);
 }
 
 void Kind::setColor(std::optional<Color> value)
 {
-    m_attributes.set(KindAttr::color, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Kind::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(KindAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kKindLayout, KindBit::halign);
 }
 
 void Kind::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(KindAttr::halign, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::halign, std::move(value));
 }
 
 OptRef<Valign> Kind::valign() const noexcept
 {
-    return m_attributes.get<Valign>(KindAttr::valign);
+    return packOptional<Valign>(handle(), kKindLayout, KindBit::valign);
 }
 
 void Kind::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(KindAttr::valign, std::move(value));
+    packSetOptional(handle(), kKindLayout, KindBit::valign, std::move(value));
 }
 
 const KindValue &Kind::value() const noexcept
 {
-    return m_value;
+    return packRequired<KindValue>(handle(), kKindLayout, KindBit::value);
 }
 
 void Kind::setValue(KindValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<KindValue>(handle(), kKindLayout, KindBit::value, std::move(value));
 }
 
 Kind parseKind(Cursor &in, const ParseContext &context)

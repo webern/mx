@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Interchangeable.h"
 #include "mx/core/generated/TimeSignatureGroup.h"
 
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimeChoiceGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TimeChoiceGroup final
+class TimeChoiceGroup final : public Packed<kTimeChoiceGroupLayout>
 {
   public:
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
@@ -31,11 +33,6 @@ class TimeChoiceGroup final
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
     OptRef<Interchangeable> interchangeable() const noexcept MX_LIFETIMEBOUND;
     void setInterchangeable(std::optional<Interchangeable> value);
-    bool operator==(const TimeChoiceGroup &other) const = default;
-
-  private:
-    OneOrMore<TimeSignatureGroup> m_timeSignature;
-    BoxedOptional<Interchangeable> m_interchangeable;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

@@ -7,145 +7,174 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScorePartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        identification,
+        partName,
+        partNameDisplay,
+        partAbbreviation,
+        partAbbreviationDisplay,
+        partLink,
+        group,
+        scoreInstrument,
+        player,
+        midiGroup,
+    };
+};
+
+constexpr PackField kScorePartFields[] = {
+    packRequiredValue<Token>(),  packValue<Identification>(), packRequiredValue<PartName>(),  packValue<NameDisplay>(),
+    packValue<PartName>(),       packValue<NameDisplay>(),    packList<PartLink>(),           packList<CompactString>(),
+    packList<ScoreInstrument>(), packList<Player>(),          packList<ScorePartMIDIGroup>(),
+};
+constinit const PackLayout kScorePartLayout = packLayout(kScorePartFields, packHint("ScorePart"));
+
 const Token &ScorePart::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kScorePartLayout, ScorePartBit::id);
 }
 
 void ScorePart::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kScorePartLayout, ScorePartBit::id, std::move(value));
 }
 
 OptRef<Identification> ScorePart::identification() const noexcept
 {
-    return OptRef<Identification>::of(m_identification);
+    return packOptional<Identification>(handle(), kScorePartLayout, ScorePartBit::identification);
 }
 
 void ScorePart::setIdentification(std::optional<Identification> value)
 {
-    m_identification = std::move(value);
+    packSetOptional(handle(), kScorePartLayout, ScorePartBit::identification, std::move(value));
 }
 
 std::span<const PartLink> ScorePart::partLink() const noexcept
 {
-    return m_partLink;
+    return packSpan<PartLink>(handle(), kScorePartLayout, ScorePartBit::partLink);
 }
 
 void ScorePart::addPartLink(PartLink value)
 {
-    m_partLink.push_back(std::move(value));
+    packAdd<PartLink>(handle(), kScorePartLayout, ScorePartBit::partLink, std::move(value));
 }
 
 void ScorePart::setPartLink(std::vector<PartLink> value)
 {
-    m_partLink = std::move(value);
+    packSetList(handle(), kScorePartLayout, ScorePartBit::partLink, std::move(value));
 }
 
 const PartName &ScorePart::partName() const noexcept
 {
-    return m_partName;
+    return packRequired<PartName>(handle(), kScorePartLayout, ScorePartBit::partName);
 }
 
 void ScorePart::setPartName(PartName value)
 {
-    m_partName = std::move(value);
+    packSetRequired<PartName>(handle(), kScorePartLayout, ScorePartBit::partName, std::move(value));
 }
 
 OptRef<NameDisplay> ScorePart::partNameDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partNameDisplay);
+    return packOptional<NameDisplay>(handle(), kScorePartLayout, ScorePartBit::partNameDisplay);
 }
 
 void ScorePart::setPartNameDisplay(std::optional<NameDisplay> value)
 {
-    m_partNameDisplay = std::move(value);
+    packSetOptional(handle(), kScorePartLayout, ScorePartBit::partNameDisplay, std::move(value));
 }
 
 OptRef<PartName> ScorePart::partAbbreviation() const noexcept
 {
-    return OptRef<PartName>::of(m_partAbbreviation);
+    return packOptional<PartName>(handle(), kScorePartLayout, ScorePartBit::partAbbreviation);
 }
 
 void ScorePart::setPartAbbreviation(std::optional<PartName> value)
 {
-    m_partAbbreviation = std::move(value);
+    packSetOptional(handle(), kScorePartLayout, ScorePartBit::partAbbreviation, std::move(value));
 }
 
 OptRef<NameDisplay> ScorePart::partAbbreviationDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partAbbreviationDisplay);
+    return packOptional<NameDisplay>(handle(), kScorePartLayout, ScorePartBit::partAbbreviationDisplay);
 }
 
 void ScorePart::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
 {
-    m_partAbbreviationDisplay = std::move(value);
+    packSetOptional(handle(), kScorePartLayout, ScorePartBit::partAbbreviationDisplay, std::move(value));
 }
 
 std::span<const CompactString> ScorePart::group() const noexcept
 {
-    return m_group;
+    return packSpan<CompactString>(handle(), kScorePartLayout, ScorePartBit::group);
 }
 
 void ScorePart::addGroup(CompactString value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<CompactString>(handle(), kScorePartLayout, ScorePartBit::group, std::move(value));
 }
 
 void ScorePart::setGroup(std::vector<CompactString> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kScorePartLayout, ScorePartBit::group, std::move(value));
 }
 
 std::span<const ScoreInstrument> ScorePart::scoreInstrument() const noexcept
 {
-    return m_scoreInstrument;
+    return packSpan<ScoreInstrument>(handle(), kScorePartLayout, ScorePartBit::scoreInstrument);
 }
 
 void ScorePart::addScoreInstrument(ScoreInstrument value)
 {
-    m_scoreInstrument.push_back(std::move(value));
+    packAdd<ScoreInstrument>(handle(), kScorePartLayout, ScorePartBit::scoreInstrument, std::move(value));
 }
 
 void ScorePart::setScoreInstrument(std::vector<ScoreInstrument> value)
 {
-    m_scoreInstrument = std::move(value);
+    packSetList(handle(), kScorePartLayout, ScorePartBit::scoreInstrument, std::move(value));
 }
 
 std::span<const Player> ScorePart::player() const noexcept
 {
-    return m_player;
+    return packSpan<Player>(handle(), kScorePartLayout, ScorePartBit::player);
 }
 
 void ScorePart::addPlayer(Player value)
 {
-    m_player.push_back(std::move(value));
+    packAdd<Player>(handle(), kScorePartLayout, ScorePartBit::player, std::move(value));
 }
 
 void ScorePart::setPlayer(std::vector<Player> value)
 {
-    m_player = std::move(value);
+    packSetList(handle(), kScorePartLayout, ScorePartBit::player, std::move(value));
 }
 
 std::span<const ScorePartMIDIGroup> ScorePart::midiGroup() const noexcept
 {
-    return m_midiGroup;
+    return packSpan<ScorePartMIDIGroup>(handle(), kScorePartLayout, ScorePartBit::midiGroup);
 }
 
 void ScorePart::addMIDIGroup(ScorePartMIDIGroup value)
 {
-    m_midiGroup.push_back(std::move(value));
+    packAdd<ScorePartMIDIGroup>(handle(), kScorePartLayout, ScorePartBit::midiGroup, std::move(value));
 }
 
 void ScorePart::setMIDIGroup(std::vector<ScorePartMIDIGroup> value)
 {
-    m_midiGroup = std::move(value);
+    packSetList(handle(), kScorePartLayout, ScorePartBit::midiGroup, std::move(value));
 }
 
 ScorePart parseScorePart(Cursor &in, const ParseContext &context)

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,14 +24,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FingeringAttr : std::uint32_t;
-bool attributeOpsFingering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFingeringLayout;
 
 /// Fingering is typically indicated 1,2,3,4,5. Multiple fingerings may be given, typically to
 /// substitute fingerings in the middle of a note. The substitution and alternate values are "no" if
 /// the attribute is not present. For guitar and other fretted instruments, the fingering element
 /// represents the fretting finger; the pluck element represents the plucking finger.
-class Fingering final
+class Fingering final : public Packed<kFingeringLayout>
 {
   public:
     OptRef<YesNo> substitution() const noexcept MX_LIFETIMEBOUND;
@@ -62,11 +60,6 @@ class Fingering final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Fingering &other) const = default;
-
-  private:
-    AttributeSet<FingeringAttr, &attributeOpsFingering> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

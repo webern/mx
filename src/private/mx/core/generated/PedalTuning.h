@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
 
@@ -19,21 +19,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPedalTuningLayout;
+
 /// The pedal-tuning type specifies the tuning of a single harp pedal.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PedalTuning final
+class PedalTuning final : public Packed<kPedalTuningLayout>
 {
   public:
     const Step &pedalStep() const noexcept;
     void setPedalStep(Step value);
     const Semitones &pedalAlter() const noexcept;
     void setPedalAlter(Semitones value);
-    bool operator==(const PedalTuning &other) const = default;
-
-  private:
-    Step m_pedalStep{};
-    Semitones m_pedalAlter{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

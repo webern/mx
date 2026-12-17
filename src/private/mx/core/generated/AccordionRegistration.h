@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AccordionMiddle.h"
 #include "mx/core/generated/Color.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class AccordionRegistrationAttr : std::uint32_t;
-bool attributeOpsAccordionRegistration(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kAccordionRegistrationLayout;
 
 /// The accordion-registration type is used for accordion registration symbols. These are circular
 /// symbols divided horizontally into high, middle, and low sections that correspond to 4', 8', and
@@ -41,7 +38,7 @@ bool attributeOpsAccordionRegistration(AttributeSlotOp op, std::uint32_t bit, At
 /// to have at least one of the child elements present.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class AccordionRegistration final
+class AccordionRegistration final : public Packed<kAccordionRegistrationLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -74,13 +71,6 @@ class AccordionRegistration final
     void setAccordionMiddle(std::optional<AccordionMiddle> value);
     bool accordionLow() const noexcept;
     void setAccordionLow(bool value) noexcept;
-    bool operator==(const AccordionRegistration &other) const = default;
-
-  private:
-    AttributeSet<AccordionRegistrationAttr, &attributeOpsAccordionRegistration> m_attributes;
-    bool m_accordionHigh{false};
-    std::optional<AccordionMiddle> m_accordionMiddle;
-    bool m_accordionLow{false};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

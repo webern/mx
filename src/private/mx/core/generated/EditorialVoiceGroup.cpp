@@ -7,40 +7,62 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EditorialVoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        footnote,
+        level,
+        voice,
+    };
+};
+
+constexpr PackField kEditorialVoiceGroupFields[] = {
+    packValue<FormattedText>(),
+    packValue<Level>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kEditorialVoiceGroupLayout =
+    packLayout(kEditorialVoiceGroupFields, packHint("EditorialVoiceGroup"));
+
 OptRef<FormattedText> EditorialVoiceGroup::footnote() const noexcept
 {
-    return OptRef<FormattedText>::of(m_footnote);
+    return packOptional<FormattedText>(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::footnote);
 }
 
 void EditorialVoiceGroup::setFootnote(std::optional<FormattedText> value)
 {
-    m_footnote = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::footnote, std::move(value));
 }
 
 OptRef<Level> EditorialVoiceGroup::level() const noexcept
 {
-    return OptRef<Level>::of(m_level);
+    return packOptional<Level>(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::level);
 }
 
 void EditorialVoiceGroup::setLevel(std::optional<Level> value)
 {
-    m_level = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::level, std::move(value));
 }
 
 OptRef<CompactString> EditorialVoiceGroup::voice() const noexcept
 {
-    return OptRef<CompactString>::of(m_voice);
+    return packOptional<CompactString>(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::voice);
 }
 
 void EditorialVoiceGroup::setVoice(std::optional<CompactString> value)
 {
-    m_voice = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::voice, std::move(value));
 }
 
 EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context)

@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeatUnitTiedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beatUnit,
+    };
+};
+
+constexpr PackField kBeatUnitTiedFields[] = {
+    packRequiredValue<BeatUnitGroup>(),
+};
+constinit const PackLayout kBeatUnitTiedLayout = packLayout(kBeatUnitTiedFields, packHint("BeatUnitTied"));
+
 const BeatUnitGroup &BeatUnitTied::beatUnit() const noexcept
 {
-    return m_beatUnit;
+    return packRequired<BeatUnitGroup>(handle(), kBeatUnitTiedLayout, BeatUnitTiedBit::beatUnit);
 }
 
 void BeatUnitTied::setBeatUnit(BeatUnitGroup value)
 {
-    m_beatUnit = std::move(value);
+    packSetRequired<BeatUnitGroup>(handle(), kBeatUnitTiedLayout, BeatUnitTiedBit::beatUnit, std::move(value));
 }
 
 BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)

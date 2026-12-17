@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,12 +23,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PlacementTextAttr : std::uint32_t;
-bool attributeOpsPlacementText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPlacementTextLayout;
 
 /// The placement-text type represents a text element with print-style and placement attribute
 /// groups.
-class PlacementText final
+class PlacementText final : public Packed<kPlacementTextLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -55,11 +53,6 @@ class PlacementText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const PlacementText &other) const = default;
-
-  private:
-    AttributeSet<PlacementTextAttr, &attributeOpsPlacementText> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

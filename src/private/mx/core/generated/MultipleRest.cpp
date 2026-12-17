@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MultipleRestBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        useSymbols,
+        value,
+    };
+};
+
+constexpr PackField kMultipleRestFields[] = {
+    packValue<YesNo>(),
+    packRequiredValue<PositiveInteger>(),
+};
+constinit const PackLayout kMultipleRestLayout = packLayout(kMultipleRestFields, packHint("MultipleRest"));
+
 OptRef<YesNo> MultipleRest::useSymbols() const noexcept
 {
-    return OptRef<YesNo>::of(m_useSymbols);
+    return packOptional<YesNo>(handle(), kMultipleRestLayout, MultipleRestBit::useSymbols);
 }
 
 void MultipleRest::setUseSymbols(std::optional<YesNo> value)
 {
-    m_useSymbols = std::move(value);
+    packSetOptional(handle(), kMultipleRestLayout, MultipleRestBit::useSymbols, std::move(value));
 }
 
 const PositiveInteger &MultipleRest::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveInteger>(handle(), kMultipleRestLayout, MultipleRestBit::value);
 }
 
 void MultipleRest::setValue(PositiveInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kMultipleRestLayout, MultipleRestBit::value, std::move(value));
 }
 
 MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)

@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PlayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr PackField kPlayFields[] = {
+    packValue<Token>(),
+    packList<PlayChoice>(),
+};
+constinit const PackLayout kPlayLayout = packLayout(kPlayFields, packHint("Play"));
+
 OptRef<Token> Play::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kPlayLayout, PlayBit::id);
 }
 
 void Play::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kPlayLayout, PlayBit::id, std::move(value));
 }
 
 std::span<const PlayChoice> Play::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<PlayChoice>(handle(), kPlayLayout, PlayBit::choice);
 }
 
 void Play::addChoice(PlayChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<PlayChoice>(handle(), kPlayLayout, PlayBit::choice, std::move(value));
 }
 
 void Play::setChoice(std::vector<PlayChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kPlayLayout, PlayBit::choice, std::move(value));
 }
 
 Play parsePlay(Cursor &in, const ParseContext &context)

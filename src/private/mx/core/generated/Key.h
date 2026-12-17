@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class KeyAttr : std::uint32_t;
-bool attributeOpsKey(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kKeyLayout;
 
 /// The key type represents a key signature. Both traditional and non-traditional key signatures are
 /// supported. The optional number attribute refers to staff numbers. If absent, the key signature
@@ -40,7 +37,7 @@ bool attributeOpsKey(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, A
 /// print-object attribute has been set to "no".
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Key final
+class Key final : public Packed<kKeyLayout>
 {
   public:
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
@@ -72,12 +69,6 @@ class Key final
     std::span<const KeyOctave> keyOctave() const noexcept;
     void addKeyOctave(KeyOctave value);
     void setKeyOctave(std::vector<KeyOctave> value);
-    bool operator==(const Key &other) const = default;
-
-  private:
-    AttributeSet<KeyAttr, &attributeOpsKey> m_attributes;
-    KeyChoice m_choice{};
-    std::vector<KeyOctave> m_keyOctave;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonClosedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr PackField kHarmonClosedFields[] = {
+    packValue<HarmonClosedLocation>(),
+    packRequiredValue<HarmonClosedValue>(),
+};
+constinit const PackLayout kHarmonClosedLayout = packLayout(kHarmonClosedFields, packHint("HarmonClosed"));
+
 OptRef<HarmonClosedLocation> HarmonClosed::location() const noexcept
 {
-    return OptRef<HarmonClosedLocation>::of(m_location);
+    return packOptional<HarmonClosedLocation>(handle(), kHarmonClosedLayout, HarmonClosedBit::location);
 }
 
 void HarmonClosed::setLocation(std::optional<HarmonClosedLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kHarmonClosedLayout, HarmonClosedBit::location, std::move(value));
 }
 
 const HarmonClosedValue &HarmonClosed::value() const noexcept
 {
-    return m_value;
+    return packRequired<HarmonClosedValue>(handle(), kHarmonClosedLayout, HarmonClosedBit::value);
 }
 
 void HarmonClosed::setValue(HarmonClosedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<HarmonClosedValue>(handle(), kHarmonClosedLayout, HarmonClosedBit::value, std::move(value));
 }
 
 HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)

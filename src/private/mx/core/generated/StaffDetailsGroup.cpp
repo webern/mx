@@ -7,35 +7,56 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffDetailsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        staffLines,
+        lineDetail,
+    };
+};
+
+constexpr PackField kStaffDetailsGroupFields[] = {
+    packRequiredValue<NonNegativeInteger>(),
+    packList<LineDetail>(),
+};
+constinit const PackLayout kStaffDetailsGroupLayout =
+    packLayout(kStaffDetailsGroupFields, packHint("StaffDetailsGroup"));
+
 const NonNegativeInteger &StaffDetailsGroup::staffLines() const noexcept
 {
-    return m_staffLines;
+    return packRequired<NonNegativeInteger>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::staffLines);
 }
 
 void StaffDetailsGroup::setStaffLines(NonNegativeInteger value)
 {
-    m_staffLines = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::staffLines,
+                                        std::move(value));
 }
 
 std::span<const LineDetail> StaffDetailsGroup::lineDetail() const noexcept
 {
-    return m_lineDetail;
+    return packSpan<LineDetail>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail);
 }
 
 void StaffDetailsGroup::addLineDetail(LineDetail value)
 {
-    m_lineDetail.push_back(std::move(value));
+    packAdd<LineDetail>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail, std::move(value));
 }
 
 void StaffDetailsGroup::setLineDetail(std::vector<LineDetail> value)
 {
-    m_lineDetail = std::move(value);
+    packSetList(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail, std::move(value));
 }
 
 StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context)

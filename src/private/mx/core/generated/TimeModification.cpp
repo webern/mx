@@ -7,40 +7,63 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeModificationBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        actualNotes,
+        normalNotes,
+        group,
+    };
+};
+
+constexpr PackField kTimeModificationFields[] = {
+    packRequiredValue<NonNegativeInteger>(),
+    packRequiredValue<NonNegativeInteger>(),
+    packValue<TimeModificationGroup>(),
+};
+constinit const PackLayout kTimeModificationLayout = packLayout(kTimeModificationFields, packHint("TimeModification"));
+
 const NonNegativeInteger &TimeModification::actualNotes() const noexcept
 {
-    return m_actualNotes;
+    return packRequired<NonNegativeInteger>(handle(), kTimeModificationLayout, TimeModificationBit::actualNotes);
 }
 
 void TimeModification::setActualNotes(NonNegativeInteger value)
 {
-    m_actualNotes = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kTimeModificationLayout, TimeModificationBit::actualNotes,
+                                        std::move(value));
 }
 
 const NonNegativeInteger &TimeModification::normalNotes() const noexcept
 {
-    return m_normalNotes;
+    return packRequired<NonNegativeInteger>(handle(), kTimeModificationLayout, TimeModificationBit::normalNotes);
 }
 
 void TimeModification::setNormalNotes(NonNegativeInteger value)
 {
-    m_normalNotes = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kTimeModificationLayout, TimeModificationBit::normalNotes,
+                                        std::move(value));
 }
 
 OptRef<TimeModificationGroup> TimeModification::group() const noexcept
 {
-    return OptRef<TimeModificationGroup>::of(m_group);
+    return packOptional<TimeModificationGroup>(handle(), kTimeModificationLayout, TimeModificationBit::group);
 }
 
 void TimeModification::setGroup(std::optional<TimeModificationGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kTimeModificationLayout, TimeModificationBit::group, std::move(value));
 }
 
 TimeModification parseTimeModification(Cursor &in, const ParseContext &context)

@@ -7,75 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Grace, numbered in schema order.
-enum class GraceAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceBit
 {
-    stealTimePrevious,
-    stealTimeFollowing,
-    makeTime,
-    slash,
+    enum : unsigned
+    {
+        packTagBit,
+        stealTimePrevious,
+        stealTimeFollowing,
+        makeTime,
+        slash,
+    };
 };
 
-bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<GraceAttr>(bit))
-    {
-    case GraceAttr::stealTimePrevious:
-        return attributeSlotOp<Percent>(op, to, from);
-    case GraceAttr::stealTimeFollowing:
-        return attributeSlotOp<Percent>(op, to, from);
-    case GraceAttr::makeTime:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case GraceAttr::slash:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kGraceFields[] = {
+    packValue<Percent>(),
+    packValue<Percent>(),
+    packValue<Divisions>(),
+    packValue<YesNo>(),
+};
+constinit const PackLayout kGraceLayout = packLayout(kGraceFields, packHint("Grace"));
 
 OptRef<Percent> Grace::stealTimePrevious() const noexcept
 {
-    return m_attributes.get<Percent>(GraceAttr::stealTimePrevious);
+    return packOptional<Percent>(handle(), kGraceLayout, GraceBit::stealTimePrevious);
 }
 
 void Grace::setStealTimePrevious(std::optional<Percent> value)
 {
-    m_attributes.set(GraceAttr::stealTimePrevious, std::move(value));
+    packSetOptional(handle(), kGraceLayout, GraceBit::stealTimePrevious, std::move(value));
 }
 
 OptRef<Percent> Grace::stealTimeFollowing() const noexcept
 {
-    return m_attributes.get<Percent>(GraceAttr::stealTimeFollowing);
+    return packOptional<Percent>(handle(), kGraceLayout, GraceBit::stealTimeFollowing);
 }
 
 void Grace::setStealTimeFollowing(std::optional<Percent> value)
 {
-    m_attributes.set(GraceAttr::stealTimeFollowing, std::move(value));
+    packSetOptional(handle(), kGraceLayout, GraceBit::stealTimeFollowing, std::move(value));
 }
 
 OptRef<Divisions> Grace::makeTime() const noexcept
 {
-    return m_attributes.get<Divisions>(GraceAttr::makeTime);
+    return packOptional<Divisions>(handle(), kGraceLayout, GraceBit::makeTime);
 }
 
 void Grace::setMakeTime(std::optional<Divisions> value)
 {
-    m_attributes.set(GraceAttr::makeTime, std::move(value));
+    packSetOptional(handle(), kGraceLayout, GraceBit::makeTime, std::move(value));
 }
 
 OptRef<YesNo> Grace::slash() const noexcept
 {
-    return m_attributes.get<YesNo>(GraceAttr::slash);
+    return packOptional<YesNo>(handle(), kGraceLayout, GraceBit::slash);
 }
 
 void Grace::setSlash(std::optional<YesNo> value)
 {
-    m_attributes.set(GraceAttr::slash, std::move(value));
+    packSetOptional(handle(), kGraceLayout, GraceBit::slash, std::move(value));
 }
 
 Grace parseGrace(Cursor &in, const ParseContext &context)

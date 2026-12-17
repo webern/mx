@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MembraneBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kMembraneFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<MembraneValue>(),
+};
+constinit const PackLayout kMembraneLayout = packLayout(kMembraneFields, packHint("Membrane"));
+
 OptRef<SmuflPictogramGlyphName> Membrane::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kMembraneLayout, MembraneBit::smufl);
 }
 
 void Membrane::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kMembraneLayout, MembraneBit::smufl, std::move(value));
 }
 
 const MembraneValue &Membrane::value() const noexcept
 {
-    return m_value;
+    return packRequired<MembraneValue>(handle(), kMembraneLayout, MembraneBit::value);
 }
 
 void Membrane::setValue(MembraneValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<MembraneValue>(handle(), kMembraneLayout, MembraneBit::value, std::move(value));
 }
 
 Membrane parseMembrane(Cursor &in, const ParseContext &context)

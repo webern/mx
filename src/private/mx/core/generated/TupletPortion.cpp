@@ -7,45 +7,66 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletPortionBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tupletNumber,
+        tupletType,
+        tupletDot,
+    };
+};
+
+constexpr PackField kTupletPortionFields[] = {
+    packValue<TupletNumber>(),
+    packValue<TupletType>(),
+    packList<TupletDot>(),
+};
+constinit const PackLayout kTupletPortionLayout = packLayout(kTupletPortionFields, packHint("TupletPortion"));
+
 OptRef<TupletNumber> TupletPortion::tupletNumber() const noexcept
 {
-    return OptRef<TupletNumber>::of(m_tupletNumber);
+    return packOptional<TupletNumber>(handle(), kTupletPortionLayout, TupletPortionBit::tupletNumber);
 }
 
 void TupletPortion::setTupletNumber(std::optional<TupletNumber> value)
 {
-    m_tupletNumber = std::move(value);
+    packSetOptional(handle(), kTupletPortionLayout, TupletPortionBit::tupletNumber, std::move(value));
 }
 
 OptRef<TupletType> TupletPortion::tupletType() const noexcept
 {
-    return OptRef<TupletType>::of(m_tupletType);
+    return packOptional<TupletType>(handle(), kTupletPortionLayout, TupletPortionBit::tupletType);
 }
 
 void TupletPortion::setTupletType(std::optional<TupletType> value)
 {
-    m_tupletType = std::move(value);
+    packSetOptional(handle(), kTupletPortionLayout, TupletPortionBit::tupletType, std::move(value));
 }
 
 std::span<const TupletDot> TupletPortion::tupletDot() const noexcept
 {
-    return m_tupletDot;
+    return packSpan<TupletDot>(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot);
 }
 
 void TupletPortion::addTupletDot(TupletDot value)
 {
-    m_tupletDot.push_back(std::move(value));
+    packAdd<TupletDot>(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot, std::move(value));
 }
 
 void TupletPortion::setTupletDot(std::vector<TupletDot> value)
 {
-    m_tupletDot = std::move(value);
+    packSetList(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot, std::move(value));
 }
 
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)

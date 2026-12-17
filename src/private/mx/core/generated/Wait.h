@@ -4,6 +4,7 @@
 
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TimeOnly.h"
 
@@ -17,23 +18,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kWaitLayout;
+
 /// The wait type specifies a point where the accompaniment should wait for a performer event before
 /// continuing. This typically happens at the start of new sections or after a held note or
 /// indeterminate music. These waiting points cannot always be inferred reliably from the contents of
 /// the displayed score. The optional player and time-only attributes restrict the type to apply to a
 /// single player or set of times through a repeated section, respectively.
-class Wait final
+class Wait final : public Packed<kWaitLayout>
 {
   public:
     OptRef<Token> player() const noexcept MX_LIFETIMEBOUND;
     void setPlayer(std::optional<Token> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    bool operator==(const Wait &other) const = default;
-
-  private:
-    std::optional<Token> m_player;
-    std::optional<TimeOnly> m_timeOnly;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

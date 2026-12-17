@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Double.h"
 #include "mx/core/generated/Semitones.h"
 
@@ -19,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTransposeGroupLayout;
+
 /// The transpose group represents what must be added to a written pitch to get a correct sounding
 /// pitch.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TransposeGroup final
+class TransposeGroup final : public Packed<kTransposeGroupLayout>
 {
   public:
     OptRef<int> diatonic() const noexcept MX_LIFETIMEBOUND;
@@ -34,13 +36,6 @@ class TransposeGroup final
     void setOctaveChange(std::optional<int> value);
     OptRef<Double> double_() const noexcept MX_LIFETIMEBOUND;
     void setDouble(std::optional<Double> value);
-    bool operator==(const TransposeGroup &other) const = default;
-
-  private:
-    std::optional<int> m_diatonic;
-    Semitones m_chromatic{};
-    std::optional<int> m_octaveChange;
-    std::optional<Double> m_double_;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/MetronomeNote.h"
 
 #include <optional>
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeChoiceGroup2GroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class MetronomeChoiceGroup2Group final
+class MetronomeChoiceGroup2Group final : public Packed<kMetronomeChoiceGroup2GroupLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -32,11 +34,6 @@ class MetronomeChoiceGroup2Group final
     std::span<const MetronomeNote> metronomeNote() const noexcept;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
-    bool operator==(const MetronomeChoiceGroup2Group &other) const = default;
-
-  private:
-    CompactString m_metronomeRelation{};
-    OneOrMore<MetronomeNote> m_metronomeNote;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

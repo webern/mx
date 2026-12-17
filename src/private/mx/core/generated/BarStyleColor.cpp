@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarStyleColorBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        color,
+        value,
+    };
+};
+
+constexpr PackField kBarStyleColorFields[] = {
+    packValue<Color>(),
+    packRequiredValue<BarStyle>(),
+};
+constinit const PackLayout kBarStyleColorLayout = packLayout(kBarStyleColorFields, packHint("BarStyleColor"));
+
 OptRef<Color> BarStyleColor::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kBarStyleColorLayout, BarStyleColorBit::color);
 }
 
 void BarStyleColor::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kBarStyleColorLayout, BarStyleColorBit::color, std::move(value));
 }
 
 const BarStyle &BarStyleColor::value() const noexcept
 {
-    return m_value;
+    return packRequired<BarStyle>(handle(), kBarStyleColorLayout, BarStyleColorBit::value);
 }
 
 void BarStyleColor::setValue(BarStyle value)
 {
-    m_value = std::move(value);
+    packSetRequired<BarStyle>(handle(), kBarStyleColorLayout, BarStyleColorBit::value, std::move(value));
 }
 
 BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)

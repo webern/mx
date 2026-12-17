@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DistanceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kDistanceFields[] = {
+    packRequiredValue<DistanceType>(),
+    packRequiredValue<Tenths>(),
+};
+constinit const PackLayout kDistanceLayout = packLayout(kDistanceFields, packHint("Distance"));
+
 const DistanceType &Distance::type() const noexcept
 {
-    return m_type;
+    return packRequired<DistanceType>(handle(), kDistanceLayout, DistanceBit::type);
 }
 
 void Distance::setType(DistanceType value)
 {
-    m_type = std::move(value);
+    packSetRequired<DistanceType>(handle(), kDistanceLayout, DistanceBit::type, std::move(value));
 }
 
 const Tenths &Distance::value() const noexcept
 {
-    return m_value;
+    return packRequired<Tenths>(handle(), kDistanceLayout, DistanceBit::value);
 }
 
 void Distance::setValue(Tenths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Tenths>(handle(), kDistanceLayout, DistanceBit::value, std::move(value));
 }
 
 Distance parseDistance(Cursor &in, const ParseContext &context)

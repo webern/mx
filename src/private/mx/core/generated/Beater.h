@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BeaterValue.h"
 #include "mx/core/generated/TipDirection.h"
 
@@ -16,20 +17,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBeaterLayout;
+
 /// The beater type represents pictograms for beaters, mallets, and sticks that do not have different
 /// materials represented in the pictogram.
-class Beater final
+class Beater final : public Packed<kBeaterLayout>
 {
   public:
     OptRef<TipDirection> tip() const noexcept MX_LIFETIMEBOUND;
     void setTip(std::optional<TipDirection> value);
     const BeaterValue &value() const noexcept;
     void setValue(BeaterValue value);
-    bool operator==(const Beater &other) const = default;
-
-  private:
-    std::optional<TipDirection> m_tip;
-    BeaterValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

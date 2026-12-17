@@ -7,30 +7,52 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DisplayStepOctaveGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        displayStep,
+        displayOctave,
+    };
+};
+
+constexpr PackField kDisplayStepOctaveGroupFields[] = {
+    packRequiredValue<Step>(),
+    packRequiredValue<Octave>(),
+};
+constinit const PackLayout kDisplayStepOctaveGroupLayout =
+    packLayout(kDisplayStepOctaveGroupFields, packHint("DisplayStepOctaveGroup"));
+
 const Step &DisplayStepOctaveGroup::displayStep() const noexcept
 {
-    return m_displayStep;
+    return packRequired<Step>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayStep);
 }
 
 void DisplayStepOctaveGroup::setDisplayStep(Step value)
 {
-    m_displayStep = std::move(value);
+    packSetRequired<Step>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayStep,
+                          std::move(value));
 }
 
 const Octave &DisplayStepOctaveGroup::displayOctave() const noexcept
 {
-    return m_displayOctave;
+    return packRequired<Octave>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayOctave);
 }
 
 void DisplayStepOctaveGroup::setDisplayOctave(Octave value)
 {
-    m_displayOctave = std::move(value);
+    packSetRequired<Octave>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayOctave,
+                            std::move(value));
 }
 
 DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContext &context)

@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FirstFretBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        location,
+        value,
+    };
+};
+
+constexpr PackField kFirstFretFields[] = {
+    packValue<CompactString>(),
+    packValue<LeftRight>(),
+    packRequiredValue<PositiveInteger>(),
+};
+constinit const PackLayout kFirstFretLayout = packLayout(kFirstFretFields, packHint("FirstFret"));
+
 OptRef<CompactString> FirstFret::text() const noexcept
 {
-    return OptRef<CompactString>::of(m_text);
+    return packOptional<CompactString>(handle(), kFirstFretLayout, FirstFretBit::text);
 }
 
 void FirstFret::setText(std::optional<CompactString> value)
 {
-    m_text = std::move(value);
+    packSetOptional(handle(), kFirstFretLayout, FirstFretBit::text, std::move(value));
 }
 
 OptRef<LeftRight> FirstFret::location() const noexcept
 {
-    return OptRef<LeftRight>::of(m_location);
+    return packOptional<LeftRight>(handle(), kFirstFretLayout, FirstFretBit::location);
 }
 
 void FirstFret::setLocation(std::optional<LeftRight> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kFirstFretLayout, FirstFretBit::location, std::move(value));
 }
 
 const PositiveInteger &FirstFret::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveInteger>(handle(), kFirstFretLayout, FirstFretBit::value);
 }
 
 void FirstFret::setValue(PositiveInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kFirstFretLayout, FirstFretBit::value, std::move(value));
 }
 
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context)

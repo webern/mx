@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct UnpitchedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        displayStepOctave,
+    };
+};
+
+constexpr PackField kUnpitchedFields[] = {
+    packValue<DisplayStepOctaveGroup>(),
+};
+constinit const PackLayout kUnpitchedLayout = packLayout(kUnpitchedFields, packHint("Unpitched"));
+
 OptRef<DisplayStepOctaveGroup> Unpitched::displayStepOctave() const noexcept
 {
-    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
+    return packOptional<DisplayStepOctaveGroup>(handle(), kUnpitchedLayout, UnpitchedBit::displayStepOctave);
 }
 
 void Unpitched::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
 {
-    m_displayStepOctave = std::move(value);
+    packSetOptional(handle(), kUnpitchedLayout, UnpitchedBit::displayStepOctave, std::move(value));
 }
 
 Unpitched parseUnpitched(Cursor &in, const ParseContext &context)

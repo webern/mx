@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -22,7 +21,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -35,8 +33,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FiguredBassAttr : std::uint32_t;
-bool attributeOpsFiguredBass(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFiguredBassLayout;
 
 /// The figured-bass element represents figured bass notation. Figured bass elements take their
 /// position from the first regular note (not a grace note or chord note) that follows in score
@@ -44,7 +41,7 @@ bool attributeOpsFiguredBass(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
 /// are ordered from top to bottom. The value of parentheses is "no" if not present.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class FiguredBass final
+class FiguredBass final : public Packed<kFiguredBassLayout>
 {
   public:
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
@@ -90,13 +87,6 @@ class FiguredBass final
     void setDuration(std::optional<PositiveDivisions> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    bool operator==(const FiguredBass &other) const = default;
-
-  private:
-    AttributeSet<FiguredBassAttr, &attributeOpsFiguredBass> m_attributes;
-    OneOrMore<Figure> m_figure;
-    std::optional<PositiveDivisions> m_duration;
-    EditorialGroup m_editorial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

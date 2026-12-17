@@ -13,124 +13,149 @@
 namespace mx::core
 {
 
-DirectionTypeChoice::DirectionTypeChoice()
-{
-    *this = DirectionTypeChoice::rehearsal(OneOrMore<FormattedTextID>{});
-}
+// In the order of DirectionTypeChoice::Kind.
+constexpr PackAlternative kDirectionTypeChoiceAlternatives[] = {
+    packAlternative<OneOrMore<FormattedTextID>>(),
+    packAlternative<OneOrMore<Segno>>(),
+    packAlternative<OneOrMore<Coda>>(),
+    packAlternative<OneOrMore<DirectionTypeChoiceChoice>>(),
+    packAlternative<Wedge>(),
+    packAlternative<OneOrMore<Dynamics>>(),
+    packAlternative<Dashes>(),
+    packAlternative<Bracket>(),
+    packAlternative<Pedal>(),
+    packAlternative<Metronome>(),
+    packAlternative<OctaveShift>(),
+    packAlternative<HarpPedals>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<StringMute>(),
+    packAlternative<Scordatura>(),
+    packAlternative<Image>(),
+    packAlternative<PrincipalVoice>(),
+    packAlternative<OneOrMore<Percussion>>(),
+    packAlternative<AccordionRegistration>(),
+    packAlternative<StaffDivide>(),
+    packAlternative<OtherDirection>(),
+};
+constinit const PackChoiceLayout kDirectionTypeChoiceLayout = packChoiceLayout(kDirectionTypeChoiceAlternatives, 0);
+
+DirectionTypeChoice::DirectionTypeChoice() = default;
 
 DirectionTypeChoice DirectionTypeChoice::rehearsal(OneOrMore<FormattedTextID> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return DirectionTypeChoice{Kind::rehearsal, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::segno(OneOrMore<Segno> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return DirectionTypeChoice{Kind::segno, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::coda(OneOrMore<Coda> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return DirectionTypeChoice{Kind::coda, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::choice(OneOrMore<DirectionTypeChoiceChoice> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return DirectionTypeChoice{Kind::choice, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::wedge(Wedge value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return DirectionTypeChoice{Kind::wedge, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dynamics(OneOrMore<Dynamics> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dynamics, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dashes(Dashes value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dashes, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::bracket(Bracket value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return DirectionTypeChoice{Kind::bracket, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::pedal(Pedal value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return DirectionTypeChoice{Kind::pedal, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::metronome(Metronome value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return DirectionTypeChoice{Kind::metronome, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::octaveShift(OctaveShift value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return DirectionTypeChoice{Kind::octaveShift, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::harpPedals(HarpPedals value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return DirectionTypeChoice{Kind::harpPedals, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::damp(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return DirectionTypeChoice{Kind::damp, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dampAll(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dampAll, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::eyeglasses(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return DirectionTypeChoice{Kind::eyeglasses, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::stringMute(StringMute value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<15>, std::move(value)}};
+    return DirectionTypeChoice{Kind::stringMute, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::scordatura(Scordatura value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<16>, std::move(value)}};
+    return DirectionTypeChoice{Kind::scordatura, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::image(Image value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<17>, std::move(value)}};
+    return DirectionTypeChoice{Kind::image, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::principalVoice(PrincipalVoice value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<18>, std::move(value)}};
+    return DirectionTypeChoice{Kind::principalVoice, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::percussion(OneOrMore<Percussion> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<19>, std::move(value)}};
+    return DirectionTypeChoice{Kind::percussion, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::accordionRegistration(AccordionRegistration value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<20>, std::move(value)}};
+    return DirectionTypeChoice{Kind::accordionRegistration, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::staffDivide(StaffDivide value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<21>, std::move(value)}};
+    return DirectionTypeChoice{Kind::staffDivide, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::otherDirection(OtherDirection value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<22>, std::move(value)}};
+    return DirectionTypeChoice{Kind::otherDirection, std::move(value)};
 }
 
 DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context)

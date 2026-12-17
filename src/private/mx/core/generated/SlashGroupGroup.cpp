@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlashGroupGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        slashType,
+        slashDot,
+    };
+};
+
+constexpr PackField kSlashGroupGroupFields[] = {
+    packRequiredValue<NoteTypeValue>(),
+    packList<Empty>(),
+};
+constinit const PackLayout kSlashGroupGroupLayout = packLayout(kSlashGroupGroupFields, packHint("SlashGroupGroup"));
+
 const NoteTypeValue &SlashGroupGroup::slashType() const noexcept
 {
-    return m_slashType;
+    return packRequired<NoteTypeValue>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashType);
 }
 
 void SlashGroupGroup::setSlashType(NoteTypeValue value)
 {
-    m_slashType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashType, std::move(value));
 }
 
 std::span<const Empty> SlashGroupGroup::slashDot() const noexcept
 {
-    return m_slashDot;
+    return packSpan<Empty>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot);
 }
 
 void SlashGroupGroup::addSlashDot(Empty value)
 {
-    m_slashDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot, std::move(value));
 }
 
 void SlashGroupGroup::setSlashDot(std::vector<Empty> value)
 {
-    m_slashDot = std::move(value);
+    packSetList(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot, std::move(value));
 }
 
 SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)

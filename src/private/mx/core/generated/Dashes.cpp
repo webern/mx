@@ -7,150 +7,145 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Dashes, numbered in schema order.
-enum class DashesAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DashesBit
 {
-    number,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsDashes(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DashesAttr>(bit))
-    {
-    case DashesAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case DashesAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DashesAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case DashesAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kDashesFields[] = {
+    packRequiredValue<StartStopContinue>(),
+    packValue<NumberLevel>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kDashesLayout = packLayout(kDashesFields, packHint("Dashes"));
 
 const StartStopContinue &Dashes::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopContinue>(handle(), kDashesLayout, DashesBit::type);
 }
 
 void Dashes::setType(StartStopContinue value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopContinue>(handle(), kDashesLayout, DashesBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Dashes::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(DashesAttr::number);
+    return packOptional<NumberLevel>(handle(), kDashesLayout, DashesBit::number);
 }
 
 void Dashes::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(DashesAttr::number, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::number, std::move(value));
 }
 
 OptRef<Tenths> Dashes::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::dashLength);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::dashLength);
 }
 
 void Dashes::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Dashes::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::spaceLength);
 }
 
 void Dashes::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Dashes::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::defaultX);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::defaultX);
 }
 
 void Dashes::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Dashes::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::defaultY);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::defaultY);
 }
 
 void Dashes::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Dashes::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::relativeX);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::relativeX);
 }
 
 void Dashes::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Dashes::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(DashesAttr::relativeY);
+    return packOptional<Tenths>(handle(), kDashesLayout, DashesBit::relativeY);
 }
 
 void Dashes::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(DashesAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Dashes::color() const noexcept
 {
-    return m_attributes.get<Color>(DashesAttr::color);
+    return packOptional<Color>(handle(), kDashesLayout, DashesBit::color);
 }
 
 void Dashes::setColor(std::optional<Color> value)
 {
-    m_attributes.set(DashesAttr::color, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::color, std::move(value));
 }
 
 OptRef<Token> Dashes::id() const noexcept
 {
-    return m_attributes.get<Token>(DashesAttr::id);
+    return packOptional<Token>(handle(), kDashesLayout, DashesBit::id);
 }
 
 void Dashes::setID(std::optional<Token> value)
 {
-    m_attributes.set(DashesAttr::id, std::move(value));
+    packSetOptional(handle(), kDashesLayout, DashesBit::id, std::move(value));
 }
 
 Dashes parseDashes(Cursor &in, const ParseContext &context)

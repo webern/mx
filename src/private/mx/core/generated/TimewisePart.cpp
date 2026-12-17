@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimewisePartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        musicData,
+    };
+};
+
+constexpr PackField kTimewisePartFields[] = {
+    packRequiredValue<Token>(),
+    packList<MusicDataChoice>(),
+};
+constinit const PackLayout kTimewisePartLayout = packLayout(kTimewisePartFields, packHint("TimewisePart"));
+
 const Token &TimewisePart::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kTimewisePartLayout, TimewisePartBit::id);
 }
 
 void TimewisePart::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kTimewisePartLayout, TimewisePartBit::id, std::move(value));
 }
 
 std::span<const MusicDataChoice> TimewisePart::musicData() const noexcept
 {
-    return m_musicData;
+    return packSpan<MusicDataChoice>(handle(), kTimewisePartLayout, TimewisePartBit::musicData);
 }
 
 void TimewisePart::addMusicData(MusicDataChoice value)
 {
-    m_musicData.push_back(std::move(value));
+    packAdd<MusicDataChoice>(handle(), kTimewisePartLayout, TimewisePartBit::musicData, std::move(value));
 }
 
 void TimewisePart::setMusicData(std::vector<MusicDataChoice> value)
 {
-    m_musicData = std::move(value);
+    packSetList(handle(), kTimewisePartLayout, TimewisePartBit::musicData, std::move(value));
 }
 
 TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)

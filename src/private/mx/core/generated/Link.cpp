@@ -7,189 +7,175 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Link, numbered in schema order.
-enum class LinkAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LinkBit
 {
-    name,
-    xlinkType,
-    xlinkRole,
-    xlinkTitle,
-    xlinkShow,
-    xlinkActuate,
-    element,
-    position,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
+    enum : unsigned
+    {
+        packTagBit,
+        name,
+        xlinkHref,
+        xlinkType,
+        xlinkRole,
+        xlinkTitle,
+        xlinkShow,
+        xlinkActuate,
+        element,
+        position,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+    };
 };
 
-bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LinkAttr>(bit))
-    {
-    case LinkAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkType:
-        return attributeSlotOp<TypeType>(op, to, from);
-    case LinkAttr::xlinkRole:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkTitle:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkShow:
-        return attributeSlotOp<ShowType>(op, to, from);
-    case LinkAttr::xlinkActuate:
-        return attributeSlotOp<ActuateType>(op, to, from);
-    case LinkAttr::element:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case LinkAttr::position:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    case LinkAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kLinkFields[] = {
+    packValue<CompactString>(),   packRequiredValue<CompactString>(),
+    packValue<TypeType>(),        packValue<CompactString>(),
+    packValue<CompactString>(),   packValue<ShowType>(),
+    packValue<ActuateType>(),     packValue<NameToken>(),
+    packValue<PositiveInteger>(), packValue<Tenths>(),
+    packValue<Tenths>(),          packValue<Tenths>(),
+    packValue<Tenths>(),
+};
+constinit const PackLayout kLinkLayout = packLayout(kLinkFields, packHint("Link"));
 
 OptRef<CompactString> Link::name() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::name);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::name);
 }
 
 void Link::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::name, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::name, std::move(value));
 }
 
 std::string_view Link::xlinkHref() const noexcept
 {
-    return m_xlinkHref;
+    return packRequired<CompactString>(handle(), kLinkLayout, LinkBit::xlinkHref);
 }
 
 void Link::setXlinkHref(CompactString value)
 {
-    m_xlinkHref = std::move(value);
+    packSetRequired<CompactString>(handle(), kLinkLayout, LinkBit::xlinkHref, std::move(value));
 }
 
 OptRef<TypeType> Link::xlinkType() const noexcept
 {
-    return m_attributes.get<TypeType>(LinkAttr::xlinkType);
+    return packOptional<TypeType>(handle(), kLinkLayout, LinkBit::xlinkType);
 }
 
 void Link::setXlinkType(std::optional<TypeType> value)
 {
-    m_attributes.set(LinkAttr::xlinkType, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkType, std::move(value));
 }
 
 OptRef<CompactString> Link::xlinkRole() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::xlinkRole);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::xlinkRole);
 }
 
 void Link::setXlinkRole(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::xlinkRole, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkRole, std::move(value));
 }
 
 OptRef<CompactString> Link::xlinkTitle() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::xlinkTitle);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::xlinkTitle);
 }
 
 void Link::setXlinkTitle(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::xlinkTitle, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkTitle, std::move(value));
 }
 
 OptRef<ShowType> Link::xlinkShow() const noexcept
 {
-    return m_attributes.get<ShowType>(LinkAttr::xlinkShow);
+    return packOptional<ShowType>(handle(), kLinkLayout, LinkBit::xlinkShow);
 }
 
 void Link::setXlinkShow(std::optional<ShowType> value)
 {
-    m_attributes.set(LinkAttr::xlinkShow, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkShow, std::move(value));
 }
 
 OptRef<ActuateType> Link::xlinkActuate() const noexcept
 {
-    return m_attributes.get<ActuateType>(LinkAttr::xlinkActuate);
+    return packOptional<ActuateType>(handle(), kLinkLayout, LinkBit::xlinkActuate);
 }
 
 void Link::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_attributes.set(LinkAttr::xlinkActuate, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkActuate, std::move(value));
 }
 
 OptRef<NameToken> Link::element() const noexcept
 {
-    return m_attributes.get<NameToken>(LinkAttr::element);
+    return packOptional<NameToken>(handle(), kLinkLayout, LinkBit::element);
 }
 
 void Link::setElement(std::optional<NameToken> value)
 {
-    m_attributes.set(LinkAttr::element, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::element, std::move(value));
 }
 
 OptRef<PositiveInteger> Link::position() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(LinkAttr::position);
+    return packOptional<PositiveInteger>(handle(), kLinkLayout, LinkBit::position);
 }
 
 void Link::setPosition(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(LinkAttr::position, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::position, std::move(value));
 }
 
 OptRef<Tenths> Link::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::defaultX);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::defaultX);
 }
 
 void Link::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Link::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::defaultY);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::defaultY);
 }
 
 void Link::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Link::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::relativeX);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::relativeX);
 }
 
 void Link::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Link::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::relativeY);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::relativeY);
 }
 
 void Link::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::relativeY, std::move(value));
 }
 
 Link parseLink(Cursor &in, const ParseContext &context)

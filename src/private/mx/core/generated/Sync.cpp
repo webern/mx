@@ -7,72 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Sync, numbered in schema order.
-enum class SyncAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SyncBit
 {
-    latency,
-    player,
-    timeOnly,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        latency,
+        player,
+        timeOnly,
+    };
 };
 
-bool attributeOpsSync(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<SyncAttr>(bit))
-    {
-    case SyncAttr::latency:
-        return attributeSlotOp<Milliseconds>(op, to, from);
-    case SyncAttr::player:
-        return attributeSlotOp<Token>(op, to, from);
-    case SyncAttr::timeOnly:
-        return attributeSlotOp<TimeOnly>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kSyncFields[] = {
+    packRequiredValue<SyncType>(),
+    packValue<Milliseconds>(),
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+};
+constinit const PackLayout kSyncLayout = packLayout(kSyncFields, packHint("Sync"));
 
 const SyncType &Sync::type() const noexcept
 {
-    return m_type;
+    return packRequired<SyncType>(handle(), kSyncLayout, SyncBit::type);
 }
 
 void Sync::setType(SyncType value)
 {
-    m_type = std::move(value);
+    packSetRequired<SyncType>(handle(), kSyncLayout, SyncBit::type, std::move(value));
 }
 
 OptRef<Milliseconds> Sync::latency() const noexcept
 {
-    return m_attributes.get<Milliseconds>(SyncAttr::latency);
+    return packOptional<Milliseconds>(handle(), kSyncLayout, SyncBit::latency);
 }
 
 void Sync::setLatency(std::optional<Milliseconds> value)
 {
-    m_attributes.set(SyncAttr::latency, std::move(value));
+    packSetOptional(handle(), kSyncLayout, SyncBit::latency, std::move(value));
 }
 
 OptRef<Token> Sync::player() const noexcept
 {
-    return m_attributes.get<Token>(SyncAttr::player);
+    return packOptional<Token>(handle(), kSyncLayout, SyncBit::player);
 }
 
 void Sync::setPlayer(std::optional<Token> value)
 {
-    m_attributes.set(SyncAttr::player, std::move(value));
+    packSetOptional(handle(), kSyncLayout, SyncBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> Sync::timeOnly() const noexcept
 {
-    return m_attributes.get<TimeOnly>(SyncAttr::timeOnly);
+    return packOptional<TimeOnly>(handle(), kSyncLayout, SyncBit::timeOnly);
 }
 
 void Sync::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_attributes.set(SyncAttr::timeOnly, std::move(value));
+    packSetOptional(handle(), kSyncLayout, SyncBit::timeOnly, std::move(value));
 }
 
 Sync parseSync(Cursor &in, const ParseContext &context)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupBarlineValue.h"
 
@@ -16,19 +17,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGroupBarlineLayout;
+
 /// The group-barline type indicates if the group should have common barlines.
-class GroupBarline final
+class GroupBarline final : public Packed<kGroupBarlineLayout>
 {
   public:
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const GroupBarlineValue &value() const noexcept;
     void setValue(GroupBarlineValue value);
-    bool operator==(const GroupBarline &other) const = default;
-
-  private:
-    std::optional<Color> m_color;
-    GroupBarlineValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

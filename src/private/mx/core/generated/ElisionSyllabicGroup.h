@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Elision.h"
 #include "mx/core/generated/Syllabic.h"
 
@@ -19,21 +19,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kElisionSyllabicGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ElisionSyllabicGroup final
+class ElisionSyllabicGroup final : public Packed<kElisionSyllabicGroupLayout>
 {
   public:
     const Elision &elision() const noexcept;
     void setElision(Elision value);
     OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
     void setSyllabic(std::optional<Syllabic> value);
-    bool operator==(const ElisionSyllabicGroup &other) const = default;
-
-  private:
-    Elision m_elision{};
-    std::optional<Syllabic> m_syllabic;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

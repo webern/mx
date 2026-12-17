@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,12 +23,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyPlacementSmuflAttr : std::uint32_t;
-bool attributeOpsEmptyPlacementSmufl(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyPlacementSmuflLayout;
 
 /// The empty-placement-smufl type represents an empty element with print-style, placement, and smufl
 /// attributes.
-class EmptyPlacementSmufl final
+class EmptyPlacementSmufl final : public Packed<kEmptyPlacementSmuflLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -54,10 +52,6 @@ class EmptyPlacementSmufl final
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    bool operator==(const EmptyPlacementSmufl &other) const = default;
-
-  private:
-    AttributeSet<EmptyPlacementSmuflAttr, &attributeOpsEmptyPlacementSmufl> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

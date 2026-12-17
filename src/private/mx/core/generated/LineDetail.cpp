@@ -7,85 +7,81 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of LineDetail, numbered in schema order.
-enum class LineDetailAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LineDetailBit
 {
-    width,
-    color,
-    lineType,
-    printObject,
+    enum : unsigned
+    {
+        packTagBit,
+        line,
+        width,
+        color,
+        lineType,
+        printObject,
+    };
 };
 
-bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LineDetailAttr>(bit))
-    {
-    case LineDetailAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LineDetailAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case LineDetailAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case LineDetailAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kLineDetailFields[] = {
+    packRequiredValue<StaffLine>(), packValue<Tenths>(), packValue<Color>(), packValue<LineType>(), packValue<YesNo>(),
+};
+constinit const PackLayout kLineDetailLayout = packLayout(kLineDetailFields, packHint("LineDetail"));
 
 const StaffLine &LineDetail::line() const noexcept
 {
-    return m_line;
+    return packRequired<StaffLine>(handle(), kLineDetailLayout, LineDetailBit::line);
 }
 
 void LineDetail::setLine(StaffLine value)
 {
-    m_line = std::move(value);
+    packSetRequired<StaffLine>(handle(), kLineDetailLayout, LineDetailBit::line, std::move(value));
 }
 
 OptRef<Tenths> LineDetail::width() const noexcept
 {
-    return m_attributes.get<Tenths>(LineDetailAttr::width);
+    return packOptional<Tenths>(handle(), kLineDetailLayout, LineDetailBit::width);
 }
 
 void LineDetail::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(LineDetailAttr::width, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::width, std::move(value));
 }
 
 OptRef<Color> LineDetail::color() const noexcept
 {
-    return m_attributes.get<Color>(LineDetailAttr::color);
+    return packOptional<Color>(handle(), kLineDetailLayout, LineDetailBit::color);
 }
 
 void LineDetail::setColor(std::optional<Color> value)
 {
-    m_attributes.set(LineDetailAttr::color, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::color, std::move(value));
 }
 
 OptRef<LineType> LineDetail::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(LineDetailAttr::lineType);
+    return packOptional<LineType>(handle(), kLineDetailLayout, LineDetailBit::lineType);
 }
 
 void LineDetail::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(LineDetailAttr::lineType, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::lineType, std::move(value));
 }
 
 OptRef<YesNo> LineDetail::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(LineDetailAttr::printObject);
+    return packOptional<YesNo>(handle(), kLineDetailLayout, LineDetailBit::printObject);
 }
 
 void LineDetail::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(LineDetailAttr::printObject, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::printObject, std::move(value));
 }
 
 LineDetail parseLineDetail(Cursor &in, const ParseContext &context)

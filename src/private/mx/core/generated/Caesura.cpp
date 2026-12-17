@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Caesura, numbered in schema order.
-enum class CaesuraAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CaesuraBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsCaesura(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<CaesuraAttr>(bit))
-    {
-    case CaesuraAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CaesuraAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CaesuraAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CaesuraAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CaesuraAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case CaesuraAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case CaesuraAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case CaesuraAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case CaesuraAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case CaesuraAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kCaesuraFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<CaesuraValue>(),
+};
+constinit const PackLayout kCaesuraLayout = packLayout(kCaesuraFields, packHint("Caesura"));
 
 OptRef<Tenths> Caesura::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(CaesuraAttr::defaultX);
+    return packOptional<Tenths>(handle(), kCaesuraLayout, CaesuraBit::defaultX);
 }
 
 void Caesura::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(CaesuraAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Caesura::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(CaesuraAttr::defaultY);
+    return packOptional<Tenths>(handle(), kCaesuraLayout, CaesuraBit::defaultY);
 }
 
 void Caesura::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(CaesuraAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Caesura::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(CaesuraAttr::relativeX);
+    return packOptional<Tenths>(handle(), kCaesuraLayout, CaesuraBit::relativeX);
 }
 
 void Caesura::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(CaesuraAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Caesura::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(CaesuraAttr::relativeY);
+    return packOptional<Tenths>(handle(), kCaesuraLayout, CaesuraBit::relativeY);
 }
 
 void Caesura::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(CaesuraAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Caesura::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(CaesuraAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kCaesuraLayout, CaesuraBit::fontFamily);
 }
 
 void Caesura::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(CaesuraAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Caesura::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(CaesuraAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kCaesuraLayout, CaesuraBit::fontStyle);
 }
 
 void Caesura::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(CaesuraAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Caesura::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(CaesuraAttr::fontSize);
+    return packOptional<FontSize>(handle(), kCaesuraLayout, CaesuraBit::fontSize);
 }
 
 void Caesura::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(CaesuraAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Caesura::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(CaesuraAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kCaesuraLayout, CaesuraBit::fontWeight);
 }
 
 void Caesura::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(CaesuraAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Caesura::color() const noexcept
 {
-    return m_attributes.get<Color>(CaesuraAttr::color);
+    return packOptional<Color>(handle(), kCaesuraLayout, CaesuraBit::color);
 }
 
 void Caesura::setColor(std::optional<Color> value)
 {
-    m_attributes.set(CaesuraAttr::color, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Caesura::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(CaesuraAttr::placement);
+    return packOptional<AboveBelow>(handle(), kCaesuraLayout, CaesuraBit::placement);
 }
 
 void Caesura::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(CaesuraAttr::placement, std::move(value));
+    packSetOptional(handle(), kCaesuraLayout, CaesuraBit::placement, std::move(value));
 }
 
 const CaesuraValue &Caesura::value() const noexcept
 {
-    return m_value;
+    return packRequired<CaesuraValue>(handle(), kCaesuraLayout, CaesuraBit::value);
 }
 
 void Caesura::setValue(CaesuraValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<CaesuraValue>(handle(), kCaesuraLayout, CaesuraBit::value, std::move(value));
 }
 
 Caesura parseCaesura(Cursor &in, const ParseContext &context)

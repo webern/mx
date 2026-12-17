@@ -7,186 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Bracket, numbered in schema order.
-enum class BracketAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BracketBit
 {
-    number,
-    endLength,
-    lineType,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        lineEnd,
+        endLength,
+        lineType,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsBracket(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BracketAttr>(bit))
-    {
-    case BracketAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case BracketAttr::endLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case BracketAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BracketAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case BracketAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kBracketFields[] = {
+    packRequiredValue<StartStopContinue>(),
+    packValue<NumberLevel>(),
+    packRequiredValue<LineEnd>(),
+    packValue<Tenths>(),
+    packValue<LineType>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kBracketLayout = packLayout(kBracketFields, packHint("Bracket"));
 
 const StartStopContinue &Bracket::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopContinue>(handle(), kBracketLayout, BracketBit::type);
 }
 
 void Bracket::setType(StartStopContinue value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopContinue>(handle(), kBracketLayout, BracketBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Bracket::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(BracketAttr::number);
+    return packOptional<NumberLevel>(handle(), kBracketLayout, BracketBit::number);
 }
 
 void Bracket::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(BracketAttr::number, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::number, std::move(value));
 }
 
 const LineEnd &Bracket::lineEnd() const noexcept
 {
-    return m_lineEnd;
+    return packRequired<LineEnd>(handle(), kBracketLayout, BracketBit::lineEnd);
 }
 
 void Bracket::setLineEnd(LineEnd value)
 {
-    m_lineEnd = std::move(value);
+    packSetRequired<LineEnd>(handle(), kBracketLayout, BracketBit::lineEnd, std::move(value));
 }
 
 OptRef<Tenths> Bracket::endLength() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::endLength);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::endLength);
 }
 
 void Bracket::setEndLength(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::endLength, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::endLength, std::move(value));
 }
 
 OptRef<LineType> Bracket::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(BracketAttr::lineType);
+    return packOptional<LineType>(handle(), kBracketLayout, BracketBit::lineType);
 }
 
 void Bracket::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(BracketAttr::lineType, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::lineType, std::move(value));
 }
 
 OptRef<Tenths> Bracket::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::dashLength);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::dashLength);
 }
 
 void Bracket::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Bracket::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::spaceLength);
 }
 
 void Bracket::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Bracket::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::defaultX);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::defaultX);
 }
 
 void Bracket::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Bracket::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::defaultY);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::defaultY);
 }
 
 void Bracket::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Bracket::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::relativeX);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::relativeX);
 }
 
 void Bracket::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Bracket::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(BracketAttr::relativeY);
+    return packOptional<Tenths>(handle(), kBracketLayout, BracketBit::relativeY);
 }
 
 void Bracket::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(BracketAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Bracket::color() const noexcept
 {
-    return m_attributes.get<Color>(BracketAttr::color);
+    return packOptional<Color>(handle(), kBracketLayout, BracketBit::color);
 }
 
 void Bracket::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BracketAttr::color, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::color, std::move(value));
 }
 
 OptRef<Token> Bracket::id() const noexcept
 {
-    return m_attributes.get<Token>(BracketAttr::id);
+    return packOptional<Token>(handle(), kBracketLayout, BracketBit::id);
 }
 
 void Bracket::setID(std::optional<Token> value)
 {
-    m_attributes.set(BracketAttr::id, std::move(value));
+    packSetOptional(handle(), kBracketLayout, BracketBit::id, std::move(value));
 }
 
 Bracket parseBracket(Cursor &in, const ParseContext &context)

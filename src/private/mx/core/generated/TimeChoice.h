@@ -3,12 +3,13 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/TimeChoiceGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kTimeChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class TimeChoice final
+class TimeChoice final : public PackedChoice<kTimeChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,44 +42,36 @@ class TimeChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const TimeChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<TimeChoiceGroup>(0);
     }
 
     bool isSenzaMisura() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::senzaMisura;
     }
 
-    /// Precondition: isSenzaMisura().
+    /// The default value of its type when the choice has another alternative.
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view asSenzaMisura() const noexcept MX_LIFETIMEBOUND
     {
-        assert(isSenzaMisura());
-        return *std::get_if<1>(&m_value);
+        return packGet<CompactString>(1);
     }
-
-    bool operator==(const TimeChoice &other) const = default;
 
   private:
-    using Storage = std::variant<TimeChoiceGroup, CompactString>;
-
-    explicit TimeChoice(Storage value) : m_value{std::move(value)}
+    template <typename T> TimeChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

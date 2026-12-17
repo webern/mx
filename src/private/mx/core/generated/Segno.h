@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,12 +26,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class SegnoAttr : std::uint32_t;
-bool attributeOpsSegno(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kSegnoLayout;
 
 /// The segno type is the visual indicator of a segno sign. The exact glyph can be specified with the
 /// smufl attribute. A sound element is also needed to guide playback applications reliably.
-class Segno final
+class Segno final : public Packed<kSegnoLayout>
 {
   public:
     OptRef<SmuflSegnoGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
@@ -61,10 +59,6 @@ class Segno final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Segno &other) const = default;
-
-  private:
-    AttributeSet<SegnoAttr, &attributeOpsSegno> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/ArrowChoice.h"
 #include "mx/core/generated/Color.h"
@@ -15,7 +14,6 @@
 #include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,8 +26,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ArrowAttr : std::uint32_t;
-bool attributeOpsArrow(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kArrowLayout;
 
 /// The arrow element represents an arrow used for a musical technical indication. It can represent
 /// both Unicode and SMuFL arrows. The presence of an arrowhead element indicates that only the
@@ -38,7 +35,7 @@ bool attributeOpsArrow(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// The specified glyph should match the descriptive representation.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Arrow final
+class Arrow final : public Packed<kArrowLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -65,11 +62,6 @@ class Arrow final
     void setSmufl(std::optional<SmuflGlyphName> value);
     const ArrowChoice &choice() const noexcept;
     void setChoice(ArrowChoice value);
-    bool operator==(const Arrow &other) const = default;
-
-  private:
-    AttributeSet<ArrowAttr, &attributeOpsArrow> m_attributes;
-    ArrowChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

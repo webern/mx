@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/StyleText.h"
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kFigureLayout;
+
 /// The figure type represents a single figure within a figured-bass element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Figure final
+class Figure final : public Packed<kFigureLayout>
 {
   public:
     OptRef<StyleText> prefix() const noexcept MX_LIFETIMEBOUND;
@@ -36,14 +38,6 @@ class Figure final
     void setExtend(std::optional<Extend> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    bool operator==(const Figure &other) const = default;
-
-  private:
-    BoxedOptional<StyleText> m_prefix;
-    BoxedOptional<StyleText> m_figureNumber;
-    BoxedOptional<StyleText> m_suffix;
-    BoxedOptional<Extend> m_extend;
-    EditorialGroup m_editorial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

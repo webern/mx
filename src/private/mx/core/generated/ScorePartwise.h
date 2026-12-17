@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/ScoreHeaderGroup.h"
 
@@ -21,9 +21,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScorePartwiseLayout;
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class ScorePartwise final
+class ScorePartwise final : public Packed<kScorePartwiseLayout>
 {
   public:
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
@@ -33,12 +35,6 @@ class ScorePartwise final
     std::span<const PartwisePart> part() const noexcept;
     void addPart(PartwisePart value);
     void setPart(OneOrMore<PartwisePart> value);
-    bool operator==(const ScorePartwise &other) const = default;
-
-  private:
-    std::optional<CompactString> m_version;
-    ScoreHeaderGroup m_scoreHeader{};
-    OneOrMore<PartwisePart> m_part;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

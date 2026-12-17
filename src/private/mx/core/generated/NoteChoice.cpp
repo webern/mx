@@ -13,24 +13,29 @@
 namespace mx::core
 {
 
-NoteChoice::NoteChoice()
-{
-    *this = NoteChoice::graceNoteGroup(GraceNoteGroup{});
-}
+// In the order of NoteChoice::Kind.
+constexpr PackAlternative kNoteChoiceAlternatives[] = {
+    packAlternative<GraceNoteGroup>(),
+    packAlternative<CueNoteGroup>(),
+    packAlternative<NormalNoteGroup>(),
+};
+constinit const PackChoiceLayout kNoteChoiceLayout = packChoiceLayout(kNoteChoiceAlternatives, 0);
+
+NoteChoice::NoteChoice() = default;
 
 NoteChoice NoteChoice::graceNoteGroup(GraceNoteGroup value)
 {
-    return NoteChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return NoteChoice{Kind::graceNoteGroup, std::move(value)};
 }
 
 NoteChoice NoteChoice::cueNoteGroup(CueNoteGroup value)
 {
-    return NoteChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return NoteChoice{Kind::cueNoteGroup, std::move(value)};
 }
 
 NoteChoice NoteChoice::normalNoteGroup(NormalNoteGroup value)
 {
-    return NoteChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return NoteChoice{Kind::normalNoteGroup, std::move(value)};
 }
 
 NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)

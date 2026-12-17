@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Step.h"
 
@@ -19,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDisplayStepOctaveGroupLayout;
+
 /// The display-step-octave group contains the sequence of elements used by both the rest and
 /// unpitched elements. This group is used to place rests and unpitched elements on the staff without
 /// implying that these elements have pitch. Positioning follows the current clef. If percussion clef
@@ -26,18 +28,13 @@ class ParseContext;
 /// a G in octave 4 on line 2.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class DisplayStepOctaveGroup final
+class DisplayStepOctaveGroup final : public Packed<kDisplayStepOctaveGroupLayout>
 {
   public:
     const Step &displayStep() const noexcept;
     void setDisplayStep(Step value);
     const Octave &displayOctave() const noexcept;
     void setDisplayOctave(Octave value);
-    bool operator==(const DisplayStepOctaveGroup &other) const = default;
-
-  private:
-    Step m_displayStep{};
-    Octave m_displayOctave{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

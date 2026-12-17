@@ -7,100 +7,131 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DefaultsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        scaling,
+        concertScore,
+        layout,
+        appearance,
+        musicFont,
+        wordFont,
+        lyricFont,
+        lyricLanguage,
+    };
+};
+
+constexpr PackField kDefaultsFields[] = {
+    packValue<Scaling>(),
+    packFlag(),
+    packRequiredValue<LayoutGroup>(),
+    packValue<Appearance>(),
+    packValue<EmptyFont>(),
+    packValue<EmptyFont>(),
+    packList<LyricFont>(),
+    packList<LyricLanguage>(),
+};
+constinit const PackLayout kDefaultsLayout = packLayout(kDefaultsFields, packHint("Defaults"));
+
 OptRef<Scaling> Defaults::scaling() const noexcept
 {
-    return OptRef<Scaling>::of(m_scaling);
+    return packOptional<Scaling>(handle(), kDefaultsLayout, DefaultsBit::scaling);
 }
 
 void Defaults::setScaling(std::optional<Scaling> value)
 {
-    m_scaling = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::scaling, std::move(value));
 }
 
 bool Defaults::concertScore() const noexcept
 {
-    return m_concertScore;
+    return packHas(handle(), kDefaultsLayout, DefaultsBit::concertScore);
 }
 
 void Defaults::setConcertScore(bool value) noexcept
 {
-    m_concertScore = value;
+    packSetFlag(handle(), kDefaultsLayout, DefaultsBit::concertScore, value);
 }
 
 const LayoutGroup &Defaults::layout() const noexcept
 {
-    return m_layout;
+    return packRequired<LayoutGroup>(handle(), kDefaultsLayout, DefaultsBit::layout);
 }
 
 void Defaults::setLayout(LayoutGroup value)
 {
-    m_layout = std::move(value);
+    packSetRequired<LayoutGroup>(handle(), kDefaultsLayout, DefaultsBit::layout, std::move(value));
 }
 
 OptRef<Appearance> Defaults::appearance() const noexcept
 {
-    return OptRef<Appearance>::of(m_appearance);
+    return packOptional<Appearance>(handle(), kDefaultsLayout, DefaultsBit::appearance);
 }
 
 void Defaults::setAppearance(std::optional<Appearance> value)
 {
-    m_appearance = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::appearance, std::move(value));
 }
 
 OptRef<EmptyFont> Defaults::musicFont() const noexcept
 {
-    return OptRef<EmptyFont>::of(m_musicFont);
+    return packOptional<EmptyFont>(handle(), kDefaultsLayout, DefaultsBit::musicFont);
 }
 
 void Defaults::setMusicFont(std::optional<EmptyFont> value)
 {
-    m_musicFont = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::musicFont, std::move(value));
 }
 
 OptRef<EmptyFont> Defaults::wordFont() const noexcept
 {
-    return OptRef<EmptyFont>::of(m_wordFont);
+    return packOptional<EmptyFont>(handle(), kDefaultsLayout, DefaultsBit::wordFont);
 }
 
 void Defaults::setWordFont(std::optional<EmptyFont> value)
 {
-    m_wordFont = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::wordFont, std::move(value));
 }
 
 std::span<const LyricFont> Defaults::lyricFont() const noexcept
 {
-    return m_lyricFont;
+    return packSpan<LyricFont>(handle(), kDefaultsLayout, DefaultsBit::lyricFont);
 }
 
 void Defaults::addLyricFont(LyricFont value)
 {
-    m_lyricFont.push_back(std::move(value));
+    packAdd<LyricFont>(handle(), kDefaultsLayout, DefaultsBit::lyricFont, std::move(value));
 }
 
 void Defaults::setLyricFont(std::vector<LyricFont> value)
 {
-    m_lyricFont = std::move(value);
+    packSetList(handle(), kDefaultsLayout, DefaultsBit::lyricFont, std::move(value));
 }
 
 std::span<const LyricLanguage> Defaults::lyricLanguage() const noexcept
 {
-    return m_lyricLanguage;
+    return packSpan<LyricLanguage>(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage);
 }
 
 void Defaults::addLyricLanguage(LyricLanguage value)
 {
-    m_lyricLanguage.push_back(std::move(value));
+    packAdd<LyricLanguage>(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage, std::move(value));
 }
 
 void Defaults::setLyricLanguage(std::vector<LyricLanguage> value)
 {
-    m_lyricLanguage = std::move(value);
+    packSetList(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage, std::move(value));
 }
 
 Defaults parseDefaults(Cursor &in, const ParseContext &context)

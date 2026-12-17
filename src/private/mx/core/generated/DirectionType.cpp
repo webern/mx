@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DirectionTypeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr PackField kDirectionTypeFields[] = {
+    packValue<Token>(),
+    packRequiredValue<DirectionTypeChoice>(),
+};
+constinit const PackLayout kDirectionTypeLayout = packLayout(kDirectionTypeFields, packHint("DirectionType"));
+
 OptRef<Token> DirectionType::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kDirectionTypeLayout, DirectionTypeBit::id);
 }
 
 void DirectionType::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kDirectionTypeLayout, DirectionTypeBit::id, std::move(value));
 }
 
 const DirectionTypeChoice &DirectionType::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<DirectionTypeChoice>(handle(), kDirectionTypeLayout, DirectionTypeBit::choice);
 }
 
 void DirectionType::setChoice(DirectionTypeChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<DirectionTypeChoice>(handle(), kDirectionTypeLayout, DirectionTypeBit::choice, std::move(value));
 }
 
 DirectionType parseDirectionType(Cursor &in, const ParseContext &context)

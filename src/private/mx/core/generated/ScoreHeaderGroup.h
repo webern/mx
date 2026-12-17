@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Credit.h"
 #include "mx/core/generated/Defaults.h"
 #include "mx/core/generated/Identification.h"
@@ -23,12 +23,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScoreHeaderGroupLayout;
+
 /// The score-header group contains basic score metadata about the work and movement, score-wide
 /// defaults for layout and fonts, credits that appear on the first or following pages, and the part
 /// list.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ScoreHeaderGroup final
+class ScoreHeaderGroup final : public Packed<kScoreHeaderGroupLayout>
 {
   public:
     OptRef<Work> work() const noexcept MX_LIFETIMEBOUND;
@@ -46,16 +48,6 @@ class ScoreHeaderGroup final
     void setCredit(std::vector<Credit> value);
     const PartList &partList() const noexcept;
     void setPartList(PartList value);
-    bool operator==(const ScoreHeaderGroup &other) const = default;
-
-  private:
-    BoxedOptional<Work> m_work;
-    std::optional<CompactString> m_movementNumber;
-    std::optional<CompactString> m_movementTitle;
-    BoxedOptional<Identification> m_identification;
-    BoxedOptional<Defaults> m_defaults;
-    std::vector<Credit> m_credit;
-    PartList m_partList{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

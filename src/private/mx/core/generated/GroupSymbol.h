@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupSymbolValue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,12 +18,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class GroupSymbolAttr : std::uint32_t;
-bool attributeOpsGroupSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kGroupSymbolLayout;
 
 /// The group-symbol type indicates how the symbol for a group is indicated in the score. It is none
 /// if not specified.
-class GroupSymbol final
+class GroupSymbol final : public Packed<kGroupSymbolLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -39,11 +37,6 @@ class GroupSymbol final
     void setColor(std::optional<Color> value);
     const GroupSymbolValue &value() const noexcept;
     void setValue(GroupSymbolValue value);
-    bool operator==(const GroupSymbol &other) const = default;
-
-  private:
-    AttributeSet<GroupSymbolAttr, &attributeOpsGroupSymbol> m_attributes;
-    GroupSymbolValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

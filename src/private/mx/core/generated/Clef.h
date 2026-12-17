@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ClefGroup.h"
 #include "mx/core/generated/Color.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ClefAttr : std::uint32_t;
-bool attributeOpsClef(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kClefLayout;
 
 /// Clefs are represented by a combination of sign, line, and clef-octave-change elements. The
 /// optional number attribute refers to staff numbers within the part. A value of 1 is assumed if not
@@ -47,7 +44,7 @@ bool attributeOpsClef(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// additional attribute has been set to "yes".
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Clef final
+class Clef final : public Packed<kClefLayout>
 {
   public:
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
@@ -82,11 +79,6 @@ class Clef final
     void setID(std::optional<Token> value);
     const ClefGroup &clef() const noexcept;
     void setClef(ClefGroup value);
-    bool operator==(const Clef &other) const = default;
-
-  private:
-    AttributeSet<ClefAttr, &attributeOpsClef> m_attributes;
-    ClefGroup m_clef{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

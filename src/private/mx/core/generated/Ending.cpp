@@ -7,235 +7,229 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Ending, numbered in schema order.
-enum class EndingAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EndingBit
 {
-    endLength,
-    textX,
-    textY,
-    printObject,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    system,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        type,
+        endLength,
+        textX,
+        textY,
+        printObject,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        system,
+        value,
+    };
 };
 
-bool attributeOpsEnding(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EndingAttr>(bit))
-    {
-    case EndingAttr::endLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::textX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::textY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case EndingAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EndingAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EndingAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EndingAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EndingAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EndingAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EndingAttr::system:
-        return attributeSlotOp<SystemRelation>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEndingFields[] = {
+    packRequiredValue<EndingNumber>(),
+    packRequiredValue<StartStopDiscontinue>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<SystemRelation>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kEndingLayout = packLayout(kEndingFields, packHint("Ending"));
 
 const EndingNumber &Ending::number() const noexcept
 {
-    return m_number;
+    return packRequired<EndingNumber>(handle(), kEndingLayout, EndingBit::number);
 }
 
 void Ending::setNumber(EndingNumber value)
 {
-    m_number = std::move(value);
+    packSetRequired<EndingNumber>(handle(), kEndingLayout, EndingBit::number, std::move(value));
 }
 
 const StartStopDiscontinue &Ending::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopDiscontinue>(handle(), kEndingLayout, EndingBit::type);
 }
 
 void Ending::setType(StartStopDiscontinue value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopDiscontinue>(handle(), kEndingLayout, EndingBit::type, std::move(value));
 }
 
 OptRef<Tenths> Ending::endLength() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::endLength);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::endLength);
 }
 
 void Ending::setEndLength(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::endLength, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::endLength, std::move(value));
 }
 
 OptRef<Tenths> Ending::textX() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::textX);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::textX);
 }
 
 void Ending::setTextX(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::textX, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::textX, std::move(value));
 }
 
 OptRef<Tenths> Ending::textY() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::textY);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::textY);
 }
 
 void Ending::setTextY(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::textY, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::textY, std::move(value));
 }
 
 OptRef<YesNo> Ending::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(EndingAttr::printObject);
+    return packOptional<YesNo>(handle(), kEndingLayout, EndingBit::printObject);
 }
 
 void Ending::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(EndingAttr::printObject, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::printObject, std::move(value));
 }
 
 OptRef<Tenths> Ending::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::defaultX);
 }
 
 void Ending::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Ending::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::defaultY);
 }
 
 void Ending::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Ending::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::relativeX);
 }
 
 void Ending::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Ending::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EndingAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEndingLayout, EndingBit::relativeY);
 }
 
 void Ending::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EndingAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Ending::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EndingAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEndingLayout, EndingBit::fontFamily);
 }
 
 void Ending::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EndingAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Ending::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EndingAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEndingLayout, EndingBit::fontStyle);
 }
 
 void Ending::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EndingAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Ending::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EndingAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEndingLayout, EndingBit::fontSize);
 }
 
 void Ending::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EndingAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Ending::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EndingAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEndingLayout, EndingBit::fontWeight);
 }
 
 void Ending::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EndingAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Ending::color() const noexcept
 {
-    return m_attributes.get<Color>(EndingAttr::color);
+    return packOptional<Color>(handle(), kEndingLayout, EndingBit::color);
 }
 
 void Ending::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EndingAttr::color, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::color, std::move(value));
 }
 
 OptRef<SystemRelation> Ending::system() const noexcept
 {
-    return m_attributes.get<SystemRelation>(EndingAttr::system);
+    return packOptional<SystemRelation>(handle(), kEndingLayout, EndingBit::system);
 }
 
 void Ending::setSystem(std::optional<SystemRelation> value)
 {
-    m_attributes.set(EndingAttr::system, std::move(value));
+    packSetOptional(handle(), kEndingLayout, EndingBit::system, std::move(value));
 }
 
 std::string_view Ending::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kEndingLayout, EndingBit::value);
 }
 
 void Ending::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kEndingLayout, EndingBit::value, std::move(value));
 }
 
 Ending parseEnding(Cursor &in, const ParseContext &context)

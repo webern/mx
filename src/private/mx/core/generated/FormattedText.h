@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
 #include "mx/core/generated/FontFamily.h"
@@ -21,7 +21,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/XMLSpace.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -32,11 +31,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FormattedTextAttr : std::uint32_t;
-bool attributeOpsFormattedText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFormattedTextLayout;
 
 /// The formatted-text type represents a text element with text-formatting attributes.
-class FormattedText final
+class FormattedText final : public Packed<kFormattedTextLayout>
 {
   public:
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
@@ -86,11 +84,6 @@ class FormattedText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const FormattedText &other) const = default;
-
-  private:
-    AttributeSet<FormattedTextAttr, &attributeOpsFormattedText> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

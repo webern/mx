@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/NoteTypeValue.h"
 
@@ -19,10 +19,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSlashGroupGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class SlashGroupGroup final
+class SlashGroupGroup final : public Packed<kSlashGroupGroupLayout>
 {
   public:
     const NoteTypeValue &slashType() const noexcept;
@@ -30,11 +32,6 @@ class SlashGroupGroup final
     std::span<const Empty> slashDot() const noexcept;
     void addSlashDot(Empty value);
     void setSlashDot(std::vector<Empty> value);
-    bool operator==(const SlashGroupGroup &other) const = default;
-
-  private:
-    NoteTypeValue m_slashType{};
-    std::vector<Empty> m_slashDot;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

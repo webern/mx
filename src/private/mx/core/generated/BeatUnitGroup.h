@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/NoteTypeValue.h"
 
@@ -19,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBeatUnitGroupLayout;
+
 /// The beat-unit group combines elements used repeatedly in the metronome element to specify a note
 /// within a metronome mark.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class BeatUnitGroup final
+class BeatUnitGroup final : public Packed<kBeatUnitGroupLayout>
 {
   public:
     const NoteTypeValue &beatUnit() const noexcept;
@@ -31,11 +33,6 @@ class BeatUnitGroup final
     std::span<const Empty> beatUnitDot() const noexcept;
     void addBeatUnitDot(Empty value);
     void setBeatUnitDot(std::vector<Empty> value);
-    bool operator==(const BeatUnitGroup &other) const = default;
-
-  private:
-    NoteTypeValue m_beatUnit{};
-    std::vector<Empty> m_beatUnitDot;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

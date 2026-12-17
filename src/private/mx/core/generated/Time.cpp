@@ -7,241 +7,229 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Time, numbered in schema order.
-enum class TimeAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeBit
 {
-    number,
-    symbol,
-    separator,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    printObject,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        symbol,
+        separator,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        printObject,
+        id,
+        choice,
+    };
 };
 
-bool attributeOpsTime(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TimeAttr>(bit))
-    {
-    case TimeAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case TimeAttr::symbol:
-        return attributeSlotOp<TimeSymbol>(op, to, from);
-    case TimeAttr::separator:
-        return attributeSlotOp<TimeSeparator>(op, to, from);
-    case TimeAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TimeAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TimeAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TimeAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TimeAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TimeAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TimeAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TimeAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TimeAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case TimeAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case TimeAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case TimeAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case TimeAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTimeFields[] = {
+    packValue<StaffNumber>(),
+    packValue<TimeSymbol>(),
+    packValue<TimeSeparator>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<TimeChoice>(),
+};
+constinit const PackLayout kTimeLayout = packLayout(kTimeFields, packHint("Time"));
 
 OptRef<StaffNumber> Time::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(TimeAttr::number);
+    return packOptional<StaffNumber>(handle(), kTimeLayout, TimeBit::number);
 }
 
 void Time::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(TimeAttr::number, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::number, std::move(value));
 }
 
 OptRef<TimeSymbol> Time::symbol() const noexcept
 {
-    return m_attributes.get<TimeSymbol>(TimeAttr::symbol);
+    return packOptional<TimeSymbol>(handle(), kTimeLayout, TimeBit::symbol);
 }
 
 void Time::setSymbol(std::optional<TimeSymbol> value)
 {
-    m_attributes.set(TimeAttr::symbol, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::symbol, std::move(value));
 }
 
 OptRef<TimeSeparator> Time::separator() const noexcept
 {
-    return m_attributes.get<TimeSeparator>(TimeAttr::separator);
+    return packOptional<TimeSeparator>(handle(), kTimeLayout, TimeBit::separator);
 }
 
 void Time::setSeparator(std::optional<TimeSeparator> value)
 {
-    m_attributes.set(TimeAttr::separator, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::separator, std::move(value));
 }
 
 OptRef<Tenths> Time::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(TimeAttr::defaultX);
+    return packOptional<Tenths>(handle(), kTimeLayout, TimeBit::defaultX);
 }
 
 void Time::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(TimeAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Time::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(TimeAttr::defaultY);
+    return packOptional<Tenths>(handle(), kTimeLayout, TimeBit::defaultY);
 }
 
 void Time::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(TimeAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Time::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(TimeAttr::relativeX);
+    return packOptional<Tenths>(handle(), kTimeLayout, TimeBit::relativeX);
 }
 
 void Time::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(TimeAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Time::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(TimeAttr::relativeY);
+    return packOptional<Tenths>(handle(), kTimeLayout, TimeBit::relativeY);
 }
 
 void Time::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(TimeAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Time::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TimeAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTimeLayout, TimeBit::fontFamily);
 }
 
 void Time::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TimeAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Time::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TimeAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTimeLayout, TimeBit::fontStyle);
 }
 
 void Time::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TimeAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Time::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TimeAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTimeLayout, TimeBit::fontSize);
 }
 
 void Time::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TimeAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Time::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TimeAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTimeLayout, TimeBit::fontWeight);
 }
 
 void Time::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TimeAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Time::color() const noexcept
 {
-    return m_attributes.get<Color>(TimeAttr::color);
+    return packOptional<Color>(handle(), kTimeLayout, TimeBit::color);
 }
 
 void Time::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TimeAttr::color, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Time::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(TimeAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kTimeLayout, TimeBit::halign);
 }
 
 void Time::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(TimeAttr::halign, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::halign, std::move(value));
 }
 
 OptRef<Valign> Time::valign() const noexcept
 {
-    return m_attributes.get<Valign>(TimeAttr::valign);
+    return packOptional<Valign>(handle(), kTimeLayout, TimeBit::valign);
 }
 
 void Time::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(TimeAttr::valign, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::valign, std::move(value));
 }
 
 OptRef<YesNo> Time::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(TimeAttr::printObject);
+    return packOptional<YesNo>(handle(), kTimeLayout, TimeBit::printObject);
 }
 
 void Time::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(TimeAttr::printObject, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::printObject, std::move(value));
 }
 
 OptRef<Token> Time::id() const noexcept
 {
-    return m_attributes.get<Token>(TimeAttr::id);
+    return packOptional<Token>(handle(), kTimeLayout, TimeBit::id);
 }
 
 void Time::setID(std::optional<Token> value)
 {
-    m_attributes.set(TimeAttr::id, std::move(value));
+    packSetOptional(handle(), kTimeLayout, TimeBit::id, std::move(value));
 }
 
 const TimeChoice &Time::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<TimeChoice>(handle(), kTimeLayout, TimeBit::choice);
 }
 
 void Time::setChoice(TimeChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<TimeChoice>(handle(), kTimeLayout, TimeBit::choice, std::move(value));
 }
 
 Time parseTime(Cursor &in, const ParseContext &context)

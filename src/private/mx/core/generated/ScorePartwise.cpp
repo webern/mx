@@ -7,45 +7,66 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScorePartwiseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        version,
+        scoreHeader,
+        part,
+    };
+};
+
+constexpr PackField kScorePartwiseFields[] = {
+    packValue<CompactString>(),
+    packRequiredValue<ScoreHeaderGroup>(),
+    packRequiredList<PartwisePart>(),
+};
+constinit const PackLayout kScorePartwiseLayout = packLayout(kScorePartwiseFields, packHint("ScorePartwise"));
+
 OptRef<CompactString> ScorePartwise::version() const noexcept
 {
-    return OptRef<CompactString>::of(m_version);
+    return packOptional<CompactString>(handle(), kScorePartwiseLayout, ScorePartwiseBit::version);
 }
 
 void ScorePartwise::setVersion(std::optional<CompactString> value)
 {
-    m_version = std::move(value);
+    packSetOptional(handle(), kScorePartwiseLayout, ScorePartwiseBit::version, std::move(value));
 }
 
 const ScoreHeaderGroup &ScorePartwise::scoreHeader() const noexcept
 {
-    return m_scoreHeader;
+    return packRequired<ScoreHeaderGroup>(handle(), kScorePartwiseLayout, ScorePartwiseBit::scoreHeader);
 }
 
 void ScorePartwise::setScoreHeader(ScoreHeaderGroup value)
 {
-    m_scoreHeader = std::move(value);
+    packSetRequired<ScoreHeaderGroup>(handle(), kScorePartwiseLayout, ScorePartwiseBit::scoreHeader, std::move(value));
 }
 
 std::span<const PartwisePart> ScorePartwise::part() const noexcept
 {
-    return m_part.items();
+    return packRequiredSpan<PartwisePart>(handle(), kScorePartwiseLayout, ScorePartwiseBit::part);
 }
 
 void ScorePartwise::addPart(PartwisePart value)
 {
-    m_part.add(std::move(value));
+    packAdd<PartwisePart>(handle(), kScorePartwiseLayout, ScorePartwiseBit::part, std::move(value));
 }
 
 void ScorePartwise::setPart(OneOrMore<PartwisePart> value)
 {
-    m_part = std::move(value);
+    packSetRequiredList(handle(), kScorePartwiseLayout, ScorePartwiseBit::part, std::move(value));
 }
 
 ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)

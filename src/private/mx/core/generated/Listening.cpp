@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ListeningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        offset,
+        choice,
+    };
+};
+
+constexpr PackField kListeningFields[] = {
+    packValue<Offset>(),
+    packRequiredList<ListeningChoice>(),
+};
+constinit const PackLayout kListeningLayout = packLayout(kListeningFields, packHint("Listening"));
+
 std::span<const ListeningChoice> Listening::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<ListeningChoice>(handle(), kListeningLayout, ListeningBit::choice);
 }
 
 void Listening::addChoice(ListeningChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<ListeningChoice>(handle(), kListeningLayout, ListeningBit::choice, std::move(value));
 }
 
 void Listening::setChoice(OneOrMore<ListeningChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kListeningLayout, ListeningBit::choice, std::move(value));
 }
 
 OptRef<Offset> Listening::offset() const noexcept
 {
-    return OptRef<Offset>::of(m_offset);
+    return packOptional<Offset>(handle(), kListeningLayout, ListeningBit::offset);
 }
 
 void Listening::setOffset(std::optional<Offset> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kListeningLayout, ListeningBit::offset, std::move(value));
 }
 
 Listening parseListening(Cursor &in, const ParseContext &context)

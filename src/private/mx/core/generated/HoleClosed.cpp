@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HoleClosedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr PackField kHoleClosedFields[] = {
+    packValue<HoleClosedLocation>(),
+    packRequiredValue<HoleClosedValue>(),
+};
+constinit const PackLayout kHoleClosedLayout = packLayout(kHoleClosedFields, packHint("HoleClosed"));
+
 OptRef<HoleClosedLocation> HoleClosed::location() const noexcept
 {
-    return OptRef<HoleClosedLocation>::of(m_location);
+    return packOptional<HoleClosedLocation>(handle(), kHoleClosedLayout, HoleClosedBit::location);
 }
 
 void HoleClosed::setLocation(std::optional<HoleClosedLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kHoleClosedLayout, HoleClosedBit::location, std::move(value));
 }
 
 const HoleClosedValue &HoleClosed::value() const noexcept
 {
-    return m_value;
+    return packRequired<HoleClosedValue>(handle(), kHoleClosedLayout, HoleClosedBit::value);
 }
 
 void HoleClosed::setValue(HoleClosedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<HoleClosedValue>(handle(), kHoleClosedLayout, HoleClosedBit::value, std::move(value));
 }
 
 HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)

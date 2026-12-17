@@ -7,160 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Image, numbered in schema order.
-enum class ImageAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ImageBit
 {
-    height,
-    width,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        source,
+        type,
+        height,
+        width,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ImageAttr>(bit))
-    {
-    case ImageAttr::height:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case ImageAttr::valign:
-        return attributeSlotOp<ValignImage>(op, to, from);
-    case ImageAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kImageFields[] = {
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<LeftCenterRight>(),
+    packValue<ValignImage>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kImageLayout = packLayout(kImageFields, packHint("Image"));
 
 std::string_view Image::source() const noexcept
 {
-    return m_source;
+    return packRequired<CompactString>(handle(), kImageLayout, ImageBit::source);
 }
 
 void Image::setSource(CompactString value)
 {
-    m_source = std::move(value);
+    packSetRequired<CompactString>(handle(), kImageLayout, ImageBit::source, std::move(value));
 }
 
 std::string_view Image::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kImageLayout, ImageBit::type);
 }
 
 void Image::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kImageLayout, ImageBit::type, std::move(value));
 }
 
 OptRef<Tenths> Image::height() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::height);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::height);
 }
 
 void Image::setHeight(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::height, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::height, std::move(value));
 }
 
 OptRef<Tenths> Image::width() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::width);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::width);
 }
 
 void Image::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::width, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::width, std::move(value));
 }
 
 OptRef<Tenths> Image::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::defaultX);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::defaultX);
 }
 
 void Image::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Image::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::defaultY);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::defaultY);
 }
 
 void Image::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Image::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::relativeX);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::relativeX);
 }
 
 void Image::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Image::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::relativeY);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::relativeY);
 }
 
 void Image::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::relativeY, std::move(value));
 }
 
 OptRef<LeftCenterRight> Image::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(ImageAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kImageLayout, ImageBit::halign);
 }
 
 void Image::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(ImageAttr::halign, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::halign, std::move(value));
 }
 
 OptRef<ValignImage> Image::valign() const noexcept
 {
-    return m_attributes.get<ValignImage>(ImageAttr::valign);
+    return packOptional<ValignImage>(handle(), kImageLayout, ImageBit::valign);
 }
 
 void Image::setValign(std::optional<ValignImage> value)
 {
-    m_attributes.set(ImageAttr::valign, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::valign, std::move(value));
 }
 
 OptRef<Token> Image::id() const noexcept
 {
-    return m_attributes.get<Token>(ImageAttr::id);
+    return packOptional<Token>(handle(), kImageLayout, ImageBit::id);
 }
 
 void Image::setID(std::optional<Token> value)
 {
-    m_attributes.set(ImageAttr::id, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::id, std::move(value));
 }
 
 Image parseImage(Cursor &in, const ParseContext &context)

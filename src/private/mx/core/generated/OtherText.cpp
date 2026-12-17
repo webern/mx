@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherTextBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kOtherTextFields[] = {
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kOtherTextLayout = packLayout(kOtherTextFields, packHint("OtherText"));
+
 OptRef<SmuflGlyphName> OtherText::smufl() const noexcept
 {
-    return OptRef<SmuflGlyphName>::of(m_smufl);
+    return packOptional<SmuflGlyphName>(handle(), kOtherTextLayout, OtherTextBit::smufl);
 }
 
 void OtherText::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kOtherTextLayout, OtherTextBit::smufl, std::move(value));
 }
 
 std::string_view OtherText::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherTextLayout, OtherTextBit::value);
 }
 
 void OtherText::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherTextLayout, OtherTextBit::value, std::move(value));
 }
 
 OtherText parseOtherText(Cursor &in, const ParseContext &context)

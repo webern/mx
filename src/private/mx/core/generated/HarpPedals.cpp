@@ -7,194 +7,186 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of HarpPedals, numbered in schema order.
-enum class HarpPedalsAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarpPedalsBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+        pedalTuning,
+    };
 };
 
-bool attributeOpsHarpPedals(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HarpPedalsAttr>(bit))
-    {
-    case HarpPedalsAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarpPedalsAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarpPedalsAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarpPedalsAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarpPedalsAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HarpPedalsAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HarpPedalsAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HarpPedalsAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HarpPedalsAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HarpPedalsAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case HarpPedalsAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case HarpPedalsAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kHarpPedalsFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+    packRequiredList<PedalTuning>(),
+};
+constinit const PackLayout kHarpPedalsLayout = packLayout(kHarpPedalsFields, packHint("HarpPedals"));
 
 OptRef<Tenths> HarpPedals::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarpPedalsAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHarpPedalsLayout, HarpPedalsBit::defaultX);
 }
 
 void HarpPedals::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarpPedalsAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> HarpPedals::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarpPedalsAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHarpPedalsLayout, HarpPedalsBit::defaultY);
 }
 
 void HarpPedals::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarpPedalsAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> HarpPedals::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarpPedalsAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHarpPedalsLayout, HarpPedalsBit::relativeX);
 }
 
 void HarpPedals::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarpPedalsAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> HarpPedals::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarpPedalsAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHarpPedalsLayout, HarpPedalsBit::relativeY);
 }
 
 void HarpPedals::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarpPedalsAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> HarpPedals::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HarpPedalsAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHarpPedalsLayout, HarpPedalsBit::fontFamily);
 }
 
 void HarpPedals::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HarpPedalsAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> HarpPedals::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HarpPedalsAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHarpPedalsLayout, HarpPedalsBit::fontStyle);
 }
 
 void HarpPedals::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HarpPedalsAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> HarpPedals::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HarpPedalsAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHarpPedalsLayout, HarpPedalsBit::fontSize);
 }
 
 void HarpPedals::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HarpPedalsAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> HarpPedals::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HarpPedalsAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHarpPedalsLayout, HarpPedalsBit::fontWeight);
 }
 
 void HarpPedals::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HarpPedalsAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> HarpPedals::color() const noexcept
 {
-    return m_attributes.get<Color>(HarpPedalsAttr::color);
+    return packOptional<Color>(handle(), kHarpPedalsLayout, HarpPedalsBit::color);
 }
 
 void HarpPedals::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HarpPedalsAttr::color, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> HarpPedals::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(HarpPedalsAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kHarpPedalsLayout, HarpPedalsBit::halign);
 }
 
 void HarpPedals::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(HarpPedalsAttr::halign, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::halign, std::move(value));
 }
 
 OptRef<Valign> HarpPedals::valign() const noexcept
 {
-    return m_attributes.get<Valign>(HarpPedalsAttr::valign);
+    return packOptional<Valign>(handle(), kHarpPedalsLayout, HarpPedalsBit::valign);
 }
 
 void HarpPedals::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(HarpPedalsAttr::valign, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::valign, std::move(value));
 }
 
 OptRef<Token> HarpPedals::id() const noexcept
 {
-    return m_attributes.get<Token>(HarpPedalsAttr::id);
+    return packOptional<Token>(handle(), kHarpPedalsLayout, HarpPedalsBit::id);
 }
 
 void HarpPedals::setID(std::optional<Token> value)
 {
-    m_attributes.set(HarpPedalsAttr::id, std::move(value));
+    packSetOptional(handle(), kHarpPedalsLayout, HarpPedalsBit::id, std::move(value));
 }
 
 std::span<const PedalTuning> HarpPedals::pedalTuning() const noexcept
 {
-    return m_pedalTuning.items();
+    return packRequiredSpan<PedalTuning>(handle(), kHarpPedalsLayout, HarpPedalsBit::pedalTuning);
 }
 
 void HarpPedals::addPedalTuning(PedalTuning value)
 {
-    m_pedalTuning.add(std::move(value));
+    packAdd<PedalTuning>(handle(), kHarpPedalsLayout, HarpPedalsBit::pedalTuning, std::move(value));
 }
 
 void HarpPedals::setPedalTuning(OneOrMore<PedalTuning> value)
 {
-    m_pedalTuning = std::move(value);
+    packSetRequiredList(handle(), kHarpPedalsLayout, HarpPedalsBit::pedalTuning, std::move(value));
 }
 
 HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context)

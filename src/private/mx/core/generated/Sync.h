@@ -2,15 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Milliseconds.h"
 #include "mx/core/generated/SyncType.h"
 #include "mx/core/generated/TimeOnly.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,8 +20,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class SyncAttr : std::uint32_t;
-bool attributeOpsSync(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kSyncLayout;
 
 /// The sync type specifies the style that a score following application should use the synchronize
 /// an accompaniment with a performer. If this type is not included in a score, default
@@ -30,7 +28,7 @@ bool attributeOpsSync(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// milliseconds that the listening application should expect from the performer. The optional player
 /// and time-only attributes restrict the element to apply to a single player or set of times through
 /// a repeated section, respectively.
-class Sync final
+class Sync final : public Packed<kSyncLayout>
 {
   public:
     const SyncType &type() const noexcept;
@@ -41,11 +39,6 @@ class Sync final
     void setPlayer(std::optional<Token> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    bool operator==(const Sync &other) const = default;
-
-  private:
-    AttributeSet<SyncAttr, &attributeOpsSync> m_attributes;
-    SyncType m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

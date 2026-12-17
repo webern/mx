@@ -4,6 +4,7 @@
 
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TimeOnly.h"
 #include "mx/core/generated/YesNo.h"
@@ -18,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kAssessLayout;
+
 /// By default, an assessment application should assess all notes without a cue child element, and
 /// not assess any note with a cue child element. The assess type allows this default assessment to
 /// be overridden for individual notes. The optional player and time-only attributes restrict the
@@ -25,7 +28,7 @@ class ParseContext;
 /// missing, the type applies to all players or all times through the repeated section, respectively.
 /// The player attribute references the id attribute of a player element defined within the matching
 /// score-part.
-class Assess final
+class Assess final : public Packed<kAssessLayout>
 {
   public:
     const YesNo &type() const noexcept;
@@ -34,12 +37,6 @@ class Assess final
     void setPlayer(std::optional<Token> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
-    bool operator==(const Assess &other) const = default;
-
-  private:
-    YesNo m_type{};
-    std::optional<Token> m_player;
-    std::optional<TimeOnly> m_timeOnly;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

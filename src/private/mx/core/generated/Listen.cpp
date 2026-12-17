@@ -7,25 +7,42 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ListenBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr PackField kListenFields[] = {
+    packRequiredList<ListenChoice>(),
+};
+constinit const PackLayout kListenLayout = packLayout(kListenFields, packHint("Listen"));
+
 std::span<const ListenChoice> Listen::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<ListenChoice>(handle(), kListenLayout, ListenBit::choice);
 }
 
 void Listen::addChoice(ListenChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<ListenChoice>(handle(), kListenLayout, ListenBit::choice, std::move(value));
 }
 
 void Listen::setChoice(OneOrMore<ListenChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kListenLayout, ListenBit::choice, std::move(value));
 }
 
 Listen parseListen(Cursor &in, const ParseContext &context)

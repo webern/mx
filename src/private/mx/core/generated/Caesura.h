@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/CaesuraValue.h"
 #include "mx/core/generated/Color.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,12 +23,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class CaesuraAttr : std::uint32_t;
-bool attributeOpsCaesura(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kCaesuraLayout;
 
 /// The caesura element indicates a slight pause. It is notated using a "railroad tracks" symbol or
 /// other variations specified in the element content.
-class Caesura final
+class Caesura final : public Packed<kCaesuraLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -54,11 +52,6 @@ class Caesura final
     void setPlacement(std::optional<AboveBelow> value);
     const CaesuraValue &value() const noexcept;
     void setValue(CaesuraValue value);
-    bool operator==(const Caesura &other) const = default;
-
-  private:
-    AttributeSet<CaesuraAttr, &attributeOpsCaesura> m_attributes;
-    CaesuraValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Bass.h"
 #include "mx/core/generated/Degree.h"
 #include "mx/core/generated/HarmonyChordGroupChoice.h"
@@ -22,6 +22,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kHarmonyChordGroupLayout;
+
 /// A harmony element can contain many stacked chords (e.g. V of II). A sequence of harmony-chord
 /// groups is used for this type of secondary function, where V of II would be represented by a
 /// harmony-chord with a 5 numeral followed by a harmony-chord with a 2 numeral. A root is a pitch
@@ -32,7 +34,7 @@ class ParseContext;
 /// deprecated as of MusicXML 4.0.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class HarmonyChordGroup final
+class HarmonyChordGroup final : public Packed<kHarmonyChordGroupLayout>
 {
   public:
     const HarmonyChordGroupChoice &choice() const noexcept;
@@ -46,14 +48,6 @@ class HarmonyChordGroup final
     std::span<const Degree> degree() const noexcept;
     void addDegree(Degree value);
     void setDegree(std::vector<Degree> value);
-    bool operator==(const HarmonyChordGroup &other) const = default;
-
-  private:
-    HarmonyChordGroupChoice m_choice{};
-    Kind m_kind{};
-    BoxedOptional<Inversion> m_inversion;
-    BoxedOptional<Bass> m_bass;
-    std::vector<Degree> m_degree;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

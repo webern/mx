@@ -2,15 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,11 +20,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TupletDotAttr : std::uint32_t;
-bool attributeOpsTupletDot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTupletDotLayout;
 
 /// The tuplet-dot type is used to specify dotted tuplet types.
-class TupletDot final
+class TupletDot final : public Packed<kTupletDotLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -38,10 +36,6 @@ class TupletDot final
     void setFontWeight(std::optional<FontWeight> value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    bool operator==(const TupletDot &other) const = default;
-
-  private:
-    AttributeSet<TupletDotAttr, &attributeOpsTupletDot> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EditorialVoiceGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
 #include "mx/core/generated/PositiveInteger.h"
@@ -21,13 +21,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kForwardLayout;
+
 /// The backup and forward elements are required to coordinate multiple voices in one part, including
 /// music on multiple staves. The forward element is generally used within voices and staves.
 /// Duration values should always be positive, and should not cross measure boundaries or mid-measure
 /// changes in the divisions value.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Forward final
+class Forward final : public Packed<kForwardLayout>
 {
   public:
     const PositiveDivisions &duration() const noexcept;
@@ -36,12 +38,6 @@ class Forward final
     void setEditorialVoice(EditorialVoiceGroup value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
-    bool operator==(const Forward &other) const = default;
-
-  private:
-    PositiveDivisions m_duration{};
-    EditorialVoiceGroup m_editorialVoice{};
-    std::optional<PositiveInteger> m_staff;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

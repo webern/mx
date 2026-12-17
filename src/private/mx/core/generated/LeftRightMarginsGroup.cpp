@@ -7,30 +7,52 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LeftRightMarginsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftMargin,
+        rightMargin,
+    };
+};
+
+constexpr PackField kLeftRightMarginsGroupFields[] = {
+    packRequiredValue<Tenths>(),
+    packRequiredValue<Tenths>(),
+};
+constinit const PackLayout kLeftRightMarginsGroupLayout =
+    packLayout(kLeftRightMarginsGroupFields, packHint("LeftRightMarginsGroup"));
+
 const Tenths &LeftRightMarginsGroup::leftMargin() const noexcept
 {
-    return m_leftMargin;
+    return packRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::leftMargin);
 }
 
 void LeftRightMarginsGroup::setLeftMargin(Tenths value)
 {
-    m_leftMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::leftMargin,
+                            std::move(value));
 }
 
 const Tenths &LeftRightMarginsGroup::rightMargin() const noexcept
 {
-    return m_rightMargin;
+    return packRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::rightMargin);
 }
 
 void LeftRightMarginsGroup::setRightMargin(Tenths value)
 {
-    m_rightMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::rightMargin,
+                            std::move(value));
 }
 
 LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext &context)

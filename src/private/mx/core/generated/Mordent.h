@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/EmptyTrillSound.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,8 +18,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class MordentAttr : std::uint32_t;
-bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+/// The layout of the attributes that Mordent adds to its base class.
+extern const PackLayout kMordentLayout;
 
 /// The mordent type is used for both represents the mordent sign with the vertical line and the
 /// inverted-mordent sign without the line. The long attribute is "no" by default. The approach and
@@ -39,8 +38,29 @@ class Mordent : public EmptyTrillSound
     void setDeparture(std::optional<AboveBelow> value);
     bool operator==(const Mordent &other) const = default;
 
+    void packTrimForParent();
+
   private:
-    AttributeSet<MordentAttr, &attributeOpsMordent> m_attributes;
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kMordentLayout>
+    {
+      public:
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

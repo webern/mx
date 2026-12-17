@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TransposeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        id,
+        transpose,
+    };
+};
+
+constexpr PackField kTransposeFields[] = {
+    packValue<StaffNumber>(),
+    packValue<Token>(),
+    packRequiredValue<TransposeGroup>(),
+};
+constinit const PackLayout kTransposeLayout = packLayout(kTransposeFields, packHint("Transpose"));
+
 OptRef<StaffNumber> Transpose::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kTransposeLayout, TransposeBit::number);
 }
 
 void Transpose::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kTransposeLayout, TransposeBit::number, std::move(value));
 }
 
 OptRef<Token> Transpose::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kTransposeLayout, TransposeBit::id);
 }
 
 void Transpose::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kTransposeLayout, TransposeBit::id, std::move(value));
 }
 
 const TransposeGroup &Transpose::transpose() const noexcept
 {
-    return m_transpose;
+    return packRequired<TransposeGroup>(handle(), kTransposeLayout, TransposeBit::transpose);
 }
 
 void Transpose::setTranspose(TransposeGroup value)
 {
-    m_transpose = std::move(value);
+    packSetRequired<TransposeGroup>(handle(), kTransposeLayout, TransposeBit::transpose, std::move(value));
 }
 
 Transpose parseTranspose(Cursor &in, const ParseContext &context)

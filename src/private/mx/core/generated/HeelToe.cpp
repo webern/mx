@@ -7,20 +7,43 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HeelToeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        substitution,
+    };
+};
+
+constexpr PackField kHeelToeFields[] = {
+    packValue<YesNo>(),
+};
+constinit const PackLayout kHeelToeLayout = packLayout(kHeelToeFields, packHint("HeelToe"));
+
 OptRef<YesNo> HeelToe::substitution() const noexcept
 {
-    return OptRef<YesNo>::of(m_substitution);
+    return packOptional<YesNo>(handle(), kHeelToeLayout, HeelToeBit::substitution);
 }
 
 void HeelToe::setSubstitution(std::optional<YesNo> value)
 {
-    m_substitution = std::move(value);
+    packSetOptional(handle(), kHeelToeLayout, HeelToeBit::substitution, std::move(value));
+}
+
+void HeelToe::packTrimForParent()
+{
+    packTrimMember(static_cast<EmptyPlacement &>(*this));
+    m_added.packTrimForParent();
 }
 
 HeelToe parseHeelToe(Cursor &in, const ParseContext &context)

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -19,23 +19,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kRestLayout;
+
 /// The rest element indicates notated rests or silences. Rest elements are usually empty, but
 /// placement on the staff can be specified using display-step and display-octave elements. If the
 /// measure attribute is set to yes, this indicates this is a complete measure rest.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Rest final
+class Rest final : public Packed<kRestLayout>
 {
   public:
     OptRef<YesNo> measure() const noexcept MX_LIFETIMEBOUND;
     void setMeasure(std::optional<YesNo> value);
     OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value);
-    bool operator==(const Rest &other) const = default;
-
-  private:
-    std::optional<YesNo> m_measure;
-    std::optional<DisplayStepOctaveGroup> m_displayStepOctave;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,30 +7,50 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScorePartMIDIGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        midiDevice,
+        midiInstrument,
+    };
+};
+
+constexpr PackField kScorePartMIDIGroupFields[] = {
+    packValue<MIDIDevice>(),
+    packValue<MIDIInstrument>(),
+};
+constinit const PackLayout kScorePartMIDIGroupLayout =
+    packLayout(kScorePartMIDIGroupFields, packHint("ScorePartMIDIGroup"));
+
 OptRef<MIDIDevice> ScorePartMIDIGroup::midiDevice() const noexcept
 {
-    return OptRef<MIDIDevice>::of(m_midiDevice);
+    return packOptional<MIDIDevice>(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiDevice);
 }
 
 void ScorePartMIDIGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
-    m_midiDevice = std::move(value);
+    packSetOptional(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiDevice, std::move(value));
 }
 
 OptRef<MIDIInstrument> ScorePartMIDIGroup::midiInstrument() const noexcept
 {
-    return OptRef<MIDIInstrument>::of(m_midiInstrument);
+    return packOptional<MIDIInstrument>(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiInstrument);
 }
 
 void ScorePartMIDIGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
-    m_midiInstrument = std::move(value);
+    packSetOptional(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiInstrument, std::move(value));
 }
 
 ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &context)

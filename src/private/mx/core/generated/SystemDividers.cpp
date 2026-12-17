@@ -7,30 +7,51 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SystemDividersBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftDivider,
+        rightDivider,
+    };
+};
+
+constexpr PackField kSystemDividersFields[] = {
+    packRequiredValue<EmptyPrintObjectStyleAlign>(),
+    packRequiredValue<EmptyPrintObjectStyleAlign>(),
+};
+constinit const PackLayout kSystemDividersLayout = packLayout(kSystemDividersFields, packHint("SystemDividers"));
+
 const EmptyPrintObjectStyleAlign &SystemDividers::leftDivider() const noexcept
 {
-    return m_leftDivider;
+    return packRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::leftDivider);
 }
 
 void SystemDividers::setLeftDivider(EmptyPrintObjectStyleAlign value)
 {
-    m_leftDivider = std::move(value);
+    packSetRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::leftDivider,
+                                                std::move(value));
 }
 
 const EmptyPrintObjectStyleAlign &SystemDividers::rightDivider() const noexcept
 {
-    return m_rightDivider;
+    return packRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::rightDivider);
 }
 
 void SystemDividers::setRightDivider(EmptyPrintObjectStyleAlign value)
 {
-    m_rightDivider = std::move(value);
+    packSetRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::rightDivider,
+                                                std::move(value));
 }
 
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)

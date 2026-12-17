@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,12 +19,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class OpusAttr : std::uint32_t;
-bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kOpusLayout;
 
 /// The opus type represents a link to a MusicXML opus document that composes multiple MusicXML
 /// scores into a collection.
-class Opus final
+class Opus final : public Packed<kOpusLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -41,11 +39,6 @@ class Opus final
     void setXlinkShow(std::optional<ShowType> value);
     OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
     void setXlinkActuate(std::optional<ActuateType> value);
-    bool operator==(const Opus &other) const = default;
-
-  private:
-    AttributeSet<OpusAttr, &attributeOpsOpus> m_attributes;
-    CompactString m_xlinkHref{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

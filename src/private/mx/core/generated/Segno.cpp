@@ -7,192 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Segno, numbered in schema order.
-enum class SegnoAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SegnoBit
 {
-    smufl,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsSegno(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<SegnoAttr>(bit))
-    {
-    case SegnoAttr::smufl:
-        return attributeSlotOp<SmuflSegnoGlyphName>(op, to, from);
-    case SegnoAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SegnoAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SegnoAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SegnoAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SegnoAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case SegnoAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case SegnoAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case SegnoAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case SegnoAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case SegnoAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case SegnoAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case SegnoAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kSegnoFields[] = {
+    packValue<SmuflSegnoGlyphName>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kSegnoLayout = packLayout(kSegnoFields, packHint("Segno"));
 
 OptRef<SmuflSegnoGlyphName> Segno::smufl() const noexcept
 {
-    return m_attributes.get<SmuflSegnoGlyphName>(SegnoAttr::smufl);
+    return packOptional<SmuflSegnoGlyphName>(handle(), kSegnoLayout, SegnoBit::smufl);
 }
 
 void Segno::setSmufl(std::optional<SmuflSegnoGlyphName> value)
 {
-    m_attributes.set(SegnoAttr::smufl, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::smufl, std::move(value));
 }
 
 OptRef<Tenths> Segno::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(SegnoAttr::defaultX);
+    return packOptional<Tenths>(handle(), kSegnoLayout, SegnoBit::defaultX);
 }
 
 void Segno::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(SegnoAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Segno::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(SegnoAttr::defaultY);
+    return packOptional<Tenths>(handle(), kSegnoLayout, SegnoBit::defaultY);
 }
 
 void Segno::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(SegnoAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Segno::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(SegnoAttr::relativeX);
+    return packOptional<Tenths>(handle(), kSegnoLayout, SegnoBit::relativeX);
 }
 
 void Segno::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(SegnoAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Segno::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(SegnoAttr::relativeY);
+    return packOptional<Tenths>(handle(), kSegnoLayout, SegnoBit::relativeY);
 }
 
 void Segno::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(SegnoAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Segno::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(SegnoAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kSegnoLayout, SegnoBit::fontFamily);
 }
 
 void Segno::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(SegnoAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Segno::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(SegnoAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kSegnoLayout, SegnoBit::fontStyle);
 }
 
 void Segno::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(SegnoAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Segno::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(SegnoAttr::fontSize);
+    return packOptional<FontSize>(handle(), kSegnoLayout, SegnoBit::fontSize);
 }
 
 void Segno::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(SegnoAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Segno::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(SegnoAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kSegnoLayout, SegnoBit::fontWeight);
 }
 
 void Segno::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(SegnoAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Segno::color() const noexcept
 {
-    return m_attributes.get<Color>(SegnoAttr::color);
+    return packOptional<Color>(handle(), kSegnoLayout, SegnoBit::color);
 }
 
 void Segno::setColor(std::optional<Color> value)
 {
-    m_attributes.set(SegnoAttr::color, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Segno::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(SegnoAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kSegnoLayout, SegnoBit::halign);
 }
 
 void Segno::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(SegnoAttr::halign, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::halign, std::move(value));
 }
 
 OptRef<Valign> Segno::valign() const noexcept
 {
-    return m_attributes.get<Valign>(SegnoAttr::valign);
+    return packOptional<Valign>(handle(), kSegnoLayout, SegnoBit::valign);
 }
 
 void Segno::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(SegnoAttr::valign, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::valign, std::move(value));
 }
 
 OptRef<Token> Segno::id() const noexcept
 {
-    return m_attributes.get<Token>(SegnoAttr::id);
+    return packOptional<Token>(handle(), kSegnoLayout, SegnoBit::id);
 }
 
 void Segno::setID(std::optional<Token> value)
 {
-    m_attributes.set(SegnoAttr::id, std::move(value));
+    packSetOptional(handle(), kSegnoLayout, SegnoBit::id, std::move(value));
 }
 
 Segno parseSegno(Cursor &in, const ParseContext &context)

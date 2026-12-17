@@ -7,40 +7,67 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeTupletBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        bracket,
+        showNumber,
+    };
+};
+
+constexpr PackField kMetronomeTupletFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<YesNo>(),
+    packValue<ShowTuplet>(),
+};
+constinit const PackLayout kMetronomeTupletLayout = packLayout(kMetronomeTupletFields, packHint("MetronomeTuplet"));
+
 const StartStop &MetronomeTuplet::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::type);
 }
 
 void MetronomeTuplet::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::type, std::move(value));
 }
 
 OptRef<YesNo> MetronomeTuplet::bracket() const noexcept
 {
-    return OptRef<YesNo>::of(m_bracket);
+    return packOptional<YesNo>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::bracket);
 }
 
 void MetronomeTuplet::setBracket(std::optional<YesNo> value)
 {
-    m_bracket = std::move(value);
+    packSetOptional(handle(), kMetronomeTupletLayout, MetronomeTupletBit::bracket, std::move(value));
 }
 
 OptRef<ShowTuplet> MetronomeTuplet::showNumber() const noexcept
 {
-    return OptRef<ShowTuplet>::of(m_showNumber);
+    return packOptional<ShowTuplet>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::showNumber);
 }
 
 void MetronomeTuplet::setShowNumber(std::optional<ShowTuplet> value)
 {
-    m_showNumber = std::move(value);
+    packSetOptional(handle(), kMetronomeTupletLayout, MetronomeTupletBit::showNumber, std::move(value));
+}
+
+void MetronomeTuplet::packTrimForParent()
+{
+    packTrimMember(static_cast<TimeModification &>(*this));
+    m_added.packTrimForParent();
 }
 
 MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)

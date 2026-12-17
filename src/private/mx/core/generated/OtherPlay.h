@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,9 +16,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOtherPlayLayout;
+
 /// The other-play element represents other types of playback. The required type attribute indicates
 /// the type of playback to which the element content applies.
-class OtherPlay final
+class OtherPlay final : public Packed<kOtherPlayLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -26,11 +29,6 @@ class OtherPlay final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherPlay &other) const = default;
-
-  private:
-    CompactString m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

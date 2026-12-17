@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "mx/core/Box.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/BreathMark.h"
 #include "mx/core/generated/Caesura.h"
 #include "mx/core/generated/EmptyLine.h"
@@ -10,10 +11,9 @@
 #include "mx/core/generated/OtherPlacementText.h"
 #include "mx/core/generated/StrongAccent.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -23,16 +23,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kArticulationsChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-///
-/// Each single alternative is stored in a Box, on the heap. The
-/// alternatives differ a lot in size and the choice is used often, so
-/// storing them inline would make every instance as large as the largest
-/// alternative.
-class ArticulationsChoice final
+class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout>
 {
   public:
     enum class Kind
@@ -79,227 +76,201 @@ class ArticulationsChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isAccent() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::accent;
     }
 
-    /// Precondition: isAccent().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asAccent() const noexcept
     {
-        assert(isAccent());
-        return unbox(*std::get_if<0>(&m_value));
+        return packGet<EmptyPlacement>(0);
     }
 
     bool isStrongAccent() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::strongAccent;
     }
 
-    /// Precondition: isStrongAccent().
+    /// The default value of its type when the choice has another alternative.
     const StrongAccent &asStrongAccent() const noexcept
     {
-        assert(isStrongAccent());
-        return unbox(*std::get_if<1>(&m_value));
+        return packGet<StrongAccent>(1);
     }
 
     bool isStaccato() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::staccato;
     }
 
-    /// Precondition: isStaccato().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asStaccato() const noexcept
     {
-        assert(isStaccato());
-        return unbox(*std::get_if<2>(&m_value));
+        return packGet<EmptyPlacement>(2);
     }
 
     bool isTenuto() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::tenuto;
     }
 
-    /// Precondition: isTenuto().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asTenuto() const noexcept
     {
-        assert(isTenuto());
-        return unbox(*std::get_if<3>(&m_value));
+        return packGet<EmptyPlacement>(3);
     }
 
     bool isDetachedLegato() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::detachedLegato;
     }
 
-    /// Precondition: isDetachedLegato().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asDetachedLegato() const noexcept
     {
-        assert(isDetachedLegato());
-        return unbox(*std::get_if<4>(&m_value));
+        return packGet<EmptyPlacement>(4);
     }
 
     bool isStaccatissimo() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::staccatissimo;
     }
 
-    /// Precondition: isStaccatissimo().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asStaccatissimo() const noexcept
     {
-        assert(isStaccatissimo());
-        return unbox(*std::get_if<5>(&m_value));
+        return packGet<EmptyPlacement>(5);
     }
 
     bool isSpiccato() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::spiccato;
     }
 
-    /// Precondition: isSpiccato().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asSpiccato() const noexcept
     {
-        assert(isSpiccato());
-        return unbox(*std::get_if<6>(&m_value));
+        return packGet<EmptyPlacement>(6);
     }
 
     bool isScoop() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::scoop;
     }
 
-    /// Precondition: isScoop().
+    /// The default value of its type when the choice has another alternative.
     const EmptyLine &asScoop() const noexcept
     {
-        assert(isScoop());
-        return unbox(*std::get_if<7>(&m_value));
+        return packGet<EmptyLine>(7);
     }
 
     bool isPlop() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::plop;
     }
 
-    /// Precondition: isPlop().
+    /// The default value of its type when the choice has another alternative.
     const EmptyLine &asPlop() const noexcept
     {
-        assert(isPlop());
-        return unbox(*std::get_if<8>(&m_value));
+        return packGet<EmptyLine>(8);
     }
 
     bool isDoit() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::doit;
     }
 
-    /// Precondition: isDoit().
+    /// The default value of its type when the choice has another alternative.
     const EmptyLine &asDoit() const noexcept
     {
-        assert(isDoit());
-        return unbox(*std::get_if<9>(&m_value));
+        return packGet<EmptyLine>(9);
     }
 
     bool isFalloff() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::falloff;
     }
 
-    /// Precondition: isFalloff().
+    /// The default value of its type when the choice has another alternative.
     const EmptyLine &asFalloff() const noexcept
     {
-        assert(isFalloff());
-        return unbox(*std::get_if<10>(&m_value));
+        return packGet<EmptyLine>(10);
     }
 
     bool isBreathMark() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::breathMark;
     }
 
-    /// Precondition: isBreathMark().
+    /// The default value of its type when the choice has another alternative.
     const BreathMark &asBreathMark() const noexcept
     {
-        assert(isBreathMark());
-        return unbox(*std::get_if<11>(&m_value));
+        return packGet<BreathMark>(11);
     }
 
     bool isCaesura() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::caesura;
     }
 
-    /// Precondition: isCaesura().
+    /// The default value of its type when the choice has another alternative.
     const Caesura &asCaesura() const noexcept
     {
-        assert(isCaesura());
-        return unbox(*std::get_if<12>(&m_value));
+        return packGet<Caesura>(12);
     }
 
     bool isStress() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::stress;
     }
 
-    /// Precondition: isStress().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asStress() const noexcept
     {
-        assert(isStress());
-        return unbox(*std::get_if<13>(&m_value));
+        return packGet<EmptyPlacement>(13);
     }
 
     bool isUnstress() const noexcept
     {
-        return m_value.index() == 14;
+        return kind() == Kind::unstress;
     }
 
-    /// Precondition: isUnstress().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asUnstress() const noexcept
     {
-        assert(isUnstress());
-        return unbox(*std::get_if<14>(&m_value));
+        return packGet<EmptyPlacement>(14);
     }
 
     bool isSoftAccent() const noexcept
     {
-        return m_value.index() == 15;
+        return kind() == Kind::softAccent;
     }
 
-    /// Precondition: isSoftAccent().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asSoftAccent() const noexcept
     {
-        assert(isSoftAccent());
-        return unbox(*std::get_if<15>(&m_value));
+        return packGet<EmptyPlacement>(15);
     }
 
     bool isOtherArticulation() const noexcept
     {
-        return m_value.index() == 16;
+        return kind() == Kind::otherArticulation;
     }
 
-    /// Precondition: isOtherArticulation().
+    /// The default value of its type when the choice has another alternative.
     const OtherPlacementText &asOtherArticulation() const noexcept
     {
-        assert(isOtherArticulation());
-        return unbox(*std::get_if<16>(&m_value));
+        return packGet<OtherPlacementText>(16);
     }
-
-    bool operator==(const ArticulationsChoice &other) const = default;
 
   private:
-    using Storage =
-        std::variant<Box<EmptyPlacement>, Box<StrongAccent>, Box<EmptyPlacement>, Box<EmptyPlacement>,
-                     Box<EmptyPlacement>, Box<EmptyPlacement>, Box<EmptyPlacement>, Box<EmptyLine>, Box<EmptyLine>,
-                     Box<EmptyLine>, Box<EmptyLine>, Box<BreathMark>, Box<Caesura>, Box<EmptyPlacement>,
-                     Box<EmptyPlacement>, Box<EmptyPlacement>, Box<OtherPlacementText>>;
-
-    explicit ArticulationsChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    ArticulationsChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

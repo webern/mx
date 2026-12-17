@@ -7,137 +7,133 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of NonArpeggiate, numbered in schema order.
-enum class NonArpeggiateAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NonArpeggiateBit
 {
-    number,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsNonArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<NonArpeggiateAttr>(bit))
-    {
-    case NonArpeggiateAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case NonArpeggiateAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NonArpeggiateAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NonArpeggiateAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NonArpeggiateAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NonArpeggiateAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case NonArpeggiateAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case NonArpeggiateAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kNonArpeggiateFields[] = {
+    packRequiredValue<TopBottom>(),
+    packValue<NumberLevel>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<AboveBelow>(),
+    packValue<Color>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kNonArpeggiateLayout = packLayout(kNonArpeggiateFields, packHint("NonArpeggiate"));
 
 const TopBottom &NonArpeggiate::type() const noexcept
 {
-    return m_type;
+    return packRequired<TopBottom>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::type);
 }
 
 void NonArpeggiate::setType(TopBottom value)
 {
-    m_type = std::move(value);
+    packSetRequired<TopBottom>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> NonArpeggiate::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(NonArpeggiateAttr::number);
+    return packOptional<NumberLevel>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::number);
 }
 
 void NonArpeggiate::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(NonArpeggiateAttr::number, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::number, std::move(value));
 }
 
 OptRef<Tenths> NonArpeggiate::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultX);
+    return packOptional<Tenths>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::defaultX);
 }
 
 void NonArpeggiate::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(NonArpeggiateAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> NonArpeggiate::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(NonArpeggiateAttr::defaultY);
+    return packOptional<Tenths>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::defaultY);
 }
 
 void NonArpeggiate::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(NonArpeggiateAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> NonArpeggiate::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeX);
+    return packOptional<Tenths>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::relativeX);
 }
 
 void NonArpeggiate::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(NonArpeggiateAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> NonArpeggiate::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(NonArpeggiateAttr::relativeY);
+    return packOptional<Tenths>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::relativeY);
 }
 
 void NonArpeggiate::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(NonArpeggiateAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> NonArpeggiate::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(NonArpeggiateAttr::placement);
+    return packOptional<AboveBelow>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::placement);
 }
 
 void NonArpeggiate::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(NonArpeggiateAttr::placement, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::placement, std::move(value));
 }
 
 OptRef<Color> NonArpeggiate::color() const noexcept
 {
-    return m_attributes.get<Color>(NonArpeggiateAttr::color);
+    return packOptional<Color>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::color);
 }
 
 void NonArpeggiate::setColor(std::optional<Color> value)
 {
-    m_attributes.set(NonArpeggiateAttr::color, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::color, std::move(value));
 }
 
 OptRef<Token> NonArpeggiate::id() const noexcept
 {
-    return m_attributes.get<Token>(NonArpeggiateAttr::id);
+    return packOptional<Token>(handle(), kNonArpeggiateLayout, NonArpeggiateBit::id);
 }
 
 void NonArpeggiate::setID(std::optional<Token> value)
 {
-    m_attributes.set(NonArpeggiateAttr::id, std::move(value));
+    packSetOptional(handle(), kNonArpeggiateLayout, NonArpeggiateBit::id, std::move(value));
 }
 
 NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)

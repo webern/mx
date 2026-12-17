@@ -13,24 +13,29 @@
 namespace mx::core
 {
 
-ListenChoice::ListenChoice()
-{
-    *this = ListenChoice::assess(Assess{});
-}
+// In the order of ListenChoice::Kind.
+constexpr PackAlternative kListenChoiceAlternatives[] = {
+    packAlternative<Assess>(),
+    packAlternative<Wait>(),
+    packAlternative<OtherListening>(),
+};
+constinit const PackChoiceLayout kListenChoiceLayout = packChoiceLayout(kListenChoiceAlternatives, 0);
+
+ListenChoice::ListenChoice() = default;
 
 ListenChoice ListenChoice::assess(Assess value)
 {
-    return ListenChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return ListenChoice{Kind::assess, std::move(value)};
 }
 
 ListenChoice ListenChoice::wait(Wait value)
 {
-    return ListenChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return ListenChoice{Kind::wait, std::move(value)};
 }
 
 ListenChoice ListenChoice::otherListen(OtherListening value)
 {
-    return ListenChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return ListenChoice{Kind::otherListen, std::move(value)};
 }
 
 ListenChoice parseListenChoice(Cursor &in, const ParseContext &context)

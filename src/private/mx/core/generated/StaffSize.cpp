@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffSizeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        scaling,
+        value,
+    };
+};
+
+constexpr PackField kStaffSizeFields[] = {
+    packValue<NonNegativeDecimal>(),
+    packRequiredValue<NonNegativeDecimal>(),
+};
+constinit const PackLayout kStaffSizeLayout = packLayout(kStaffSizeFields, packHint("StaffSize"));
+
 OptRef<NonNegativeDecimal> StaffSize::scaling() const noexcept
 {
-    return OptRef<NonNegativeDecimal>::of(m_scaling);
+    return packOptional<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::scaling);
 }
 
 void StaffSize::setScaling(std::optional<NonNegativeDecimal> value)
 {
-    m_scaling = std::move(value);
+    packSetOptional(handle(), kStaffSizeLayout, StaffSizeBit::scaling, std::move(value));
 }
 
 const NonNegativeDecimal &StaffSize::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::value);
 }
 
 void StaffSize::setValue(NonNegativeDecimal value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::value, std::move(value));
 }
 
 StaffSize parseStaffSize(Cursor &in, const ParseContext &context)

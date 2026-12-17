@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PositiveInteger.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,11 +19,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BookmarkAttr : std::uint32_t;
-bool attributeOpsBookmark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBookmarkLayout;
 
 /// The bookmark type serves as a well-defined target for an incoming simple XLink.
-class Bookmark final
+class Bookmark final : public Packed<kBookmarkLayout>
 {
   public:
     const Token &id() const noexcept;
@@ -35,11 +33,6 @@ class Bookmark final
     void setElement(std::optional<NameToken> value);
     OptRef<PositiveInteger> position() const noexcept MX_LIFETIMEBOUND;
     void setPosition(std::optional<PositiveInteger> value);
-    bool operator==(const Bookmark &other) const = default;
-
-  private:
-    AttributeSet<BookmarkAttr, &attributeOpsBookmark> m_attributes;
-    Token m_id{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

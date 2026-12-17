@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeBeamBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        value,
+    };
+};
+
+constexpr PackField kMetronomeBeamFields[] = {
+    packValue<BeamLevel>(),
+    packRequiredValue<BeamValue>(),
+};
+constinit const PackLayout kMetronomeBeamLayout = packLayout(kMetronomeBeamFields, packHint("MetronomeBeam"));
+
 OptRef<BeamLevel> MetronomeBeam::number() const noexcept
 {
-    return OptRef<BeamLevel>::of(m_number);
+    return packOptional<BeamLevel>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::number);
 }
 
 void MetronomeBeam::setNumber(std::optional<BeamLevel> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kMetronomeBeamLayout, MetronomeBeamBit::number, std::move(value));
 }
 
 const BeamValue &MetronomeBeam::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeamValue>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::value);
 }
 
 void MetronomeBeam::setValue(BeamValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeamValue>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::value, std::move(value));
 }
 
 MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)

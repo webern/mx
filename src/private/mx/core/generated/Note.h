@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Accidental.h"
@@ -36,7 +35,6 @@
 #include "mx/core/generated/TimeOnly.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -49,8 +47,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class NoteAttr : std::uint32_t;
-bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kNoteLayout;
 
 /// Notes are the most common type of MusicXML data. The MusicXML format distinguishes between
 /// elements used for sound information and elements used for notation information (e.g., tie is used
@@ -75,7 +72,7 @@ bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// pizzicato and arco.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Note final
+class Note final : public Packed<kNoteLayout>
 {
   public:
     OptRef<YesNo> printLeger() const noexcept MX_LIFETIMEBOUND;
@@ -159,26 +156,6 @@ class Note final
     void setPlay(std::optional<Play> value);
     OptRef<Listen> listen() const noexcept MX_LIFETIMEBOUND;
     void setListen(std::optional<Listen> value);
-    bool operator==(const Note &other) const = default;
-
-  private:
-    AttributeSet<NoteAttr, &attributeOpsNote> m_attributes;
-    NoteChoice m_choice{};
-    std::vector<Instrument> m_instrument;
-    EditorialVoiceGroup m_editorialVoice{};
-    std::optional<NoteType> m_type;
-    std::vector<EmptyPlacement> m_dot;
-    BoxedOptional<Accidental> m_accidental;
-    std::optional<TimeModification> m_timeModification;
-    std::optional<Stem> m_stem;
-    BoxedOptional<Notehead> m_notehead;
-    BoxedOptional<NoteheadText> m_noteheadText;
-    std::optional<PositiveInteger> m_staff;
-    std::vector<Beam> m_beam;
-    std::vector<Notations> m_notations;
-    std::vector<Lyric> m_lyric;
-    BoxedOptional<Play> m_play;
-    BoxedOptional<Listen> m_listen;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

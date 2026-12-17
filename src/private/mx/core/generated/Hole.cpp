@@ -7,183 +7,172 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Hole, numbered in schema order.
-enum class HoleAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HoleBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        holeType,
+        holeClosed,
+        holeShape,
+    };
 };
 
-bool attributeOpsHole(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HoleAttr>(bit))
-    {
-    case HoleAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HoleAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HoleAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HoleAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HoleAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HoleAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kHoleFields[] = {
+    packValue<Tenths>(),        packValue<Tenths>(),     packValue<Tenths>(),        packValue<Tenths>(),
+    packValue<FontFamily>(),    packValue<FontStyle>(),  packValue<FontSize>(),      packValue<FontWeight>(),
+    packValue<Color>(),         packValue<AboveBelow>(), packValue<CompactString>(), packRequiredValue<HoleClosed>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kHoleLayout = packLayout(kHoleFields, packHint("Hole"));
 
 OptRef<Tenths> Hole::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::defaultX);
 }
 
 void Hole::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Hole::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::defaultY);
 }
 
 void Hole::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Hole::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::relativeX);
 }
 
 void Hole::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Hole::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::relativeY);
 }
 
 void Hole::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Hole::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HoleAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHoleLayout, HoleBit::fontFamily);
 }
 
 void Hole::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HoleAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Hole::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HoleAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHoleLayout, HoleBit::fontStyle);
 }
 
 void Hole::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HoleAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Hole::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HoleAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHoleLayout, HoleBit::fontSize);
 }
 
 void Hole::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HoleAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Hole::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HoleAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHoleLayout, HoleBit::fontWeight);
 }
 
 void Hole::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HoleAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Hole::color() const noexcept
 {
-    return m_attributes.get<Color>(HoleAttr::color);
+    return packOptional<Color>(handle(), kHoleLayout, HoleBit::color);
 }
 
 void Hole::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HoleAttr::color, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Hole::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HoleAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHoleLayout, HoleBit::placement);
 }
 
 void Hole::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HoleAttr::placement, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::placement, std::move(value));
 }
 
 OptRef<CompactString> Hole::holeType() const noexcept
 {
-    return OptRef<CompactString>::of(m_holeType);
+    return packOptional<CompactString>(handle(), kHoleLayout, HoleBit::holeType);
 }
 
 void Hole::setHoleType(std::optional<CompactString> value)
 {
-    m_holeType = std::move(value);
+    packSetOptional(handle(), kHoleLayout, HoleBit::holeType, std::move(value));
 }
 
 const HoleClosed &Hole::holeClosed() const noexcept
 {
-    return m_holeClosed;
+    return packRequired<HoleClosed>(handle(), kHoleLayout, HoleBit::holeClosed);
 }
 
 void Hole::setHoleClosed(HoleClosed value)
 {
-    m_holeClosed = std::move(value);
+    packSetRequired<HoleClosed>(handle(), kHoleLayout, HoleBit::holeClosed, std::move(value));
 }
 
 OptRef<CompactString> Hole::holeShape() const noexcept
 {
-    return OptRef<CompactString>::of(m_holeShape);
+    return packOptional<CompactString>(handle(), kHoleLayout, HoleBit::holeShape);
 }
 
 void Hole::setHoleShape(std::optional<CompactString> value)
 {
-    m_holeShape = std::move(value);
+    packSetOptional(handle(), kHoleLayout, HoleBit::holeShape, std::move(value));
 }
 
 Hole parseHole(Cursor &in, const ParseContext &context)

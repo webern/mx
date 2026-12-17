@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/FullNoteGroupChoice.h"
 
@@ -19,24 +19,21 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kFullNoteGroupLayout;
+
 /// The full-note group is a sequence of the common note elements between cue/grace notes and regular
 /// (full) notes: pitch, chord, and rest information, but not duration (cue and grace notes do not
 /// have duration encoded). Unpitched elements are used for unpitched percussion, speaking voice, and
 /// other musical elements lacking determinate pitch.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class FullNoteGroup final
+class FullNoteGroup final : public Packed<kFullNoteGroupLayout>
 {
   public:
     bool chord() const noexcept;
     void setChord(bool value) noexcept;
     const FullNoteGroupChoice &choice() const noexcept;
     void setChoice(FullNoteGroupChoice value);
-    bool operator==(const FullNoteGroup &other) const = default;
-
-  private:
-    bool m_chord{false};
-    FullNoteGroupChoice m_choice{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

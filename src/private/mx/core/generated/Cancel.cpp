@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CancelBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr PackField kCancelFields[] = {
+    packValue<CancelLocation>(),
+    packRequiredValue<Fifths>(),
+};
+constinit const PackLayout kCancelLayout = packLayout(kCancelFields, packHint("Cancel"));
+
 OptRef<CancelLocation> Cancel::location() const noexcept
 {
-    return OptRef<CancelLocation>::of(m_location);
+    return packOptional<CancelLocation>(handle(), kCancelLayout, CancelBit::location);
 }
 
 void Cancel::setLocation(std::optional<CancelLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kCancelLayout, CancelBit::location, std::move(value));
 }
 
 const Fifths &Cancel::value() const noexcept
 {
-    return m_value;
+    return packRequired<Fifths>(handle(), kCancelLayout, CancelBit::value);
 }
 
 void Cancel::setValue(Fifths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Fifths>(handle(), kCancelLayout, CancelBit::value, std::move(value));
 }
 
 Cancel parseCancel(Cursor &in, const ParseContext &context)

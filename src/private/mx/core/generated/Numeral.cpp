@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NumeralBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        numeralRoot,
+        numeralAlter,
+        numeralKey,
+    };
+};
+
+constexpr PackField kNumeralFields[] = {
+    packRequiredValue<NumeralRoot>(),
+    packValue<HarmonyAlter>(),
+    packValue<NumeralKey>(),
+};
+constinit const PackLayout kNumeralLayout = packLayout(kNumeralFields, packHint("Numeral"));
+
 const NumeralRoot &Numeral::numeralRoot() const noexcept
 {
-    return m_numeralRoot;
+    return packRequired<NumeralRoot>(handle(), kNumeralLayout, NumeralBit::numeralRoot);
 }
 
 void Numeral::setNumeralRoot(NumeralRoot value)
 {
-    m_numeralRoot = std::move(value);
+    packSetRequired<NumeralRoot>(handle(), kNumeralLayout, NumeralBit::numeralRoot, std::move(value));
 }
 
 OptRef<HarmonyAlter> Numeral::numeralAlter() const noexcept
 {
-    return OptRef<HarmonyAlter>::of(m_numeralAlter);
+    return packOptional<HarmonyAlter>(handle(), kNumeralLayout, NumeralBit::numeralAlter);
 }
 
 void Numeral::setNumeralAlter(std::optional<HarmonyAlter> value)
 {
-    m_numeralAlter = std::move(value);
+    packSetOptional(handle(), kNumeralLayout, NumeralBit::numeralAlter, std::move(value));
 }
 
 OptRef<NumeralKey> Numeral::numeralKey() const noexcept
 {
-    return OptRef<NumeralKey>::of(m_numeralKey);
+    return packOptional<NumeralKey>(handle(), kNumeralLayout, NumeralBit::numeralKey);
 }
 
 void Numeral::setNumeralKey(std::optional<NumeralKey> value)
 {
-    m_numeralKey = std::move(value);
+    packSetOptional(handle(), kNumeralLayout, NumeralBit::numeralKey, std::move(value));
 }
 
 Numeral parseNumeral(Cursor &in, const ParseContext &context)

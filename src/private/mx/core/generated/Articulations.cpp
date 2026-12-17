@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArticulationsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr PackField kArticulationsFields[] = {
+    packValue<Token>(),
+    packList<ArticulationsChoice>(),
+};
+constinit const PackLayout kArticulationsLayout = packLayout(kArticulationsFields, packHint("Articulations"));
+
 OptRef<Token> Articulations::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kArticulationsLayout, ArticulationsBit::id);
 }
 
 void Articulations::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kArticulationsLayout, ArticulationsBit::id, std::move(value));
 }
 
 std::span<const ArticulationsChoice> Articulations::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<ArticulationsChoice>(handle(), kArticulationsLayout, ArticulationsBit::choice);
 }
 
 void Articulations::addChoice(ArticulationsChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<ArticulationsChoice>(handle(), kArticulationsLayout, ArticulationsBit::choice, std::move(value));
 }
 
 void Articulations::setChoice(std::vector<ArticulationsChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kArticulationsLayout, ArticulationsBit::choice, std::move(value));
 }
 
 Articulations parseArticulations(Cursor &in, const ParseContext &context)

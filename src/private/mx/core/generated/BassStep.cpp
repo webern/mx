@@ -7,163 +7,149 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of BassStep, numbered in schema order.
-enum class BassStepAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BassStepBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BassStepAttr>(bit))
-    {
-    case BassStepAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BassStepAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case BassStepAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case BassStepAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case BassStepAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case BassStepAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kBassStepFields[] = {
+    packValue<CompactString>(), packValue<Tenths>(),     packValue<Tenths>(),       packValue<Tenths>(),
+    packValue<Tenths>(),        packValue<FontFamily>(), packValue<FontStyle>(),    packValue<FontSize>(),
+    packValue<FontWeight>(),    packValue<Color>(),      packRequiredValue<Step>(),
+};
+constinit const PackLayout kBassStepLayout = packLayout(kBassStepFields, packHint("BassStep"));
 
 OptRef<CompactString> BassStep::text() const noexcept
 {
-    return m_attributes.get<CompactString>(BassStepAttr::text);
+    return packOptional<CompactString>(handle(), kBassStepLayout, BassStepBit::text);
 }
 
 void BassStep::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(BassStepAttr::text, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::text, std::move(value));
 }
 
 OptRef<Tenths> BassStep::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::defaultX);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::defaultX);
 }
 
 void BassStep::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> BassStep::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::defaultY);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::defaultY);
 }
 
 void BassStep::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> BassStep::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::relativeX);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::relativeX);
 }
 
 void BassStep::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> BassStep::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::relativeY);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::relativeY);
 }
 
 void BassStep::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> BassStep::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(BassStepAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kBassStepLayout, BassStepBit::fontFamily);
 }
 
 void BassStep::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(BassStepAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> BassStep::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(BassStepAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kBassStepLayout, BassStepBit::fontStyle);
 }
 
 void BassStep::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(BassStepAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> BassStep::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(BassStepAttr::fontSize);
+    return packOptional<FontSize>(handle(), kBassStepLayout, BassStepBit::fontSize);
 }
 
 void BassStep::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(BassStepAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> BassStep::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(BassStepAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kBassStepLayout, BassStepBit::fontWeight);
 }
 
 void BassStep::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(BassStepAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> BassStep::color() const noexcept
 {
-    return m_attributes.get<Color>(BassStepAttr::color);
+    return packOptional<Color>(handle(), kBassStepLayout, BassStepBit::color);
 }
 
 void BassStep::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BassStepAttr::color, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::color, std::move(value));
 }
 
 const Step &BassStep::value() const noexcept
 {
-    return m_value;
+    return packRequired<Step>(handle(), kBassStepLayout, BassStepBit::value);
 }
 
 void BassStep::setValue(Step value)
 {
-    m_value = std::move(value);
+    packSetRequired<Step>(handle(), kBassStepLayout, BassStepBit::value, std::move(value));
 }
 
 BassStep parseBassStep(Cursor &in, const ParseContext &context)

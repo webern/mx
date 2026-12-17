@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -54,7 +55,6 @@ class SmuflSegnoGlyphName final
 
 /// The only member is a CompactString, so this can be moved
 /// as a CompactString can.
-template <> inline constexpr bool kAttributeRelocatable<SmuflSegnoGlyphName> = true;
-static_assert(kAttributeInPlace<SmuflSegnoGlyphName>);
+template <> inline constexpr bool kRelocatable<SmuflSegnoGlyphName> = true;
 
 } // namespace mx::core

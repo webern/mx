@@ -7,82 +7,82 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Stick, numbered in schema order.
-enum class StickAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StickBit
 {
-    tip,
-    parentheses,
-    dashedCircle,
+    enum : unsigned
+    {
+        packTagBit,
+        tip,
+        parentheses,
+        dashedCircle,
+        stickType,
+        stickMaterial,
+    };
 };
 
-bool attributeOpsStick(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StickAttr>(bit))
-    {
-    case StickAttr::tip:
-        return attributeSlotOp<TipDirection>(op, to, from);
-    case StickAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case StickAttr::dashedCircle:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kStickFields[] = {
+    packValue<TipDirection>(),          packValue<YesNo>(), packValue<YesNo>(), packRequiredValue<StickType>(),
+    packRequiredValue<StickMaterial>(),
+};
+constinit const PackLayout kStickLayout = packLayout(kStickFields, packHint("Stick"));
 
 OptRef<TipDirection> Stick::tip() const noexcept
 {
-    return m_attributes.get<TipDirection>(StickAttr::tip);
+    return packOptional<TipDirection>(handle(), kStickLayout, StickBit::tip);
 }
 
 void Stick::setTip(std::optional<TipDirection> value)
 {
-    m_attributes.set(StickAttr::tip, std::move(value));
+    packSetOptional(handle(), kStickLayout, StickBit::tip, std::move(value));
 }
 
 OptRef<YesNo> Stick::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(StickAttr::parentheses);
+    return packOptional<YesNo>(handle(), kStickLayout, StickBit::parentheses);
 }
 
 void Stick::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(StickAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kStickLayout, StickBit::parentheses, std::move(value));
 }
 
 OptRef<YesNo> Stick::dashedCircle() const noexcept
 {
-    return m_attributes.get<YesNo>(StickAttr::dashedCircle);
+    return packOptional<YesNo>(handle(), kStickLayout, StickBit::dashedCircle);
 }
 
 void Stick::setDashedCircle(std::optional<YesNo> value)
 {
-    m_attributes.set(StickAttr::dashedCircle, std::move(value));
+    packSetOptional(handle(), kStickLayout, StickBit::dashedCircle, std::move(value));
 }
 
 const StickType &Stick::stickType() const noexcept
 {
-    return m_stickType;
+    return packRequired<StickType>(handle(), kStickLayout, StickBit::stickType);
 }
 
 void Stick::setStickType(StickType value)
 {
-    m_stickType = std::move(value);
+    packSetRequired<StickType>(handle(), kStickLayout, StickBit::stickType, std::move(value));
 }
 
 const StickMaterial &Stick::stickMaterial() const noexcept
 {
-    return m_stickMaterial;
+    return packRequired<StickMaterial>(handle(), kStickLayout, StickBit::stickMaterial);
 }
 
 void Stick::setStickMaterial(StickMaterial value)
 {
-    m_stickMaterial = std::move(value);
+    packSetRequired<StickMaterial>(handle(), kStickLayout, StickBit::stickMaterial, std::move(value));
 }
 
 Stick parseStick(Cursor &in, const ParseContext &context)

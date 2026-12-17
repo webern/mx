@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -16,21 +17,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMultipleRestLayout;
+
 /// The text of the multiple-rest type indicates the number of measures in the multiple rest.
 /// Multiple rests may use the 1-bar / 2-bar / 4-bar rest symbols, or a single shape. The use-symbols
 /// attribute indicates which to use; it is no if not specified.
-class MultipleRest final
+class MultipleRest final : public Packed<kMultipleRestLayout>
 {
   public:
     OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
     void setUseSymbols(std::optional<YesNo> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);
-    bool operator==(const MultipleRest &other) const = default;
-
-  private:
-    std::optional<YesNo> m_useSymbols;
-    PositiveInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

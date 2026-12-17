@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherAppearanceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kOtherAppearanceFields[] = {
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kOtherAppearanceLayout = packLayout(kOtherAppearanceFields, packHint("OtherAppearance"));
+
 std::string_view OtherAppearance::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::type);
 }
 
 void OtherAppearance::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::type, std::move(value));
 }
 
 std::string_view OtherAppearance::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::value);
 }
 
 void OtherAppearance::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::value, std::move(value));
 }
 
 OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)

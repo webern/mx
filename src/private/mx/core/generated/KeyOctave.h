@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/YesNo.h"
@@ -17,6 +18,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kKeyOctaveLayout;
+
 /// The key-octave type specifies in which octave an element of a key signature appears. The content
 /// specifies the octave value using the same values as the display-octave element. The number
 /// attribute is a positive integer that refers to the key signature element in left-to-right order.
@@ -24,7 +27,7 @@ class ParseContext;
 /// specified by the cancel element in the parent key element. The cancel attribute cannot be set to
 /// yes if there is no corresponding cancel element within the parent key element. It is no by
 /// default.
-class KeyOctave final
+class KeyOctave final : public Packed<kKeyOctaveLayout>
 {
   public:
     const PositiveInteger &number() const noexcept;
@@ -33,12 +36,6 @@ class KeyOctave final
     void setCancel(std::optional<YesNo> value);
     const Octave &value() const noexcept;
     void setValue(Octave value);
-    bool operator==(const KeyOctave &other) const = default;
-
-  private:
-    PositiveInteger m_number{};
-    std::optional<YesNo> m_cancel;
-    Octave m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

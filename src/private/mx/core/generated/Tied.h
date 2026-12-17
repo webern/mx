@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TiedType.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,8 +25,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TiedAttr : std::uint32_t;
-bool attributeOpsTied(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTiedLayout;
 
 /// The tied element represents the notated tie. The tie element represents the tie sound. The number
 /// attribute is rarely needed to disambiguate ties, since note pitches will usually suffice. The
@@ -41,7 +39,7 @@ bool attributeOpsTied(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// that are visually attached to only one note, other than undamped ties, should be specified with
 /// two tied elements on the same note, first type="start" then type="stop". This can be used to
 /// represent ties into or out of repeated sections or codas.
-class Tied final
+class Tied final : public Packed<kTiedLayout>
 {
   public:
     const TiedType &type() const noexcept;
@@ -82,11 +80,6 @@ class Tied final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Tied &other) const = default;
-
-  private:
-    AttributeSet<TiedAttr, &attributeOpsTied> m_attributes;
-    TiedType m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

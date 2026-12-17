@@ -7,20 +7,43 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ReleaseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        offset,
+    };
+};
+
+constexpr PackField kReleaseFields[] = {
+    packValue<Divisions>(),
+};
+constinit const PackLayout kReleaseLayout = packLayout(kReleaseFields, packHint("Release"));
+
 OptRef<Divisions> Release::offset() const noexcept
 {
-    return OptRef<Divisions>::of(m_offset);
+    return packOptional<Divisions>(handle(), kReleaseLayout, ReleaseBit::offset);
 }
 
 void Release::setOffset(std::optional<Divisions> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kReleaseLayout, ReleaseBit::offset, std::move(value));
+}
+
+void Release::packTrimForParent()
+{
+    packTrimMember(static_cast<Empty &>(*this));
+    m_added.packTrimForParent();
 }
 
 Release parseRelease(Cursor &in, const ParseContext &context)

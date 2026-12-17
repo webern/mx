@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <span>
@@ -18,22 +18,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kVirtualInstrumentLayout;
+
 /// The virtual-instrument element defines a specific virtual instrument used for an instrument
 /// sound.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class VirtualInstrument final
+class VirtualInstrument final : public Packed<kVirtualInstrumentLayout>
 {
   public:
     OptRef<CompactString> virtualLibrary() const noexcept MX_LIFETIMEBOUND;
     void setVirtualLibrary(std::optional<CompactString> value);
     OptRef<CompactString> virtualName() const noexcept MX_LIFETIMEBOUND;
     void setVirtualName(std::optional<CompactString> value);
-    bool operator==(const VirtualInstrument &other) const = default;
-
-  private:
-    std::optional<CompactString> m_virtualLibrary;
-    std::optional<CompactString> m_virtualName;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

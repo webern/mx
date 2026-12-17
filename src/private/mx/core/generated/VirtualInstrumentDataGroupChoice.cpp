@@ -13,19 +13,24 @@
 namespace mx::core
 {
 
-VirtualInstrumentDataGroupChoice::VirtualInstrumentDataGroupChoice()
-{
-    *this = VirtualInstrumentDataGroupChoice::solo(Empty{});
-}
+// In the order of VirtualInstrumentDataGroupChoice::Kind.
+constexpr PackAlternative kVirtualInstrumentDataGroupChoiceAlternatives[] = {
+    packAlternative<Empty>(),
+    packAlternative<PositiveIntegerOrEmpty>(),
+};
+constinit const PackChoiceLayout kVirtualInstrumentDataGroupChoiceLayout =
+    packChoiceLayout(kVirtualInstrumentDataGroupChoiceAlternatives, 0);
+
+VirtualInstrumentDataGroupChoice::VirtualInstrumentDataGroupChoice() = default;
 
 VirtualInstrumentDataGroupChoice VirtualInstrumentDataGroupChoice::solo(Empty value)
 {
-    return VirtualInstrumentDataGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return VirtualInstrumentDataGroupChoice{Kind::solo, std::move(value)};
 }
 
 VirtualInstrumentDataGroupChoice VirtualInstrumentDataGroupChoice::ensemble(PositiveIntegerOrEmpty value)
 {
-    return VirtualInstrumentDataGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return VirtualInstrumentDataGroupChoice{Kind::ensemble, std::move(value)};
 }
 
 VirtualInstrumentDataGroupChoice parseVirtualInstrumentDataGroupChoice(Cursor &in, const ParseContext &context)

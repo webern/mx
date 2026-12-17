@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/HandbellValue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,12 +23,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HandbellAttr : std::uint32_t;
-bool attributeOpsHandbell(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHandbellLayout;
 
 /// The handbell element represents notation for various techniques used in handbell and handchime
 /// music.
-class Handbell final
+class Handbell final : public Packed<kHandbellLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -54,11 +52,6 @@ class Handbell final
     void setPlacement(std::optional<AboveBelow> value);
     const HandbellValue &value() const noexcept;
     void setValue(HandbellValue value);
-    bool operator==(const Handbell &other) const = default;
-
-  private:
-    AttributeSet<HandbellAttr, &attributeOpsHandbell> m_attributes;
-    HandbellValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

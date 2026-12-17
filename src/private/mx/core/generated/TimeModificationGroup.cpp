@@ -7,35 +7,56 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeModificationGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        normalType,
+        normalDot,
+    };
+};
+
+constexpr PackField kTimeModificationGroupFields[] = {
+    packRequiredValue<NoteTypeValue>(),
+    packList<Empty>(),
+};
+constinit const PackLayout kTimeModificationGroupLayout =
+    packLayout(kTimeModificationGroupFields, packHint("TimeModificationGroup"));
+
 const NoteTypeValue &TimeModificationGroup::normalType() const noexcept
 {
-    return m_normalType;
+    return packRequired<NoteTypeValue>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalType);
 }
 
 void TimeModificationGroup::setNormalType(NoteTypeValue value)
 {
-    m_normalType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalType,
+                                   std::move(value));
 }
 
 std::span<const Empty> TimeModificationGroup::normalDot() const noexcept
 {
-    return m_normalDot;
+    return packSpan<Empty>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot);
 }
 
 void TimeModificationGroup::addNormalDot(Empty value)
 {
-    m_normalDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot, std::move(value));
 }
 
 void TimeModificationGroup::setNormalDot(std::vector<Empty> value)
 {
-    m_normalDot = std::move(value);
+    packSetList(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot, std::move(value));
 }
 
 TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext &context)

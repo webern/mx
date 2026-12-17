@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PlayChoice.h"
 
@@ -21,13 +21,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPlayLayout;
+
 /// The play type specifies playback techniques to be used in conjunction with the instrument-sound
 /// element. When used as part of a sound element, it applies to all notes going forward in score
 /// order. In multi-instrument parts, the affected instrument should be specified using the id
 /// attribute. When used as part of a note element, it applies to the current note only.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Play final
+class Play final : public Packed<kPlayLayout>
 {
   public:
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -35,11 +37,6 @@ class Play final
     std::span<const PlayChoice> choice() const noexcept;
     void addChoice(PlayChoice value);
     void setChoice(std::vector<PlayChoice> value);
-    bool operator==(const Play &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    std::vector<PlayChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

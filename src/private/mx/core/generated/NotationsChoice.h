@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "mx/core/Box.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/Arpeggiate.h"
 #include "mx/core/generated/Articulations.h"
@@ -18,10 +19,9 @@
 #include "mx/core/generated/Tied.h"
 #include "mx/core/generated/Tuplet.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -31,16 +31,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kNotationsChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-///
-/// Each single alternative is stored in a Box, on the heap. The
-/// alternatives differ a lot in size and the choice is used often, so
-/// storing them inline would make every instance as large as the largest
-/// alternative.
-class NotationsChoice final
+class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
 {
   public:
     enum class Kind
@@ -81,189 +78,168 @@ class NotationsChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isTied() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::tied;
     }
 
-    /// Precondition: isTied().
+    /// The default value of its type when the choice has another alternative.
     const Tied &asTied() const noexcept
     {
-        assert(isTied());
-        return unbox(*std::get_if<0>(&m_value));
+        return packGet<Tied>(0);
     }
 
     bool isSlur() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::slur;
     }
 
-    /// Precondition: isSlur().
+    /// The default value of its type when the choice has another alternative.
     const Slur &asSlur() const noexcept
     {
-        assert(isSlur());
-        return unbox(*std::get_if<1>(&m_value));
+        return packGet<Slur>(1);
     }
 
     bool isTuplet() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::tuplet;
     }
 
-    /// Precondition: isTuplet().
+    /// The default value of its type when the choice has another alternative.
     const Tuplet &asTuplet() const noexcept
     {
-        assert(isTuplet());
-        return unbox(*std::get_if<2>(&m_value));
+        return packGet<Tuplet>(2);
     }
 
     bool isGlissando() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::glissando;
     }
 
-    /// Precondition: isGlissando().
+    /// The default value of its type when the choice has another alternative.
     const Glissando &asGlissando() const noexcept
     {
-        assert(isGlissando());
-        return unbox(*std::get_if<3>(&m_value));
+        return packGet<Glissando>(3);
     }
 
     bool isSlide() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::slide;
     }
 
-    /// Precondition: isSlide().
+    /// The default value of its type when the choice has another alternative.
     const Slide &asSlide() const noexcept
     {
-        assert(isSlide());
-        return unbox(*std::get_if<4>(&m_value));
+        return packGet<Slide>(4);
     }
 
     bool isOrnaments() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::ornaments;
     }
 
-    /// Precondition: isOrnaments().
+    /// The default value of its type when the choice has another alternative.
     const Ornaments &asOrnaments() const noexcept
     {
-        assert(isOrnaments());
-        return unbox(*std::get_if<5>(&m_value));
+        return packGet<Ornaments>(5);
     }
 
     bool isTechnical() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::technical;
     }
 
-    /// Precondition: isTechnical().
+    /// The default value of its type when the choice has another alternative.
     const Technical &asTechnical() const noexcept
     {
-        assert(isTechnical());
-        return unbox(*std::get_if<6>(&m_value));
+        return packGet<Technical>(6);
     }
 
     bool isArticulations() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::articulations;
     }
 
-    /// Precondition: isArticulations().
+    /// The default value of its type when the choice has another alternative.
     const Articulations &asArticulations() const noexcept
     {
-        assert(isArticulations());
-        return unbox(*std::get_if<7>(&m_value));
+        return packGet<Articulations>(7);
     }
 
     bool isDynamics() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::dynamics;
     }
 
-    /// Precondition: isDynamics().
+    /// The default value of its type when the choice has another alternative.
     const Dynamics &asDynamics() const noexcept
     {
-        assert(isDynamics());
-        return unbox(*std::get_if<8>(&m_value));
+        return packGet<Dynamics>(8);
     }
 
     bool isFermata() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::fermata;
     }
 
-    /// Precondition: isFermata().
+    /// The default value of its type when the choice has another alternative.
     const Fermata &asFermata() const noexcept
     {
-        assert(isFermata());
-        return unbox(*std::get_if<9>(&m_value));
+        return packGet<Fermata>(9);
     }
 
     bool isArpeggiate() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::arpeggiate;
     }
 
-    /// Precondition: isArpeggiate().
+    /// The default value of its type when the choice has another alternative.
     const Arpeggiate &asArpeggiate() const noexcept
     {
-        assert(isArpeggiate());
-        return unbox(*std::get_if<10>(&m_value));
+        return packGet<Arpeggiate>(10);
     }
 
     bool isNonArpeggiate() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::nonArpeggiate;
     }
 
-    /// Precondition: isNonArpeggiate().
+    /// The default value of its type when the choice has another alternative.
     const NonArpeggiate &asNonArpeggiate() const noexcept
     {
-        assert(isNonArpeggiate());
-        return unbox(*std::get_if<11>(&m_value));
+        return packGet<NonArpeggiate>(11);
     }
 
     bool isAccidentalMark() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::accidentalMark;
     }
 
-    /// Precondition: isAccidentalMark().
+    /// The default value of its type when the choice has another alternative.
     const AccidentalMark &asAccidentalMark() const noexcept
     {
-        assert(isAccidentalMark());
-        return unbox(*std::get_if<12>(&m_value));
+        return packGet<AccidentalMark>(12);
     }
 
     bool isOtherNotation() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::otherNotation;
     }
 
-    /// Precondition: isOtherNotation().
+    /// The default value of its type when the choice has another alternative.
     const OtherNotation &asOtherNotation() const noexcept
     {
-        assert(isOtherNotation());
-        return unbox(*std::get_if<13>(&m_value));
+        return packGet<OtherNotation>(13);
     }
-
-    bool operator==(const NotationsChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Box<Tied>, Box<Slur>, Box<Tuplet>, Box<Glissando>, Box<Slide>, Box<Ornaments>,
-                                 Box<Technical>, Box<Articulations>, Box<Dynamics>, Box<Fermata>, Box<Arpeggiate>,
-                                 Box<NonArpeggiate>, Box<AccidentalMark>, Box<OtherNotation>>;
-
-    explicit NotationsChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    NotationsChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

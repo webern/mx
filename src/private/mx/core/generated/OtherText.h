@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SmuflGlyphName.h"
 
 #include <optional>
@@ -16,10 +17,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOtherTextLayout;
+
 /// The other-text type represents a text element with a smufl attribute group. This type is used by
 /// MusicXML direction extension elements to allow specification of specific SMuFL glyphs without
 /// needed to add every glyph as a MusicXML element.
-class OtherText final
+class OtherText final : public Packed<kOtherTextLayout>
 {
   public:
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
@@ -27,11 +30,6 @@ class OtherText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherText &other) const = default;
-
-  private:
-    std::optional<SmuflGlyphName> m_smufl;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

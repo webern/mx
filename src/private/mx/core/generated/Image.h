@@ -2,16 +2,15 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LeftCenterRight.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/ValignImage.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,11 +21,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ImageAttr : std::uint32_t;
-bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kImageLayout;
 
 /// The image type is used to include graphical images in a score.
-class Image final
+class Image final : public Packed<kImageLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -53,12 +51,6 @@ class Image final
     void setValign(std::optional<ValignImage> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Image &other) const = default;
-
-  private:
-    AttributeSet<ImageAttr, &attributeOpsImage> m_attributes;
-    CompactString m_source{};
-    CompactString m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherListeningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        player,
+        timeOnly,
+        value,
+    };
+};
+
+constexpr PackField kOtherListeningFields[] = {
+    packRequiredValue<CompactString>(),
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kOtherListeningLayout = packLayout(kOtherListeningFields, packHint("OtherListening"));
+
 std::string_view OtherListening::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::type);
 }
 
 void OtherListening::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::type, std::move(value));
 }
 
 OptRef<Token> OtherListening::player() const noexcept
 {
-    return OptRef<Token>::of(m_player);
+    return packOptional<Token>(handle(), kOtherListeningLayout, OtherListeningBit::player);
 }
 
 void OtherListening::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    packSetOptional(handle(), kOtherListeningLayout, OtherListeningBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> OtherListening::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kOtherListeningLayout, OtherListeningBit::timeOnly);
 }
 
 void OtherListening::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kOtherListeningLayout, OtherListeningBit::timeOnly, std::move(value));
 }
 
 std::string_view OtherListening::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::value);
 }
 
 void OtherListening::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::value, std::move(value));
 }
 
 OtherListening parseOtherListening(Cursor &in, const ParseContext &context)

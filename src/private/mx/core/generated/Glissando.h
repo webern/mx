@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -17,7 +17,6 @@
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,13 +27,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class GlissandoAttr : std::uint32_t;
-bool attributeOpsGlissando(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kGlissandoLayout;
 
 /// Glissando and slide types both indicate rapidly moving from one pitch to the other so that
 /// individual notes are not discerned. A glissando sounds the distinct notes in between the two
 /// pitches and defaults to a wavy line. The optional text is printed alongside the line.
-class Glissando final
+class Glissando final : public Packed<kGlissandoLayout>
 {
   public:
     const StartStop &type() const noexcept;
@@ -70,12 +68,6 @@ class Glissando final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Glissando &other) const = default;
-
-  private:
-    AttributeSet<GlissandoAttr, &attributeOpsGlissando> m_attributes;
-    StartStop m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

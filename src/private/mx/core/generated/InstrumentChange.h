@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
@@ -20,24 +20,21 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kInstrumentChangeLayout;
+
 /// The instrument-change element type represents a change to the virtual instrument sound for a
 /// given score-instrument. The id attribute refers to the score-instrument affected by the change.
 /// All instrument-change child elements can also be initially specified within the score-instrument
 /// element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class InstrumentChange final
+class InstrumentChange final : public Packed<kInstrumentChangeLayout>
 {
   public:
     const Token &id() const noexcept;
     void setID(Token value);
     const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);
-    bool operator==(const InstrumentChange &other) const = default;
-
-  private:
-    Token m_id{};
-    VirtualInstrumentDataGroup m_virtualInstrumentData{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

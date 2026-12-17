@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -11,7 +11,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,12 +21,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FretAttr : std::uint32_t;
-bool attributeOpsFret(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFretLayout;
 
 /// The fret element is used with tablature notation and chord diagrams. Fret numbers start with 0
 /// for an open string and 1 for the first fret.
-class Fret final
+class Fret final : public Packed<kFretLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -42,11 +40,6 @@ class Fret final
     void setColor(std::optional<Color> value);
     const NonNegativeInteger &value() const noexcept;
     void setValue(NonNegativeInteger value);
-    bool operator==(const Fret &other) const = default;
-
-  private:
-    AttributeSet<FretAttr, &attributeOpsFret> m_attributes;
-    NonNegativeInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

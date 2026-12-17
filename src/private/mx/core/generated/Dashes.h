@@ -2,16 +2,15 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/NumberLevel.h"
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,11 +21,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DashesAttr : std::uint32_t;
-bool attributeOpsDashes(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDashesLayout;
 
 /// The dashes type represents dashes, used for instance with cresc. and dim. marks.
-class Dashes final
+class Dashes final : public Packed<kDashesLayout>
 {
   public:
     const StartStopContinue &type() const noexcept;
@@ -49,11 +47,6 @@ class Dashes final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Dashes &other) const = default;
-
-  private:
-    AttributeSet<DashesAttr, &attributeOpsDashes> m_attributes;
-    StartStopContinue m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

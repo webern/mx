@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,8 +28,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PedalAttr : std::uint32_t;
-bool attributeOpsPedal(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPedalLayout;
 
 /// The pedal type represents piano pedal marks, including damper and sostenuto pedal marks. The line
 /// attribute is yes if pedal lines are used. The sign attribute is yes if Ped, Sost, and * signs are
@@ -40,7 +38,7 @@ bool attributeOpsPedal(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// signs are used, and no if the full Ped and Sost signs are used. It is no by default. Otherwise
 /// the abbreviated attribute is ignored. The alignment attributes are ignored if the sign attribute
 /// is no.
-class Pedal final
+class Pedal final : public Packed<kPedalLayout>
 {
   public:
     const PedalType &type() const noexcept;
@@ -77,11 +75,6 @@ class Pedal final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Pedal &other) const = default;
-
-  private:
-    AttributeSet<PedalAttr, &attributeOpsPedal> m_attributes;
-    PedalType m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteSizeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kNoteSizeFields[] = {
+    packRequiredValue<NoteSizeType>(),
+    packRequiredValue<NonNegativeDecimal>(),
+};
+constinit const PackLayout kNoteSizeLayout = packLayout(kNoteSizeFields, packHint("NoteSize"));
+
 const NoteSizeType &NoteSize::type() const noexcept
 {
-    return m_type;
+    return packRequired<NoteSizeType>(handle(), kNoteSizeLayout, NoteSizeBit::type);
 }
 
 void NoteSize::setType(NoteSizeType value)
 {
-    m_type = std::move(value);
+    packSetRequired<NoteSizeType>(handle(), kNoteSizeLayout, NoteSizeBit::type, std::move(value));
 }
 
 const NonNegativeDecimal &NoteSize::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeDecimal>(handle(), kNoteSizeLayout, NoteSizeBit::value);
 }
 
 void NoteSize::setValue(NonNegativeDecimal value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeDecimal>(handle(), kNoteSizeLayout, NoteSizeBit::value, std::move(value));
 }
 
 NoteSize parseNoteSize(Cursor &in, const ParseContext &context)

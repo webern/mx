@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Empty.h"
 
@@ -15,6 +16,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+/// The layout of the attributes that Release adds to its base class.
+extern const PackLayout kReleaseLayout;
 
 /// The release type indicates that a bend is a release rather than a normal bend or pre-bend. The
 /// offset attribute specifies where the release starts in terms of divisions relative to the current
@@ -29,8 +33,29 @@ class Release : public Empty
     void setOffset(std::optional<Divisions> value);
     bool operator==(const Release &other) const = default;
 
+    void packTrimForParent();
+
   private:
-    std::optional<Divisions> m_offset;
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kReleaseLayout>
+    {
+      public:
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

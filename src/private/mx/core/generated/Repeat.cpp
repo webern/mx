@@ -7,72 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Repeat, numbered in schema order.
-enum class RepeatAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RepeatBit
 {
-    times,
-    afterJump,
-    winged,
+    enum : unsigned
+    {
+        packTagBit,
+        direction,
+        times,
+        afterJump,
+        winged,
+    };
 };
 
-bool attributeOpsRepeat(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<RepeatAttr>(bit))
-    {
-    case RepeatAttr::times:
-        return attributeSlotOp<NonNegativeInteger>(op, to, from);
-    case RepeatAttr::afterJump:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case RepeatAttr::winged:
-        return attributeSlotOp<Winged>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kRepeatFields[] = {
+    packRequiredValue<BackwardForward>(),
+    packValue<NonNegativeInteger>(),
+    packValue<YesNo>(),
+    packValue<Winged>(),
+};
+constinit const PackLayout kRepeatLayout = packLayout(kRepeatFields, packHint("Repeat"));
 
 const BackwardForward &Repeat::direction() const noexcept
 {
-    return m_direction;
+    return packRequired<BackwardForward>(handle(), kRepeatLayout, RepeatBit::direction);
 }
 
 void Repeat::setDirection(BackwardForward value)
 {
-    m_direction = std::move(value);
+    packSetRequired<BackwardForward>(handle(), kRepeatLayout, RepeatBit::direction, std::move(value));
 }
 
 OptRef<NonNegativeInteger> Repeat::times() const noexcept
 {
-    return m_attributes.get<NonNegativeInteger>(RepeatAttr::times);
+    return packOptional<NonNegativeInteger>(handle(), kRepeatLayout, RepeatBit::times);
 }
 
 void Repeat::setTimes(std::optional<NonNegativeInteger> value)
 {
-    m_attributes.set(RepeatAttr::times, std::move(value));
+    packSetOptional(handle(), kRepeatLayout, RepeatBit::times, std::move(value));
 }
 
 OptRef<YesNo> Repeat::afterJump() const noexcept
 {
-    return m_attributes.get<YesNo>(RepeatAttr::afterJump);
+    return packOptional<YesNo>(handle(), kRepeatLayout, RepeatBit::afterJump);
 }
 
 void Repeat::setAfterJump(std::optional<YesNo> value)
 {
-    m_attributes.set(RepeatAttr::afterJump, std::move(value));
+    packSetOptional(handle(), kRepeatLayout, RepeatBit::afterJump, std::move(value));
 }
 
 OptRef<Winged> Repeat::winged() const noexcept
 {
-    return m_attributes.get<Winged>(RepeatAttr::winged);
+    return packOptional<Winged>(handle(), kRepeatLayout, RepeatBit::winged);
 }
 
 void Repeat::setWinged(std::optional<Winged> value)
 {
-    m_attributes.set(RepeatAttr::winged, std::move(value));
+    packSetOptional(handle(), kRepeatLayout, RepeatBit::winged, std::move(value));
 }
 
 Repeat parseRepeat(Cursor &in, const ParseContext &context)

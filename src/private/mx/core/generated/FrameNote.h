@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Barre.h"
 #include "mx/core/generated/Fingering.h"
 #include "mx/core/generated/Fret.h"
@@ -21,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kFrameNoteLayout;
+
 /// The frame-note type represents each note included in the frame. An open string will have a fret
 /// value of 0, while a muted string will not be associated with a frame-note element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class FrameNote final
+class FrameNote final : public Packed<kFrameNoteLayout>
 {
   public:
     const String &string() const noexcept;
@@ -36,13 +38,6 @@ class FrameNote final
     void setFingering(std::optional<Fingering> value);
     OptRef<Barre> barre() const noexcept MX_LIFETIMEBOUND;
     void setBarre(std::optional<Barre> value);
-    bool operator==(const FrameNote &other) const = default;
-
-  private:
-    String m_string{};
-    Fret m_fret{};
-    BoxedOptional<Fingering> m_fingering;
-    std::optional<Barre> m_barre;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

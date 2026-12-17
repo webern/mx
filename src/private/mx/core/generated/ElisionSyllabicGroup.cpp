@@ -7,30 +7,50 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ElisionSyllabicGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        elision,
+        syllabic,
+    };
+};
+
+constexpr PackField kElisionSyllabicGroupFields[] = {
+    packRequiredValue<Elision>(),
+    packValue<Syllabic>(),
+};
+constinit const PackLayout kElisionSyllabicGroupLayout =
+    packLayout(kElisionSyllabicGroupFields, packHint("ElisionSyllabicGroup"));
+
 const Elision &ElisionSyllabicGroup::elision() const noexcept
 {
-    return m_elision;
+    return packRequired<Elision>(handle(), kElisionSyllabicGroupLayout, ElisionSyllabicGroupBit::elision);
 }
 
 void ElisionSyllabicGroup::setElision(Elision value)
 {
-    m_elision = std::move(value);
+    packSetRequired<Elision>(handle(), kElisionSyllabicGroupLayout, ElisionSyllabicGroupBit::elision, std::move(value));
 }
 
 OptRef<Syllabic> ElisionSyllabicGroup::syllabic() const noexcept
 {
-    return OptRef<Syllabic>::of(m_syllabic);
+    return packOptional<Syllabic>(handle(), kElisionSyllabicGroupLayout, ElisionSyllabicGroupBit::syllabic);
 }
 
 void ElisionSyllabicGroup::setSyllabic(std::optional<Syllabic> value)
 {
-    m_syllabic = std::move(value);
+    packSetOptional(handle(), kElisionSyllabicGroupLayout, ElisionSyllabicGroupBit::syllabic, std::move(value));
 }
 
 ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &context)

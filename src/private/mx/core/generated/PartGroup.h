@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/GroupBarline.h"
@@ -25,6 +25,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartGroupLayout;
+
 /// The part-group element indicates groupings of parts in the score, usually indicated by braces and
 /// brackets. Braces that are used for multi-staff parts should be defined in the attributes element
 /// for that part. The part-group start element appears before the first score-part in the group. The
@@ -37,7 +39,7 @@ class ParseContext;
 /// part-symbol element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartGroup final
+class PartGroup final : public Packed<kPartGroupLayout>
 {
   public:
     const StartStop &type() const noexcept;
@@ -60,19 +62,6 @@ class PartGroup final
     void setGroupTime(bool value) noexcept;
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    bool operator==(const PartGroup &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<CompactString> m_number;
-    BoxedOptional<GroupName> m_groupName;
-    BoxedOptional<NameDisplay> m_groupNameDisplay;
-    BoxedOptional<GroupName> m_groupAbbreviation;
-    BoxedOptional<NameDisplay> m_groupAbbreviationDisplay;
-    BoxedOptional<GroupSymbol> m_groupSymbol;
-    std::optional<GroupBarline> m_groupBarline;
-    bool m_groupTime{false};
-    EditorialGroup m_editorial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

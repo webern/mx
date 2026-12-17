@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PageMarginsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        allMargins,
+    };
+};
+
+constexpr PackField kPageMarginsFields[] = {
+    packValue<MarginType>(),
+    packRequiredValue<AllMarginsGroup>(),
+};
+constinit const PackLayout kPageMarginsLayout = packLayout(kPageMarginsFields, packHint("PageMargins"));
+
 OptRef<MarginType> PageMargins::type() const noexcept
 {
-    return OptRef<MarginType>::of(m_type);
+    return packOptional<MarginType>(handle(), kPageMarginsLayout, PageMarginsBit::type);
 }
 
 void PageMargins::setType(std::optional<MarginType> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kPageMarginsLayout, PageMarginsBit::type, std::move(value));
 }
 
 const AllMarginsGroup &PageMargins::allMargins() const noexcept
 {
-    return m_allMargins;
+    return packRequired<AllMarginsGroup>(handle(), kPageMarginsLayout, PageMarginsBit::allMargins);
 }
 
 void PageMargins::setAllMargins(AllMarginsGroup value)
 {
-    m_allMargins = std::move(value);
+    packSetRequired<AllMarginsGroup>(handle(), kPageMarginsLayout, PageMarginsBit::allMargins, std::move(value));
 }
 
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context)

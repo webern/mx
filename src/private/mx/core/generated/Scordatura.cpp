@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScordaturaBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        accord,
+    };
+};
+
+constexpr PackField kScordaturaFields[] = {
+    packValue<Token>(),
+    packRequiredList<Accord>(),
+};
+constinit const PackLayout kScordaturaLayout = packLayout(kScordaturaFields, packHint("Scordatura"));
+
 OptRef<Token> Scordatura::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kScordaturaLayout, ScordaturaBit::id);
 }
 
 void Scordatura::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kScordaturaLayout, ScordaturaBit::id, std::move(value));
 }
 
 std::span<const Accord> Scordatura::accord() const noexcept
 {
-    return m_accord.items();
+    return packRequiredSpan<Accord>(handle(), kScordaturaLayout, ScordaturaBit::accord);
 }
 
 void Scordatura::addAccord(Accord value)
 {
-    m_accord.add(std::move(value));
+    packAdd<Accord>(handle(), kScordaturaLayout, ScordaturaBit::accord, std::move(value));
 }
 
 void Scordatura::setAccord(OneOrMore<Accord> value)
 {
-    m_accord = std::move(value);
+    packSetRequiredList(handle(), kScordaturaLayout, ScordaturaBit::accord, std::move(value));
 }
 
 Scordatura parseScordatura(Cursor &in, const ParseContext &context)

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,8 +23,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DegreeAlterAttr : std::uint32_t;
-bool attributeOpsDegreeAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDegreeAlterLayout;
 
 /// The degree-alter type represents the chromatic alteration for the current degree. If the
 /// degree-type value is alter or subtract, the degree-alter value is relative to the degree already
@@ -33,7 +31,7 @@ bool attributeOpsDegreeAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
 /// relative to a dominant chord (major and perfect intervals except for a minor seventh). The
 /// plus-minus attribute is used to indicate if plus and minus symbols should be used instead of
 /// sharp and flat symbols to display the degree alteration. It is no if not specified.
-class DegreeAlter final
+class DegreeAlter final : public Packed<kDegreeAlterLayout>
 {
   public:
     OptRef<YesNo> plusMinus() const noexcept MX_LIFETIMEBOUND;
@@ -58,11 +56,6 @@ class DegreeAlter final
     void setColor(std::optional<Color> value);
     const Semitones &value() const noexcept;
     void setValue(Semitones value);
-    bool operator==(const DegreeAlter &other) const = default;
-
-  private:
-    AttributeSet<DegreeAlterAttr, &attributeOpsDegreeAlter> m_attributes;
-    Semitones m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

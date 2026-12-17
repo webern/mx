@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,11 +19,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyFontAttr : std::uint32_t;
-bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyFontLayout;
 
 /// The empty-font type represents an empty element with font attributes.
-class EmptyFont final
+class EmptyFont final : public Packed<kEmptyFontLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -35,10 +33,6 @@ class EmptyFont final
     void setFontSize(std::optional<FontSize> value);
     OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    bool operator==(const EmptyFont &other) const = default;
-
-  private:
-    AttributeSet<EmptyFontAttr, &attributeOpsEmptyFont> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

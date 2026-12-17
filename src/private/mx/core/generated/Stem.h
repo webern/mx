@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/StemValue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,15 +18,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StemAttr : std::uint32_t;
-bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStemLayout;
 
 /// Stems can be down, up, none, or double. For down and up stems, the position attributes can be
 /// used to specify stem length. The relative values specify the end of the stem relative to the
 /// program default. Default values specify an absolute end stem position. Negative values of
 /// relative-y that would flip a stem instead of shortening it are ignored. A stem element associated
 /// with a rest refers to a stemlet.
-class Stem final
+class Stem final : public Packed<kStemLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -42,11 +40,6 @@ class Stem final
     void setColor(std::optional<Color> value);
     const StemValue &value() const noexcept;
     void setValue(StemValue value);
-    bool operator==(const Stem &other) const = default;
-
-  private:
-    AttributeSet<StemAttr, &attributeOpsStem> m_attributes;
-    StemValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

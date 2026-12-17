@@ -7,85 +7,106 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AppearanceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        lineWidth,
+        noteSize,
+        distance,
+        glyph,
+        otherAppearance,
+    };
+};
+
+constexpr PackField kAppearanceFields[] = {
+    packList<LineWidth>(), packList<NoteSize>(), packList<Distance>(), packList<Glyph>(), packList<OtherAppearance>(),
+};
+constinit const PackLayout kAppearanceLayout = packLayout(kAppearanceFields, packHint("Appearance"));
+
 std::span<const LineWidth> Appearance::lineWidth() const noexcept
 {
-    return m_lineWidth;
+    return packSpan<LineWidth>(handle(), kAppearanceLayout, AppearanceBit::lineWidth);
 }
 
 void Appearance::addLineWidth(LineWidth value)
 {
-    m_lineWidth.push_back(std::move(value));
+    packAdd<LineWidth>(handle(), kAppearanceLayout, AppearanceBit::lineWidth, std::move(value));
 }
 
 void Appearance::setLineWidth(std::vector<LineWidth> value)
 {
-    m_lineWidth = std::move(value);
+    packSetList(handle(), kAppearanceLayout, AppearanceBit::lineWidth, std::move(value));
 }
 
 std::span<const NoteSize> Appearance::noteSize() const noexcept
 {
-    return m_noteSize;
+    return packSpan<NoteSize>(handle(), kAppearanceLayout, AppearanceBit::noteSize);
 }
 
 void Appearance::addNoteSize(NoteSize value)
 {
-    m_noteSize.push_back(std::move(value));
+    packAdd<NoteSize>(handle(), kAppearanceLayout, AppearanceBit::noteSize, std::move(value));
 }
 
 void Appearance::setNoteSize(std::vector<NoteSize> value)
 {
-    m_noteSize = std::move(value);
+    packSetList(handle(), kAppearanceLayout, AppearanceBit::noteSize, std::move(value));
 }
 
 std::span<const Distance> Appearance::distance() const noexcept
 {
-    return m_distance;
+    return packSpan<Distance>(handle(), kAppearanceLayout, AppearanceBit::distance);
 }
 
 void Appearance::addDistance(Distance value)
 {
-    m_distance.push_back(std::move(value));
+    packAdd<Distance>(handle(), kAppearanceLayout, AppearanceBit::distance, std::move(value));
 }
 
 void Appearance::setDistance(std::vector<Distance> value)
 {
-    m_distance = std::move(value);
+    packSetList(handle(), kAppearanceLayout, AppearanceBit::distance, std::move(value));
 }
 
 std::span<const Glyph> Appearance::glyph() const noexcept
 {
-    return m_glyph;
+    return packSpan<Glyph>(handle(), kAppearanceLayout, AppearanceBit::glyph);
 }
 
 void Appearance::addGlyph(Glyph value)
 {
-    m_glyph.push_back(std::move(value));
+    packAdd<Glyph>(handle(), kAppearanceLayout, AppearanceBit::glyph, std::move(value));
 }
 
 void Appearance::setGlyph(std::vector<Glyph> value)
 {
-    m_glyph = std::move(value);
+    packSetList(handle(), kAppearanceLayout, AppearanceBit::glyph, std::move(value));
 }
 
 std::span<const OtherAppearance> Appearance::otherAppearance() const noexcept
 {
-    return m_otherAppearance;
+    return packSpan<OtherAppearance>(handle(), kAppearanceLayout, AppearanceBit::otherAppearance);
 }
 
 void Appearance::addOtherAppearance(OtherAppearance value)
 {
-    m_otherAppearance.push_back(std::move(value));
+    packAdd<OtherAppearance>(handle(), kAppearanceLayout, AppearanceBit::otherAppearance, std::move(value));
 }
 
 void Appearance::setOtherAppearance(std::vector<OtherAppearance> value)
 {
-    m_otherAppearance = std::move(value);
+    packSetList(handle(), kAppearanceLayout, AppearanceBit::otherAppearance, std::move(value));
 }
 
 Appearance parseAppearance(Cursor &in, const ParseContext &context)

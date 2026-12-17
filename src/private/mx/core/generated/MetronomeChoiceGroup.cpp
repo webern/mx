@@ -7,45 +7,71 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beatUnit,
+        choice,
+        beatUnitTied,
+    };
+};
+
+constexpr PackField kMetronomeChoiceGroupFields[] = {
+    packRequiredValue<BeatUnitGroup>(),
+    packRequiredValue<MetronomeChoiceGroupChoice>(),
+    packList<BeatUnitTied>(),
+};
+constinit const PackLayout kMetronomeChoiceGroupLayout =
+    packLayout(kMetronomeChoiceGroupFields, packHint("MetronomeChoiceGroup"));
+
 const BeatUnitGroup &MetronomeChoiceGroup::beatUnit() const noexcept
 {
-    return m_beatUnit;
+    return packRequired<BeatUnitGroup>(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::beatUnit);
 }
 
 void MetronomeChoiceGroup::setBeatUnit(BeatUnitGroup value)
 {
-    m_beatUnit = std::move(value);
+    packSetRequired<BeatUnitGroup>(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::beatUnit,
+                                   std::move(value));
 }
 
 std::span<const BeatUnitTied> MetronomeChoiceGroup::beatUnitTied() const noexcept
 {
-    return m_beatUnitTied;
+    return packSpan<BeatUnitTied>(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::beatUnitTied);
 }
 
 void MetronomeChoiceGroup::addBeatUnitTied(BeatUnitTied value)
 {
-    m_beatUnitTied.push_back(std::move(value));
+    packAdd<BeatUnitTied>(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::beatUnitTied,
+                          std::move(value));
 }
 
 void MetronomeChoiceGroup::setBeatUnitTied(std::vector<BeatUnitTied> value)
 {
-    m_beatUnitTied = std::move(value);
+    packSetList(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::beatUnitTied, std::move(value));
 }
 
 const MetronomeChoiceGroupChoice &MetronomeChoiceGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<MetronomeChoiceGroupChoice>(handle(), kMetronomeChoiceGroupLayout,
+                                                    MetronomeChoiceGroupBit::choice);
 }
 
 void MetronomeChoiceGroup::setChoice(MetronomeChoiceGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<MetronomeChoiceGroupChoice>(handle(), kMetronomeChoiceGroupLayout, MetronomeChoiceGroupBit::choice,
+                                                std::move(value));
 }
 
 MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &context)

@@ -13,29 +13,35 @@
 namespace mx::core
 {
 
-LyricChoice::LyricChoice()
-{
-    *this = LyricChoice::lyricTextGroup(LyricTextGroup{});
-}
+// In the order of LyricChoice::Kind.
+constexpr PackAlternative kLyricChoiceAlternatives[] = {
+    packAlternative<LyricTextGroup>(),
+    packAlternative<Extend>(),
+    packAlternative<Empty>(),
+    packAlternative<Empty>(),
+};
+constinit const PackChoiceLayout kLyricChoiceLayout = packChoiceLayout(kLyricChoiceAlternatives, 0);
+
+LyricChoice::LyricChoice() = default;
 
 LyricChoice LyricChoice::lyricTextGroup(LyricTextGroup value)
 {
-    return LyricChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return LyricChoice{Kind::lyricTextGroup, std::move(value)};
 }
 
 LyricChoice LyricChoice::extend(Extend value)
 {
-    return LyricChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return LyricChoice{Kind::extend, std::move(value)};
 }
 
 LyricChoice LyricChoice::laughing(Empty value)
 {
-    return LyricChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return LyricChoice{Kind::laughing, std::move(value)};
 }
 
 LyricChoice LyricChoice::humming(Empty value)
 {
-    return LyricChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return LyricChoice{Kind::humming, std::move(value)};
 }
 
 LyricChoice parseLyricChoice(Cursor &in, const ParseContext &context)

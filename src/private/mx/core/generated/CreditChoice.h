@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/CreditChoiceGroup.h"
 #include "mx/core/generated/Image.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kCreditChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class CreditChoice final
+class CreditChoice final : public PackedChoice<kCreditChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,43 +42,36 @@ class CreditChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isCreditImage() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::creditImage;
     }
 
-    /// Precondition: isCreditImage().
+    /// The default value of its type when the choice has another alternative.
     const Image &asCreditImage() const noexcept
     {
-        assert(isCreditImage());
-        return *std::get_if<0>(&m_value);
+        return packGet<Image>(0);
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const CreditChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<1>(&m_value);
+        return packGet<CreditChoiceGroup>(1);
     }
-
-    bool operator==(const CreditChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Image, CreditChoiceGroup>;
-
-    explicit CreditChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    CreditChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

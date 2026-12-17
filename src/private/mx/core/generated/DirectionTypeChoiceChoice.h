@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/FormattedSymbolID.h"
 #include "mx/core/generated/FormattedTextID.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kDirectionTypeChoiceChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class DirectionTypeChoiceChoice final
+class DirectionTypeChoiceChoice final : public PackedChoice<kDirectionTypeChoiceChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,43 +42,36 @@ class DirectionTypeChoiceChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isWords() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::words;
     }
 
-    /// Precondition: isWords().
+    /// The default value of its type when the choice has another alternative.
     const FormattedTextID &asWords() const noexcept
     {
-        assert(isWords());
-        return *std::get_if<0>(&m_value);
+        return packGet<FormattedTextID>(0);
     }
 
     bool isSymbol() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::symbol;
     }
 
-    /// Precondition: isSymbol().
+    /// The default value of its type when the choice has another alternative.
     const FormattedSymbolID &asSymbol() const noexcept
     {
-        assert(isSymbol());
-        return *std::get_if<1>(&m_value);
+        return packGet<FormattedSymbolID>(1);
     }
-
-    bool operator==(const DirectionTypeChoiceChoice &other) const = default;
 
   private:
-    using Storage = std::variant<FormattedTextID, FormattedSymbolID>;
-
-    explicit DirectionTypeChoiceChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    DirectionTypeChoiceChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

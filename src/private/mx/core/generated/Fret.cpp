@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Fret, numbered in schema order.
-enum class FretAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FretBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsFret(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FretAttr>(bit))
-    {
-    case FretAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case FretAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case FretAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case FretAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case FretAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kFretFields[] = {
+    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),     packRequiredValue<NonNegativeInteger>(),
+};
+constinit const PackLayout kFretLayout = packLayout(kFretFields, packHint("Fret"));
 
 OptRef<FontFamily> Fret::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(FretAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kFretLayout, FretBit::fontFamily);
 }
 
 void Fret::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(FretAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kFretLayout, FretBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Fret::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(FretAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kFretLayout, FretBit::fontStyle);
 }
 
 void Fret::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(FretAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kFretLayout, FretBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Fret::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(FretAttr::fontSize);
+    return packOptional<FontSize>(handle(), kFretLayout, FretBit::fontSize);
 }
 
 void Fret::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(FretAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kFretLayout, FretBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Fret::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(FretAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kFretLayout, FretBit::fontWeight);
 }
 
 void Fret::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(FretAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kFretLayout, FretBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Fret::color() const noexcept
 {
-    return m_attributes.get<Color>(FretAttr::color);
+    return packOptional<Color>(handle(), kFretLayout, FretBit::color);
 }
 
 void Fret::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FretAttr::color, std::move(value));
+    packSetOptional(handle(), kFretLayout, FretBit::color, std::move(value));
 }
 
 const NonNegativeInteger &Fret::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeInteger>(handle(), kFretLayout, FretBit::value);
 }
 
 void Fret::setValue(NonNegativeInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kFretLayout, FretBit::value, std::move(value));
 }
 
 Fret parseFret(Cursor &in, const ParseContext &context)

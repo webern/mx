@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherPlayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kOtherPlayFields[] = {
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kOtherPlayLayout = packLayout(kOtherPlayFields, packHint("OtherPlay"));
+
 std::string_view OtherPlay::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::type);
 }
 
 void OtherPlay::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::type, std::move(value));
 }
 
 std::string_view OtherPlay::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::value);
 }
 
 void OtherPlay::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::value, std::move(value));
 }
 
 OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)

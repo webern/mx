@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlashBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        useDots,
+        useStems,
+        slash,
+    };
+};
+
+constexpr PackField kSlashFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SlashGroup>(),
+};
+constinit const PackLayout kSlashLayout = packLayout(kSlashFields, packHint("Slash"));
+
 const StartStop &Slash::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kSlashLayout, SlashBit::type);
 }
 
 void Slash::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kSlashLayout, SlashBit::type, std::move(value));
 }
 
 OptRef<YesNo> Slash::useDots() const noexcept
 {
-    return OptRef<YesNo>::of(m_useDots);
+    return packOptional<YesNo>(handle(), kSlashLayout, SlashBit::useDots);
 }
 
 void Slash::setUseDots(std::optional<YesNo> value)
 {
-    m_useDots = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::useDots, std::move(value));
 }
 
 OptRef<YesNo> Slash::useStems() const noexcept
 {
-    return OptRef<YesNo>::of(m_useStems);
+    return packOptional<YesNo>(handle(), kSlashLayout, SlashBit::useStems);
 }
 
 void Slash::setUseStems(std::optional<YesNo> value)
 {
-    m_useStems = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::useStems, std::move(value));
 }
 
 OptRef<SlashGroup> Slash::slash() const noexcept
 {
-    return OptRef<SlashGroup>::of(m_slash);
+    return packOptional<SlashGroup>(handle(), kSlashLayout, SlashBit::slash);
 }
 
 void Slash::setSlash(std::optional<SlashGroup> value)
 {
-    m_slash = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::slash, std::move(value));
 }
 
 Slash parseSlash(Cursor &in, const ParseContext &context)

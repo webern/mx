@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KeyOctaveBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        cancel,
+        value,
+    };
+};
+
+constexpr PackField kKeyOctaveFields[] = {
+    packRequiredValue<PositiveInteger>(),
+    packValue<YesNo>(),
+    packRequiredValue<Octave>(),
+};
+constinit const PackLayout kKeyOctaveLayout = packLayout(kKeyOctaveFields, packHint("KeyOctave"));
+
 const PositiveInteger &KeyOctave::number() const noexcept
 {
-    return m_number;
+    return packRequired<PositiveInteger>(handle(), kKeyOctaveLayout, KeyOctaveBit::number);
 }
 
 void KeyOctave::setNumber(PositiveInteger value)
 {
-    m_number = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kKeyOctaveLayout, KeyOctaveBit::number, std::move(value));
 }
 
 OptRef<YesNo> KeyOctave::cancel() const noexcept
 {
-    return OptRef<YesNo>::of(m_cancel);
+    return packOptional<YesNo>(handle(), kKeyOctaveLayout, KeyOctaveBit::cancel);
 }
 
 void KeyOctave::setCancel(std::optional<YesNo> value)
 {
-    m_cancel = std::move(value);
+    packSetOptional(handle(), kKeyOctaveLayout, KeyOctaveBit::cancel, std::move(value));
 }
 
 const Octave &KeyOctave::value() const noexcept
 {
-    return m_value;
+    return packRequired<Octave>(handle(), kKeyOctaveLayout, KeyOctaveBit::value);
 }
 
 void KeyOctave::setValue(Octave value)
 {
-    m_value = std::move(value);
+    packSetRequired<Octave>(handle(), kKeyOctaveLayout, KeyOctaveBit::value, std::move(value));
 }
 
 KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)

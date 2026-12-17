@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PageLayout.h"
 #include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/SystemLayout.h"
@@ -20,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLayoutGroupLayout;
+
 /// The layout group specifies the sequence of page, system, and staff layout elements that is common
 /// to both the defaults and print elements.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class LayoutGroup final
+class LayoutGroup final : public Packed<kLayoutGroupLayout>
 {
   public:
     OptRef<PageLayout> pageLayout() const noexcept MX_LIFETIMEBOUND;
@@ -34,12 +36,6 @@ class LayoutGroup final
     std::span<const StaffLayout> staffLayout() const noexcept;
     void addStaffLayout(StaffLayout value);
     void setStaffLayout(std::vector<StaffLayout> value);
-    bool operator==(const LayoutGroup &other) const = default;
-
-  private:
-    BoxedOptional<PageLayout> m_pageLayout;
-    BoxedOptional<SystemLayout> m_systemLayout;
-    std::vector<StaffLayout> m_staffLayout;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

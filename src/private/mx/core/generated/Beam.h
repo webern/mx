@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/BeamLevel.h"
 #include "mx/core/generated/BeamValue.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/Fan.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,8 +22,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BeamAttr : std::uint32_t;
-bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBeamLayout;
 
 /// Beam values include begin, continue, end, forward hook, and backward hook. Up to eight concurrent
 /// beams are available to cover up to 1024th notes. Each beam in a note is represented with a
@@ -36,7 +34,7 @@ bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// with a continue value if the fanning direction changes on that note. The value is "none" if not
 /// specified. The repeater attribute has been deprecated in MusicXML 3.0. Formerly used for
 /// tremolos, it needs to be specified with a "yes" value for each beam using it.
-class Beam final
+class Beam final : public Packed<kBeamLayout>
 {
   public:
     OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -51,11 +49,6 @@ class Beam final
     void setID(std::optional<Token> value);
     const BeamValue &value() const noexcept;
     void setValue(BeamValue value);
-    bool operator==(const Beam &other) const = default;
-
-  private:
-    AttributeSet<BeamAttr, &attributeOpsBeam> m_attributes;
-    BeamValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

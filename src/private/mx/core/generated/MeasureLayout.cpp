@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        measureDistance,
+    };
+};
+
+constexpr PackField kMeasureLayoutFields[] = {
+    packValue<Tenths>(),
+};
+constinit const PackLayout kMeasureLayoutLayout = packLayout(kMeasureLayoutFields, packHint("MeasureLayout"));
+
 OptRef<Tenths> MeasureLayout::measureDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_measureDistance);
+    return packOptional<Tenths>(handle(), kMeasureLayoutLayout, MeasureLayoutBit::measureDistance);
 }
 
 void MeasureLayout::setMeasureDistance(std::optional<Tenths> value)
 {
-    m_measureDistance = std::move(value);
+    packSetOptional(handle(), kMeasureLayoutLayout, MeasureLayoutBit::measureDistance, std::move(value));
 }
 
 MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)

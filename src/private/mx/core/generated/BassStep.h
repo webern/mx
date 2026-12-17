@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/Step.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,13 +23,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BassStepAttr : std::uint32_t;
-bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBassStepLayout;
 
 /// The bass-step type represents the pitch step of the bass of the current chord within the harmony
 /// element. The text attribute indicates how the bass should appear in a score if not using the
 /// element contents.
-class BassStep final
+class BassStep final : public Packed<kBassStepLayout>
 {
   public:
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
@@ -55,11 +53,6 @@ class BassStep final
     void setColor(std::optional<Color> value);
     const Step &value() const noexcept;
     void setValue(Step value);
-    bool operator==(const BassStep &other) const = default;
-
-  private:
-    AttributeSet<BassStepAttr, &attributeOpsBassStep> m_attributes;
-    Step m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

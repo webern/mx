@@ -7,87 +7,90 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Grouping, numbered in schema order.
-enum class GroupingAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GroupingBit
 {
-    number,
-    memberOf,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        memberOf,
+        id,
+        feature,
+    };
 };
 
-bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<GroupingAttr>(bit))
-    {
-    case GroupingAttr::number:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case GroupingAttr::memberOf:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case GroupingAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kGroupingFields[] = {
+    packRequiredValue<StartStopSingle>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Token>(),
+    packList<Feature>(),
+};
+constinit const PackLayout kGroupingLayout = packLayout(kGroupingFields, packHint("Grouping"));
 
 const StartStopSingle &Grouping::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopSingle>(handle(), kGroupingLayout, GroupingBit::type);
 }
 
 void Grouping::setType(StartStopSingle value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopSingle>(handle(), kGroupingLayout, GroupingBit::type, std::move(value));
 }
 
 OptRef<CompactString> Grouping::number() const noexcept
 {
-    return m_attributes.get<CompactString>(GroupingAttr::number);
+    return packOptional<CompactString>(handle(), kGroupingLayout, GroupingBit::number);
 }
 
 void Grouping::setNumber(std::optional<CompactString> value)
 {
-    m_attributes.set(GroupingAttr::number, std::move(value));
+    packSetOptional(handle(), kGroupingLayout, GroupingBit::number, std::move(value));
 }
 
 OptRef<CompactString> Grouping::memberOf() const noexcept
 {
-    return m_attributes.get<CompactString>(GroupingAttr::memberOf);
+    return packOptional<CompactString>(handle(), kGroupingLayout, GroupingBit::memberOf);
 }
 
 void Grouping::setMemberOf(std::optional<CompactString> value)
 {
-    m_attributes.set(GroupingAttr::memberOf, std::move(value));
+    packSetOptional(handle(), kGroupingLayout, GroupingBit::memberOf, std::move(value));
 }
 
 OptRef<Token> Grouping::id() const noexcept
 {
-    return m_attributes.get<Token>(GroupingAttr::id);
+    return packOptional<Token>(handle(), kGroupingLayout, GroupingBit::id);
 }
 
 void Grouping::setID(std::optional<Token> value)
 {
-    m_attributes.set(GroupingAttr::id, std::move(value));
+    packSetOptional(handle(), kGroupingLayout, GroupingBit::id, std::move(value));
 }
 
 std::span<const Feature> Grouping::feature() const noexcept
 {
-    return m_feature;
+    return packSpan<Feature>(handle(), kGroupingLayout, GroupingBit::feature);
 }
 
 void Grouping::addFeature(Feature value)
 {
-    m_feature.push_back(std::move(value));
+    packAdd<Feature>(handle(), kGroupingLayout, GroupingBit::feature, std::move(value));
 }
 
 void Grouping::setFeature(std::vector<Feature> value)
 {
-    m_feature = std::move(value);
+    packSetList(handle(), kGroupingLayout, GroupingBit::feature, std::move(value));
 }
 
 Grouping parseGrouping(Cursor &in, const ParseContext &context)

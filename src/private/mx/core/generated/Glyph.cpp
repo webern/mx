@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GlyphBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr PackField kGlyphFields[] = {
+    packRequiredValue<GlyphType>(),
+    packRequiredValue<SmuflGlyphName>(),
+};
+constinit const PackLayout kGlyphLayout = packLayout(kGlyphFields, packHint("Glyph"));
+
 const GlyphType &Glyph::type() const noexcept
 {
-    return m_type;
+    return packRequired<GlyphType>(handle(), kGlyphLayout, GlyphBit::type);
 }
 
 void Glyph::setType(GlyphType value)
 {
-    m_type = std::move(value);
+    packSetRequired<GlyphType>(handle(), kGlyphLayout, GlyphBit::type, std::move(value));
 }
 
 const SmuflGlyphName &Glyph::value() const noexcept
 {
-    return m_value;
+    return packRequired<SmuflGlyphName>(handle(), kGlyphLayout, GlyphBit::value);
 }
 
 void Glyph::setValue(SmuflGlyphName value)
 {
-    m_value = std::move(value);
+    packSetRequired<SmuflGlyphName>(handle(), kGlyphLayout, GlyphBit::value, std::move(value));
 }
 
 Glyph parseGlyph(Cursor &in, const ParseContext &context)

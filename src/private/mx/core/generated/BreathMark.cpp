@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of BreathMark, numbered in schema order.
-enum class BreathMarkAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BreathMarkBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsBreathMark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BreathMarkAttr>(bit))
-    {
-    case BreathMarkAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BreathMarkAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BreathMarkAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BreathMarkAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BreathMarkAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case BreathMarkAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case BreathMarkAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case BreathMarkAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case BreathMarkAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case BreathMarkAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kBreathMarkFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<BreathMarkValue>(),
+};
+constinit const PackLayout kBreathMarkLayout = packLayout(kBreathMarkFields, packHint("BreathMark"));
 
 OptRef<Tenths> BreathMark::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(BreathMarkAttr::defaultX);
+    return packOptional<Tenths>(handle(), kBreathMarkLayout, BreathMarkBit::defaultX);
 }
 
 void BreathMark::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(BreathMarkAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> BreathMark::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(BreathMarkAttr::defaultY);
+    return packOptional<Tenths>(handle(), kBreathMarkLayout, BreathMarkBit::defaultY);
 }
 
 void BreathMark::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(BreathMarkAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> BreathMark::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(BreathMarkAttr::relativeX);
+    return packOptional<Tenths>(handle(), kBreathMarkLayout, BreathMarkBit::relativeX);
 }
 
 void BreathMark::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(BreathMarkAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> BreathMark::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(BreathMarkAttr::relativeY);
+    return packOptional<Tenths>(handle(), kBreathMarkLayout, BreathMarkBit::relativeY);
 }
 
 void BreathMark::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(BreathMarkAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> BreathMark::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(BreathMarkAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kBreathMarkLayout, BreathMarkBit::fontFamily);
 }
 
 void BreathMark::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(BreathMarkAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> BreathMark::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(BreathMarkAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kBreathMarkLayout, BreathMarkBit::fontStyle);
 }
 
 void BreathMark::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(BreathMarkAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> BreathMark::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(BreathMarkAttr::fontSize);
+    return packOptional<FontSize>(handle(), kBreathMarkLayout, BreathMarkBit::fontSize);
 }
 
 void BreathMark::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(BreathMarkAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> BreathMark::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(BreathMarkAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kBreathMarkLayout, BreathMarkBit::fontWeight);
 }
 
 void BreathMark::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(BreathMarkAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> BreathMark::color() const noexcept
 {
-    return m_attributes.get<Color>(BreathMarkAttr::color);
+    return packOptional<Color>(handle(), kBreathMarkLayout, BreathMarkBit::color);
 }
 
 void BreathMark::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BreathMarkAttr::color, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> BreathMark::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(BreathMarkAttr::placement);
+    return packOptional<AboveBelow>(handle(), kBreathMarkLayout, BreathMarkBit::placement);
 }
 
 void BreathMark::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(BreathMarkAttr::placement, std::move(value));
+    packSetOptional(handle(), kBreathMarkLayout, BreathMarkBit::placement, std::move(value));
 }
 
 const BreathMarkValue &BreathMark::value() const noexcept
 {
-    return m_value;
+    return packRequired<BreathMarkValue>(handle(), kBreathMarkLayout, BreathMarkBit::value);
 }
 
 void BreathMark::setValue(BreathMarkValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BreathMarkValue>(handle(), kBreathMarkLayout, BreathMarkBit::value, std::move(value));
 }
 
 BreathMark parseBreathMark(Cursor &in, const ParseContext &context)

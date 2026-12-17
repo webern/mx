@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,13 +24,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyPrintObjectStyleAlignAttr : std::uint32_t;
-bool attributeOpsEmptyPrintObjectStyleAlign(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
-                                            AttributeSlot *from);
+extern const PackLayout kEmptyPrintObjectStyleAlignLayout;
 
 /// The empty-print-style-align-object type represents an empty element with print-object and
 /// print-style-align attribute groups.
-class EmptyPrintObjectStyleAlign final
+class EmptyPrintObjectStyleAlign final : public Packed<kEmptyPrintObjectStyleAlignLayout>
 {
   public:
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
@@ -58,10 +55,6 @@ class EmptyPrintObjectStyleAlign final
     void setHalign(std::optional<LeftCenterRight> value);
     OptRef<Valign> valign() const noexcept MX_LIFETIMEBOUND;
     void setValign(std::optional<Valign> value);
-    bool operator==(const EmptyPrintObjectStyleAlign &other) const = default;
-
-  private:
-    AttributeSet<EmptyPrintObjectStyleAlignAttr, &attributeOpsEmptyPrintObjectStyleAlign> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

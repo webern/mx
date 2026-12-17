@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/TimeOnly.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class LyricAttr : std::uint32_t;
-bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kLyricLayout;
 
 /// The lyric type represents text underlays for lyrics. Two text elements that are not separated by
 /// an elision element are part of the same syllable, but may have different text formatting. The
@@ -46,7 +43,7 @@ bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// precisely specifies which lyrics are to be sung which time through a repeated section.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Lyric final
+class Lyric final : public Packed<kLyricLayout>
 {
   public:
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
@@ -81,14 +78,6 @@ class Lyric final
     void setEndParagraph(bool value) noexcept;
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    bool operator==(const Lyric &other) const = default;
-
-  private:
-    AttributeSet<LyricAttr, &attributeOpsLyric> m_attributes;
-    LyricChoice m_choice{};
-    bool m_endLine{false};
-    bool m_endParagraph{false};
-    EditorialGroup m_editorial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

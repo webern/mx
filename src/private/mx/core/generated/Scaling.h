@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Millimeters.h"
 #include "mx/core/generated/Tenths.h"
 
@@ -19,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScalingLayout;
+
 /// Margins, page sizes, and distances are all measured in tenths to keep MusicXML data in a
 /// consistent coordinate system as much as possible. The translation to absolute units is done with
 /// the scaling type, which specifies how many millimeters are equal to how many tenths. For a staff
@@ -26,18 +28,13 @@ class ParseContext;
 /// formula rather than a single scaling factor helps avoid roundoff errors.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Scaling final
+class Scaling final : public Packed<kScalingLayout>
 {
   public:
     const Millimeters &millimeters() const noexcept;
     void setMillimeters(Millimeters value);
     const Tenths &tenths() const noexcept;
     void setTenths(Tenths value);
-    bool operator==(const Scaling &other) const = default;
-
-  private:
-    Millimeters m_millimeters{};
-    Tenths m_tenths{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

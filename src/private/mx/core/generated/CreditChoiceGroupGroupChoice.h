@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/FormattedSymbolID.h"
 #include "mx/core/generated/FormattedTextID.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kCreditChoiceGroupGroupChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class CreditChoiceGroupGroupChoice final
+class CreditChoiceGroupGroupChoice final : public PackedChoice<kCreditChoiceGroupGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,43 +42,36 @@ class CreditChoiceGroupGroupChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isCreditWords() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::creditWords;
     }
 
-    /// Precondition: isCreditWords().
+    /// The default value of its type when the choice has another alternative.
     const FormattedTextID &asCreditWords() const noexcept
     {
-        assert(isCreditWords());
-        return *std::get_if<0>(&m_value);
+        return packGet<FormattedTextID>(0);
     }
 
     bool isCreditSymbol() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::creditSymbol;
     }
 
-    /// Precondition: isCreditSymbol().
+    /// The default value of its type when the choice has another alternative.
     const FormattedSymbolID &asCreditSymbol() const noexcept
     {
-        assert(isCreditSymbol());
-        return *std::get_if<1>(&m_value);
+        return packGet<FormattedSymbolID>(1);
     }
-
-    bool operator==(const CreditChoiceGroupGroupChoice &other) const = default;
 
   private:
-    using Storage = std::variant<FormattedTextID, FormattedSymbolID>;
-
-    explicit CreditChoiceGroupGroupChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    CreditChoiceGroupGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

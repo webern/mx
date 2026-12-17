@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,14 +25,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class AccidentalAttr : std::uint32_t;
-bool attributeOpsAccidental(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kAccidentalLayout;
 
 /// The accidental type represents actual notated accidentals. Editorial and cautionary indications
 /// are indicated by attributes. Values for these attributes are "no" if not present. Specific
 /// graphic display such as parentheses, brackets, and size are controlled by the level-display
 /// attribute group.
-class Accidental final
+class Accidental final : public Packed<kAccidentalLayout>
 {
   public:
     OptRef<YesNo> cautionary() const noexcept MX_LIFETIMEBOUND;
@@ -68,11 +66,6 @@ class Accidental final
     void setColor(std::optional<Color> value);
     const AccidentalValue &value() const noexcept;
     void setValue(AccidentalValue value);
-    bool operator==(const Accidental &other) const = default;
-
-  private:
-    AttributeSet<AccidentalAttr, &attributeOpsAccidental> m_attributes;
-    AccidentalValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

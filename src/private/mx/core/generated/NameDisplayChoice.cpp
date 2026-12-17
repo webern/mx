@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-NameDisplayChoice::NameDisplayChoice()
-{
-    *this = NameDisplayChoice::displayText(FormattedText{});
-}
+// In the order of NameDisplayChoice::Kind.
+constexpr PackAlternative kNameDisplayChoiceAlternatives[] = {
+    packAlternative<FormattedText>(),
+    packAlternative<AccidentalText>(),
+};
+constinit const PackChoiceLayout kNameDisplayChoiceLayout = packChoiceLayout(kNameDisplayChoiceAlternatives, 0);
+
+NameDisplayChoice::NameDisplayChoice() = default;
 
 NameDisplayChoice NameDisplayChoice::displayText(FormattedText value)
 {
-    return NameDisplayChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return NameDisplayChoice{Kind::displayText, std::move(value)};
 }
 
 NameDisplayChoice NameDisplayChoice::accidentalText(AccidentalText value)
 {
-    return NameDisplayChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return NameDisplayChoice{Kind::accidentalText, std::move(value)};
 }
 
 NameDisplayChoice parseNameDisplayChoice(Cursor &in, const ParseContext &context)

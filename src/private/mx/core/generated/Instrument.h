@@ -4,6 +4,7 @@
 
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 
 #include <optional>
@@ -16,19 +17,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kInstrumentLayout;
+
 /// The instrument type distinguishes between score-instrument elements in a score-part. The id
 /// attribute is an IDREF back to the score-instrument ID. If multiple score-instruments are
 /// specified in a score-part, there should be an instrument element for each note in the part. Notes
 /// that are shared between multiple score-instruments can have more than one instrument element.
-class Instrument final
+class Instrument final : public Packed<kInstrumentLayout>
 {
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    bool operator==(const Instrument &other) const = default;
-
-  private:
-    Token m_id{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

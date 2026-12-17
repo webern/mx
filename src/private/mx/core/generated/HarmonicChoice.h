@@ -2,12 +2,13 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -17,11 +18,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kHarmonicChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class HarmonicChoice final
+class HarmonicChoice final : public PackedChoice<kHarmonicChoiceLayout>
 {
   public:
     enum class Kind
@@ -38,43 +41,36 @@ class HarmonicChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isNatural() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::natural;
     }
 
-    /// Precondition: isNatural().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asNatural() const noexcept
     {
-        assert(isNatural());
-        return *std::get_if<0>(&m_value);
+        return packGet<Empty>(0);
     }
 
     bool isArtificial() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::artificial;
     }
 
-    /// Precondition: isArtificial().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asArtificial() const noexcept
     {
-        assert(isArtificial());
-        return *std::get_if<1>(&m_value);
+        return packGet<Empty>(1);
     }
-
-    bool operator==(const HarmonicChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Empty, Empty>;
-
-    explicit HarmonicChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    HarmonicChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

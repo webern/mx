@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-AttributesChoice::AttributesChoice()
-{
-    *this = AttributesChoice::transpose(std::vector<Transpose>{});
-}
+// In the order of AttributesChoice::Kind.
+constexpr PackAlternative kAttributesChoiceAlternatives[] = {
+    packAlternative<std::vector<Transpose>>(),
+    packAlternative<std::vector<ForPart>>(),
+};
+constinit const PackChoiceLayout kAttributesChoiceLayout = packChoiceLayout(kAttributesChoiceAlternatives, 0);
+
+AttributesChoice::AttributesChoice() = default;
 
 AttributesChoice AttributesChoice::transpose(std::vector<Transpose> value)
 {
-    return AttributesChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return AttributesChoice{Kind::transpose, std::move(value)};
 }
 
 AttributesChoice AttributesChoice::forPart(std::vector<ForPart> value)
 {
-    return AttributesChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return AttributesChoice{Kind::forPart, std::move(value)};
 }
 
 AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BackupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        duration,
+        editorial,
+    };
+};
+
+constexpr PackField kBackupFields[] = {
+    packRequiredValue<PositiveDivisions>(),
+    packRequiredValue<EditorialGroup>(),
+};
+constinit const PackLayout kBackupLayout = packLayout(kBackupFields, packHint("Backup"));
+
 const PositiveDivisions &Backup::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kBackupLayout, BackupBit::duration);
 }
 
 void Backup::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kBackupLayout, BackupBit::duration, std::move(value));
 }
 
 const EditorialGroup &Backup::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kBackupLayout, BackupBit::editorial);
 }
 
 void Backup::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kBackupLayout, BackupBit::editorial, std::move(value));
 }
 
 Backup parseBackup(Cursor &in, const ParseContext &context)

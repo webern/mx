@@ -7,319 +7,301 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of FormattedText, numbered in schema order.
-enum class FormattedTextAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FormattedTextBit
 {
-    xmlLang,
-    xmlSpace,
-    justify,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    underline,
-    overline,
-    lineThrough,
-    rotation,
-    letterSpacing,
-    lineHeight,
-    dir,
-    enclosure,
+    enum : unsigned
+    {
+        packTagBit,
+        xmlLang,
+        xmlSpace,
+        justify,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        underline,
+        overline,
+        lineThrough,
+        rotation,
+        letterSpacing,
+        lineHeight,
+        dir,
+        enclosure,
+        value,
+    };
 };
 
-bool attributeOpsFormattedText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FormattedTextAttr>(bit))
-    {
-    case FormattedTextAttr::xmlLang:
-        return attributeSlotOp<Language>(op, to, from);
-    case FormattedTextAttr::xmlSpace:
-        return attributeSlotOp<XMLSpace>(op, to, from);
-    case FormattedTextAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case FormattedTextAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FormattedTextAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FormattedTextAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FormattedTextAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FormattedTextAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case FormattedTextAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case FormattedTextAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case FormattedTextAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case FormattedTextAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case FormattedTextAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case FormattedTextAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case FormattedTextAttr::underline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case FormattedTextAttr::overline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case FormattedTextAttr::lineThrough:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case FormattedTextAttr::rotation:
-        return attributeSlotOp<RotationDegrees>(op, to, from);
-    case FormattedTextAttr::letterSpacing:
-        return attributeSlotOp<NumberOrNormal>(op, to, from);
-    case FormattedTextAttr::lineHeight:
-        return attributeSlotOp<NumberOrNormal>(op, to, from);
-    case FormattedTextAttr::dir:
-        return attributeSlotOp<TextDirection>(op, to, from);
-    case FormattedTextAttr::enclosure:
-        return attributeSlotOp<EnclosureShape>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kFormattedTextFields[] = {
+    packValue<Language>(),
+    packValue<XMLSpace>(),
+    packValue<LeftCenterRight>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<RotationDegrees>(),
+    packValue<NumberOrNormal>(),
+    packValue<NumberOrNormal>(),
+    packValue<TextDirection>(),
+    packValue<EnclosureShape>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kFormattedTextLayout = packLayout(kFormattedTextFields, packHint("FormattedText"));
 
 OptRef<Language> FormattedText::xmlLang() const noexcept
 {
-    return m_attributes.get<Language>(FormattedTextAttr::xmlLang);
+    return packOptional<Language>(handle(), kFormattedTextLayout, FormattedTextBit::xmlLang);
 }
 
 void FormattedText::setXMLLang(std::optional<Language> value)
 {
-    m_attributes.set(FormattedTextAttr::xmlLang, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::xmlLang, std::move(value));
 }
 
 OptRef<XMLSpace> FormattedText::xmlSpace() const noexcept
 {
-    return m_attributes.get<XMLSpace>(FormattedTextAttr::xmlSpace);
+    return packOptional<XMLSpace>(handle(), kFormattedTextLayout, FormattedTextBit::xmlSpace);
 }
 
 void FormattedText::setXMLSpace(std::optional<XMLSpace> value)
 {
-    m_attributes.set(FormattedTextAttr::xmlSpace, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::xmlSpace, std::move(value));
 }
 
 OptRef<LeftCenterRight> FormattedText::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(FormattedTextAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kFormattedTextLayout, FormattedTextBit::justify);
 }
 
 void FormattedText::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(FormattedTextAttr::justify, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::justify, std::move(value));
 }
 
 OptRef<Tenths> FormattedText::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(FormattedTextAttr::defaultX);
+    return packOptional<Tenths>(handle(), kFormattedTextLayout, FormattedTextBit::defaultX);
 }
 
 void FormattedText::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(FormattedTextAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> FormattedText::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(FormattedTextAttr::defaultY);
+    return packOptional<Tenths>(handle(), kFormattedTextLayout, FormattedTextBit::defaultY);
 }
 
 void FormattedText::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(FormattedTextAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> FormattedText::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(FormattedTextAttr::relativeX);
+    return packOptional<Tenths>(handle(), kFormattedTextLayout, FormattedTextBit::relativeX);
 }
 
 void FormattedText::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(FormattedTextAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> FormattedText::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(FormattedTextAttr::relativeY);
+    return packOptional<Tenths>(handle(), kFormattedTextLayout, FormattedTextBit::relativeY);
 }
 
 void FormattedText::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(FormattedTextAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> FormattedText::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(FormattedTextAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kFormattedTextLayout, FormattedTextBit::fontFamily);
 }
 
 void FormattedText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(FormattedTextAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> FormattedText::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(FormattedTextAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kFormattedTextLayout, FormattedTextBit::fontStyle);
 }
 
 void FormattedText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(FormattedTextAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> FormattedText::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(FormattedTextAttr::fontSize);
+    return packOptional<FontSize>(handle(), kFormattedTextLayout, FormattedTextBit::fontSize);
 }
 
 void FormattedText::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(FormattedTextAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> FormattedText::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(FormattedTextAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kFormattedTextLayout, FormattedTextBit::fontWeight);
 }
 
 void FormattedText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(FormattedTextAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> FormattedText::color() const noexcept
 {
-    return m_attributes.get<Color>(FormattedTextAttr::color);
+    return packOptional<Color>(handle(), kFormattedTextLayout, FormattedTextBit::color);
 }
 
 void FormattedText::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FormattedTextAttr::color, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> FormattedText::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(FormattedTextAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kFormattedTextLayout, FormattedTextBit::halign);
 }
 
 void FormattedText::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(FormattedTextAttr::halign, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::halign, std::move(value));
 }
 
 OptRef<Valign> FormattedText::valign() const noexcept
 {
-    return m_attributes.get<Valign>(FormattedTextAttr::valign);
+    return packOptional<Valign>(handle(), kFormattedTextLayout, FormattedTextBit::valign);
 }
 
 void FormattedText::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(FormattedTextAttr::valign, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::valign, std::move(value));
 }
 
 OptRef<NumberOfLines> FormattedText::underline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(FormattedTextAttr::underline);
+    return packOptional<NumberOfLines>(handle(), kFormattedTextLayout, FormattedTextBit::underline);
 }
 
 void FormattedText::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(FormattedTextAttr::underline, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::underline, std::move(value));
 }
 
 OptRef<NumberOfLines> FormattedText::overline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(FormattedTextAttr::overline);
+    return packOptional<NumberOfLines>(handle(), kFormattedTextLayout, FormattedTextBit::overline);
 }
 
 void FormattedText::setOverline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(FormattedTextAttr::overline, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::overline, std::move(value));
 }
 
 OptRef<NumberOfLines> FormattedText::lineThrough() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(FormattedTextAttr::lineThrough);
+    return packOptional<NumberOfLines>(handle(), kFormattedTextLayout, FormattedTextBit::lineThrough);
 }
 
 void FormattedText::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(FormattedTextAttr::lineThrough, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::lineThrough, std::move(value));
 }
 
 OptRef<RotationDegrees> FormattedText::rotation() const noexcept
 {
-    return m_attributes.get<RotationDegrees>(FormattedTextAttr::rotation);
+    return packOptional<RotationDegrees>(handle(), kFormattedTextLayout, FormattedTextBit::rotation);
 }
 
 void FormattedText::setRotation(std::optional<RotationDegrees> value)
 {
-    m_attributes.set(FormattedTextAttr::rotation, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::rotation, std::move(value));
 }
 
 OptRef<NumberOrNormal> FormattedText::letterSpacing() const noexcept
 {
-    return m_attributes.get<NumberOrNormal>(FormattedTextAttr::letterSpacing);
+    return packOptional<NumberOrNormal>(handle(), kFormattedTextLayout, FormattedTextBit::letterSpacing);
 }
 
 void FormattedText::setLetterSpacing(std::optional<NumberOrNormal> value)
 {
-    m_attributes.set(FormattedTextAttr::letterSpacing, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::letterSpacing, std::move(value));
 }
 
 OptRef<NumberOrNormal> FormattedText::lineHeight() const noexcept
 {
-    return m_attributes.get<NumberOrNormal>(FormattedTextAttr::lineHeight);
+    return packOptional<NumberOrNormal>(handle(), kFormattedTextLayout, FormattedTextBit::lineHeight);
 }
 
 void FormattedText::setLineHeight(std::optional<NumberOrNormal> value)
 {
-    m_attributes.set(FormattedTextAttr::lineHeight, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::lineHeight, std::move(value));
 }
 
 OptRef<TextDirection> FormattedText::dir() const noexcept
 {
-    return m_attributes.get<TextDirection>(FormattedTextAttr::dir);
+    return packOptional<TextDirection>(handle(), kFormattedTextLayout, FormattedTextBit::dir);
 }
 
 void FormattedText::setDir(std::optional<TextDirection> value)
 {
-    m_attributes.set(FormattedTextAttr::dir, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::dir, std::move(value));
 }
 
 OptRef<EnclosureShape> FormattedText::enclosure() const noexcept
 {
-    return m_attributes.get<EnclosureShape>(FormattedTextAttr::enclosure);
+    return packOptional<EnclosureShape>(handle(), kFormattedTextLayout, FormattedTextBit::enclosure);
 }
 
 void FormattedText::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_attributes.set(FormattedTextAttr::enclosure, std::move(value));
+    packSetOptional(handle(), kFormattedTextLayout, FormattedTextBit::enclosure, std::move(value));
 }
 
 std::string_view FormattedText::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kFormattedTextLayout, FormattedTextBit::value);
 }
 
 void FormattedText::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kFormattedTextLayout, FormattedTextBit::value, std::move(value));
 }
 
 FormattedText parseFormattedText(Cursor &in, const ParseContext &context)

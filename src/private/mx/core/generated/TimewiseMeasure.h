@@ -2,19 +2,17 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MeasureText.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TimewisePart.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,12 +25,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TimewiseMeasureAttr : std::uint32_t;
-bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTimewiseMeasureLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class TimewiseMeasure final
+class TimewiseMeasure final : public Packed<kTimewiseMeasureLayout>
 {
   public:
     /// The view is valid until this object is changed, moved or destroyed.
@@ -51,12 +48,6 @@ class TimewiseMeasure final
     std::span<const TimewisePart> part() const noexcept;
     void addPart(TimewisePart value);
     void setPart(OneOrMore<TimewisePart> value);
-    bool operator==(const TimewiseMeasure &other) const = default;
-
-  private:
-    AttributeSet<TimewiseMeasureAttr, &attributeOpsTimewiseMeasure> m_attributes;
-    CompactString m_number{};
-    OneOrMore<TimewisePart> m_part;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

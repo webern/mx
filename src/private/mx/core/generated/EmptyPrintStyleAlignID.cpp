@@ -7,179 +7,161 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of EmptyPrintStyleAlignID, numbered in schema order.
-enum class EmptyPrintStyleAlignIDAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyPrintStyleAlignIDBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsEmptyPrintStyleAlignID(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyPrintStyleAlignIDAttr>(bit))
-    {
-    case EmptyPrintStyleAlignIDAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case EmptyPrintStyleAlignIDAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEmptyPrintStyleAlignIDFields[] = {
+    packValue<Tenths>(),     packValue<Tenths>(),          packValue<Tenths>(),   packValue<Tenths>(),
+    packValue<FontFamily>(), packValue<FontStyle>(),       packValue<FontSize>(), packValue<FontWeight>(),
+    packValue<Color>(),      packValue<LeftCenterRight>(), packValue<Valign>(),   packValue<Token>(),
+};
+constinit const PackLayout kEmptyPrintStyleAlignIDLayout =
+    packLayout(kEmptyPrintStyleAlignIDFields, packHint("EmptyPrintStyleAlignID"));
 
 OptRef<Tenths> EmptyPrintStyleAlignID::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::defaultX);
 }
 
 void EmptyPrintStyleAlignID::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPrintStyleAlignID::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::defaultY);
 }
 
 void EmptyPrintStyleAlignID::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> EmptyPrintStyleAlignID::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::relativeX);
 }
 
 void EmptyPrintStyleAlignID::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPrintStyleAlignID::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPrintStyleAlignIDAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::relativeY);
 }
 
 void EmptyPrintStyleAlignID::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> EmptyPrintStyleAlignID::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyPrintStyleAlignIDAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontFamily);
 }
 
 void EmptyPrintStyleAlignID::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyPrintStyleAlignID::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyPrintStyleAlignIDAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontStyle);
 }
 
 void EmptyPrintStyleAlignID::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyPrintStyleAlignID::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyPrintStyleAlignIDAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontSize);
 }
 
 void EmptyPrintStyleAlignID::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyPrintStyleAlignID::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyPrintStyleAlignIDAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontWeight);
 }
 
 void EmptyPrintStyleAlignID::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> EmptyPrintStyleAlignID::color() const noexcept
 {
-    return m_attributes.get<Color>(EmptyPrintStyleAlignIDAttr::color);
+    return packOptional<Color>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::color);
 }
 
 void EmptyPrintStyleAlignID::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::color, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> EmptyPrintStyleAlignID::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(EmptyPrintStyleAlignIDAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::halign);
 }
 
 void EmptyPrintStyleAlignID::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::halign, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::halign, std::move(value));
 }
 
 OptRef<Valign> EmptyPrintStyleAlignID::valign() const noexcept
 {
-    return m_attributes.get<Valign>(EmptyPrintStyleAlignIDAttr::valign);
+    return packOptional<Valign>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::valign);
 }
 
 void EmptyPrintStyleAlignID::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::valign, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::valign, std::move(value));
 }
 
 OptRef<Token> EmptyPrintStyleAlignID::id() const noexcept
 {
-    return m_attributes.get<Token>(EmptyPrintStyleAlignIDAttr::id);
+    return packOptional<Token>(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::id);
 }
 
 void EmptyPrintStyleAlignID::setID(std::optional<Token> value)
 {
-    m_attributes.set(EmptyPrintStyleAlignIDAttr::id, std::move(value));
+    packSetOptional(handle(), kEmptyPrintStyleAlignIDLayout, EmptyPrintStyleAlignIDBit::id, std::move(value));
 }
 
 EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(Cursor &in, const ParseContext &context)

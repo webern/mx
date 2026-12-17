@@ -7,55 +7,78 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InterchangeableBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        symbol,
+        separator,
+        timeRelation,
+        timeSignature,
+    };
+};
+
+constexpr PackField kInterchangeableFields[] = {
+    packValue<TimeSymbol>(),
+    packValue<TimeSeparator>(),
+    packValue<TimeRelation>(),
+    packRequiredList<TimeSignatureGroup>(),
+};
+constinit const PackLayout kInterchangeableLayout = packLayout(kInterchangeableFields, packHint("Interchangeable"));
+
 OptRef<TimeSymbol> Interchangeable::symbol() const noexcept
 {
-    return OptRef<TimeSymbol>::of(m_symbol);
+    return packOptional<TimeSymbol>(handle(), kInterchangeableLayout, InterchangeableBit::symbol);
 }
 
 void Interchangeable::setSymbol(std::optional<TimeSymbol> value)
 {
-    m_symbol = std::move(value);
+    packSetOptional(handle(), kInterchangeableLayout, InterchangeableBit::symbol, std::move(value));
 }
 
 OptRef<TimeSeparator> Interchangeable::separator() const noexcept
 {
-    return OptRef<TimeSeparator>::of(m_separator);
+    return packOptional<TimeSeparator>(handle(), kInterchangeableLayout, InterchangeableBit::separator);
 }
 
 void Interchangeable::setSeparator(std::optional<TimeSeparator> value)
 {
-    m_separator = std::move(value);
+    packSetOptional(handle(), kInterchangeableLayout, InterchangeableBit::separator, std::move(value));
 }
 
 OptRef<TimeRelation> Interchangeable::timeRelation() const noexcept
 {
-    return OptRef<TimeRelation>::of(m_timeRelation);
+    return packOptional<TimeRelation>(handle(), kInterchangeableLayout, InterchangeableBit::timeRelation);
 }
 
 void Interchangeable::setTimeRelation(std::optional<TimeRelation> value)
 {
-    m_timeRelation = std::move(value);
+    packSetOptional(handle(), kInterchangeableLayout, InterchangeableBit::timeRelation, std::move(value));
 }
 
 std::span<const TimeSignatureGroup> Interchangeable::timeSignature() const noexcept
 {
-    return m_timeSignature.items();
+    return packRequiredSpan<TimeSignatureGroup>(handle(), kInterchangeableLayout, InterchangeableBit::timeSignature);
 }
 
 void Interchangeable::addTimeSignature(TimeSignatureGroup value)
 {
-    m_timeSignature.add(std::move(value));
+    packAdd<TimeSignatureGroup>(handle(), kInterchangeableLayout, InterchangeableBit::timeSignature, std::move(value));
 }
 
 void Interchangeable::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
 {
-    m_timeSignature = std::move(value);
+    packSetRequiredList(handle(), kInterchangeableLayout, InterchangeableBit::timeSignature, std::move(value));
 }
 
 Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)

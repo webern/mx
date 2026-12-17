@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,13 +23,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class InversionAttr : std::uint32_t;
-bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kInversionLayout;
 
 /// The inversion type represents harmony inversions. The value is a number indicating which
 /// inversion is used: 0 for root position, 1 for first inversion, etc. The text attribute indicates
 /// how the inversion should be displayed in a score.
-class Inversion final
+class Inversion final : public Packed<kInversionLayout>
 {
   public:
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
@@ -55,11 +53,6 @@ class Inversion final
     void setColor(std::optional<Color> value);
     const NonNegativeInteger &value() const noexcept;
     void setValue(NonNegativeInteger value);
-    bool operator==(const Inversion &other) const = default;
-
-  private:
-    AttributeSet<InversionAttr, &attributeOpsInversion> m_attributes;
-    NonNegativeInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

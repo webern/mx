@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/MiscellaneousField.h"
 
 #include <optional>
@@ -18,21 +18,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMiscellaneousLayout;
+
 /// If a program has other metadata not yet supported in the MusicXML format, it can go in the
 /// miscellaneous element. The miscellaneous type puts each separate part of metadata into its own
 /// miscellaneous-field type.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Miscellaneous final
+class Miscellaneous final : public Packed<kMiscellaneousLayout>
 {
   public:
     std::span<const MiscellaneousField> miscellaneousField() const noexcept;
     void addMiscellaneousField(MiscellaneousField value);
     void setMiscellaneousField(std::vector<MiscellaneousField> value);
-    bool operator==(const Miscellaneous &other) const = default;
-
-  private:
-    std::vector<MiscellaneousField> m_miscellaneousField;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,40 +7,66 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NonTraditionalKeyGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        keyStep,
+        keyAlter,
+        keyAccidental,
+    };
+};
+
+constexpr PackField kNonTraditionalKeyGroupFields[] = {
+    packRequiredValue<Step>(),
+    packRequiredValue<Semitones>(),
+    packValue<KeyAccidental>(),
+};
+constinit const PackLayout kNonTraditionalKeyGroupLayout =
+    packLayout(kNonTraditionalKeyGroupFields, packHint("NonTraditionalKeyGroup"));
+
 const Step &NonTraditionalKeyGroup::keyStep() const noexcept
 {
-    return m_keyStep;
+    return packRequired<Step>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyStep);
 }
 
 void NonTraditionalKeyGroup::setKeyStep(Step value)
 {
-    m_keyStep = std::move(value);
+    packSetRequired<Step>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyStep,
+                          std::move(value));
 }
 
 const Semitones &NonTraditionalKeyGroup::keyAlter() const noexcept
 {
-    return m_keyAlter;
+    return packRequired<Semitones>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAlter);
 }
 
 void NonTraditionalKeyGroup::setKeyAlter(Semitones value)
 {
-    m_keyAlter = std::move(value);
+    packSetRequired<Semitones>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAlter,
+                               std::move(value));
 }
 
 OptRef<KeyAccidental> NonTraditionalKeyGroup::keyAccidental() const noexcept
 {
-    return OptRef<KeyAccidental>::of(m_keyAccidental);
+    return packOptional<KeyAccidental>(handle(), kNonTraditionalKeyGroupLayout,
+                                       NonTraditionalKeyGroupBit::keyAccidental);
 }
 
 void NonTraditionalKeyGroup::setKeyAccidental(std::optional<KeyAccidental> value)
 {
-    m_keyAccidental = std::move(value);
+    packSetOptional(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAccidental,
+                    std::move(value));
 }
 
 NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContext &context)

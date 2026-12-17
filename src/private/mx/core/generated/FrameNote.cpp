@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FrameNoteBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        string,
+        fret,
+        fingering,
+        barre,
+    };
+};
+
+constexpr PackField kFrameNoteFields[] = {
+    packRequiredValue<String>(),
+    packRequiredValue<Fret>(),
+    packValue<Fingering>(),
+    packValue<Barre>(),
+};
+constinit const PackLayout kFrameNoteLayout = packLayout(kFrameNoteFields, packHint("FrameNote"));
+
 const String &FrameNote::string() const noexcept
 {
-    return m_string;
+    return packRequired<String>(handle(), kFrameNoteLayout, FrameNoteBit::string);
 }
 
 void FrameNote::setString(String value)
 {
-    m_string = std::move(value);
+    packSetRequired<String>(handle(), kFrameNoteLayout, FrameNoteBit::string, std::move(value));
 }
 
 const Fret &FrameNote::fret() const noexcept
 {
-    return m_fret;
+    return packRequired<Fret>(handle(), kFrameNoteLayout, FrameNoteBit::fret);
 }
 
 void FrameNote::setFret(Fret value)
 {
-    m_fret = std::move(value);
+    packSetRequired<Fret>(handle(), kFrameNoteLayout, FrameNoteBit::fret, std::move(value));
 }
 
 OptRef<Fingering> FrameNote::fingering() const noexcept
 {
-    return OptRef<Fingering>::of(m_fingering);
+    return packOptional<Fingering>(handle(), kFrameNoteLayout, FrameNoteBit::fingering);
 }
 
 void FrameNote::setFingering(std::optional<Fingering> value)
 {
-    m_fingering = std::move(value);
+    packSetOptional(handle(), kFrameNoteLayout, FrameNoteBit::fingering, std::move(value));
 }
 
 OptRef<Barre> FrameNote::barre() const noexcept
 {
-    return OptRef<Barre>::of(m_barre);
+    return packOptional<Barre>(handle(), kFrameNoteLayout, FrameNoteBit::barre);
 }
 
 void FrameNote::setBarre(std::optional<Barre> value)
 {
-    m_barre = std::move(value);
+    packSetOptional(handle(), kFrameNoteLayout, FrameNoteBit::barre, std::move(value));
 }
 
 FrameNote parseFrameNote(Cursor &in, const ParseContext &context)

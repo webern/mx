@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BeatUnitGroup.h"
 #include "mx/core/generated/BeatUnitTied.h"
 #include "mx/core/generated/MetronomeChoiceGroupChoice.h"
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeChoiceGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class MetronomeChoiceGroup final
+class MetronomeChoiceGroup final : public Packed<kMetronomeChoiceGroupLayout>
 {
   public:
     const BeatUnitGroup &beatUnit() const noexcept;
@@ -33,12 +35,6 @@ class MetronomeChoiceGroup final
     void setBeatUnitTied(std::vector<BeatUnitTied> value);
     const MetronomeChoiceGroupChoice &choice() const noexcept;
     void setChoice(MetronomeChoiceGroupChoice value);
-    bool operator==(const MetronomeChoiceGroup &other) const = default;
-
-  private:
-    BeatUnitGroup m_beatUnit{};
-    std::vector<BeatUnitTied> m_beatUnitTied;
-    MetronomeChoiceGroupChoice m_choice{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

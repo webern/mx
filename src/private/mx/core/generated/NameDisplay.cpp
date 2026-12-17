@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NameDisplayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        choice,
+    };
+};
+
+constexpr PackField kNameDisplayFields[] = {
+    packValue<YesNo>(),
+    packList<NameDisplayChoice>(),
+};
+constinit const PackLayout kNameDisplayLayout = packLayout(kNameDisplayFields, packHint("NameDisplay"));
+
 OptRef<YesNo> NameDisplay::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNameDisplayLayout, NameDisplayBit::printObject);
 }
 
 void NameDisplay::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNameDisplayLayout, NameDisplayBit::printObject, std::move(value));
 }
 
 std::span<const NameDisplayChoice> NameDisplay::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<NameDisplayChoice>(handle(), kNameDisplayLayout, NameDisplayBit::choice);
 }
 
 void NameDisplay::addChoice(NameDisplayChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<NameDisplayChoice>(handle(), kNameDisplayLayout, NameDisplayBit::choice, std::move(value));
 }
 
 void NameDisplay::setChoice(std::vector<NameDisplayChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kNameDisplayLayout, NameDisplayBit::choice, std::move(value));
 }
 
 NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kMetalFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<MetalValue>(),
+};
+constinit const PackLayout kMetalLayout = packLayout(kMetalFields, packHint("Metal"));
+
 OptRef<SmuflPictogramGlyphName> Metal::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kMetalLayout, MetalBit::smufl);
 }
 
 void Metal::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kMetalLayout, MetalBit::smufl, std::move(value));
 }
 
 const MetalValue &Metal::value() const noexcept
 {
-    return m_value;
+    return packRequired<MetalValue>(handle(), kMetalLayout, MetalBit::value);
 }
 
 void Metal::setValue(MetalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<MetalValue>(handle(), kMetalLayout, MetalBit::value, std::move(value));
 }
 
 Metal parseMetal(Cursor &in, const ParseContext &context)

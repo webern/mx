@@ -7,25 +7,42 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EncodingBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr PackField kEncodingFields[] = {
+    packList<EncodingChoice>(),
+};
+constinit const PackLayout kEncodingLayout = packLayout(kEncodingFields, packHint("Encoding"));
+
 std::span<const EncodingChoice> Encoding::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<EncodingChoice>(handle(), kEncodingLayout, EncodingBit::choice);
 }
 
 void Encoding::addChoice(EncodingChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<EncodingChoice>(handle(), kEncodingLayout, EncodingBit::choice, std::move(value));
 }
 
 void Encoding::setChoice(std::vector<EncodingChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kEncodingLayout, EncodingBit::choice, std::move(value));
 }
 
 Encoding parseEncoding(Cursor &in, const ParseContext &context)

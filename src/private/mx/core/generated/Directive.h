@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,10 +23,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DirectiveAttr : std::uint32_t;
-bool attributeOpsDirective(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDirectiveLayout;
 
-class Directive final
+class Directive final : public Packed<kDirectiveLayout>
 {
   public:
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
@@ -53,11 +51,6 @@ class Directive final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Directive &other) const = default;
-
-  private:
-    AttributeSet<DirectiveAttr, &attributeOpsDirective> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

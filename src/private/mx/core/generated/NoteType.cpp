@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteTypeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        size,
+        value,
+    };
+};
+
+constexpr PackField kNoteTypeFields[] = {
+    packValue<SymbolSize>(),
+    packRequiredValue<NoteTypeValue>(),
+};
+constinit const PackLayout kNoteTypeLayout = packLayout(kNoteTypeFields, packHint("NoteType"));
+
 OptRef<SymbolSize> NoteType::size() const noexcept
 {
-    return OptRef<SymbolSize>::of(m_size);
+    return packOptional<SymbolSize>(handle(), kNoteTypeLayout, NoteTypeBit::size);
 }
 
 void NoteType::setSize(std::optional<SymbolSize> value)
 {
-    m_size = std::move(value);
+    packSetOptional(handle(), kNoteTypeLayout, NoteTypeBit::size, std::move(value));
 }
 
 const NoteTypeValue &NoteType::value() const noexcept
 {
-    return m_value;
+    return packRequired<NoteTypeValue>(handle(), kNoteTypeLayout, NoteTypeBit::value);
 }
 
 void NoteType::setValue(NoteTypeValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kNoteTypeLayout, NoteTypeBit::value, std::move(value));
 }
 
 NoteType parseNoteType(Cursor &in, const ParseContext &context)

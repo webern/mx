@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NoteTypeValue.h"
 #include "mx/core/generated/SymbolSize.h"
 
@@ -16,22 +17,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNoteTypeLayout;
+
 /// The note-type type indicates the graphic note type. Values range from 1024th to maxima. The size
 /// attribute indicates full, cue, grace-cue, or large size. The default is full for regular notes,
 /// grace-cue for notes that contain both grace and cue elements, and cue for notes that contain
 /// either a cue or a grace element, but not both.
-class NoteType final
+class NoteType final : public Packed<kNoteTypeLayout>
 {
   public:
     OptRef<SymbolSize> size() const noexcept MX_LIFETIMEBOUND;
     void setSize(std::optional<SymbolSize> value);
     const NoteTypeValue &value() const noexcept;
     void setValue(NoteTypeValue value);
-    bool operator==(const NoteType &other) const = default;
-
-  private:
-    std::optional<SymbolSize> m_size;
-    NoteTypeValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

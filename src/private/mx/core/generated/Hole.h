@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +14,6 @@
 #include "mx/core/generated/HoleClosed.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,14 +26,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HoleAttr : std::uint32_t;
-bool attributeOpsHole(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHoleLayout;
 
 /// The hole type represents the symbols used for woodwind and brass fingerings as well as other
 /// notations.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Hole final
+class Hole final : public Packed<kHoleLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -64,13 +61,6 @@ class Hole final
     void setHoleClosed(HoleClosed value);
     OptRef<CompactString> holeShape() const noexcept MX_LIFETIMEBOUND;
     void setHoleShape(std::optional<CompactString> value);
-    bool operator==(const Hole &other) const = default;
-
-  private:
-    AttributeSet<HoleAttr, &attributeOpsHole> m_attributes;
-    std::optional<CompactString> m_holeType;
-    HoleClosed m_holeClosed{};
-    std::optional<CompactString> m_holeShape;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

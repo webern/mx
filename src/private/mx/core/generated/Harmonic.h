@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,8 +27,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HarmonicAttr : std::uint32_t;
-bool attributeOpsHarmonic(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHarmonicLayout;
 
 /// The harmonic type indicates natural and artificial harmonics. Allowing the type of pitch to be
 /// specified, combined with controls for appearance/playback differences, allows both the notation
@@ -40,7 +37,7 @@ bool attributeOpsHarmonic(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 /// with natural harmonics.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Harmonic final
+class Harmonic final : public Packed<kHarmonicLayout>
 {
   public:
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
@@ -69,12 +66,6 @@ class Harmonic final
     void setChoice(std::optional<HarmonicChoice> value);
     OptRef<HarmonicChoice2> choice2() const noexcept MX_LIFETIMEBOUND;
     void setChoice2(std::optional<HarmonicChoice2> value);
-    bool operator==(const Harmonic &other) const = default;
-
-  private:
-    AttributeSet<HarmonicAttr, &attributeOpsHarmonic> m_attributes;
-    std::optional<HarmonicChoice> m_choice;
-    std::optional<HarmonicChoice2> m_choice2;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SwingBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        swingStyle,
+    };
+};
+
+constexpr PackField kSwingFields[] = {
+    packRequiredValue<SwingChoice>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kSwingLayout = packLayout(kSwingFields, packHint("Swing"));
+
 const SwingChoice &Swing::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<SwingChoice>(handle(), kSwingLayout, SwingBit::choice);
 }
 
 void Swing::setChoice(SwingChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<SwingChoice>(handle(), kSwingLayout, SwingBit::choice, std::move(value));
 }
 
 OptRef<CompactString> Swing::swingStyle() const noexcept
 {
-    return OptRef<CompactString>::of(m_swingStyle);
+    return packOptional<CompactString>(handle(), kSwingLayout, SwingBit::swingStyle);
 }
 
 void Swing::setSwingStyle(std::optional<CompactString> value)
 {
-    m_swingStyle = std::move(value);
+    packSetOptional(handle(), kSwingLayout, SwingBit::swingStyle, std::move(value));
 }
 
 Swing parseSwing(Cursor &in, const ParseContext &context)

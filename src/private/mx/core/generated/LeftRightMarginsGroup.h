@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Tenths.h"
 
 #include <optional>
@@ -18,21 +18,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLeftRightMarginsGroupLayout;
+
 /// The left-right-margins group specifies horizontal margins in tenths.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class LeftRightMarginsGroup final
+class LeftRightMarginsGroup final : public Packed<kLeftRightMarginsGroupLayout>
 {
   public:
     const Tenths &leftMargin() const noexcept;
     void setLeftMargin(Tenths value);
     const Tenths &rightMargin() const noexcept;
     void setRightMargin(Tenths value);
-    bool operator==(const LeftRightMarginsGroup &other) const = default;
-
-  private:
-    Tenths m_leftMargin{};
-    Tenths m_rightMargin{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

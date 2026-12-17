@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/AccidentalValue.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,12 +28,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class AccidentalMarkAttr : std::uint32_t;
-bool attributeOpsAccidentalMark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kAccidentalMarkLayout;
 
 /// An accidental-mark can be used as a separate notation or as part of an ornament. When used in an
 /// ornament, position and placement are relative to the ornament, not relative to the note.
-class AccidentalMark final
+class AccidentalMark final : public Packed<kAccidentalMarkLayout>
 {
   public:
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
@@ -69,11 +67,6 @@ class AccidentalMark final
     void setID(std::optional<Token> value);
     const AccidentalValue &value() const noexcept;
     void setValue(AccidentalValue value);
-    bool operator==(const AccidentalMark &other) const = default;
-
-  private:
-    AttributeSet<AccidentalMarkAttr, &attributeOpsAccidentalMark> m_attributes;
-    AccidentalValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,50 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DegreeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        degreeValue,
+        degreeAlter,
+        degreeType,
+    };
+};
+
+constexpr PackField kDegreeFields[] = {
+    packValue<YesNo>(),
+    packRequiredValue<DegreeValue>(),
+    packRequiredValue<DegreeAlter>(),
+    packRequiredValue<DegreeType>(),
+};
+constinit const PackLayout kDegreeLayout = packLayout(kDegreeFields, packHint("Degree"));
+
 OptRef<YesNo> Degree::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kDegreeLayout, DegreeBit::printObject);
 }
 
 void Degree::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kDegreeLayout, DegreeBit::printObject, std::move(value));
 }
 
 const DegreeValue &Degree::degreeValue() const noexcept
 {
-    return m_degreeValue;
+    return packRequired<DegreeValue>(handle(), kDegreeLayout, DegreeBit::degreeValue);
 }
 
 void Degree::setDegreeValue(DegreeValue value)
 {
-    m_degreeValue = std::move(value);
+    packSetRequired<DegreeValue>(handle(), kDegreeLayout, DegreeBit::degreeValue, std::move(value));
 }
 
 const DegreeAlter &Degree::degreeAlter() const noexcept
 {
-    return m_degreeAlter;
+    return packRequired<DegreeAlter>(handle(), kDegreeLayout, DegreeBit::degreeAlter);
 }
 
 void Degree::setDegreeAlter(DegreeAlter value)
 {
-    m_degreeAlter = std::move(value);
+    packSetRequired<DegreeAlter>(handle(), kDegreeLayout, DegreeBit::degreeAlter, std::move(value));
 }
 
 const DegreeType &Degree::degreeType() const noexcept
 {
-    return m_degreeType;
+    return packRequired<DegreeType>(handle(), kDegreeLayout, DegreeBit::degreeType);
 }
 
 void Degree::setDegreeType(DegreeType value)
 {
-    m_degreeType = std::move(value);
+    packSetRequired<DegreeType>(handle(), kDegreeLayout, DegreeBit::degreeType, std::move(value));
 }
 
 Degree parseDegree(Cursor &in, const ParseContext &context)

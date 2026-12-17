@@ -7,228 +7,217 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of WavyLine, numbered in schema order.
-enum class WavyLineAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct WavyLineBit
 {
-    number,
-    smufl,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    color,
-    startNote,
-    trillStep,
-    twoNoteTurn,
-    accelerate,
-    beats,
-    secondBeat,
-    lastBeat,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        smufl,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        color,
+        startNote,
+        trillStep,
+        twoNoteTurn,
+        accelerate,
+        beats,
+        secondBeat,
+        lastBeat,
+    };
 };
 
-bool attributeOpsWavyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<WavyLineAttr>(bit))
-    {
-    case WavyLineAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case WavyLineAttr::smufl:
-        return attributeSlotOp<SmuflWavyLineGlyphName>(op, to, from);
-    case WavyLineAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case WavyLineAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case WavyLineAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case WavyLineAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case WavyLineAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case WavyLineAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case WavyLineAttr::startNote:
-        return attributeSlotOp<StartNote>(op, to, from);
-    case WavyLineAttr::trillStep:
-        return attributeSlotOp<TrillStep>(op, to, from);
-    case WavyLineAttr::twoNoteTurn:
-        return attributeSlotOp<TwoNoteTurn>(op, to, from);
-    case WavyLineAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case WavyLineAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case WavyLineAttr::secondBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case WavyLineAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kWavyLineFields[] = {
+    packRequiredValue<StartStopContinue>(),
+    packValue<NumberLevel>(),
+    packValue<SmuflWavyLineGlyphName>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<AboveBelow>(),
+    packValue<Color>(),
+    packValue<StartNote>(),
+    packValue<TrillStep>(),
+    packValue<TwoNoteTurn>(),
+    packValue<YesNo>(),
+    packValue<TrillBeats>(),
+    packValue<Percent>(),
+    packValue<Percent>(),
+};
+constinit const PackLayout kWavyLineLayout = packLayout(kWavyLineFields, packHint("WavyLine"));
 
 const StartStopContinue &WavyLine::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopContinue>(handle(), kWavyLineLayout, WavyLineBit::type);
 }
 
 void WavyLine::setType(StartStopContinue value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopContinue>(handle(), kWavyLineLayout, WavyLineBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> WavyLine::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(WavyLineAttr::number);
+    return packOptional<NumberLevel>(handle(), kWavyLineLayout, WavyLineBit::number);
 }
 
 void WavyLine::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(WavyLineAttr::number, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::number, std::move(value));
 }
 
 OptRef<SmuflWavyLineGlyphName> WavyLine::smufl() const noexcept
 {
-    return m_attributes.get<SmuflWavyLineGlyphName>(WavyLineAttr::smufl);
+    return packOptional<SmuflWavyLineGlyphName>(handle(), kWavyLineLayout, WavyLineBit::smufl);
 }
 
 void WavyLine::setSmufl(std::optional<SmuflWavyLineGlyphName> value)
 {
-    m_attributes.set(WavyLineAttr::smufl, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::smufl, std::move(value));
 }
 
 OptRef<Tenths> WavyLine::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(WavyLineAttr::defaultX);
+    return packOptional<Tenths>(handle(), kWavyLineLayout, WavyLineBit::defaultX);
 }
 
 void WavyLine::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(WavyLineAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> WavyLine::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(WavyLineAttr::defaultY);
+    return packOptional<Tenths>(handle(), kWavyLineLayout, WavyLineBit::defaultY);
 }
 
 void WavyLine::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(WavyLineAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> WavyLine::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(WavyLineAttr::relativeX);
+    return packOptional<Tenths>(handle(), kWavyLineLayout, WavyLineBit::relativeX);
 }
 
 void WavyLine::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(WavyLineAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> WavyLine::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(WavyLineAttr::relativeY);
+    return packOptional<Tenths>(handle(), kWavyLineLayout, WavyLineBit::relativeY);
 }
 
 void WavyLine::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(WavyLineAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> WavyLine::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(WavyLineAttr::placement);
+    return packOptional<AboveBelow>(handle(), kWavyLineLayout, WavyLineBit::placement);
 }
 
 void WavyLine::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(WavyLineAttr::placement, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::placement, std::move(value));
 }
 
 OptRef<Color> WavyLine::color() const noexcept
 {
-    return m_attributes.get<Color>(WavyLineAttr::color);
+    return packOptional<Color>(handle(), kWavyLineLayout, WavyLineBit::color);
 }
 
 void WavyLine::setColor(std::optional<Color> value)
 {
-    m_attributes.set(WavyLineAttr::color, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::color, std::move(value));
 }
 
 OptRef<StartNote> WavyLine::startNote() const noexcept
 {
-    return m_attributes.get<StartNote>(WavyLineAttr::startNote);
+    return packOptional<StartNote>(handle(), kWavyLineLayout, WavyLineBit::startNote);
 }
 
 void WavyLine::setStartNote(std::optional<StartNote> value)
 {
-    m_attributes.set(WavyLineAttr::startNote, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::startNote, std::move(value));
 }
 
 OptRef<TrillStep> WavyLine::trillStep() const noexcept
 {
-    return m_attributes.get<TrillStep>(WavyLineAttr::trillStep);
+    return packOptional<TrillStep>(handle(), kWavyLineLayout, WavyLineBit::trillStep);
 }
 
 void WavyLine::setTrillStep(std::optional<TrillStep> value)
 {
-    m_attributes.set(WavyLineAttr::trillStep, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::trillStep, std::move(value));
 }
 
 OptRef<TwoNoteTurn> WavyLine::twoNoteTurn() const noexcept
 {
-    return m_attributes.get<TwoNoteTurn>(WavyLineAttr::twoNoteTurn);
+    return packOptional<TwoNoteTurn>(handle(), kWavyLineLayout, WavyLineBit::twoNoteTurn);
 }
 
 void WavyLine::setTwoNoteTurn(std::optional<TwoNoteTurn> value)
 {
-    m_attributes.set(WavyLineAttr::twoNoteTurn, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::twoNoteTurn, std::move(value));
 }
 
 OptRef<YesNo> WavyLine::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(WavyLineAttr::accelerate);
+    return packOptional<YesNo>(handle(), kWavyLineLayout, WavyLineBit::accelerate);
 }
 
 void WavyLine::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(WavyLineAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> WavyLine::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(WavyLineAttr::beats);
+    return packOptional<TrillBeats>(handle(), kWavyLineLayout, WavyLineBit::beats);
 }
 
 void WavyLine::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(WavyLineAttr::beats, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::beats, std::move(value));
 }
 
 OptRef<Percent> WavyLine::secondBeat() const noexcept
 {
-    return m_attributes.get<Percent>(WavyLineAttr::secondBeat);
+    return packOptional<Percent>(handle(), kWavyLineLayout, WavyLineBit::secondBeat);
 }
 
 void WavyLine::setSecondBeat(std::optional<Percent> value)
 {
-    m_attributes.set(WavyLineAttr::secondBeat, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::secondBeat, std::move(value));
 }
 
 OptRef<Percent> WavyLine::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(WavyLineAttr::lastBeat);
+    return packOptional<Percent>(handle(), kWavyLineLayout, WavyLineBit::lastBeat);
 }
 
 void WavyLine::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(WavyLineAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kWavyLineLayout, WavyLineBit::lastBeat, std::move(value));
 }
 
 WavyLine parseWavyLine(Cursor &in, const ParseContext &context)

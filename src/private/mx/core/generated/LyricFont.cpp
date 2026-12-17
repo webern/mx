@@ -7,101 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of LyricFont, numbered in schema order.
-enum class LyricFontAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricFontBit
 {
-    number,
-    name,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        name,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+    };
 };
 
-bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LyricFontAttr>(bit))
-    {
-    case LyricFontAttr::number:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case LyricFontAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LyricFontAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case LyricFontAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case LyricFontAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case LyricFontAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kLyricFontFields[] = {
+    packValue<NameToken>(), packValue<CompactString>(), packValue<FontFamily>(),
+    packValue<FontStyle>(), packValue<FontSize>(),      packValue<FontWeight>(),
+};
+constinit const PackLayout kLyricFontLayout = packLayout(kLyricFontFields, packHint("LyricFont"));
 
 OptRef<NameToken> LyricFont::number() const noexcept
 {
-    return m_attributes.get<NameToken>(LyricFontAttr::number);
+    return packOptional<NameToken>(handle(), kLyricFontLayout, LyricFontBit::number);
 }
 
 void LyricFont::setNumber(std::optional<NameToken> value)
 {
-    m_attributes.set(LyricFontAttr::number, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::number, std::move(value));
 }
 
 OptRef<CompactString> LyricFont::name() const noexcept
 {
-    return m_attributes.get<CompactString>(LyricFontAttr::name);
+    return packOptional<CompactString>(handle(), kLyricFontLayout, LyricFontBit::name);
 }
 
 void LyricFont::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(LyricFontAttr::name, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::name, std::move(value));
 }
 
 OptRef<FontFamily> LyricFont::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(LyricFontAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kLyricFontLayout, LyricFontBit::fontFamily);
 }
 
 void LyricFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(LyricFontAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> LyricFont::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(LyricFontAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kLyricFontLayout, LyricFontBit::fontStyle);
 }
 
 void LyricFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(LyricFontAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> LyricFont::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(LyricFontAttr::fontSize);
+    return packOptional<FontSize>(handle(), kLyricFontLayout, LyricFontBit::fontSize);
 }
 
 void LyricFont::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(LyricFontAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> LyricFont::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(LyricFontAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kLyricFontLayout, LyricFontBit::fontWeight);
 }
 
 void LyricFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(LyricFontAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontWeight, std::move(value));
 }
 
 LyricFont parseLyricFont(Cursor &in, const ParseContext &context)

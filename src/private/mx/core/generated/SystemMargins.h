@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/LeftRightMarginsGroup.h"
 
 #include <optional>
@@ -18,19 +18,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSystemMarginsLayout;
+
 /// System margins are relative to the page margins. Positive values indent and negative values
 /// reduce the margin size.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class SystemMargins final
+class SystemMargins final : public Packed<kSystemMarginsLayout>
 {
   public:
     const LeftRightMarginsGroup &leftRightMargins() const noexcept;
     void setLeftRightMargins(LeftRightMarginsGroup value);
-    bool operator==(const SystemMargins &other) const = default;
-
-  private:
-    LeftRightMarginsGroup m_leftRightMargins{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

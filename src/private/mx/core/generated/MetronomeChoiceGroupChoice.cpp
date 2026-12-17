@@ -13,19 +13,24 @@
 namespace mx::core
 {
 
-MetronomeChoiceGroupChoice::MetronomeChoiceGroupChoice()
-{
-    *this = MetronomeChoiceGroupChoice::perMinute(PerMinute{});
-}
+// In the order of MetronomeChoiceGroupChoice::Kind.
+constexpr PackAlternative kMetronomeChoiceGroupChoiceAlternatives[] = {
+    packAlternative<PerMinute>(),
+    packAlternative<MetronomeChoiceGroupChoiceGroup>(),
+};
+constinit const PackChoiceLayout kMetronomeChoiceGroupChoiceLayout =
+    packChoiceLayout(kMetronomeChoiceGroupChoiceAlternatives, 0);
+
+MetronomeChoiceGroupChoice::MetronomeChoiceGroupChoice() = default;
 
 MetronomeChoiceGroupChoice MetronomeChoiceGroupChoice::perMinute(PerMinute value)
 {
-    return MetronomeChoiceGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return MetronomeChoiceGroupChoice{Kind::perMinute, std::move(value)};
 }
 
 MetronomeChoiceGroupChoice MetronomeChoiceGroupChoice::group(MetronomeChoiceGroupChoiceGroup value)
 {
-    return MetronomeChoiceGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return MetronomeChoiceGroupChoice{Kind::group, std::move(value)};
 }
 
 MetronomeChoiceGroupChoice parseMetronomeChoiceGroupChoice(Cursor &in, const ParseContext &context)

@@ -7,277 +7,265 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Slide, numbered in schema order.
-enum class SlideAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlideBit
 {
-    number,
-    lineType,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    accelerate,
-    beats,
-    firstBeat,
-    lastBeat,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        lineType,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        accelerate,
+        beats,
+        firstBeat,
+        lastBeat,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsSlide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<SlideAttr>(bit))
-    {
-    case SlideAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case SlideAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case SlideAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case SlideAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case SlideAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case SlideAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case SlideAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case SlideAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case SlideAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case SlideAttr::firstBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case SlideAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case SlideAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kSlideFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<NumberLevel>(),
+    packValue<LineType>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<TrillBeats>(),
+    packValue<Percent>(),
+    packValue<Percent>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kSlideLayout = packLayout(kSlideFields, packHint("Slide"));
 
 const StartStop &Slide::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kSlideLayout, SlideBit::type);
 }
 
 void Slide::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kSlideLayout, SlideBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Slide::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(SlideAttr::number);
+    return packOptional<NumberLevel>(handle(), kSlideLayout, SlideBit::number);
 }
 
 void Slide::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(SlideAttr::number, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::number, std::move(value));
 }
 
 OptRef<LineType> Slide::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(SlideAttr::lineType);
+    return packOptional<LineType>(handle(), kSlideLayout, SlideBit::lineType);
 }
 
 void Slide::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(SlideAttr::lineType, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::lineType, std::move(value));
 }
 
 OptRef<Tenths> Slide::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::dashLength);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::dashLength);
 }
 
 void Slide::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Slide::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::spaceLength);
 }
 
 void Slide::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Slide::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::defaultX);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::defaultX);
 }
 
 void Slide::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Slide::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::defaultY);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::defaultY);
 }
 
 void Slide::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Slide::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::relativeX);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::relativeX);
 }
 
 void Slide::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Slide::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::relativeY);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::relativeY);
 }
 
 void Slide::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Slide::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(SlideAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kSlideLayout, SlideBit::fontFamily);
 }
 
 void Slide::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(SlideAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Slide::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(SlideAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kSlideLayout, SlideBit::fontStyle);
 }
 
 void Slide::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(SlideAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Slide::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(SlideAttr::fontSize);
+    return packOptional<FontSize>(handle(), kSlideLayout, SlideBit::fontSize);
 }
 
 void Slide::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(SlideAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Slide::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(SlideAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kSlideLayout, SlideBit::fontWeight);
 }
 
 void Slide::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(SlideAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Slide::color() const noexcept
 {
-    return m_attributes.get<Color>(SlideAttr::color);
+    return packOptional<Color>(handle(), kSlideLayout, SlideBit::color);
 }
 
 void Slide::setColor(std::optional<Color> value)
 {
-    m_attributes.set(SlideAttr::color, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::color, std::move(value));
 }
 
 OptRef<YesNo> Slide::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(SlideAttr::accelerate);
+    return packOptional<YesNo>(handle(), kSlideLayout, SlideBit::accelerate);
 }
 
 void Slide::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(SlideAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> Slide::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(SlideAttr::beats);
+    return packOptional<TrillBeats>(handle(), kSlideLayout, SlideBit::beats);
 }
 
 void Slide::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(SlideAttr::beats, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::beats, std::move(value));
 }
 
 OptRef<Percent> Slide::firstBeat() const noexcept
 {
-    return m_attributes.get<Percent>(SlideAttr::firstBeat);
+    return packOptional<Percent>(handle(), kSlideLayout, SlideBit::firstBeat);
 }
 
 void Slide::setFirstBeat(std::optional<Percent> value)
 {
-    m_attributes.set(SlideAttr::firstBeat, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::firstBeat, std::move(value));
 }
 
 OptRef<Percent> Slide::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(SlideAttr::lastBeat);
+    return packOptional<Percent>(handle(), kSlideLayout, SlideBit::lastBeat);
 }
 
 void Slide::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(SlideAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::lastBeat, std::move(value));
 }
 
 OptRef<Token> Slide::id() const noexcept
 {
-    return m_attributes.get<Token>(SlideAttr::id);
+    return packOptional<Token>(handle(), kSlideLayout, SlideBit::id);
 }
 
 void Slide::setID(std::optional<Token> value)
 {
-    m_attributes.set(SlideAttr::id, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::id, std::move(value));
 }
 
 std::string_view Slide::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kSlideLayout, SlideBit::value);
 }
 
 void Slide::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kSlideLayout, SlideBit::value, std::move(value));
 }
 
 Slide parseSlide(Cursor &in, const ParseContext &context)

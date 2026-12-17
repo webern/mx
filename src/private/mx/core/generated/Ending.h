@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EndingNumber.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,8 +26,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EndingAttr : std::uint32_t;
-bool attributeOpsEnding(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEndingLayout;
 
 /// The ending type represents multiple (e.g. first and second) endings. Typically, the start type is
 /// associated with the left barline of the first measure in an ending. The stop and discontinue
@@ -45,7 +43,7 @@ bool attributeOpsEnding(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to
 /// the text displayed in the ending is different than what appears in the number attribute. The
 /// print-object attribute is used to indicate when an ending is present but not printed, as is often
 /// the case for many parts in a full score.
-class Ending final
+class Ending final : public Packed<kEndingLayout>
 {
   public:
     const EndingNumber &number() const noexcept;
@@ -83,13 +81,6 @@ class Ending final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Ending &other) const = default;
-
-  private:
-    AttributeSet<EndingAttr, &attributeOpsEnding> m_attributes;
-    EndingNumber m_number{};
-    StartStopDiscontinue m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/InstrumentChange.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
@@ -21,10 +21,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSoundGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class SoundGroup final
+class SoundGroup final : public Packed<kSoundGroupLayout>
 {
   public:
     OptRef<InstrumentChange> instrumentChange() const noexcept MX_LIFETIMEBOUND;
@@ -35,13 +37,6 @@ class SoundGroup final
     void setMIDIInstrument(std::optional<MIDIInstrument> value);
     OptRef<Play> play() const noexcept MX_LIFETIMEBOUND;
     void setPlay(std::optional<Play> value);
-    bool operator==(const SoundGroup &other) const = default;
-
-  private:
-    BoxedOptional<InstrumentChange> m_instrumentChange;
-    BoxedOptional<MIDIDevice> m_midiDevice;
-    BoxedOptional<MIDIInstrument> m_midiInstrument;
-    BoxedOptional<Play> m_play;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

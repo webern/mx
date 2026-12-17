@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/TremoloMarks.h"
 #include "mx/core/generated/TremoloType.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,8 +25,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TremoloAttr : std::uint32_t;
-bool attributeOpsTremolo(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTremoloLayout;
 
 /// The tremolo ornament can be used to indicate single-note, double-note, or unmeasured tremolos.
 /// Single-note tremolos use the single type, double-note tremolos use the start and stop types, and
@@ -42,7 +40,7 @@ bool attributeOpsTremolo(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 /// Tremolos range for an unmeasured tremolo. It is ignored for other tremolo types. The SMuFL
 /// buzzRoll glyph is used by default if the attribute is missing. Using repeater beams for
 /// indicating tremolos is deprecated as of MusicXML 3.0.
-class Tremolo final
+class Tremolo final : public Packed<kTremoloLayout>
 {
   public:
     OptRef<TremoloType> type() const noexcept MX_LIFETIMEBOUND;
@@ -71,11 +69,6 @@ class Tremolo final
     void setSmufl(std::optional<SmuflGlyphName> value);
     const TremoloMarks &value() const noexcept;
     void setValue(TremoloMarks value);
-    bool operator==(const Tremolo &other) const = default;
-
-  private:
-    AttributeSet<TremoloAttr, &attributeOpsTremolo> m_attributes;
-    TremoloMarks m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

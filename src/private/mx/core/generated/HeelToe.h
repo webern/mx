@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -16,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+/// The layout of the attributes that HeelToe adds to its base class.
+extern const PackLayout kHeelToeLayout;
+
 /// The heel and toe elements are used with organ pedals. The substitution value is "no" if the
 /// attribute is not present.
 /// The schema's complexContent extension: non-polymorphic public
@@ -27,8 +31,29 @@ class HeelToe : public EmptyPlacement
     void setSubstitution(std::optional<YesNo> value);
     bool operator==(const HeelToe &other) const = default;
 
+    void packTrimForParent();
+
   private:
-    std::optional<YesNo> m_substitution;
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kHeelToeLayout>
+    {
+      public:
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

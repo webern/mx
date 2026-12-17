@@ -7,178 +7,191 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Barline, numbered in schema order.
-enum class BarlineAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarlineBit
 {
-    location,
-    segnoSound,
-    codaSound,
-    divisions,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        segnoSound,
+        codaSound,
+        divisions,
+        id,
+        barStyle,
+        editorial,
+        wavyLine,
+        segno,
+        coda,
+        ending,
+        repeat,
+        fermata,
+    };
 };
 
-bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BarlineAttr>(bit))
-    {
-    case BarlineAttr::location:
-        return attributeSlotOp<RightLeftMiddle>(op, to, from);
-    case BarlineAttr::segnoSound:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BarlineAttr::codaSound:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BarlineAttr::divisions:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case BarlineAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kBarlineFields[] = {
+    packValue<RightLeftMiddle>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Divisions>(),
+    packValue<Token>(),
+    packValue<BarStyleColor>(),
+    packRequiredValue<EditorialGroup>(),
+    packValue<WavyLine>(),
+    packValue<Segno>(),
+    packValue<Coda>(),
+    packValue<Ending>(),
+    packValue<Repeat>(),
+    packList<Fermata>(),
+};
+constinit const PackLayout kBarlineLayout = packLayout(kBarlineFields, packHint("Barline"));
 
 OptRef<RightLeftMiddle> Barline::location() const noexcept
 {
-    return m_attributes.get<RightLeftMiddle>(BarlineAttr::location);
+    return packOptional<RightLeftMiddle>(handle(), kBarlineLayout, BarlineBit::location);
 }
 
 void Barline::setLocation(std::optional<RightLeftMiddle> value)
 {
-    m_attributes.set(BarlineAttr::location, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::location, std::move(value));
 }
 
 OptRef<CompactString> Barline::segnoSound() const noexcept
 {
-    return m_attributes.get<CompactString>(BarlineAttr::segnoSound);
+    return packOptional<CompactString>(handle(), kBarlineLayout, BarlineBit::segnoSound);
 }
 
 void Barline::setSegnoSound(std::optional<CompactString> value)
 {
-    m_attributes.set(BarlineAttr::segnoSound, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::segnoSound, std::move(value));
 }
 
 OptRef<CompactString> Barline::codaSound() const noexcept
 {
-    return m_attributes.get<CompactString>(BarlineAttr::codaSound);
+    return packOptional<CompactString>(handle(), kBarlineLayout, BarlineBit::codaSound);
 }
 
 void Barline::setCodaSound(std::optional<CompactString> value)
 {
-    m_attributes.set(BarlineAttr::codaSound, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::codaSound, std::move(value));
 }
 
 OptRef<Divisions> Barline::divisions() const noexcept
 {
-    return m_attributes.get<Divisions>(BarlineAttr::divisions);
+    return packOptional<Divisions>(handle(), kBarlineLayout, BarlineBit::divisions);
 }
 
 void Barline::setDivisions(std::optional<Divisions> value)
 {
-    m_attributes.set(BarlineAttr::divisions, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::divisions, std::move(value));
 }
 
 OptRef<Token> Barline::id() const noexcept
 {
-    return m_attributes.get<Token>(BarlineAttr::id);
+    return packOptional<Token>(handle(), kBarlineLayout, BarlineBit::id);
 }
 
 void Barline::setID(std::optional<Token> value)
 {
-    m_attributes.set(BarlineAttr::id, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::id, std::move(value));
 }
 
 OptRef<BarStyleColor> Barline::barStyle() const noexcept
 {
-    return OptRef<BarStyleColor>::of(m_barStyle);
+    return packOptional<BarStyleColor>(handle(), kBarlineLayout, BarlineBit::barStyle);
 }
 
 void Barline::setBarStyle(std::optional<BarStyleColor> value)
 {
-    m_barStyle = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::barStyle, std::move(value));
 }
 
 const EditorialGroup &Barline::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kBarlineLayout, BarlineBit::editorial);
 }
 
 void Barline::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kBarlineLayout, BarlineBit::editorial, std::move(value));
 }
 
 OptRef<WavyLine> Barline::wavyLine() const noexcept
 {
-    return OptRef<WavyLine>::of(m_wavyLine);
+    return packOptional<WavyLine>(handle(), kBarlineLayout, BarlineBit::wavyLine);
 }
 
 void Barline::setWavyLine(std::optional<WavyLine> value)
 {
-    m_wavyLine = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::wavyLine, std::move(value));
 }
 
 OptRef<Segno> Barline::segno() const noexcept
 {
-    return OptRef<Segno>::of(m_segno);
+    return packOptional<Segno>(handle(), kBarlineLayout, BarlineBit::segno);
 }
 
 void Barline::setSegno(std::optional<Segno> value)
 {
-    m_segno = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::segno, std::move(value));
 }
 
 OptRef<Coda> Barline::coda() const noexcept
 {
-    return OptRef<Coda>::of(m_coda);
+    return packOptional<Coda>(handle(), kBarlineLayout, BarlineBit::coda);
 }
 
 void Barline::setCoda(std::optional<Coda> value)
 {
-    m_coda = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::coda, std::move(value));
 }
 
 std::span<const Fermata> Barline::fermata() const noexcept
 {
-    return m_fermata;
+    return packSpan<Fermata>(handle(), kBarlineLayout, BarlineBit::fermata);
 }
 
 Result<void> Barline::addFermata(Fermata value)
 {
-    if (m_fermata.size() >= 2)
+    if (fermata().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 fermata occurrences"};
     }
-    m_fermata.push_back(std::move(value));
+    packAdd<Fermata>(handle(), kBarlineLayout, BarlineBit::fermata, std::move(value));
     return {};
 }
 
 void Barline::clearFermata() noexcept
 {
-    m_fermata.clear();
+    packErase(handle(), kBarlineLayout, BarlineBit::fermata);
 }
 
 OptRef<Ending> Barline::ending() const noexcept
 {
-    return OptRef<Ending>::of(m_ending);
+    return packOptional<Ending>(handle(), kBarlineLayout, BarlineBit::ending);
 }
 
 void Barline::setEnding(std::optional<Ending> value)
 {
-    m_ending = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::ending, std::move(value));
 }
 
 OptRef<Repeat> Barline::repeat() const noexcept
 {
-    return OptRef<Repeat>::of(m_repeat);
+    return packOptional<Repeat>(handle(), kBarlineLayout, BarlineBit::repeat);
 }
 
 void Barline::setRepeat(std::optional<Repeat> value)
 {
-    m_repeat = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::repeat, std::move(value));
 }
 
 Barline parseBarline(Cursor &in, const ParseContext &context)

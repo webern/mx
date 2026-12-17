@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Opus.h"
 
 #include <optional>
@@ -19,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kWorkLayout;
+
 /// Works are optionally identified by number and title. The work type also may indicate a link to
 /// the opus document that composes multiple scores into a collection.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Work final
+class Work final : public Packed<kWorkLayout>
 {
   public:
     OptRef<CompactString> workNumber() const noexcept MX_LIFETIMEBOUND;
@@ -32,12 +34,6 @@ class Work final
     void setWorkTitle(std::optional<CompactString> value);
     OptRef<Opus> opus() const noexcept MX_LIFETIMEBOUND;
     void setOpus(std::optional<Opus> value);
-    bool operator==(const Work &other) const = default;
-
-  private:
-    std::optional<CompactString> m_workNumber;
-    std::optional<CompactString> m_workTitle;
-    BoxedOptional<Opus> m_opus;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OffsetBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        sound,
+        value,
+    };
+};
+
+constexpr PackField kOffsetFields[] = {
+    packValue<YesNo>(),
+    packRequiredValue<Divisions>(),
+};
+constinit const PackLayout kOffsetLayout = packLayout(kOffsetFields, packHint("Offset"));
+
 OptRef<YesNo> Offset::sound() const noexcept
 {
-    return OptRef<YesNo>::of(m_sound);
+    return packOptional<YesNo>(handle(), kOffsetLayout, OffsetBit::sound);
 }
 
 void Offset::setSound(std::optional<YesNo> value)
 {
-    m_sound = std::move(value);
+    packSetOptional(handle(), kOffsetLayout, OffsetBit::sound, std::move(value));
 }
 
 const Divisions &Offset::value() const noexcept
 {
-    return m_value;
+    return packRequired<Divisions>(handle(), kOffsetLayout, OffsetBit::value);
 }
 
 void Offset::setValue(Divisions value)
 {
-    m_value = std::move(value);
+    packSetRequired<Divisions>(handle(), kOffsetLayout, OffsetBit::value, std::move(value));
 }
 
 Offset parseOffset(Cursor &in, const ParseContext &context)

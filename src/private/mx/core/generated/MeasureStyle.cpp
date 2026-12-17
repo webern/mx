@@ -7,124 +7,115 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of MeasureStyle, numbered in schema order.
-enum class MeasureStyleAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureStyleBit
 {
-    number,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        id,
+        choice,
+    };
 };
 
-bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<MeasureStyleAttr>(bit))
-    {
-    case MeasureStyleAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case MeasureStyleAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case MeasureStyleAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case MeasureStyleAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case MeasureStyleAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case MeasureStyleAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case MeasureStyleAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kMeasureStyleFields[] = {
+    packValue<StaffNumber>(), packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),
+    packValue<FontWeight>(),  packValue<Color>(),      packValue<Token>(),     packRequiredValue<MeasureStyleChoice>(),
+};
+constinit const PackLayout kMeasureStyleLayout = packLayout(kMeasureStyleFields, packHint("MeasureStyle"));
 
 OptRef<StaffNumber> MeasureStyle::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(MeasureStyleAttr::number);
+    return packOptional<StaffNumber>(handle(), kMeasureStyleLayout, MeasureStyleBit::number);
 }
 
 void MeasureStyle::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(MeasureStyleAttr::number, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::number, std::move(value));
 }
 
 OptRef<FontFamily> MeasureStyle::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(MeasureStyleAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontFamily);
 }
 
 void MeasureStyle::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> MeasureStyle::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(MeasureStyleAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontStyle);
 }
 
 void MeasureStyle::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> MeasureStyle::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(MeasureStyleAttr::fontSize);
+    return packOptional<FontSize>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontSize);
 }
 
 void MeasureStyle::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> MeasureStyle::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(MeasureStyleAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontWeight);
 }
 
 void MeasureStyle::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> MeasureStyle::color() const noexcept
 {
-    return m_attributes.get<Color>(MeasureStyleAttr::color);
+    return packOptional<Color>(handle(), kMeasureStyleLayout, MeasureStyleBit::color);
 }
 
 void MeasureStyle::setColor(std::optional<Color> value)
 {
-    m_attributes.set(MeasureStyleAttr::color, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::color, std::move(value));
 }
 
 OptRef<Token> MeasureStyle::id() const noexcept
 {
-    return m_attributes.get<Token>(MeasureStyleAttr::id);
+    return packOptional<Token>(handle(), kMeasureStyleLayout, MeasureStyleBit::id);
 }
 
 void MeasureStyle::setID(std::optional<Token> value)
 {
-    m_attributes.set(MeasureStyleAttr::id, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::id, std::move(value));
 }
 
 const MeasureStyleChoice &MeasureStyle::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<MeasureStyleChoice>(handle(), kMeasureStyleLayout, MeasureStyleBit::choice);
 }
 
 void MeasureStyle::setChoice(MeasureStyleChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<MeasureStyleChoice>(handle(), kMeasureStyleLayout, MeasureStyleBit::choice, std::move(value));
 }
 
 MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)

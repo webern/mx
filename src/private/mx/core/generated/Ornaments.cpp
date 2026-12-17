@@ -7,35 +7,54 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OrnamentsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        group,
+    };
+};
+
+constexpr PackField kOrnamentsFields[] = {
+    packValue<Token>(),
+    packList<OrnamentsGroup>(),
+};
+constinit const PackLayout kOrnamentsLayout = packLayout(kOrnamentsFields, packHint("Ornaments"));
+
 OptRef<Token> Ornaments::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kOrnamentsLayout, OrnamentsBit::id);
 }
 
 void Ornaments::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kOrnamentsLayout, OrnamentsBit::id, std::move(value));
 }
 
 std::span<const OrnamentsGroup> Ornaments::group() const noexcept
 {
-    return m_group;
+    return packSpan<OrnamentsGroup>(handle(), kOrnamentsLayout, OrnamentsBit::group);
 }
 
 void Ornaments::addGroup(OrnamentsGroup value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<OrnamentsGroup>(handle(), kOrnamentsLayout, OrnamentsBit::group, std::move(value));
 }
 
 void Ornaments::setGroup(std::vector<OrnamentsGroup> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kOrnamentsLayout, OrnamentsBit::group, std::move(value));
 }
 
 Ornaments parseOrnaments(Cursor &in, const ParseContext &context)

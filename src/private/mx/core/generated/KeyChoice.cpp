@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-KeyChoice::KeyChoice()
-{
-    *this = KeyChoice::nonTraditionalKey(std::vector<NonTraditionalKeyGroup>{});
-}
+// In the order of KeyChoice::Kind.
+constexpr PackAlternative kKeyChoiceAlternatives[] = {
+    packAlternative<TraditionalKeyGroup>(),
+    packAlternative<std::vector<NonTraditionalKeyGroup>>(),
+};
+constinit const PackChoiceLayout kKeyChoiceLayout = packChoiceLayout(kKeyChoiceAlternatives, 1);
+
+KeyChoice::KeyChoice() = default;
 
 KeyChoice KeyChoice::traditionalKey(TraditionalKeyGroup value)
 {
-    return KeyChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return KeyChoice{Kind::traditionalKey, std::move(value)};
 }
 
 KeyChoice KeyChoice::nonTraditionalKey(std::vector<NonTraditionalKeyGroup> value)
 {
-    return KeyChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return KeyChoice{Kind::nonTraditionalKey, std::move(value)};
 }
 
 KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)

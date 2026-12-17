@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Level, numbered in schema order.
-enum class LevelAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LevelBit
 {
-    reference,
-    type,
-    parentheses,
-    bracket,
-    size,
+    enum : unsigned
+    {
+        packTagBit,
+        reference,
+        type,
+        parentheses,
+        bracket,
+        size,
+        value,
+    };
 };
 
-bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LevelAttr>(bit))
-    {
-    case LevelAttr::reference:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::type:
-        return attributeSlotOp<StartStopSingle>(op, to, from);
-    case LevelAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::bracket:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::size:
-        return attributeSlotOp<SymbolSize>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kLevelFields[] = {
+    packValue<YesNo>(), packValue<StartStopSingle>(), packValue<YesNo>(),
+    packValue<YesNo>(), packValue<SymbolSize>(),      packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kLevelLayout = packLayout(kLevelFields, packHint("Level"));
 
 OptRef<YesNo> Level::reference() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::reference);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::reference);
 }
 
 void Level::setReference(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::reference, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::reference, std::move(value));
 }
 
 OptRef<StartStopSingle> Level::type() const noexcept
 {
-    return m_attributes.get<StartStopSingle>(LevelAttr::type);
+    return packOptional<StartStopSingle>(handle(), kLevelLayout, LevelBit::type);
 }
 
 void Level::setType(std::optional<StartStopSingle> value)
 {
-    m_attributes.set(LevelAttr::type, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::type, std::move(value));
 }
 
 OptRef<YesNo> Level::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::parentheses);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::parentheses);
 }
 
 void Level::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::parentheses, std::move(value));
 }
 
 OptRef<YesNo> Level::bracket() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::bracket);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::bracket);
 }
 
 void Level::setBracket(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::bracket, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::bracket, std::move(value));
 }
 
 OptRef<SymbolSize> Level::size() const noexcept
 {
-    return m_attributes.get<SymbolSize>(LevelAttr::size);
+    return packOptional<SymbolSize>(handle(), kLevelLayout, LevelBit::size);
 }
 
 void Level::setSize(std::optional<SymbolSize> value)
 {
-    m_attributes.set(LevelAttr::size, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::size, std::move(value));
 }
 
 std::string_view Level::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kLevelLayout, LevelBit::value);
 }
 
 void Level::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kLevelLayout, LevelBit::value, std::move(value));
 }
 
 Level parseLevel(Cursor &in, const ParseContext &context)

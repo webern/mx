@@ -7,218 +7,194 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of EmptyLine, numbered in schema order.
-enum class EmptyLineAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyLineBit
 {
-    lineShape,
-    lineType,
-    lineLength,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        lineShape,
+        lineType,
+        lineLength,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+    };
 };
 
-bool attributeOpsEmptyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyLineAttr>(bit))
-    {
-    case EmptyLineAttr::lineShape:
-        return attributeSlotOp<LineShape>(op, to, from);
-    case EmptyLineAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case EmptyLineAttr::lineLength:
-        return attributeSlotOp<LineLength>(op, to, from);
-    case EmptyLineAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyLineAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyLineAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyLineAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyLineAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EmptyLineAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EmptyLineAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEmptyLineFields[] = {
+    packValue<LineShape>(),  packValue<LineType>(),   packValue<LineLength>(), packValue<Tenths>(),
+    packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),
+    packValue<Tenths>(),     packValue<FontFamily>(), packValue<FontStyle>(),  packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),      packValue<AboveBelow>(),
+};
+constinit const PackLayout kEmptyLineLayout = packLayout(kEmptyLineFields, packHint("EmptyLine"));
 
 OptRef<LineShape> EmptyLine::lineShape() const noexcept
 {
-    return m_attributes.get<LineShape>(EmptyLineAttr::lineShape);
+    return packOptional<LineShape>(handle(), kEmptyLineLayout, EmptyLineBit::lineShape);
 }
 
 void EmptyLine::setLineShape(std::optional<LineShape> value)
 {
-    m_attributes.set(EmptyLineAttr::lineShape, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::lineShape, std::move(value));
 }
 
 OptRef<LineType> EmptyLine::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(EmptyLineAttr::lineType);
+    return packOptional<LineType>(handle(), kEmptyLineLayout, EmptyLineBit::lineType);
 }
 
 void EmptyLine::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(EmptyLineAttr::lineType, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::lineType, std::move(value));
 }
 
 OptRef<LineLength> EmptyLine::lineLength() const noexcept
 {
-    return m_attributes.get<LineLength>(EmptyLineAttr::lineLength);
+    return packOptional<LineLength>(handle(), kEmptyLineLayout, EmptyLineBit::lineLength);
 }
 
 void EmptyLine::setLineLength(std::optional<LineLength> value)
 {
-    m_attributes.set(EmptyLineAttr::lineLength, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::lineLength, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::dashLength);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::dashLength);
 }
 
 void EmptyLine::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::spaceLength);
 }
 
 void EmptyLine::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::defaultX);
 }
 
 void EmptyLine::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::defaultY);
 }
 
 void EmptyLine::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::relativeX);
 }
 
 void EmptyLine::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> EmptyLine::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyLineAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEmptyLineLayout, EmptyLineBit::relativeY);
 }
 
 void EmptyLine::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyLineAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> EmptyLine::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyLineAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyLineLayout, EmptyLineBit::fontFamily);
 }
 
 void EmptyLine::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyLineAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyLine::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyLineAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyLineLayout, EmptyLineBit::fontStyle);
 }
 
 void EmptyLine::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyLineAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyLine::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyLineAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyLineLayout, EmptyLineBit::fontSize);
 }
 
 void EmptyLine::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyLineAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyLine::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyLineAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyLineLayout, EmptyLineBit::fontWeight);
 }
 
 void EmptyLine::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyLineAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> EmptyLine::color() const noexcept
 {
-    return m_attributes.get<Color>(EmptyLineAttr::color);
+    return packOptional<Color>(handle(), kEmptyLineLayout, EmptyLineBit::color);
 }
 
 void EmptyLine::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EmptyLineAttr::color, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> EmptyLine::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(EmptyLineAttr::placement);
+    return packOptional<AboveBelow>(handle(), kEmptyLineLayout, EmptyLineBit::placement);
 }
 
 void EmptyLine::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(EmptyLineAttr::placement, std::move(value));
+    packSetOptional(handle(), kEmptyLineLayout, EmptyLineBit::placement, std::move(value));
 }
 
 EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context)

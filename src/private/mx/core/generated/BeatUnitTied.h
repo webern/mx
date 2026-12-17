@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BeatUnitGroup.h"
 
 #include <optional>
@@ -18,21 +18,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBeatUnitTiedLayout;
+
 /// The beat-unit-tied type indicates a beat-unit within a metronome mark that is tied to the
 /// preceding beat-unit. This allows two or more tied notes to be associated with a per-minute value
 /// in a metronome mark, whereas the metronome-tied element is restricted to metric relationship
 /// marks.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class BeatUnitTied final
+class BeatUnitTied final : public Packed<kBeatUnitTiedLayout>
 {
   public:
     const BeatUnitGroup &beatUnit() const noexcept;
     void setBeatUnit(BeatUnitGroup value);
-    bool operator==(const BeatUnitTied &other) const = default;
-
-  private:
-    BeatUnitGroup m_beatUnit{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

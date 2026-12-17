@@ -7,196 +7,193 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Tuplet, numbered in schema order.
-enum class TupletAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletBit
 {
-    number,
-    bracket,
-    showNumber,
-    showType,
-    lineShape,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        bracket,
+        showNumber,
+        showType,
+        lineShape,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        id,
+        tupletActual,
+        tupletNormal,
+    };
 };
 
-bool attributeOpsTuplet(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TupletAttr>(bit))
-    {
-    case TupletAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case TupletAttr::bracket:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case TupletAttr::showNumber:
-        return attributeSlotOp<ShowTuplet>(op, to, from);
-    case TupletAttr::showType:
-        return attributeSlotOp<ShowTuplet>(op, to, from);
-    case TupletAttr::lineShape:
-        return attributeSlotOp<LineShape>(op, to, from);
-    case TupletAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TupletAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TupletAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TupletAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TupletAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case TupletAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTupletFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<NumberLevel>(),
+    packValue<YesNo>(),
+    packValue<ShowTuplet>(),
+    packValue<ShowTuplet>(),
+    packValue<LineShape>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<AboveBelow>(),
+    packValue<Token>(),
+    packValue<TupletPortion>(),
+    packValue<TupletPortion>(),
+};
+constinit const PackLayout kTupletLayout = packLayout(kTupletFields, packHint("Tuplet"));
 
 const StartStop &Tuplet::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kTupletLayout, TupletBit::type);
 }
 
 void Tuplet::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kTupletLayout, TupletBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Tuplet::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(TupletAttr::number);
+    return packOptional<NumberLevel>(handle(), kTupletLayout, TupletBit::number);
 }
 
 void Tuplet::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(TupletAttr::number, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::number, std::move(value));
 }
 
 OptRef<YesNo> Tuplet::bracket() const noexcept
 {
-    return m_attributes.get<YesNo>(TupletAttr::bracket);
+    return packOptional<YesNo>(handle(), kTupletLayout, TupletBit::bracket);
 }
 
 void Tuplet::setBracket(std::optional<YesNo> value)
 {
-    m_attributes.set(TupletAttr::bracket, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::bracket, std::move(value));
 }
 
 OptRef<ShowTuplet> Tuplet::showNumber() const noexcept
 {
-    return m_attributes.get<ShowTuplet>(TupletAttr::showNumber);
+    return packOptional<ShowTuplet>(handle(), kTupletLayout, TupletBit::showNumber);
 }
 
 void Tuplet::setShowNumber(std::optional<ShowTuplet> value)
 {
-    m_attributes.set(TupletAttr::showNumber, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::showNumber, std::move(value));
 }
 
 OptRef<ShowTuplet> Tuplet::showType() const noexcept
 {
-    return m_attributes.get<ShowTuplet>(TupletAttr::showType);
+    return packOptional<ShowTuplet>(handle(), kTupletLayout, TupletBit::showType);
 }
 
 void Tuplet::setShowType(std::optional<ShowTuplet> value)
 {
-    m_attributes.set(TupletAttr::showType, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::showType, std::move(value));
 }
 
 OptRef<LineShape> Tuplet::lineShape() const noexcept
 {
-    return m_attributes.get<LineShape>(TupletAttr::lineShape);
+    return packOptional<LineShape>(handle(), kTupletLayout, TupletBit::lineShape);
 }
 
 void Tuplet::setLineShape(std::optional<LineShape> value)
 {
-    m_attributes.set(TupletAttr::lineShape, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::lineShape, std::move(value));
 }
 
 OptRef<Tenths> Tuplet::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(TupletAttr::defaultX);
+    return packOptional<Tenths>(handle(), kTupletLayout, TupletBit::defaultX);
 }
 
 void Tuplet::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(TupletAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Tuplet::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(TupletAttr::defaultY);
+    return packOptional<Tenths>(handle(), kTupletLayout, TupletBit::defaultY);
 }
 
 void Tuplet::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(TupletAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Tuplet::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(TupletAttr::relativeX);
+    return packOptional<Tenths>(handle(), kTupletLayout, TupletBit::relativeX);
 }
 
 void Tuplet::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(TupletAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Tuplet::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(TupletAttr::relativeY);
+    return packOptional<Tenths>(handle(), kTupletLayout, TupletBit::relativeY);
 }
 
 void Tuplet::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(TupletAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> Tuplet::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(TupletAttr::placement);
+    return packOptional<AboveBelow>(handle(), kTupletLayout, TupletBit::placement);
 }
 
 void Tuplet::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(TupletAttr::placement, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::placement, std::move(value));
 }
 
 OptRef<Token> Tuplet::id() const noexcept
 {
-    return m_attributes.get<Token>(TupletAttr::id);
+    return packOptional<Token>(handle(), kTupletLayout, TupletBit::id);
 }
 
 void Tuplet::setID(std::optional<Token> value)
 {
-    m_attributes.set(TupletAttr::id, std::move(value));
+    packSetOptional(handle(), kTupletLayout, TupletBit::id, std::move(value));
 }
 
 OptRef<TupletPortion> Tuplet::tupletActual() const noexcept
 {
-    return OptRef<TupletPortion>::of(m_tupletActual);
+    return packOptional<TupletPortion>(handle(), kTupletLayout, TupletBit::tupletActual);
 }
 
 void Tuplet::setTupletActual(std::optional<TupletPortion> value)
 {
-    m_tupletActual = std::move(value);
+    packSetOptional(handle(), kTupletLayout, TupletBit::tupletActual, std::move(value));
 }
 
 OptRef<TupletPortion> Tuplet::tupletNormal() const noexcept
 {
-    return OptRef<TupletPortion>::of(m_tupletNormal);
+    return packOptional<TupletPortion>(handle(), kTupletLayout, TupletBit::tupletNormal);
 }
 
 void Tuplet::setTupletNormal(std::optional<TupletPortion> value)
 {
-    m_tupletNormal = std::move(value);
+    packSetOptional(handle(), kTupletLayout, TupletBit::tupletNormal, std::move(value));
 }
 
 Tuplet parseTuplet(Cursor &in, const ParseContext &context)

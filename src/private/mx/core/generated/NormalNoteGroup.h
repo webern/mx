@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
@@ -21,10 +21,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNormalNoteGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class NormalNoteGroup final
+class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
 {
   public:
     const FullNoteGroup &fullNote() const noexcept;
@@ -36,12 +38,6 @@ class NormalNoteGroup final
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);
     void clearTie() noexcept;
-    bool operator==(const NormalNoteGroup &other) const = default;
-
-  private:
-    FullNoteGroup m_fullNote{};
-    PositiveDivisions m_duration{};
-    std::vector<Tie> m_tie;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

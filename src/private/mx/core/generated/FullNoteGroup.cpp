@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FullNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        chord,
+        choice,
+    };
+};
+
+constexpr PackField kFullNoteGroupFields[] = {
+    packFlag(),
+    packRequiredValue<FullNoteGroupChoice>(),
+};
+constinit const PackLayout kFullNoteGroupLayout = packLayout(kFullNoteGroupFields, packHint("FullNoteGroup"));
+
 bool FullNoteGroup::chord() const noexcept
 {
-    return m_chord;
+    return packHas(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord);
 }
 
 void FullNoteGroup::setChord(bool value) noexcept
 {
-    m_chord = value;
+    packSetFlag(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord, value);
 }
 
 const FullNoteGroupChoice &FullNoteGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice);
 }
 
 void FullNoteGroup::setChoice(FullNoteGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice, std::move(value));
 }
 
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)

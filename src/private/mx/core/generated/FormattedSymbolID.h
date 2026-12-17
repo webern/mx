@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
@@ -21,7 +21,6 @@
 #include "mx/core/generated/TextDirection.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -32,12 +31,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FormattedSymbolIDAttr : std::uint32_t;
-bool attributeOpsFormattedSymbolID(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFormattedSymbolIDLayout;
 
 /// The formatted-symbol-id type represents a SMuFL musical symbol element with formatting and id
 /// attributes.
-class FormattedSymbolID final
+class FormattedSymbolID final : public Packed<kFormattedSymbolIDLayout>
 {
   public:
     OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
@@ -84,11 +82,6 @@ class FormattedSymbolID final
     void setID(std::optional<Token> value);
     const SmuflGlyphName &value() const noexcept;
     void setValue(SmuflGlyphName value);
-    bool operator==(const FormattedSymbolID &other) const = default;
-
-  private:
-    AttributeSet<FormattedSymbolIDAttr, &attributeOpsFormattedSymbolID> m_attributes;
-    SmuflGlyphName m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

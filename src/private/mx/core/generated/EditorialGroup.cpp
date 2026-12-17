@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EditorialGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        footnote,
+        level,
+    };
+};
+
+constexpr PackField kEditorialGroupFields[] = {
+    packValue<FormattedText>(),
+    packValue<Level>(),
+};
+constinit const PackLayout kEditorialGroupLayout = packLayout(kEditorialGroupFields, packHint("EditorialGroup"));
+
 OptRef<FormattedText> EditorialGroup::footnote() const noexcept
 {
-    return OptRef<FormattedText>::of(m_footnote);
+    return packOptional<FormattedText>(handle(), kEditorialGroupLayout, EditorialGroupBit::footnote);
 }
 
 void EditorialGroup::setFootnote(std::optional<FormattedText> value)
 {
-    m_footnote = std::move(value);
+    packSetOptional(handle(), kEditorialGroupLayout, EditorialGroupBit::footnote, std::move(value));
 }
 
 OptRef<Level> EditorialGroup::level() const noexcept
 {
-    return OptRef<Level>::of(m_level);
+    return packOptional<Level>(handle(), kEditorialGroupLayout, EditorialGroupBit::level);
 }
 
 void EditorialGroup::setLevel(std::optional<Level> value)
 {
-    m_level = std::move(value);
+    packSetOptional(handle(), kEditorialGroupLayout, EditorialGroupBit::level, std::move(value));
 }
 
 EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context)

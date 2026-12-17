@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/TwoNoteTurn.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,13 +28,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HorizontalTurnAttr : std::uint32_t;
-bool attributeOpsHorizontalTurn(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHorizontalTurnLayout;
 
 /// The horizontal-turn type represents turn elements that are horizontal rather than vertical. These
 /// are empty elements with print-style, placement, trill-sound, and slash attributes. If the slash
 /// attribute is yes, then a vertical line is used to slash the turn. It is no if not specified.
-class HorizontalTurn final
+class HorizontalTurn final : public Packed<kHorizontalTurnLayout>
 {
   public:
     OptRef<YesNo> slash() const noexcept MX_LIFETIMEBOUND;
@@ -74,10 +72,6 @@ class HorizontalTurn final
     void setSecondBeat(std::optional<Percent> value);
     OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
-    bool operator==(const HorizontalTurn &other) const = default;
-
-  private:
-    AttributeSet<HorizontalTurnAttr, &attributeOpsHorizontalTurn> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

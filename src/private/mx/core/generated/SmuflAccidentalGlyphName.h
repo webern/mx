@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -75,7 +76,6 @@ class SmuflAccidentalGlyphName final
 
 /// The members are an enumeration and a CompactString, so this can be moved
 /// as a CompactString can.
-template <> inline constexpr bool kAttributeRelocatable<SmuflAccidentalGlyphName> = true;
-static_assert(kAttributeInPlace<SmuflAccidentalGlyphName>);
+template <> inline constexpr bool kRelocatable<SmuflAccidentalGlyphName> = true;
 
 } // namespace mx::core

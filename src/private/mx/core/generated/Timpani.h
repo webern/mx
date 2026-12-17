@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
@@ -15,17 +16,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimpaniLayout;
+
 /// The timpani type represents the timpani pictogram. The smufl attribute is used to distinguish
 /// different SMuFL stylistic alternates.
-class Timpani final
+class Timpani final : public Packed<kTimpaniLayout>
 {
   public:
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
-    bool operator==(const Timpani &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

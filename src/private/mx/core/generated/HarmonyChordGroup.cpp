@@ -7,65 +7,92 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonyChordGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        kind,
+        inversion,
+        bass,
+        degree,
+    };
+};
+
+constexpr PackField kHarmonyChordGroupFields[] = {
+    packRequiredValue<HarmonyChordGroupChoice>(),
+    packRequiredValue<Kind>(),
+    packValue<Inversion>(),
+    packValue<Bass>(),
+    packList<Degree>(),
+};
+constinit const PackLayout kHarmonyChordGroupLayout =
+    packLayout(kHarmonyChordGroupFields, packHint("HarmonyChordGroup"));
+
 const HarmonyChordGroupChoice &HarmonyChordGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<HarmonyChordGroupChoice>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::choice);
 }
 
 void HarmonyChordGroup::setChoice(HarmonyChordGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<HarmonyChordGroupChoice>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::choice,
+                                             std::move(value));
 }
 
 const Kind &HarmonyChordGroup::kind() const noexcept
 {
-    return m_kind;
+    return packRequired<Kind>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::kind);
 }
 
 void HarmonyChordGroup::setKind(Kind value)
 {
-    m_kind = std::move(value);
+    packSetRequired<Kind>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::kind, std::move(value));
 }
 
 OptRef<Inversion> HarmonyChordGroup::inversion() const noexcept
 {
-    return OptRef<Inversion>::of(m_inversion);
+    return packOptional<Inversion>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::inversion);
 }
 
 void HarmonyChordGroup::setInversion(std::optional<Inversion> value)
 {
-    m_inversion = std::move(value);
+    packSetOptional(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::inversion, std::move(value));
 }
 
 OptRef<Bass> HarmonyChordGroup::bass() const noexcept
 {
-    return OptRef<Bass>::of(m_bass);
+    return packOptional<Bass>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::bass);
 }
 
 void HarmonyChordGroup::setBass(std::optional<Bass> value)
 {
-    m_bass = std::move(value);
+    packSetOptional(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::bass, std::move(value));
 }
 
 std::span<const Degree> HarmonyChordGroup::degree() const noexcept
 {
-    return m_degree;
+    return packSpan<Degree>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree);
 }
 
 void HarmonyChordGroup::addDegree(Degree value)
 {
-    m_degree.push_back(std::move(value));
+    packAdd<Degree>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree, std::move(value));
 }
 
 void HarmonyChordGroup::setDegree(std::vector<Degree> value)
 {
-    m_degree = std::move(value);
+    packSetList(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree, std::move(value));
 }
 
 HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context)

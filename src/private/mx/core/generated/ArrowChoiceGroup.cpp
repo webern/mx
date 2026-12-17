@@ -7,40 +7,62 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArrowChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        arrowDirection,
+        arrowStyle,
+        arrowhead,
+    };
+};
+
+constexpr PackField kArrowChoiceGroupFields[] = {
+    packRequiredValue<ArrowDirection>(),
+    packValue<ArrowStyle>(),
+    packFlag(),
+};
+constinit const PackLayout kArrowChoiceGroupLayout = packLayout(kArrowChoiceGroupFields, packHint("ArrowChoiceGroup"));
+
 const ArrowDirection &ArrowChoiceGroup::arrowDirection() const noexcept
 {
-    return m_arrowDirection;
+    return packRequired<ArrowDirection>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowDirection);
 }
 
 void ArrowChoiceGroup::setArrowDirection(ArrowDirection value)
 {
-    m_arrowDirection = std::move(value);
+    packSetRequired<ArrowDirection>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowDirection,
+                                    std::move(value));
 }
 
 OptRef<ArrowStyle> ArrowChoiceGroup::arrowStyle() const noexcept
 {
-    return OptRef<ArrowStyle>::of(m_arrowStyle);
+    return packOptional<ArrowStyle>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowStyle);
 }
 
 void ArrowChoiceGroup::setArrowStyle(std::optional<ArrowStyle> value)
 {
-    m_arrowStyle = std::move(value);
+    packSetOptional(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowStyle, std::move(value));
 }
 
 bool ArrowChoiceGroup::arrowhead() const noexcept
 {
-    return m_arrowhead;
+    return packHas(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead);
 }
 
 void ArrowChoiceGroup::setArrowhead(bool value) noexcept
 {
-    m_arrowhead = value;
+    packSetFlag(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead, value);
 }
 
 ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)

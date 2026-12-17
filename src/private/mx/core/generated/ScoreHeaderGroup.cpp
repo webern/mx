@@ -7,85 +7,109 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreHeaderGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        work,
+        movementNumber,
+        movementTitle,
+        identification,
+        defaults,
+        partList,
+        credit,
+    };
+};
+
+constexpr PackField kScoreHeaderGroupFields[] = {
+    packValue<Work>(),     packValue<CompactString>(),    packValue<CompactString>(), packValue<Identification>(),
+    packValue<Defaults>(), packRequiredValue<PartList>(), packList<Credit>(),
+};
+constinit const PackLayout kScoreHeaderGroupLayout = packLayout(kScoreHeaderGroupFields, packHint("ScoreHeaderGroup"));
+
 OptRef<Work> ScoreHeaderGroup::work() const noexcept
 {
-    return OptRef<Work>::of(m_work);
+    return packOptional<Work>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::work);
 }
 
 void ScoreHeaderGroup::setWork(std::optional<Work> value)
 {
-    m_work = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::work, std::move(value));
 }
 
 OptRef<CompactString> ScoreHeaderGroup::movementNumber() const noexcept
 {
-    return OptRef<CompactString>::of(m_movementNumber);
+    return packOptional<CompactString>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementNumber);
 }
 
 void ScoreHeaderGroup::setMovementNumber(std::optional<CompactString> value)
 {
-    m_movementNumber = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementNumber, std::move(value));
 }
 
 OptRef<CompactString> ScoreHeaderGroup::movementTitle() const noexcept
 {
-    return OptRef<CompactString>::of(m_movementTitle);
+    return packOptional<CompactString>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementTitle);
 }
 
 void ScoreHeaderGroup::setMovementTitle(std::optional<CompactString> value)
 {
-    m_movementTitle = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementTitle, std::move(value));
 }
 
 OptRef<Identification> ScoreHeaderGroup::identification() const noexcept
 {
-    return OptRef<Identification>::of(m_identification);
+    return packOptional<Identification>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::identification);
 }
 
 void ScoreHeaderGroup::setIdentification(std::optional<Identification> value)
 {
-    m_identification = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::identification, std::move(value));
 }
 
 OptRef<Defaults> ScoreHeaderGroup::defaults() const noexcept
 {
-    return OptRef<Defaults>::of(m_defaults);
+    return packOptional<Defaults>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::defaults);
 }
 
 void ScoreHeaderGroup::setDefaults(std::optional<Defaults> value)
 {
-    m_defaults = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::defaults, std::move(value));
 }
 
 std::span<const Credit> ScoreHeaderGroup::credit() const noexcept
 {
-    return m_credit;
+    return packSpan<Credit>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit);
 }
 
 void ScoreHeaderGroup::addCredit(Credit value)
 {
-    m_credit.push_back(std::move(value));
+    packAdd<Credit>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit, std::move(value));
 }
 
 void ScoreHeaderGroup::setCredit(std::vector<Credit> value)
 {
-    m_credit = std::move(value);
+    packSetList(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit, std::move(value));
 }
 
 const PartList &ScoreHeaderGroup::partList() const noexcept
 {
-    return m_partList;
+    return packRequired<PartList>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::partList);
 }
 
 void ScoreHeaderGroup::setPartList(PartList value)
 {
-    m_partList = std::move(value);
+    packSetRequired<PartList>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::partList, std::move(value));
 }
 
 ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)

@@ -2,15 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -21,14 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PerMinuteAttr : std::uint32_t;
-bool attributeOpsPerMinute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPerMinuteLayout;
 
 /// The per-minute type can be a number, or a text description including numbers. If a font is
 /// specified, it overrides the font specified for the overall metronome element. This allows
 /// separate specification of a music font for the beat-unit and a text font for the numeric value,
 /// in cases where a single metronome font is not used.
-class PerMinute final
+class PerMinute final : public Packed<kPerMinuteLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -42,11 +40,6 @@ class PerMinute final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const PerMinute &other) const = default;
-
-  private:
-    AttributeSet<PerMinuteAttr, &attributeOpsPerMinute> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

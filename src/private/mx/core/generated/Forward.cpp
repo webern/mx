@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ForwardBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        duration,
+        editorialVoice,
+        staff,
+    };
+};
+
+constexpr PackField kForwardFields[] = {
+    packRequiredValue<PositiveDivisions>(),
+    packRequiredValue<EditorialVoiceGroup>(),
+    packValue<PositiveInteger>(),
+};
+constinit const PackLayout kForwardLayout = packLayout(kForwardFields, packHint("Forward"));
+
 const PositiveDivisions &Forward::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kForwardLayout, ForwardBit::duration);
 }
 
 void Forward::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kForwardLayout, ForwardBit::duration, std::move(value));
 }
 
 const EditorialVoiceGroup &Forward::editorialVoice() const noexcept
 {
-    return m_editorialVoice;
+    return packRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice);
 }
 
 void Forward::setEditorialVoice(EditorialVoiceGroup value)
 {
-    m_editorialVoice = std::move(value);
+    packSetRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice, std::move(value));
 }
 
 OptRef<PositiveInteger> Forward::staff() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_staff);
+    return packOptional<PositiveInteger>(handle(), kForwardLayout, ForwardBit::staff);
 }
 
 void Forward::setStaff(std::optional<PositiveInteger> value)
 {
-    m_staff = std::move(value);
+    packSetOptional(handle(), kForwardLayout, ForwardBit::staff, std::move(value));
 }
 
 Forward parseForward(Cursor &in, const ParseContext &context)

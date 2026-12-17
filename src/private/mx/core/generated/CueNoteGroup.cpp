@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CueNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        cue,
+        fullNote,
+        duration,
+    };
+};
+
+constexpr PackField kCueNoteGroupFields[] = {
+    packRequiredValue<Empty>(),
+    packRequiredValue<FullNoteGroup>(),
+    packRequiredValue<PositiveDivisions>(),
+};
+constinit const PackLayout kCueNoteGroupLayout = packLayout(kCueNoteGroupFields, packHint("CueNoteGroup"));
+
 const Empty &CueNoteGroup::cue() const noexcept
 {
-    return m_cue;
+    return packRequired<Empty>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::cue);
 }
 
 void CueNoteGroup::setCue(Empty value)
 {
-    m_cue = std::move(value);
+    packSetRequired<Empty>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::cue, std::move(value));
 }
 
 const FullNoteGroup &CueNoteGroup::fullNote() const noexcept
 {
-    return m_fullNote;
+    return packRequired<FullNoteGroup>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::fullNote);
 }
 
 void CueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    m_fullNote = std::move(value);
+    packSetRequired<FullNoteGroup>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::fullNote, std::move(value));
 }
 
 const PositiveDivisions &CueNoteGroup::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::duration);
 }
 
 void CueNoteGroup::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::duration, std::move(value));
 }
 
 CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)

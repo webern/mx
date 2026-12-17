@@ -7,20 +7,37 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+    };
+};
+
+constexpr PackField kInstrumentFields[] = {
+    packRequiredValue<Token>(),
+};
+constinit const PackLayout kInstrumentLayout = packLayout(kInstrumentFields, packHint("Instrument"));
+
 const Token &Instrument::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kInstrumentLayout, InstrumentBit::id);
 }
 
 void Instrument::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kInstrumentLayout, InstrumentBit::id, std::move(value));
 }
 
 Instrument parseInstrument(Cursor &in, const ParseContext &context)

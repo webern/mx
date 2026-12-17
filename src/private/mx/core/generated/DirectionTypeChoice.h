@@ -2,8 +2,9 @@
 
 #pragma once
 
-#include "mx/core/Box.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/AccordionRegistration.h"
 #include "mx/core/generated/Bracket.h"
 #include "mx/core/generated/Coda.h"
@@ -26,10 +27,9 @@
 #include "mx/core/generated/StringMute.h"
 #include "mx/core/generated/Wedge.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -39,16 +39,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kDirectionTypeChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-///
-/// Each single alternative is stored in a Box, on the heap. The
-/// alternatives differ a lot in size and the choice is used often, so
-/// storing them inline would make every instance as large as the largest
-/// alternative.
-class DirectionTypeChoice final
+class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout>
 {
   public:
     enum class Kind
@@ -107,301 +104,267 @@ class DirectionTypeChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isRehearsal() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::rehearsal;
     }
 
-    /// Precondition: isRehearsal().
+    /// The default value of its type when the choice has another alternative.
     std::span<const FormattedTextID> asRehearsal() const noexcept
     {
-        assert(isRehearsal());
-        return std::get_if<0>(&m_value)->items();
+        return packGetRequiredList<FormattedTextID>(0);
     }
 
     bool isSegno() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::segno;
     }
 
-    /// Precondition: isSegno().
+    /// The default value of its type when the choice has another alternative.
     std::span<const Segno> asSegno() const noexcept
     {
-        assert(isSegno());
-        return std::get_if<1>(&m_value)->items();
+        return packGetRequiredList<Segno>(1);
     }
 
     bool isCoda() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::coda;
     }
 
-    /// Precondition: isCoda().
+    /// The default value of its type when the choice has another alternative.
     std::span<const Coda> asCoda() const noexcept
     {
-        assert(isCoda());
-        return std::get_if<2>(&m_value)->items();
+        return packGetRequiredList<Coda>(2);
     }
 
     bool isChoice() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::choice;
     }
 
-    /// Precondition: isChoice().
+    /// The default value of its type when the choice has another alternative.
     std::span<const DirectionTypeChoiceChoice> asChoice() const noexcept
     {
-        assert(isChoice());
-        return std::get_if<3>(&m_value)->items();
+        return packGetRequiredList<DirectionTypeChoiceChoice>(3);
     }
 
     bool isWedge() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::wedge;
     }
 
-    /// Precondition: isWedge().
+    /// The default value of its type when the choice has another alternative.
     const Wedge &asWedge() const noexcept
     {
-        assert(isWedge());
-        return unbox(*std::get_if<4>(&m_value));
+        return packGet<Wedge>(4);
     }
 
     bool isDynamics() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::dynamics;
     }
 
-    /// Precondition: isDynamics().
+    /// The default value of its type when the choice has another alternative.
     std::span<const Dynamics> asDynamics() const noexcept
     {
-        assert(isDynamics());
-        return std::get_if<5>(&m_value)->items();
+        return packGetRequiredList<Dynamics>(5);
     }
 
     bool isDashes() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::dashes;
     }
 
-    /// Precondition: isDashes().
+    /// The default value of its type when the choice has another alternative.
     const Dashes &asDashes() const noexcept
     {
-        assert(isDashes());
-        return unbox(*std::get_if<6>(&m_value));
+        return packGet<Dashes>(6);
     }
 
     bool isBracket() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::bracket;
     }
 
-    /// Precondition: isBracket().
+    /// The default value of its type when the choice has another alternative.
     const Bracket &asBracket() const noexcept
     {
-        assert(isBracket());
-        return unbox(*std::get_if<7>(&m_value));
+        return packGet<Bracket>(7);
     }
 
     bool isPedal() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::pedal;
     }
 
-    /// Precondition: isPedal().
+    /// The default value of its type when the choice has another alternative.
     const Pedal &asPedal() const noexcept
     {
-        assert(isPedal());
-        return unbox(*std::get_if<8>(&m_value));
+        return packGet<Pedal>(8);
     }
 
     bool isMetronome() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::metronome;
     }
 
-    /// Precondition: isMetronome().
+    /// The default value of its type when the choice has another alternative.
     const Metronome &asMetronome() const noexcept
     {
-        assert(isMetronome());
-        return unbox(*std::get_if<9>(&m_value));
+        return packGet<Metronome>(9);
     }
 
     bool isOctaveShift() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::octaveShift;
     }
 
-    /// Precondition: isOctaveShift().
+    /// The default value of its type when the choice has another alternative.
     const OctaveShift &asOctaveShift() const noexcept
     {
-        assert(isOctaveShift());
-        return unbox(*std::get_if<10>(&m_value));
+        return packGet<OctaveShift>(10);
     }
 
     bool isHarpPedals() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::harpPedals;
     }
 
-    /// Precondition: isHarpPedals().
+    /// The default value of its type when the choice has another alternative.
     const HarpPedals &asHarpPedals() const noexcept
     {
-        assert(isHarpPedals());
-        return unbox(*std::get_if<11>(&m_value));
+        return packGet<HarpPedals>(11);
     }
 
     bool isDamp() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::damp;
     }
 
-    /// Precondition: isDamp().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPrintStyleAlignID &asDamp() const noexcept
     {
-        assert(isDamp());
-        return unbox(*std::get_if<12>(&m_value));
+        return packGet<EmptyPrintStyleAlignID>(12);
     }
 
     bool isDampAll() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::dampAll;
     }
 
-    /// Precondition: isDampAll().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPrintStyleAlignID &asDampAll() const noexcept
     {
-        assert(isDampAll());
-        return unbox(*std::get_if<13>(&m_value));
+        return packGet<EmptyPrintStyleAlignID>(13);
     }
 
     bool isEyeglasses() const noexcept
     {
-        return m_value.index() == 14;
+        return kind() == Kind::eyeglasses;
     }
 
-    /// Precondition: isEyeglasses().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPrintStyleAlignID &asEyeglasses() const noexcept
     {
-        assert(isEyeglasses());
-        return unbox(*std::get_if<14>(&m_value));
+        return packGet<EmptyPrintStyleAlignID>(14);
     }
 
     bool isStringMute() const noexcept
     {
-        return m_value.index() == 15;
+        return kind() == Kind::stringMute;
     }
 
-    /// Precondition: isStringMute().
+    /// The default value of its type when the choice has another alternative.
     const StringMute &asStringMute() const noexcept
     {
-        assert(isStringMute());
-        return unbox(*std::get_if<15>(&m_value));
+        return packGet<StringMute>(15);
     }
 
     bool isScordatura() const noexcept
     {
-        return m_value.index() == 16;
+        return kind() == Kind::scordatura;
     }
 
-    /// Precondition: isScordatura().
+    /// The default value of its type when the choice has another alternative.
     const Scordatura &asScordatura() const noexcept
     {
-        assert(isScordatura());
-        return unbox(*std::get_if<16>(&m_value));
+        return packGet<Scordatura>(16);
     }
 
     bool isImage() const noexcept
     {
-        return m_value.index() == 17;
+        return kind() == Kind::image;
     }
 
-    /// Precondition: isImage().
+    /// The default value of its type when the choice has another alternative.
     const Image &asImage() const noexcept
     {
-        assert(isImage());
-        return unbox(*std::get_if<17>(&m_value));
+        return packGet<Image>(17);
     }
 
     bool isPrincipalVoice() const noexcept
     {
-        return m_value.index() == 18;
+        return kind() == Kind::principalVoice;
     }
 
-    /// Precondition: isPrincipalVoice().
+    /// The default value of its type when the choice has another alternative.
     const PrincipalVoice &asPrincipalVoice() const noexcept
     {
-        assert(isPrincipalVoice());
-        return unbox(*std::get_if<18>(&m_value));
+        return packGet<PrincipalVoice>(18);
     }
 
     bool isPercussion() const noexcept
     {
-        return m_value.index() == 19;
+        return kind() == Kind::percussion;
     }
 
-    /// Precondition: isPercussion().
+    /// The default value of its type when the choice has another alternative.
     std::span<const Percussion> asPercussion() const noexcept
     {
-        assert(isPercussion());
-        return std::get_if<19>(&m_value)->items();
+        return packGetRequiredList<Percussion>(19);
     }
 
     bool isAccordionRegistration() const noexcept
     {
-        return m_value.index() == 20;
+        return kind() == Kind::accordionRegistration;
     }
 
-    /// Precondition: isAccordionRegistration().
+    /// The default value of its type when the choice has another alternative.
     const AccordionRegistration &asAccordionRegistration() const noexcept
     {
-        assert(isAccordionRegistration());
-        return unbox(*std::get_if<20>(&m_value));
+        return packGet<AccordionRegistration>(20);
     }
 
     bool isStaffDivide() const noexcept
     {
-        return m_value.index() == 21;
+        return kind() == Kind::staffDivide;
     }
 
-    /// Precondition: isStaffDivide().
+    /// The default value of its type when the choice has another alternative.
     const StaffDivide &asStaffDivide() const noexcept
     {
-        assert(isStaffDivide());
-        return unbox(*std::get_if<21>(&m_value));
+        return packGet<StaffDivide>(21);
     }
 
     bool isOtherDirection() const noexcept
     {
-        return m_value.index() == 22;
+        return kind() == Kind::otherDirection;
     }
 
-    /// Precondition: isOtherDirection().
+    /// The default value of its type when the choice has another alternative.
     const OtherDirection &asOtherDirection() const noexcept
     {
-        assert(isOtherDirection());
-        return unbox(*std::get_if<22>(&m_value));
+        return packGet<OtherDirection>(22);
     }
-
-    bool operator==(const DirectionTypeChoice &other) const = default;
 
   private:
-    using Storage =
-        std::variant<OneOrMore<FormattedTextID>, OneOrMore<Segno>, OneOrMore<Coda>,
-                     OneOrMore<DirectionTypeChoiceChoice>, Box<Wedge>, OneOrMore<Dynamics>, Box<Dashes>, Box<Bracket>,
-                     Box<Pedal>, Box<Metronome>, Box<OctaveShift>, Box<HarpPedals>, Box<EmptyPrintStyleAlignID>,
-                     Box<EmptyPrintStyleAlignID>, Box<EmptyPrintStyleAlignID>, Box<StringMute>, Box<Scordatura>,
-                     Box<Image>, Box<PrincipalVoice>, OneOrMore<Percussion>, Box<AccordionRegistration>,
-                     Box<StaffDivide>, Box<OtherDirection>>;
-
-    explicit DirectionTypeChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    DirectionTypeChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

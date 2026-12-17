@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/YesNo.h"
 
 #include <optional>
@@ -15,19 +16,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDoubleLayout;
+
 /// The double type indicates that the music is doubled one octave from what is currently written. If
 /// the above attribute is set to yes, the doubling is one octave above what is written, as for mixed
 /// flute / piccolo parts in band literature. Otherwise the doubling is one octave below what is
 /// written, as for mixed cello / bass parts in orchestral literature.
-class Double final
+class Double final : public Packed<kDoubleLayout>
 {
   public:
     OptRef<YesNo> above() const noexcept MX_LIFETIMEBOUND;
     void setAbove(std::optional<YesNo> value);
-    bool operator==(const Double &other) const = default;
-
-  private:
-    std::optional<YesNo> m_above;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

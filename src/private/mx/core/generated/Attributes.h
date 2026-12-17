@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AttributesChoice.h"
 #include "mx/core/generated/Clef.h"
 #include "mx/core/generated/Directive.h"
@@ -28,12 +28,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kAttributesLayout;
+
 /// The attributes element contains musical information that typically changes on measure boundaries.
 /// This includes key and time signatures, clefs, transpositions, and staving. When attributes are
 /// changed mid-measure, it affects the music in score order, not in MusicXML document order.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Attributes final
+class Attributes final : public Packed<kAttributesLayout>
 {
   public:
     const EditorialGroup &editorial() const noexcept;
@@ -66,21 +68,6 @@ class Attributes final
     std::span<const MeasureStyle> measureStyle() const noexcept;
     void addMeasureStyle(MeasureStyle value);
     void setMeasureStyle(std::vector<MeasureStyle> value);
-    bool operator==(const Attributes &other) const = default;
-
-  private:
-    EditorialGroup m_editorial{};
-    std::optional<PositiveDivisions> m_divisions;
-    std::vector<Key> m_key;
-    std::vector<Time> m_time;
-    std::optional<NonNegativeInteger> m_staves;
-    BoxedOptional<PartSymbol> m_partSymbol;
-    std::optional<NonNegativeInteger> m_instruments;
-    std::vector<Clef> m_clef;
-    std::vector<StaffDetails> m_staffDetails;
-    AttributesChoice m_choice{};
-    std::vector<Directive> m_directive;
-    std::vector<MeasureStyle> m_measureStyle;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

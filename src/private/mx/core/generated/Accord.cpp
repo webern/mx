@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AccordBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        string,
+        tuning,
+    };
+};
+
+constexpr PackField kAccordFields[] = {
+    packValue<StringNumber>(),
+    packRequiredValue<TuningGroup>(),
+};
+constinit const PackLayout kAccordLayout = packLayout(kAccordFields, packHint("Accord"));
+
 OptRef<StringNumber> Accord::string() const noexcept
 {
-    return OptRef<StringNumber>::of(m_string);
+    return packOptional<StringNumber>(handle(), kAccordLayout, AccordBit::string);
 }
 
 void Accord::setString(std::optional<StringNumber> value)
 {
-    m_string = std::move(value);
+    packSetOptional(handle(), kAccordLayout, AccordBit::string, std::move(value));
 }
 
 const TuningGroup &Accord::tuning() const noexcept
 {
-    return m_tuning;
+    return packRequired<TuningGroup>(handle(), kAccordLayout, AccordBit::tuning);
 }
 
 void Accord::setTuning(TuningGroup value)
 {
-    m_tuning = std::move(value);
+    packSetRequired<TuningGroup>(handle(), kAccordLayout, AccordBit::tuning, std::move(value));
 }
 
 Accord parseAccord(Cursor &in, const ParseContext &context)

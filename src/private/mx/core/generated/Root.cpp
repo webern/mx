@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RootBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        rootStep,
+        rootAlter,
+    };
+};
+
+constexpr PackField kRootFields[] = {
+    packRequiredValue<RootStep>(),
+    packValue<HarmonyAlter>(),
+};
+constinit const PackLayout kRootLayout = packLayout(kRootFields, packHint("Root"));
+
 const RootStep &Root::rootStep() const noexcept
 {
-    return m_rootStep;
+    return packRequired<RootStep>(handle(), kRootLayout, RootBit::rootStep);
 }
 
 void Root::setRootStep(RootStep value)
 {
-    m_rootStep = std::move(value);
+    packSetRequired<RootStep>(handle(), kRootLayout, RootBit::rootStep, std::move(value));
 }
 
 OptRef<HarmonyAlter> Root::rootAlter() const noexcept
 {
-    return OptRef<HarmonyAlter>::of(m_rootAlter);
+    return packOptional<HarmonyAlter>(handle(), kRootLayout, RootBit::rootAlter);
 }
 
 void Root::setRootAlter(std::optional<HarmonyAlter> value)
 {
-    m_rootAlter = std::move(value);
+    packSetOptional(handle(), kRootLayout, RootBit::rootAlter, std::move(value));
 }
 
 Root parseRoot(Cursor &in, const ParseContext &context)

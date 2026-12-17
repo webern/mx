@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -11,7 +11,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -22,11 +21,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TupletNumberAttr : std::uint32_t;
-bool attributeOpsTupletNumber(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTupletNumberLayout;
 
 /// The tuplet-number type indicates the number of notes for this portion of the tuplet.
-class TupletNumber final
+class TupletNumber final : public Packed<kTupletNumberLayout>
 {
   public:
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -41,11 +39,6 @@ class TupletNumber final
     void setColor(std::optional<Color> value);
     const NonNegativeInteger &value() const noexcept;
     void setValue(NonNegativeInteger value);
-    bool operator==(const TupletNumber &other) const = default;
-
-  private:
-    AttributeSet<TupletNumberAttr, &attributeOpsTupletNumber> m_attributes;
-    NonNegativeInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

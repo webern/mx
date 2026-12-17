@@ -7,75 +7,73 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of EmptyFont, numbered in schema order.
-enum class EmptyFontAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyFontBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+    };
 };
 
-bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyFontAttr>(bit))
-    {
-    case EmptyFontAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyFontAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyFontAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyFontAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kEmptyFontFields[] = {
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+};
+constinit const PackLayout kEmptyFontLayout = packLayout(kEmptyFontFields, packHint("EmptyFont"));
 
 OptRef<FontFamily> EmptyFont::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyFontAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyFontLayout, EmptyFontBit::fontFamily);
 }
 
 void EmptyFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyFontAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyFont::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyFontAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyFontLayout, EmptyFontBit::fontStyle);
 }
 
 void EmptyFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyFontAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyFont::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyFontAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyFontLayout, EmptyFontBit::fontSize);
 }
 
 void EmptyFont::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyFontAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyFont::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyFontAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyFontLayout, EmptyFontBit::fontWeight);
 }
 
 void EmptyFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyFontAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontWeight, std::move(value));
 }
 
 EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context)

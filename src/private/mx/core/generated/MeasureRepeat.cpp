@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureRepeatBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        slashes,
+        value,
+    };
+};
+
+constexpr PackField kMeasureRepeatFields[] = {
+    packRequiredValue<StartStop>(),
+    packValue<PositiveInteger>(),
+    packRequiredValue<PositiveIntegerOrEmpty>(),
+};
+constinit const PackLayout kMeasureRepeatLayout = packLayout(kMeasureRepeatFields, packHint("MeasureRepeat"));
+
 const StartStop &MeasureRepeat::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::type);
 }
 
 void MeasureRepeat::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::type, std::move(value));
 }
 
 OptRef<PositiveInteger> MeasureRepeat::slashes() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_slashes);
+    return packOptional<PositiveInteger>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::slashes);
 }
 
 void MeasureRepeat::setSlashes(std::optional<PositiveInteger> value)
 {
-    m_slashes = std::move(value);
+    packSetOptional(handle(), kMeasureRepeatLayout, MeasureRepeatBit::slashes, std::move(value));
 }
 
 const PositiveIntegerOrEmpty &MeasureRepeat::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveIntegerOrEmpty>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::value);
 }
 
 void MeasureRepeat::setValue(PositiveIntegerOrEmpty value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveIntegerOrEmpty>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::value, std::move(value));
 }
 
 MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)

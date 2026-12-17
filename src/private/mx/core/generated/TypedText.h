@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,8 +16,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTypedTextLayout;
+
 /// The typed-text type represents a text element with a type attribute.
-class TypedText final
+class TypedText final : public Packed<kTypedTextLayout>
 {
   public:
     OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
@@ -24,11 +27,6 @@ class TypedText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const TypedText &other) const = default;
-
-  private:
-    std::optional<CompactString> m_type;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

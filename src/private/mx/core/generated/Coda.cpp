@@ -7,192 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Coda, numbered in schema order.
-enum class CodaAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CodaBit
 {
-    smufl,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsCoda(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<CodaAttr>(bit))
-    {
-    case CodaAttr::smufl:
-        return attributeSlotOp<SmuflCodaGlyphName>(op, to, from);
-    case CodaAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CodaAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CodaAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CodaAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case CodaAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case CodaAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case CodaAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case CodaAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case CodaAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case CodaAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case CodaAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case CodaAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kCodaFields[] = {
+    packValue<SmuflCodaGlyphName>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+};
+constinit const PackLayout kCodaLayout = packLayout(kCodaFields, packHint("Coda"));
 
 OptRef<SmuflCodaGlyphName> Coda::smufl() const noexcept
 {
-    return m_attributes.get<SmuflCodaGlyphName>(CodaAttr::smufl);
+    return packOptional<SmuflCodaGlyphName>(handle(), kCodaLayout, CodaBit::smufl);
 }
 
 void Coda::setSmufl(std::optional<SmuflCodaGlyphName> value)
 {
-    m_attributes.set(CodaAttr::smufl, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::smufl, std::move(value));
 }
 
 OptRef<Tenths> Coda::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(CodaAttr::defaultX);
+    return packOptional<Tenths>(handle(), kCodaLayout, CodaBit::defaultX);
 }
 
 void Coda::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(CodaAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Coda::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(CodaAttr::defaultY);
+    return packOptional<Tenths>(handle(), kCodaLayout, CodaBit::defaultY);
 }
 
 void Coda::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(CodaAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Coda::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(CodaAttr::relativeX);
+    return packOptional<Tenths>(handle(), kCodaLayout, CodaBit::relativeX);
 }
 
 void Coda::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(CodaAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Coda::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(CodaAttr::relativeY);
+    return packOptional<Tenths>(handle(), kCodaLayout, CodaBit::relativeY);
 }
 
 void Coda::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(CodaAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Coda::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(CodaAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kCodaLayout, CodaBit::fontFamily);
 }
 
 void Coda::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(CodaAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Coda::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(CodaAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kCodaLayout, CodaBit::fontStyle);
 }
 
 void Coda::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(CodaAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Coda::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(CodaAttr::fontSize);
+    return packOptional<FontSize>(handle(), kCodaLayout, CodaBit::fontSize);
 }
 
 void Coda::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(CodaAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Coda::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(CodaAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kCodaLayout, CodaBit::fontWeight);
 }
 
 void Coda::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(CodaAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Coda::color() const noexcept
 {
-    return m_attributes.get<Color>(CodaAttr::color);
+    return packOptional<Color>(handle(), kCodaLayout, CodaBit::color);
 }
 
 void Coda::setColor(std::optional<Color> value)
 {
-    m_attributes.set(CodaAttr::color, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Coda::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(CodaAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kCodaLayout, CodaBit::halign);
 }
 
 void Coda::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(CodaAttr::halign, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::halign, std::move(value));
 }
 
 OptRef<Valign> Coda::valign() const noexcept
 {
-    return m_attributes.get<Valign>(CodaAttr::valign);
+    return packOptional<Valign>(handle(), kCodaLayout, CodaBit::valign);
 }
 
 void Coda::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(CodaAttr::valign, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::valign, std::move(value));
 }
 
 OptRef<Token> Coda::id() const noexcept
 {
-    return m_attributes.get<Token>(CodaAttr::id);
+    return packOptional<Token>(handle(), kCodaLayout, CodaBit::id);
 }
 
 void Coda::setID(std::optional<Token> value)
 {
-    m_attributes.set(CodaAttr::id, std::move(value));
+    packSetOptional(handle(), kCodaLayout, CodaBit::id, std::move(value));
 }
 
 Coda parseCoda(Cursor &in, const ParseContext &context)

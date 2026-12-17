@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MIDIDeviceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        port,
+        id,
+        value,
+    };
+};
+
+constexpr PackField kMIDIDeviceFields[] = {
+    packValue<MIDI16>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kMIDIDeviceLayout = packLayout(kMIDIDeviceFields, packHint("MIDIDevice"));
+
 OptRef<MIDI16> MIDIDevice::port() const noexcept
 {
-    return OptRef<MIDI16>::of(m_port);
+    return packOptional<MIDI16>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::port);
 }
 
 void MIDIDevice::setPort(std::optional<MIDI16> value)
 {
-    m_port = std::move(value);
+    packSetOptional(handle(), kMIDIDeviceLayout, MIDIDeviceBit::port, std::move(value));
 }
 
 OptRef<Token> MIDIDevice::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::id);
 }
 
 void MIDIDevice::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kMIDIDeviceLayout, MIDIDeviceBit::id, std::move(value));
 }
 
 std::string_view MIDIDevice::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::value);
 }
 
 void MIDIDevice::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::value, std::move(value));
 }
 
 MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)

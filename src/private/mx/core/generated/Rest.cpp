@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RestBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        measure,
+        displayStepOctave,
+    };
+};
+
+constexpr PackField kRestFields[] = {
+    packValue<YesNo>(),
+    packValue<DisplayStepOctaveGroup>(),
+};
+constinit const PackLayout kRestLayout = packLayout(kRestFields, packHint("Rest"));
+
 OptRef<YesNo> Rest::measure() const noexcept
 {
-    return OptRef<YesNo>::of(m_measure);
+    return packOptional<YesNo>(handle(), kRestLayout, RestBit::measure);
 }
 
 void Rest::setMeasure(std::optional<YesNo> value)
 {
-    m_measure = std::move(value);
+    packSetOptional(handle(), kRestLayout, RestBit::measure, std::move(value));
 }
 
 OptRef<DisplayStepOctaveGroup> Rest::displayStepOctave() const noexcept
 {
-    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
+    return packOptional<DisplayStepOctaveGroup>(handle(), kRestLayout, RestBit::displayStepOctave);
 }
 
 void Rest::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
 {
-    m_displayStepOctave = std::move(value);
+    packSetOptional(handle(), kRestLayout, RestBit::displayStepOctave, std::move(value));
 }
 
 Rest parseRest(Cursor &in, const ParseContext &context)

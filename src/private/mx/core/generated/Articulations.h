@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ArticulationsChoice.h"
 
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kArticulationsLayout;
+
 /// Articulations and accents are grouped together here.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Articulations final
+class Articulations final : public Packed<kArticulationsLayout>
 {
   public:
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -31,11 +33,6 @@ class Articulations final
     std::span<const ArticulationsChoice> choice() const noexcept;
     void addChoice(ArticulationsChoice value);
     void setChoice(std::vector<ArticulationsChoice> value);
-    bool operator==(const Articulations &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    std::vector<ArticulationsChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

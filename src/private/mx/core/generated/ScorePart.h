@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Identification.h"
 #include "mx/core/generated/NameDisplay.h"
@@ -27,6 +27,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScorePartLayout;
+
 /// The score-part type collects part-wide information for each part in a score. Often, each MusicXML
 /// part corresponds to a track in a Standard MIDI Format 1 file. In this case, the midi-device
 /// element is used to make a MIDI device or port assignment for the given track or specific MIDI
@@ -34,7 +36,7 @@ class ParseContext;
 /// elements are used when there are multiple instruments per track.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class ScorePart final
+class ScorePart final : public Packed<kScorePartLayout>
 {
   public:
     const Token &id() const noexcept;
@@ -64,20 +66,6 @@ class ScorePart final
     std::span<const ScorePartMIDIGroup> midiGroup() const noexcept;
     void addMIDIGroup(ScorePartMIDIGroup value);
     void setMIDIGroup(std::vector<ScorePartMIDIGroup> value);
-    bool operator==(const ScorePart &other) const = default;
-
-  private:
-    Token m_id{};
-    BoxedOptional<Identification> m_identification;
-    std::vector<PartLink> m_partLink;
-    PartName m_partName{};
-    BoxedOptional<NameDisplay> m_partNameDisplay;
-    BoxedOptional<PartName> m_partAbbreviation;
-    BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
-    std::vector<CompactString> m_group;
-    std::vector<ScoreInstrument> m_scoreInstrument;
-    std::vector<Player> m_player;
-    std::vector<ScorePartMIDIGroup> m_midiGroup;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

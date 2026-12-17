@@ -13,24 +13,29 @@
 namespace mx::core
 {
 
-HarmonicChoice2::HarmonicChoice2()
-{
-    *this = HarmonicChoice2::basePitch(Empty{});
-}
+// In the order of HarmonicChoice2::Kind.
+constexpr PackAlternative kHarmonicChoice2Alternatives[] = {
+    packAlternative<Empty>(),
+    packAlternative<Empty>(),
+    packAlternative<Empty>(),
+};
+constinit const PackChoiceLayout kHarmonicChoice2Layout = packChoiceLayout(kHarmonicChoice2Alternatives, 0);
+
+HarmonicChoice2::HarmonicChoice2() = default;
 
 HarmonicChoice2 HarmonicChoice2::basePitch(Empty value)
 {
-    return HarmonicChoice2{Storage{std::in_place_index<0>, std::move(value)}};
+    return HarmonicChoice2{Kind::basePitch, std::move(value)};
 }
 
 HarmonicChoice2 HarmonicChoice2::touchingPitch(Empty value)
 {
-    return HarmonicChoice2{Storage{std::in_place_index<1>, std::move(value)}};
+    return HarmonicChoice2{Kind::touchingPitch, std::move(value)};
 }
 
 HarmonicChoice2 HarmonicChoice2::soundingPitch(Empty value)
 {
-    return HarmonicChoice2{Storage{std::in_place_index<2>, std::move(value)}};
+    return HarmonicChoice2{Kind::soundingPitch, std::move(value)};
 }
 
 HarmonicChoice2 parseHarmonicChoice2(Cursor &in, const ParseContext &context)

@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BackwardForward.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/Winged.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,15 +19,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class RepeatAttr : std::uint32_t;
-bool attributeOpsRepeat(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kRepeatLayout;
 
 /// The repeat type represents repeat marks. The start of the repeat has a forward direction while
 /// the end of the repeat has a backward direction. The times and after-jump attributes are only used
 /// with backward repeats that are not part of an ending. The times attribute indicates the number of
 /// times the repeated section is played. The after-jump attribute indicates if the repeats are
 /// played after a jump due to a da capo or dal segno.
-class Repeat final
+class Repeat final : public Packed<kRepeatLayout>
 {
   public:
     const BackwardForward &direction() const noexcept;
@@ -39,11 +37,6 @@ class Repeat final
     void setAfterJump(std::optional<YesNo> value);
     OptRef<Winged> winged() const noexcept MX_LIFETIMEBOUND;
     void setWinged(std::optional<Winged> value);
-    bool operator==(const Repeat &other) const = default;
-
-  private:
-    AttributeSet<RepeatAttr, &attributeOpsRepeat> m_attributes;
-    BackwardForward m_direction{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

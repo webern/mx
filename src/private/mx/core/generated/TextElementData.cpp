@@ -7,189 +7,181 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of TextElementData, numbered in schema order.
-enum class TextElementDataAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TextElementDataBit
 {
-    xmlLang,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    underline,
-    overline,
-    lineThrough,
-    rotation,
-    letterSpacing,
-    dir,
+    enum : unsigned
+    {
+        packTagBit,
+        xmlLang,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        underline,
+        overline,
+        lineThrough,
+        rotation,
+        letterSpacing,
+        dir,
+        value,
+    };
 };
 
-bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TextElementDataAttr>(bit))
-    {
-    case TextElementDataAttr::xmlLang:
-        return attributeSlotOp<Language>(op, to, from);
-    case TextElementDataAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TextElementDataAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TextElementDataAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TextElementDataAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TextElementDataAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case TextElementDataAttr::underline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case TextElementDataAttr::overline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case TextElementDataAttr::lineThrough:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case TextElementDataAttr::rotation:
-        return attributeSlotOp<RotationDegrees>(op, to, from);
-    case TextElementDataAttr::letterSpacing:
-        return attributeSlotOp<NumberOrNormal>(op, to, from);
-    case TextElementDataAttr::dir:
-        return attributeSlotOp<TextDirection>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTextElementDataFields[] = {
+    packValue<Language>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<RotationDegrees>(),
+    packValue<NumberOrNormal>(),
+    packValue<TextDirection>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kTextElementDataLayout = packLayout(kTextElementDataFields, packHint("TextElementData"));
 
 OptRef<Language> TextElementData::xmlLang() const noexcept
 {
-    return m_attributes.get<Language>(TextElementDataAttr::xmlLang);
+    return packOptional<Language>(handle(), kTextElementDataLayout, TextElementDataBit::xmlLang);
 }
 
 void TextElementData::setXMLLang(std::optional<Language> value)
 {
-    m_attributes.set(TextElementDataAttr::xmlLang, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::xmlLang, std::move(value));
 }
 
 OptRef<FontFamily> TextElementData::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TextElementDataAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTextElementDataLayout, TextElementDataBit::fontFamily);
 }
 
 void TextElementData::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TextElementDataAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> TextElementData::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TextElementDataAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTextElementDataLayout, TextElementDataBit::fontStyle);
 }
 
 void TextElementData::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TextElementDataAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> TextElementData::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TextElementDataAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTextElementDataLayout, TextElementDataBit::fontSize);
 }
 
 void TextElementData::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TextElementDataAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> TextElementData::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TextElementDataAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTextElementDataLayout, TextElementDataBit::fontWeight);
 }
 
 void TextElementData::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TextElementDataAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> TextElementData::color() const noexcept
 {
-    return m_attributes.get<Color>(TextElementDataAttr::color);
+    return packOptional<Color>(handle(), kTextElementDataLayout, TextElementDataBit::color);
 }
 
 void TextElementData::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TextElementDataAttr::color, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::color, std::move(value));
 }
 
 OptRef<NumberOfLines> TextElementData::underline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(TextElementDataAttr::underline);
+    return packOptional<NumberOfLines>(handle(), kTextElementDataLayout, TextElementDataBit::underline);
 }
 
 void TextElementData::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(TextElementDataAttr::underline, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::underline, std::move(value));
 }
 
 OptRef<NumberOfLines> TextElementData::overline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(TextElementDataAttr::overline);
+    return packOptional<NumberOfLines>(handle(), kTextElementDataLayout, TextElementDataBit::overline);
 }
 
 void TextElementData::setOverline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(TextElementDataAttr::overline, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::overline, std::move(value));
 }
 
 OptRef<NumberOfLines> TextElementData::lineThrough() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(TextElementDataAttr::lineThrough);
+    return packOptional<NumberOfLines>(handle(), kTextElementDataLayout, TextElementDataBit::lineThrough);
 }
 
 void TextElementData::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(TextElementDataAttr::lineThrough, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::lineThrough, std::move(value));
 }
 
 OptRef<RotationDegrees> TextElementData::rotation() const noexcept
 {
-    return m_attributes.get<RotationDegrees>(TextElementDataAttr::rotation);
+    return packOptional<RotationDegrees>(handle(), kTextElementDataLayout, TextElementDataBit::rotation);
 }
 
 void TextElementData::setRotation(std::optional<RotationDegrees> value)
 {
-    m_attributes.set(TextElementDataAttr::rotation, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::rotation, std::move(value));
 }
 
 OptRef<NumberOrNormal> TextElementData::letterSpacing() const noexcept
 {
-    return m_attributes.get<NumberOrNormal>(TextElementDataAttr::letterSpacing);
+    return packOptional<NumberOrNormal>(handle(), kTextElementDataLayout, TextElementDataBit::letterSpacing);
 }
 
 void TextElementData::setLetterSpacing(std::optional<NumberOrNormal> value)
 {
-    m_attributes.set(TextElementDataAttr::letterSpacing, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::letterSpacing, std::move(value));
 }
 
 OptRef<TextDirection> TextElementData::dir() const noexcept
 {
-    return m_attributes.get<TextDirection>(TextElementDataAttr::dir);
+    return packOptional<TextDirection>(handle(), kTextElementDataLayout, TextElementDataBit::dir);
 }
 
 void TextElementData::setDir(std::optional<TextDirection> value)
 {
-    m_attributes.set(TextElementDataAttr::dir, std::move(value));
+    packSetOptional(handle(), kTextElementDataLayout, TextElementDataBit::dir, std::move(value));
 }
 
 std::string_view TextElementData::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kTextElementDataLayout, TextElementDataBit::value);
 }
 
 void TextElementData::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kTextElementDataLayout, TextElementDataBit::value, std::move(value));
 }
 
 TextElementData parseTextElementData(Cursor &in, const ParseContext &context)

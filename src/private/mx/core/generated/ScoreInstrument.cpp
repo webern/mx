@@ -7,50 +7,76 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreInstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        instrumentName,
+        instrumentAbbreviation,
+        virtualInstrumentData,
+    };
+};
+
+constexpr PackField kScoreInstrumentFields[] = {
+    packRequiredValue<Token>(),
+    packRequiredValue<CompactString>(),
+    packValue<CompactString>(),
+    packRequiredValue<VirtualInstrumentDataGroup>(),
+};
+constinit const PackLayout kScoreInstrumentLayout = packLayout(kScoreInstrumentFields, packHint("ScoreInstrument"));
+
 const Token &ScoreInstrument::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::id);
 }
 
 void ScoreInstrument::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::id, std::move(value));
 }
 
 std::string_view ScoreInstrument::instrumentName() const noexcept
 {
-    return m_instrumentName;
+    return packRequired<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentName);
 }
 
 void ScoreInstrument::setInstrumentName(CompactString value)
 {
-    m_instrumentName = std::move(value);
+    packSetRequired<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentName,
+                                   std::move(value));
 }
 
 OptRef<CompactString> ScoreInstrument::instrumentAbbreviation() const noexcept
 {
-    return OptRef<CompactString>::of(m_instrumentAbbreviation);
+    return packOptional<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentAbbreviation);
 }
 
 void ScoreInstrument::setInstrumentAbbreviation(std::optional<CompactString> value)
 {
-    m_instrumentAbbreviation = std::move(value);
+    packSetOptional(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentAbbreviation, std::move(value));
 }
 
 const VirtualInstrumentDataGroup &ScoreInstrument::virtualInstrumentData() const noexcept
 {
-    return m_virtualInstrumentData;
+    return packRequired<VirtualInstrumentDataGroup>(handle(), kScoreInstrumentLayout,
+                                                    ScoreInstrumentBit::virtualInstrumentData);
 }
 
 void ScoreInstrument::setVirtualInstrumentData(VirtualInstrumentDataGroup value)
 {
-    m_virtualInstrumentData = std::move(value);
+    packSetRequired<VirtualInstrumentDataGroup>(handle(), kScoreInstrumentLayout,
+                                                ScoreInstrumentBit::virtualInstrumentData, std::move(value));
 }
 
 ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)

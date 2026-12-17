@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/MetronomeChoiceGroup.h"
 #include "mx/core/generated/MetronomeChoiceGroup2.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kMetronomeChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class MetronomeChoice final
+class MetronomeChoice final : public PackedChoice<kMetronomeChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,43 +42,36 @@ class MetronomeChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const MetronomeChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<MetronomeChoiceGroup>(0);
     }
 
     bool isGroup2() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::group2;
     }
 
-    /// Precondition: isGroup2().
+    /// The default value of its type when the choice has another alternative.
     const MetronomeChoiceGroup2 &asGroup2() const noexcept
     {
-        assert(isGroup2());
-        return *std::get_if<1>(&m_value);
+        return packGet<MetronomeChoiceGroup2>(1);
     }
-
-    bool operator==(const MetronomeChoice &other) const = default;
 
   private:
-    using Storage = std::variant<MetronomeChoiceGroup, MetronomeChoiceGroup2>;
-
-    explicit MetronomeChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+    MetronomeChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the

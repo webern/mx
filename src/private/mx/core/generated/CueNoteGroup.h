@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
@@ -20,10 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kCueNoteGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class CueNoteGroup final
+class CueNoteGroup final : public Packed<kCueNoteGroupLayout>
 {
   public:
     const Empty &cue() const noexcept;
@@ -32,12 +34,6 @@ class CueNoteGroup final
     void setFullNote(FullNoteGroup value);
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
-    bool operator==(const CueNoteGroup &other) const = default;
-
-  private:
-    Empty m_cue{};
-    FullNoteGroup m_fullNote{};
-    PositiveDivisions m_duration{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

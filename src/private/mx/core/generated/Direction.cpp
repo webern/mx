@@ -7,140 +7,147 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Direction, numbered in schema order.
-enum class DirectionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DirectionBit
 {
-    placement,
-    directive,
-    system,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        placement,
+        directive,
+        system,
+        id,
+        offset,
+        editorialVoiceDirection,
+        staff,
+        sound,
+        listening,
+        directionType,
+    };
 };
 
-bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DirectionAttr>(bit))
-    {
-    case DirectionAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case DirectionAttr::directive:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case DirectionAttr::system:
-        return attributeSlotOp<SystemRelation>(op, to, from);
-    case DirectionAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kDirectionFields[] = {
+    packValue<AboveBelow>(),      packValue<YesNo>(),
+    packValue<SystemRelation>(),  packValue<Token>(),
+    packValue<Offset>(),          packRequiredValue<EditorialVoiceDirectionGroup>(),
+    packValue<PositiveInteger>(), packValue<Sound>(),
+    packValue<Listening>(),       packRequiredList<DirectionType>(),
+};
+constinit const PackLayout kDirectionLayout = packLayout(kDirectionFields, packHint("Direction"));
 
 OptRef<AboveBelow> Direction::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(DirectionAttr::placement);
+    return packOptional<AboveBelow>(handle(), kDirectionLayout, DirectionBit::placement);
 }
 
 void Direction::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(DirectionAttr::placement, std::move(value));
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::placement, std::move(value));
 }
 
 OptRef<YesNo> Direction::directive() const noexcept
 {
-    return m_attributes.get<YesNo>(DirectionAttr::directive);
+    return packOptional<YesNo>(handle(), kDirectionLayout, DirectionBit::directive);
 }
 
 void Direction::setDirective(std::optional<YesNo> value)
 {
-    m_attributes.set(DirectionAttr::directive, std::move(value));
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::directive, std::move(value));
 }
 
 OptRef<SystemRelation> Direction::system() const noexcept
 {
-    return m_attributes.get<SystemRelation>(DirectionAttr::system);
+    return packOptional<SystemRelation>(handle(), kDirectionLayout, DirectionBit::system);
 }
 
 void Direction::setSystem(std::optional<SystemRelation> value)
 {
-    m_attributes.set(DirectionAttr::system, std::move(value));
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::system, std::move(value));
 }
 
 OptRef<Token> Direction::id() const noexcept
 {
-    return m_attributes.get<Token>(DirectionAttr::id);
+    return packOptional<Token>(handle(), kDirectionLayout, DirectionBit::id);
 }
 
 void Direction::setID(std::optional<Token> value)
 {
-    m_attributes.set(DirectionAttr::id, std::move(value));
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::id, std::move(value));
 }
 
 std::span<const DirectionType> Direction::directionType() const noexcept
 {
-    return m_directionType.items();
+    return packRequiredSpan<DirectionType>(handle(), kDirectionLayout, DirectionBit::directionType);
 }
 
 void Direction::addDirectionType(DirectionType value)
 {
-    m_directionType.add(std::move(value));
+    packAdd<DirectionType>(handle(), kDirectionLayout, DirectionBit::directionType, std::move(value));
 }
 
 void Direction::setDirectionType(OneOrMore<DirectionType> value)
 {
-    m_directionType = std::move(value);
+    packSetRequiredList(handle(), kDirectionLayout, DirectionBit::directionType, std::move(value));
 }
 
 OptRef<Offset> Direction::offset() const noexcept
 {
-    return OptRef<Offset>::of(m_offset);
+    return packOptional<Offset>(handle(), kDirectionLayout, DirectionBit::offset);
 }
 
 void Direction::setOffset(std::optional<Offset> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::offset, std::move(value));
 }
 
 const EditorialVoiceDirectionGroup &Direction::editorialVoiceDirection() const noexcept
 {
-    return m_editorialVoiceDirection;
+    return packRequired<EditorialVoiceDirectionGroup>(handle(), kDirectionLayout,
+                                                      DirectionBit::editorialVoiceDirection);
 }
 
 void Direction::setEditorialVoiceDirection(EditorialVoiceDirectionGroup value)
 {
-    m_editorialVoiceDirection = std::move(value);
+    packSetRequired<EditorialVoiceDirectionGroup>(handle(), kDirectionLayout, DirectionBit::editorialVoiceDirection,
+                                                  std::move(value));
 }
 
 OptRef<PositiveInteger> Direction::staff() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_staff);
+    return packOptional<PositiveInteger>(handle(), kDirectionLayout, DirectionBit::staff);
 }
 
 void Direction::setStaff(std::optional<PositiveInteger> value)
 {
-    m_staff = std::move(value);
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::staff, std::move(value));
 }
 
 OptRef<Sound> Direction::sound() const noexcept
 {
-    return OptRef<Sound>::of(m_sound);
+    return packOptional<Sound>(handle(), kDirectionLayout, DirectionBit::sound);
 }
 
 void Direction::setSound(std::optional<Sound> value)
 {
-    m_sound = std::move(value);
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::sound, std::move(value));
 }
 
 OptRef<Listening> Direction::listening() const noexcept
 {
-    return OptRef<Listening>::of(m_listening);
+    return packOptional<Listening>(handle(), kDirectionLayout, DirectionBit::listening);
 }
 
 void Direction::setListening(std::optional<Listening> value)
 {
-    m_listening = std::move(value);
+    packSetOptional(handle(), kDirectionLayout, DirectionBit::listening, std::move(value));
 }
 
 Direction parseDirection(Cursor &in, const ParseContext &context)

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ClefSign.h"
 #include "mx/core/generated/StaffLinePosition.h"
 
@@ -19,10 +19,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kClefGroupLayout;
+
 /// Clefs are represented by a combination of sign, line, and clef-octave-change elements.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ClefGroup final
+class ClefGroup final : public Packed<kClefGroupLayout>
 {
   public:
     const ClefSign &sign() const noexcept;
@@ -31,12 +33,6 @@ class ClefGroup final
     void setLine(std::optional<StaffLinePosition> value);
     OptRef<int> clefOctaveChange() const noexcept MX_LIFETIMEBOUND;
     void setClefOctaveChange(std::optional<int> value);
-    bool operator==(const ClefGroup &other) const = default;
-
-  private:
-    ClefSign m_sign{};
-    std::optional<StaffLinePosition> m_line;
-    std::optional<int> m_clefOctaveChange;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Accord.h"
 
@@ -21,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScordaturaLayout;
+
 /// Scordatura string tunings are represented by a series of accord elements, similar to the
 /// staff-tuning elements. Strings are numbered from high to low.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Scordatura final
+class Scordatura final : public Packed<kScordaturaLayout>
 {
   public:
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -33,11 +35,6 @@ class Scordatura final
     std::span<const Accord> accord() const noexcept;
     void addAccord(Accord value);
     void setAccord(OneOrMore<Accord> value);
-    bool operator==(const Scordatura &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    OneOrMore<Accord> m_accord;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
@@ -21,6 +21,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScoreInstrumentLayout;
+
 /// The score-instrument type represents a single instrument within a score-part. As with the
 /// score-part type, each score-instrument has a required ID attribute, a name, and an optional
 /// abbreviation. A score-instrument type is also required if the score specifies MIDI 1.0 channels,
@@ -31,7 +33,7 @@ class ParseContext;
 /// the same part, such as Clarinet 1 and Clarinet 2 instruments within a Clarinets 1 and 2 part.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class ScoreInstrument final
+class ScoreInstrument final : public Packed<kScoreInstrumentLayout>
 {
   public:
     const Token &id() const noexcept;
@@ -43,13 +45,6 @@ class ScoreInstrument final
     void setInstrumentAbbreviation(std::optional<CompactString> value);
     const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);
-    bool operator==(const ScoreInstrument &other) const = default;
-
-  private:
-    Token m_id{};
-    CompactString m_instrumentName{};
-    std::optional<CompactString> m_instrumentAbbreviation;
-    VirtualInstrumentDataGroup m_virtualInstrumentData{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

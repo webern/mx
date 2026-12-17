@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PitchBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        step,
+        alter,
+        octave,
+    };
+};
+
+constexpr PackField kPitchFields[] = {
+    packRequiredValue<Step>(),
+    packValue<Semitones>(),
+    packRequiredValue<Octave>(),
+};
+constinit const PackLayout kPitchLayout = packLayout(kPitchFields, packHint("Pitch"));
+
 const Step &Pitch::step() const noexcept
 {
-    return m_step;
+    return packRequired<Step>(handle(), kPitchLayout, PitchBit::step);
 }
 
 void Pitch::setStep(Step value)
 {
-    m_step = std::move(value);
+    packSetRequired<Step>(handle(), kPitchLayout, PitchBit::step, std::move(value));
 }
 
 OptRef<Semitones> Pitch::alter() const noexcept
 {
-    return OptRef<Semitones>::of(m_alter);
+    return packOptional<Semitones>(handle(), kPitchLayout, PitchBit::alter);
 }
 
 void Pitch::setAlter(std::optional<Semitones> value)
 {
-    m_alter = std::move(value);
+    packSetOptional(handle(), kPitchLayout, PitchBit::alter, std::move(value));
 }
 
 const Octave &Pitch::octave() const noexcept
 {
-    return m_octave;
+    return packRequired<Octave>(handle(), kPitchLayout, PitchBit::octave);
 }
 
 void Pitch::setOctave(Octave value)
 {
-    m_octave = std::move(value);
+    packSetRequired<Octave>(handle(), kPitchLayout, PitchBit::octave, std::move(value));
 }
 
 Pitch parsePitch(Cursor &in, const ParseContext &context)

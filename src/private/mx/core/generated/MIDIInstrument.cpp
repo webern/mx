@@ -7,100 +7,127 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MIDIInstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        midiChannel,
+        midiName,
+        midiBank,
+        midiProgram,
+        midiUnpitched,
+        volume,
+        pan,
+        elevation,
+    };
+};
+
+constexpr PackField kMIDIInstrumentFields[] = {
+    packRequiredValue<Token>(), packValue<MIDI16>(),          packValue<CompactString>(),
+    packValue<MIDI16384>(),     packValue<MIDI128>(),         packValue<MIDI128>(),
+    packValue<Percent>(),       packValue<RotationDegrees>(), packValue<RotationDegrees>(),
+};
+constinit const PackLayout kMIDIInstrumentLayout = packLayout(kMIDIInstrumentFields, packHint("MIDIInstrument"));
+
 const Token &MIDIInstrument::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::id);
 }
 
 void MIDIInstrument::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::id, std::move(value));
 }
 
 OptRef<MIDI16> MIDIInstrument::midiChannel() const noexcept
 {
-    return OptRef<MIDI16>::of(m_midiChannel);
+    return packOptional<MIDI16>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiChannel);
 }
 
 void MIDIInstrument::setMIDIChannel(std::optional<MIDI16> value)
 {
-    m_midiChannel = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiChannel, std::move(value));
 }
 
 OptRef<CompactString> MIDIInstrument::midiName() const noexcept
 {
-    return OptRef<CompactString>::of(m_midiName);
+    return packOptional<CompactString>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiName);
 }
 
 void MIDIInstrument::setMIDIName(std::optional<CompactString> value)
 {
-    m_midiName = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiName, std::move(value));
 }
 
 OptRef<MIDI16384> MIDIInstrument::midiBank() const noexcept
 {
-    return OptRef<MIDI16384>::of(m_midiBank);
+    return packOptional<MIDI16384>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiBank);
 }
 
 void MIDIInstrument::setMIDIBank(std::optional<MIDI16384> value)
 {
-    m_midiBank = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiBank, std::move(value));
 }
 
 OptRef<MIDI128> MIDIInstrument::midiProgram() const noexcept
 {
-    return OptRef<MIDI128>::of(m_midiProgram);
+    return packOptional<MIDI128>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiProgram);
 }
 
 void MIDIInstrument::setMIDIProgram(std::optional<MIDI128> value)
 {
-    m_midiProgram = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiProgram, std::move(value));
 }
 
 OptRef<MIDI128> MIDIInstrument::midiUnpitched() const noexcept
 {
-    return OptRef<MIDI128>::of(m_midiUnpitched);
+    return packOptional<MIDI128>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiUnpitched);
 }
 
 void MIDIInstrument::setMIDIUnpitched(std::optional<MIDI128> value)
 {
-    m_midiUnpitched = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::midiUnpitched, std::move(value));
 }
 
 OptRef<Percent> MIDIInstrument::volume() const noexcept
 {
-    return OptRef<Percent>::of(m_volume);
+    return packOptional<Percent>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::volume);
 }
 
 void MIDIInstrument::setVolume(std::optional<Percent> value)
 {
-    m_volume = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::volume, std::move(value));
 }
 
 OptRef<RotationDegrees> MIDIInstrument::pan() const noexcept
 {
-    return OptRef<RotationDegrees>::of(m_pan);
+    return packOptional<RotationDegrees>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::pan);
 }
 
 void MIDIInstrument::setPan(std::optional<RotationDegrees> value)
 {
-    m_pan = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::pan, std::move(value));
 }
 
 OptRef<RotationDegrees> MIDIInstrument::elevation() const noexcept
 {
-    return OptRef<RotationDegrees>::of(m_elevation);
+    return packOptional<RotationDegrees>(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::elevation);
 }
 
 void MIDIInstrument::setElevation(std::optional<RotationDegrees> value)
 {
-    m_elevation = std::move(value);
+    packSetOptional(handle(), kMIDIInstrumentLayout, MIDIInstrumentBit::elevation, std::move(value));
 }
 
 MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)

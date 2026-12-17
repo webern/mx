@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GlassBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr PackField kGlassFields[] = {
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<GlassValue>(),
+};
+constinit const PackLayout kGlassLayout = packLayout(kGlassFields, packHint("Glass"));
+
 OptRef<SmuflPictogramGlyphName> Glass::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kGlassLayout, GlassBit::smufl);
 }
 
 void Glass::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kGlassLayout, GlassBit::smufl, std::move(value));
 }
 
 const GlassValue &Glass::value() const noexcept
 {
-    return m_value;
+    return packRequired<GlassValue>(handle(), kGlassLayout, GlassBit::value);
 }
 
 void Glass::setValue(GlassValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GlassValue>(handle(), kGlassLayout, GlassBit::value, std::move(value));
 }
 
 Glass parseGlass(Cursor &in, const ParseContext &context)

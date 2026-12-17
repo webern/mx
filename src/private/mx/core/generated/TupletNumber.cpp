@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of TupletNumber, numbered in schema order.
-enum class TupletNumberAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletNumberBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsTupletNumber(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TupletNumberAttr>(bit))
-    {
-    case TupletNumberAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TupletNumberAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TupletNumberAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TupletNumberAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TupletNumberAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kTupletNumberFields[] = {
+    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),
+    packValue<FontWeight>(), packValue<Color>(),     packRequiredValue<NonNegativeInteger>(),
+};
+constinit const PackLayout kTupletNumberLayout = packLayout(kTupletNumberFields, packHint("TupletNumber"));
 
 OptRef<FontFamily> TupletNumber::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TupletNumberAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTupletNumberLayout, TupletNumberBit::fontFamily);
 }
 
 void TupletNumber::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TupletNumberAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTupletNumberLayout, TupletNumberBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> TupletNumber::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TupletNumberAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTupletNumberLayout, TupletNumberBit::fontStyle);
 }
 
 void TupletNumber::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TupletNumberAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTupletNumberLayout, TupletNumberBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> TupletNumber::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TupletNumberAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTupletNumberLayout, TupletNumberBit::fontSize);
 }
 
 void TupletNumber::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TupletNumberAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTupletNumberLayout, TupletNumberBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> TupletNumber::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TupletNumberAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTupletNumberLayout, TupletNumberBit::fontWeight);
 }
 
 void TupletNumber::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TupletNumberAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTupletNumberLayout, TupletNumberBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> TupletNumber::color() const noexcept
 {
-    return m_attributes.get<Color>(TupletNumberAttr::color);
+    return packOptional<Color>(handle(), kTupletNumberLayout, TupletNumberBit::color);
 }
 
 void TupletNumber::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TupletNumberAttr::color, std::move(value));
+    packSetOptional(handle(), kTupletNumberLayout, TupletNumberBit::color, std::move(value));
 }
 
 const NonNegativeInteger &TupletNumber::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeInteger>(handle(), kTupletNumberLayout, TupletNumberBit::value);
 }
 
 void TupletNumber::setValue(NonNegativeInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kTupletNumberLayout, TupletNumberBit::value, std::move(value));
 }
 
 TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context)

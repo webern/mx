@@ -7,30 +7,49 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScalingBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        millimeters,
+        tenths,
+    };
+};
+
+constexpr PackField kScalingFields[] = {
+    packRequiredValue<Millimeters>(),
+    packRequiredValue<Tenths>(),
+};
+constinit const PackLayout kScalingLayout = packLayout(kScalingFields, packHint("Scaling"));
+
 const Millimeters &Scaling::millimeters() const noexcept
 {
-    return m_millimeters;
+    return packRequired<Millimeters>(handle(), kScalingLayout, ScalingBit::millimeters);
 }
 
 void Scaling::setMillimeters(Millimeters value)
 {
-    m_millimeters = std::move(value);
+    packSetRequired<Millimeters>(handle(), kScalingLayout, ScalingBit::millimeters, std::move(value));
 }
 
 const Tenths &Scaling::tenths() const noexcept
 {
-    return m_tenths;
+    return packRequired<Tenths>(handle(), kScalingLayout, ScalingBit::tenths);
 }
 
 void Scaling::setTenths(Tenths value)
 {
-    m_tenths = std::move(value);
+    packSetRequired<Tenths>(handle(), kScalingLayout, ScalingBit::tenths, std::move(value));
 }
 
 Scaling parseScaling(Cursor &in, const ParseContext &context)

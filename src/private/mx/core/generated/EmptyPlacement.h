@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,11 +22,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyPlacementAttr : std::uint32_t;
-bool attributeOpsEmptyPlacement(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyPlacementLayout;
 
 /// The empty-placement type represents an empty element with print-style and placement attributes.
-class EmptyPlacement
+class EmptyPlacement : public Packed<kEmptyPlacementLayout>
 {
   public:
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -50,10 +48,6 @@ class EmptyPlacement
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    bool operator==(const EmptyPlacement &other) const = default;
-
-  private:
-    AttributeSet<EmptyPlacementAttr, &attributeOpsEmptyPlacement> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -7,40 +7,61 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricLanguageBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        name,
+        xmlLang,
+    };
+};
+
+constexpr PackField kLyricLanguageFields[] = {
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+    packRequiredValue<Language>(),
+};
+constinit const PackLayout kLyricLanguageLayout = packLayout(kLyricLanguageFields, packHint("LyricLanguage"));
+
 OptRef<NameToken> LyricLanguage::number() const noexcept
 {
-    return OptRef<NameToken>::of(m_number);
+    return packOptional<NameToken>(handle(), kLyricLanguageLayout, LyricLanguageBit::number);
 }
 
 void LyricLanguage::setNumber(std::optional<NameToken> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kLyricLanguageLayout, LyricLanguageBit::number, std::move(value));
 }
 
 OptRef<CompactString> LyricLanguage::name() const noexcept
 {
-    return OptRef<CompactString>::of(m_name);
+    return packOptional<CompactString>(handle(), kLyricLanguageLayout, LyricLanguageBit::name);
 }
 
 void LyricLanguage::setName(std::optional<CompactString> value)
 {
-    m_name = std::move(value);
+    packSetOptional(handle(), kLyricLanguageLayout, LyricLanguageBit::name, std::move(value));
 }
 
 const Language &LyricLanguage::xmlLang() const noexcept
 {
-    return m_xmlLang;
+    return packRequired<Language>(handle(), kLyricLanguageLayout, LyricLanguageBit::xmlLang);
 }
 
 void LyricLanguage::setXMLLang(Language value)
 {
-    m_xmlLang = std::move(value);
+    packSetRequired<Language>(handle(), kLyricLanguageLayout, LyricLanguageBit::xmlLang, std::move(value));
 }
 
 LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)

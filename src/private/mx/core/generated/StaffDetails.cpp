@@ -7,130 +7,138 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of StaffDetails, numbered in schema order.
-enum class StaffDetailsAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffDetailsBit
 {
-    number,
-    showFrets,
-    printObject,
-    printSpacing,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        showFrets,
+        printObject,
+        printSpacing,
+        staffType,
+        group,
+        capo,
+        staffSize,
+        staffTuning,
+    };
 };
 
-bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StaffDetailsAttr>(bit))
-    {
-    case StaffDetailsAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case StaffDetailsAttr::showFrets:
-        return attributeSlotOp<ShowFrets>(op, to, from);
-    case StaffDetailsAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case StaffDetailsAttr::printSpacing:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kStaffDetailsFields[] = {
+    packValue<StaffNumber>(),
+    packValue<ShowFrets>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<StaffType>(),
+    packValue<StaffDetailsGroup>(),
+    packValue<NonNegativeInteger>(),
+    packValue<StaffSize>(),
+    packList<StaffTuning>(),
+};
+constinit const PackLayout kStaffDetailsLayout = packLayout(kStaffDetailsFields, packHint("StaffDetails"));
 
 OptRef<StaffNumber> StaffDetails::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(StaffDetailsAttr::number);
+    return packOptional<StaffNumber>(handle(), kStaffDetailsLayout, StaffDetailsBit::number);
 }
 
 void StaffDetails::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(StaffDetailsAttr::number, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::number, std::move(value));
 }
 
 OptRef<ShowFrets> StaffDetails::showFrets() const noexcept
 {
-    return m_attributes.get<ShowFrets>(StaffDetailsAttr::showFrets);
+    return packOptional<ShowFrets>(handle(), kStaffDetailsLayout, StaffDetailsBit::showFrets);
 }
 
 void StaffDetails::setShowFrets(std::optional<ShowFrets> value)
 {
-    m_attributes.set(StaffDetailsAttr::showFrets, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::showFrets, std::move(value));
 }
 
 OptRef<YesNo> StaffDetails::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(StaffDetailsAttr::printObject);
+    return packOptional<YesNo>(handle(), kStaffDetailsLayout, StaffDetailsBit::printObject);
 }
 
 void StaffDetails::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(StaffDetailsAttr::printObject, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::printObject, std::move(value));
 }
 
 OptRef<YesNo> StaffDetails::printSpacing() const noexcept
 {
-    return m_attributes.get<YesNo>(StaffDetailsAttr::printSpacing);
+    return packOptional<YesNo>(handle(), kStaffDetailsLayout, StaffDetailsBit::printSpacing);
 }
 
 void StaffDetails::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_attributes.set(StaffDetailsAttr::printSpacing, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::printSpacing, std::move(value));
 }
 
 OptRef<StaffType> StaffDetails::staffType() const noexcept
 {
-    return OptRef<StaffType>::of(m_staffType);
+    return packOptional<StaffType>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffType);
 }
 
 void StaffDetails::setStaffType(std::optional<StaffType> value)
 {
-    m_staffType = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::staffType, std::move(value));
 }
 
 OptRef<StaffDetailsGroup> StaffDetails::group() const noexcept
 {
-    return OptRef<StaffDetailsGroup>::of(m_group);
+    return packOptional<StaffDetailsGroup>(handle(), kStaffDetailsLayout, StaffDetailsBit::group);
 }
 
 void StaffDetails::setGroup(std::optional<StaffDetailsGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::group, std::move(value));
 }
 
 std::span<const StaffTuning> StaffDetails::staffTuning() const noexcept
 {
-    return m_staffTuning;
+    return packSpan<StaffTuning>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning);
 }
 
 void StaffDetails::addStaffTuning(StaffTuning value)
 {
-    m_staffTuning.push_back(std::move(value));
+    packAdd<StaffTuning>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning, std::move(value));
 }
 
 void StaffDetails::setStaffTuning(std::vector<StaffTuning> value)
 {
-    m_staffTuning = std::move(value);
+    packSetList(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning, std::move(value));
 }
 
 OptRef<NonNegativeInteger> StaffDetails::capo() const noexcept
 {
-    return OptRef<NonNegativeInteger>::of(m_capo);
+    return packOptional<NonNegativeInteger>(handle(), kStaffDetailsLayout, StaffDetailsBit::capo);
 }
 
 void StaffDetails::setCapo(std::optional<NonNegativeInteger> value)
 {
-    m_capo = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::capo, std::move(value));
 }
 
 OptRef<StaffSize> StaffDetails::staffSize() const noexcept
 {
-    return OptRef<StaffSize>::of(m_staffSize);
+    return packOptional<StaffSize>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffSize);
 }
 
 void StaffDetails::setStaffSize(std::optional<StaffSize> value)
 {
-    m_staffSize = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::staffSize, std::move(value));
 }
 
 StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)

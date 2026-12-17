@@ -7,40 +7,67 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EditorialVoiceDirectionGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        footnote,
+        level,
+        voice,
+    };
+};
+
+constexpr PackField kEditorialVoiceDirectionGroupFields[] = {
+    packValue<FormattedText>(),
+    packValue<Level>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kEditorialVoiceDirectionGroupLayout =
+    packLayout(kEditorialVoiceDirectionGroupFields, packHint("EditorialVoiceDirectionGroup"));
+
 OptRef<FormattedText> EditorialVoiceDirectionGroup::footnote() const noexcept
 {
-    return OptRef<FormattedText>::of(m_footnote);
+    return packOptional<FormattedText>(handle(), kEditorialVoiceDirectionGroupLayout,
+                                       EditorialVoiceDirectionGroupBit::footnote);
 }
 
 void EditorialVoiceDirectionGroup::setFootnote(std::optional<FormattedText> value)
 {
-    m_footnote = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::footnote,
+                    std::move(value));
 }
 
 OptRef<Level> EditorialVoiceDirectionGroup::level() const noexcept
 {
-    return OptRef<Level>::of(m_level);
+    return packOptional<Level>(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::level);
 }
 
 void EditorialVoiceDirectionGroup::setLevel(std::optional<Level> value)
 {
-    m_level = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::level,
+                    std::move(value));
 }
 
 OptRef<CompactString> EditorialVoiceDirectionGroup::voice() const noexcept
 {
-    return OptRef<CompactString>::of(m_voice);
+    return packOptional<CompactString>(handle(), kEditorialVoiceDirectionGroupLayout,
+                                       EditorialVoiceDirectionGroupBit::voice);
 }
 
 void EditorialVoiceDirectionGroup::setVoice(std::optional<CompactString> value)
 {
-    m_voice = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::voice,
+                    std::move(value));
 }
 
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context)

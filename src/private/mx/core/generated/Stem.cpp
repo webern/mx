@@ -7,98 +7,93 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of Stem, numbered in schema order.
-enum class StemAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StemBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StemAttr>(bit))
-    {
-    case StemAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kStemFields[] = {
+    packValue<Tenths>(), packValue<Tenths>(), packValue<Tenths>(),
+    packValue<Tenths>(), packValue<Color>(),  packRequiredValue<StemValue>(),
+};
+constinit const PackLayout kStemLayout = packLayout(kStemFields, packHint("Stem"));
 
 OptRef<Tenths> Stem::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::defaultX);
 }
 
 void Stem::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Stem::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::defaultY);
 }
 
 void Stem::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Stem::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::relativeX);
 }
 
 void Stem::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Stem::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::relativeY);
 }
 
 void Stem::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Stem::color() const noexcept
 {
-    return m_attributes.get<Color>(StemAttr::color);
+    return packOptional<Color>(handle(), kStemLayout, StemBit::color);
 }
 
 void Stem::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StemAttr::color, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::color, std::move(value));
 }
 
 const StemValue &Stem::value() const noexcept
 {
-    return m_value;
+    return packRequired<StemValue>(handle(), kStemLayout, StemBit::value);
 }
 
 void Stem::setValue(StemValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<StemValue>(handle(), kStemLayout, StemBit::value, std::move(value));
 }
 
 Stem parseStem(Cursor &in, const ParseContext &context)

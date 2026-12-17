@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 #include "mx/core/generated/WoodValue.h"
 
@@ -16,20 +17,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kWoodLayout;
+
 /// The wood type represents pictograms for wood percussion instruments. The smufl attribute is used
 /// to distinguish different SMuFL stylistic alternates.
-class Wood final
+class Wood final : public Packed<kWoodLayout>
 {
   public:
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const WoodValue &value() const noexcept;
     void setValue(WoodValue value);
-    bool operator==(const Wood &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    WoodValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

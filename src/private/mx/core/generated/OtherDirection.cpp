@@ -7,215 +7,195 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of OtherDirection, numbered in schema order.
-enum class OtherDirectionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherDirectionBit
 {
-    printObject,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    smufl,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        smufl,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsOtherDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<OtherDirectionAttr>(bit))
-    {
-    case OtherDirectionAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case OtherDirectionAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherDirectionAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherDirectionAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherDirectionAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherDirectionAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case OtherDirectionAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case OtherDirectionAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case OtherDirectionAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case OtherDirectionAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case OtherDirectionAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case OtherDirectionAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case OtherDirectionAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    case OtherDirectionAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kOtherDirectionFields[] = {
+    packValue<YesNo>(),          packValue<Tenths>(),          packValue<Tenths>(),
+    packValue<Tenths>(),         packValue<Tenths>(),          packValue<FontFamily>(),
+    packValue<FontStyle>(),      packValue<FontSize>(),        packValue<FontWeight>(),
+    packValue<Color>(),          packValue<LeftCenterRight>(), packValue<Valign>(),
+    packValue<SmuflGlyphName>(), packValue<Token>(),           packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kOtherDirectionLayout = packLayout(kOtherDirectionFields, packHint("OtherDirection"));
 
 OptRef<YesNo> OtherDirection::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(OtherDirectionAttr::printObject);
+    return packOptional<YesNo>(handle(), kOtherDirectionLayout, OtherDirectionBit::printObject);
 }
 
 void OtherDirection::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(OtherDirectionAttr::printObject, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::printObject, std::move(value));
 }
 
 OptRef<Tenths> OtherDirection::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherDirectionAttr::defaultX);
+    return packOptional<Tenths>(handle(), kOtherDirectionLayout, OtherDirectionBit::defaultX);
 }
 
 void OtherDirection::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherDirectionAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> OtherDirection::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherDirectionAttr::defaultY);
+    return packOptional<Tenths>(handle(), kOtherDirectionLayout, OtherDirectionBit::defaultY);
 }
 
 void OtherDirection::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherDirectionAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> OtherDirection::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherDirectionAttr::relativeX);
+    return packOptional<Tenths>(handle(), kOtherDirectionLayout, OtherDirectionBit::relativeX);
 }
 
 void OtherDirection::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherDirectionAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> OtherDirection::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherDirectionAttr::relativeY);
+    return packOptional<Tenths>(handle(), kOtherDirectionLayout, OtherDirectionBit::relativeY);
 }
 
 void OtherDirection::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherDirectionAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> OtherDirection::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(OtherDirectionAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kOtherDirectionLayout, OtherDirectionBit::fontFamily);
 }
 
 void OtherDirection::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(OtherDirectionAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> OtherDirection::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(OtherDirectionAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kOtherDirectionLayout, OtherDirectionBit::fontStyle);
 }
 
 void OtherDirection::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(OtherDirectionAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> OtherDirection::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(OtherDirectionAttr::fontSize);
+    return packOptional<FontSize>(handle(), kOtherDirectionLayout, OtherDirectionBit::fontSize);
 }
 
 void OtherDirection::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(OtherDirectionAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> OtherDirection::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(OtherDirectionAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kOtherDirectionLayout, OtherDirectionBit::fontWeight);
 }
 
 void OtherDirection::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(OtherDirectionAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> OtherDirection::color() const noexcept
 {
-    return m_attributes.get<Color>(OtherDirectionAttr::color);
+    return packOptional<Color>(handle(), kOtherDirectionLayout, OtherDirectionBit::color);
 }
 
 void OtherDirection::setColor(std::optional<Color> value)
 {
-    m_attributes.set(OtherDirectionAttr::color, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> OtherDirection::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(OtherDirectionAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kOtherDirectionLayout, OtherDirectionBit::halign);
 }
 
 void OtherDirection::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(OtherDirectionAttr::halign, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::halign, std::move(value));
 }
 
 OptRef<Valign> OtherDirection::valign() const noexcept
 {
-    return m_attributes.get<Valign>(OtherDirectionAttr::valign);
+    return packOptional<Valign>(handle(), kOtherDirectionLayout, OtherDirectionBit::valign);
 }
 
 void OtherDirection::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(OtherDirectionAttr::valign, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::valign, std::move(value));
 }
 
 OptRef<SmuflGlyphName> OtherDirection::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(OtherDirectionAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kOtherDirectionLayout, OtherDirectionBit::smufl);
 }
 
 void OtherDirection::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(OtherDirectionAttr::smufl, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::smufl, std::move(value));
 }
 
 OptRef<Token> OtherDirection::id() const noexcept
 {
-    return m_attributes.get<Token>(OtherDirectionAttr::id);
+    return packOptional<Token>(handle(), kOtherDirectionLayout, OtherDirectionBit::id);
 }
 
 void OtherDirection::setID(std::optional<Token> value)
 {
-    m_attributes.set(OtherDirectionAttr::id, std::move(value));
+    packSetOptional(handle(), kOtherDirectionLayout, OtherDirectionBit::id, std::move(value));
 }
 
 std::string_view OtherDirection::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherDirectionLayout, OtherDirectionBit::value);
 }
 
 void OtherDirection::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherDirectionLayout, OtherDirectionBit::value, std::move(value));
 }
 
 OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context)

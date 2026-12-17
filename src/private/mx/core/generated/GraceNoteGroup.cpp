@@ -7,30 +7,50 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        grace,
+        graceNoteChoice,
+    };
+};
+
+constexpr PackField kGraceNoteGroupFields[] = {
+    packRequiredValue<Grace>(),
+    packRequiredValue<GraceNoteChoice>(),
+};
+constinit const PackLayout kGraceNoteGroupLayout = packLayout(kGraceNoteGroupFields, packHint("GraceNoteGroup"));
+
 const Grace &GraceNoteGroup::grace() const noexcept
 {
-    return m_grace;
+    return packRequired<Grace>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::grace);
 }
 
 void GraceNoteGroup::setGrace(Grace value)
 {
-    m_grace = std::move(value);
+    packSetRequired<Grace>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::grace, std::move(value));
 }
 
 const GraceNoteChoice &GraceNoteGroup::graceNoteChoice() const noexcept
 {
-    return m_graceNoteChoice;
+    return packRequired<GraceNoteChoice>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::graceNoteChoice);
 }
 
 void GraceNoteGroup::setGraceNoteChoice(GraceNoteChoice value)
 {
-    m_graceNoteChoice = std::move(value);
+    packSetRequired<GraceNoteChoice>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::graceNoteChoice,
+                                     std::move(value));
 }
 
 GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)

@@ -7,30 +7,50 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct VirtualInstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        virtualLibrary,
+        virtualName,
+    };
+};
+
+constexpr PackField kVirtualInstrumentFields[] = {
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+};
+constinit const PackLayout kVirtualInstrumentLayout =
+    packLayout(kVirtualInstrumentFields, packHint("VirtualInstrument"));
+
 OptRef<CompactString> VirtualInstrument::virtualLibrary() const noexcept
 {
-    return OptRef<CompactString>::of(m_virtualLibrary);
+    return packOptional<CompactString>(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualLibrary);
 }
 
 void VirtualInstrument::setVirtualLibrary(std::optional<CompactString> value)
 {
-    m_virtualLibrary = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualLibrary, std::move(value));
 }
 
 OptRef<CompactString> VirtualInstrument::virtualName() const noexcept
 {
-    return OptRef<CompactString>::of(m_virtualName);
+    return packOptional<CompactString>(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualName);
 }
 
 void VirtualInstrument::setVirtualName(std::optional<CompactString> value)
 {
-    m_virtualName = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualName, std::move(value));
 }
 
 VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context)

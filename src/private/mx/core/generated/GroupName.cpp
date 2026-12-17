@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of GroupName, numbered in schema order.
-enum class GroupNameAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GroupNameBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    justify,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        justify,
+        value,
+    };
 };
 
-bool attributeOpsGroupName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<GroupNameAttr>(bit))
-    {
-    case GroupNameAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupNameAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupNameAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupNameAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case GroupNameAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case GroupNameAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case GroupNameAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case GroupNameAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case GroupNameAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case GroupNameAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kGroupNameFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packRequiredValue<CompactString>(),
+};
+constinit const PackLayout kGroupNameLayout = packLayout(kGroupNameFields, packHint("GroupName"));
 
 OptRef<Tenths> GroupName::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupNameAttr::defaultX);
+    return packOptional<Tenths>(handle(), kGroupNameLayout, GroupNameBit::defaultX);
 }
 
 void GroupName::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupNameAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> GroupName::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupNameAttr::defaultY);
+    return packOptional<Tenths>(handle(), kGroupNameLayout, GroupNameBit::defaultY);
 }
 
 void GroupName::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupNameAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> GroupName::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupNameAttr::relativeX);
+    return packOptional<Tenths>(handle(), kGroupNameLayout, GroupNameBit::relativeX);
 }
 
 void GroupName::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupNameAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> GroupName::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(GroupNameAttr::relativeY);
+    return packOptional<Tenths>(handle(), kGroupNameLayout, GroupNameBit::relativeY);
 }
 
 void GroupName::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(GroupNameAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> GroupName::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(GroupNameAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kGroupNameLayout, GroupNameBit::fontFamily);
 }
 
 void GroupName::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(GroupNameAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> GroupName::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(GroupNameAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kGroupNameLayout, GroupNameBit::fontStyle);
 }
 
 void GroupName::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(GroupNameAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> GroupName::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(GroupNameAttr::fontSize);
+    return packOptional<FontSize>(handle(), kGroupNameLayout, GroupNameBit::fontSize);
 }
 
 void GroupName::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(GroupNameAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> GroupName::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(GroupNameAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kGroupNameLayout, GroupNameBit::fontWeight);
 }
 
 void GroupName::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(GroupNameAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> GroupName::color() const noexcept
 {
-    return m_attributes.get<Color>(GroupNameAttr::color);
+    return packOptional<Color>(handle(), kGroupNameLayout, GroupNameBit::color);
 }
 
 void GroupName::setColor(std::optional<Color> value)
 {
-    m_attributes.set(GroupNameAttr::color, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> GroupName::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(GroupNameAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kGroupNameLayout, GroupNameBit::justify);
 }
 
 void GroupName::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(GroupNameAttr::justify, std::move(value));
+    packSetOptional(handle(), kGroupNameLayout, GroupNameBit::justify, std::move(value));
 }
 
 std::string_view GroupName::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kGroupNameLayout, GroupNameBit::value);
 }
 
 void GroupName::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kGroupNameLayout, GroupNameBit::value, std::move(value));
 }
 
 GroupName parseGroupName(Cursor &in, const ParseContext &context)

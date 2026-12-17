@@ -7,20 +7,38 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SystemMarginsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftRightMargins,
+    };
+};
+
+constexpr PackField kSystemMarginsFields[] = {
+    packRequiredValue<LeftRightMarginsGroup>(),
+};
+constinit const PackLayout kSystemMarginsLayout = packLayout(kSystemMarginsFields, packHint("SystemMargins"));
+
 const LeftRightMarginsGroup &SystemMargins::leftRightMargins() const noexcept
 {
-    return m_leftRightMargins;
+    return packRequired<LeftRightMarginsGroup>(handle(), kSystemMarginsLayout, SystemMarginsBit::leftRightMargins);
 }
 
 void SystemMargins::setLeftRightMargins(LeftRightMarginsGroup value)
 {
-    m_leftRightMargins = std::move(value);
+    packSetRequired<LeftRightMarginsGroup>(handle(), kSystemMarginsLayout, SystemMarginsBit::leftRightMargins,
+                                           std::move(value));
 }
 
 SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)

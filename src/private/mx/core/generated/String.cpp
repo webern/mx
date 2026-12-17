@@ -7,163 +7,157 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
 namespace mx::core
 {
 
-// The optional attributes of String, numbered in schema order.
-enum class StringAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StringBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsString(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StringAttr>(bit))
-    {
-    case StringAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case StringAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case StringAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case StringAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case StringAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case StringAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr PackField kStringFields[] = {
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<StringNumber>(),
+};
+constinit const PackLayout kStringLayout = packLayout(kStringFields, packHint("String"));
 
 OptRef<Tenths> String::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::defaultX);
 }
 
 void String::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> String::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::defaultY);
 }
 
 void String::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> String::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::relativeX);
 }
 
 void String::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> String::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::relativeY);
 }
 
 void String::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> String::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(StringAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kStringLayout, StringBit::fontFamily);
 }
 
 void String::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(StringAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> String::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(StringAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kStringLayout, StringBit::fontStyle);
 }
 
 void String::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(StringAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> String::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(StringAttr::fontSize);
+    return packOptional<FontSize>(handle(), kStringLayout, StringBit::fontSize);
 }
 
 void String::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(StringAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> String::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(StringAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kStringLayout, StringBit::fontWeight);
 }
 
 void String::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(StringAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> String::color() const noexcept
 {
-    return m_attributes.get<Color>(StringAttr::color);
+    return packOptional<Color>(handle(), kStringLayout, StringBit::color);
 }
 
 void String::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StringAttr::color, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> String::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(StringAttr::placement);
+    return packOptional<AboveBelow>(handle(), kStringLayout, StringBit::placement);
 }
 
 void String::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(StringAttr::placement, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::placement, std::move(value));
 }
 
 const StringNumber &String::value() const noexcept
 {
-    return m_value;
+    return packRequired<StringNumber>(handle(), kStringLayout, StringBit::value);
 }
 
 void String::setValue(StringNumber value)
 {
-    m_value = std::move(value);
+    packSetRequired<StringNumber>(handle(), kStringLayout, StringBit::value, std::move(value));
 }
 
 String parseString(Cursor &in, const ParseContext &context)

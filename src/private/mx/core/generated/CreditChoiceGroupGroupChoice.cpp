@@ -13,19 +13,24 @@
 namespace mx::core
 {
 
-CreditChoiceGroupGroupChoice::CreditChoiceGroupGroupChoice()
-{
-    *this = CreditChoiceGroupGroupChoice::creditWords(FormattedTextID{});
-}
+// In the order of CreditChoiceGroupGroupChoice::Kind.
+constexpr PackAlternative kCreditChoiceGroupGroupChoiceAlternatives[] = {
+    packAlternative<FormattedTextID>(),
+    packAlternative<FormattedSymbolID>(),
+};
+constinit const PackChoiceLayout kCreditChoiceGroupGroupChoiceLayout =
+    packChoiceLayout(kCreditChoiceGroupGroupChoiceAlternatives, 0);
+
+CreditChoiceGroupGroupChoice::CreditChoiceGroupGroupChoice() = default;
 
 CreditChoiceGroupGroupChoice CreditChoiceGroupGroupChoice::creditWords(FormattedTextID value)
 {
-    return CreditChoiceGroupGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return CreditChoiceGroupGroupChoice{Kind::creditWords, std::move(value)};
 }
 
 CreditChoiceGroupGroupChoice CreditChoiceGroupGroupChoice::creditSymbol(FormattedSymbolID value)
 {
-    return CreditChoiceGroupGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return CreditChoiceGroupGroupChoice{Kind::creditSymbol, std::move(value)};
 }
 
 CreditChoiceGroupGroupChoice parseCreditChoiceGroupGroupChoice(Cursor &in, const ParseContext &context)
