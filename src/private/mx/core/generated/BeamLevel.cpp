@@ -22,17 +22,17 @@ int clampedBeamLevel(int v)
     return v;
 }
 
-BeamLevel::BeamLevel() : m_value{clampedBeamLevel(int{})}
+BeamLevel::BeamLevel() : m_value{static_cast<Storage>(clampedBeamLevel(int{}))}
 {
 }
 
-BeamLevel::BeamLevel(int value) : m_value{clampedBeamLevel(std::move(value))}
+BeamLevel::BeamLevel(int value) : m_value{static_cast<Storage>(clampedBeamLevel(std::move(value)))}
 {
 }
 
 void BeamLevel::setValue(int value)
 {
-    m_value = clampedBeamLevel(std::move(value));
+    m_value = static_cast<Storage>(clampedBeamLevel(std::move(value)));
 }
 
 std::string BeamLevel::toString() const

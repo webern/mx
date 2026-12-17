@@ -408,6 +408,56 @@ class ClampPolicy(unittest.TestCase):
         self.assertIsNotNone(member.tag)  # discriminator constant is final
 
 
+class StorageWidth(unittest.TestCase):
+    """The storage width is the fewest bytes that hold every value a type can
+    have."""
+
+    def _number(self, base, *bounds):
+        m = tiny_ir()
+        m.value_types.append(ir.NumberType("size", base, *bounds))
+        return build_plates(m, Config()).plate("size").storage_width
+
+    def _enum(self, count):
+        m = tiny_ir()
+        m.value_types.append(
+            ir.EnumType("many", "token", [f"v{i}" for i in range(count)])
+        )
+        return build_plates(m, Config()).plate("many").storage_width
+
+    def test_integer_upper_bound(self):
+        self.assertEqual(self._number("integer", "0", "255"), "one-byte")
+        self.assertEqual(self._number("integer", "0", "256"), "two-bytes")
+        self.assertEqual(self._number("integer", "0", "65535"), "two-bytes")
+        self.assertEqual(self._number("integer", "0", "65536"), "unnarrowed")
+
+    def test_exclusive_bounds_count_the_values_in_range(self):
+        self.assertEqual(
+            self._number("integer", None, None, "-1", "256"), "one-byte"
+        )
+        self.assertEqual(
+            self._number("integer", None, None, "-2", "256"), "unnarrowed"
+        )
+
+    def test_negative_lower_bound(self):
+        self.assertEqual(self._number("integer", "-1", "7"), "unnarrowed")
+
+    def test_missing_bound(self):
+        self.assertEqual(self._number("integer", "0", None), "unnarrowed")
+        self.assertEqual(self._number("integer", None, "7"), "unnarrowed")
+        self.assertEqual(self._number("integer"), "unnarrowed")
+
+    def test_bound_implied_by_the_primitive(self):
+        self.assertEqual(self._number("positive_integer", None, "16"), "one-byte")
+        self.assertEqual(self._number("positive_integer"), "unnarrowed")
+
+    def test_decimal(self):
+        self.assertEqual(self._number("decimal", "0", "100"), "unnarrowed")
+
+    def test_enum_variant_count(self):
+        self.assertEqual(self._enum(256), "one-byte")
+        self.assertEqual(self._enum(257), "two-bytes")
+
+
 class RealTargets(unittest.TestCase):
     """The shipped configs must project cleanly, deterministically, and with
     the spot-checkable facts the emitters will lean on."""

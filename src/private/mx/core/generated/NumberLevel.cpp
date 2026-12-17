@@ -22,17 +22,17 @@ int clampedNumberLevel(int v)
     return v;
 }
 
-NumberLevel::NumberLevel() : m_value{clampedNumberLevel(int{})}
+NumberLevel::NumberLevel() : m_value{static_cast<Storage>(clampedNumberLevel(int{}))}
 {
 }
 
-NumberLevel::NumberLevel(int value) : m_value{clampedNumberLevel(std::move(value))}
+NumberLevel::NumberLevel(int value) : m_value{static_cast<Storage>(clampedNumberLevel(std::move(value)))}
 {
 }
 
 void NumberLevel::setValue(int value)
 {
-    m_value = clampedNumberLevel(std::move(value));
+    m_value = static_cast<Storage>(clampedNumberLevel(std::move(value)));
 }
 
 std::string NumberLevel::toString() const

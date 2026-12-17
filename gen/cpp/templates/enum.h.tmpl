@@ -4,6 +4,9 @@
 
 #include "mx/core/Lexical.h"
 
+{{^is_unnarrowed}}
+#include <cstdint>
+{{/is_unnarrowed}}
 #include <string_view>
 
 namespace {{vars.namespace}}
@@ -17,7 +20,7 @@ namespace {{vars.namespace}}
 class {{ident}} final
 {
 public:
-    enum class Tag
+    enum class Tag{{#is_one_byte}} : std::uint8_t{{/is_one_byte}}{{#is_two_bytes}} : std::uint16_t{{/is_two_bytes}}
     {
 {{#variants}}
         {{ident}},

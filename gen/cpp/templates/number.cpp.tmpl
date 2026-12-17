@@ -28,17 +28,32 @@ namespace {{vars.namespace}}
     return v;
 }
 
+{{#is_unnarrowed}}
 {{ident}}::{{ident}}() : m_value{clamped{{ident}}({{target_type}}{})}
+{{/is_unnarrowed}}
+{{^is_unnarrowed}}
+{{ident}}::{{ident}}() : m_value{static_cast<Storage>(clamped{{ident}}({{target_type}}{}))}
+{{/is_unnarrowed}}
 {
 }
 
+{{#is_unnarrowed}}
 {{ident}}::{{ident}}({{target_type}} value) : m_value{clamped{{ident}}(std::move(value))}
+{{/is_unnarrowed}}
+{{^is_unnarrowed}}
+{{ident}}::{{ident}}({{target_type}} value) : m_value{static_cast<Storage>(clamped{{ident}}(std::move(value)))}
+{{/is_unnarrowed}}
 {
 }
 
 void {{ident}}::setValue({{target_type}} value)
 {
+{{#is_unnarrowed}}
     m_value = clamped{{ident}}(std::move(value));
+{{/is_unnarrowed}}
+{{^is_unnarrowed}}
+    m_value = static_cast<Storage>(clamped{{ident}}(std::move(value)));
+{{/is_unnarrowed}}
 }
 
 std::string {{ident}}::toString() const

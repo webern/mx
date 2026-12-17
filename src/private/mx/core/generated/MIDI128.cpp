@@ -22,17 +22,17 @@ int clampedMIDI128(int v)
     return v;
 }
 
-MIDI128::MIDI128() : m_value{clampedMIDI128(int{})}
+MIDI128::MIDI128() : m_value{static_cast<Storage>(clampedMIDI128(int{}))}
 {
 }
 
-MIDI128::MIDI128(int value) : m_value{clampedMIDI128(std::move(value))}
+MIDI128::MIDI128(int value) : m_value{static_cast<Storage>(clampedMIDI128(std::move(value)))}
 {
 }
 
 void MIDI128::setValue(int value)
 {
-    m_value = clampedMIDI128(std::move(value));
+    m_value = static_cast<Storage>(clampedMIDI128(std::move(value)));
 }
 
 std::string MIDI128::toString() const

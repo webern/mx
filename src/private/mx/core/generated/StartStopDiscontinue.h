@@ -4,6 +4,7 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cstdint>
 #include <string_view>
 
 namespace mx::core
@@ -20,7 +21,7 @@ namespace mx::core
 class StartStopDiscontinue final
 {
   public:
-    enum class Tag
+    enum class Tag : std::uint8_t
     {
         start,
         stop,

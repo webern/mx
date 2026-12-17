@@ -4,6 +4,7 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -43,7 +44,12 @@ class MIDI16384 final
     bool operator==(const MIDI16384 &other) const noexcept = default;
 
   private:
-    int m_value{};
+    // The schema's range fits in this type, which is smaller than the int that
+    // callers see. An int must be clamped before it is converted to Storage,
+    // because the conversion drops the bits that do not fit.
+    using Storage = std::uint16_t;
+
+    Storage m_value{};
 };
 
 } // namespace mx::core

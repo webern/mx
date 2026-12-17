@@ -21,7 +21,9 @@
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/InstrumentSound.h"
+#include "mx/core/generated/MIDI128.h"
 #include "mx/core/generated/MIDI16.h"
+#include "mx/core/generated/MIDI16384.h"
 #include "mx/core/generated/Mode.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/NoteTypeValue.h"
@@ -92,6 +94,33 @@ TEST(NumberLexicalThenClampParse, Values)
     CHECK(!MIDI16::tryParse("12abc", v));
     CHECK_EQUAL(0, Octave::parse("-4").value());
     CHECK_EQUAL(9, Octave::parse("99").value());
+}
+
+// These types are stored in one or two bytes. A number that does not fit in them must be clamped, not
+// cut down to its low bits: 300 is 44 in one byte, and 70000 is 4464 in two.
+TEST(NarrowNumberClampsBeforeItIsStored, Values)
+{
+    ValueParseOutcome outcome = ValueParseOutcome::valid;
+    CHECK_EQUAL(128, MIDI128::parse("300", outcome).value());
+    CHECK(ValueParseOutcome::adjusted == outcome);
+    CHECK_EQUAL(1, MIDI128::parse("-1", outcome).value());
+    CHECK(ValueParseOutcome::adjusted == outcome);
+    CHECK_EQUAL(128, MIDI128::parse("128", outcome).value());
+    CHECK(ValueParseOutcome::valid == outcome);
+
+    CHECK_EQUAL(16384, MIDI16384::parse("70000", outcome).value());
+    CHECK(ValueParseOutcome::adjusted == outcome);
+    CHECK_EQUAL(1, MIDI16384::parse("-1", outcome).value());
+    CHECK(ValueParseOutcome::adjusted == outcome);
+    CHECK_EQUAL(16384, MIDI16384::parse("16384", outcome).value());
+    CHECK(ValueParseOutcome::valid == outcome);
+
+    MIDI128 program{300};
+    CHECK_EQUAL(128, program.value());
+    program.setValue(257);
+    CHECK_EQUAL(128, program.value());
+    // The value is written as a number, not as the character with that code.
+    CHECK_EQUAL(std::string{"65"}, MIDI128{65}.toString());
 }
 
 // PositiveInteger and NonNegativeInteger stand in for xs:positiveInteger and xs:nonNegativeInteger

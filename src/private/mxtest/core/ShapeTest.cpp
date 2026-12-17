@@ -20,7 +20,9 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Token.h"
 #include "mx/core/Xml.h"
+#include "mx/core/generated/AccordionMiddle.h"
 #include "mx/core/generated/Beam.h"
+#include "mx/core/generated/BeamLevel.h"
 #include "mx/core/generated/BeamValue.h"
 #include "mx/core/generated/Dynamics.h"
 #include "mx/core/generated/FontFamily.h"
@@ -29,13 +31,24 @@
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/Key.h"
 #include "mx/core/generated/Lyric.h"
+#include "mx/core/generated/MIDI128.h"
+#include "mx/core/generated/MIDI16.h"
+#include "mx/core/generated/MIDI16384.h"
 #include "mx/core/generated/Mode.h"
 #include "mx/core/generated/Mordent.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Note.h"
+#include "mx/core/generated/NoteTypeValue.h"
+#include "mx/core/generated/NumberLevel.h"
+#include "mx/core/generated/NumberOfLines.h"
+#include "mx/core/generated/NumeralValue.h"
+#include "mx/core/generated/Octave.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/Pitch.h"
+#include "mx/core/generated/SoundID.h"
+#include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/Step.h"
+#include "mx/core/generated/TremoloMarks.h"
 
 #include <optional>
 #include <sstream>
@@ -298,6 +311,28 @@ TEST(PresenceFlag, Shapes)
     CHECK(!fn.chord());
     fn.setChord(true);
     CHECK(fn.chord());
+}
+
+TEST(EnumsAndBoundedIntegersAreSmall, Shapes)
+{
+    // An enum takes one byte, or two when it has more than 256 values.
+    CHECK_EQUAL(1u, sizeof(NoteTypeValue));
+    CHECK_EQUAL(2u, sizeof(SoundID));
+
+    // A bounded integer takes one byte, or two when its upper bound is too large for one.
+    CHECK_EQUAL(1u, sizeof(AccordionMiddle));
+    CHECK_EQUAL(1u, sizeof(BeamLevel));
+    CHECK_EQUAL(1u, sizeof(MIDI16));
+    CHECK_EQUAL(1u, sizeof(MIDI128));
+    CHECK_EQUAL(1u, sizeof(NumberLevel));
+    CHECK_EQUAL(1u, sizeof(NumberOfLines));
+    CHECK_EQUAL(1u, sizeof(NumeralValue));
+    CHECK_EQUAL(1u, sizeof(Octave));
+    CHECK_EQUAL(1u, sizeof(TremoloMarks));
+    CHECK_EQUAL(2u, sizeof(MIDI16384));
+
+    // The schema does not give a staff number an upper limit.
+    CHECK_EQUAL(sizeof(int), sizeof(StaffNumber));
 }
 
 TEST(BoxedChoiceValueSemantics, Shapes)

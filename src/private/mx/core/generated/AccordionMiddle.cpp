@@ -22,17 +22,17 @@ int clampedAccordionMiddle(int v)
     return v;
 }
 
-AccordionMiddle::AccordionMiddle() : m_value{clampedAccordionMiddle(int{})}
+AccordionMiddle::AccordionMiddle() : m_value{static_cast<Storage>(clampedAccordionMiddle(int{}))}
 {
 }
 
-AccordionMiddle::AccordionMiddle(int value) : m_value{clampedAccordionMiddle(std::move(value))}
+AccordionMiddle::AccordionMiddle(int value) : m_value{static_cast<Storage>(clampedAccordionMiddle(std::move(value)))}
 {
 }
 
 void AccordionMiddle::setValue(int value)
 {
-    m_value = clampedAccordionMiddle(std::move(value));
+    m_value = static_cast<Storage>(clampedAccordionMiddle(std::move(value)));
 }
 
 std::string AccordionMiddle::toString() const
