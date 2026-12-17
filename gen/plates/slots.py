@@ -43,6 +43,7 @@ from gen.plates.model import (
     Plates,
     Slot,
     SlotMapEntry,
+    attribute_members,
 )
 
 # A field of a complex or group plate, or an alternative of a choice plate.
@@ -106,7 +107,7 @@ def _flatten_plate(plate: ComplexPlate, listed: dict[str, GroupLikePlate]) -> li
     if not any(f.type_ref.wire in listed for f in plate.fields):
         plate.slots = [_member_slot(f) for f in plate.fields]
         return []
-    flattener = _Flattener(plate.name.wire, listed)
+    flattener = _Flattener(plate, listed)
     for field in plate.fields:
         flattener.add_member(field, _Position())
     plate.slots = list(flattener.slots.values())
@@ -179,8 +180,9 @@ class _Position:
 class _Flattener:
     """Collects the slots and the flattened places of one complex plate."""
 
-    def __init__(self, plate_wire: str, listed: dict[str, GroupLikePlate]):
-        self.plate_wire = plate_wire
+    def __init__(self, plate: ComplexPlate, listed: dict[str, GroupLikePlate]):
+        self.plate_wire = plate.name.wire
+        self.attributes = attribute_members(plate.members_view())
         self.listed = listed
         self.slots: dict[_SlotKey, Slot] = {}
         self.flattened: list[FlattenedPlace] = []
@@ -243,9 +245,12 @@ class _Flattener:
         self._report(users[0], at, f"{slot.kind} '{slot.name.wire}' {problem}")
 
     def _check_name(self, slot: Slot, at: _Position) -> None:
-        """A target names its storage after the slots, so a new slot must not
-        be spelled like an earlier one in any of the naming conventions."""
-        for key, other in self.slots.items():
+        """A target names its storage after the slots and the attributes, so a
+        new slot must not be spelled like an earlier one, or like an attribute,
+        in any of the naming conventions."""
+        taken = [(attribute, at) for attribute in self.attributes]
+        taken += [(other, self._users[key][0]) for key, other in self.slots.items()]
+        for other, position in taken:
             same = [
                 spelling
                 for convention, spelling in slot.name.cased.items()
@@ -253,7 +258,7 @@ class _Flattener:
             ]
             if same:
                 self._report(
-                    self._users[key][0],
+                    position,
                     at,
                     f"{other.kind} '{other.name.wire}' and {slot.kind} "
                     f"'{slot.name.wire}' are both named '{same[0]}'",

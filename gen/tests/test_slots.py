@@ -242,6 +242,25 @@ class Validation(unittest.TestCase):
             "note-choice-2: in 'note', element 'pitch' can be present twice at once",
         )
 
+    def test_name_is_compared_with_every_earlier_place(self):
+        """The first pitch is in a branch of its own. The other two are in the
+        other branch, and can be present together."""
+        both = ir.Sequence(
+            [
+                ir.Choice([element("pitch"), element("rest")]),
+                ir.Choice([element("cue"), element("pitch")]),
+            ]
+        )
+        self.assert_error(
+            note_ir([ir.Choice([element("pitch"), both])]),
+            (
+                "note-choice", "note-choice-group",
+                "note-choice-group-choice", "note-choice-group-choice-2",
+            ),
+            "note-choice-group-choice-2: in 'note', element 'pitch' can be present "
+            "twice at once",
+        )
+
     def test_name_also_outside_the_choice(self):
         """The error is under the listed type, whichever comes first."""
         choice = ir.Choice([element("pitch"), element("rest")])
@@ -283,6 +302,24 @@ class Validation(unittest.TestCase):
             "both named 'NoteChoice'",
         )
 
+    def test_slot_with_the_name_of_an_attribute(self):
+        """The attributes of the element are stored beside the slots. A listed
+        choice and a group inside it can each be named like one."""
+        groups = {"head": ir.Sequence([element("cue"), element("dot")])}
+        for wire, kind, spelling in (
+            ("note-choice", "choice", "NoteChoice"),
+            ("head", "group", "Head"),
+        ):
+            m = note_ir([ir.Choice([element("pitch"), ir.GroupRef("head")])], groups)
+            note = next(c for c in m.complex_types if c.name == "note")
+            note.attributes = [ir.Attr(wire, ir.Ref("string", "primitive"), False)]
+            self.assert_error(
+                m,
+                ("note-choice",),
+                f"note-choice: in 'note', attribute '{wire}' and {kind} '{wire}' are "
+                f"both named '{spelling}'",
+            )
+
     def test_config_key_is_an_array_of_strings(self):
         """The loader reads the key and rejects any other type."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -323,6 +360,12 @@ class MusicXml(unittest.TestCase):
         self.assertEqual(
             [(s.alternatives, s.bits) for s in self.note.slots if s.records_alternative],
             [(3, 2), (2, 1), (3, 2)],
+        )
+
+    def test_note_flags(self):
+        """The elements that say something only by being there."""
+        self.assertEqual(
+            [s.name.wire for s in self.note.slots if s.presence], ["chord", "cue"]
         )
 
     def test_note_places(self):
