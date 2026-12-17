@@ -38,6 +38,20 @@ Run `make` (or `make help`) to list every target. There is a `Dockerfile` which 
 ostensibly intended to make builds reproducible and match CI, but it is easy to work around if you
 prefer not to use it (`MX_TOOLCHAIN=native`).
 
+### Machine Requirements
+
+`mx` stores a score in a compact form in memory, and that form needs a machine with:
+
+* little-endian byte order.
+* pointers of 64 bits or fewer. Both 32-bit and 64-bit machines work, and so does WebAssembly.
+* heap memory aligned to at least 8 bytes, which is what `operator new` gives on common platforms.
+* IEEE 754 `double` arithmetic without extra precision. This rules out 32-bit x86 builds that use the
+  x87 floating-point unit. Compile with SSE2 instead.
+
+`mx` checks these when it compiles, so a machine that does not meet them gives a compiler error and
+not a wrong result. It does not check for `-ffast-math`. Do not use that flag, because it can change
+the last digit of a number.
+
 ### Build Tenets
 
 * `mx` should not depend on any outside libraries (no deps).
