@@ -10,6 +10,8 @@
 // ASCII in it, such as <?xml version='1.0' encoding='latin1'?><a, its load_file and load(stream) can report
 // another error or another offset. TextReader does not care where the bytes come from.
 //
+// XmlReaderParity.h has the comparison, which the fuzzer in src/private/mxfuzz uses too.
+//
 // They name the reader, so they check the same thing whichever XML backend the build selected.
 // XmlReaderCases.h and ReadFixtures.cpp have the expected result of many documents written out.
 
@@ -23,6 +25,7 @@
 #include "mxtest/core/XmlReaderCases.h"
 #include "mxtest/file/Path.h"
 #include "mxtest/xmlread/ReadFixtures.h"
+#include "mxtest/xmlread/XmlReaderParity.h"
 
 #include <array>
 #include <cstddef>
@@ -38,194 +41,15 @@
 #include <utility>
 #include <vector>
 
-using mx::xml::AttributeView;
 using mx::xml::ParseStatus;
 using mx::xml::TextReader;
+using mxtest::xmlReaderParityReadAll;
 
-// What a document has in it, one thing on each line: the start of an element, its attributes, its text if
-// there is any, and its end. The strings come from a reader or a tree and are not copied before `toString` is
-// called. That is after the whole document was read, so a string that the reader changed later is noticed.
-class XmlReaderParityLog
-{
-  public:
-    void start(std::string_view name)
-    {
-        m_lines.push_back({"start ", name, {}});
-    }
-
-    void attribute(std::string_view name, std::string_view value)
-    {
-        m_lines.push_back({"attribute ", name, value});
-    }
-
-    void text(std::string_view text)
-    {
-        if (!text.empty())
-        {
-            m_lines.push_back({"text ", text, {}});
-        }
-    }
-
-    void end()
-    {
-        m_lines.push_back({"end", {}, {}});
-    }
-
-    std::string toString() const
-    {
-        std::string out;
-        for (const Line &line : m_lines)
-        {
-            out.append(line.kind).append(line.first);
-            if (!line.second.empty())
-            {
-                out.append("=").append(line.second);
-            }
-            out += '\n';
-        }
-        return out;
-    }
-
-  private:
-    struct Line
-    {
-        std::string_view kind;
-        std::string_view first;
-        std::string_view second;
-    };
-
-    std::vector<Line> m_lines;
-};
-
-std::string xmlReaderParityError(std::string_view description, std::ptrdiff_t offset)
-{
-    return "error: " + std::string{description} + " at " + std::to_string(offset);
-}
-
-// The reason why reading stopped, or nothing when it did not.
-std::string xmlReaderParityError(const TextReader &reader)
-{
-    if (reader.error())
-    {
-        return {};
-    }
-    CHECK(reader.error().status == ParseStatus::malformed);
-    return xmlReaderParityError(reader.error().description, reader.error().offset);
-}
-
-void xmlReaderParityWalkTree(mxpugi::xml_node parent, XmlReaderParityLog &log)
-{
-    for (const mxpugi::xml_node node : parent.children())
-    {
-        if (node.type() == mxpugi::node_element)
-        {
-            log.start(node.name());
-            for (const mxpugi::xml_attribute attribute : node.attributes())
-            {
-                log.attribute(attribute.name(), attribute.value());
-            }
-            log.text(node.text().get());
-            xmlReaderParityWalkTree(node, log);
-            log.end();
-        }
-    }
-}
-
-// Asks every element for everything. An element with children is asked for its text too, so the reader has
-// to look for it after them and then come back.
-void xmlReaderParityWalk(TextReader &reader, XmlReaderParityLog &log)
-{
-    for (; reader.atElement(); reader.next())
-    {
-        log.start(reader.name());
-        for (const AttributeView &attribute : reader.attributes())
-        {
-            log.attribute(attribute.name, attribute.value);
-        }
-        log.text(reader.text());
-        reader.descend();
-        xmlReaderParityWalk(reader, log);
-        reader.ascend();
-        log.end();
-    }
-}
-
-// What is in the document, or the error, after the reader was opened.
-std::string xmlReaderParityReadAll(TextReader &reader)
-{
-    XmlReaderParityLog log;
-    xmlReaderParityWalk(reader, log);
-    const std::string error = xmlReaderParityError(reader);
-    return error.empty() ? log.toString() : error;
-}
-
-// Goes through the document in a way that depends on `random`: it leaves out some elements and some texts.
-// Uses % instead of the standard distributions, which give other numbers on other platforms.
-void xmlReaderParityWalkRandomly(TextReader &reader, std::mt19937 &random)
-{
-    for (; reader.atElement(); reader.next())
-    {
-        const auto choice = random() % 8;
-        if (choice & 1)
-        {
-            reader.text();
-        }
-        if (choice & 2)
-        {
-            reader.descend();
-            if ((choice & 4) && reader.atElement())
-            {
-                reader.next();
-            }
-            xmlReaderParityWalkRandomly(reader, random);
-            reader.ascend();
-        }
-    }
-}
-
-// Compares TextReader with pugixml. Whichever way a caller goes through the document, it has to get the
-// same error.
 void xmlReaderParityCheck(std::string_view bytes)
 {
     CAPTURE(writeBytesVisible(bytes.substr(0, 4000)));
-    std::string expected;
-    std::string expectedError;
-    mxpugi::xml_document tree;
-    const mxpugi::xml_parse_result result =
-        tree.load_buffer(bytes.data(), bytes.size(), mxpugi::parse_default | mxpugi::parse_doctype);
-    if (result)
-    {
-        XmlReaderParityLog log;
-        xmlReaderParityWalkTree(tree, log);
-        expected = log.toString();
-    }
-    else
-    {
-        expectedError = xmlReaderParityError(result.description(), result.offset);
-        expected = expectedError;
-    }
-
-    TextReader full;
-    full.openString(bytes);
-    CHECK_BYTES(expected, xmlReaderParityReadAll(full));
-
-    TextReader skipping;
-    skipping.openString(bytes);
-    while (skipping.atElement())
-    {
-        skipping.next();
-    }
-    CHECK_BYTES(expectedError, xmlReaderParityError(skipping));
-
-    for (unsigned seed = 0; seed < 2; ++seed)
-    {
-        CAPTURE(seed);
-        std::mt19937 random{seed};
-        TextReader mixed;
-        mixed.openString(bytes);
-        xmlReaderParityWalkRandomly(mixed, random);
-        CHECK_BYTES(expectedError, xmlReaderParityError(mixed));
-    }
+    std::mt19937 random{0};
+    CHECK(mxtest::xmlReaderParityDifference(bytes, random) == "");
 }
 
 // A document with every construct that the reader knows, and most of their odd forms.
