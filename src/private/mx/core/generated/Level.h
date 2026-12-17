@@ -51,9 +51,6 @@ class Level final : public Packed<kLevelLayout>
 /// moves on with in.next().
 Level parseLevel(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLevelContent(Level &out, Cursor &in, const ParseContext &context);
-
 void serializeLevel(const Level &v, Emitter &out, const char *tag);
 
 void serializeLevelContent(const Level &v, Emitter &out);

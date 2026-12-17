@@ -62,9 +62,6 @@ class MeasureStyle final : public Packed<kMeasureStyleLayout>
 /// moves on with in.next().
 MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context);
-
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag);
 
 void serializeMeasureStyleContent(const MeasureStyle &v, Emitter &out);

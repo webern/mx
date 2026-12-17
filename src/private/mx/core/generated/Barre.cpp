@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Barre::setColor(std::optional<Color> value)
 
 Barre parseBarre(Cursor &in, const ParseContext &context)
 {
-    Barre out;
+    PackStage stage{in.scratch(), kBarreLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,11 +66,11 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(BarreBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BarreBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
@@ -80,20 +81,15 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseBarreContent(out, in, context);
-    return out;
-}
-
-void parseBarreContent(Barre &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Barre out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBarre(const Barre &v, Emitter &out, const char *tag)

@@ -75,9 +75,6 @@ class PrincipalVoice final : public Packed<kPrincipalVoiceLayout>
 /// moves on with in.next().
 PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePrincipalVoiceContent(PrincipalVoice &out, Cursor &in, const ParseContext &context);
-
 void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *tag);
 
 void serializePrincipalVoiceContent(const PrincipalVoice &v, Emitter &out);

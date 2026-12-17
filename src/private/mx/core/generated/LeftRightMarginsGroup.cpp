@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -57,10 +58,11 @@ void LeftRightMarginsGroup::setRightMargin(Tenths value)
 
 LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext &context)
 {
-    LeftRightMarginsGroup out;
+    PackStage stage{in.scratch(), kLeftRightMarginsGroupLayout};
     if (in.is("left-margin"))
     {
-        out.setLeftMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(LeftRightMarginsGroupBit::leftMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -69,13 +71,16 @@ LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext 
     }
     if (in.is("right-margin"))
     {
-        out.setRightMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(LeftRightMarginsGroupBit::rightMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "right-margin");
     }
+    LeftRightMarginsGroup out;
+    out.packBuild(stage);
     return out;
 }
 

@@ -43,7 +43,8 @@ class TimeModification : public Packed<kTimeModificationLayout>
 /// moves on with in.next().
 TimeModification parseTimeModification(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parseTimeModificationContent(TimeModification &out, Cursor &in, const ParseContext &context);
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag);

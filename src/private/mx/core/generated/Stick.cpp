@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -87,7 +88,7 @@ void Stick::setStickMaterial(StickMaterial value)
 
 Stick parseStick(Cursor &in, const ParseContext &context)
 {
-    Stick out;
+    PackStage stage{in.scratch(), kStickLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -96,31 +97,25 @@ Stick parseStick(Cursor &in, const ParseContext &context)
         }
         if (a.name == "tip")
         {
-            out.setTip(parseValue<TipDirection>(a.value, context, in, "tip"));
+            stage.set<TipDirection>(StickBit::tip, parseValue<TipDirection>(a.value, context, in, "tip"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(StickBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "dashed-circle")
         {
-            out.setDashedCircle(parseValue<YesNo>(a.value, context, in, "dashed-circle"));
+            stage.set<YesNo>(StickBit::dashedCircle, parseValue<YesNo>(a.value, context, in, "dashed-circle"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStickContent(out, in, context);
-    return out;
-}
-
-void parseStickContent(Stick &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("stick-type"))
     {
-        out.setStickType(parseValue<StickType>(in.text(), context, in, nullptr));
+        stage.setRequired<StickType>(StickBit::stickType, parseValue<StickType>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -129,7 +124,8 @@ void parseStickContent(Stick &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("stick-material"))
     {
-        out.setStickMaterial(parseValue<StickMaterial>(in.text(), context, in, nullptr));
+        stage.setRequired<StickMaterial>(StickBit::stickMaterial,
+                                         parseValue<StickMaterial>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -145,6 +141,9 @@ void parseStickContent(Stick &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Stick out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeStick(const Stick &v, Emitter &out, const char *tag)

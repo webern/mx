@@ -162,9 +162,6 @@ class Note final : public Packed<kNoteLayout>
 /// moves on with in.next().
 Note parseNote(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNoteContent(Note &out, Cursor &in, const ParseContext &context);
-
 void serializeNote(const Note &v, Emitter &out, const char *tag);
 
 void serializeNoteContent(const Note &v, Emitter &out);

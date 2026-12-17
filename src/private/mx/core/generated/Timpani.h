@@ -31,9 +31,6 @@ class Timpani final : public Packed<kTimpaniLayout>
 /// moves on with in.next().
 Timpani parseTimpani(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTimpaniContent(Timpani &out, Cursor &in, const ParseContext &context);
-
 void serializeTimpani(const Timpani &v, Emitter &out, const char *tag);
 
 void serializeTimpaniContent(const Timpani &v, Emitter &out);

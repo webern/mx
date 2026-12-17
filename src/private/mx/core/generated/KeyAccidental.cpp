@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void KeyAccidental::setValue(AccidentalValue value)
 
 KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
 {
-    KeyAccidental out;
+    PackStage stage{in.scratch(), kKeyAccidentalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,25 @@ KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflAccidentalGlyphName>(KeyAccidentalBit::smufl,
+                                                parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseKeyAccidentalContent(out, in, context);
-    return out;
-}
-
-void parseKeyAccidentalContent(KeyAccidental &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<AccidentalValue>(in.text(), context, in, nullptr));
+    stage.setRequired<AccidentalValue>(KeyAccidentalBit::value,
+                                       parseValue<AccidentalValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    KeyAccidental out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag)

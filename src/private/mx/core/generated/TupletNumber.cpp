@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -98,7 +99,7 @@ void TupletNumber::setValue(NonNegativeInteger value)
 
 TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context)
 {
-    TupletNumber out;
+    PackStage stage{in.scratch(), kTupletNumberLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -107,42 +108,42 @@ TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context)
         }
         if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(TupletNumberBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(TupletNumberBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(TupletNumberBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(TupletNumberBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(TupletNumberBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTupletNumberContent(out, in, context);
-    return out;
-}
-
-void parseTupletNumberContent(TupletNumber &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<NonNegativeInteger>(TupletNumberBit::value,
+                                          parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    TupletNumber out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTupletNumber(const TupletNumber &v, Emitter &out, const char *tag)

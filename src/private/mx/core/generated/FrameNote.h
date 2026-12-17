@@ -44,9 +44,6 @@ class FrameNote final : public Packed<kFrameNoteLayout>
 /// moves on with in.next().
 FrameNote parseFrameNote(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &context);
-
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag);
 
 void serializeFrameNoteContent(const FrameNote &v, Emitter &out);

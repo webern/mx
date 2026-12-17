@@ -68,9 +68,6 @@ class HammerOnPullOff final : public Packed<kHammerOnPullOffLayout>
 /// moves on with in.next().
 HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHammerOnPullOffContent(HammerOnPullOff &out, Cursor &in, const ParseContext &context);
-
 void serializeHammerOnPullOff(const HammerOnPullOff &v, Emitter &out, const char *tag);
 
 void serializeHammerOnPullOffContent(const HammerOnPullOff &v, Emitter &out);

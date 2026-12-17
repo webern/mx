@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -98,7 +99,7 @@ void TupletType::setValue(NoteTypeValue value)
 
 TupletType parseTupletType(Cursor &in, const ParseContext &context)
 {
-    TupletType out;
+    PackStage stage{in.scratch(), kTupletTypeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -107,42 +108,41 @@ TupletType parseTupletType(Cursor &in, const ParseContext &context)
         }
         if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(TupletTypeBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(TupletTypeBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(TupletTypeBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(TupletTypeBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(TupletTypeBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTupletTypeContent(out, in, context);
-    return out;
-}
-
-void parseTupletTypeContent(TupletType &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+    stage.setRequired<NoteTypeValue>(TupletTypeBit::value, parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    TupletType out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTupletType(const TupletType &v, Emitter &out, const char *tag)

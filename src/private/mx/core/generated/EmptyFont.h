@@ -39,9 +39,6 @@ class EmptyFont final : public Packed<kEmptyFontLayout>
 /// moves on with in.next().
 EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEmptyFontContent(EmptyFont &out, Cursor &in, const ParseContext &context);
-
 void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag);
 
 void serializeEmptyFontContent(const EmptyFont &v, Emitter &out);

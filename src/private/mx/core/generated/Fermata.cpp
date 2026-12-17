@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -165,7 +166,7 @@ void Fermata::setValue(FermataShape value)
 
 Fermata parseFermata(Cursor &in, const ParseContext &context)
 {
-    Fermata out;
+    PackStage stage{in.scratch(), kFermataLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -174,66 +175,63 @@ Fermata parseFermata(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<UprightInverted>(a.value, context, in, "type"));
+            stage.set<UprightInverted>(FermataBit::type, parseValue<UprightInverted>(a.value, context, in, "type"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FermataBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FermataBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FermataBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FermataBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FermataBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FermataBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FermataBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FermataBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FermataBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FermataBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFermataContent(out, in, context);
-    return out;
-}
-
-void parseFermataContent(Fermata &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<FermataShape>(in.text(), context, in, nullptr));
+    stage.setRequired<FermataShape>(FermataBit::value, parseValue<FermataShape>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Fermata out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag)

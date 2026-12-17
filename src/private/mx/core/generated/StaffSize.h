@@ -42,9 +42,6 @@ class StaffSize final : public Packed<kStaffSizeLayout>
 /// moves on with in.next().
 StaffSize parseStaffSize(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStaffSizeContent(StaffSize &out, Cursor &in, const ParseContext &context);
-
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag);
 
 void serializeStaffSizeContent(const StaffSize &v, Emitter &out);

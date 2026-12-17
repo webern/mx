@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,10 +67,10 @@ void CueNoteGroup::setDuration(PositiveDivisions value)
 
 CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
 {
-    CueNoteGroup out;
+    PackStage stage{in.scratch(), kCueNoteGroupLayout};
     if (in.is("cue"))
     {
-        out.setCue(parseEmpty(in, context));
+        stage.setRequired<Empty>(CueNoteGroupBit::cue, parseEmpty(in, context));
         in.next();
     }
     else
@@ -78,7 +79,7 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(CueNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
@@ -86,13 +87,16 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(CueNoteGroupBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "duration");
     }
+    CueNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

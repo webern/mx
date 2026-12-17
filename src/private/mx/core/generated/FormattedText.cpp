@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -306,7 +307,7 @@ void FormattedText::setValue(CompactString value)
 
 FormattedText parseFormattedText(Cursor &in, const ParseContext &context)
 {
-    FormattedText out;
+    PackStage stage{in.scratch(), kFormattedTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -315,110 +316,119 @@ FormattedText parseFormattedText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "xml:lang")
         {
-            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
+            stage.set<Language>(FormattedTextBit::xmlLang, parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else if (a.name == "xml:space")
         {
-            out.setXMLSpace(parseValue<XMLSpace>(a.value, context, in, "xml:space"));
+            stage.set<XMLSpace>(FormattedTextBit::xmlSpace, parseValue<XMLSpace>(a.value, context, in, "xml:space"));
         }
         else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(FormattedTextBit::justify,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FormattedTextBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FormattedTextBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FormattedTextBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FormattedTextBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FormattedTextBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FormattedTextBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FormattedTextBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FormattedTextBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FormattedTextBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FormattedTextBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(FormattedTextBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
+            stage.set<NumberOfLines>(FormattedTextBit::underline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
         else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
+            stage.set<NumberOfLines>(FormattedTextBit::overline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
         else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
+            stage.set<NumberOfLines>(FormattedTextBit::lineThrough,
+                                     parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
         else if (a.name == "rotation")
         {
-            out.setRotation(parseValue<RotationDegrees>(a.value, context, in, "rotation"));
+            stage.set<RotationDegrees>(FormattedTextBit::rotation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "rotation"));
         }
         else if (a.name == "letter-spacing")
         {
-            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
+            stage.set<NumberOrNormal>(FormattedTextBit::letterSpacing,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
         }
         else if (a.name == "line-height")
         {
-            out.setLineHeight(parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
+            stage.set<NumberOrNormal>(FormattedTextBit::lineHeight,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
         }
         else if (a.name == "dir")
         {
-            out.setDir(parseValue<TextDirection>(a.value, context, in, "dir"));
+            stage.set<TextDirection>(FormattedTextBit::dir, parseValue<TextDirection>(a.value, context, in, "dir"));
         }
         else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
+            stage.set<EnclosureShape>(FormattedTextBit::enclosure,
+                                      parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFormattedTextContent(out, in, context);
-    return out;
-}
-
-void parseFormattedTextContent(FormattedText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(FormattedTextBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    FormattedText out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFormattedText(const FormattedText &v, Emitter &out, const char *tag)

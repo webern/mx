@@ -75,7 +75,8 @@ class EmptyTrillSound : public Packed<kEmptyTrillSoundLayout>
 /// moves on with in.next().
 EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parseEmptyTrillSoundContent(EmptyTrillSound &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyTrillSound(const EmptyTrillSound &v, Emitter &out, const char *tag);

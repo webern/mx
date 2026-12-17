@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void OtherText::setValue(CompactString value)
 
 OtherText parseOtherText(Cursor &in, const ParseContext &context)
 {
-    OtherText out;
+    PackStage stage{in.scratch(), kOtherTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ OtherText parseOtherText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(OtherTextBit::smufl, parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOtherTextContent(out, in, context);
-    return out;
-}
-
-void parseOtherTextContent(OtherText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherTextBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherText out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOtherText(const OtherText &v, Emitter &out, const char *tag)

@@ -81,9 +81,6 @@ class Pedal final : public Packed<kPedalLayout>
 /// moves on with in.next().
 Pedal parsePedal(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePedalContent(Pedal &out, Cursor &in, const ParseContext &context);
-
 void serializePedal(const Pedal &v, Emitter &out, const char *tag);
 
 void serializePedalContent(const Pedal &v, Emitter &out);

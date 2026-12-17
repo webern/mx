@@ -93,9 +93,6 @@ class FiguredBass final : public Packed<kFiguredBassLayout>
 /// moves on with in.next().
 FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &context);
-
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag);
 
 void serializeFiguredBassContent(const FiguredBass &v, Emitter &out);

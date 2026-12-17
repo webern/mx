@@ -39,9 +39,6 @@ class Technical final : public Packed<kTechnicalLayout>
 /// moves on with in.next().
 Technical parseTechnical(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &context);
-
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag);
 
 void serializeTechnicalContent(const Technical &v, Emitter &out);

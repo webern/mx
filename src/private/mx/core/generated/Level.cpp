@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -98,7 +99,7 @@ void Level::setValue(CompactString value)
 
 Level parseLevel(Cursor &in, const ParseContext &context)
 {
-    Level out;
+    PackStage stage{in.scratch(), kLevelLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -107,42 +108,39 @@ Level parseLevel(Cursor &in, const ParseContext &context)
         }
         if (a.name == "reference")
         {
-            out.setReference(parseValue<YesNo>(a.value, context, in, "reference"));
+            stage.set<YesNo>(LevelBit::reference, parseValue<YesNo>(a.value, context, in, "reference"));
         }
         else if (a.name == "type")
         {
-            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
+            stage.set<StartStopSingle>(LevelBit::type, parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(LevelBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
+            stage.set<YesNo>(LevelBit::bracket, parseValue<YesNo>(a.value, context, in, "bracket"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(LevelBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseLevelContent(out, in, context);
-    return out;
-}
-
-void parseLevelContent(Level &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(LevelBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Level out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLevel(const Level &v, Emitter &out, const char *tag)

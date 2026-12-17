@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -284,7 +285,7 @@ void FormattedSymbolID::setValue(SmuflGlyphName value)
 
 FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context)
 {
-    FormattedSymbolID out;
+    PackStage stage{in.scratch(), kFormattedSymbolIDLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -293,106 +294,117 @@ FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context
         }
         if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(FormattedSymbolIDBit::justify,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FormattedSymbolIDBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FormattedSymbolIDBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FormattedSymbolIDBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FormattedSymbolIDBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FormattedSymbolIDBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FormattedSymbolIDBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FormattedSymbolIDBit::fontSize,
+                                parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FormattedSymbolIDBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FormattedSymbolIDBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FormattedSymbolIDBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(FormattedSymbolIDBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
+            stage.set<NumberOfLines>(FormattedSymbolIDBit::underline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
         else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
+            stage.set<NumberOfLines>(FormattedSymbolIDBit::overline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
         else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
+            stage.set<NumberOfLines>(FormattedSymbolIDBit::lineThrough,
+                                     parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
         else if (a.name == "rotation")
         {
-            out.setRotation(parseValue<RotationDegrees>(a.value, context, in, "rotation"));
+            stage.set<RotationDegrees>(FormattedSymbolIDBit::rotation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "rotation"));
         }
         else if (a.name == "letter-spacing")
         {
-            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
+            stage.set<NumberOrNormal>(FormattedSymbolIDBit::letterSpacing,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
         }
         else if (a.name == "line-height")
         {
-            out.setLineHeight(parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
+            stage.set<NumberOrNormal>(FormattedSymbolIDBit::lineHeight,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
         }
         else if (a.name == "dir")
         {
-            out.setDir(parseValue<TextDirection>(a.value, context, in, "dir"));
+            stage.set<TextDirection>(FormattedSymbolIDBit::dir, parseValue<TextDirection>(a.value, context, in, "dir"));
         }
         else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
+            stage.set<EnclosureShape>(FormattedSymbolIDBit::enclosure,
+                                      parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FormattedSymbolIDBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFormattedSymbolIDContent(out, in, context);
-    return out;
-}
-
-void parseFormattedSymbolIDContent(FormattedSymbolID &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
+    stage.setRequired<SmuflGlyphName>(FormattedSymbolIDBit::value,
+                                      parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    FormattedSymbolID out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFormattedSymbolID(const FormattedSymbolID &v, Emitter &out, const char *tag)

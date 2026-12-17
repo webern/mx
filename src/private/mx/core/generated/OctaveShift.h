@@ -71,9 +71,6 @@ class OctaveShift final : public Packed<kOctaveShiftLayout>
 /// moves on with in.next().
 OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOctaveShiftContent(OctaveShift &out, Cursor &in, const ParseContext &context);
-
 void serializeOctaveShift(const OctaveShift &v, Emitter &out, const char *tag);
 
 void serializeOctaveShiftContent(const OctaveShift &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void PartTranspose::setTranspose(TransposeGroup value)
 
 PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
 {
-    PartTranspose out;
+    PackStage stage{in.scratch(), kPartTransposeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,16 +52,10 @@ PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartTransposeContent(out, in, context);
-    return out;
-}
-
-void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("diatonic") || in.is("chromatic")))
     {
-        out.setTranspose(parseTransposeGroup(in, context));
+        stage.setRequired<TransposeGroup>(PartTransposeBit::transpose, parseTransposeGroup(in, context));
     }
     else
     {
@@ -75,6 +70,9 @@ void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    PartTranspose out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag)

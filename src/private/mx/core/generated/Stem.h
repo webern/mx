@@ -46,9 +46,6 @@ class Stem final : public Packed<kStemLayout>
 /// moves on with in.next().
 Stem parseStem(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStemContent(Stem &out, Cursor &in, const ParseContext &context);
-
 void serializeStem(const Stem &v, Emitter &out, const char *tag);
 
 void serializeStemContent(const Stem &v, Emitter &out);

@@ -88,9 +88,6 @@ class Time final : public Packed<kTimeLayout>
 /// moves on with in.next().
 Time parseTime(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTimeContent(Time &out, Cursor &in, const ParseContext &context);
-
 void serializeTime(const Time &v, Emitter &out, const char *tag);
 
 void serializeTimeContent(const Time &v, Emitter &out);

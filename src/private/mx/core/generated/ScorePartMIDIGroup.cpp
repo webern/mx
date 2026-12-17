@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -55,17 +56,19 @@ void ScorePartMIDIGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 
 ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &context)
 {
-    ScorePartMIDIGroup out;
+    PackStage stage{in.scratch(), kScorePartMIDIGroupLayout};
     if (in.is("midi-device"))
     {
-        out.setMIDIDevice(parseMIDIDevice(in, context));
+        stage.set<MIDIDevice>(ScorePartMIDIGroupBit::midiDevice, parseMIDIDevice(in, context));
         in.next();
     }
     if (in.is("midi-instrument"))
     {
-        out.setMIDIInstrument(parseMIDIInstrument(in, context));
+        stage.set<MIDIInstrument>(ScorePartMIDIGroupBit::midiInstrument, parseMIDIInstrument(in, context));
         in.next();
     }
+    ScorePartMIDIGroup out;
+    out.packBuild(stage);
     return out;
 }
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Repeat::setWinged(std::optional<Winged> value)
 
 Repeat parseRepeat(Cursor &in, const ParseContext &context)
 {
-    Repeat out;
+    PackStage stage{in.scratch(), kRepeatLayout};
     bool seen_direction = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -89,19 +90,21 @@ Repeat parseRepeat(Cursor &in, const ParseContext &context)
         if (a.name == "direction")
         {
             seen_direction = true;
-            out.setDirection(parseValue<BackwardForward>(a.value, context, in, "direction"));
+            stage.setRequired<BackwardForward>(RepeatBit::direction,
+                                               parseValue<BackwardForward>(a.value, context, in, "direction"));
         }
         else if (a.name == "times")
         {
-            out.setTimes(parseValue<NonNegativeInteger>(a.value, context, in, "times"));
+            stage.set<NonNegativeInteger>(RepeatBit::times,
+                                          parseValue<NonNegativeInteger>(a.value, context, in, "times"));
         }
         else if (a.name == "after-jump")
         {
-            out.setAfterJump(parseValue<YesNo>(a.value, context, in, "after-jump"));
+            stage.set<YesNo>(RepeatBit::afterJump, parseValue<YesNo>(a.value, context, in, "after-jump"));
         }
         else if (a.name == "winged")
         {
-            out.setWinged(parseValue<Winged>(a.value, context, in, "winged"));
+            stage.set<Winged>(RepeatBit::winged, parseValue<Winged>(a.value, context, in, "winged"));
         }
         else
         {
@@ -112,20 +115,15 @@ Repeat parseRepeat(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "direction");
     }
-    parseRepeatContent(out, in, context);
-    return out;
-}
-
-void parseRepeatContent(Repeat &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Repeat out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeRepeat(const Repeat &v, Emitter &out, const char *tag)

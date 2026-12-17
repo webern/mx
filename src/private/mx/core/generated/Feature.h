@@ -35,9 +35,6 @@ class Feature final : public Packed<kFeatureLayout>
 /// moves on with in.next().
 Feature parseFeature(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFeatureContent(Feature &out, Cursor &in, const ParseContext &context);
-
 void serializeFeature(const Feature &v, Emitter &out, const char *tag);
 
 void serializeFeatureContent(const Feature &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -215,7 +216,7 @@ void Frame::setFrameNote(OneOrMore<FrameNote> value)
 
 Frame parseFrame(Cursor &in, const ParseContext &context)
 {
-    Frame out;
+    PackStage stage{in.scratch(), kFrameLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -224,63 +225,58 @@ Frame parseFrame(Cursor &in, const ParseContext &context)
         }
         if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
+            stage.set<Tenths>(FrameBit::height, parseValue<Tenths>(a.value, context, in, "height"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(FrameBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "unplayed")
         {
-            out.setUnplayed(a.value);
+            stage.set<CompactString>(FrameBit::unplayed, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FrameBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FrameBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FrameBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FrameBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FrameBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FrameBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
+            stage.set<ValignImage>(FrameBit::valign, parseValue<ValignImage>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FrameBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFrameContent(out, in, context);
-    return out;
-}
-
-void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("frame-strings"))
     {
-        out.setFrameStrings(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(FrameBit::frameStrings,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -289,7 +285,8 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("frame-frets"))
     {
-        out.setFrameFrets(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(FrameBit::frameFrets,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -298,20 +295,18 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("first-fret"))
     {
-        out.setFirstFret(parseFirstFret(in, context));
+        stage.set<FirstFret>(FrameBit::firstFret, parseFirstFret(in, context));
         in.next();
     }
     if (!in.is("frame-note"))
     {
         throwMissingOrMisplaced(in, "frame-note");
     }
-    out.setFrameNote(OneOrMore<FrameNote>{parseFrameNote(in, context)});
-    in.next();
-    while (in.is("frame-note"))
+    do
     {
-        out.addFrameNote(parseFrameNote(in, context));
+        stage.add<FrameNote>(FrameBit::frameNote, parseFrameNote(in, context));
         in.next();
-    }
+    } while (in.is("frame-note"));
     if (in.atElement())
     {
         if (in.is("frame-strings") || in.is("frame-frets") || in.is("first-fret") || in.is("frame-note"))
@@ -321,6 +316,9 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Frame out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFrame(const Frame &v, Emitter &out, const char *tag)

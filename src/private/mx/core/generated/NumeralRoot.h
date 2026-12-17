@@ -61,9 +61,6 @@ class NumeralRoot final : public Packed<kNumeralRootLayout>
 /// moves on with in.next().
 NumeralRoot parseNumeralRoot(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNumeralRootContent(NumeralRoot &out, Cursor &in, const ParseContext &context);
-
 void serializeNumeralRoot(const NumeralRoot &v, Emitter &out, const char *tag);
 
 void serializeNumeralRootContent(const NumeralRoot &v, Emitter &out);

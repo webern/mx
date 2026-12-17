@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void MeasureLayout::setMeasureDistance(std::optional<Tenths> value)
 
 MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
 {
-    MeasureLayout out;
+    PackStage stage{in.scratch(), kMeasureLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,16 +52,10 @@ MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMeasureLayoutContent(out, in, context);
-    return out;
-}
-
-void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("measure-distance"))
     {
-        out.setMeasureDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(MeasureLayoutBit::measureDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -72,6 +67,9 @@ void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureLayout out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag)

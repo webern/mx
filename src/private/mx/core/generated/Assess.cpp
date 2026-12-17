@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void Assess::setTimeOnly(std::optional<TimeOnly> value)
 
 Assess parseAssess(Cursor &in, const ParseContext &context)
 {
-    Assess out;
+    PackStage stage{in.scratch(), kAssessLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -77,15 +78,15 @@ Assess parseAssess(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
+            stage.setRequired<YesNo>(AssessBit::type, parseValue<YesNo>(a.value, context, in, "type"));
         }
         else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
+            stage.set<Token>(AssessBit::player, parseValue<Token>(a.value, context, in, "player"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(AssessBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
@@ -96,20 +97,15 @@ Assess parseAssess(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseAssessContent(out, in, context);
-    return out;
-}
-
-void parseAssessContent(Assess &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Assess out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAssess(const Assess &v, Emitter &out, const char *tag)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -68,7 +69,7 @@ void TimeModification::setGroup(std::optional<TimeModificationGroup> value)
 
 TimeModification parseTimeModification(Cursor &in, const ParseContext &context)
 {
-    TimeModification out;
+    PackStage stage{in.scratch(), kTimeModificationLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -77,16 +78,20 @@ TimeModification parseTimeModification(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
+    TimeModification out;
+    out.packBuild(stage);
     parseTimeModificationContent(out, in, context);
     return out;
 }
 
 void parseTimeModificationContent(TimeModification &out, Cursor &in, const ParseContext &context)
 {
+    PackStage stage{in.scratch(), kTimeModificationLayout};
     in.descend();
     if (in.is("actual-notes"))
     {
-        out.setActualNotes(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<NonNegativeInteger>(TimeModificationBit::actualNotes,
+                                              parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -95,7 +100,8 @@ void parseTimeModificationContent(TimeModification &out, Cursor &in, const Parse
     }
     if (in.is("normal-notes"))
     {
-        out.setNormalNotes(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<NonNegativeInteger>(TimeModificationBit::normalNotes,
+                                              parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -104,7 +110,7 @@ void parseTimeModificationContent(TimeModification &out, Cursor &in, const Parse
     }
     if ((in.is("normal-type")))
     {
-        out.setGroup(parseTimeModificationGroup(in, context));
+        stage.set<TimeModificationGroup>(TimeModificationBit::group, parseTimeModificationGroup(in, context));
     }
     if (in.atElement())
     {
@@ -115,6 +121,7 @@ void parseTimeModificationContent(TimeModification &out, Cursor &in, const Parse
         throwUnknownElement(in);
     }
     in.ascend();
+    out.packBuild(stage);
 }
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag)

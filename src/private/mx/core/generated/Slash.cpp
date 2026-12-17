@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Slash::setSlash(std::optional<SlashGroup> value)
 
 Slash parseSlash(Cursor &in, const ParseContext &context)
 {
-    Slash out;
+    PackStage stage{in.scratch(), kSlashLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -89,15 +90,15 @@ Slash parseSlash(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(SlashBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "use-dots")
         {
-            out.setUseDots(parseValue<YesNo>(a.value, context, in, "use-dots"));
+            stage.set<YesNo>(SlashBit::useDots, parseValue<YesNo>(a.value, context, in, "use-dots"));
         }
         else if (a.name == "use-stems")
         {
-            out.setUseStems(parseValue<YesNo>(a.value, context, in, "use-stems"));
+            stage.set<YesNo>(SlashBit::useStems, parseValue<YesNo>(a.value, context, in, "use-stems"));
         }
         else
         {
@@ -108,16 +109,10 @@ Slash parseSlash(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSlashContent(out, in, context);
-    return out;
-}
-
-void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("slash-type") || in.is("except-voice")))
     {
-        out.setSlash(parseSlashGroup(in, context));
+        stage.set<SlashGroup>(SlashBit::slash, parseSlashGroup(in, context));
     }
     if (in.atElement())
     {
@@ -128,6 +123,9 @@ void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Slash out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag)

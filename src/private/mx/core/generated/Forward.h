@@ -44,9 +44,6 @@ class Forward final : public Packed<kForwardLayout>
 /// moves on with in.next().
 Forward parseForward(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context);
-
 void serializeForward(const Forward &v, Emitter &out, const char *tag);
 
 void serializeForwardContent(const Forward &v, Emitter &out);

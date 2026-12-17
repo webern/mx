@@ -46,9 +46,6 @@ class LyricFont final : public Packed<kLyricFontLayout>
 /// moves on with in.next().
 LyricFont parseLyricFont(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLyricFontContent(LyricFont &out, Cursor &in, const ParseContext &context);
-
 void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag);
 
 void serializeLyricFontContent(const LyricFont &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Tie::setTimeOnly(std::optional<TimeOnly> value)
 
 Tie parseTie(Cursor &in, const ParseContext &context)
 {
-    Tie out;
+    PackStage stage{in.scratch(), kTieLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,11 +66,11 @@ Tie parseTie(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(TieBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(TieBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
@@ -80,20 +81,15 @@ Tie parseTie(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseTieContent(out, in, context);
-    return out;
-}
-
-void parseTieContent(Tie &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Tie out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTie(const Tie &v, Emitter &out, const char *tag)

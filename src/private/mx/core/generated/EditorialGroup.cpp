@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,17 +55,19 @@ void EditorialGroup::setLevel(std::optional<Level> value)
 
 EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context)
 {
-    EditorialGroup out;
+    PackStage stage{in.scratch(), kEditorialGroupLayout};
     if (in.is("footnote"))
     {
-        out.setFootnote(parseFormattedText(in, context));
+        stage.set<FormattedText>(EditorialGroupBit::footnote, parseFormattedText(in, context));
         in.next();
     }
     if (in.is("level"))
     {
-        out.setLevel(parseLevel(in, context));
+        stage.set<Level>(EditorialGroupBit::level, parseLevel(in, context));
         in.next();
     }
+    EditorialGroup out;
+    out.packBuild(stage);
     return out;
 }
 

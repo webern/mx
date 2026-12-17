@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void PageMargins::setAllMargins(AllMarginsGroup value)
 
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
 {
-    PageMargins out;
+    PackStage stage{in.scratch(), kPageMarginsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,23 +64,17 @@ PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<MarginType>(a.value, context, in, "type"));
+            stage.set<MarginType>(PageMarginsBit::type, parseValue<MarginType>(a.value, context, in, "type"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePageMarginsContent(out, in, context);
-    return out;
-}
-
-void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("left-margin")))
     {
-        out.setAllMargins(parseAllMarginsGroup(in, context));
+        stage.setRequired<AllMarginsGroup>(PageMarginsBit::allMargins, parseAllMarginsGroup(in, context));
     }
     else
     {
@@ -94,6 +89,9 @@ void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    PageMargins out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)

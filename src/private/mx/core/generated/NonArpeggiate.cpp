@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -138,7 +139,7 @@ void NonArpeggiate::setID(std::optional<Token> value)
 
 NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)
 {
-    NonArpeggiate out;
+    PackStage stage{in.scratch(), kNonArpeggiateLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -149,39 +150,40 @@ NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<TopBottom>(a.value, context, in, "type"));
+            stage.setRequired<TopBottom>(NonArpeggiateBit::type, parseValue<TopBottom>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(NonArpeggiateBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(NonArpeggiateBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(NonArpeggiateBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(NonArpeggiateBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(NonArpeggiateBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(NonArpeggiateBit::placement,
+                                  parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(NonArpeggiateBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(NonArpeggiateBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -192,20 +194,15 @@ NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseNonArpeggiateContent(out, in, context);
-    return out;
-}
-
-void parseNonArpeggiateContent(NonArpeggiate &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    NonArpeggiate out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag)

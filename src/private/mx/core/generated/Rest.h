@@ -39,9 +39,6 @@ class Rest final : public Packed<kRestLayout>
 /// moves on with in.next().
 Rest parseRest(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseRestContent(Rest &out, Cursor &in, const ParseContext &context);
-
 void serializeRest(const Rest &v, Emitter &out, const char *tag);
 
 void serializeRestContent(const Rest &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,15 +79,16 @@ void TransposeGroup::setDouble(std::optional<Double> value)
 
 TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)
 {
-    TransposeGroup out;
+    PackStage stage{in.scratch(), kTransposeGroupLayout};
     if (in.is("diatonic"))
     {
-        out.setDiatonic(parseIntegerValue(in.text(), context, in, nullptr));
+        stage.set<int>(TransposeGroupBit::diatonic, parseIntegerValue(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("chromatic"))
     {
-        out.setChromatic(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(TransposeGroupBit::chromatic,
+                                     parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -95,14 +97,16 @@ TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("octave-change"))
     {
-        out.setOctaveChange(parseIntegerValue(in.text(), context, in, nullptr));
+        stage.set<int>(TransposeGroupBit::octaveChange, parseIntegerValue(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("double"))
     {
-        out.setDouble(parseDouble(in, context));
+        stage.set<Double>(TransposeGroupBit::double_, parseDouble(in, context));
         in.next();
     }
+    TransposeGroup out;
+    out.packBuild(stage);
     return out;
 }
 

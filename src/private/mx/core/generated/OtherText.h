@@ -36,9 +36,6 @@ class OtherText final : public Packed<kOtherTextLayout>
 /// moves on with in.next().
 OtherText parseOtherText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOtherTextContent(OtherText &out, Cursor &in, const ParseContext &context);
-
 void serializeOtherText(const OtherText &v, Emitter &out, const char *tag);
 
 void serializeOtherTextContent(const OtherText &v, Emitter &out);

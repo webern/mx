@@ -48,9 +48,6 @@ class Interchangeable final : public Packed<kInterchangeableLayout>
 /// moves on with in.next().
 Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseInterchangeableContent(Interchangeable &out, Cursor &in, const ParseContext &context);
-
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag);
 
 void serializeInterchangeableContent(const Interchangeable &v, Emitter &out);

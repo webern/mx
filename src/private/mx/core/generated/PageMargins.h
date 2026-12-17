@@ -39,9 +39,6 @@ class PageMargins final : public Packed<kPageMarginsLayout>
 /// moves on with in.next().
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &context);
-
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag);
 
 void serializePageMarginsContent(const PageMargins &v, Emitter &out);

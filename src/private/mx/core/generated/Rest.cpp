@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Rest::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
 
 Rest parseRest(Cursor &in, const ParseContext &context)
 {
-    Rest out;
+    PackStage stage{in.scratch(), kRestLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,23 +64,17 @@ Rest parseRest(Cursor &in, const ParseContext &context)
         }
         if (a.name == "measure")
         {
-            out.setMeasure(parseValue<YesNo>(a.value, context, in, "measure"));
+            stage.set<YesNo>(RestBit::measure, parseValue<YesNo>(a.value, context, in, "measure"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseRestContent(out, in, context);
-    return out;
-}
-
-void parseRestContent(Rest &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
+        stage.set<DisplayStepOctaveGroup>(RestBit::displayStepOctave, parseDisplayStepOctaveGroup(in, context));
     }
     if (in.atElement())
     {
@@ -90,6 +85,9 @@ void parseRestContent(Rest &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Rest out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeRest(const Rest &v, Emitter &out, const char *tag)

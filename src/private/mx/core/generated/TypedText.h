@@ -33,9 +33,6 @@ class TypedText final : public Packed<kTypedTextLayout>
 /// moves on with in.next().
 TypedText parseTypedText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTypedTextContent(TypedText &out, Cursor &in, const ParseContext &context);
-
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag);
 
 void serializeTypedTextContent(const TypedText &v, Emitter &out);

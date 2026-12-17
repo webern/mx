@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,21 +60,22 @@ void TimeChoiceGroup::setInterchangeable(std::optional<Interchangeable> value)
 
 TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    TimeChoiceGroup out;
+    PackStage stage{in.scratch(), kTimeChoiceGroupLayout};
     if (!((in.is("beats"))))
     {
         throwMissingElement(in, "beats");
     }
-    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(in, context)});
-    while ((in.is("beats")))
+    do
     {
-        out.addTimeSignature(parseTimeSignatureGroup(in, context));
-    }
+        stage.add<TimeSignatureGroup>(TimeChoiceGroupBit::timeSignature, parseTimeSignatureGroup(in, context));
+    } while ((in.is("beats")));
     if (in.is("interchangeable"))
     {
-        out.setInterchangeable(parseInterchangeable(in, context));
+        stage.set<Interchangeable>(TimeChoiceGroupBit::interchangeable, parseInterchangeable(in, context));
         in.next();
     }
+    TimeChoiceGroup out;
+    out.packBuild(stage);
     return out;
 }
 

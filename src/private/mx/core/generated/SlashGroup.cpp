@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,16 +60,18 @@ void SlashGroup::setExceptVoice(std::vector<CompactString> value)
 
 SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
 {
-    SlashGroup out;
+    PackStage stage{in.scratch(), kSlashGroupLayout};
     if ((in.is("slash-type")))
     {
-        out.setGroup(parseSlashGroupGroup(in, context));
+        stage.set<SlashGroupGroup>(SlashGroupBit::group, parseSlashGroupGroup(in, context));
     }
     while (in.is("except-voice"))
     {
-        out.addExceptVoice(in.text());
+        stage.add<CompactString>(SlashGroupBit::exceptVoice, in.text());
         in.next();
     }
+    SlashGroup out;
+    out.packBuild(stage);
     return out;
 }
 

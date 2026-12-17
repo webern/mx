@@ -65,6 +65,8 @@ Release parseRelease(Cursor &in, const ParseContext &context)
         }
     }
     parseEmptyContent(out, in, context);
+    // The setters can leave room to grow, which a finished element does not need.
+    out.packTrimForParent();
     return out;
 }
 

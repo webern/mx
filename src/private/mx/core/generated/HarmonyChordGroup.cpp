@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -97,10 +98,11 @@ void HarmonyChordGroup::setDegree(std::vector<Degree> value)
 
 HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context)
 {
-    HarmonyChordGroup out;
+    PackStage stage{in.scratch(), kHarmonyChordGroupLayout};
     if ((in.is("root") || in.is("numeral") || in.is("function")))
     {
-        out.setChoice(parseHarmonyChordGroupChoice(in, context));
+        stage.setRequired<HarmonyChordGroupChoice>(HarmonyChordGroupBit::choice,
+                                                   parseHarmonyChordGroupChoice(in, context));
     }
     else
     {
@@ -108,7 +110,7 @@ HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context
     }
     if (in.is("kind"))
     {
-        out.setKind(parseKind(in, context));
+        stage.setRequired<Kind>(HarmonyChordGroupBit::kind, parseKind(in, context));
         in.next();
     }
     else
@@ -117,19 +119,21 @@ HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context
     }
     if (in.is("inversion"))
     {
-        out.setInversion(parseInversion(in, context));
+        stage.set<Inversion>(HarmonyChordGroupBit::inversion, parseInversion(in, context));
         in.next();
     }
     if (in.is("bass"))
     {
-        out.setBass(parseBass(in, context));
+        stage.set<Bass>(HarmonyChordGroupBit::bass, parseBass(in, context));
         in.next();
     }
     while (in.is("degree"))
     {
-        out.addDegree(parseDegree(in, context));
+        stage.add<Degree>(HarmonyChordGroupBit::degree, parseDegree(in, context));
         in.next();
     }
+    HarmonyChordGroup out;
+    out.packBuild(stage);
     return out;
 }
 

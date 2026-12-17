@@ -68,9 +68,6 @@ class Arrow final : public Packed<kArrowLayout>
 /// moves on with in.next().
 Arrow parseArrow(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseArrowContent(Arrow &out, Cursor &in, const ParseContext &context);
-
 void serializeArrow(const Arrow &v, Emitter &out, const char *tag);
 
 void serializeArrowContent(const Arrow &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Cancel::setValue(Fifths value)
 
 Cancel parseCancel(Cursor &in, const ParseContext &context)
 {
-    Cancel out;
+    PackStage stage{in.scratch(), kCancelLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ Cancel parseCancel(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<CancelLocation>(a.value, context, in, "location"));
+            stage.set<CancelLocation>(CancelBit::location,
+                                      parseValue<CancelLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseCancelContent(out, in, context);
-    return out;
-}
-
-void parseCancelContent(Cancel &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Fifths>(in.text(), context, in, nullptr));
+    stage.setRequired<Fifths>(CancelBit::value, parseValue<Fifths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Cancel out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag)

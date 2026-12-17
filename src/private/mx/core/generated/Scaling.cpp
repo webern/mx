@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Scaling::setTenths(Tenths value)
 
 Scaling parseScaling(Cursor &in, const ParseContext &context)
 {
-    Scaling out;
+    PackStage stage{in.scratch(), kScalingLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,16 +64,11 @@ Scaling parseScaling(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseScalingContent(out, in, context);
-    return out;
-}
-
-void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("millimeters"))
     {
-        out.setMillimeters(parseValue<Millimeters>(in.text(), context, in, nullptr));
+        stage.setRequired<Millimeters>(ScalingBit::millimeters,
+                                       parseValue<Millimeters>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -81,7 +77,7 @@ void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("tenths"))
     {
-        out.setTenths(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(ScalingBit::tenths, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -97,6 +93,9 @@ void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Scaling out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag)

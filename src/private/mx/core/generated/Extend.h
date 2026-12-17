@@ -44,9 +44,6 @@ class Extend final : public Packed<kExtendLayout>
 /// moves on with in.next().
 Extend parseExtend(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseExtendContent(Extend &out, Cursor &in, const ParseContext &context);
-
 void serializeExtend(const Extend &v, Emitter &out, const char *tag);
 
 void serializeExtendContent(const Extend &v, Emitter &out);

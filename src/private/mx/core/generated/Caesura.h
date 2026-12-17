@@ -58,9 +58,6 @@ class Caesura final : public Packed<kCaesuraLayout>
 /// moves on with in.next().
 Caesura parseCaesura(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseCaesuraContent(Caesura &out, Cursor &in, const ParseContext &context);
-
 void serializeCaesura(const Caesura &v, Emitter &out, const char *tag);
 
 void serializeCaesuraContent(const Caesura &v, Emitter &out);

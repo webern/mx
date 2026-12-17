@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -204,7 +205,7 @@ void Attributes::setMeasureStyle(std::vector<MeasureStyle> value)
 
 Attributes parseAttributes(Cursor &in, const ParseContext &context)
 {
-    Attributes out;
+    PackStage stage{in.scratch(), kAttributesLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -213,69 +214,66 @@ Attributes parseAttributes(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseAttributesContent(out, in, context);
-    return out;
-}
-
-void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(AttributesBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("divisions"))
     {
-        out.setDivisions(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.set<PositiveDivisions>(AttributesBit::divisions,
+                                     parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     while (in.is("key"))
     {
-        out.addKey(parseKey(in, context));
+        stage.add<Key>(AttributesBit::key, parseKey(in, context));
         in.next();
     }
     while (in.is("time"))
     {
-        out.addTime(parseTime(in, context));
+        stage.add<Time>(AttributesBit::time, parseTime(in, context));
         in.next();
     }
     if (in.is("staves"))
     {
-        out.setStaves(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(AttributesBit::staves,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("part-symbol"))
     {
-        out.setPartSymbol(parsePartSymbol(in, context));
+        stage.set<PartSymbol>(AttributesBit::partSymbol, parsePartSymbol(in, context));
         in.next();
     }
     if (in.is("instruments"))
     {
-        out.setInstruments(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(AttributesBit::instruments,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     while (in.is("clef"))
     {
-        out.addClef(parseClef(in, context));
+        stage.add<Clef>(AttributesBit::clef, parseClef(in, context));
         in.next();
     }
     while (in.is("staff-details"))
     {
-        out.addStaffDetails(parseStaffDetails(in, context));
+        stage.add<StaffDetails>(AttributesBit::staffDetails, parseStaffDetails(in, context));
         in.next();
     }
     if ((in.is("transpose") || in.is("for-part")))
     {
-        out.setChoice(parseAttributesChoice(in, context));
+        stage.setRequired<AttributesChoice>(AttributesBit::choice, parseAttributesChoice(in, context));
     }
     while (in.is("directive"))
     {
-        out.addDirective(parseDirective(in, context));
+        stage.add<Directive>(AttributesBit::directive, parseDirective(in, context));
         in.next();
     }
     while (in.is("measure-style"))
     {
-        out.addMeasureStyle(parseMeasureStyle(in, context));
+        stage.add<MeasureStyle>(AttributesBit::measureStyle, parseMeasureStyle(in, context));
         in.next();
     }
     if (in.atElement())
@@ -290,6 +288,9 @@ void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Attributes out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)

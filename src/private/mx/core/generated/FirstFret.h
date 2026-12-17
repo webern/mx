@@ -39,9 +39,6 @@ class FirstFret final : public Packed<kFirstFretLayout>
 /// moves on with in.next().
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFirstFretContent(FirstFret &out, Cursor &in, const ParseContext &context);
-
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag);
 
 void serializeFirstFretContent(const FirstFret &v, Emitter &out);

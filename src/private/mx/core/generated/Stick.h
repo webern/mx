@@ -47,9 +47,6 @@ class Stick final : public Packed<kStickLayout>
 /// moves on with in.next().
 Stick parseStick(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStickContent(Stick &out, Cursor &in, const ParseContext &context);
-
 void serializeStick(const Stick &v, Emitter &out, const char *tag);
 
 void serializeStickContent(const Stick &v, Emitter &out);

@@ -73,9 +73,6 @@ class WavyLine final : public Packed<kWavyLineLayout>
 /// moves on with in.next().
 WavyLine parseWavyLine(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseWavyLineContent(WavyLine &out, Cursor &in, const ParseContext &context);
-
 void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag);
 
 void serializeWavyLineContent(const WavyLine &v, Emitter &out);

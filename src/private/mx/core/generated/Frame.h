@@ -77,9 +77,6 @@ class Frame final : public Packed<kFrameLayout>
 /// moves on with in.next().
 Frame parseFrame(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context);
-
 void serializeFrame(const Frame &v, Emitter &out, const char *tag);
 
 void serializeFrameContent(const Frame &v, Emitter &out);

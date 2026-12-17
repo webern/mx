@@ -39,9 +39,6 @@ class Encoding final : public Packed<kEncodingLayout>
 /// moves on with in.next().
 Encoding parseEncoding(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context);
-
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag);
 
 void serializeEncodingContent(const Encoding &v, Emitter &out);

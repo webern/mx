@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -142,7 +143,7 @@ void Arpeggiate::setID(std::optional<Token> value)
 
 Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
 {
-    Arpeggiate out;
+    PackStage stage{in.scratch(), kArpeggiateLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -151,63 +152,58 @@ Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(ArpeggiateBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "direction")
         {
-            out.setDirection(parseValue<UpDown>(a.value, context, in, "direction"));
+            stage.set<UpDown>(ArpeggiateBit::direction, parseValue<UpDown>(a.value, context, in, "direction"));
         }
         else if (a.name == "unbroken")
         {
-            out.setUnbroken(parseValue<YesNo>(a.value, context, in, "unbroken"));
+            stage.set<YesNo>(ArpeggiateBit::unbroken, parseValue<YesNo>(a.value, context, in, "unbroken"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ArpeggiateBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ArpeggiateBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ArpeggiateBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ArpeggiateBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(ArpeggiateBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(ArpeggiateBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ArpeggiateBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseArpeggiateContent(out, in, context);
-    return out;
-}
-
-void parseArpeggiateContent(Arpeggiate &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Arpeggiate out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag)

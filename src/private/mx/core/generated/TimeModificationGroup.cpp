@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -61,10 +62,11 @@ void TimeModificationGroup::setNormalDot(std::vector<Empty> value)
 
 TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext &context)
 {
-    TimeModificationGroup out;
+    PackStage stage{in.scratch(), kTimeModificationGroupLayout};
     if (in.is("normal-type"))
     {
-        out.setNormalType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(TimeModificationGroupBit::normalType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -73,9 +75,11 @@ TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext 
     }
     while (in.is("normal-dot"))
     {
-        out.addNormalDot(parseEmpty(in, context));
+        stage.add<Empty>(TimeModificationGroupBit::normalDot, parseEmpty(in, context));
         in.next();
     }
+    TimeModificationGroup out;
+    out.packBuild(stage);
     return out;
 }
 

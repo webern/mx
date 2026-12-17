@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -152,7 +153,7 @@ void Direction::setListening(std::optional<Listening> value)
 
 Direction parseDirection(Cursor &in, const ParseContext &context)
 {
-    Direction out;
+    PackStage stage{in.scratch(), kDirectionLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -161,65 +162,58 @@ Direction parseDirection(Cursor &in, const ParseContext &context)
         }
         if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(DirectionBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "directive")
         {
-            out.setDirective(parseValue<YesNo>(a.value, context, in, "directive"));
+            stage.set<YesNo>(DirectionBit::directive, parseValue<YesNo>(a.value, context, in, "directive"));
         }
         else if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelation>(a.value, context, in, "system"));
+            stage.set<SystemRelation>(DirectionBit::system, parseValue<SystemRelation>(a.value, context, in, "system"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(DirectionBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDirectionContent(out, in, context);
-    return out;
-}
-
-void parseDirectionContent(Direction &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("direction-type"))
     {
         throwMissingOrMisplaced(in, "direction-type");
     }
-    out.setDirectionType(OneOrMore<DirectionType>{parseDirectionType(in, context)});
-    in.next();
-    while (in.is("direction-type"))
+    do
     {
-        out.addDirectionType(parseDirectionType(in, context));
+        stage.add<DirectionType>(DirectionBit::directionType, parseDirectionType(in, context));
         in.next();
-    }
+    } while (in.is("direction-type"));
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(DirectionBit::offset, parseOffset(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoiceDirection(parseEditorialVoiceDirectionGroup(in, context));
+        stage.setRequired<EditorialVoiceDirectionGroup>(DirectionBit::editorialVoiceDirection,
+                                                        parseEditorialVoiceDirectionGroup(in, context));
     }
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(DirectionBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("sound"))
     {
-        out.setSound(parseSound(in, context));
+        stage.set<Sound>(DirectionBit::sound, parseSound(in, context));
         in.next();
     }
     if (in.is("listening"))
     {
-        out.setListening(parseListening(in, context));
+        stage.set<Listening>(DirectionBit::listening, parseListening(in, context));
         in.next();
     }
     if (in.atElement())
@@ -232,6 +226,9 @@ void parseDirectionContent(Direction &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Direction out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDirection(const Direction &v, Emitter &out, const char *tag)

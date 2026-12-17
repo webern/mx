@@ -361,6 +361,10 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
   private:
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context);
+
     template <typename T>
     DirectionTypeChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {

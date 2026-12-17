@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,10 +67,11 @@ void SwingChoiceGroup::setSwingType(std::optional<SwingTypeValue> value)
 
 SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    SwingChoiceGroup out;
+    PackStage stage{in.scratch(), kSwingChoiceGroupLayout};
     if (in.is("first"))
     {
-        out.setFirst(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(SwingChoiceGroupBit::first,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -78,7 +80,8 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("second"))
     {
-        out.setSecond(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(SwingChoiceGroupBit::second,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -87,9 +90,12 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("swing-type"))
     {
-        out.setSwingType(parseValue<SwingTypeValue>(in.text(), context, in, nullptr));
+        stage.set<SwingTypeValue>(SwingChoiceGroupBit::swingType,
+                                  parseValue<SwingTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
+    SwingChoiceGroup out;
+    out.packBuild(stage);
     return out;
 }
 

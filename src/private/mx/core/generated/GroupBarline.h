@@ -33,9 +33,6 @@ class GroupBarline final : public Packed<kGroupBarlineLayout>
 /// moves on with in.next().
 GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context);
-
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag);
 
 void serializeGroupBarlineContent(const GroupBarline &v, Emitter &out);

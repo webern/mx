@@ -67,9 +67,6 @@ class Credit final : public Packed<kCreditLayout>
 /// moves on with in.next().
 Credit parseCredit(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context);
-
 void serializeCredit(const Credit &v, Emitter &out, const char *tag);
 
 void serializeCreditContent(const Credit &v, Emitter &out);

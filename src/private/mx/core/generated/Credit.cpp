@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -113,7 +114,7 @@ void Credit::setChoice(CreditChoice value)
 
 Credit parseCredit(Cursor &in, const ParseContext &context)
 {
-    Credit out;
+    PackStage stage{in.scratch(), kCreditLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -122,42 +123,36 @@ Credit parseCredit(Cursor &in, const ParseContext &context)
         }
         if (a.name == "page")
         {
-            out.setPage(parseValue<PositiveInteger>(a.value, context, in, "page"));
+            stage.set<PositiveInteger>(CreditBit::page, parseValue<PositiveInteger>(a.value, context, in, "page"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(CreditBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseCreditContent(out, in, context);
-    return out;
-}
-
-void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("credit-type"))
     {
-        out.addCreditType(in.text());
+        stage.add<CompactString>(CreditBit::creditType, in.text());
         in.next();
     }
     while (in.is("link"))
     {
-        out.addLink(parseLink(in, context));
+        stage.add<Link>(CreditBit::link, parseLink(in, context));
         in.next();
     }
     while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(in, context));
+        stage.add<Bookmark>(CreditBit::bookmark, parseBookmark(in, context));
         in.next();
     }
     if ((in.is("credit-image") || in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoice(in, context));
+        stage.setRequired<CreditChoice>(CreditBit::choice, parseCreditChoice(in, context));
     }
     else
     {
@@ -173,6 +168,9 @@ void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Credit out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag)

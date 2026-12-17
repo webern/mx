@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -98,7 +99,7 @@ void GroupSymbol::setValue(GroupSymbolValue value)
 
 GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context)
 {
-    GroupSymbol out;
+    PackStage stage{in.scratch(), kGroupSymbolLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -107,42 +108,40 @@ GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(GroupSymbolBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(GroupSymbolBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(GroupSymbolBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(GroupSymbolBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(GroupSymbolBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGroupSymbolContent(out, in, context);
-    return out;
-}
-
-void parseGroupSymbolContent(GroupSymbol &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GroupSymbolValue>(GroupSymbolBit::value,
+                                        parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    GroupSymbol out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag)

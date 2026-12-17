@@ -82,9 +82,6 @@ class Bend final : public Packed<kBendLayout>
 /// moves on with in.next().
 Bend parseBend(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBendContent(Bend &out, Cursor &in, const ParseContext &context);
-
 void serializeBend(const Bend &v, Emitter &out, const char *tag);
 
 void serializeBendContent(const Bend &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void Double::setAbove(std::optional<YesNo> value)
 
 Double parseDouble(Cursor &in, const ParseContext &context)
 {
-    Double out;
+    PackStage stage{in.scratch(), kDoubleLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,27 +52,22 @@ Double parseDouble(Cursor &in, const ParseContext &context)
         }
         if (a.name == "above")
         {
-            out.setAbove(parseValue<YesNo>(a.value, context, in, "above"));
+            stage.set<YesNo>(DoubleBit::above, parseValue<YesNo>(a.value, context, in, "above"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDoubleContent(out, in, context);
-    return out;
-}
-
-void parseDoubleContent(Double &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Double out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDouble(const Double &v, Emitter &out, const char *tag)

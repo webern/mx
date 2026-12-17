@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -234,7 +235,7 @@ void Time::setChoice(TimeChoice value)
 
 Time parseTime(Cursor &in, const ParseContext &context)
 {
-    Time out;
+    PackStage stage{in.scratch(), kTimeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -243,83 +244,77 @@ Time parseTime(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(TimeBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "symbol")
         {
-            out.setSymbol(parseValue<TimeSymbol>(a.value, context, in, "symbol"));
+            stage.set<TimeSymbol>(TimeBit::symbol, parseValue<TimeSymbol>(a.value, context, in, "symbol"));
         }
         else if (a.name == "separator")
         {
-            out.setSeparator(parseValue<TimeSeparator>(a.value, context, in, "separator"));
+            stage.set<TimeSeparator>(TimeBit::separator, parseValue<TimeSeparator>(a.value, context, in, "separator"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(TimeBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(TimeBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(TimeBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(TimeBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(TimeBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(TimeBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(TimeBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(TimeBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(TimeBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(TimeBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(TimeBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(TimeBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TimeBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTimeContent(out, in, context);
-    return out;
-}
-
-void parseTimeContent(Time &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("beats") || in.is("senza-misura")))
     {
-        out.setChoice(parseTimeChoice(in, context));
+        stage.setRequired<TimeChoice>(TimeBit::choice, parseTimeChoice(in, context));
     }
     else
     {
@@ -334,6 +329,9 @@ void parseTimeContent(Time &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Time out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTime(const Time &v, Emitter &out, const char *tag)

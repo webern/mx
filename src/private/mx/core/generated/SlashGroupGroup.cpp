@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,10 +60,11 @@ void SlashGroupGroup::setSlashDot(std::vector<Empty> value)
 
 SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
 {
-    SlashGroupGroup out;
+    PackStage stage{in.scratch(), kSlashGroupGroupLayout};
     if (in.is("slash-type"))
     {
-        out.setSlashType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(SlashGroupGroupBit::slashType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -71,9 +73,11 @@ SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("slash-dot"))
     {
-        out.addSlashDot(parseEmpty(in, context));
+        stage.add<Empty>(SlashGroupGroupBit::slashDot, parseEmpty(in, context));
         in.next();
     }
+    SlashGroupGroup out;
+    out.packBuild(stage);
     return out;
 }
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -177,7 +178,7 @@ void Harmonic::setChoice2(std::optional<HarmonicChoice2> value)
 
 Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
 {
-    Harmonic out;
+    PackStage stage{in.scratch(), kHarmonicLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -186,67 +187,61 @@ Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(HarmonicBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HarmonicBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HarmonicBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HarmonicBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HarmonicBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HarmonicBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HarmonicBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HarmonicBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HarmonicBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HarmonicBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HarmonicBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonicContent(out, in, context);
-    return out;
-}
-
-void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("natural") || in.is("artificial")))
     {
-        out.setChoice(parseHarmonicChoice(in, context));
+        stage.set<HarmonicChoice>(HarmonicBit::choice, parseHarmonicChoice(in, context));
     }
     if ((in.is("base-pitch") || in.is("touching-pitch") || in.is("sounding-pitch")))
     {
-        out.setChoice2(parseHarmonicChoice2(in, context));
+        stage.set<HarmonicChoice2>(HarmonicBit::choice2, parseHarmonicChoice2(in, context));
     }
     if (in.atElement())
     {
@@ -258,6 +253,9 @@ void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Harmonic out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag)

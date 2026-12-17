@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -258,7 +259,7 @@ void Slur::setID(std::optional<Token> value)
 
 Slur parseSlur(Cursor &in, const ParseContext &context)
 {
-    Slur out;
+    PackStage stage{in.scratch(), kSlurLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -269,79 +270,80 @@ Slur parseSlur(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
+            stage.setRequired<StartStopContinue>(SlurBit::type,
+                                                 parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(SlurBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(SlurBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(SlurBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(SlurBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(SlurBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(SlurBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(SlurBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(SlurBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(SlurBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "orientation")
         {
-            out.setOrientation(parseValue<OverUnder>(a.value, context, in, "orientation"));
+            stage.set<OverUnder>(SlurBit::orientation, parseValue<OverUnder>(a.value, context, in, "orientation"));
         }
         else if (a.name == "bezier-x")
         {
-            out.setBezierX(parseValue<Tenths>(a.value, context, in, "bezier-x"));
+            stage.set<Tenths>(SlurBit::bezierX, parseValue<Tenths>(a.value, context, in, "bezier-x"));
         }
         else if (a.name == "bezier-y")
         {
-            out.setBezierY(parseValue<Tenths>(a.value, context, in, "bezier-y"));
+            stage.set<Tenths>(SlurBit::bezierY, parseValue<Tenths>(a.value, context, in, "bezier-y"));
         }
         else if (a.name == "bezier-x2")
         {
-            out.setBezierX2(parseValue<Tenths>(a.value, context, in, "bezier-x2"));
+            stage.set<Tenths>(SlurBit::bezierX2, parseValue<Tenths>(a.value, context, in, "bezier-x2"));
         }
         else if (a.name == "bezier-y2")
         {
-            out.setBezierY2(parseValue<Tenths>(a.value, context, in, "bezier-y2"));
+            stage.set<Tenths>(SlurBit::bezierY2, parseValue<Tenths>(a.value, context, in, "bezier-y2"));
         }
         else if (a.name == "bezier-offset")
         {
-            out.setBezierOffset(parseValue<Divisions>(a.value, context, in, "bezier-offset"));
+            stage.set<Divisions>(SlurBit::bezierOffset, parseValue<Divisions>(a.value, context, in, "bezier-offset"));
         }
         else if (a.name == "bezier-offset2")
         {
-            out.setBezierOffset2(parseValue<Divisions>(a.value, context, in, "bezier-offset2"));
+            stage.set<Divisions>(SlurBit::bezierOffset2, parseValue<Divisions>(a.value, context, in, "bezier-offset2"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(SlurBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(SlurBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -352,20 +354,15 @@ Slur parseSlur(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSlurContent(out, in, context);
-    return out;
-}
-
-void parseSlurContent(Slur &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Slur out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSlur(const Slur &v, Emitter &out, const char *tag)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -270,7 +271,7 @@ void Slide::setValue(CompactString value)
 
 Slide parseSlide(Cursor &in, const ParseContext &context)
 {
-    Slide out;
+    PackStage stage{in.scratch(), kSlideLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -281,79 +282,79 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(SlideBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(SlideBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(SlideBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(SlideBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(SlideBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(SlideBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(SlideBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(SlideBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(SlideBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(SlideBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(SlideBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(SlideBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(SlideBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(SlideBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(SlideBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(SlideBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "first-beat")
         {
-            out.setFirstBeat(parseValue<Percent>(a.value, context, in, "first-beat"));
+            stage.set<Percent>(SlideBit::firstBeat, parseValue<Percent>(a.value, context, in, "first-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(SlideBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(SlideBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -364,19 +365,16 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSlideContent(out, in, context);
-    return out;
-}
-
-void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(SlideBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Slide out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSlide(const Slide &v, Emitter &out, const char *tag)

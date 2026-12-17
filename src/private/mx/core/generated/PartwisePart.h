@@ -39,9 +39,6 @@ class PartwisePart final : public Packed<kPartwisePartLayout>
 /// moves on with in.next().
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext &context);
-
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag);
 
 void serializePartwisePartContent(const PartwisePart &v, Emitter &out);

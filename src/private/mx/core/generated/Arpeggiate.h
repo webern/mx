@@ -62,9 +62,6 @@ class Arpeggiate final : public Packed<kArpeggiateLayout>
 /// moves on with in.next().
 Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseArpeggiateContent(Arpeggiate &out, Cursor &in, const ParseContext &context);
-
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag);
 
 void serializeArpeggiateContent(const Arpeggiate &v, Emitter &out);

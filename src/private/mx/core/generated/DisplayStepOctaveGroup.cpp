@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -57,10 +58,11 @@ void DisplayStepOctaveGroup::setDisplayOctave(Octave value)
 
 DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContext &context)
 {
-    DisplayStepOctaveGroup out;
+    PackStage stage{in.scratch(), kDisplayStepOctaveGroupLayout};
     if (in.is("display-step"))
     {
-        out.setDisplayStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(DisplayStepOctaveGroupBit::displayStep,
+                                parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -69,13 +71,16 @@ DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContex
     }
     if (in.is("display-octave"))
     {
-        out.setDisplayOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(DisplayStepOctaveGroupBit::displayOctave,
+                                  parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "display-octave");
     }
+    DisplayStepOctaveGroup out;
+    out.packBuild(stage);
     return out;
 }
 

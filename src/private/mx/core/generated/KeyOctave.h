@@ -42,9 +42,6 @@ class KeyOctave final : public Packed<kKeyOctaveLayout>
 /// moves on with in.next().
 KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseKeyOctaveContent(KeyOctave &out, Cursor &in, const ParseContext &context);
-
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag);
 
 void serializeKeyOctaveContent(const KeyOctave &v, Emitter &out);

@@ -62,9 +62,6 @@ class Fermata final : public Packed<kFermataLayout>
 /// moves on with in.next().
 Fermata parseFermata(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFermataContent(Fermata &out, Cursor &in, const ParseContext &context);
-
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag);
 
 void serializeFermataContent(const Fermata &v, Emitter &out);

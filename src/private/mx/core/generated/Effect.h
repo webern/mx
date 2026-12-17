@@ -34,9 +34,6 @@ class Effect final : public Packed<kEffectLayout>
 /// moves on with in.next().
 Effect parseEffect(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEffectContent(Effect &out, Cursor &in, const ParseContext &context);
-
 void serializeEffect(const Effect &v, Emitter &out, const char *tag);
 
 void serializeEffectContent(const Effect &v, Emitter &out);

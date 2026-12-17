@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -136,7 +137,7 @@ void Defaults::setLyricLanguage(std::vector<LyricLanguage> value)
 
 Defaults parseDefaults(Cursor &in, const ParseContext &context)
 {
-    Defaults out;
+    PackStage stage{in.scratch(), kDefaultsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -145,51 +146,45 @@ Defaults parseDefaults(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseDefaultsContent(out, in, context);
-    return out;
-}
-
-void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("scaling"))
     {
-        out.setScaling(parseScaling(in, context));
+        stage.set<Scaling>(DefaultsBit::scaling, parseScaling(in, context));
         in.next();
     }
     if (in.is("concert-score"))
     {
         parseEmpty(in, context);
-        out.setConcertScore(true);
+        stage.setFlag(DefaultsBit::concertScore);
         in.next();
     }
     if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(in, context));
+        stage.setRequired<LayoutGroup>(DefaultsBit::layout, parseLayoutGroup(in, context));
     }
     if (in.is("appearance"))
     {
-        out.setAppearance(parseAppearance(in, context));
+        stage.set<Appearance>(DefaultsBit::appearance, parseAppearance(in, context));
         in.next();
     }
     if (in.is("music-font"))
     {
-        out.setMusicFont(parseEmptyFont(in, context));
+        stage.set<EmptyFont>(DefaultsBit::musicFont, parseEmptyFont(in, context));
         in.next();
     }
     if (in.is("word-font"))
     {
-        out.setWordFont(parseEmptyFont(in, context));
+        stage.set<EmptyFont>(DefaultsBit::wordFont, parseEmptyFont(in, context));
         in.next();
     }
     while (in.is("lyric-font"))
     {
-        out.addLyricFont(parseLyricFont(in, context));
+        stage.add<LyricFont>(DefaultsBit::lyricFont, parseLyricFont(in, context));
         in.next();
     }
     while (in.is("lyric-language"))
     {
-        out.addLyricLanguage(parseLyricLanguage(in, context));
+        stage.add<LyricLanguage>(DefaultsBit::lyricLanguage, parseLyricLanguage(in, context));
         in.next();
     }
     if (in.atElement())
@@ -203,6 +198,9 @@ void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Defaults out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)

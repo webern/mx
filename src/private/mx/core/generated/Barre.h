@@ -35,9 +35,6 @@ class Barre final : public Packed<kBarreLayout>
 /// moves on with in.next().
 Barre parseBarre(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBarreContent(Barre &out, Cursor &in, const ParseContext &context);
-
 void serializeBarre(const Barre &v, Emitter &out, const char *tag);
 
 void serializeBarreContent(const Barre &v, Emitter &out);

@@ -93,9 +93,6 @@ class Dynamics final : public Packed<kDynamicsLayout>
 /// moves on with in.next().
 Dynamics parseDynamics(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDynamicsContent(Dynamics &out, Cursor &in, const ParseContext &context);
-
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag);
 
 void serializeDynamicsContent(const Dynamics &v, Emitter &out);

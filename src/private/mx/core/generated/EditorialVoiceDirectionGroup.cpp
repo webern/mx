@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -72,22 +73,24 @@ void EditorialVoiceDirectionGroup::setVoice(std::optional<CompactString> value)
 
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context)
 {
-    EditorialVoiceDirectionGroup out;
+    PackStage stage{in.scratch(), kEditorialVoiceDirectionGroupLayout};
     if (in.is("footnote"))
     {
-        out.setFootnote(parseFormattedText(in, context));
+        stage.set<FormattedText>(EditorialVoiceDirectionGroupBit::footnote, parseFormattedText(in, context));
         in.next();
     }
     if (in.is("level"))
     {
-        out.setLevel(parseLevel(in, context));
+        stage.set<Level>(EditorialVoiceDirectionGroupBit::level, parseLevel(in, context));
         in.next();
     }
     if (in.is("voice"))
     {
-        out.setVoice(in.text());
+        stage.set<CompactString>(EditorialVoiceDirectionGroupBit::voice, in.text());
         in.next();
     }
+    EditorialVoiceDirectionGroup out;
+    out.packBuild(stage);
     return out;
 }
 

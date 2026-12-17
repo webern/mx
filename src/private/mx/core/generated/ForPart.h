@@ -48,9 +48,6 @@ class ForPart final : public Packed<kForPartLayout>
 /// moves on with in.next().
 ForPart parseForPart(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context);
-
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag);
 
 void serializeForPartContent(const ForPart &v, Emitter &out);

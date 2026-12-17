@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Glass::setValue(GlassValue value)
 
 Glass parseGlass(Cursor &in, const ParseContext &context)
 {
-    Glass out;
+    PackStage stage{in.scratch(), kGlassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ Glass parseGlass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(GlassBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGlassContent(out, in, context);
-    return out;
-}
-
-void parseGlassContent(Glass &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GlassValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GlassValue>(GlassBit::value, parseValue<GlassValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Glass out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGlass(const Glass &v, Emitter &out, const char *tag)

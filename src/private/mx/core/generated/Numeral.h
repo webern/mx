@@ -41,9 +41,6 @@ class Numeral final : public Packed<kNumeralLayout>
 /// moves on with in.next().
 Numeral parseNumeral(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNumeralContent(Numeral &out, Cursor &in, const ParseContext &context);
-
 void serializeNumeral(const Numeral &v, Emitter &out, const char *tag);
 
 void serializeNumeralContent(const Numeral &v, Emitter &out);

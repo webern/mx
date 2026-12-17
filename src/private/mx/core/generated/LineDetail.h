@@ -48,9 +48,6 @@ class LineDetail final : public Packed<kLineDetailLayout>
 /// moves on with in.next().
 LineDetail parseLineDetail(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLineDetailContent(LineDetail &out, Cursor &in, const ParseContext &context);
-
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag);
 
 void serializeLineDetailContent(const LineDetail &v, Emitter &out);

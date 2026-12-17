@@ -38,9 +38,6 @@ class TimewisePart final : public Packed<kTimewisePartLayout>
 /// moves on with in.next().
 TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTimewisePartContent(TimewisePart &out, Cursor &in, const ParseContext &context);
-
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag);
 
 void serializeTimewisePartContent(const TimewisePart &v, Emitter &out);

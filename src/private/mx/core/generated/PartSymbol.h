@@ -53,9 +53,6 @@ class PartSymbol final : public Packed<kPartSymbolLayout>
 /// moves on with in.next().
 PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context);
-
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag);
 
 void serializePartSymbolContent(const PartSymbol &v, Emitter &out);

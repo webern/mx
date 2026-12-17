@@ -65,9 +65,6 @@ class Segno final : public Packed<kSegnoLayout>
 /// moves on with in.next().
 Segno parseSegno(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSegnoContent(Segno &out, Cursor &in, const ParseContext &context);
-
 void serializeSegno(const Segno &v, Emitter &out, const char *tag);
 
 void serializeSegnoContent(const Segno &v, Emitter &out);

@@ -64,9 +64,6 @@ class HarmonyAlter final : public Packed<kHarmonyAlterLayout>
 /// moves on with in.next().
 HarmonyAlter parseHarmonyAlter(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarmonyAlterContent(HarmonyAlter &out, Cursor &in, const ParseContext &context);
-
 void serializeHarmonyAlter(const HarmonyAlter &v, Emitter &out, const char *tag);
 
 void serializeHarmonyAlterContent(const HarmonyAlter &v, Emitter &out);

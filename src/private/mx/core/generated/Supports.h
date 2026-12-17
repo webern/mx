@@ -44,9 +44,6 @@ class Supports final : public Packed<kSupportsLayout>
 /// moves on with in.next().
 Supports parseSupports(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSupportsContent(Supports &out, Cursor &in, const ParseContext &context);
-
 void serializeSupports(const Supports &v, Emitter &out, const char *tag);
 
 void serializeSupportsContent(const Supports &v, Emitter &out);

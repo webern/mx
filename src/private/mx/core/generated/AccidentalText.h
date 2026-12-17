@@ -93,9 +93,6 @@ class AccidentalText final : public Packed<kAccidentalTextLayout>
 /// moves on with in.next().
 AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAccidentalTextContent(AccidentalText &out, Cursor &in, const ParseContext &context);
-
 void serializeAccidentalText(const AccidentalText &v, Emitter &out, const char *tag);
 
 void serializeAccidentalTextContent(const AccidentalText &v, Emitter &out);

@@ -67,9 +67,6 @@ class Hole final : public Packed<kHoleLayout>
 /// moves on with in.next().
 Hole parseHole(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context);
-
 void serializeHole(const Hole &v, Emitter &out, const char *tag);
 
 void serializeHoleContent(const Hole &v, Emitter &out);

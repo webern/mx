@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void MetronomeTied::setType(StartStop value)
 
 MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
 {
-    MetronomeTied out;
+    PackStage stage{in.scratch(), kMetronomeTiedLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -53,7 +54,7 @@ MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(MetronomeTiedBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else
         {
@@ -64,20 +65,15 @@ MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseMetronomeTiedContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeTiedContent(MetronomeTied &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeTied out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag)

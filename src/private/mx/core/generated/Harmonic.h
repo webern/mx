@@ -72,9 +72,6 @@ class Harmonic final : public Packed<kHarmonicLayout>
 /// moves on with in.next().
 Harmonic parseHarmonic(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context);
-
 void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag);
 
 void serializeHarmonicContent(const Harmonic &v, Emitter &out);

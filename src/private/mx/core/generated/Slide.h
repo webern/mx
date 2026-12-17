@@ -85,9 +85,6 @@ class Slide final : public Packed<kSlideLayout>
 /// moves on with in.next().
 Slide parseSlide(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context);
-
 void serializeSlide(const Slide &v, Emitter &out, const char *tag);
 
 void serializeSlideContent(const Slide &v, Emitter &out);

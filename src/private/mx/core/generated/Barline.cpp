@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -196,7 +197,7 @@ void Barline::setRepeat(std::optional<Repeat> value)
 
 Barline parseBarline(Cursor &in, const ParseContext &context)
 {
-    Barline out;
+    PackStage stage{in.scratch(), kBarlineLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -205,63 +206,58 @@ Barline parseBarline(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<RightLeftMiddle>(a.value, context, in, "location"));
+            stage.set<RightLeftMiddle>(BarlineBit::location,
+                                       parseValue<RightLeftMiddle>(a.value, context, in, "location"));
         }
         else if (a.name == "segno")
         {
-            out.setSegnoSound(a.value);
+            stage.set<CompactString>(BarlineBit::segnoSound, a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCodaSound(a.value);
+            stage.set<CompactString>(BarlineBit::codaSound, a.value);
         }
         else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
+            stage.set<Divisions>(BarlineBit::divisions, parseValue<Divisions>(a.value, context, in, "divisions"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(BarlineBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarlineContent(out, in, context);
-    return out;
-}
-
-void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bar-style"))
     {
-        out.setBarStyle(parseBarStyleColor(in, context));
+        stage.set<BarStyleColor>(BarlineBit::barStyle, parseBarStyleColor(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(BarlineBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("wavy-line"))
     {
-        out.setWavyLine(parseWavyLine(in, context));
+        stage.set<WavyLine>(BarlineBit::wavyLine, parseWavyLine(in, context));
         in.next();
     }
     if (in.is("segno"))
     {
-        out.setSegno(parseSegno(in, context));
+        stage.set<Segno>(BarlineBit::segno, parseSegno(in, context));
         in.next();
     }
     if (in.is("coda"))
     {
-        out.setCoda(parseCoda(in, context));
+        stage.set<Coda>(BarlineBit::coda, parseCoda(in, context));
         in.next();
     }
     while (in.is("fermata"))
     {
-        if (!out.addFermata(parseFermata(in, context)))
+        if (!stage.addUpTo<Fermata>(2, BarlineBit::fermata, parseFermata(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -269,12 +265,12 @@ void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("ending"))
     {
-        out.setEnding(parseEnding(in, context));
+        stage.set<Ending>(BarlineBit::ending, parseEnding(in, context));
         in.next();
     }
     if (in.is("repeat"))
     {
-        out.setRepeat(parseRepeat(in, context));
+        stage.set<Repeat>(BarlineBit::repeat, parseRepeat(in, context));
         in.next();
     }
     if (in.atElement())
@@ -287,6 +283,9 @@ void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Barline out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBarline(const Barline &v, Emitter &out, const char *tag)

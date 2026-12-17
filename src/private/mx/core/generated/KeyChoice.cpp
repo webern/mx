@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -40,12 +41,14 @@ KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)
     }
     if ((in.is("key-step")))
     {
-        std::vector<NonTraditionalKeyGroup> items;
-        while ((in.is("key-step")))
+        PackStage items{in.scratch(), kPackListBoxLayout<NonTraditionalKeyGroup>};
+        do
         {
-            items.push_back(parseNonTraditionalKeyGroup(in, context));
-        }
-        return KeyChoice::nonTraditionalKey(std::move(items));
+            items.add<NonTraditionalKeyGroup>(kPackBoxBit, parseNonTraditionalKeyGroup(in, context));
+        } while ((in.is("key-step")));
+        PackListBox<NonTraditionalKeyGroup> list;
+        list.packBuild(items);
+        return KeyChoice{KeyChoice::Kind::nonTraditionalKey, std::move(list)};
     }
     if (in.atElement())
     {

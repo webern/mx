@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -222,7 +223,7 @@ void WavyLine::setLastBeat(std::optional<Percent> value)
 
 WavyLine parseWavyLine(Cursor &in, const ParseContext &context)
 {
-    WavyLine out;
+    PackStage stage{in.scratch(), kWavyLineLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -233,67 +234,70 @@ WavyLine parseWavyLine(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
+            stage.setRequired<StartStopContinue>(WavyLineBit::type,
+                                                 parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(WavyLineBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflWavyLineGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflWavyLineGlyphName>(WavyLineBit::smufl,
+                                              parseValue<SmuflWavyLineGlyphName>(a.value, context, in, "smufl"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(WavyLineBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(WavyLineBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(WavyLineBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(WavyLineBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(WavyLineBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(WavyLineBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "start-note")
         {
-            out.setStartNote(parseValue<StartNote>(a.value, context, in, "start-note"));
+            stage.set<StartNote>(WavyLineBit::startNote, parseValue<StartNote>(a.value, context, in, "start-note"));
         }
         else if (a.name == "trill-step")
         {
-            out.setTrillStep(parseValue<TrillStep>(a.value, context, in, "trill-step"));
+            stage.set<TrillStep>(WavyLineBit::trillStep, parseValue<TrillStep>(a.value, context, in, "trill-step"));
         }
         else if (a.name == "two-note-turn")
         {
-            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
+            stage.set<TwoNoteTurn>(WavyLineBit::twoNoteTurn,
+                                   parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(WavyLineBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(WavyLineBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "second-beat")
         {
-            out.setSecondBeat(parseValue<Percent>(a.value, context, in, "second-beat"));
+            stage.set<Percent>(WavyLineBit::secondBeat, parseValue<Percent>(a.value, context, in, "second-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(WavyLineBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
@@ -304,20 +308,15 @@ WavyLine parseWavyLine(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseWavyLineContent(out, in, context);
-    return out;
-}
-
-void parseWavyLineContent(WavyLine &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    WavyLine out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag)

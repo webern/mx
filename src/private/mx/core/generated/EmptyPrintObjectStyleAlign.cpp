@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -182,7 +183,7 @@ void EmptyPrintObjectStyleAlign::setValign(std::optional<Valign> value)
 
 EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const ParseContext &context)
 {
-    EmptyPrintObjectStyleAlign out;
+    PackStage stage{in.scratch(), kEmptyPrintObjectStyleAlignLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -191,71 +192,77 @@ EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const Par
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(EmptyPrintObjectStyleAlignBit::printObject,
+                             parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(EmptyPrintObjectStyleAlignBit::defaultX,
+                              parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(EmptyPrintObjectStyleAlignBit::defaultY,
+                              parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(EmptyPrintObjectStyleAlignBit::relativeX,
+                              parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(EmptyPrintObjectStyleAlignBit::relativeY,
+                              parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(EmptyPrintObjectStyleAlignBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(EmptyPrintObjectStyleAlignBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(EmptyPrintObjectStyleAlignBit::fontSize,
+                                parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(EmptyPrintObjectStyleAlignBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(EmptyPrintObjectStyleAlignBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(EmptyPrintObjectStyleAlignBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(EmptyPrintObjectStyleAlignBit::valign,
+                              parseValue<Valign>(a.value, context, in, "valign"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseEmptyPrintObjectStyleAlignContent(out, in, context);
-    return out;
-}
-
-void parseEmptyPrintObjectStyleAlignContent(EmptyPrintObjectStyleAlign &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    EmptyPrintObjectStyleAlign out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeEmptyPrintObjectStyleAlign(const EmptyPrintObjectStyleAlign &v, Emitter &out, const char *tag)

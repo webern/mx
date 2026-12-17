@@ -41,9 +41,6 @@ class Player final : public Packed<kPlayerLayout>
 /// moves on with in.next().
 Player parsePlayer(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context);
-
 void serializePlayer(const Player &v, Emitter &out, const char *tag);
 
 void serializePlayerContent(const Player &v, Emitter &out);

@@ -62,9 +62,6 @@ class Notehead final : public Packed<kNoteheadLayout>
 /// moves on with in.next().
 Notehead parseNotehead(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context);
-
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag);
 
 void serializeNoteheadContent(const Notehead &v, Emitter &out);

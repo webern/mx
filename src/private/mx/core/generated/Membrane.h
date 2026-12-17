@@ -34,9 +34,6 @@ class Membrane final : public Packed<kMembraneLayout>
 /// moves on with in.next().
 Membrane parseMembrane(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMembraneContent(Membrane &out, Cursor &in, const ParseContext &context);
-
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag);
 
 void serializeMembraneContent(const Membrane &v, Emitter &out);

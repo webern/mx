@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void PartwisePart::setMeasure(OneOrMore<PartwiseMeasure> value)
 
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
 {
-    PartwisePart out;
+    PackStage stage{in.scratch(), kPartwisePartLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -70,7 +71,7 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(PartwisePartBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -81,24 +82,16 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parsePartwisePartContent(out, in, context);
-    return out;
-}
-
-void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("measure"))
     {
         throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<PartwiseMeasure>{parsePartwiseMeasure(in, context)});
-    in.next();
-    while (in.is("measure"))
+    do
     {
-        out.addMeasure(parsePartwiseMeasure(in, context));
+        stage.add<PartwiseMeasure>(PartwisePartBit::measure, parsePartwiseMeasure(in, context));
         in.next();
-    }
+    } while (in.is("measure"));
     if (in.atElement())
     {
         if (in.is("measure"))
@@ -108,6 +101,9 @@ void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    PartwisePart out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag)

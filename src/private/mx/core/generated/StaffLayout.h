@@ -42,9 +42,6 @@ class StaffLayout final : public Packed<kStaffLayoutLayout>
 /// moves on with in.next().
 StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &context);
-
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag);
 
 void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out);

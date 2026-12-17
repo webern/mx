@@ -39,9 +39,6 @@ class Glyph final : public Packed<kGlyphLayout>
 /// moves on with in.next().
 Glyph parseGlyph(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGlyphContent(Glyph &out, Cursor &in, const ParseContext &context);
-
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag);
 
 void serializeGlyphContent(const Glyph &v, Emitter &out);

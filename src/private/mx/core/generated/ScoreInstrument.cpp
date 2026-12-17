@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -81,7 +82,7 @@ void ScoreInstrument::setVirtualInstrumentData(VirtualInstrumentDataGroup value)
 
 ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
 {
-    ScoreInstrument out;
+    PackStage stage{in.scratch(), kScoreInstrumentLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -92,7 +93,7 @@ ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(ScoreInstrumentBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -103,16 +104,10 @@ ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseScoreInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("instrument-name"))
     {
-        out.setInstrumentName(in.text());
+        stage.setRequired<CompactString>(ScoreInstrumentBit::instrumentName, in.text());
         in.next();
     }
     else
@@ -121,12 +116,13 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
     }
     if (in.is("instrument-abbreviation"))
     {
-        out.setInstrumentAbbreviation(in.text());
+        stage.set<CompactString>(ScoreInstrumentBit::instrumentAbbreviation, in.text());
         in.next();
     }
     if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))
     {
-        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(in, context));
+        stage.setRequired<VirtualInstrumentDataGroup>(ScoreInstrumentBit::virtualInstrumentData,
+                                                      parseVirtualInstrumentDataGroup(in, context));
     }
     if (in.atElement())
     {
@@ -138,6 +134,9 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    ScoreInstrument out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag)

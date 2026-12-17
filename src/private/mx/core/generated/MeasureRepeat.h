@@ -44,9 +44,6 @@ class MeasureRepeat final : public Packed<kMeasureRepeatLayout>
 /// moves on with in.next().
 MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context);
-
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag);
 
 void serializeMeasureRepeatContent(const MeasureRepeat &v, Emitter &out);

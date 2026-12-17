@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -73,21 +74,26 @@ void VirtualInstrumentDataGroup::setVirtualInstrument(std::optional<VirtualInstr
 
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context)
 {
-    VirtualInstrumentDataGroup out;
+    PackStage stage{in.scratch(), kVirtualInstrumentDataGroupLayout};
     if (in.is("instrument-sound"))
     {
-        out.setInstrumentSound(parseValue<InstrumentSound>(in.text(), context, in, nullptr));
+        stage.set<InstrumentSound>(VirtualInstrumentDataGroupBit::instrumentSound,
+                                   parseValue<InstrumentSound>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("solo") || in.is("ensemble")))
     {
-        out.setChoice(parseVirtualInstrumentDataGroupChoice(in, context));
+        stage.set<VirtualInstrumentDataGroupChoice>(VirtualInstrumentDataGroupBit::choice,
+                                                    parseVirtualInstrumentDataGroupChoice(in, context));
     }
     if (in.is("virtual-instrument"))
     {
-        out.setVirtualInstrument(parseVirtualInstrument(in, context));
+        stage.set<VirtualInstrument>(VirtualInstrumentDataGroupBit::virtualInstrument,
+                                     parseVirtualInstrument(in, context));
         in.next();
     }
+    VirtualInstrumentDataGroup out;
+    out.packBuild(stage);
     return out;
 }
 

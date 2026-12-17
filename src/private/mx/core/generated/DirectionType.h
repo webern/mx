@@ -40,9 +40,6 @@ class DirectionType final : public Packed<kDirectionTypeLayout>
 /// moves on with in.next().
 DirectionType parseDirectionType(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContext &context);
-
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag);
 
 void serializeDirectionTypeContent(const DirectionType &v, Emitter &out);

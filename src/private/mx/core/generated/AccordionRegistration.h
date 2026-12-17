@@ -77,9 +77,6 @@ class AccordionRegistration final : public Packed<kAccordionRegistrationLayout>
 /// moves on with in.next().
 AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAccordionRegistrationContent(AccordionRegistration &out, Cursor &in, const ParseContext &context);
-
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag);
 
 void serializeAccordionRegistrationContent(const AccordionRegistration &v, Emitter &out);

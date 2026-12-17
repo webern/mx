@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void NoteType::setValue(NoteTypeValue value)
 
 NoteType parseNoteType(Cursor &in, const ParseContext &context)
 {
-    NoteType out;
+    PackStage stage{in.scratch(), kNoteTypeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ NoteType parseNoteType(Cursor &in, const ParseContext &context)
         }
         if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(NoteTypeBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteTypeContent(out, in, context);
-    return out;
-}
-
-void parseNoteTypeContent(NoteType &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+    stage.setRequired<NoteTypeValue>(NoteTypeBit::value, parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    NoteType out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag)

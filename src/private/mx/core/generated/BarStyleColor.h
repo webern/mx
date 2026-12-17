@@ -33,9 +33,6 @@ class BarStyleColor final : public Packed<kBarStyleColorLayout>
 /// moves on with in.next().
 BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context);
-
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag);
 
 void serializeBarStyleColorContent(const BarStyleColor &v, Emitter &out);

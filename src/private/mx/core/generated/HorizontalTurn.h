@@ -78,9 +78,6 @@ class HorizontalTurn final : public Packed<kHorizontalTurnLayout>
 /// moves on with in.next().
 HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHorizontalTurnContent(HorizontalTurn &out, Cursor &in, const ParseContext &context);
-
 void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag);
 
 void serializeHorizontalTurnContent(const HorizontalTurn &v, Emitter &out);

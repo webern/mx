@@ -44,9 +44,6 @@ class Figure final : public Packed<kFigureLayout>
 /// moves on with in.next().
 Figure parseFigure(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context);
-
 void serializeFigure(const Figure &v, Emitter &out, const char *tag);
 
 void serializeFigureContent(const Figure &v, Emitter &out);

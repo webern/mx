@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -119,7 +120,7 @@ void TimewiseMeasure::setPart(OneOrMore<TimewisePart> value)
 
 TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
 {
-    TimewiseMeasure out;
+    PackStage stage{in.scratch(), kTimewiseMeasureLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -130,27 +131,28 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(a.value);
+            stage.setRequired<CompactString>(TimewiseMeasureBit::number, a.value);
         }
         else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
+            stage.set<MeasureText>(TimewiseMeasureBit::text, parseValue<MeasureText>(a.value, context, in, "text"));
         }
         else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
+            stage.set<YesNo>(TimewiseMeasureBit::implicit, parseValue<YesNo>(a.value, context, in, "implicit"));
         }
         else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
+            stage.set<YesNo>(TimewiseMeasureBit::nonControlling,
+                             parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(TimewiseMeasureBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TimewiseMeasureBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -161,24 +163,16 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parseTimewiseMeasureContent(out, in, context);
-    return out;
-}
-
-void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("part"))
     {
         throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<TimewisePart>{parseTimewisePart(in, context)});
-    in.next();
-    while (in.is("part"))
+    do
     {
-        out.addPart(parseTimewisePart(in, context));
+        stage.add<TimewisePart>(TimewiseMeasureBit::part, parseTimewisePart(in, context));
         in.next();
-    }
+    } while (in.is("part"));
     if (in.atElement())
     {
         if (in.is("part"))
@@ -188,6 +182,9 @@ void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    TimewiseMeasure out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag)

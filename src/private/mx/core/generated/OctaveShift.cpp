@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -210,7 +211,7 @@ void OctaveShift::setID(std::optional<Token> value)
 
 OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
 {
-    OctaveShift out;
+    PackStage stage{in.scratch(), kOctaveShiftLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -221,63 +222,66 @@ OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<UpDownStopContinue>(a.value, context, in, "type"));
+            stage.setRequired<UpDownStopContinue>(OctaveShiftBit::type,
+                                                  parseValue<UpDownStopContinue>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(OctaveShiftBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<PositiveInteger>(a.value, context, in, "size"));
+            stage.set<PositiveInteger>(OctaveShiftBit::size, parseValue<PositiveInteger>(a.value, context, in, "size"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(OctaveShiftBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(OctaveShiftBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(OctaveShiftBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(OctaveShiftBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(OctaveShiftBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(OctaveShiftBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(OctaveShiftBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(OctaveShiftBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(OctaveShiftBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(OctaveShiftBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(OctaveShiftBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(OctaveShiftBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -288,20 +292,15 @@ OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOctaveShiftContent(out, in, context);
-    return out;
-}
-
-void parseOctaveShiftContent(OctaveShift &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OctaveShift out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOctaveShift(const OctaveShift &v, Emitter &out, const char *tag)

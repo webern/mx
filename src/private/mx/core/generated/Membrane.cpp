@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Membrane::setValue(MembraneValue value)
 
 Membrane parseMembrane(Cursor &in, const ParseContext &context)
 {
-    Membrane out;
+    PackStage stage{in.scratch(), kMembraneLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ Membrane parseMembrane(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(MembraneBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMembraneContent(out, in, context);
-    return out;
-}
-
-void parseMembraneContent(Membrane &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<MembraneValue>(in.text(), context, in, nullptr));
+    stage.setRequired<MembraneValue>(MembraneBit::value, parseValue<MembraneValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Membrane out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag)

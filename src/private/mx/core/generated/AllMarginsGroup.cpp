@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -67,10 +68,11 @@ void AllMarginsGroup::setBottomMargin(Tenths value)
 
 AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
 {
-    AllMarginsGroup out;
+    PackStage stage{in.scratch(), kAllMarginsGroupLayout};
     if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
+        stage.setRequired<LeftRightMarginsGroup>(AllMarginsGroupBit::leftRightMargins,
+                                                 parseLeftRightMarginsGroup(in, context));
     }
     else
     {
@@ -78,7 +80,7 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("top-margin"))
     {
-        out.setTopMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(AllMarginsGroupBit::topMargin, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -87,13 +89,16 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("bottom-margin"))
     {
-        out.setBottomMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(AllMarginsGroupBit::bottomMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "bottom-margin");
     }
+    AllMarginsGroup out;
+    out.packBuild(stage);
     return out;
 }
 

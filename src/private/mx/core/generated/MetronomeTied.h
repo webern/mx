@@ -32,9 +32,6 @@ class MetronomeTied final : public Packed<kMetronomeTiedLayout>
 /// moves on with in.next().
 MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeTiedContent(MetronomeTied &out, Cursor &in, const ParseContext &context);
-
 void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag);
 
 void serializeMetronomeTiedContent(const MetronomeTied &v, Emitter &out);

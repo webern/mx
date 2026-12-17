@@ -43,9 +43,6 @@ class NumeralKey final : public Packed<kNumeralKeyLayout>
 /// moves on with in.next().
 NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &context);
-
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag);
 
 void serializeNumeralKeyContent(const NumeralKey &v, Emitter &out);

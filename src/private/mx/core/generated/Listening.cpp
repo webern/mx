@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Listening::setOffset(std::optional<Offset> value)
 
 Listening parseListening(Cursor &in, const ParseContext &context)
 {
-    Listening out;
+    PackStage stage{in.scratch(), kListeningLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,25 +69,18 @@ Listening parseListening(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseListeningContent(out, in, context);
-    return out;
-}
-
-void parseListeningContent(Listening &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("sync") || in.is("other-listening"))))
     {
         throwMissingElement(in, "sync");
     }
-    out.setChoice(OneOrMore<ListeningChoice>{parseListeningChoice(in, context)});
-    while ((in.is("sync") || in.is("other-listening")))
+    do
     {
-        out.addChoice(parseListeningChoice(in, context));
-    }
+        stage.add<ListeningChoice>(ListeningBit::choice, parseListeningChoice(in, context));
+    } while ((in.is("sync") || in.is("other-listening")));
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(ListeningBit::offset, parseOffset(in, context));
         in.next();
     }
     if (in.atElement())
@@ -98,6 +92,9 @@ void parseListeningContent(Listening &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Listening out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeListening(const Listening &v, Emitter &out, const char *tag)

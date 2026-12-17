@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -131,7 +132,7 @@ void PartLink::setGroupLink(std::vector<CompactString> value)
 
 PartLink parsePartLink(Cursor &in, const ParseContext &context)
 {
-    PartLink out;
+    PackStage stage{in.scratch(), kPartLinkLayout};
     bool seen_xlinkHref = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -142,27 +143,28 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
         if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(a.value);
+            stage.setRequired<CompactString>(PartLinkBit::xlinkHref, a.value);
         }
         else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
+            stage.set<TypeType>(PartLinkBit::xlinkType, parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(a.value);
+            stage.set<CompactString>(PartLinkBit::xlinkRole, a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(a.value);
+            stage.set<CompactString>(PartLinkBit::xlinkTitle, a.value);
         }
         else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
+            stage.set<ShowType>(PartLinkBit::xlinkShow, parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
         else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
+            stage.set<ActuateType>(PartLinkBit::xlinkActuate,
+                                   parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else
         {
@@ -173,21 +175,15 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "xlink:href");
     }
-    parsePartLinkContent(out, in, context);
-    return out;
-}
-
-void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("instrument-link"))
     {
-        out.addInstrumentLink(parseInstrumentLink(in, context));
+        stage.add<InstrumentLink>(PartLinkBit::instrumentLink, parseInstrumentLink(in, context));
         in.next();
     }
     while (in.is("group-link"))
     {
-        out.addGroupLink(in.text());
+        stage.add<CompactString>(PartLinkBit::groupLink, in.text());
         in.next();
     }
     if (in.atElement())
@@ -199,6 +195,9 @@ void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartLink out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag)

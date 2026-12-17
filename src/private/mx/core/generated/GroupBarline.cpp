@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void GroupBarline::setValue(GroupBarlineValue value)
 
 GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
 {
-    GroupBarline out;
+    PackStage stage{in.scratch(), kGroupBarlineLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
         }
         if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(GroupBarlineBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGroupBarlineContent(out, in, context);
-    return out;
-}
-
-void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GroupBarlineValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GroupBarlineValue>(GroupBarlineBit::value,
+                                         parseValue<GroupBarlineValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    GroupBarline out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)

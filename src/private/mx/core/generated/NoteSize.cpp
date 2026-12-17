@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void NoteSize::setValue(NonNegativeDecimal value)
 
 NoteSize parseNoteSize(Cursor &in, const ParseContext &context)
 {
-    NoteSize out;
+    PackStage stage{in.scratch(), kNoteSizeLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ NoteSize parseNoteSize(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<NoteSizeType>(a.value, context, in, "type"));
+            stage.setRequired<NoteSizeType>(NoteSizeBit::type, parseValue<NoteSizeType>(a.value, context, in, "type"));
         }
         else
         {
@@ -76,19 +77,17 @@ NoteSize parseNoteSize(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseNoteSizeContent(out, in, context);
-    return out;
-}
-
-void parseNoteSizeContent(NoteSize &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
+    stage.setRequired<NonNegativeDecimal>(NoteSizeBit::value,
+                                          parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    NoteSize out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag)

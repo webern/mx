@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -222,7 +223,7 @@ void EmptyTrillSound::setLastBeat(std::optional<Percent> value)
 
 EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context)
 {
-    EmptyTrillSound out;
+    PackStage stage{in.scratch(), kEmptyTrillSoundLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -231,77 +232,87 @@ EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(EmptyTrillSoundBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(EmptyTrillSoundBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(EmptyTrillSoundBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(EmptyTrillSoundBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(EmptyTrillSoundBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(EmptyTrillSoundBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(EmptyTrillSoundBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(EmptyTrillSoundBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(EmptyTrillSoundBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(EmptyTrillSoundBit::placement,
+                                  parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "start-note")
         {
-            out.setStartNote(parseValue<StartNote>(a.value, context, in, "start-note"));
+            stage.set<StartNote>(EmptyTrillSoundBit::startNote,
+                                 parseValue<StartNote>(a.value, context, in, "start-note"));
         }
         else if (a.name == "trill-step")
         {
-            out.setTrillStep(parseValue<TrillStep>(a.value, context, in, "trill-step"));
+            stage.set<TrillStep>(EmptyTrillSoundBit::trillStep,
+                                 parseValue<TrillStep>(a.value, context, in, "trill-step"));
         }
         else if (a.name == "two-note-turn")
         {
-            out.setTwoNoteTurn(parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
+            stage.set<TwoNoteTurn>(EmptyTrillSoundBit::twoNoteTurn,
+                                   parseValue<TwoNoteTurn>(a.value, context, in, "two-note-turn"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(EmptyTrillSoundBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(EmptyTrillSoundBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "second-beat")
         {
-            out.setSecondBeat(parseValue<Percent>(a.value, context, in, "second-beat"));
+            stage.set<Percent>(EmptyTrillSoundBit::secondBeat,
+                               parseValue<Percent>(a.value, context, in, "second-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(EmptyTrillSoundBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
+    EmptyTrillSound out;
+    out.packBuild(stage);
     parseEmptyTrillSoundContent(out, in, context);
     return out;
 }

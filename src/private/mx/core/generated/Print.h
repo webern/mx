@@ -68,9 +68,6 @@ class Print final : public Packed<kPrintLayout>
 /// moves on with in.next().
 Print parsePrint(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePrintContent(Print &out, Cursor &in, const ParseContext &context);
-
 void serializePrint(const Print &v, Emitter &out, const char *tag);
 
 void serializePrintContent(const Print &v, Emitter &out);

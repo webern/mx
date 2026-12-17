@@ -75,9 +75,6 @@ class Tremolo final : public Packed<kTremoloLayout>
 /// moves on with in.next().
 Tremolo parseTremolo(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTremoloContent(Tremolo &out, Cursor &in, const ParseContext &context);
-
 void serializeTremolo(const Tremolo &v, Emitter &out, const char *tag);
 
 void serializeTremoloContent(const Tremolo &v, Emitter &out);

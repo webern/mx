@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -198,7 +199,7 @@ void Tuplet::setTupletNormal(std::optional<TupletPortion> value)
 
 Tuplet parseTuplet(Cursor &in, const ParseContext &context)
 {
-    Tuplet out;
+    PackStage stage{in.scratch(), kTupletLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -209,51 +210,51 @@ Tuplet parseTuplet(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(TupletBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(TupletBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
+            stage.set<YesNo>(TupletBit::bracket, parseValue<YesNo>(a.value, context, in, "bracket"));
         }
         else if (a.name == "show-number")
         {
-            out.setShowNumber(parseValue<ShowTuplet>(a.value, context, in, "show-number"));
+            stage.set<ShowTuplet>(TupletBit::showNumber, parseValue<ShowTuplet>(a.value, context, in, "show-number"));
         }
         else if (a.name == "show-type")
         {
-            out.setShowType(parseValue<ShowTuplet>(a.value, context, in, "show-type"));
+            stage.set<ShowTuplet>(TupletBit::showType, parseValue<ShowTuplet>(a.value, context, in, "show-type"));
         }
         else if (a.name == "line-shape")
         {
-            out.setLineShape(parseValue<LineShape>(a.value, context, in, "line-shape"));
+            stage.set<LineShape>(TupletBit::lineShape, parseValue<LineShape>(a.value, context, in, "line-shape"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(TupletBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(TupletBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(TupletBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(TupletBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(TupletBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TupletBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -264,21 +265,15 @@ Tuplet parseTuplet(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseTupletContent(out, in, context);
-    return out;
-}
-
-void parseTupletContent(Tuplet &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("tuplet-actual"))
     {
-        out.setTupletActual(parseTupletPortion(in, context));
+        stage.set<TupletPortion>(TupletBit::tupletActual, parseTupletPortion(in, context));
         in.next();
     }
     if (in.is("tuplet-normal"))
     {
-        out.setTupletNormal(parseTupletPortion(in, context));
+        stage.set<TupletPortion>(TupletBit::tupletNormal, parseTupletPortion(in, context));
         in.next();
     }
     if (in.atElement())
@@ -290,6 +285,9 @@ void parseTupletContent(Tuplet &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Tuplet out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)

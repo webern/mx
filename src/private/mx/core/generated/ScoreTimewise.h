@@ -41,9 +41,6 @@ class ScoreTimewise final : public Packed<kScoreTimewiseLayout>
 /// moves on with in.next().
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContext &context);
-
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag);
 
 void serializeScoreTimewiseContent(const ScoreTimewise &v, Emitter &out);

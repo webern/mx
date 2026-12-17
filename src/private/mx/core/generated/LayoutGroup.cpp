@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -71,22 +72,24 @@ void LayoutGroup::setStaffLayout(std::vector<StaffLayout> value)
 
 LayoutGroup parseLayoutGroup(Cursor &in, const ParseContext &context)
 {
-    LayoutGroup out;
+    PackStage stage{in.scratch(), kLayoutGroupLayout};
     if (in.is("page-layout"))
     {
-        out.setPageLayout(parsePageLayout(in, context));
+        stage.set<PageLayout>(LayoutGroupBit::pageLayout, parsePageLayout(in, context));
         in.next();
     }
     if (in.is("system-layout"))
     {
-        out.setSystemLayout(parseSystemLayout(in, context));
+        stage.set<SystemLayout>(LayoutGroupBit::systemLayout, parseSystemLayout(in, context));
         in.next();
     }
     while (in.is("staff-layout"))
     {
-        out.addStaffLayout(parseStaffLayout(in, context));
+        stage.add<StaffLayout>(LayoutGroupBit::staffLayout, parseStaffLayout(in, context));
         in.next();
     }
+    LayoutGroup out;
+    out.packBuild(stage);
     return out;
 }
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -56,10 +57,10 @@ void TimeSignatureGroup::setBeatType(CompactString value)
 
 TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &context)
 {
-    TimeSignatureGroup out;
+    PackStage stage{in.scratch(), kTimeSignatureGroupLayout};
     if (in.is("beats"))
     {
-        out.setBeats(in.text());
+        stage.setRequired<CompactString>(TimeSignatureGroupBit::beats, in.text());
         in.next();
     }
     else
@@ -68,13 +69,15 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
     }
     if (in.is("beat-type"))
     {
-        out.setBeatType(in.text());
+        stage.setRequired<CompactString>(TimeSignatureGroupBit::beatType, in.text());
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "beat-type");
     }
+    TimeSignatureGroup out;
+    out.packBuild(stage);
     return out;
 }
 

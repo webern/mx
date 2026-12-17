@@ -36,9 +36,6 @@ class MiscellaneousField final : public Packed<kMiscellaneousFieldLayout>
 /// moves on with in.next().
 MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context);
-
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag);
 
 void serializeMiscellaneousFieldContent(const MiscellaneousField &v, Emitter &out);

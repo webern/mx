@@ -41,9 +41,6 @@ class Scordatura final : public Packed<kScordaturaLayout>
 /// moves on with in.next().
 Scordatura parseScordatura(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &context);
-
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag);
 
 void serializeScordaturaContent(const Scordatura &v, Emitter &out);

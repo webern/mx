@@ -65,9 +65,6 @@ class Coda final : public Packed<kCodaLayout>
 /// moves on with in.next().
 Coda parseCoda(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseCodaContent(Coda &out, Cursor &in, const ParseContext &context);
-
 void serializeCoda(const Coda &v, Emitter &out, const char *tag);
 
 void serializeCodaContent(const Coda &v, Emitter &out);

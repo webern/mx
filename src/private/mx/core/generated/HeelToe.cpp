@@ -105,6 +105,8 @@ HeelToe parseHeelToe(Cursor &in, const ParseContext &context)
         }
     }
     parseEmptyPlacementContent(out, in, context);
+    // The setters can leave room to grow, which a finished element does not need.
+    out.packTrimForParent();
     return out;
 }
 

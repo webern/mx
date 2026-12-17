@@ -58,9 +58,6 @@ class SystemLayout final : public Packed<kSystemLayoutLayout>
 /// moves on with in.next().
 SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context);
-
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag);
 
 void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out);

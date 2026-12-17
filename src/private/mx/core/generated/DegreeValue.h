@@ -63,9 +63,6 @@ class DegreeValue final : public Packed<kDegreeValueLayout>
 /// moves on with in.next().
 DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDegreeValueContent(DegreeValue &out, Cursor &in, const ParseContext &context);
-
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag);
 
 void serializeDegreeValueContent(const DegreeValue &v, Emitter &out);

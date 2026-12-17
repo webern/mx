@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -76,10 +77,10 @@ void MetronomeChoiceGroup::setChoice(MetronomeChoiceGroupChoice value)
 
 MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroup out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroupLayout};
     if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(in, context));
+        stage.setRequired<BeatUnitGroup>(MetronomeChoiceGroupBit::beatUnit, parseBeatUnitGroup(in, context));
     }
     else
     {
@@ -87,17 +88,20 @@ MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &c
     }
     while (in.is("beat-unit-tied"))
     {
-        out.addBeatUnitTied(parseBeatUnitTied(in, context));
+        stage.add<BeatUnitTied>(MetronomeChoiceGroupBit::beatUnitTied, parseBeatUnitTied(in, context));
         in.next();
     }
     if ((in.is("per-minute") || in.is("beat-unit")))
     {
-        out.setChoice(parseMetronomeChoiceGroupChoice(in, context));
+        stage.setRequired<MetronomeChoiceGroupChoice>(MetronomeChoiceGroupBit::choice,
+                                                      parseMetronomeChoiceGroupChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "per-minute");
     }
+    MetronomeChoiceGroup out;
+    out.packBuild(stage);
     return out;
 }
 

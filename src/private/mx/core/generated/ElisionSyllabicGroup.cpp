@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -55,10 +56,10 @@ void ElisionSyllabicGroup::setSyllabic(std::optional<Syllabic> value)
 
 ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &context)
 {
-    ElisionSyllabicGroup out;
+    PackStage stage{in.scratch(), kElisionSyllabicGroupLayout};
     if (in.is("elision"))
     {
-        out.setElision(parseElision(in, context));
+        stage.setRequired<Elision>(ElisionSyllabicGroupBit::elision, parseElision(in, context));
         in.next();
     }
     else
@@ -67,9 +68,11 @@ ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &c
     }
     if (in.is("syllabic"))
     {
-        out.setSyllabic(parseValue<Syllabic>(in.text(), context, in, nullptr));
+        stage.set<Syllabic>(ElisionSyllabicGroupBit::syllabic, parseValue<Syllabic>(in.text(), context, in, nullptr));
         in.next();
     }
+    ElisionSyllabicGroup out;
+    out.packBuild(stage);
     return out;
 }
 

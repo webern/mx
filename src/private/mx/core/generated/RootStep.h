@@ -59,9 +59,6 @@ class RootStep final : public Packed<kRootStepLayout>
 /// moves on with in.next().
 RootStep parseRootStep(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseRootStepContent(RootStep &out, Cursor &in, const ParseContext &context);
-
 void serializeRootStep(const RootStep &v, Emitter &out, const char *tag);
 
 void serializeRootStepContent(const RootStep &v, Emitter &out);

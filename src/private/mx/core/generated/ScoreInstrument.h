@@ -51,9 +51,6 @@ class ScoreInstrument final : public Packed<kScoreInstrumentLayout>
 /// moves on with in.next().
 ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseContext &context);
-
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag);
 
 void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out);

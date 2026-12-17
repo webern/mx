@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -61,10 +62,11 @@ void StaffDetailsGroup::setLineDetail(std::vector<LineDetail> value)
 
 StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context)
 {
-    StaffDetailsGroup out;
+    PackStage stage{in.scratch(), kStaffDetailsGroupLayout};
     if (in.is("staff-lines"))
     {
-        out.setStaffLines(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<NonNegativeInteger>(StaffDetailsGroupBit::staffLines,
+                                              parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -73,9 +75,11 @@ StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context
     }
     while (in.is("line-detail"))
     {
-        out.addLineDetail(parseLineDetail(in, context));
+        stage.add<LineDetail>(StaffDetailsGroupBit::lineDetail, parseLineDetail(in, context));
         in.next();
     }
+    StaffDetailsGroup out;
+    out.packBuild(stage);
     return out;
 }
 

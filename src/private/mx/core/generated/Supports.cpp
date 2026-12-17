@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Supports::setValue(std::optional<CompactString> value)
 
 Supports parseSupports(Cursor &in, const ParseContext &context)
 {
-    Supports out;
+    PackStage stage{in.scratch(), kSupportsLayout};
     bool seen_type = false;
     bool seen_element = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -90,20 +91,20 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
+            stage.setRequired<YesNo>(SupportsBit::type, parseValue<YesNo>(a.value, context, in, "type"));
         }
         else if (a.name == "element")
         {
             seen_element = true;
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.setRequired<NameToken>(SupportsBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "attribute")
         {
-            out.setAttribute(parseValue<NameToken>(a.value, context, in, "attribute"));
+            stage.set<NameToken>(SupportsBit::attribute, parseValue<NameToken>(a.value, context, in, "attribute"));
         }
         else if (a.name == "value")
         {
-            out.setValue(a.value);
+            stage.set<CompactString>(SupportsBit::value, a.value);
         }
         else
         {
@@ -118,20 +119,15 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "element");
     }
-    parseSupportsContent(out, in, context);
-    return out;
-}
-
-void parseSupportsContent(Supports &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Supports out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSupports(const Supports &v, Emitter &out, const char *tag)

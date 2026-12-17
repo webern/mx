@@ -37,9 +37,6 @@ class BeatUnitTied final : public Packed<kBeatUnitTiedLayout>
 /// moves on with in.next().
 BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext &context);
-
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag);
 
 void serializeBeatUnitTiedContent(const BeatUnitTied &v, Emitter &out);

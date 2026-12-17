@@ -59,9 +59,6 @@ class Defaults final : public Packed<kDefaultsLayout>
 /// moves on with in.next().
 Defaults parseDefaults(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context);
-
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag);
 
 void serializeDefaultsContent(const Defaults &v, Emitter &out);

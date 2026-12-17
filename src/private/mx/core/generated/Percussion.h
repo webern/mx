@@ -74,9 +74,6 @@ class Percussion final : public Packed<kPercussionLayout>
 /// moves on with in.next().
 Percussion parsePercussion(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePercussionContent(Percussion &out, Cursor &in, const ParseContext &context);
-
 void serializePercussion(const Percussion &v, Emitter &out, const char *tag);
 
 void serializePercussionContent(const Percussion &v, Emitter &out);

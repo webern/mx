@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -56,10 +57,10 @@ void GraceCueNoteGroup::setFullNote(FullNoteGroup value)
 
 GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceCueNoteGroup out;
+    PackStage stage{in.scratch(), kGraceCueNoteGroupLayout};
     if (in.is("cue"))
     {
-        out.setCue(parseEmpty(in, context));
+        stage.setRequired<Empty>(GraceCueNoteGroupBit::cue, parseEmpty(in, context));
         in.next();
     }
     else
@@ -68,12 +69,14 @@ GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(GraceCueNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
         throwMissingElement(in, "chord");
     }
+    GraceCueNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

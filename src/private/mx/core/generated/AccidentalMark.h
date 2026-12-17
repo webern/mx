@@ -73,9 +73,6 @@ class AccidentalMark final : public Packed<kAccidentalMarkLayout>
 /// moves on with in.next().
 AccidentalMark parseAccidentalMark(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAccidentalMarkContent(AccidentalMark &out, Cursor &in, const ParseContext &context);
-
 void serializeAccidentalMark(const AccidentalMark &v, Emitter &out, const char *tag);
 
 void serializeAccidentalMarkContent(const AccidentalMark &v, Emitter &out);

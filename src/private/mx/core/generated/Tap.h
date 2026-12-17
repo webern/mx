@@ -65,9 +65,6 @@ class Tap final : public Packed<kTapLayout>
 /// moves on with in.next().
 Tap parseTap(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTapContent(Tap &out, Cursor &in, const ParseContext &context);
-
 void serializeTap(const Tap &v, Emitter &out, const char *tag);
 
 void serializeTapContent(const Tap &v, Emitter &out);

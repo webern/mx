@@ -35,9 +35,6 @@ class InstrumentLink final : public Packed<kInstrumentLinkLayout>
 /// moves on with in.next().
 InstrumentLink parseInstrumentLink(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseInstrumentLinkContent(InstrumentLink &out, Cursor &in, const ParseContext &context);
-
 void serializeInstrumentLink(const InstrumentLink &v, Emitter &out, const char *tag);
 
 void serializeInstrumentLinkContent(const InstrumentLink &v, Emitter &out);

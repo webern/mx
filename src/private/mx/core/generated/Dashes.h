@@ -53,9 +53,6 @@ class Dashes final : public Packed<kDashesLayout>
 /// moves on with in.next().
 Dashes parseDashes(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDashesContent(Dashes &out, Cursor &in, const ParseContext &context);
-
 void serializeDashes(const Dashes &v, Emitter &out, const char *tag);
 
 void serializeDashesContent(const Dashes &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -222,7 +223,7 @@ void Accidental::setValue(AccidentalValue value)
 
 Accidental parseAccidental(Cursor &in, const ParseContext &context)
 {
-    Accidental out;
+    PackStage stage{in.scratch(), kAccidentalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -231,82 +232,83 @@ Accidental parseAccidental(Cursor &in, const ParseContext &context)
         }
         if (a.name == "cautionary")
         {
-            out.setCautionary(parseValue<YesNo>(a.value, context, in, "cautionary"));
+            stage.set<YesNo>(AccidentalBit::cautionary, parseValue<YesNo>(a.value, context, in, "cautionary"));
         }
         else if (a.name == "editorial")
         {
-            out.setEditorial(parseValue<YesNo>(a.value, context, in, "editorial"));
+            stage.set<YesNo>(AccidentalBit::editorial, parseValue<YesNo>(a.value, context, in, "editorial"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflAccidentalGlyphName>(AccidentalBit::smufl,
+                                                parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(AccidentalBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
+            stage.set<YesNo>(AccidentalBit::bracket, parseValue<YesNo>(a.value, context, in, "bracket"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(AccidentalBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(AccidentalBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(AccidentalBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(AccidentalBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(AccidentalBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(AccidentalBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(AccidentalBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(AccidentalBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(AccidentalBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(AccidentalBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccidentalContent(out, in, context);
-    return out;
-}
-
-void parseAccidentalContent(Accidental &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<AccidentalValue>(in.text(), context, in, nullptr));
+    stage.setRequired<AccidentalValue>(AccidentalBit::value,
+                                       parseValue<AccidentalValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Accidental out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAccidental(const Accidental &v, Emitter &out, const char *tag)

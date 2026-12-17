@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -55,7 +56,7 @@ void VirtualInstrument::setVirtualName(std::optional<CompactString> value)
 
 VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context)
 {
-    VirtualInstrument out;
+    PackStage stage{in.scratch(), kVirtualInstrumentLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,21 +65,15 @@ VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseVirtualInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("virtual-library"))
     {
-        out.setVirtualLibrary(in.text());
+        stage.set<CompactString>(VirtualInstrumentBit::virtualLibrary, in.text());
         in.next();
     }
     if (in.is("virtual-name"))
     {
-        out.setVirtualName(in.text());
+        stage.set<CompactString>(VirtualInstrumentBit::virtualName, in.text());
         in.next();
     }
     if (in.atElement())
@@ -90,6 +85,9 @@ void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const Par
         throwUnknownElement(in);
     }
     in.ascend();
+    VirtualInstrument out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag)

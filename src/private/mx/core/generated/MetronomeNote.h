@@ -48,9 +48,6 @@ class MetronomeNote final : public Packed<kMetronomeNoteLayout>
 /// moves on with in.next().
 MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context);
-
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag);
 
 void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out);

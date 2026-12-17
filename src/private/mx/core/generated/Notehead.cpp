@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -132,7 +133,7 @@ void Notehead::setValue(NoteheadValue value)
 
 Notehead parseNotehead(Cursor &in, const ParseContext &context)
 {
-    Notehead out;
+    PackStage stage{in.scratch(), kNoteheadLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -141,54 +142,51 @@ Notehead parseNotehead(Cursor &in, const ParseContext &context)
         }
         if (a.name == "filled")
         {
-            out.setFilled(parseValue<YesNo>(a.value, context, in, "filled"));
+            stage.set<YesNo>(NoteheadBit::filled, parseValue<YesNo>(a.value, context, in, "filled"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(NoteheadBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(NoteheadBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(NoteheadBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(NoteheadBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(NoteheadBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(NoteheadBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(NoteheadBit::smufl, parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteheadContent(out, in, context);
-    return out;
-}
-
-void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NoteheadValue>(in.text(), context, in, nullptr));
+    stage.setRequired<NoteheadValue>(NoteheadBit::value, parseValue<NoteheadValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Notehead out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)

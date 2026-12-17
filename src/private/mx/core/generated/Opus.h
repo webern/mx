@@ -45,9 +45,6 @@ class Opus final : public Packed<kOpusLayout>
 /// moves on with in.next().
 Opus parseOpus(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOpusContent(Opus &out, Cursor &in, const ParseContext &context);
-
 void serializeOpus(const Opus &v, Emitter &out, const char *tag);
 
 void serializeOpusContent(const Opus &v, Emitter &out);

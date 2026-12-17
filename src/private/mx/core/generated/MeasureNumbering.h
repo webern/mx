@@ -83,9 +83,6 @@ class MeasureNumbering final : public Packed<kMeasureNumberingLayout>
 /// moves on with in.next().
 MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMeasureNumberingContent(MeasureNumbering &out, Cursor &in, const ParseContext &context);
-
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag);
 
 void serializeMeasureNumberingContent(const MeasureNumbering &v, Emitter &out);

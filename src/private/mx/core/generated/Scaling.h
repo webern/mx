@@ -41,9 +41,6 @@ class Scaling final : public Packed<kScalingLayout>
 /// moves on with in.next().
 Scaling parseScaling(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScalingContent(Scaling &out, Cursor &in, const ParseContext &context);
-
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag);
 
 void serializeScalingContent(const Scaling &v, Emitter &out);

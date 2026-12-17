@@ -65,9 +65,6 @@ class StaffDivide final : public Packed<kStaffDivideLayout>
 /// moves on with in.next().
 StaffDivide parseStaffDivide(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStaffDivideContent(StaffDivide &out, Cursor &in, const ParseContext &context);
-
 void serializeStaffDivide(const StaffDivide &v, Emitter &out, const char *tag);
 
 void serializeStaffDivideContent(const StaffDivide &v, Emitter &out);

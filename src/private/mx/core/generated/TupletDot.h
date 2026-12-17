@@ -42,9 +42,6 @@ class TupletDot final : public Packed<kTupletDotLayout>
 /// moves on with in.next().
 TupletDot parseTupletDot(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTupletDotContent(TupletDot &out, Cursor &in, const ParseContext &context);
-
 void serializeTupletDot(const TupletDot &v, Emitter &out, const char *tag);
 
 void serializeTupletDotContent(const TupletDot &v, Emitter &out);

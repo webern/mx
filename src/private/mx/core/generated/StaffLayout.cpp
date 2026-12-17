@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void StaffLayout::setStaffDistance(std::optional<Tenths> value)
 
 StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
 {
-    StaffLayout out;
+    PackStage stage{in.scratch(), kStaffLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,23 +64,17 @@ StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(StaffLayoutBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffLayoutContent(out, in, context);
-    return out;
-}
-
-void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("staff-distance"))
     {
-        out.setStaffDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(StaffLayoutBit::staffDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -91,6 +86,9 @@ void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffLayout out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)

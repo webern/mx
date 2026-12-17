@@ -77,9 +77,6 @@ class Slur final : public Packed<kSlurLayout>
 /// moves on with in.next().
 Slur parseSlur(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSlurContent(Slur &out, Cursor &in, const ParseContext &context);
-
 void serializeSlur(const Slur &v, Emitter &out, const char *tag);
 
 void serializeSlurContent(const Slur &v, Emitter &out);

@@ -45,9 +45,6 @@ class Sync final : public Packed<kSyncLayout>
 /// moves on with in.next().
 Sync parseSync(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSyncContent(Sync &out, Cursor &in, const ParseContext &context);
-
 void serializeSync(const Sync &v, Emitter &out, const char *tag);
 
 void serializeSyncContent(const Sync &v, Emitter &out);

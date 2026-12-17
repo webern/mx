@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void Work::setOpus(std::optional<Opus> value)
 
 Work parseWork(Cursor &in, const ParseContext &context)
 {
-    Work out;
+    PackStage stage{in.scratch(), kWorkLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,26 +76,20 @@ Work parseWork(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseWorkContent(out, in, context);
-    return out;
-}
-
-void parseWorkContent(Work &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("work-number"))
     {
-        out.setWorkNumber(in.text());
+        stage.set<CompactString>(WorkBit::workNumber, in.text());
         in.next();
     }
     if (in.is("work-title"))
     {
-        out.setWorkTitle(in.text());
+        stage.set<CompactString>(WorkBit::workTitle, in.text());
         in.next();
     }
     if (in.is("opus"))
     {
-        out.setOpus(parseOpus(in, context));
+        stage.set<Opus>(WorkBit::opus, parseOpus(in, context));
         in.next();
     }
     if (in.atElement())
@@ -106,6 +101,9 @@ void parseWorkContent(Work &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Work out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeWork(const Work &v, Emitter &out, const char *tag)

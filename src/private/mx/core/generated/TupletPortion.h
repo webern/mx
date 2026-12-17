@@ -44,9 +44,6 @@ class TupletPortion final : public Packed<kTupletPortionLayout>
 /// moves on with in.next().
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context);
-
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag);
 
 void serializeTupletPortionContent(const TupletPortion &v, Emitter &out);

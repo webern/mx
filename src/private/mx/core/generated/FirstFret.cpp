@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void FirstFret::setValue(PositiveInteger value)
 
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
 {
-    FirstFret out;
+    PackStage stage{in.scratch(), kFirstFretLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,30 +76,28 @@ FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(FirstFretBit::text, a.value);
         }
         else if (a.name == "location")
         {
-            out.setLocation(parseValue<LeftRight>(a.value, context, in, "location"));
+            stage.set<LeftRight>(FirstFretBit::location, parseValue<LeftRight>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFirstFretContent(out, in, context);
-    return out;
-}
-
-void parseFirstFretContent(FirstFret &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveInteger>(FirstFretBit::value,
+                                       parseValue<PositiveInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    FirstFret out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)

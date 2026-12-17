@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void Forward::setStaff(std::optional<PositiveInteger> value)
 
 Forward parseForward(Cursor &in, const ParseContext &context)
 {
-    Forward out;
+    PackStage stage{in.scratch(), kForwardLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,16 +76,11 @@ Forward parseForward(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseForwardContent(out, in, context);
-    return out;
-}
-
-void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(ForwardBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -93,11 +89,11 @@ void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
     }
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
+        stage.setRequired<EditorialVoiceGroup>(ForwardBit::editorialVoice, parseEditorialVoiceGroup(in, context));
     }
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(ForwardBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -109,6 +105,9 @@ void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Forward out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeForward(const Forward &v, Emitter &out, const char *tag)

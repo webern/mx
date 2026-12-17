@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -162,7 +163,7 @@ void Print::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
 
 Print parsePrint(Cursor &in, const ParseContext &context)
 {
-    Print out;
+    PackStage stage{in.scratch(), kPrintLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -171,62 +172,57 @@ Print parsePrint(Cursor &in, const ParseContext &context)
         }
         if (a.name == "staff-spacing")
         {
-            out.setStaffSpacing(parseValue<Tenths>(a.value, context, in, "staff-spacing"));
+            stage.set<Tenths>(PrintBit::staffSpacing, parseValue<Tenths>(a.value, context, in, "staff-spacing"));
         }
         else if (a.name == "new-system")
         {
-            out.setNewSystem(parseValue<YesNo>(a.value, context, in, "new-system"));
+            stage.set<YesNo>(PrintBit::newSystem, parseValue<YesNo>(a.value, context, in, "new-system"));
         }
         else if (a.name == "new-page")
         {
-            out.setNewPage(parseValue<YesNo>(a.value, context, in, "new-page"));
+            stage.set<YesNo>(PrintBit::newPage, parseValue<YesNo>(a.value, context, in, "new-page"));
         }
         else if (a.name == "blank-page")
         {
-            out.setBlankPage(parseValue<PositiveInteger>(a.value, context, in, "blank-page"));
+            stage.set<PositiveInteger>(PrintBit::blankPage,
+                                       parseValue<PositiveInteger>(a.value, context, in, "blank-page"));
         }
         else if (a.name == "page-number")
         {
-            out.setPageNumber(a.value);
+            stage.set<CompactString>(PrintBit::pageNumber, a.value);
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PrintBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePrintContent(out, in, context);
-    return out;
-}
-
-void parsePrintContent(Print &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(in, context));
+        stage.setRequired<LayoutGroup>(PrintBit::layout, parseLayoutGroup(in, context));
     }
     if (in.is("measure-layout"))
     {
-        out.setMeasureLayout(parseMeasureLayout(in, context));
+        stage.set<MeasureLayout>(PrintBit::measureLayout, parseMeasureLayout(in, context));
         in.next();
     }
     if (in.is("measure-numbering"))
     {
-        out.setMeasureNumbering(parseMeasureNumbering(in, context));
+        stage.set<MeasureNumbering>(PrintBit::measureNumbering, parseMeasureNumbering(in, context));
         in.next();
     }
     if (in.is("part-name-display"))
     {
-        out.setPartNameDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PrintBit::partNameDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("part-abbreviation-display"))
     {
-        out.setPartAbbreviationDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PrintBit::partAbbreviationDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.atElement())
@@ -239,6 +235,9 @@ void parsePrintContent(Print &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Print out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePrint(const Print &v, Emitter &out, const char *tag)

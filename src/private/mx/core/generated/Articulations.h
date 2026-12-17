@@ -39,9 +39,6 @@ class Articulations final : public Packed<kArticulationsLayout>
 /// moves on with in.next().
 Articulations parseArticulations(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseArticulationsContent(Articulations &out, Cursor &in, const ParseContext &context);
-
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag);
 
 void serializeArticulationsContent(const Articulations &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void Timpani::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 
 Timpani parseTimpani(Cursor &in, const ParseContext &context)
 {
-    Timpani out;
+    PackStage stage{in.scratch(), kTimpaniLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,27 +52,23 @@ Timpani parseTimpani(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(TimpaniBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTimpaniContent(out, in, context);
-    return out;
-}
-
-void parseTimpaniContent(Timpani &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Timpani out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTimpani(const Timpani &v, Emitter &out, const char *tag)

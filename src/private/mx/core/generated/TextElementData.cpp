@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -186,7 +187,7 @@ void TextElementData::setValue(CompactString value)
 
 TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
 {
-    TextElementData out;
+    PackStage stage{in.scratch(), kTextElementDataLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -195,70 +196,75 @@ TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
         }
         if (a.name == "xml:lang")
         {
-            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
+            stage.set<Language>(TextElementDataBit::xmlLang, parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(TextElementDataBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(TextElementDataBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(TextElementDataBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(TextElementDataBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(TextElementDataBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
+            stage.set<NumberOfLines>(TextElementDataBit::underline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
         else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
+            stage.set<NumberOfLines>(TextElementDataBit::overline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
         else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
+            stage.set<NumberOfLines>(TextElementDataBit::lineThrough,
+                                     parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
         else if (a.name == "rotation")
         {
-            out.setRotation(parseValue<RotationDegrees>(a.value, context, in, "rotation"));
+            stage.set<RotationDegrees>(TextElementDataBit::rotation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "rotation"));
         }
         else if (a.name == "letter-spacing")
         {
-            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
+            stage.set<NumberOrNormal>(TextElementDataBit::letterSpacing,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
         }
         else if (a.name == "dir")
         {
-            out.setDir(parseValue<TextDirection>(a.value, context, in, "dir"));
+            stage.set<TextDirection>(TextElementDataBit::dir, parseValue<TextDirection>(a.value, context, in, "dir"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTextElementDataContent(out, in, context);
-    return out;
-}
-
-void parseTextElementDataContent(TextElementData &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(TextElementDataBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    TextElementData out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag)

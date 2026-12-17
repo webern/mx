@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void MultipleRest::setValue(PositiveInteger value)
 
 MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
 {
-    MultipleRest out;
+    PackStage stage{in.scratch(), kMultipleRestLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
         }
         if (a.name == "use-symbols")
         {
-            out.setUseSymbols(parseValue<YesNo>(a.value, context, in, "use-symbols"));
+            stage.set<YesNo>(MultipleRestBit::useSymbols, parseValue<YesNo>(a.value, context, in, "use-symbols"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMultipleRestContent(out, in, context);
-    return out;
-}
-
-void parseMultipleRestContent(MultipleRest &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveInteger>(MultipleRestBit::value,
+                                       parseValue<PositiveInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MultipleRest out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag)

@@ -34,9 +34,6 @@ class Beater final : public Packed<kBeaterLayout>
 /// moves on with in.next().
 Beater parseBeater(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBeaterContent(Beater &out, Cursor &in, const ParseContext &context);
-
 void serializeBeater(const Beater &v, Emitter &out, const char *tag);
 
 void serializeBeaterContent(const Beater &v, Emitter &out);

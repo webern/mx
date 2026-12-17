@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Accord::setTuning(TuningGroup value)
 
 Accord parseAccord(Cursor &in, const ParseContext &context)
 {
-    Accord out;
+    PackStage stage{in.scratch(), kAccordLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,23 +64,17 @@ Accord parseAccord(Cursor &in, const ParseContext &context)
         }
         if (a.name == "string")
         {
-            out.setString(parseValue<StringNumber>(a.value, context, in, "string"));
+            stage.set<StringNumber>(AccordBit::string, parseValue<StringNumber>(a.value, context, in, "string"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccordContent(out, in, context);
-    return out;
-}
-
-void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(in, context));
+        stage.setRequired<TuningGroup>(AccordBit::tuning, parseTuningGroup(in, context));
     }
     else
     {
@@ -94,6 +89,9 @@ void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Accord out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAccord(const Accord &v, Emitter &out, const char *tag)

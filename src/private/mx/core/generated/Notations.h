@@ -48,9 +48,6 @@ class Notations final : public Packed<kNotationsLayout>
 /// moves on with in.next().
 Notations parseNotations(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context);
-
 void serializeNotations(const Notations &v, Emitter &out, const char *tag);
 
 void serializeNotationsContent(const Notations &v, Emitter &out);

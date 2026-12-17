@@ -41,9 +41,6 @@ class NameDisplay final : public Packed<kNameDisplayLayout>
 /// moves on with in.next().
 NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &context);
-
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag);
 
 void serializeNameDisplayContent(const NameDisplay &v, Emitter &out);

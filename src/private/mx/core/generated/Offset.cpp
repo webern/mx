@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Offset::setValue(Divisions value)
 
 Offset parseOffset(Cursor &in, const ParseContext &context)
 {
-    Offset out;
+    PackStage stage{in.scratch(), kOffsetLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ Offset parseOffset(Cursor &in, const ParseContext &context)
         }
         if (a.name == "sound")
         {
-            out.setSound(parseValue<YesNo>(a.value, context, in, "sound"));
+            stage.set<YesNo>(OffsetBit::sound, parseValue<YesNo>(a.value, context, in, "sound"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOffsetContent(out, in, context);
-    return out;
-}
-
-void parseOffsetContent(Offset &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Divisions>(in.text(), context, in, nullptr));
+    stage.setRequired<Divisions>(OffsetBit::value, parseValue<Divisions>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Offset out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOffset(const Offset &v, Emitter &out, const char *tag)

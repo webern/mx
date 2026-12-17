@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -86,7 +87,7 @@ void LineDetail::setPrintObject(std::optional<YesNo> value)
 
 LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
 {
-    LineDetail out;
+    PackStage stage{in.scratch(), kLineDetailLayout};
     bool seen_line = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -97,23 +98,23 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
         if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
+            stage.setRequired<StaffLine>(LineDetailBit::line, parseValue<StaffLine>(a.value, context, in, "line"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(LineDetailBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(LineDetailBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(LineDetailBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(LineDetailBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
@@ -124,20 +125,15 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "line");
     }
-    parseLineDetailContent(out, in, context);
-    return out;
-}
-
-void parseLineDetailContent(LineDetail &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LineDetail out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)

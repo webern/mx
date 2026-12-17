@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -223,7 +224,7 @@ void Bend::setWithBar(std::optional<PlacementText> value)
 
 Bend parseBend(Cursor &in, const ParseContext &context)
 {
-    Bend out;
+    PackStage stage{in.scratch(), kBendLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -232,75 +233,69 @@ Bend parseBend(Cursor &in, const ParseContext &context)
         }
         if (a.name == "shape")
         {
-            out.setShape(parseValue<BendShape>(a.value, context, in, "shape"));
+            stage.set<BendShape>(BendBit::shape, parseValue<BendShape>(a.value, context, in, "shape"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(BendBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(BendBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(BendBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(BendBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(BendBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(BendBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(BendBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(BendBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BendBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(BendBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(BendBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "first-beat")
         {
-            out.setFirstBeat(parseValue<Percent>(a.value, context, in, "first-beat"));
+            stage.set<Percent>(BendBit::firstBeat, parseValue<Percent>(a.value, context, in, "first-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(BendBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBendContent(out, in, context);
-    return out;
-}
-
-void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bend-alter"))
     {
-        out.setBendAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(BendBit::bendAlter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -309,11 +304,11 @@ void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
     }
     if ((in.is("pre-bend") || in.is("release")))
     {
-        out.setChoice(parseBendChoice(in, context));
+        stage.set<BendChoice>(BendBit::choice, parseBendChoice(in, context));
     }
     if (in.is("with-bar"))
     {
-        out.setWithBar(parsePlacementText(in, context));
+        stage.set<PlacementText>(BendBit::withBar, parsePlacementText(in, context));
         in.next();
     }
     if (in.atElement())
@@ -325,6 +320,9 @@ void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Bend out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBend(const Bend &v, Emitter &out, const char *tag)

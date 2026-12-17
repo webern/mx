@@ -54,9 +54,6 @@ class TimewiseMeasure final : public Packed<kTimewiseMeasureLayout>
 /// moves on with in.next().
 TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseContext &context);
-
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag);
 
 void serializeTimewiseMeasureContent(const TimewiseMeasure &v, Emitter &out);

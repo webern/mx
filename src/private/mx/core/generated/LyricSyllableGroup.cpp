@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -57,20 +58,23 @@ void LyricSyllableGroup::setText(TextElementData value)
 
 LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &context)
 {
-    LyricSyllableGroup out;
+    PackStage stage{in.scratch(), kLyricSyllableGroupLayout};
     if ((in.is("elision")))
     {
-        out.setElisionSyllabicGroup(parseElisionSyllabicGroup(in, context));
+        stage.set<ElisionSyllabicGroup>(LyricSyllableGroupBit::elisionSyllabicGroup,
+                                        parseElisionSyllabicGroup(in, context));
     }
     if (in.is("text"))
     {
-        out.setText(parseTextElementData(in, context));
+        stage.setRequired<TextElementData>(LyricSyllableGroupBit::text, parseTextElementData(in, context));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "text");
     }
+    LyricSyllableGroup out;
+    out.packBuild(stage);
     return out;
 }
 

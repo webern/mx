@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -71,10 +72,10 @@ void NonTraditionalKeyGroup::setKeyAccidental(std::optional<KeyAccidental> value
 
 NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
-    NonTraditionalKeyGroup out;
+    PackStage stage{in.scratch(), kNonTraditionalKeyGroupLayout};
     if (in.is("key-step"))
     {
-        out.setKeyStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(NonTraditionalKeyGroupBit::keyStep, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -83,7 +84,8 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
     }
     if (in.is("key-alter"))
     {
-        out.setKeyAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(NonTraditionalKeyGroupBit::keyAlter,
+                                     parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -92,9 +94,11 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
     }
     if (in.is("key-accidental"))
     {
-        out.setKeyAccidental(parseKeyAccidental(in, context));
+        stage.set<KeyAccidental>(NonTraditionalKeyGroupBit::keyAccidental, parseKeyAccidental(in, context));
         in.next();
     }
+    NonTraditionalKeyGroup out;
+    out.packBuild(stage);
     return out;
 }
 

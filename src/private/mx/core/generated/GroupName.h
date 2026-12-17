@@ -60,9 +60,6 @@ class GroupName final : public Packed<kGroupNameLayout>
 /// moves on with in.next().
 GroupName parseGroupName(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGroupNameContent(GroupName &out, Cursor &in, const ParseContext &context);
-
 void serializeGroupName(const GroupName &v, Emitter &out, const char *tag);
 
 void serializeGroupNameContent(const GroupName &v, Emitter &out);

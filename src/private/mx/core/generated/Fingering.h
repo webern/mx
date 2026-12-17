@@ -66,9 +66,6 @@ class Fingering final : public Packed<kFingeringLayout>
 /// moves on with in.next().
 Fingering parseFingering(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFingeringContent(Fingering &out, Cursor &in, const ParseContext &context);
-
 void serializeFingering(const Fingering &v, Emitter &out, const char *tag);
 
 void serializeFingeringContent(const Fingering &v, Emitter &out);

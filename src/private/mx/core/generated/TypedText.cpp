@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void TypedText::setValue(CompactString value)
 
 TypedText parseTypedText(Cursor &in, const ParseContext &context)
 {
-    TypedText out;
+    PackStage stage{in.scratch(), kTypedTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(a.value);
+            stage.set<CompactString>(TypedTextBit::type, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTypedTextContent(out, in, context);
-    return out;
-}
-
-void parseTypedTextContent(TypedText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(TypedTextBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    TypedText out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag)

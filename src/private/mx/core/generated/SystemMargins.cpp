@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -43,7 +44,7 @@ void SystemMargins::setLeftRightMargins(LeftRightMarginsGroup value)
 
 SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
 {
-    SystemMargins out;
+    PackStage stage{in.scratch(), kSystemMarginsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -52,16 +53,11 @@ SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemMarginsContent(out, in, context);
-    return out;
-}
-
-void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
+        stage.setRequired<LeftRightMarginsGroup>(SystemMarginsBit::leftRightMargins,
+                                                 parseLeftRightMarginsGroup(in, context));
     }
     else
     {
@@ -76,6 +72,9 @@ void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemMargins out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag)

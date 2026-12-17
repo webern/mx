@@ -69,6 +69,10 @@ class AttributesChoice final : public PackedChoice<kAttributesChoiceLayout>
     }
 
   private:
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context);
+
     template <typename T>
     AttributesChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {

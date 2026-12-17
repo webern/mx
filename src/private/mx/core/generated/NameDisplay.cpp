@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void NameDisplay::setChoice(std::vector<NameDisplayChoice> value)
 
 NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
 {
-    NameDisplay out;
+    PackStage stage{in.scratch(), kNameDisplayLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,23 +69,17 @@ NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NameDisplayBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNameDisplayContent(out, in, context);
-    return out;
-}
-
-void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("display-text") || in.is("accidental-text")))
     {
-        out.addChoice(parseNameDisplayChoice(in, context));
+        stage.add<NameDisplayChoice>(NameDisplayBit::choice, parseNameDisplayChoice(in, context));
     }
     if (in.atElement())
     {
@@ -95,6 +90,9 @@ void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    NameDisplay out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)

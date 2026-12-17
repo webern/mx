@@ -35,9 +35,6 @@ class Tie final : public Packed<kTieLayout>
 /// moves on with in.next().
 Tie parseTie(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTieContent(Tie &out, Cursor &in, const ParseContext &context);
-
 void serializeTie(const Tie &v, Emitter &out, const char *tag);
 
 void serializeTieContent(const Tie &v, Emitter &out);

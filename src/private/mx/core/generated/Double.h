@@ -33,9 +33,6 @@ class Double final : public Packed<kDoubleLayout>
 /// moves on with in.next().
 Double parseDouble(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDoubleContent(Double &out, Cursor &in, const ParseContext &context);
-
 void serializeDouble(const Double &v, Emitter &out, const char *tag);
 
 void serializeDoubleContent(const Double &v, Emitter &out);

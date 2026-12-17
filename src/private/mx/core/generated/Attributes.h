@@ -74,9 +74,6 @@ class Attributes final : public Packed<kAttributesLayout>
 /// moves on with in.next().
 Attributes parseAttributes(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &context);
-
 void serializeAttributes(const Attributes &v, Emitter &out, const char *tag);
 
 void serializeAttributesContent(const Attributes &v, Emitter &out);

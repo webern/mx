@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Degree::setDegreeType(DegreeType value)
 
 Degree parseDegree(Cursor &in, const ParseContext &context)
 {
-    Degree out;
+    PackStage stage{in.scratch(), kDegreeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,23 +88,17 @@ Degree parseDegree(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(DegreeBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDegreeContent(out, in, context);
-    return out;
-}
-
-void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("degree-value"))
     {
-        out.setDegreeValue(parseDegreeValue(in, context));
+        stage.setRequired<DegreeValue>(DegreeBit::degreeValue, parseDegreeValue(in, context));
         in.next();
     }
     else
@@ -112,7 +107,7 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("degree-alter"))
     {
-        out.setDegreeAlter(parseDegreeAlter(in, context));
+        stage.setRequired<DegreeAlter>(DegreeBit::degreeAlter, parseDegreeAlter(in, context));
         in.next();
     }
     else
@@ -121,7 +116,7 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("degree-type"))
     {
-        out.setDegreeType(parseDegreeType(in, context));
+        stage.setRequired<DegreeType>(DegreeBit::degreeType, parseDegreeType(in, context));
         in.next();
     }
     else
@@ -137,6 +132,9 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Degree out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDegree(const Degree &v, Emitter &out, const char *tag)

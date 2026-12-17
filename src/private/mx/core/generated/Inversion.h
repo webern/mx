@@ -59,9 +59,6 @@ class Inversion final : public Packed<kInversionLayout>
 /// moves on with in.next().
 Inversion parseInversion(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseInversionContent(Inversion &out, Cursor &in, const ParseContext &context);
-
 void serializeInversion(const Inversion &v, Emitter &out, const char *tag);
 
 void serializeInversionContent(const Inversion &v, Emitter &out);

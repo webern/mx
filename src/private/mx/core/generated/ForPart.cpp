@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void ForPart::setPartTranspose(PartTranspose value)
 
 ForPart parseForPart(Cursor &in, const ParseContext &context)
 {
-    ForPart out;
+    PackStage stage{in.scratch(), kForPartLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,32 +88,26 @@ ForPart parseForPart(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(ForPartBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ForPartBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseForPartContent(out, in, context);
-    return out;
-}
-
-void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("part-clef"))
     {
-        out.setPartClef(parsePartClef(in, context));
+        stage.set<PartClef>(ForPartBit::partClef, parsePartClef(in, context));
         in.next();
     }
     if (in.is("part-transpose"))
     {
-        out.setPartTranspose(parsePartTranspose(in, context));
+        stage.setRequired<PartTranspose>(ForPartBit::partTranspose, parsePartTranspose(in, context));
         in.next();
     }
     else
@@ -128,6 +123,9 @@ void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    ForPart out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag)

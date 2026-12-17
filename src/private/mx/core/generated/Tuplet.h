@@ -81,9 +81,6 @@ class Tuplet final : public Packed<kTupletLayout>
 /// moves on with in.next().
 Tuplet parseTuplet(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTupletContent(Tuplet &out, Cursor &in, const ParseContext &context);
-
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag);
 
 void serializeTupletContent(const Tuplet &v, Emitter &out);

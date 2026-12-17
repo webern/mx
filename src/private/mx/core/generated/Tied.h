@@ -86,9 +86,6 @@ class Tied final : public Packed<kTiedLayout>
 /// moves on with in.next().
 Tied parseTied(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTiedContent(Tied &out, Cursor &in, const ParseContext &context);
-
 void serializeTied(const Tied &v, Emitter &out, const char *tag);
 
 void serializeTiedContent(const Tied &v, Emitter &out);

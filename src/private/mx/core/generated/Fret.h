@@ -46,9 +46,6 @@ class Fret final : public Packed<kFretLayout>
 /// moves on with in.next().
 Fret parseFret(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFretContent(Fret &out, Cursor &in, const ParseContext &context);
-
 void serializeFret(const Fret &v, Emitter &out, const char *tag);
 
 void serializeFretContent(const Fret &v, Emitter &out);

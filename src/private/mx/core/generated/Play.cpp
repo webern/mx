@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Play::setChoice(std::vector<PlayChoice> value)
 
 Play parsePlay(Cursor &in, const ParseContext &context)
 {
-    Play out;
+    PackStage stage{in.scratch(), kPlayLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,23 +69,17 @@ Play parsePlay(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PlayBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePlayContent(out, in, context);
-    return out;
-}
-
-void parsePlayContent(Play &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("ipa") || in.is("mute") || in.is("semi-pitched") || in.is("other-play")))
     {
-        out.addChoice(parsePlayChoice(in, context));
+        stage.add<PlayChoice>(PlayBit::choice, parsePlayChoice(in, context));
     }
     if (in.atElement())
     {
@@ -95,6 +90,9 @@ void parsePlayContent(Play &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Play out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePlay(const Play &v, Emitter &out, const char *tag)

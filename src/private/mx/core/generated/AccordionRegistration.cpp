@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -213,7 +214,7 @@ void AccordionRegistration::setAccordionLow(bool value) noexcept
 
 AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext &context)
 {
-    AccordionRegistration out;
+    PackStage stage{in.scratch(), kAccordionRegistrationLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -222,79 +223,83 @@ AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext 
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(AccordionRegistrationBit::defaultX,
+                              parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(AccordionRegistrationBit::defaultY,
+                              parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(AccordionRegistrationBit::relativeX,
+                              parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(AccordionRegistrationBit::relativeY,
+                              parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(AccordionRegistrationBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(AccordionRegistrationBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(AccordionRegistrationBit::fontSize,
+                                parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(AccordionRegistrationBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(AccordionRegistrationBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(AccordionRegistrationBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(AccordionRegistrationBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(AccordionRegistrationBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccordionRegistrationContent(out, in, context);
-    return out;
-}
-
-void parseAccordionRegistrationContent(AccordionRegistration &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("accordion-high"))
     {
         parseEmpty(in, context);
-        out.setAccordionHigh(true);
+        stage.setFlag(AccordionRegistrationBit::accordionHigh);
         in.next();
     }
     if (in.is("accordion-middle"))
     {
-        out.setAccordionMiddle(parseValue<AccordionMiddle>(in.text(), context, in, nullptr));
+        stage.set<AccordionMiddle>(AccordionRegistrationBit::accordionMiddle,
+                                   parseValue<AccordionMiddle>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("accordion-low"))
     {
         parseEmpty(in, context);
-        out.setAccordionLow(true);
+        stage.setFlag(AccordionRegistrationBit::accordionLow);
         in.next();
     }
     if (in.atElement())
@@ -306,6 +311,9 @@ void parseAccordionRegistrationContent(AccordionRegistration &out, Cursor &in, c
         throwUnknownElement(in);
     }
     in.ascend();
+    AccordionRegistration out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag)

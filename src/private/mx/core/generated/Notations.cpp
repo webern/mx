@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -83,7 +84,7 @@ void Notations::setChoice(std::vector<NotationsChoice> value)
 
 Notations parseNotations(Cursor &in, const ParseContext &context)
 {
-    Notations out;
+    PackStage stage{in.scratch(), kNotationsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -92,34 +93,28 @@ Notations parseNotations(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NotationsBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(NotationsBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNotationsContent(out, in, context);
-    return out;
-}
-
-void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(NotationsBit::editorial, parseEditorialGroup(in, context));
     }
     while ((in.is("tied") || in.is("slur") || in.is("tuplet") || in.is("glissando") || in.is("slide") ||
             in.is("ornaments") || in.is("technical") || in.is("articulations") || in.is("dynamics") ||
             in.is("fermata") || in.is("arpeggiate") || in.is("non-arpeggiate") || in.is("accidental-mark") ||
             in.is("other-notation")))
     {
-        out.addChoice(parseNotationsChoice(in, context));
+        stage.add<NotationsChoice>(NotationsBit::choice, parseNotationsChoice(in, context));
     }
     if (in.atElement())
     {
@@ -133,6 +128,9 @@ void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Notations out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNotations(const Notations &v, Emitter &out, const char *tag)

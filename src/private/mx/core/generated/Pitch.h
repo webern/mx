@@ -41,9 +41,6 @@ class Pitch final : public Packed<kPitchLayout>
 /// moves on with in.next().
 Pitch parsePitch(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context);
-
 void serializePitch(const Pitch &v, Emitter &out, const char *tag);
 
 void serializePitchContent(const Pitch &v, Emitter &out);

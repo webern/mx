@@ -59,9 +59,6 @@ class BassStep final : public Packed<kBassStepLayout>
 /// moves on with in.next().
 BassStep parseBassStep(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBassStepContent(BassStep &out, Cursor &in, const ParseContext &context);
-
 void serializeBassStep(const BassStep &v, Emitter &out, const char *tag);
 
 void serializeBassStepContent(const BassStep &v, Emitter &out);

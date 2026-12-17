@@ -54,9 +54,6 @@ class NonArpeggiate final : public Packed<kNonArpeggiateLayout>
 /// moves on with in.next().
 NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNonArpeggiateContent(NonArpeggiate &out, Cursor &in, const ParseContext &context);
-
 void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag);
 
 void serializeNonArpeggiateContent(const NonArpeggiate &v, Emitter &out);

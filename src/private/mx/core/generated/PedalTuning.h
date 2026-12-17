@@ -37,9 +37,6 @@ class PedalTuning final : public Packed<kPedalTuningLayout>
 /// moves on with in.next().
 PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &context);
-
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag);
 
 void serializePedalTuningContent(const PedalTuning &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -179,7 +180,7 @@ void ScorePart::setMIDIGroup(std::vector<ScorePartMIDIGroup> value)
 
 ScorePart parseScorePart(Cursor &in, const ParseContext &context)
 {
-    ScorePart out;
+    PackStage stage{in.scratch(), kScorePartLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -190,7 +191,7 @@ ScorePart parseScorePart(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(ScorePartBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -201,26 +202,20 @@ ScorePart parseScorePart(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseScorePartContent(out, in, context);
-    return out;
-}
-
-void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("identification"))
     {
-        out.setIdentification(parseIdentification(in, context));
+        stage.set<Identification>(ScorePartBit::identification, parseIdentification(in, context));
         in.next();
     }
     while (in.is("part-link"))
     {
-        out.addPartLink(parsePartLink(in, context));
+        stage.add<PartLink>(ScorePartBit::partLink, parsePartLink(in, context));
         in.next();
     }
     if (in.is("part-name"))
     {
-        out.setPartName(parsePartName(in, context));
+        stage.setRequired<PartName>(ScorePartBit::partName, parsePartName(in, context));
         in.next();
     }
     else
@@ -229,37 +224,37 @@ void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &conte
     }
     if (in.is("part-name-display"))
     {
-        out.setPartNameDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(ScorePartBit::partNameDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("part-abbreviation"))
     {
-        out.setPartAbbreviation(parsePartName(in, context));
+        stage.set<PartName>(ScorePartBit::partAbbreviation, parsePartName(in, context));
         in.next();
     }
     if (in.is("part-abbreviation-display"))
     {
-        out.setPartAbbreviationDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(ScorePartBit::partAbbreviationDisplay, parseNameDisplay(in, context));
         in.next();
     }
     while (in.is("group"))
     {
-        out.addGroup(in.text());
+        stage.add<CompactString>(ScorePartBit::group, in.text());
         in.next();
     }
     while (in.is("score-instrument"))
     {
-        out.addScoreInstrument(parseScoreInstrument(in, context));
+        stage.add<ScoreInstrument>(ScorePartBit::scoreInstrument, parseScoreInstrument(in, context));
         in.next();
     }
     while (in.is("player"))
     {
-        out.addPlayer(parsePlayer(in, context));
+        stage.add<Player>(ScorePartBit::player, parsePlayer(in, context));
         in.next();
     }
     while ((in.is("midi-device") || in.is("midi-instrument")))
     {
-        out.addMIDIGroup(parseScorePartMIDIGroup(in, context));
+        stage.add<ScorePartMIDIGroup>(ScorePartBit::midiGroup, parseScorePartMIDIGroup(in, context));
     }
     if (in.atElement())
     {
@@ -272,6 +267,9 @@ void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    ScorePart out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag)

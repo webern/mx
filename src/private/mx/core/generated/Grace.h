@@ -43,9 +43,6 @@ class Grace final : public Packed<kGraceLayout>
 /// moves on with in.next().
 Grace parseGrace(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGraceContent(Grace &out, Cursor &in, const ParseContext &context);
-
 void serializeGrace(const Grace &v, Emitter &out, const char *tag);
 
 void serializeGraceContent(const Grace &v, Emitter &out);

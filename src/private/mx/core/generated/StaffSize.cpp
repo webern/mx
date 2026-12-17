@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void StaffSize::setValue(NonNegativeDecimal value)
 
 StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
 {
-    StaffSize out;
+    PackStage stage{in.scratch(), kStaffSizeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,25 @@ StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
         }
         if (a.name == "scaling")
         {
-            out.setScaling(parseValue<NonNegativeDecimal>(a.value, context, in, "scaling"));
+            stage.set<NonNegativeDecimal>(StaffSizeBit::scaling,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "scaling"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffSizeContent(out, in, context);
-    return out;
-}
-
-void parseStaffSizeContent(StaffSize &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
+    stage.setRequired<NonNegativeDecimal>(StaffSizeBit::value,
+                                          parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffSize out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag)

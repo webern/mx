@@ -35,9 +35,6 @@ class Distance final : public Packed<kDistanceLayout>
 /// moves on with in.next().
 Distance parseDistance(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDistanceContent(Distance &out, Cursor &in, const ParseContext &context);
-
 void serializeDistance(const Distance &v, Emitter &out, const char *tag);
 
 void serializeDistanceContent(const Distance &v, Emitter &out);

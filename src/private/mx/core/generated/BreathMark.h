@@ -57,9 +57,6 @@ class BreathMark final : public Packed<kBreathMarkLayout>
 /// moves on with in.next().
 BreathMark parseBreathMark(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBreathMarkContent(BreathMark &out, Cursor &in, const ParseContext &context);
-
 void serializeBreathMark(const BreathMark &v, Emitter &out, const char *tag);
 
 void serializeBreathMarkContent(const BreathMark &v, Emitter &out);

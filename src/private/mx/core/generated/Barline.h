@@ -88,9 +88,6 @@ class Barline final : public Packed<kBarlineLayout>
 /// moves on with in.next().
 Barline parseBarline(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context);
-
 void serializeBarline(const Barline &v, Emitter &out, const char *tag);
 
 void serializeBarlineContent(const Barline &v, Emitter &out);

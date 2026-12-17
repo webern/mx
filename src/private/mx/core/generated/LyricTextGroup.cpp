@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -84,15 +85,15 @@ void LyricTextGroup::setExtend(std::optional<Extend> value)
 
 LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
 {
-    LyricTextGroup out;
+    PackStage stage{in.scratch(), kLyricTextGroupLayout};
     if (in.is("syllabic"))
     {
-        out.setSyllabic(parseValue<Syllabic>(in.text(), context, in, nullptr));
+        stage.set<Syllabic>(LyricTextGroupBit::syllabic, parseValue<Syllabic>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("text"))
     {
-        out.setText(parseTextElementData(in, context));
+        stage.setRequired<TextElementData>(LyricTextGroupBit::text, parseTextElementData(in, context));
         in.next();
     }
     else
@@ -101,13 +102,15 @@ LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
     }
     while ((in.is("elision") || in.is("text")))
     {
-        out.addLyricSyllableGroup(parseLyricSyllableGroup(in, context));
+        stage.add<LyricSyllableGroup>(LyricTextGroupBit::lyricSyllableGroup, parseLyricSyllableGroup(in, context));
     }
     if (in.is("extend"))
     {
-        out.setExtend(parseExtend(in, context));
+        stage.set<Extend>(LyricTextGroupBit::extend, parseExtend(in, context));
         in.next();
     }
+    LyricTextGroup out;
+    out.packBuild(stage);
     return out;
 }
 

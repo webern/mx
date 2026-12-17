@@ -43,9 +43,6 @@ class GroupSymbol final : public Packed<kGroupSymbolLayout>
 /// moves on with in.next().
 GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGroupSymbolContent(GroupSymbol &out, Cursor &in, const ParseContext &context);
-
 void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag);
 
 void serializeGroupSymbolContent(const GroupSymbol &v, Emitter &out);

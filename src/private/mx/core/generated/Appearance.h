@@ -54,9 +54,6 @@ class Appearance final : public Packed<kAppearanceLayout>
 /// moves on with in.next().
 Appearance parseAppearance(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAppearanceContent(Appearance &out, Cursor &in, const ParseContext &context);
-
 void serializeAppearance(const Appearance &v, Emitter &out, const char *tag);
 
 void serializeAppearanceContent(const Appearance &v, Emitter &out);

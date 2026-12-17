@@ -43,9 +43,6 @@ class MIDIDevice final : public Packed<kMIDIDeviceLayout>
 /// moves on with in.next().
 MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context);
-
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag);
 
 void serializeMIDIDeviceContent(const MIDIDevice &v, Emitter &out);

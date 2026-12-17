@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -143,7 +144,7 @@ void StaffDetails::setStaffSize(std::optional<StaffSize> value)
 
 StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
 {
-    StaffDetails out;
+    PackStage stage{in.scratch(), kStaffDetailsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -152,54 +153,49 @@ StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(StaffDetailsBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "show-frets")
         {
-            out.setShowFrets(parseValue<ShowFrets>(a.value, context, in, "show-frets"));
+            stage.set<ShowFrets>(StaffDetailsBit::showFrets, parseValue<ShowFrets>(a.value, context, in, "show-frets"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(StaffDetailsBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(StaffDetailsBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffDetailsContent(out, in, context);
-    return out;
-}
-
-void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("staff-type"))
     {
-        out.setStaffType(parseValue<StaffType>(in.text(), context, in, nullptr));
+        stage.set<StaffType>(StaffDetailsBit::staffType, parseValue<StaffType>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("staff-lines")))
     {
-        out.setGroup(parseStaffDetailsGroup(in, context));
+        stage.set<StaffDetailsGroup>(StaffDetailsBit::group, parseStaffDetailsGroup(in, context));
     }
     while (in.is("staff-tuning"))
     {
-        out.addStaffTuning(parseStaffTuning(in, context));
+        stage.add<StaffTuning>(StaffDetailsBit::staffTuning, parseStaffTuning(in, context));
         in.next();
     }
     if (in.is("capo"))
     {
-        out.setCapo(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(StaffDetailsBit::capo,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("staff-size"))
     {
-        out.setStaffSize(parseStaffSize(in, context));
+        stage.set<StaffSize>(StaffDetailsBit::staffSize, parseStaffSize(in, context));
         in.next();
     }
     if (in.atElement())
@@ -212,6 +208,9 @@ void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffDetails out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)

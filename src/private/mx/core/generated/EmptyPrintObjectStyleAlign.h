@@ -61,9 +61,6 @@ class EmptyPrintObjectStyleAlign final : public Packed<kEmptyPrintObjectStyleAli
 /// moves on with in.next().
 EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEmptyPrintObjectStyleAlignContent(EmptyPrintObjectStyleAlign &out, Cursor &in, const ParseContext &context);
-
 void serializeEmptyPrintObjectStyleAlign(const EmptyPrintObjectStyleAlign &v, Emitter &out, const char *tag);
 
 void serializeEmptyPrintObjectStyleAlignContent(const EmptyPrintObjectStyleAlign &v, Emitter &out);

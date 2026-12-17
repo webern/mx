@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Swing::setSwingStyle(std::optional<CompactString> value)
 
 Swing parseSwing(Cursor &in, const ParseContext &context)
 {
-    Swing out;
+    PackStage stage{in.scratch(), kSwingLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,16 +64,10 @@ Swing parseSwing(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSwingContent(out, in, context);
-    return out;
-}
-
-void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("straight") || in.is("first")))
     {
-        out.setChoice(parseSwingChoice(in, context));
+        stage.setRequired<SwingChoice>(SwingBit::choice, parseSwingChoice(in, context));
     }
     else
     {
@@ -80,7 +75,7 @@ void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("swing-style"))
     {
-        out.setSwingStyle(in.text());
+        stage.set<CompactString>(SwingBit::swingStyle, in.text());
         in.next();
     }
     if (in.atElement())
@@ -92,6 +87,9 @@ void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Swing out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSwing(const Swing &v, Emitter &out, const char *tag)

@@ -67,9 +67,6 @@ class TextElementData final : public Packed<kTextElementDataLayout>
 /// moves on with in.next().
 TextElementData parseTextElementData(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTextElementDataContent(TextElementData &out, Cursor &in, const ParseContext &context);
-
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag);
 
 void serializeTextElementDataContent(const TextElementData &v, Emitter &out);

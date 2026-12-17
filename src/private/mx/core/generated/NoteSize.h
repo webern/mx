@@ -38,9 +38,6 @@ class NoteSize final : public Packed<kNoteSizeLayout>
 /// moves on with in.next().
 NoteSize parseNoteSize(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNoteSizeContent(NoteSize &out, Cursor &in, const ParseContext &context);
-
 void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag);
 
 void serializeNoteSizeContent(const NoteSize &v, Emitter &out);

@@ -61,9 +61,6 @@ class HarmonMute final : public Packed<kHarmonMuteLayout>
 /// moves on with in.next().
 HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarmonMuteContent(HarmonMute &out, Cursor &in, const ParseContext &context);
-
 void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag);
 
 void serializeHarmonMuteContent(const HarmonMute &v, Emitter &out);

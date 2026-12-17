@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -287,7 +288,7 @@ void Sound::setOffset(std::optional<Offset> value)
 
 Sound parseSound(Cursor &in, const ParseContext &context)
 {
-    Sound out;
+    PackStage stage{in.scratch(), kSoundLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -296,100 +297,99 @@ Sound parseSound(Cursor &in, const ParseContext &context)
         }
         if (a.name == "tempo")
         {
-            out.setTempo(parseValue<NonNegativeDecimal>(a.value, context, in, "tempo"));
+            stage.set<NonNegativeDecimal>(SoundBit::tempo,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "tempo"));
         }
         else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
+            stage.set<NonNegativeDecimal>(SoundBit::dynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
         else if (a.name == "dacapo")
         {
-            out.setDacapo(parseValue<YesNo>(a.value, context, in, "dacapo"));
+            stage.set<YesNo>(SoundBit::dacapo, parseValue<YesNo>(a.value, context, in, "dacapo"));
         }
         else if (a.name == "segno")
         {
-            out.setSegno(a.value);
+            stage.set<CompactString>(SoundBit::segno, a.value);
         }
         else if (a.name == "dalsegno")
         {
-            out.setDalsegno(a.value);
+            stage.set<CompactString>(SoundBit::dalsegno, a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCoda(a.value);
+            stage.set<CompactString>(SoundBit::coda, a.value);
         }
         else if (a.name == "tocoda")
         {
-            out.setTocoda(a.value);
+            stage.set<CompactString>(SoundBit::tocoda, a.value);
         }
         else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
+            stage.set<Divisions>(SoundBit::divisions, parseValue<Divisions>(a.value, context, in, "divisions"));
         }
         else if (a.name == "forward-repeat")
         {
-            out.setForwardRepeat(parseValue<YesNo>(a.value, context, in, "forward-repeat"));
+            stage.set<YesNo>(SoundBit::forwardRepeat, parseValue<YesNo>(a.value, context, in, "forward-repeat"));
         }
         else if (a.name == "fine")
         {
-            out.setFine(a.value);
+            stage.set<CompactString>(SoundBit::fine, a.value);
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(SoundBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
+            stage.set<YesNo>(SoundBit::pizzicato, parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
         else if (a.name == "pan")
         {
-            out.setPan(parseValue<RotationDegrees>(a.value, context, in, "pan"));
+            stage.set<RotationDegrees>(SoundBit::pan, parseValue<RotationDegrees>(a.value, context, in, "pan"));
         }
         else if (a.name == "elevation")
         {
-            out.setElevation(parseValue<RotationDegrees>(a.value, context, in, "elevation"));
+            stage.set<RotationDegrees>(SoundBit::elevation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "elevation"));
         }
         else if (a.name == "damper-pedal")
         {
-            out.setDamperPedal(parseValue<YesNoNumber>(a.value, context, in, "damper-pedal"));
+            stage.set<YesNoNumber>(SoundBit::damperPedal,
+                                   parseValue<YesNoNumber>(a.value, context, in, "damper-pedal"));
         }
         else if (a.name == "soft-pedal")
         {
-            out.setSoftPedal(parseValue<YesNoNumber>(a.value, context, in, "soft-pedal"));
+            stage.set<YesNoNumber>(SoundBit::softPedal, parseValue<YesNoNumber>(a.value, context, in, "soft-pedal"));
         }
         else if (a.name == "sostenuto-pedal")
         {
-            out.setSostenutoPedal(parseValue<YesNoNumber>(a.value, context, in, "sostenuto-pedal"));
+            stage.set<YesNoNumber>(SoundBit::sostenutoPedal,
+                                   parseValue<YesNoNumber>(a.value, context, in, "sostenuto-pedal"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(SoundBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseSoundContent(out, in, context);
-    return out;
-}
-
-void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("instrument-change") || in.is("midi-device") || in.is("midi-instrument") || in.is("play")))
     {
-        out.addGroup(parseSoundGroup(in, context));
+        stage.add<SoundGroup>(SoundBit::group, parseSoundGroup(in, context));
     }
     if (in.is("swing"))
     {
-        out.setSwing(parseSwing(in, context));
+        stage.set<Swing>(SoundBit::swing, parseSwing(in, context));
         in.next();
     }
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(SoundBit::offset, parseOffset(in, context));
         in.next();
     }
     if (in.atElement())
@@ -402,6 +402,9 @@ void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Sound out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSound(const Sound &v, Emitter &out, const char *tag)

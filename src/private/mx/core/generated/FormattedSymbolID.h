@@ -88,9 +88,6 @@ class FormattedSymbolID final : public Packed<kFormattedSymbolIDLayout>
 /// moves on with in.next().
 FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFormattedSymbolIDContent(FormattedSymbolID &out, Cursor &in, const ParseContext &context);
-
 void serializeFormattedSymbolID(const FormattedSymbolID &v, Emitter &out, const char *tag);
 
 void serializeFormattedSymbolIDContent(const FormattedSymbolID &v, Emitter &out);

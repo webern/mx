@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -287,7 +288,7 @@ void Harmony::setStaff(std::optional<PositiveInteger> value)
 
 Harmony parseHarmony(Cursor &in, const ParseContext &context)
 {
-    Harmony out;
+    PackStage stage{in.scratch(), kHarmonyLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -296,106 +297,100 @@ Harmony parseHarmony(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<HarmonyType>(a.value, context, in, "type"));
+            stage.set<HarmonyType>(HarmonyBit::type, parseValue<HarmonyType>(a.value, context, in, "type"));
         }
         else if (a.name == "print-frame")
         {
-            out.setPrintFrame(parseValue<YesNo>(a.value, context, in, "print-frame"));
+            stage.set<YesNo>(HarmonyBit::printFrame, parseValue<YesNo>(a.value, context, in, "print-frame"));
         }
         else if (a.name == "arrangement")
         {
-            out.setArrangement(parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
+            stage.set<HarmonyArrangement>(HarmonyBit::arrangement,
+                                          parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(HarmonyBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HarmonyBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HarmonyBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HarmonyBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HarmonyBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HarmonyBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HarmonyBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HarmonyBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HarmonyBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HarmonyBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HarmonyBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelation>(a.value, context, in, "system"));
+            stage.set<SystemRelation>(HarmonyBit::system, parseValue<SystemRelation>(a.value, context, in, "system"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(HarmonyBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonyContent(out, in, context);
-    return out;
-}
-
-void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("root") || in.is("numeral") || in.is("function"))))
     {
         throwMissingElement(in, "root");
     }
-    out.setHarmonyChord(OneOrMore<HarmonyChordGroup>{parseHarmonyChordGroup(in, context)});
-    while ((in.is("root") || in.is("numeral") || in.is("function")))
+    do
     {
-        out.addHarmonyChord(parseHarmonyChordGroup(in, context));
-    }
+        stage.add<HarmonyChordGroup>(HarmonyBit::harmonyChord, parseHarmonyChordGroup(in, context));
+    } while ((in.is("root") || in.is("numeral") || in.is("function")));
     if (in.is("frame"))
     {
-        out.setFrame(parseFrame(in, context));
+        stage.set<Frame>(HarmonyBit::frame, parseFrame(in, context));
         in.next();
     }
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(HarmonyBit::offset, parseOffset(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(HarmonyBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(HarmonyBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -409,6 +404,9 @@ void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Harmony out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeHarmony(const Harmony &v, Emitter &out, const char *tag)

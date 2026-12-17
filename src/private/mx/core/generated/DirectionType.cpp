@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void DirectionType::setChoice(DirectionTypeChoice value)
 
 DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
 {
-    DirectionType out;
+    PackStage stage{in.scratch(), kDirectionTypeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,19 +64,13 @@ DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(DirectionTypeBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDirectionTypeContent(out, in, context);
-    return out;
-}
-
-void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("rehearsal") || in.is("segno") || in.is("coda") || in.is("words") || in.is("symbol") || in.is("wedge") ||
          in.is("dynamics") || in.is("dashes") || in.is("bracket") || in.is("pedal") || in.is("metronome") ||
@@ -83,7 +78,7 @@ void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContex
          in.is("string-mute") || in.is("scordatura") || in.is("image") || in.is("principal-voice") ||
          in.is("percussion") || in.is("accordion-registration") || in.is("staff-divide") || in.is("other-direction")))
     {
-        out.setChoice(parseDirectionTypeChoice(in, context));
+        stage.setRequired<DirectionTypeChoice>(DirectionTypeBit::choice, parseDirectionTypeChoice(in, context));
     }
     else
     {
@@ -103,6 +98,9 @@ void parseDirectionTypeContent(DirectionType &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    DirectionType out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag)

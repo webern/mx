@@ -60,9 +60,6 @@ class DegreeType final : public Packed<kDegreeTypeLayout>
 /// moves on with in.next().
 DegreeType parseDegreeType(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDegreeTypeContent(DegreeType &out, Cursor &in, const ParseContext &context);
-
 void serializeDegreeType(const DegreeType &v, Emitter &out, const char *tag);
 
 void serializeDegreeTypeContent(const DegreeType &v, Emitter &out);

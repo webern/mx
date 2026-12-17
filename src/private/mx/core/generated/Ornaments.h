@@ -41,9 +41,6 @@ class Ornaments final : public Packed<kOrnamentsLayout>
 /// moves on with in.next().
 Ornaments parseOrnaments(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &context);
-
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag);
 
 void serializeOrnamentsContent(const Ornaments &v, Emitter &out);

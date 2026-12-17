@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Technical::setChoice(std::vector<TechnicalChoice> value)
 
 Technical parseTechnical(Cursor &in, const ParseContext &context)
 {
-    Technical out;
+    PackStage stage{in.scratch(), kTechnicalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,19 +69,13 @@ Technical parseTechnical(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TechnicalBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTechnicalContent(out, in, context);
-    return out;
-}
-
-void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("up-bow") || in.is("down-bow") || in.is("harmonic") || in.is("open-string") ||
             in.is("thumb-position") || in.is("fingering") || in.is("pluck") || in.is("double-tongue") ||
@@ -90,7 +85,7 @@ void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &conte
             in.is("flip") || in.is("smear") || in.is("open") || in.is("half-muted") || in.is("harmon-mute") ||
             in.is("golpe") || in.is("other-technical")))
     {
-        out.addChoice(parseTechnicalChoice(in, context));
+        stage.add<TechnicalChoice>(TechnicalBit::choice, parseTechnicalChoice(in, context));
     }
     if (in.atElement())
     {
@@ -107,6 +102,9 @@ void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Technical out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag)

@@ -43,9 +43,6 @@ class Repeat final : public Packed<kRepeatLayout>
 /// moves on with in.next().
 Repeat parseRepeat(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseRepeatContent(Repeat &out, Cursor &in, const ParseContext &context);
-
 void serializeRepeat(const Repeat &v, Emitter &out, const char *tag);
 
 void serializeRepeatContent(const Repeat &v, Emitter &out);

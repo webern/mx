@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -36,23 +37,27 @@ AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)
 {
     if ((in.is("transpose")))
     {
-        std::vector<Transpose> items;
-        while ((in.is("transpose")))
+        PackStage items{in.scratch(), kPackListBoxLayout<Transpose>};
+        do
         {
-            items.push_back(parseTranspose(in, context));
+            items.add<Transpose>(kPackBoxBit, parseTranspose(in, context));
             in.next();
-        }
-        return AttributesChoice::transpose(std::move(items));
+        } while ((in.is("transpose")));
+        PackListBox<Transpose> list;
+        list.packBuild(items);
+        return AttributesChoice{AttributesChoice::Kind::transpose, std::move(list)};
     }
     if ((in.is("for-part")))
     {
-        std::vector<ForPart> items;
-        while ((in.is("for-part")))
+        PackStage items{in.scratch(), kPackListBoxLayout<ForPart>};
+        do
         {
-            items.push_back(parseForPart(in, context));
+            items.add<ForPart>(kPackBoxBit, parseForPart(in, context));
             in.next();
-        }
-        return AttributesChoice::forPart(std::move(items));
+        } while ((in.is("for-part")));
+        PackListBox<ForPart> list;
+        list.packBuild(items);
+        return AttributesChoice{AttributesChoice::Kind::forPart, std::move(list)};
     }
     if (in.atElement())
     {

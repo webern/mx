@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -67,10 +68,11 @@ void ArrowChoiceGroup::setArrowhead(bool value) noexcept
 
 ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    ArrowChoiceGroup out;
+    PackStage stage{in.scratch(), kArrowChoiceGroupLayout};
     if (in.is("arrow-direction"))
     {
-        out.setArrowDirection(parseValue<ArrowDirection>(in.text(), context, in, nullptr));
+        stage.setRequired<ArrowDirection>(ArrowChoiceGroupBit::arrowDirection,
+                                          parseValue<ArrowDirection>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -79,15 +81,17 @@ ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("arrow-style"))
     {
-        out.setArrowStyle(parseValue<ArrowStyle>(in.text(), context, in, nullptr));
+        stage.set<ArrowStyle>(ArrowChoiceGroupBit::arrowStyle, parseValue<ArrowStyle>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("arrowhead"))
     {
         parseEmpty(in, context);
-        out.setArrowhead(true);
+        stage.setFlag(ArrowChoiceGroupBit::arrowhead);
         in.next();
     }
+    ArrowChoiceGroup out;
+    out.packBuild(stage);
     return out;
 }
 

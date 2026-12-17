@@ -35,9 +35,6 @@ class OtherPlay final : public Packed<kOtherPlayLayout>
 /// moves on with in.next().
 OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOtherPlayContent(OtherPlay &out, Cursor &in, const ParseContext &context);
-
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag);
 
 void serializeOtherPlayContent(const OtherPlay &v, Emitter &out);

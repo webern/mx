@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -71,7 +72,7 @@ void TupletPortion::setTupletDot(std::vector<TupletDot> value)
 
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
 {
-    TupletPortion out;
+    PackStage stage{in.scratch(), kTupletPortionLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -80,26 +81,20 @@ TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseTupletPortionContent(out, in, context);
-    return out;
-}
-
-void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("tuplet-number"))
     {
-        out.setTupletNumber(parseTupletNumber(in, context));
+        stage.set<TupletNumber>(TupletPortionBit::tupletNumber, parseTupletNumber(in, context));
         in.next();
     }
     if (in.is("tuplet-type"))
     {
-        out.setTupletType(parseTupletType(in, context));
+        stage.set<TupletType>(TupletPortionBit::tupletType, parseTupletType(in, context));
         in.next();
     }
     while (in.is("tuplet-dot"))
     {
-        out.addTupletDot(parseTupletDot(in, context));
+        stage.add<TupletDot>(TupletPortionBit::tupletDot, parseTupletDot(in, context));
         in.next();
     }
     if (in.atElement())
@@ -111,6 +106,9 @@ void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    TupletPortion out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag)

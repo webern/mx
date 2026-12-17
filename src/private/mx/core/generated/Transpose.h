@@ -44,9 +44,6 @@ class Transpose final : public Packed<kTransposeLayout>
 /// moves on with in.next().
 Transpose parseTranspose(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTransposeContent(Transpose &out, Cursor &in, const ParseContext &context);
-
 void serializeTranspose(const Transpose &v, Emitter &out, const char *tag);
 
 void serializeTransposeContent(const Transpose &v, Emitter &out);

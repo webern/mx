@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void PartClef::setClef(ClefGroup value)
 
 PartClef parsePartClef(Cursor &in, const ParseContext &context)
 {
-    PartClef out;
+    PackStage stage{in.scratch(), kPartClefLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,16 +52,10 @@ PartClef parsePartClef(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartClefContent(out, in, context);
-    return out;
-}
-
-void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(in, context));
+        stage.setRequired<ClefGroup>(PartClefBit::clef, parseClefGroup(in, context));
     }
     else
     {
@@ -75,6 +70,9 @@ void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartClef out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag)

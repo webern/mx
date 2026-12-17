@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -47,7 +48,7 @@ void Encoding::setChoice(std::vector<EncodingChoice> value)
 
 Encoding parseEncoding(Cursor &in, const ParseContext &context)
 {
-    Encoding out;
+    PackStage stage{in.scratch(), kEncodingLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -56,17 +57,11 @@ Encoding parseEncoding(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseEncodingContent(out, in, context);
-    return out;
-}
-
-void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("encoding-date") || in.is("encoder") || in.is("software") || in.is("encoding-description") ||
             in.is("supports")))
     {
-        out.addChoice(parseEncodingChoice(in, context));
+        stage.add<EncodingChoice>(EncodingBit::choice, parseEncodingChoice(in, context));
     }
     if (in.atElement())
     {
@@ -78,6 +73,9 @@ void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Encoding out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag)

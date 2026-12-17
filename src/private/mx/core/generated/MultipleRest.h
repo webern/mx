@@ -35,9 +35,6 @@ class MultipleRest final : public Packed<kMultipleRestLayout>
 /// moves on with in.next().
 MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMultipleRestContent(MultipleRest &out, Cursor &in, const ParseContext &context);
-
 void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag);
 
 void serializeMultipleRestContent(const MultipleRest &v, Emitter &out);

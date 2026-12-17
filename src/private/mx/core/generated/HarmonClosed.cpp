@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void HarmonClosed::setValue(HarmonClosedValue value)
 
 HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
 {
-    HarmonClosed out;
+    PackStage stage{in.scratch(), kHarmonClosedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,25 @@ HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<HarmonClosedLocation>(a.value, context, in, "location"));
+            stage.set<HarmonClosedLocation>(HarmonClosedBit::location,
+                                            parseValue<HarmonClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonClosedContent(out, in, context);
-    return out;
-}
-
-void parseHarmonClosedContent(HarmonClosed &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<HarmonClosedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<HarmonClosedValue>(HarmonClosedBit::value,
+                                         parseValue<HarmonClosedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    HarmonClosed out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)

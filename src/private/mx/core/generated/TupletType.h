@@ -46,9 +46,6 @@ class TupletType final : public Packed<kTupletTypeLayout>
 /// moves on with in.next().
 TupletType parseTupletType(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTupletTypeContent(TupletType &out, Cursor &in, const ParseContext &context);
-
 void serializeTupletType(const TupletType &v, Emitter &out, const char *tag);
 
 void serializeTupletTypeContent(const TupletType &v, Emitter &out);

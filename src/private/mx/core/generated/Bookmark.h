@@ -39,9 +39,6 @@ class Bookmark final : public Packed<kBookmarkLayout>
 /// moves on with in.next().
 Bookmark parseBookmark(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBookmarkContent(Bookmark &out, Cursor &in, const ParseContext &context);
-
 void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag);
 
 void serializeBookmarkContent(const Bookmark &v, Emitter &out);

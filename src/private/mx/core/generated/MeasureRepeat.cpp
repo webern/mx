@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void MeasureRepeat::setValue(PositiveIntegerOrEmpty value)
 
 MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
 {
-    MeasureRepeat out;
+    PackStage stage{in.scratch(), kMeasureRepeatLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -77,11 +78,12 @@ MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(MeasureRepeatBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "slashes")
         {
-            out.setSlashes(parseValue<PositiveInteger>(a.value, context, in, "slashes"));
+            stage.set<PositiveInteger>(MeasureRepeatBit::slashes,
+                                       parseValue<PositiveInteger>(a.value, context, in, "slashes"));
         }
         else
         {
@@ -92,19 +94,17 @@ MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseMeasureRepeatContent(out, in, context);
-    return out;
-}
-
-void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveIntegerOrEmpty>(MeasureRepeatBit::value,
+                                              parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureRepeat out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag)

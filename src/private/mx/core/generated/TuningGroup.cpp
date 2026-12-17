@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,10 +67,10 @@ void TuningGroup::setTuningOctave(Octave value)
 
 TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
 {
-    TuningGroup out;
+    PackStage stage{in.scratch(), kTuningGroupLayout};
     if (in.is("tuning-step"))
     {
-        out.setTuningStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(TuningGroupBit::tuningStep, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -78,18 +79,20 @@ TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("tuning-alter"))
     {
-        out.setTuningAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.set<Semitones>(TuningGroupBit::tuningAlter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("tuning-octave"))
     {
-        out.setTuningOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(TuningGroupBit::tuningOctave, parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "tuning-octave");
     }
+    TuningGroup out;
+    out.packBuild(stage);
     return out;
 }
 

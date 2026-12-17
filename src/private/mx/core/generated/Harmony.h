@@ -103,9 +103,6 @@ class Harmony final : public Packed<kHarmonyLayout>
 /// moves on with in.next().
 Harmony parseHarmony(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context);
-
 void serializeHarmony(const Harmony &v, Emitter &out, const char *tag);
 
 void serializeHarmonyContent(const Harmony &v, Emitter &out);

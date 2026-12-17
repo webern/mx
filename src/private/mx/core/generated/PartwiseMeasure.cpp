@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -119,7 +120,7 @@ void PartwiseMeasure::setMusicData(std::vector<MusicDataChoice> value)
 
 PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
 {
-    PartwiseMeasure out;
+    PackStage stage{in.scratch(), kPartwiseMeasureLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -130,27 +131,28 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(a.value);
+            stage.setRequired<CompactString>(PartwiseMeasureBit::number, a.value);
         }
         else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
+            stage.set<MeasureText>(PartwiseMeasureBit::text, parseValue<MeasureText>(a.value, context, in, "text"));
         }
         else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
+            stage.set<YesNo>(PartwiseMeasureBit::implicit, parseValue<YesNo>(a.value, context, in, "implicit"));
         }
         else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
+            stage.set<YesNo>(PartwiseMeasureBit::nonControlling,
+                             parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(PartwiseMeasureBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PartwiseMeasureBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -161,18 +163,12 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parsePartwiseMeasureContent(out, in, context);
-    return out;
-}
-
-void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
             in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
             in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark")))
     {
-        out.addMusicData(parseMusicDataChoice(in, context));
+        stage.add<MusicDataChoice>(PartwiseMeasureBit::musicData, parseMusicDataChoice(in, context));
     }
     if (in.atElement())
     {
@@ -185,6 +181,9 @@ void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    PartwiseMeasure out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag)

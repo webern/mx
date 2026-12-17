@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Pitched::setValue(PitchedValue value)
 
 Pitched parsePitched(Cursor &in, const ParseContext &context)
 {
-    Pitched out;
+    PackStage stage{in.scratch(), kPitchedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,24 @@ Pitched parsePitched(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(PitchedBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePitchedContent(out, in, context);
-    return out;
-}
-
-void parsePitchedContent(Pitched &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PitchedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<PitchedValue>(PitchedBit::value, parseValue<PitchedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Pitched out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePitched(const Pitched &v, Emitter &out, const char *tag)

@@ -34,9 +34,6 @@ class Metal final : public Packed<kMetalLayout>
 /// moves on with in.next().
 Metal parseMetal(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMetalContent(Metal &out, Cursor &in, const ParseContext &context);
-
 void serializeMetal(const Metal &v, Emitter &out, const char *tag);
 
 void serializeMetalContent(const Metal &v, Emitter &out);

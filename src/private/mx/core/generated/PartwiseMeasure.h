@@ -53,9 +53,6 @@ class PartwiseMeasure final : public Packed<kPartwiseMeasureLayout>
 /// moves on with in.next().
 PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseContext &context);
-
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag);
 
 void serializePartwiseMeasureContent(const PartwiseMeasure &v, Emitter &out);

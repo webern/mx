@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -504,7 +505,7 @@ void Note::setListen(std::optional<Listen> value)
 
 Note parseNote(Cursor &in, const ParseContext &context)
 {
-    Note out;
+    PackStage stage{in.scratch(), kNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -513,104 +514,100 @@ Note parseNote(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-leger")
         {
-            out.setPrintLeger(parseValue<YesNo>(a.value, context, in, "print-leger"));
+            stage.set<YesNo>(NoteBit::printLeger, parseValue<YesNo>(a.value, context, in, "print-leger"));
         }
         else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
+            stage.set<NonNegativeDecimal>(NoteBit::dynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
         else if (a.name == "end-dynamics")
         {
-            out.setEndDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "end-dynamics"));
+            stage.set<NonNegativeDecimal>(NoteBit::endDynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "end-dynamics"));
         }
         else if (a.name == "attack")
         {
-            out.setAttack(parseValue<Divisions>(a.value, context, in, "attack"));
+            stage.set<Divisions>(NoteBit::attack, parseValue<Divisions>(a.value, context, in, "attack"));
         }
         else if (a.name == "release")
         {
-            out.setRelease(parseValue<Divisions>(a.value, context, in, "release"));
+            stage.set<Divisions>(NoteBit::release, parseValue<Divisions>(a.value, context, in, "release"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(NoteBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
+            stage.set<YesNo>(NoteBit::pizzicato, parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(NoteBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(NoteBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(NoteBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(NoteBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(NoteBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(NoteBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(NoteBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(NoteBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(NoteBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
+            stage.set<YesNo>(NoteBit::printDot, parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
         else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
+            stage.set<YesNo>(NoteBit::printLyric, parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NoteBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(NoteBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(NoteBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteContent(out, in, context);
-    return out;
-}
-
-void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     skipElements(in, "tie", context);
     if ((in.is("grace") || in.is("cue") || in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseNoteChoice(in, context));
+        stage.setRequired<NoteChoice>(NoteBit::choice, parseNoteChoice(in, context));
     }
     else
     {
@@ -619,66 +616,66 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
     skipElements(in, "tie", context);
     while (in.is("instrument"))
     {
-        out.addInstrument(parseInstrument(in, context));
+        stage.add<Instrument>(NoteBit::instrument, parseInstrument(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
+        stage.setRequired<EditorialVoiceGroup>(NoteBit::editorialVoice, parseEditorialVoiceGroup(in, context));
     }
     skipElements(in, "tie", context);
     if (in.is("type"))
     {
-        out.setType(parseNoteType(in, context));
+        stage.set<NoteType>(NoteBit::type, parseNoteType(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("dot"))
     {
-        out.addDot(parseEmptyPlacement(in, context));
+        stage.add<EmptyPlacement>(NoteBit::dot, parseEmptyPlacement(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("accidental"))
     {
-        out.setAccidental(parseAccidental(in, context));
+        stage.set<Accidental>(NoteBit::accidental, parseAccidental(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("time-modification"))
     {
-        out.setTimeModification(parseTimeModification(in, context));
+        stage.set<TimeModification>(NoteBit::timeModification, parseTimeModification(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("stem"))
     {
-        out.setStem(parseStem(in, context));
+        stage.set<Stem>(NoteBit::stem, parseStem(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("notehead"))
     {
-        out.setNotehead(parseNotehead(in, context));
+        stage.set<Notehead>(NoteBit::notehead, parseNotehead(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("notehead-text"))
     {
-        out.setNoteheadText(parseNoteheadText(in, context));
+        stage.set<NoteheadText>(NoteBit::noteheadText, parseNoteheadText(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(NoteBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("beam"))
     {
-        if (!out.addBeam(parseBeam(in, context)))
+        if (!stage.addUpTo<Beam>(8, NoteBit::beam, parseBeam(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -687,25 +684,25 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
     skipElements(in, "tie", context);
     while (in.is("notations"))
     {
-        out.addNotations(parseNotations(in, context));
+        stage.add<Notations>(NoteBit::notations, parseNotations(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("lyric"))
     {
-        out.addLyric(parseLyric(in, context));
+        stage.add<Lyric>(NoteBit::lyric, parseLyric(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("play"))
     {
-        out.setPlay(parsePlay(in, context));
+        stage.set<Play>(NoteBit::play, parsePlay(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("listen"))
     {
-        out.setListen(parseListen(in, context));
+        stage.set<Listen>(NoteBit::listen, parseListen(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
@@ -722,6 +719,9 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Note out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNote(const Note &v, Emitter &out, const char *tag)

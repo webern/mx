@@ -34,9 +34,6 @@ class MetronomeBeam final : public Packed<kMetronomeBeamLayout>
 /// moves on with in.next().
 MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeBeamContent(MetronomeBeam &out, Cursor &in, const ParseContext &context);
-
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag);
 
 void serializeMetronomeBeamContent(const MetronomeBeam &v, Emitter &out);

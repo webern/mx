@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -64,7 +65,7 @@ void PageLayout::clearPageMargins() noexcept
 
 PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
 {
-    PageLayout out;
+    PackStage stage{in.scratch(), kPageLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -73,20 +74,14 @@ PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePageLayoutContent(out, in, context);
-    return out;
-}
-
-void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("page-height")))
     {
-        out.setGroup(parsePageLayoutGroup(in, context));
+        stage.set<PageLayoutGroup>(PageLayoutBit::group, parsePageLayoutGroup(in, context));
     }
     while (in.is("page-margins"))
     {
-        if (!out.addPageMargins(parsePageMargins(in, context)))
+        if (!stage.addUpTo<PageMargins>(2, PageLayoutBit::pageMargins, parsePageMargins(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -101,6 +96,9 @@ void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    PageLayout out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)

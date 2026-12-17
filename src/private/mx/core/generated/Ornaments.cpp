@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Ornaments::setGroup(std::vector<OrnamentsGroup> value)
 
 Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
 {
-    Ornaments out;
+    PackStage stage{in.scratch(), kOrnamentsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,26 +69,20 @@ Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(OrnamentsBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOrnamentsContent(out, in, context);
-    return out;
-}
-
-void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
             in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
             in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") ||
             in.is("schleifer") || in.is("tremolo") || in.is("haydn") || in.is("other-ornament")))
     {
-        out.addGroup(parseOrnamentsGroup(in, context));
+        stage.add<OrnamentsGroup>(OrnamentsBit::group, parseOrnamentsGroup(in, context));
     }
     if (in.atElement())
     {
@@ -102,6 +97,9 @@ void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Ornaments out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag)

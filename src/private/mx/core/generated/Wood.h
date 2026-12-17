@@ -34,9 +34,6 @@ class Wood final : public Packed<kWoodLayout>
 /// moves on with in.next().
 Wood parseWood(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseWoodContent(Wood &out, Cursor &in, const ParseContext &context);
-
 void serializeWood(const Wood &v, Emitter &out, const char *tag);
 
 void serializeWoodContent(const Wood &v, Emitter &out);

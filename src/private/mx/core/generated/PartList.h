@@ -47,9 +47,6 @@ class PartList final : public Packed<kPartListLayout>
 /// moves on with in.next().
 PartList parsePartList(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context);
-
 void serializePartList(const PartList &v, Emitter &out, const char *tag);
 
 void serializePartListContent(const PartList &v, Emitter &out);

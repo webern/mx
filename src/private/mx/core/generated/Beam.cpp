@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -98,7 +99,7 @@ void Beam::setValue(BeamValue value)
 
 Beam parseBeam(Cursor &in, const ParseContext &context)
 {
-    Beam out;
+    PackStage stage{in.scratch(), kBeamLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -107,42 +108,39 @@ Beam parseBeam(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
+            stage.set<BeamLevel>(BeamBit::number, parseValue<BeamLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "repeater")
         {
-            out.setRepeater(parseValue<YesNo>(a.value, context, in, "repeater"));
+            stage.set<YesNo>(BeamBit::repeater, parseValue<YesNo>(a.value, context, in, "repeater"));
         }
         else if (a.name == "fan")
         {
-            out.setFan(parseValue<Fan>(a.value, context, in, "fan"));
+            stage.set<Fan>(BeamBit::fan, parseValue<Fan>(a.value, context, in, "fan"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BeamBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(BeamBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeamContent(out, in, context);
-    return out;
-}
-
-void parseBeamContent(Beam &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeamValue>(BeamBit::value, parseValue<BeamValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Beam out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBeam(const Beam &v, Emitter &out, const char *tag)

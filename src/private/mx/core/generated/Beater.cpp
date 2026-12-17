@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Beater::setValue(BeaterValue value)
 
 Beater parseBeater(Cursor &in, const ParseContext &context)
 {
-    Beater out;
+    PackStage stage{in.scratch(), kBeaterLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ Beater parseBeater(Cursor &in, const ParseContext &context)
         }
         if (a.name == "tip")
         {
-            out.setTip(parseValue<TipDirection>(a.value, context, in, "tip"));
+            stage.set<TipDirection>(BeaterBit::tip, parseValue<TipDirection>(a.value, context, in, "tip"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeaterContent(out, in, context);
-    return out;
-}
-
-void parseBeaterContent(Beater &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeaterValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeaterValue>(BeaterBit::value, parseValue<BeaterValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Beater out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBeater(const Beater &v, Emitter &out, const char *tag)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -47,7 +48,7 @@ void Listen::setChoice(OneOrMore<ListenChoice> value)
 
 Listen parseListen(Cursor &in, const ParseContext &context)
 {
-    Listen out;
+    PackStage stage{in.scratch(), kListenLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -56,22 +57,15 @@ Listen parseListen(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseListenContent(out, in, context);
-    return out;
-}
-
-void parseListenContent(Listen &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("assess") || in.is("wait") || in.is("other-listen"))))
     {
         throwMissingElement(in, "assess");
     }
-    out.setChoice(OneOrMore<ListenChoice>{parseListenChoice(in, context)});
-    while ((in.is("assess") || in.is("wait") || in.is("other-listen")))
+    do
     {
-        out.addChoice(parseListenChoice(in, context));
-    }
+        stage.add<ListenChoice>(ListenBit::choice, parseListenChoice(in, context));
+    } while ((in.is("assess") || in.is("wait") || in.is("other-listen")));
     if (in.atElement())
     {
         if (in.is("assess") || in.is("wait") || in.is("other-listen"))
@@ -81,6 +75,9 @@ void parseListenContent(Listen &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Listen out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeListen(const Listen &v, Emitter &out, const char *tag)

@@ -38,9 +38,6 @@ class Accord final : public Packed<kAccordLayout>
 /// moves on with in.next().
 Accord parseAccord(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context);
-
 void serializeAccord(const Accord &v, Emitter &out, const char *tag);
 
 void serializeAccordContent(const Accord &v, Emitter &out);

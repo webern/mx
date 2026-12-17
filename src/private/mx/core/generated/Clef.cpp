@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -210,7 +211,7 @@ void Clef::setClef(ClefGroup value)
 
 Clef parseClef(Cursor &in, const ParseContext &context)
 {
-    Clef out;
+    PackStage stage{in.scratch(), kClefLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -219,79 +220,73 @@ Clef parseClef(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(ClefBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "additional")
         {
-            out.setAdditional(parseValue<YesNo>(a.value, context, in, "additional"));
+            stage.set<YesNo>(ClefBit::additional, parseValue<YesNo>(a.value, context, in, "additional"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(ClefBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else if (a.name == "after-barline")
         {
-            out.setAfterBarline(parseValue<YesNo>(a.value, context, in, "after-barline"));
+            stage.set<YesNo>(ClefBit::afterBarline, parseValue<YesNo>(a.value, context, in, "after-barline"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ClefBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ClefBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ClefBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ClefBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(ClefBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(ClefBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(ClefBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(ClefBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(ClefBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(ClefBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ClefBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseClefContent(out, in, context);
-    return out;
-}
-
-void parseClefContent(Clef &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(in, context));
+        stage.setRequired<ClefGroup>(ClefBit::clef, parseClefGroup(in, context));
     }
     else
     {
@@ -306,6 +301,9 @@ void parseClefContent(Clef &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Clef out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeClef(const Clef &v, Emitter &out, const char *tag)

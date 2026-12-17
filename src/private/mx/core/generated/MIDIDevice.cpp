@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void MIDIDevice::setValue(CompactString value)
 
 MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
 {
-    MIDIDevice out;
+    PackStage stage{in.scratch(), kMIDIDeviceLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,30 +76,27 @@ MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
         }
         if (a.name == "port")
         {
-            out.setPort(parseValue<MIDI16>(a.value, context, in, "port"));
+            stage.set<MIDI16>(MIDIDeviceBit::port, parseValue<MIDI16>(a.value, context, in, "port"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(MIDIDeviceBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMIDIDeviceContent(out, in, context);
-    return out;
-}
-
-void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(MIDIDeviceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MIDIDevice out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag)

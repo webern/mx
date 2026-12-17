@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void BeatRepeat::setSlash(std::optional<SlashGroup> value)
 
 BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
 {
-    BeatRepeat out;
+    PackStage stage{in.scratch(), kBeatRepeatLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -89,15 +90,16 @@ BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(BeatRepeatBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "slashes")
         {
-            out.setSlashes(parseValue<PositiveInteger>(a.value, context, in, "slashes"));
+            stage.set<PositiveInteger>(BeatRepeatBit::slashes,
+                                       parseValue<PositiveInteger>(a.value, context, in, "slashes"));
         }
         else if (a.name == "use-dots")
         {
-            out.setUseDots(parseValue<YesNo>(a.value, context, in, "use-dots"));
+            stage.set<YesNo>(BeatRepeatBit::useDots, parseValue<YesNo>(a.value, context, in, "use-dots"));
         }
         else
         {
@@ -108,16 +110,10 @@ BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseBeatRepeatContent(out, in, context);
-    return out;
-}
-
-void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("slash-type") || in.is("except-voice")))
     {
-        out.setSlash(parseSlashGroup(in, context));
+        stage.set<SlashGroup>(BeatRepeatBit::slash, parseSlashGroup(in, context));
     }
     if (in.atElement())
     {
@@ -128,6 +124,9 @@ void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    BeatRepeat out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)

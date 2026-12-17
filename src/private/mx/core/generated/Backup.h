@@ -41,9 +41,6 @@ class Backup final : public Packed<kBackupLayout>
 /// moves on with in.next().
 Backup parseBackup(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context);
-
 void serializeBackup(const Backup &v, Emitter &out, const char *tag);
 
 void serializeBackupContent(const Backup &v, Emitter &out);

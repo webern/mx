@@ -41,9 +41,6 @@ class InstrumentChange final : public Packed<kInstrumentChangeLayout>
 /// moves on with in.next().
 InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseInstrumentChangeContent(InstrumentChange &out, Cursor &in, const ParseContext &context);
-
 void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag);
 
 void serializeInstrumentChangeContent(const InstrumentChange &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -132,7 +133,7 @@ void MIDIInstrument::setElevation(std::optional<RotationDegrees> value)
 
 MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
 {
-    MIDIInstrument out;
+    PackStage stage{in.scratch(), kMIDIInstrumentLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -143,7 +144,7 @@ MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(MIDIInstrumentBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -154,51 +155,47 @@ MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseMIDIInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseMIDIInstrumentContent(MIDIInstrument &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("midi-channel"))
     {
-        out.setMIDIChannel(parseValue<MIDI16>(in.text(), context, in, nullptr));
+        stage.set<MIDI16>(MIDIInstrumentBit::midiChannel, parseValue<MIDI16>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("midi-name"))
     {
-        out.setMIDIName(in.text());
+        stage.set<CompactString>(MIDIInstrumentBit::midiName, in.text());
         in.next();
     }
     if (in.is("midi-bank"))
     {
-        out.setMIDIBank(parseValue<MIDI16384>(in.text(), context, in, nullptr));
+        stage.set<MIDI16384>(MIDIInstrumentBit::midiBank, parseValue<MIDI16384>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("midi-program"))
     {
-        out.setMIDIProgram(parseValue<MIDI128>(in.text(), context, in, nullptr));
+        stage.set<MIDI128>(MIDIInstrumentBit::midiProgram, parseValue<MIDI128>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("midi-unpitched"))
     {
-        out.setMIDIUnpitched(parseValue<MIDI128>(in.text(), context, in, nullptr));
+        stage.set<MIDI128>(MIDIInstrumentBit::midiUnpitched, parseValue<MIDI128>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("volume"))
     {
-        out.setVolume(parseValue<Percent>(in.text(), context, in, nullptr));
+        stage.set<Percent>(MIDIInstrumentBit::volume, parseValue<Percent>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("pan"))
     {
-        out.setPan(parseValue<RotationDegrees>(in.text(), context, in, nullptr));
+        stage.set<RotationDegrees>(MIDIInstrumentBit::pan,
+                                   parseValue<RotationDegrees>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("elevation"))
     {
-        out.setElevation(parseValue<RotationDegrees>(in.text(), context, in, nullptr));
+        stage.set<RotationDegrees>(MIDIInstrumentBit::elevation,
+                                   parseValue<RotationDegrees>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -211,6 +208,9 @@ void parseMIDIInstrumentContent(MIDIInstrument &out, Cursor &in, const ParseCont
         throwUnknownElement(in);
     }
     in.ascend();
+    MIDIInstrument out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag)

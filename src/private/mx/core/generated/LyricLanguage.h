@@ -37,9 +37,6 @@ class LyricLanguage final : public Packed<kLyricLanguageLayout>
 /// moves on with in.next().
 LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLyricLanguageContent(LyricLanguage &out, Cursor &in, const ParseContext &context);
-
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag);
 
 void serializeLyricLanguageContent(const LyricLanguage &v, Emitter &out);

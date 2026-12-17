@@ -62,9 +62,6 @@ class EmptyPrintStyleAlignID final : public Packed<kEmptyPrintStyleAlignIDLayout
 /// moves on with in.next().
 EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEmptyPrintStyleAlignIDContent(EmptyPrintStyleAlignID &out, Cursor &in, const ParseContext &context);
-
 void serializeEmptyPrintStyleAlignID(const EmptyPrintStyleAlignID &v, Emitter &out, const char *tag);
 
 void serializeEmptyPrintStyleAlignIDContent(const EmptyPrintStyleAlignID &v, Emitter &out);

@@ -58,9 +58,6 @@ class String final : public Packed<kStringLayout>
 /// moves on with in.next().
 String parseString(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStringContent(String &out, Cursor &in, const ParseContext &context);
-
 void serializeString(const String &v, Emitter &out, const char *tag);
 
 void serializeStringContent(const String &v, Emitter &out);

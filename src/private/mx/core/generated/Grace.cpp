@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Grace::setSlash(std::optional<YesNo> value)
 
 Grace parseGrace(Cursor &in, const ParseContext &context)
 {
-    Grace out;
+    PackStage stage{in.scratch(), kGraceLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,39 +88,36 @@ Grace parseGrace(Cursor &in, const ParseContext &context)
         }
         if (a.name == "steal-time-previous")
         {
-            out.setStealTimePrevious(parseValue<Percent>(a.value, context, in, "steal-time-previous"));
+            stage.set<Percent>(GraceBit::stealTimePrevious,
+                               parseValue<Percent>(a.value, context, in, "steal-time-previous"));
         }
         else if (a.name == "steal-time-following")
         {
-            out.setStealTimeFollowing(parseValue<Percent>(a.value, context, in, "steal-time-following"));
+            stage.set<Percent>(GraceBit::stealTimeFollowing,
+                               parseValue<Percent>(a.value, context, in, "steal-time-following"));
         }
         else if (a.name == "make-time")
         {
-            out.setMakeTime(parseValue<Divisions>(a.value, context, in, "make-time"));
+            stage.set<Divisions>(GraceBit::makeTime, parseValue<Divisions>(a.value, context, in, "make-time"));
         }
         else if (a.name == "slash")
         {
-            out.setSlash(parseValue<YesNo>(a.value, context, in, "slash"));
+            stage.set<YesNo>(GraceBit::slash, parseValue<YesNo>(a.value, context, in, "slash"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGraceContent(out, in, context);
-    return out;
-}
-
-void parseGraceContent(Grace &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Grace out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGrace(const Grace &v, Emitter &out, const char *tag)

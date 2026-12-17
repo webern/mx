@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -79,25 +80,28 @@ void CreditChoiceGroupGroup::setChoice(CreditChoiceGroupGroupChoice value)
 
 CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContext &context)
 {
-    CreditChoiceGroupGroup out;
+    PackStage stage{in.scratch(), kCreditChoiceGroupGroupLayout};
     while (in.is("link"))
     {
-        out.addLink(parseLink(in, context));
+        stage.add<Link>(CreditChoiceGroupGroupBit::link, parseLink(in, context));
         in.next();
     }
     while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(in, context));
+        stage.add<Bookmark>(CreditChoiceGroupGroupBit::bookmark, parseBookmark(in, context));
         in.next();
     }
     if ((in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoiceGroupGroupChoice(in, context));
+        stage.setRequired<CreditChoiceGroupGroupChoice>(CreditChoiceGroupGroupBit::choice,
+                                                        parseCreditChoiceGroupGroupChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "credit-words");
     }
+    CreditChoiceGroupGroup out;
+    out.packBuild(stage);
     return out;
 }
 

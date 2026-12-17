@@ -58,9 +58,6 @@ class EmptyPlacementSmufl final : public Packed<kEmptyPlacementSmuflLayout>
 /// moves on with in.next().
 EmptyPlacementSmufl parseEmptyPlacementSmufl(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEmptyPlacementSmuflContent(EmptyPlacementSmufl &out, Cursor &in, const ParseContext &context);
-
 void serializeEmptyPlacementSmufl(const EmptyPlacementSmufl &v, Emitter &out, const char *tag);
 
 void serializeEmptyPlacementSmuflContent(const EmptyPlacementSmufl &v, Emitter &out);

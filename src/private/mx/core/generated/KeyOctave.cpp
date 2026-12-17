@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void KeyOctave::setValue(Octave value)
 
 KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
 {
-    KeyOctave out;
+    PackStage stage{in.scratch(), kKeyOctaveLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -77,11 +78,12 @@ KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(parseValue<PositiveInteger>(a.value, context, in, "number"));
+            stage.setRequired<PositiveInteger>(KeyOctaveBit::number,
+                                               parseValue<PositiveInteger>(a.value, context, in, "number"));
         }
         else if (a.name == "cancel")
         {
-            out.setCancel(parseValue<YesNo>(a.value, context, in, "cancel"));
+            stage.set<YesNo>(KeyOctaveBit::cancel, parseValue<YesNo>(a.value, context, in, "cancel"));
         }
         else
         {
@@ -92,19 +94,16 @@ KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parseKeyOctaveContent(out, in, context);
-    return out;
-}
-
-void parseKeyOctaveContent(KeyOctave &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Octave>(in.text(), context, in, nullptr));
+    stage.setRequired<Octave>(KeyOctaveBit::value, parseValue<Octave>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    KeyOctave out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)

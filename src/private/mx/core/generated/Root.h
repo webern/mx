@@ -40,9 +40,6 @@ class Root final : public Packed<kRootLayout>
 /// moves on with in.next().
 Root parseRoot(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseRootContent(Root &out, Cursor &in, const ParseContext &context);
-
 void serializeRoot(const Root &v, Emitter &out, const char *tag);
 
 void serializeRootContent(const Root &v, Emitter &out);

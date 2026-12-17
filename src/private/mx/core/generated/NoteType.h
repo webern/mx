@@ -36,9 +36,6 @@ class NoteType final : public Packed<kNoteTypeLayout>
 /// moves on with in.next().
 NoteType parseNoteType(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseNoteTypeContent(NoteType &out, Cursor &in, const ParseContext &context);
-
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag);
 
 void serializeNoteTypeContent(const NoteType &v, Emitter &out);

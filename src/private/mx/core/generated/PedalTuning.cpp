@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void PedalTuning::setPedalAlter(Semitones value)
 
 PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)
 {
-    PedalTuning out;
+    PackStage stage{in.scratch(), kPedalTuningLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,16 +64,10 @@ PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePedalTuningContent(out, in, context);
-    return out;
-}
-
-void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("pedal-step"))
     {
-        out.setPedalStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(PedalTuningBit::pedalStep, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -81,7 +76,8 @@ void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &c
     }
     if (in.is("pedal-alter"))
     {
-        out.setPedalAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(PedalTuningBit::pedalAlter,
+                                     parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -97,6 +93,9 @@ void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    PedalTuning out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag)

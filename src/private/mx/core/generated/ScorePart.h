@@ -72,9 +72,6 @@ class ScorePart final : public Packed<kScorePartLayout>
 /// moves on with in.next().
 ScorePart parseScorePart(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &context);
-
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag);
 
 void serializeScorePartContent(const ScorePart &v, Emitter &out);

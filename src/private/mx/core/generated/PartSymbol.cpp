@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -120,7 +121,7 @@ void PartSymbol::setValue(GroupSymbolValue value)
 
 PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
 {
-    PartSymbol out;
+    PackStage stage{in.scratch(), kPartSymbolLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -129,50 +130,49 @@ PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
         }
         if (a.name == "top-staff")
         {
-            out.setTopStaff(parseValue<StaffNumber>(a.value, context, in, "top-staff"));
+            stage.set<StaffNumber>(PartSymbolBit::topStaff, parseValue<StaffNumber>(a.value, context, in, "top-staff"));
         }
         else if (a.name == "bottom-staff")
         {
-            out.setBottomStaff(parseValue<StaffNumber>(a.value, context, in, "bottom-staff"));
+            stage.set<StaffNumber>(PartSymbolBit::bottomStaff,
+                                   parseValue<StaffNumber>(a.value, context, in, "bottom-staff"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PartSymbolBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PartSymbolBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PartSymbolBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PartSymbolBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PartSymbolBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePartSymbolContent(out, in, context);
-    return out;
-}
-
-void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GroupSymbolValue>(PartSymbolBit::value,
+                                        parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PartSymbol out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag)

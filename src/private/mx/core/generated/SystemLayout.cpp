@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void SystemLayout::setSystemDividers(std::optional<SystemDividers> value)
 
 SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
 {
-    SystemLayout out;
+    PackStage stage{in.scratch(), kSystemLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,31 +88,25 @@ SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemLayoutContent(out, in, context);
-    return out;
-}
-
-void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("system-margins"))
     {
-        out.setSystemMargins(parseSystemMargins(in, context));
+        stage.set<SystemMargins>(SystemLayoutBit::systemMargins, parseSystemMargins(in, context));
         in.next();
     }
     if (in.is("system-distance"))
     {
-        out.setSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(SystemLayoutBit::systemDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("top-system-distance"))
     {
-        out.setTopSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(SystemLayoutBit::topSystemDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("system-dividers"))
     {
-        out.setSystemDividers(parseSystemDividers(in, context));
+        stage.set<SystemDividers>(SystemLayoutBit::systemDividers, parseSystemDividers(in, context));
         in.next();
     }
     if (in.atElement())
@@ -124,6 +119,9 @@ void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemLayout out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)

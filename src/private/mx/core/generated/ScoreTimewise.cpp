@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -71,7 +72,7 @@ void ScoreTimewise::setMeasure(OneOrMore<TimewiseMeasure> value)
 
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
 {
-    ScoreTimewise out;
+    PackStage stage{in.scratch(), kScoreTimewiseLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -80,24 +81,18 @@ ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
         }
         if (a.name == "version")
         {
-            out.setVersion(a.value);
+            stage.set<CompactString>(ScoreTimewiseBit::version, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScoreTimewiseContent(out, in, context);
-    return out;
-}
-
-void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
          in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(in, context));
+        stage.setRequired<ScoreHeaderGroup>(ScoreTimewiseBit::scoreHeader, parseScoreHeaderGroup(in, context));
     }
     else
     {
@@ -107,13 +102,11 @@ void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContex
     {
         throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<TimewiseMeasure>{parseTimewiseMeasure(in, context)});
-    in.next();
-    while (in.is("measure"))
+    do
     {
-        out.addMeasure(parseTimewiseMeasure(in, context));
+        stage.add<TimewiseMeasure>(ScoreTimewiseBit::measure, parseTimewiseMeasure(in, context));
         in.next();
-    }
+    } while (in.is("measure"));
     if (in.atElement())
     {
         if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
@@ -124,6 +117,9 @@ void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    ScoreTimewise out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)

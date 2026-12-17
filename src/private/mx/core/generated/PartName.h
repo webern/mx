@@ -63,9 +63,6 @@ class PartName final : public Packed<kPartNameLayout>
 /// moves on with in.next().
 PartName parsePartName(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartNameContent(PartName &out, Cursor &in, const ParseContext &context);
-
 void serializePartName(const PartName &v, Emitter &out, const char *tag);
 
 void serializePartNameContent(const PartName &v, Emitter &out);

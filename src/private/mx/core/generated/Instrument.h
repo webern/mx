@@ -34,9 +34,6 @@ class Instrument final : public Packed<kInstrumentLayout>
 /// moves on with in.next().
 Instrument parseInstrument(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseInstrumentContent(Instrument &out, Cursor &in, const ParseContext &context);
-
 void serializeInstrument(const Instrument &v, Emitter &out, const char *tag);
 
 void serializeInstrumentContent(const Instrument &v, Emitter &out);

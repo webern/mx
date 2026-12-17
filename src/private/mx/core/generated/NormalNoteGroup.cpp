@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -77,10 +78,10 @@ void NormalNoteGroup::clearTie() noexcept
 
 NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
-    NormalNoteGroup out;
+    PackStage stage{in.scratch(), kNormalNoteGroupLayout};
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(NormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
@@ -88,7 +89,8 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(NormalNoteGroupBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -97,12 +99,14 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, NormalNoteGroupBit::tie, parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+    NormalNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

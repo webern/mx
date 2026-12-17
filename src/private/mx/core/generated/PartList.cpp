@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -76,7 +77,7 @@ void PartList::setChoice(std::vector<PartListChoice> value)
 
 PartList parsePartList(Cursor &in, const ParseContext &context)
 {
-    PartList out;
+    PackStage stage{in.scratch(), kPartListLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -85,21 +86,15 @@ PartList parsePartList(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartListContent(out, in, context);
-    return out;
-}
-
-void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("part-group"))
     {
-        out.addPartGroup(parsePartGroup(in, context));
+        stage.add<PartGroup>(PartListBit::partGroup, parsePartGroup(in, context));
         in.next();
     }
     if (in.is("score-part"))
     {
-        out.setScorePart(parseScorePart(in, context));
+        stage.setRequired<ScorePart>(PartListBit::scorePart, parseScorePart(in, context));
         in.next();
     }
     else
@@ -108,7 +103,7 @@ void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context
     }
     while ((in.is("part-group") || in.is("score-part")))
     {
-        out.addChoice(parsePartListChoice(in, context));
+        stage.add<PartListChoice>(PartListBit::choice, parsePartListChoice(in, context));
     }
     if (in.atElement())
     {
@@ -119,6 +114,9 @@ void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartList out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag)

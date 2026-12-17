@@ -75,9 +75,6 @@ class OtherDirection final : public Packed<kOtherDirectionLayout>
 /// moves on with in.next().
 OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOtherDirectionContent(OtherDirection &out, Cursor &in, const ParseContext &context);
-
 void serializeOtherDirection(const OtherDirection &v, Emitter &out, const char *tag);
 
 void serializeOtherDirectionContent(const OtherDirection &v, Emitter &out);

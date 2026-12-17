@@ -75,9 +75,6 @@ class Key final : public Packed<kKeyLayout>
 /// moves on with in.next().
 Key parseKey(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseKeyContent(Key &out, Cursor &in, const ParseContext &context);
-
 void serializeKey(const Key &v, Emitter &out, const char *tag);
 
 void serializeKeyContent(const Key &v, Emitter &out);

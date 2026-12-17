@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void HoleClosed::setValue(HoleClosedValue value)
 
 HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
 {
-    HoleClosed out;
+    PackStage stage{in.scratch(), kHoleClosedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,25 @@ HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<HoleClosedLocation>(a.value, context, in, "location"));
+            stage.set<HoleClosedLocation>(HoleClosedBit::location,
+                                          parseValue<HoleClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHoleClosedContent(out, in, context);
-    return out;
-}
-
-void parseHoleClosedContent(HoleClosed &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<HoleClosedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<HoleClosedValue>(HoleClosedBit::value,
+                                       parseValue<HoleClosedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    HoleClosed out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)

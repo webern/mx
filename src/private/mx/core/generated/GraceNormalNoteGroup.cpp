@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,10 +67,10 @@ void GraceNormalNoteGroup::clearTie() noexcept
 
 GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceNormalNoteGroup out;
+    PackStage stage{in.scratch(), kGraceNormalNoteGroupLayout};
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(GraceNormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
@@ -77,12 +78,14 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &c
     }
     while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, GraceNormalNoteGroupBit::tie, parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+    GraceNormalNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

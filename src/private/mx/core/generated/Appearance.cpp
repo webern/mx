@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -111,7 +112,7 @@ void Appearance::setOtherAppearance(std::vector<OtherAppearance> value)
 
 Appearance parseAppearance(Cursor &in, const ParseContext &context)
 {
-    Appearance out;
+    PackStage stage{in.scratch(), kAppearanceLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -120,36 +121,30 @@ Appearance parseAppearance(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseAppearanceContent(out, in, context);
-    return out;
-}
-
-void parseAppearanceContent(Appearance &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("line-width"))
     {
-        out.addLineWidth(parseLineWidth(in, context));
+        stage.add<LineWidth>(AppearanceBit::lineWidth, parseLineWidth(in, context));
         in.next();
     }
     while (in.is("note-size"))
     {
-        out.addNoteSize(parseNoteSize(in, context));
+        stage.add<NoteSize>(AppearanceBit::noteSize, parseNoteSize(in, context));
         in.next();
     }
     while (in.is("distance"))
     {
-        out.addDistance(parseDistance(in, context));
+        stage.add<Distance>(AppearanceBit::distance, parseDistance(in, context));
         in.next();
     }
     while (in.is("glyph"))
     {
-        out.addGlyph(parseGlyph(in, context));
+        stage.add<Glyph>(AppearanceBit::glyph, parseGlyph(in, context));
         in.next();
     }
     while (in.is("other-appearance"))
     {
-        out.addOtherAppearance(parseOtherAppearance(in, context));
+        stage.add<OtherAppearance>(AppearanceBit::otherAppearance, parseOtherAppearance(in, context));
         in.next();
     }
     if (in.atElement())
@@ -162,6 +157,9 @@ void parseAppearanceContent(Appearance &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Appearance out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeAppearance(const Appearance &v, Emitter &out, const char *tag)

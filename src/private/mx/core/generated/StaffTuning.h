@@ -37,9 +37,6 @@ class StaffTuning final : public Packed<kStaffTuningLayout>
 /// moves on with in.next().
 StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &context);
-
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag);
 
 void serializeStaffTuningContent(const StaffTuning &v, Emitter &out);

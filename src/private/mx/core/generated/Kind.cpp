@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -234,7 +235,7 @@ void Kind::setValue(KindValue value)
 
 Kind parseKind(Cursor &in, const ParseContext &context)
 {
-    Kind out;
+    PackStage stage{in.scratch(), kKindLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -243,86 +244,84 @@ Kind parseKind(Cursor &in, const ParseContext &context)
         }
         if (a.name == "use-symbols")
         {
-            out.setUseSymbols(parseValue<YesNo>(a.value, context, in, "use-symbols"));
+            stage.set<YesNo>(KindBit::useSymbols, parseValue<YesNo>(a.value, context, in, "use-symbols"));
         }
         else if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(KindBit::text, a.value);
         }
         else if (a.name == "stack-degrees")
         {
-            out.setStackDegrees(parseValue<YesNo>(a.value, context, in, "stack-degrees"));
+            stage.set<YesNo>(KindBit::stackDegrees, parseValue<YesNo>(a.value, context, in, "stack-degrees"));
         }
         else if (a.name == "parentheses-degrees")
         {
-            out.setParenthesesDegrees(parseValue<YesNo>(a.value, context, in, "parentheses-degrees"));
+            stage.set<YesNo>(KindBit::parenthesesDegrees,
+                             parseValue<YesNo>(a.value, context, in, "parentheses-degrees"));
         }
         else if (a.name == "bracket-degrees")
         {
-            out.setBracketDegrees(parseValue<YesNo>(a.value, context, in, "bracket-degrees"));
+            stage.set<YesNo>(KindBit::bracketDegrees, parseValue<YesNo>(a.value, context, in, "bracket-degrees"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(KindBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(KindBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(KindBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(KindBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(KindBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(KindBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(KindBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(KindBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(KindBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(KindBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(KindBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseKindContent(out, in, context);
-    return out;
-}
-
-void parseKindContent(Kind &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<KindValue>(in.text(), context, in, nullptr));
+    stage.setRequired<KindValue>(KindBit::value, parseValue<KindValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Kind out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeKind(const Kind &v, Emitter &out, const char *tag)

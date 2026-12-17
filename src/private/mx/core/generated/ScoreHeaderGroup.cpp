@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -114,46 +115,48 @@ void ScoreHeaderGroup::setPartList(PartList value)
 
 ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
 {
-    ScoreHeaderGroup out;
+    PackStage stage{in.scratch(), kScoreHeaderGroupLayout};
     if (in.is("work"))
     {
-        out.setWork(parseWork(in, context));
+        stage.set<Work>(ScoreHeaderGroupBit::work, parseWork(in, context));
         in.next();
     }
     if (in.is("movement-number"))
     {
-        out.setMovementNumber(in.text());
+        stage.set<CompactString>(ScoreHeaderGroupBit::movementNumber, in.text());
         in.next();
     }
     if (in.is("movement-title"))
     {
-        out.setMovementTitle(in.text());
+        stage.set<CompactString>(ScoreHeaderGroupBit::movementTitle, in.text());
         in.next();
     }
     if (in.is("identification"))
     {
-        out.setIdentification(parseIdentification(in, context));
+        stage.set<Identification>(ScoreHeaderGroupBit::identification, parseIdentification(in, context));
         in.next();
     }
     if (in.is("defaults"))
     {
-        out.setDefaults(parseDefaults(in, context));
+        stage.set<Defaults>(ScoreHeaderGroupBit::defaults, parseDefaults(in, context));
         in.next();
     }
     while (in.is("credit"))
     {
-        out.addCredit(parseCredit(in, context));
+        stage.add<Credit>(ScoreHeaderGroupBit::credit, parseCredit(in, context));
         in.next();
     }
     if (in.is("part-list"))
     {
-        out.setPartList(parsePartList(in, context));
+        stage.setRequired<PartList>(ScoreHeaderGroupBit::partList, parsePartList(in, context));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "part-list");
     }
+    ScoreHeaderGroup out;
+    out.packBuild(stage);
     return out;
 }
 

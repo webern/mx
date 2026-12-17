@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -186,7 +187,7 @@ void Wedge::setID(std::optional<Token> value)
 
 Wedge parseWedge(Cursor &in, const ParseContext &context)
 {
-    Wedge out;
+    PackStage stage{in.scratch(), kWedgeLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -197,55 +198,55 @@ Wedge parseWedge(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<WedgeType>(a.value, context, in, "type"));
+            stage.setRequired<WedgeType>(WedgeBit::type, parseValue<WedgeType>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(WedgeBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "spread")
         {
-            out.setSpread(parseValue<Tenths>(a.value, context, in, "spread"));
+            stage.set<Tenths>(WedgeBit::spread, parseValue<Tenths>(a.value, context, in, "spread"));
         }
         else if (a.name == "niente")
         {
-            out.setNiente(parseValue<YesNo>(a.value, context, in, "niente"));
+            stage.set<YesNo>(WedgeBit::niente, parseValue<YesNo>(a.value, context, in, "niente"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(WedgeBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(WedgeBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(WedgeBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(WedgeBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(WedgeBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(WedgeBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(WedgeBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(WedgeBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(WedgeBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -256,20 +257,15 @@ Wedge parseWedge(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseWedgeContent(out, in, context);
-    return out;
-}
-
-void parseWedgeContent(Wedge &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Wedge out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag)

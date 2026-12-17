@@ -103,6 +103,8 @@ MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
         throwMissingAttribute(in, "type");
     }
     parseTimeModificationContent(out, in, context);
+    // The setters can leave room to grow, which a finished element does not need.
+    out.packTrimForParent();
     return out;
 }
 

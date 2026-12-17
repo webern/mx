@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -47,7 +48,7 @@ void Miscellaneous::setMiscellaneousField(std::vector<MiscellaneousField> value)
 
 Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
 {
-    Miscellaneous out;
+    PackStage stage{in.scratch(), kMiscellaneousLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -56,16 +57,10 @@ Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMiscellaneousContent(out, in, context);
-    return out;
-}
-
-void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("miscellaneous-field"))
     {
-        out.addMiscellaneousField(parseMiscellaneousField(in, context));
+        stage.add<MiscellaneousField>(MiscellaneousBit::miscellaneousField, parseMiscellaneousField(in, context));
         in.next();
     }
     if (in.atElement())
@@ -77,6 +72,9 @@ void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    Miscellaneous out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag)

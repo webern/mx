@@ -35,9 +35,6 @@ class MeasureLayout final : public Packed<kMeasureLayoutLayout>
 /// moves on with in.next().
 MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContext &context);
-
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag);
 
 void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out);

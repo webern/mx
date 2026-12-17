@@ -58,9 +58,6 @@ class Handbell final : public Packed<kHandbellLayout>
 /// moves on with in.next().
 Handbell parseHandbell(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHandbellContent(Handbell &out, Cursor &in, const ParseContext &context);
-
 void serializeHandbell(const Handbell &v, Emitter &out, const char *tag);
 
 void serializeHandbellContent(const Handbell &v, Emitter &out);

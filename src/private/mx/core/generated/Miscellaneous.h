@@ -37,9 +37,6 @@ class Miscellaneous final : public Packed<kMiscellaneousLayout>
 /// moves on with in.next().
 Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContext &context);
-
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag);
 
 void serializeMiscellaneousContent(const Miscellaneous &v, Emitter &out);

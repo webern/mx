@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -234,7 +235,7 @@ void Pedal::setID(std::optional<Token> value)
 
 Pedal parsePedal(Cursor &in, const ParseContext &context)
 {
-    Pedal out;
+    PackStage stage{in.scratch(), kPedalLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -245,71 +246,71 @@ Pedal parsePedal(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<PedalType>(a.value, context, in, "type"));
+            stage.setRequired<PedalType>(PedalBit::type, parseValue<PedalType>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(PedalBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "line")
         {
-            out.setLine(parseValue<YesNo>(a.value, context, in, "line"));
+            stage.set<YesNo>(PedalBit::line, parseValue<YesNo>(a.value, context, in, "line"));
         }
         else if (a.name == "sign")
         {
-            out.setSign(parseValue<YesNo>(a.value, context, in, "sign"));
+            stage.set<YesNo>(PedalBit::sign, parseValue<YesNo>(a.value, context, in, "sign"));
         }
         else if (a.name == "abbreviated")
         {
-            out.setAbbreviated(parseValue<YesNo>(a.value, context, in, "abbreviated"));
+            stage.set<YesNo>(PedalBit::abbreviated, parseValue<YesNo>(a.value, context, in, "abbreviated"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PedalBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PedalBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PedalBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PedalBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PedalBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PedalBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PedalBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PedalBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PedalBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(PedalBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(PedalBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PedalBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -320,20 +321,15 @@ Pedal parsePedal(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parsePedalContent(out, in, context);
-    return out;
-}
-
-void parsePedalContent(Pedal &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Pedal out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePedal(const Pedal &v, Emitter &out, const char *tag)

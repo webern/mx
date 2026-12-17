@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -97,7 +98,7 @@ void MetronomeNote::setMetronomeTuplet(std::optional<MetronomeTuplet> value)
 
 MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
 {
-    MetronomeNote out;
+    PackStage stage{in.scratch(), kMetronomeNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -106,16 +107,11 @@ MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMetronomeNoteContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("metronome-type"))
     {
-        out.setMetronomeType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(MetronomeNoteBit::metronomeType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -124,22 +120,22 @@ void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContex
     }
     while (in.is("metronome-dot"))
     {
-        out.addMetronomeDot(parseEmpty(in, context));
+        stage.add<Empty>(MetronomeNoteBit::metronomeDot, parseEmpty(in, context));
         in.next();
     }
     while (in.is("metronome-beam"))
     {
-        out.addMetronomeBeam(parseMetronomeBeam(in, context));
+        stage.add<MetronomeBeam>(MetronomeNoteBit::metronomeBeam, parseMetronomeBeam(in, context));
         in.next();
     }
     if (in.is("metronome-tied"))
     {
-        out.setMetronomeTied(parseMetronomeTied(in, context));
+        stage.set<MetronomeTied>(MetronomeNoteBit::metronomeTied, parseMetronomeTied(in, context));
         in.next();
     }
     if (in.is("metronome-tuplet"))
     {
-        out.setMetronomeTuplet(parseMetronomeTuplet(in, context));
+        stage.set<MetronomeTuplet>(MetronomeNoteBit::metronomeTuplet, parseMetronomeTuplet(in, context));
         in.next();
     }
     if (in.atElement())
@@ -152,6 +148,9 @@ void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeNote out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag)

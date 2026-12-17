@@ -36,9 +36,6 @@ class LineWidth final : public Packed<kLineWidthLayout>
 /// moves on with in.next().
 LineWidth parseLineWidth(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLineWidthContent(LineWidth &out, Cursor &in, const ParseContext &context);
-
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag);
 
 void serializeLineWidthContent(const LineWidth &v, Emitter &out);

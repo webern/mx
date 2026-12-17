@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -95,7 +96,7 @@ void Grouping::setFeature(std::vector<Feature> value)
 
 Grouping parseGrouping(Cursor &in, const ParseContext &context)
 {
-    Grouping out;
+    PackStage stage{in.scratch(), kGroupingLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -106,19 +107,20 @@ Grouping parseGrouping(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
+            stage.setRequired<StartStopSingle>(GroupingBit::type,
+                                               parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(a.value);
+            stage.set<CompactString>(GroupingBit::number, a.value);
         }
         else if (a.name == "member-of")
         {
-            out.setMemberOf(a.value);
+            stage.set<CompactString>(GroupingBit::memberOf, a.value);
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(GroupingBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -129,16 +131,10 @@ Grouping parseGrouping(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseGroupingContent(out, in, context);
-    return out;
-}
-
-void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("feature"))
     {
-        out.addFeature(parseFeature(in, context));
+        stage.add<Feature>(GroupingBit::feature, parseFeature(in, context));
         in.next();
     }
     if (in.atElement())
@@ -150,6 +146,9 @@ void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Grouping out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag)

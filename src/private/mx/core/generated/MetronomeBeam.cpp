@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void MetronomeBeam::setValue(BeamValue value)
 
 MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
 {
-    MetronomeBeam out;
+    PackStage stage{in.scratch(), kMetronomeBeamLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
+            stage.set<BeamLevel>(MetronomeBeamBit::number, parseValue<BeamLevel>(a.value, context, in, "number"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetronomeBeamContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeBeamContent(MetronomeBeam &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeamValue>(MetronomeBeamBit::value, parseValue<BeamValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeBeam out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)

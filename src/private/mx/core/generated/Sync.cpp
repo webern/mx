@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Sync::setTimeOnly(std::optional<TimeOnly> value)
 
 Sync parseSync(Cursor &in, const ParseContext &context)
 {
-    Sync out;
+    PackStage stage{in.scratch(), kSyncLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -89,19 +90,19 @@ Sync parseSync(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<SyncType>(a.value, context, in, "type"));
+            stage.setRequired<SyncType>(SyncBit::type, parseValue<SyncType>(a.value, context, in, "type"));
         }
         else if (a.name == "latency")
         {
-            out.setLatency(parseValue<Milliseconds>(a.value, context, in, "latency"));
+            stage.set<Milliseconds>(SyncBit::latency, parseValue<Milliseconds>(a.value, context, in, "latency"));
         }
         else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
+            stage.set<Token>(SyncBit::player, parseValue<Token>(a.value, context, in, "player"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(SyncBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
@@ -112,20 +113,15 @@ Sync parseSync(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSyncContent(out, in, context);
-    return out;
-}
-
-void parseSyncContent(Sync &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Sync out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSync(const Sync &v, Emitter &out, const char *tag)

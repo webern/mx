@@ -74,9 +74,6 @@ class Glissando final : public Packed<kGlissandoLayout>
 /// moves on with in.next().
 Glissando parseGlissando(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGlissandoContent(Glissando &out, Cursor &in, const ParseContext &context);
-
 void serializeGlissando(const Glissando &v, Emitter &out, const char *tag);
 
 void serializeGlissandoContent(const Glissando &v, Emitter &out);

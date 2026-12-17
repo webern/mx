@@ -123,9 +123,6 @@ class Sound final : public Packed<kSoundLayout>
 /// moves on with in.next().
 Sound parseSound(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context);
-
 void serializeSound(const Sound &v, Emitter &out, const char *tag);
 
 void serializeSoundContent(const Sound &v, Emitter &out);

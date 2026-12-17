@@ -37,9 +37,6 @@ class Cancel final : public Packed<kCancelLayout>
 /// moves on with in.next().
 Cancel parseCancel(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseCancelContent(Cancel &out, Cursor &in, const ParseContext &context);
-
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag);
 
 void serializeCancelContent(const Cancel &v, Emitter &out);

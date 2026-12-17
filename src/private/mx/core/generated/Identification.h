@@ -52,9 +52,6 @@ class Identification final : public Packed<kIdentificationLayout>
 /// moves on with in.next().
 Identification parseIdentification(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context);
-
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag);
 
 void serializeIdentificationContent(const Identification &v, Emitter &out);

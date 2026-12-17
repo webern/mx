@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,21 +55,23 @@ void FullNoteGroup::setChoice(FullNoteGroupChoice value)
 
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
 {
-    FullNoteGroup out;
+    PackStage stage{in.scratch(), kFullNoteGroupLayout};
     if (in.is("chord"))
     {
         parseEmpty(in, context);
-        out.setChord(true);
+        stage.setFlag(FullNoteGroupBit::chord);
         in.next();
     }
     if ((in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseFullNoteGroupChoice(in, context));
+        stage.setRequired<FullNoteGroupChoice>(FullNoteGroupBit::choice, parseFullNoteGroupChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "pitch");
     }
+    FullNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

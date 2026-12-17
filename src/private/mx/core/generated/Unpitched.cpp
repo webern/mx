@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void Unpitched::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value
 
 Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
 {
-    Unpitched out;
+    PackStage stage{in.scratch(), kUnpitchedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,16 +52,10 @@ Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseUnpitchedContent(out, in, context);
-    return out;
-}
-
-void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
+        stage.set<DisplayStepOctaveGroup>(UnpitchedBit::displayStepOctave, parseDisplayStepOctaveGroup(in, context));
     }
     if (in.atElement())
     {
@@ -71,6 +66,9 @@ void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Unpitched out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)

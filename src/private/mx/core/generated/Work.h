@@ -40,9 +40,6 @@ class Work final : public Packed<kWorkLayout>
 /// moves on with in.next().
 Work parseWork(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseWorkContent(Work &out, Cursor &in, const ParseContext &context);
-
 void serializeWork(const Work &v, Emitter &out, const char *tag);
 
 void serializeWorkContent(const Work &v, Emitter &out);

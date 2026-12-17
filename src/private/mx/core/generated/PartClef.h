@@ -35,9 +35,6 @@ class PartClef final : public Packed<kPartClefLayout>
 /// moves on with in.next().
 PartClef parsePartClef(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context);
-
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag);
 
 void serializePartClefContent(const PartClef &v, Emitter &out);

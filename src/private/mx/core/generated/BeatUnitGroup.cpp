@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,10 +60,11 @@ void BeatUnitGroup::setBeatUnitDot(std::vector<Empty> value)
 
 BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
 {
-    BeatUnitGroup out;
+    PackStage stage{in.scratch(), kBeatUnitGroupLayout};
     if (in.is("beat-unit"))
     {
-        out.setBeatUnit(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(BeatUnitGroupBit::beatUnit,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -71,9 +73,11 @@ BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("beat-unit-dot"))
     {
-        out.addBeatUnitDot(parseEmpty(in, context));
+        stage.add<Empty>(BeatUnitGroupBit::beatUnitDot, parseEmpty(in, context));
         in.next();
     }
+    BeatUnitGroup out;
+    out.packBuild(stage);
     return out;
 }
 

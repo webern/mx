@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -67,15 +68,15 @@ void TraditionalKeyGroup::setMode(std::optional<Mode> value)
 
 TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
-    TraditionalKeyGroup out;
+    PackStage stage{in.scratch(), kTraditionalKeyGroupLayout};
     if (in.is("cancel"))
     {
-        out.setCancel(parseCancel(in, context));
+        stage.set<Cancel>(TraditionalKeyGroupBit::cancel, parseCancel(in, context));
         in.next();
     }
     if (in.is("fifths"))
     {
-        out.setFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        stage.setRequired<Fifths>(TraditionalKeyGroupBit::fifths, parseValue<Fifths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -84,9 +85,11 @@ TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &con
     }
     if (in.is("mode"))
     {
-        out.setMode(parseValue<Mode>(in.text(), context, in, nullptr));
+        stage.set<Mode>(TraditionalKeyGroupBit::mode, parseValue<Mode>(in.text(), context, in, nullptr));
         in.next();
     }
+    TraditionalKeyGroup out;
+    out.packBuild(stage);
     return out;
 }
 

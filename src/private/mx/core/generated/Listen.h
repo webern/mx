@@ -39,9 +39,6 @@ class Listen final : public Packed<kListenLayout>
 /// moves on with in.next().
 Listen parseListen(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseListenContent(Listen &out, Cursor &in, const ParseContext &context);
-
 void serializeListen(const Listen &v, Emitter &out, const char *tag);
 
 void serializeListenContent(const Listen &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -210,7 +211,7 @@ void PrincipalVoice::setValue(CompactString value)
 
 PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
 {
-    PrincipalVoice out;
+    PackStage stage{in.scratch(), kPrincipalVoiceLayout};
     bool seen_type = false;
     bool seen_symbol = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -222,60 +223,65 @@ PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(PrincipalVoiceBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "symbol")
         {
             seen_symbol = true;
-            out.setSymbol(parseValue<PrincipalVoiceSymbol>(a.value, context, in, "symbol"));
+            stage.setRequired<PrincipalVoiceSymbol>(PrincipalVoiceBit::symbol,
+                                                    parseValue<PrincipalVoiceSymbol>(a.value, context, in, "symbol"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PrincipalVoiceBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PrincipalVoiceBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PrincipalVoiceBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PrincipalVoiceBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PrincipalVoiceBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PrincipalVoiceBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PrincipalVoiceBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PrincipalVoiceBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PrincipalVoiceBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(PrincipalVoiceBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(PrincipalVoiceBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PrincipalVoiceBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -290,19 +296,16 @@ PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "symbol");
     }
-    parsePrincipalVoiceContent(out, in, context);
-    return out;
-}
-
-void parsePrincipalVoiceContent(PrincipalVoice &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(PrincipalVoiceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PrincipalVoice out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *tag)

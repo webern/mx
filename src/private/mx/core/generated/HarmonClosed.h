@@ -35,9 +35,6 @@ class HarmonClosed final : public Packed<kHarmonClosedLayout>
 /// moves on with in.next().
 HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarmonClosedContent(HarmonClosed &out, Cursor &in, const ParseContext &context);
-
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag);
 
 void serializeHarmonClosedContent(const HarmonClosed &v, Emitter &out);

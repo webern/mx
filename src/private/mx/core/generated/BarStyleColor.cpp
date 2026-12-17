@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void BarStyleColor::setValue(BarStyle value)
 
 BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
 {
-    BarStyleColor out;
+    PackStage stage{in.scratch(), kBarStyleColorLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -63,26 +64,23 @@ BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
         }
         if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BarStyleColorBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarStyleColorContent(out, in, context);
-    return out;
-}
-
-void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BarStyle>(in.text(), context, in, nullptr));
+    stage.setRequired<BarStyle>(BarStyleColorBit::value, parseValue<BarStyle>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    BarStyleColor out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)

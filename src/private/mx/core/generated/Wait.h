@@ -38,9 +38,6 @@ class Wait final : public Packed<kWaitLayout>
 /// moves on with in.next().
 Wait parseWait(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseWaitContent(Wait &out, Cursor &in, const ParseContext &context);
-
 void serializeWait(const Wait &v, Emitter &out, const char *tag);
 
 void serializeWaitContent(const Wait &v, Emitter &out);

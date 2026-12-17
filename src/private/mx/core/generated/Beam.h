@@ -55,9 +55,6 @@ class Beam final : public Packed<kBeamLayout>
 /// moves on with in.next().
 Beam parseBeam(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBeamContent(Beam &out, Cursor &in, const ParseContext &context);
-
 void serializeBeam(const Beam &v, Emitter &out, const char *tag);
 
 void serializeBeamContent(const Beam &v, Emitter &out);

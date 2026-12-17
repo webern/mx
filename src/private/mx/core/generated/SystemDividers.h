@@ -42,9 +42,6 @@ class SystemDividers final : public Packed<kSystemDividersLayout>
 /// moves on with in.next().
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context);
-
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag);
 
 void serializeSystemDividersContent(const SystemDividers &v, Emitter &out);

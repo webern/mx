@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -223,7 +224,7 @@ void MeasureNumbering::setValue(MeasureNumberingValue value)
 
 MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context)
 {
-    MeasureNumbering out;
+    PackStage stage{in.scratch(), kMeasureNumberingLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -232,82 +233,87 @@ MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context)
         }
         if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelationNumber>(a.value, context, in, "system"));
+            stage.set<SystemRelationNumber>(MeasureNumberingBit::system,
+                                            parseValue<SystemRelationNumber>(a.value, context, in, "system"));
         }
         else if (a.name == "staff")
         {
-            out.setStaff(parseValue<StaffNumber>(a.value, context, in, "staff"));
+            stage.set<StaffNumber>(MeasureNumberingBit::staff, parseValue<StaffNumber>(a.value, context, in, "staff"));
         }
         else if (a.name == "multiple-rest-always")
         {
-            out.setMultipleRestAlways(parseValue<YesNo>(a.value, context, in, "multiple-rest-always"));
+            stage.set<YesNo>(MeasureNumberingBit::multipleRestAlways,
+                             parseValue<YesNo>(a.value, context, in, "multiple-rest-always"));
         }
         else if (a.name == "multiple-rest-range")
         {
-            out.setMultipleRestRange(parseValue<YesNo>(a.value, context, in, "multiple-rest-range"));
+            stage.set<YesNo>(MeasureNumberingBit::multipleRestRange,
+                             parseValue<YesNo>(a.value, context, in, "multiple-rest-range"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(MeasureNumberingBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(MeasureNumberingBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(MeasureNumberingBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(MeasureNumberingBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(MeasureNumberingBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(MeasureNumberingBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(MeasureNumberingBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(MeasureNumberingBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(MeasureNumberingBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(MeasureNumberingBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(MeasureNumberingBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMeasureNumberingContent(out, in, context);
-    return out;
-}
-
-void parseMeasureNumberingContent(MeasureNumbering &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<MeasureNumberingValue>(in.text(), context, in, nullptr));
+    stage.setRequired<MeasureNumberingValue>(MeasureNumberingBit::value,
+                                             parseValue<MeasureNumberingValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureNumbering out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag)

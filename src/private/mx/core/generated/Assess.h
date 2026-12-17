@@ -43,9 +43,6 @@ class Assess final : public Packed<kAssessLayout>
 /// moves on with in.next().
 Assess parseAssess(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseAssessContent(Assess &out, Cursor &in, const ParseContext &context);
-
 void serializeAssess(const Assess &v, Emitter &out, const char *tag);
 
 void serializeAssessContent(const Assess &v, Emitter &out);

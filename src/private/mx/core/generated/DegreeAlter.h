@@ -62,9 +62,6 @@ class DegreeAlter final : public Packed<kDegreeAlterLayout>
 /// moves on with in.next().
 DegreeAlter parseDegreeAlter(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseDegreeAlterContent(DegreeAlter &out, Cursor &in, const ParseContext &context);
-
 void serializeDegreeAlter(const DegreeAlter &v, Emitter &out, const char *tag);
 
 void serializeDegreeAlterContent(const DegreeAlter &v, Emitter &out);

@@ -84,9 +84,6 @@ class Lyric final : public Packed<kLyricLayout>
 /// moves on with in.next().
 Lyric parseLyric(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context);
-
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag);
 
 void serializeLyricContent(const Lyric &v, Emitter &out);

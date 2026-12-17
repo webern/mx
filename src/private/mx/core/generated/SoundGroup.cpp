@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,27 +79,29 @@ void SoundGroup::setPlay(std::optional<Play> value)
 
 SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
 {
-    SoundGroup out;
+    PackStage stage{in.scratch(), kSoundGroupLayout};
     if (in.is("instrument-change"))
     {
-        out.setInstrumentChange(parseInstrumentChange(in, context));
+        stage.set<InstrumentChange>(SoundGroupBit::instrumentChange, parseInstrumentChange(in, context));
         in.next();
     }
     if (in.is("midi-device"))
     {
-        out.setMIDIDevice(parseMIDIDevice(in, context));
+        stage.set<MIDIDevice>(SoundGroupBit::midiDevice, parseMIDIDevice(in, context));
         in.next();
     }
     if (in.is("midi-instrument"))
     {
-        out.setMIDIInstrument(parseMIDIInstrument(in, context));
+        stage.set<MIDIInstrument>(SoundGroupBit::midiInstrument, parseMIDIInstrument(in, context));
         in.next();
     }
     if (in.is("play"))
     {
-        out.setPlay(parsePlay(in, context));
+        stage.set<Play>(SoundGroupBit::play, parsePlay(in, context));
         in.next();
     }
+    SoundGroup out;
+    out.packBuild(stage);
     return out;
 }
 

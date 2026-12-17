@@ -52,9 +52,6 @@ class BeatRepeat final : public Packed<kBeatRepeatLayout>
 /// moves on with in.next().
 BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &context);
-
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag);
 
 void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out);

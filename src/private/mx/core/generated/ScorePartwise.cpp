@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -71,7 +72,7 @@ void ScorePartwise::setPart(OneOrMore<PartwisePart> value)
 
 ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
 {
-    ScorePartwise out;
+    PackStage stage{in.scratch(), kScorePartwiseLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -80,24 +81,18 @@ ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
         }
         if (a.name == "version")
         {
-            out.setVersion(a.value);
+            stage.set<CompactString>(ScorePartwiseBit::version, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScorePartwiseContent(out, in, context);
-    return out;
-}
-
-void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
          in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(in, context));
+        stage.setRequired<ScoreHeaderGroup>(ScorePartwiseBit::scoreHeader, parseScoreHeaderGroup(in, context));
     }
     else
     {
@@ -107,13 +102,11 @@ void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContex
     {
         throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<PartwisePart>{parsePartwisePart(in, context)});
-    in.next();
-    while (in.is("part"))
+    do
     {
-        out.addPart(parsePartwisePart(in, context));
+        stage.add<PartwisePart>(ScorePartwiseBit::part, parsePartwisePart(in, context));
         in.next();
-    }
+    } while (in.is("part"));
     if (in.atElement())
     {
         if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
@@ -124,6 +117,9 @@ void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    ScorePartwise out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)

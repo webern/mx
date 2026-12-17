@@ -64,9 +64,6 @@ class StringMute final : public Packed<kStringMuteLayout>
 /// moves on with in.next().
 StringMute parseStringMute(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStringMuteContent(StringMute &out, Cursor &in, const ParseContext &context);
-
 void serializeStringMute(const StringMute &v, Emitter &out, const char *tag);
 
 void serializeStringMuteContent(const StringMute &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -90,7 +91,7 @@ void Figure::setEditorial(EditorialGroup value)
 
 Figure parseFigure(Cursor &in, const ParseContext &context)
 {
-    Figure out;
+    PackStage stage{in.scratch(), kFigureLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -99,36 +100,30 @@ Figure parseFigure(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseFigureContent(out, in, context);
-    return out;
-}
-
-void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("prefix"))
     {
-        out.setPrefix(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::prefix, parseStyleText(in, context));
         in.next();
     }
     if (in.is("figure-number"))
     {
-        out.setFigureNumber(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::figureNumber, parseStyleText(in, context));
         in.next();
     }
     if (in.is("suffix"))
     {
-        out.setSuffix(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::suffix, parseStyleText(in, context));
         in.next();
     }
     if (in.is("extend"))
     {
-        out.setExtend(parseExtend(in, context));
+        stage.set<Extend>(FigureBit::extend, parseExtend(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(FigureBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -140,6 +135,9 @@ void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Figure out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFigure(const Figure &v, Emitter &out, const char *tag)

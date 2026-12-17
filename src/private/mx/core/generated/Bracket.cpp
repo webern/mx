@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -186,7 +187,7 @@ void Bracket::setID(std::optional<Token> value)
 
 Bracket parseBracket(Cursor &in, const ParseContext &context)
 {
-    Bracket out;
+    PackStage stage{in.scratch(), kBracketLayout};
     bool seen_type = false;
     bool seen_lineEnd = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -198,56 +199,57 @@ Bracket parseBracket(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopContinue>(a.value, context, in, "type"));
+            stage.setRequired<StartStopContinue>(BracketBit::type,
+                                                 parseValue<StartStopContinue>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(BracketBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "line-end")
         {
             seen_lineEnd = true;
-            out.setLineEnd(parseValue<LineEnd>(a.value, context, in, "line-end"));
+            stage.setRequired<LineEnd>(BracketBit::lineEnd, parseValue<LineEnd>(a.value, context, in, "line-end"));
         }
         else if (a.name == "end-length")
         {
-            out.setEndLength(parseValue<Tenths>(a.value, context, in, "end-length"));
+            stage.set<Tenths>(BracketBit::endLength, parseValue<Tenths>(a.value, context, in, "end-length"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(BracketBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(BracketBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(BracketBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(BracketBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(BracketBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(BracketBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(BracketBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BracketBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(BracketBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -262,20 +264,15 @@ Bracket parseBracket(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "line-end");
     }
-    parseBracketContent(out, in, context);
-    return out;
-}
-
-void parseBracketContent(Bracket &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Bracket out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBracket(const Bracket &v, Emitter &out, const char *tag)

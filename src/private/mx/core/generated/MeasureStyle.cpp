@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -120,7 +121,7 @@ void MeasureStyle::setChoice(MeasureStyleChoice value)
 
 MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
 {
-    MeasureStyle out;
+    PackStage stage{in.scratch(), kMeasureStyleLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -129,47 +130,43 @@ MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(MeasureStyleBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(MeasureStyleBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(MeasureStyleBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(MeasureStyleBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(MeasureStyleBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(MeasureStyleBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(MeasureStyleBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMeasureStyleContent(out, in, context);
-    return out;
-}
-
-void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("multiple-rest") || in.is("measure-repeat") || in.is("beat-repeat") || in.is("slash")))
     {
-        out.setChoice(parseMeasureStyleChoice(in, context));
+        stage.setRequired<MeasureStyleChoice>(MeasureStyleBit::choice, parseMeasureStyleChoice(in, context));
     }
     else
     {
@@ -184,6 +181,9 @@ void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureStyle out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag)

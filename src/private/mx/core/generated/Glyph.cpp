@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Glyph::setValue(SmuflGlyphName value)
 
 Glyph parseGlyph(Cursor &in, const ParseContext &context)
 {
-    Glyph out;
+    PackStage stage{in.scratch(), kGlyphLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ Glyph parseGlyph(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<GlyphType>(a.value, context, in, "type"));
+            stage.setRequired<GlyphType>(GlyphBit::type, parseValue<GlyphType>(a.value, context, in, "type"));
         }
         else
         {
@@ -76,19 +77,16 @@ Glyph parseGlyph(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseGlyphContent(out, in, context);
-    return out;
-}
-
-void parseGlyphContent(Glyph &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
+    stage.setRequired<SmuflGlyphName>(GlyphBit::value, parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Glyph out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag)

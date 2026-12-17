@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -65,10 +66,10 @@ void MetronomeChoiceGroup2Group::setMetronomeNote(OneOrMore<MetronomeNote> value
 
 MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroup2Group out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroup2GroupLayout};
     if (in.is("metronome-relation"))
     {
-        out.setMetronomeRelation(in.text());
+        stage.setRequired<CompactString>(MetronomeChoiceGroup2GroupBit::metronomeRelation, in.text());
         in.next();
     }
     else
@@ -79,13 +80,13 @@ MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const Par
     {
         throwMissingOrMisplaced(in, "metronome-note");
     }
-    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(in, context)});
-    in.next();
-    while (in.is("metronome-note"))
+    do
     {
-        out.addMetronomeNote(parseMetronomeNote(in, context));
+        stage.add<MetronomeNote>(MetronomeChoiceGroup2GroupBit::metronomeNote, parseMetronomeNote(in, context));
         in.next();
-    }
+    } while (in.is("metronome-note"));
+    MetronomeChoiceGroup2Group out;
+    out.packBuild(stage);
     return out;
 }
 

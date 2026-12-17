@@ -73,9 +73,6 @@ class HarpPedals final : public Packed<kHarpPedalsLayout>
 /// moves on with in.next().
 HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHarpPedalsContent(HarpPedals &out, Cursor &in, const ParseContext &context);
-
 void serializeHarpPedals(const HarpPedals &v, Emitter &out, const char *tag);
 
 void serializeHarpPedalsContent(const HarpPedals &v, Emitter &out);

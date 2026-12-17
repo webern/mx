@@ -44,9 +44,6 @@ class OtherListening final : public Packed<kOtherListeningLayout>
 /// moves on with in.next().
 OtherListening parseOtherListening(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context);
-
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag);
 
 void serializeOtherListeningContent(const OtherListening &v, Emitter &out);

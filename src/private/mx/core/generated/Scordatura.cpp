@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Scordatura::setAccord(OneOrMore<Accord> value)
 
 Scordatura parseScordatura(Cursor &in, const ParseContext &context)
 {
-    Scordatura out;
+    PackStage stage{in.scratch(), kScordaturaLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,31 +69,23 @@ Scordatura parseScordatura(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ScordaturaBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScordaturaContent(out, in, context);
-    return out;
-}
-
-void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("accord"))
     {
         throwMissingOrMisplaced(in, "accord");
     }
-    out.setAccord(OneOrMore<Accord>{parseAccord(in, context)});
-    in.next();
-    while (in.is("accord"))
+    do
     {
-        out.addAccord(parseAccord(in, context));
+        stage.add<Accord>(ScordaturaBit::accord, parseAccord(in, context));
         in.next();
-    }
+    } while (in.is("accord"));
     if (in.atElement())
     {
         if (in.is("accord"))
@@ -102,6 +95,9 @@ void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Scordatura out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)

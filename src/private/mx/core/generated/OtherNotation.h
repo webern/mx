@@ -79,9 +79,6 @@ class OtherNotation final : public Packed<kOtherNotationLayout>
 /// moves on with in.next().
 OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOtherNotationContent(OtherNotation &out, Cursor &in, const ParseContext &context);
-
 void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag);
 
 void serializeOtherNotationContent(const OtherNotation &v, Emitter &out);

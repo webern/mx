@@ -58,9 +58,6 @@ class PartLink final : public Packed<kPartLinkLayout>
 /// moves on with in.next().
 PartLink parsePartLink(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context);
-
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag);
 
 void serializePartLinkContent(const PartLink &v, Emitter &out);

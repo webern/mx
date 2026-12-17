@@ -46,9 +46,6 @@ class Bass final : public Packed<kBassLayout>
 /// moves on with in.next().
 Bass parseBass(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBassContent(Bass &out, Cursor &in, const ParseContext &context);
-
 void serializeBass(const Bass &v, Emitter &out, const char *tag);
 
 void serializeBassContent(const Bass &v, Emitter &out);

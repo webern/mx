@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void FrameNote::setBarre(std::optional<Barre> value)
 
 FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
 {
-    FrameNote out;
+    PackStage stage{in.scratch(), kFrameNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,16 +88,10 @@ FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseFrameNoteContent(out, in, context);
-    return out;
-}
-
-void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("string"))
     {
-        out.setString(parseString(in, context));
+        stage.setRequired<String>(FrameNoteBit::string, parseString(in, context));
         in.next();
     }
     else
@@ -105,7 +100,7 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
     }
     if (in.is("fret"))
     {
-        out.setFret(parseFret(in, context));
+        stage.setRequired<Fret>(FrameNoteBit::fret, parseFret(in, context));
         in.next();
     }
     else
@@ -114,12 +109,12 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
     }
     if (in.is("fingering"))
     {
-        out.setFingering(parseFingering(in, context));
+        stage.set<Fingering>(FrameNoteBit::fingering, parseFingering(in, context));
         in.next();
     }
     if (in.is("barre"))
     {
-        out.setBarre(parseBarre(in, context));
+        stage.set<Barre>(FrameNoteBit::barre, parseBarre(in, context));
         in.next();
     }
     if (in.atElement())
@@ -131,6 +126,9 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    FrameNote out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag)

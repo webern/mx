@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -76,28 +77,29 @@ void MetronomeChoiceGroup2::setGroup(std::optional<MetronomeChoiceGroup2Group> v
 
 MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroup2 out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroup2Layout};
     if (in.is("metronome-arrows"))
     {
         parseEmpty(in, context);
-        out.setMetronomeArrows(true);
+        stage.setFlag(MetronomeChoiceGroup2Bit::metronomeArrows);
         in.next();
     }
     if (!in.is("metronome-note"))
     {
         throwMissingOrMisplaced(in, "metronome-note");
     }
-    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(in, context)});
-    in.next();
-    while (in.is("metronome-note"))
+    do
     {
-        out.addMetronomeNote(parseMetronomeNote(in, context));
+        stage.add<MetronomeNote>(MetronomeChoiceGroup2Bit::metronomeNote, parseMetronomeNote(in, context));
         in.next();
-    }
+    } while (in.is("metronome-note"));
     if ((in.is("metronome-relation")))
     {
-        out.setGroup(parseMetronomeChoiceGroup2Group(in, context));
+        stage.set<MetronomeChoiceGroup2Group>(MetronomeChoiceGroup2Bit::group,
+                                              parseMetronomeChoiceGroup2Group(in, context));
     }
+    MetronomeChoiceGroup2 out;
+    out.packBuild(stage);
     return out;
 }
 

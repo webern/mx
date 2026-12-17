@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Bookmark::setPosition(std::optional<PositiveInteger> value)
 
 Bookmark parseBookmark(Cursor &in, const ParseContext &context)
 {
-    Bookmark out;
+    PackStage stage{in.scratch(), kBookmarkLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -89,19 +90,20 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(BookmarkBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(BookmarkBit::name, a.value);
         }
         else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.set<NameToken>(BookmarkBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
+            stage.set<PositiveInteger>(BookmarkBit::position,
+                                       parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
         else
         {
@@ -112,20 +114,15 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseBookmarkContent(out, in, context);
-    return out;
-}
-
-void parseBookmarkContent(Bookmark &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Bookmark out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)

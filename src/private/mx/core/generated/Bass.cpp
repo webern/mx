@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -78,7 +79,7 @@ void Bass::setBassAlter(std::optional<HarmonyAlter> value)
 
 Bass parseBass(Cursor &in, const ParseContext &context)
 {
-    Bass out;
+    PackStage stage{in.scratch(), kBassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -87,28 +88,23 @@ Bass parseBass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "arrangement")
         {
-            out.setArrangement(parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
+            stage.set<HarmonyArrangement>(BassBit::arrangement,
+                                          parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBassContent(out, in, context);
-    return out;
-}
-
-void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bass-separator"))
     {
-        out.setBassSeparator(parseStyleText(in, context));
+        stage.set<StyleText>(BassBit::bassSeparator, parseStyleText(in, context));
         in.next();
     }
     if (in.is("bass-step"))
     {
-        out.setBassStep(parseBassStep(in, context));
+        stage.setRequired<BassStep>(BassBit::bassStep, parseBassStep(in, context));
         in.next();
     }
     else
@@ -117,7 +113,7 @@ void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("bass-alter"))
     {
-        out.setBassAlter(parseHarmonyAlter(in, context));
+        stage.set<HarmonyAlter>(BassBit::bassAlter, parseHarmonyAlter(in, context));
         in.next();
     }
     if (in.atElement())
@@ -129,6 +125,9 @@ void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Bass out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBass(const Bass &v, Emitter &out, const char *tag)

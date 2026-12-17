@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -150,7 +151,7 @@ void PartGroup::setEditorial(EditorialGroup value)
 
 PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
 {
-    PartGroup out;
+    PackStage stage{in.scratch(), kPartGroupLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -161,11 +162,11 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(PartGroupBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(a.value);
+            stage.set<CompactString>(PartGroupBit::number, a.value);
         }
         else
         {
@@ -176,52 +177,46 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parsePartGroupContent(out, in, context);
-    return out;
-}
-
-void parsePartGroupContent(PartGroup &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("group-name"))
     {
-        out.setGroupName(parseGroupName(in, context));
+        stage.set<GroupName>(PartGroupBit::groupName, parseGroupName(in, context));
         in.next();
     }
     if (in.is("group-name-display"))
     {
-        out.setGroupNameDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PartGroupBit::groupNameDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("group-abbreviation"))
     {
-        out.setGroupAbbreviation(parseGroupName(in, context));
+        stage.set<GroupName>(PartGroupBit::groupAbbreviation, parseGroupName(in, context));
         in.next();
     }
     if (in.is("group-abbreviation-display"))
     {
-        out.setGroupAbbreviationDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PartGroupBit::groupAbbreviationDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("group-symbol"))
     {
-        out.setGroupSymbol(parseGroupSymbol(in, context));
+        stage.set<GroupSymbol>(PartGroupBit::groupSymbol, parseGroupSymbol(in, context));
         in.next();
     }
     if (in.is("group-barline"))
     {
-        out.setGroupBarline(parseGroupBarline(in, context));
+        stage.set<GroupBarline>(PartGroupBit::groupBarline, parseGroupBarline(in, context));
         in.next();
     }
     if (in.is("group-time"))
     {
         parseEmpty(in, context);
-        out.setGroupTime(true);
+        stage.setFlag(PartGroupBit::groupTime);
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(PartGroupBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -234,6 +229,9 @@ void parsePartGroupContent(PartGroup &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    PartGroup out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -234,7 +235,7 @@ void Ending::setValue(CompactString value)
 
 Ending parseEnding(Cursor &in, const ParseContext &context)
 {
-    Ending out;
+    PackStage stage{in.scratch(), kEndingLayout};
     bool seen_number = false;
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -246,68 +247,70 @@ Ending parseEnding(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(parseValue<EndingNumber>(a.value, context, in, "number"));
+            stage.setRequired<EndingNumber>(EndingBit::number,
+                                            parseValue<EndingNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopDiscontinue>(a.value, context, in, "type"));
+            stage.setRequired<StartStopDiscontinue>(EndingBit::type,
+                                                    parseValue<StartStopDiscontinue>(a.value, context, in, "type"));
         }
         else if (a.name == "end-length")
         {
-            out.setEndLength(parseValue<Tenths>(a.value, context, in, "end-length"));
+            stage.set<Tenths>(EndingBit::endLength, parseValue<Tenths>(a.value, context, in, "end-length"));
         }
         else if (a.name == "text-x")
         {
-            out.setTextX(parseValue<Tenths>(a.value, context, in, "text-x"));
+            stage.set<Tenths>(EndingBit::textX, parseValue<Tenths>(a.value, context, in, "text-x"));
         }
         else if (a.name == "text-y")
         {
-            out.setTextY(parseValue<Tenths>(a.value, context, in, "text-y"));
+            stage.set<Tenths>(EndingBit::textY, parseValue<Tenths>(a.value, context, in, "text-y"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(EndingBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(EndingBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(EndingBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(EndingBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(EndingBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(EndingBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(EndingBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(EndingBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(EndingBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(EndingBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelation>(a.value, context, in, "system"));
+            stage.set<SystemRelation>(EndingBit::system, parseValue<SystemRelation>(a.value, context, in, "system"));
         }
         else
         {
@@ -322,19 +325,16 @@ Ending parseEnding(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseEndingContent(out, in, context);
-    return out;
-}
-
-void parseEndingContent(Ending &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(EndingBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Ending out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeEnding(const Ending &v, Emitter &out, const char *tag)

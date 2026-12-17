@@ -68,9 +68,6 @@ class EmptyLine final : public Packed<kEmptyLineLayout>
 /// moves on with in.next().
 EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEmptyLineContent(EmptyLine &out, Cursor &in, const ParseContext &context);
-
 void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag);
 
 void serializeEmptyLineContent(const EmptyLine &v, Emitter &out);

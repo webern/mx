@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void LineWidth::setValue(Tenths value)
 
 LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
 {
-    LineWidth out;
+    PackStage stage{in.scratch(), kLineWidthLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,8 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<LineWidthType>(a.value, context, in, "type"));
+            stage.setRequired<LineWidthType>(LineWidthBit::type,
+                                             parseValue<LineWidthType>(a.value, context, in, "type"));
         }
         else
         {
@@ -76,19 +78,16 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseLineWidthContent(out, in, context);
-    return out;
-}
-
-void parseLineWidthContent(LineWidth &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Tenths>(in.text(), context, in, nullptr));
+    stage.setRequired<Tenths>(LineWidthBit::value, parseValue<Tenths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LineWidth out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag)

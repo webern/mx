@@ -85,9 +85,6 @@ class Clef final : public Packed<kClefLayout>
 /// moves on with in.next().
 Clef parseClef(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseClefContent(Clef &out, Cursor &in, const ParseContext &context);
-
 void serializeClef(const Clef &v, Emitter &out, const char *tag);
 
 void serializeClefContent(const Clef &v, Emitter &out);

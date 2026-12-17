@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void StaffTuning::setTuning(TuningGroup value)
 
 StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
 {
-    StaffTuning out;
+    PackStage stage{in.scratch(), kStaffTuningLayout};
     bool seen_line = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
         if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
+            stage.setRequired<StaffLine>(StaffTuningBit::line, parseValue<StaffLine>(a.value, context, in, "line"));
         }
         else
         {
@@ -76,16 +77,10 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "line");
     }
-    parseStaffTuningContent(out, in, context);
-    return out;
-}
-
-void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(in, context));
+        stage.setRequired<TuningGroup>(StaffTuningBit::tuning, parseTuningGroup(in, context));
     }
     else
     {
@@ -100,6 +95,9 @@ void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffTuning out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag)

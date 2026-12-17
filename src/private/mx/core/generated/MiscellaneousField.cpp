@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -55,7 +56,7 @@ void MiscellaneousField::setValue(CompactString value)
 
 MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context)
 {
-    MiscellaneousField out;
+    PackStage stage{in.scratch(), kMiscellaneousFieldLayout};
     bool seen_name = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -66,7 +67,7 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
         if (a.name == "name")
         {
             seen_name = true;
-            out.setName(a.value);
+            stage.setRequired<CompactString>(MiscellaneousFieldBit::name, a.value);
         }
         else
         {
@@ -77,19 +78,16 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
     {
         throwMissingAttribute(in, "name");
     }
-    parseMiscellaneousFieldContent(out, in, context);
-    return out;
-}
-
-void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(MiscellaneousFieldBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MiscellaneousField out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag)

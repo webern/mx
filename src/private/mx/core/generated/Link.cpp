@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -180,7 +181,7 @@ void Link::setRelativeY(std::optional<Tenths> value)
 
 Link parseLink(Cursor &in, const ParseContext &context)
 {
-    Link out;
+    PackStage stage{in.scratch(), kLinkLayout};
     bool seen_xlinkHref = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -190,56 +191,58 @@ Link parseLink(Cursor &in, const ParseContext &context)
         }
         if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LinkBit::name, a.value);
         }
         else if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(a.value);
+            stage.setRequired<CompactString>(LinkBit::xlinkHref, a.value);
         }
         else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
+            stage.set<TypeType>(LinkBit::xlinkType, parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(a.value);
+            stage.set<CompactString>(LinkBit::xlinkRole, a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(a.value);
+            stage.set<CompactString>(LinkBit::xlinkTitle, a.value);
         }
         else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
+            stage.set<ShowType>(LinkBit::xlinkShow, parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
         else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
+            stage.set<ActuateType>(LinkBit::xlinkActuate,
+                                   parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.set<NameToken>(LinkBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
+            stage.set<PositiveInteger>(LinkBit::position,
+                                       parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(LinkBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(LinkBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(LinkBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(LinkBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else
         {
@@ -250,20 +253,15 @@ Link parseLink(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "xlink:href");
     }
-    parseLinkContent(out, in, context);
-    return out;
-}
-
-void parseLinkContent(Link &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Link out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLink(const Link &v, Emitter &out, const char *tag)

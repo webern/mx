@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,10 +67,10 @@ void ClefGroup::setClefOctaveChange(std::optional<int> value)
 
 ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)
 {
-    ClefGroup out;
+    PackStage stage{in.scratch(), kClefGroupLayout};
     if (in.is("sign"))
     {
-        out.setSign(parseValue<ClefSign>(in.text(), context, in, nullptr));
+        stage.setRequired<ClefSign>(ClefGroupBit::sign, parseValue<ClefSign>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -78,14 +79,17 @@ ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("line"))
     {
-        out.setLine(parseValue<StaffLinePosition>(in.text(), context, in, nullptr));
+        stage.set<StaffLinePosition>(ClefGroupBit::line,
+                                     parseValue<StaffLinePosition>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("clef-octave-change"))
     {
-        out.setClefOctaveChange(parseIntegerValue(in.text(), context, in, nullptr));
+        stage.set<int>(ClefGroupBit::clefOctaveChange, parseIntegerValue(in.text(), context, in, nullptr));
         in.next();
     }
+    ClefGroup out;
+    out.packBuild(stage);
     return out;
 }
 

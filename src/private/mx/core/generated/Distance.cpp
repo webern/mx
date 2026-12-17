@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void Distance::setValue(Tenths value)
 
 Distance parseDistance(Cursor &in, const ParseContext &context)
 {
-    Distance out;
+    PackStage stage{in.scratch(), kDistanceLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<DistanceType>(a.value, context, in, "type"));
+            stage.setRequired<DistanceType>(DistanceBit::type, parseValue<DistanceType>(a.value, context, in, "type"));
         }
         else
         {
@@ -76,19 +77,16 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseDistanceContent(out, in, context);
-    return out;
-}
-
-void parseDistanceContent(Distance &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Tenths>(in.text(), context, in, nullptr));
+    stage.setRequired<Tenths>(DistanceBit::value, parseValue<Tenths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Distance out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeDistance(const Distance &v, Emitter &out, const char *tag)

@@ -35,9 +35,6 @@ class Glass final : public Packed<kGlassLayout>
 /// moves on with in.next().
 Glass parseGlass(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGlassContent(Glass &out, Cursor &in, const ParseContext &context);
-
 void serializeGlass(const Glass &v, Emitter &out, const char *tag);
 
 void serializeGlassContent(const Glass &v, Emitter &out);

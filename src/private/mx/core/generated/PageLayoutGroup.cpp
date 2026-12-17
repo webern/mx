@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,10 +55,10 @@ void PageLayoutGroup::setPageWidth(Tenths value)
 
 PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
 {
-    PageLayoutGroup out;
+    PackStage stage{in.scratch(), kPageLayoutGroupLayout};
     if (in.is("page-height"))
     {
-        out.setPageHeight(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(PageLayoutGroupBit::pageHeight, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -66,13 +67,15 @@ PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("page-width"))
     {
-        out.setPageWidth(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(PageLayoutGroupBit::pageWidth, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "page-width");
     }
+    PageLayoutGroup out;
+    out.packBuild(stage);
     return out;
 }
 

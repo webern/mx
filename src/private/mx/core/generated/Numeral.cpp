@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void Numeral::setNumeralKey(std::optional<NumeralKey> value)
 
 Numeral parseNumeral(Cursor &in, const ParseContext &context)
 {
-    Numeral out;
+    PackStage stage{in.scratch(), kNumeralLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,16 +76,10 @@ Numeral parseNumeral(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseNumeralContent(out, in, context);
-    return out;
-}
-
-void parseNumeralContent(Numeral &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("numeral-root"))
     {
-        out.setNumeralRoot(parseNumeralRoot(in, context));
+        stage.setRequired<NumeralRoot>(NumeralBit::numeralRoot, parseNumeralRoot(in, context));
         in.next();
     }
     else
@@ -93,12 +88,12 @@ void parseNumeralContent(Numeral &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("numeral-alter"))
     {
-        out.setNumeralAlter(parseHarmonyAlter(in, context));
+        stage.set<HarmonyAlter>(NumeralBit::numeralAlter, parseHarmonyAlter(in, context));
         in.next();
     }
     if (in.is("numeral-key"))
     {
-        out.setNumeralKey(parseNumeralKey(in, context));
+        stage.set<NumeralKey>(NumeralBit::numeralKey, parseNumeralKey(in, context));
         in.next();
     }
     if (in.atElement())
@@ -110,6 +105,9 @@ void parseNumeralContent(Numeral &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Numeral out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNumeral(const Numeral &v, Emitter &out, const char *tag)

@@ -35,9 +35,6 @@ class HoleClosed final : public Packed<kHoleClosedLayout>
 /// moves on with in.next().
 HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseHoleClosedContent(HoleClosed &out, Cursor &in, const ParseContext &context);
-
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag);
 
 void serializeHoleClosedContent(const HoleClosed &v, Emitter &out);

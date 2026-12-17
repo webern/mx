@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -65,10 +66,10 @@ void MetronomeChoiceGroupChoiceGroup::setBeatUnitTied(std::vector<BeatUnitTied> 
 
 MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroupChoiceGroup out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroupChoiceGroupLayout};
     if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(in, context));
+        stage.setRequired<BeatUnitGroup>(MetronomeChoiceGroupChoiceGroupBit::beatUnit, parseBeatUnitGroup(in, context));
     }
     else
     {
@@ -76,9 +77,11 @@ MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in,
     }
     while (in.is("beat-unit-tied"))
     {
-        out.addBeatUnitTied(parseBeatUnitTied(in, context));
+        stage.add<BeatUnitTied>(MetronomeChoiceGroupChoiceGroupBit::beatUnitTied, parseBeatUnitTied(in, context));
         in.next();
     }
+    MetronomeChoiceGroupChoiceGroup out;
+    out.packBuild(stage);
     return out;
 }
 

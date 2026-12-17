@@ -90,9 +90,6 @@ class Kind final : public Packed<kKindLayout>
 /// moves on with in.next().
 Kind parseKind(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseKindContent(Kind &out, Cursor &in, const ParseContext &context);
-
 void serializeKind(const Kind &v, Emitter &out, const char *tag);
 
 void serializeKindContent(const Kind &v, Emitter &out);

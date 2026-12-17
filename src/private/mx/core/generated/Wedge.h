@@ -67,9 +67,6 @@ class Wedge final : public Packed<kWedgeLayout>
 /// moves on with in.next().
 Wedge parseWedge(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseWedgeContent(Wedge &out, Cursor &in, const ParseContext &context);
-
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag);
 
 void serializeWedgeContent(const Wedge &v, Emitter &out);

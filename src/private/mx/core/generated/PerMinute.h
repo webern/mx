@@ -46,9 +46,6 @@ class PerMinute final : public Packed<kPerMinuteLayout>
 /// moves on with in.next().
 PerMinute parsePerMinute(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePerMinuteContent(PerMinute &out, Cursor &in, const ParseContext &context);
-
 void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag);
 
 void serializePerMinuteContent(const PerMinute &v, Emitter &out);

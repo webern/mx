@@ -59,9 +59,6 @@ class PlacementText final : public Packed<kPlacementTextLayout>
 /// moves on with in.next().
 PlacementText parsePlacementText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePlacementTextContent(PlacementText &out, Cursor &in, const ParseContext &context);
-
 void serializePlacementText(const PlacementText &v, Emitter &out, const char *tag);
 
 void serializePlacementTextContent(const PlacementText &v, Emitter &out);

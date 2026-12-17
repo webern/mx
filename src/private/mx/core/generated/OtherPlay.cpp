@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void OtherPlay::setValue(CompactString value)
 
 OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
 {
-    OtherPlay out;
+    PackStage stage{in.scratch(), kOtherPlayLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(OtherPlayBit::type, a.value);
         }
         else
         {
@@ -76,19 +77,16 @@ OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherPlayContent(out, in, context);
-    return out;
-}
-
-void parseOtherPlayContent(OtherPlay &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherPlayBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherPlay out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag)

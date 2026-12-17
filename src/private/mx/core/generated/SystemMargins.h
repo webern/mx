@@ -35,9 +35,6 @@ class SystemMargins final : public Packed<kSystemMarginsLayout>
 /// moves on with in.next().
 SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContext &context);
-
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag);
 
 void serializeSystemMarginsContent(const SystemMargins &v, Emitter &out);

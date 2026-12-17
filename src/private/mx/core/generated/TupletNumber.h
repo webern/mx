@@ -45,9 +45,6 @@ class TupletNumber final : public Packed<kTupletNumberLayout>
 /// moves on with in.next().
 TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseTupletNumberContent(TupletNumber &out, Cursor &in, const ParseContext &context);
-
 void serializeTupletNumber(const TupletNumber &v, Emitter &out, const char *tag);
 
 void serializeTupletNumberContent(const TupletNumber &v, Emitter &out);

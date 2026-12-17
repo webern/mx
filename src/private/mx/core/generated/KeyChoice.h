@@ -69,6 +69,10 @@ class KeyChoice final : public PackedChoice<kKeyChoiceLayout>
     }
 
   private:
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
+
     template <typename T> KeyChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }

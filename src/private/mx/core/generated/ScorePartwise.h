@@ -41,9 +41,6 @@ class ScorePartwise final : public Packed<kScorePartwiseLayout>
 /// moves on with in.next().
 ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContext &context);
-
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag);
 
 void serializeScorePartwiseContent(const ScorePartwise &v, Emitter &out);

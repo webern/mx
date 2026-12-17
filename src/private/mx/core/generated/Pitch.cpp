@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void Pitch::setOctave(Octave value)
 
 Pitch parsePitch(Cursor &in, const ParseContext &context)
 {
-    Pitch out;
+    PackStage stage{in.scratch(), kPitchLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,16 +76,10 @@ Pitch parsePitch(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePitchContent(out, in, context);
-    return out;
-}
-
-void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("step"))
     {
-        out.setStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(PitchBit::step, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -93,12 +88,12 @@ void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("alter"))
     {
-        out.setAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.set<Semitones>(PitchBit::alter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("octave"))
     {
-        out.setOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(PitchBit::octave, parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -114,6 +109,9 @@ void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Pitch out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializePitch(const Pitch &v, Emitter &out, const char *tag)

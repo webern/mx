@@ -53,9 +53,6 @@ class Grouping final : public Packed<kGroupingLayout>
 /// moves on with in.next().
 Grouping parseGrouping(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context);
-
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag);
 
 void serializeGroupingContent(const Grouping &v, Emitter &out);

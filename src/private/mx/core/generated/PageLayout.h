@@ -49,9 +49,6 @@ class PageLayout final : public Packed<kPageLayoutLayout>
 /// moves on with in.next().
 PageLayout parsePageLayout(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context);
-
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag);
 
 void serializePageLayoutContent(const PageLayout &v, Emitter &out);

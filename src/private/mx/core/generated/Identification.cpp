@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -113,7 +114,7 @@ void Identification::setMiscellaneous(std::optional<Miscellaneous> value)
 
 Identification parseIdentification(Cursor &in, const ParseContext &context)
 {
-    Identification out;
+    PackStage stage{in.scratch(), kIdentificationLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -122,41 +123,35 @@ Identification parseIdentification(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseIdentificationContent(out, in, context);
-    return out;
-}
-
-void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("creator"))
     {
-        out.addCreator(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::creator, parseTypedText(in, context));
         in.next();
     }
     while (in.is("rights"))
     {
-        out.addRights(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::rights, parseTypedText(in, context));
         in.next();
     }
     if (in.is("encoding"))
     {
-        out.setEncoding(parseEncoding(in, context));
+        stage.set<Encoding>(IdentificationBit::encoding, parseEncoding(in, context));
         in.next();
     }
     if (in.is("source"))
     {
-        out.setSource(in.text());
+        stage.set<CompactString>(IdentificationBit::source, in.text());
         in.next();
     }
     while (in.is("relation"))
     {
-        out.addRelation(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::relation, parseTypedText(in, context));
         in.next();
     }
     if (in.is("miscellaneous"))
     {
-        out.setMiscellaneous(parseMiscellaneous(in, context));
+        stage.set<Miscellaneous>(IdentificationBit::miscellaneous, parseMiscellaneous(in, context));
         in.next();
     }
     if (in.atElement())
@@ -169,6 +164,9 @@ void parseIdentificationContent(Identification &out, Cursor &in, const ParseCont
         throwUnknownElement(in);
     }
     in.ascend();
+    Identification out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag)

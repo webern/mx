@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void LyricLanguage::setXMLLang(Language value)
 
 LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
 {
-    LyricLanguage out;
+    PackStage stage{in.scratch(), kLyricLanguageLayout};
     bool seen_xmlLang = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -76,16 +77,17 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
+            stage.set<NameToken>(LyricLanguageBit::number, parseValue<NameToken>(a.value, context, in, "number"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LyricLanguageBit::name, a.value);
         }
         else if (a.name == "xml:lang")
         {
             seen_xmlLang = true;
-            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
+            stage.setRequired<Language>(LyricLanguageBit::xmlLang,
+                                        parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else
         {
@@ -95,23 +97,18 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
     if (!seen_xmlLang)
     {
         // Configured import repair: inject the default.
-        out.setXMLLang(Language::parse("und"));
+        stage.setRequired<Language>(LyricLanguageBit::xmlLang, Language::parse("und"));
         reportAttributeDefaulted(context, in, "xml:lang", "und");
     }
-    parseLyricLanguageContent(out, in, context);
-    return out;
-}
-
-void parseLyricLanguageContent(LyricLanguage &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LyricLanguage out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)

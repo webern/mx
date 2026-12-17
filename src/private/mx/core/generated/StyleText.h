@@ -55,9 +55,6 @@ class StyleText final : public Packed<kStyleTextLayout>
 /// moves on with in.next().
 StyleText parseStyleText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseStyleTextContent(StyleText &out, Cursor &in, const ParseContext &context);
-
 void serializeStyleText(const StyleText &v, Emitter &out, const char *tag);
 
 void serializeStyleTextContent(const StyleText &v, Emitter &out);

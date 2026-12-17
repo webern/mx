@@ -57,9 +57,6 @@ class Image final : public Packed<kImageLayout>
 /// moves on with in.next().
 Image parseImage(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseImageContent(Image &out, Cursor &in, const ParseContext &context);
-
 void serializeImage(const Image &v, Emitter &out, const char *tag);
 
 void serializeImageContent(const Image &v, Emitter &out);

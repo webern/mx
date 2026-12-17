@@ -55,9 +55,6 @@ class Elision final : public Packed<kElisionLayout>
 /// moves on with in.next().
 Elision parseElision(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseElisionContent(Elision &out, Cursor &in, const ParseContext &context);
-
 void serializeElision(const Elision &v, Emitter &out, const char *tag);
 
 void serializeElisionContent(const Elision &v, Emitter &out);

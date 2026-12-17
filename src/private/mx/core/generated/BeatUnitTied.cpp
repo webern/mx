@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -42,7 +43,7 @@ void BeatUnitTied::setBeatUnit(BeatUnitGroup value)
 
 BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
 {
-    BeatUnitTied out;
+    PackStage stage{in.scratch(), kBeatUnitTiedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -51,16 +52,10 @@ BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseBeatUnitTiedContent(out, in, context);
-    return out;
-}
-
-void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(in, context));
+        stage.setRequired<BeatUnitGroup>(BeatUnitTiedBit::beatUnit, parseBeatUnitGroup(in, context));
     }
     else
     {
@@ -75,6 +70,9 @@ void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    BeatUnitTied out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag)

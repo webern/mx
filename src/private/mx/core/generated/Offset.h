@@ -40,9 +40,6 @@ class Offset final : public Packed<kOffsetLayout>
 /// moves on with in.next().
 Offset parseOffset(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseOffsetContent(Offset &out, Cursor &in, const ParseContext &context);
-
 void serializeOffset(const Offset &v, Emitter &out, const char *tag);
 
 void serializeOffsetContent(const Offset &v, Emitter &out);

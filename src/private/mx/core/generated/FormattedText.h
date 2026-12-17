@@ -90,9 +90,6 @@ class FormattedText final : public Packed<kFormattedTextLayout>
 /// moves on with in.next().
 FormattedText parseFormattedText(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFormattedTextContent(FormattedText &out, Cursor &in, const ParseContext &context);
-
 void serializeFormattedText(const FormattedText &v, Emitter &out, const char *tag);
 
 void serializeFormattedTextContent(const FormattedText &v, Emitter &out);

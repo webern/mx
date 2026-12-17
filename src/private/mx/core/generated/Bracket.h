@@ -64,9 +64,6 @@ class Bracket final : public Packed<kBracketLayout>
 /// moves on with in.next().
 Bracket parseBracket(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseBracketContent(Bracket &out, Cursor &in, const ParseContext &context);
-
 void serializeBracket(const Bracket &v, Emitter &out, const char *tag);
 
 void serializeBracketContent(const Bracket &v, Emitter &out);

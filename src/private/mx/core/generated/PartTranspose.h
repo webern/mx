@@ -35,9 +35,6 @@ class PartTranspose final : public Packed<kPartTransposeLayout>
 /// moves on with in.next().
 PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context);
-
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag);
 
 void serializePartTransposeContent(const PartTranspose &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -56,7 +57,7 @@ void SystemDividers::setRightDivider(EmptyPrintObjectStyleAlign value)
 
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
 {
-    SystemDividers out;
+    PackStage stage{in.scratch(), kSystemDividersLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -65,16 +66,11 @@ SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemDividersContent(out, in, context);
-    return out;
-}
-
-void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("left-divider"))
     {
-        out.setLeftDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        stage.setRequired<EmptyPrintObjectStyleAlign>(SystemDividersBit::leftDivider,
+                                                      parseEmptyPrintObjectStyleAlign(in, context));
         in.next();
     }
     else
@@ -83,7 +79,8 @@ void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseCont
     }
     if (in.is("right-divider"))
     {
-        out.setRightDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        stage.setRequired<EmptyPrintObjectStyleAlign>(SystemDividersBit::rightDivider,
+                                                      parseEmptyPrintObjectStyleAlign(in, context));
         in.next();
     }
     else
@@ -99,6 +96,9 @@ void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseCont
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemDividers out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag)

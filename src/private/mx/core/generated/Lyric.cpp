@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -222,7 +223,7 @@ void Lyric::setEditorial(EditorialGroup value)
 
 Lyric parseLyric(Cursor &in, const ParseContext &context)
 {
-    Lyric out;
+    PackStage stage{in.scratch(), kLyricLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -231,67 +232,61 @@ Lyric parseLyric(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
+            stage.set<NameToken>(LyricBit::number, parseValue<NameToken>(a.value, context, in, "number"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LyricBit::name, a.value);
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(LyricBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(LyricBit::justify, parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(LyricBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(LyricBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(LyricBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(LyricBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(LyricBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(LyricBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(LyricBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(LyricBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseLyricContent(out, in, context);
-    return out;
-}
-
-void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("syllabic") || in.is("text") || in.is("extend") || in.is("laughing") || in.is("humming")))
     {
-        out.setChoice(parseLyricChoice(in, context));
+        stage.setRequired<LyricChoice>(LyricBit::choice, parseLyricChoice(in, context));
     }
     else
     {
@@ -300,18 +295,18 @@ void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
     if (in.is("end-line"))
     {
         parseEmpty(in, context);
-        out.setEndLine(true);
+        stage.setFlag(LyricBit::endLine);
         in.next();
     }
     if (in.is("end-paragraph"))
     {
         parseEmpty(in, context);
-        out.setEndParagraph(true);
+        stage.setFlag(LyricBit::endParagraph);
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(LyricBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -323,6 +318,9 @@ void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Lyric out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag)

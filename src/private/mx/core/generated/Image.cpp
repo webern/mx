@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -162,7 +163,7 @@ void Image::setID(std::optional<Token> value)
 
 Image parseImage(Cursor &in, const ParseContext &context)
 {
-    Image out;
+    PackStage stage{in.scratch(), kImageLayout};
     bool seen_source = false;
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -174,48 +175,48 @@ Image parseImage(Cursor &in, const ParseContext &context)
         if (a.name == "source")
         {
             seen_source = true;
-            out.setSource(a.value);
+            stage.setRequired<CompactString>(ImageBit::source, a.value);
         }
         else if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(ImageBit::type, a.value);
         }
         else if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
+            stage.set<Tenths>(ImageBit::height, parseValue<Tenths>(a.value, context, in, "height"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(ImageBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ImageBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ImageBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ImageBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ImageBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(ImageBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
+            stage.set<ValignImage>(ImageBit::valign, parseValue<ValignImage>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ImageBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -230,20 +231,15 @@ Image parseImage(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseImageContent(out, in, context);
-    return out;
-}
-
-void parseImageContent(Image &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Image out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeImage(const Image &v, Emitter &out, const char *tag)

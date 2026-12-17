@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -287,7 +288,7 @@ void FiguredBass::setEditorial(EditorialGroup value)
 
 FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
 {
-    FiguredBass out;
+    PackStage stage{in.scratch(), kFiguredBassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -296,107 +297,103 @@ FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(FiguredBassBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FiguredBassBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FiguredBassBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FiguredBassBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FiguredBassBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FiguredBassBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FiguredBassBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FiguredBassBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FiguredBassBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FiguredBassBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FiguredBassBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(FiguredBassBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(FiguredBassBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
+            stage.set<YesNo>(FiguredBassBit::printDot, parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
         else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
+            stage.set<YesNo>(FiguredBassBit::printLyric, parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(FiguredBassBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(FiguredBassBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FiguredBassBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFiguredBassContent(out, in, context);
-    return out;
-}
-
-void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("figure"))
     {
         throwMissingOrMisplaced(in, "figure");
     }
-    out.setFigure(OneOrMore<Figure>{parseFigure(in, context)});
-    in.next();
-    while (in.is("figure"))
+    do
     {
-        out.addFigure(parseFigure(in, context));
+        stage.add<Figure>(FiguredBassBit::figure, parseFigure(in, context));
         in.next();
-    }
+    } while (in.is("figure"));
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.set<PositiveDivisions>(FiguredBassBit::duration,
+                                     parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(FiguredBassBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -407,6 +404,9 @@ void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    FiguredBass out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag)

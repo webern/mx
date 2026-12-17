@@ -64,9 +64,6 @@ class Link final : public Packed<kLinkLayout>
 /// moves on with in.next().
 Link parseLink(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseLinkContent(Link &out, Cursor &in, const ParseContext &context);
-
 void serializeLink(const Link &v, Emitter &out, const char *tag);
 
 void serializeLinkContent(const Link &v, Emitter &out);

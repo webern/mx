@@ -87,9 +87,6 @@ class Ending final : public Packed<kEndingLayout>
 /// moves on with in.next().
 Ending parseEnding(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseEndingContent(Ending &out, Cursor &in, const ParseContext &context);
-
 void serializeEnding(const Ending &v, Emitter &out, const char *tag);
 
 void serializeEndingContent(const Ending &v, Emitter &out);

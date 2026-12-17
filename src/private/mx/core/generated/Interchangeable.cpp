@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -83,7 +84,7 @@ void Interchangeable::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
 
 Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
 {
-    Interchangeable out;
+    PackStage stage{in.scratch(), kInterchangeableLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -92,38 +93,33 @@ Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
         }
         if (a.name == "symbol")
         {
-            out.setSymbol(parseValue<TimeSymbol>(a.value, context, in, "symbol"));
+            stage.set<TimeSymbol>(InterchangeableBit::symbol, parseValue<TimeSymbol>(a.value, context, in, "symbol"));
         }
         else if (a.name == "separator")
         {
-            out.setSeparator(parseValue<TimeSeparator>(a.value, context, in, "separator"));
+            stage.set<TimeSeparator>(InterchangeableBit::separator,
+                                     parseValue<TimeSeparator>(a.value, context, in, "separator"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseInterchangeableContent(out, in, context);
-    return out;
-}
-
-void parseInterchangeableContent(Interchangeable &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("time-relation"))
     {
-        out.setTimeRelation(parseValue<TimeRelation>(in.text(), context, in, nullptr));
+        stage.set<TimeRelation>(InterchangeableBit::timeRelation,
+                                parseValue<TimeRelation>(in.text(), context, in, nullptr));
         in.next();
     }
     if (!((in.is("beats"))))
     {
         throwMissingElement(in, "beats");
     }
-    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(in, context)});
-    while ((in.is("beats")))
+    do
     {
-        out.addTimeSignature(parseTimeSignatureGroup(in, context));
-    }
+        stage.add<TimeSignatureGroup>(InterchangeableBit::timeSignature, parseTimeSignatureGroup(in, context));
+    } while ((in.is("beats")));
     if (in.atElement())
     {
         if (in.is("time-relation") || in.is("beats") || in.is("beat-type"))
@@ -133,6 +129,9 @@ void parseInterchangeableContent(Interchangeable &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    Interchangeable out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag)

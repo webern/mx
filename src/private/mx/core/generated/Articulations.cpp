@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -59,7 +60,7 @@ void Articulations::setChoice(std::vector<ArticulationsChoice> value)
 
 Articulations parseArticulations(Cursor &in, const ParseContext &context)
 {
-    Articulations out;
+    PackStage stage{in.scratch(), kArticulationsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -68,26 +69,20 @@ Articulations parseArticulations(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ArticulationsBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseArticulationsContent(out, in, context);
-    return out;
-}
-
-void parseArticulationsContent(Articulations &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("accent") || in.is("strong-accent") || in.is("staccato") || in.is("tenuto") ||
             in.is("detached-legato") || in.is("staccatissimo") || in.is("spiccato") || in.is("scoop") ||
             in.is("plop") || in.is("doit") || in.is("falloff") || in.is("breath-mark") || in.is("caesura") ||
             in.is("stress") || in.is("unstress") || in.is("soft-accent") || in.is("other-articulation")))
     {
-        out.addChoice(parseArticulationsChoice(in, context));
+        stage.add<ArticulationsChoice>(ArticulationsBit::choice, parseArticulationsChoice(in, context));
     }
     if (in.atElement())
     {
@@ -101,6 +96,9 @@ void parseArticulationsContent(Articulations &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    Articulations out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag)

@@ -94,9 +94,6 @@ class FormattedTextID final : public Packed<kFormattedTextIDLayout>
 /// moves on with in.next().
 FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseFormattedTextIDContent(FormattedTextID &out, Cursor &in, const ParseContext &context);
-
 void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag);
 
 void serializeFormattedTextIDContent(const FormattedTextID &v, Emitter &out);

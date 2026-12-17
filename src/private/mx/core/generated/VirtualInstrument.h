@@ -37,9 +37,6 @@ class VirtualInstrument final : public Packed<kVirtualInstrumentLayout>
 /// moves on with in.next().
 VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
-void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const ParseContext &context);
-
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag);
 
 void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -55,10 +56,10 @@ void GraceNoteGroup::setGraceNoteChoice(GraceNoteChoice value)
 
 GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceNoteGroup out;
+    PackStage stage{in.scratch(), kGraceNoteGroupLayout};
     if (in.is("grace"))
     {
-        out.setGrace(parseGrace(in, context));
+        stage.setRequired<Grace>(GraceNoteGroupBit::grace, parseGrace(in, context));
         in.next();
     }
     else
@@ -67,12 +68,14 @@ GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest") || in.is("cue")))
     {
-        out.setGraceNoteChoice(parseGraceNoteChoice(in, context));
+        stage.setRequired<GraceNoteChoice>(GraceNoteGroupBit::graceNoteChoice, parseGraceNoteChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "chord");
     }
+    GraceNoteGroup out;
+    out.packBuild(stage);
     return out;
 }
 

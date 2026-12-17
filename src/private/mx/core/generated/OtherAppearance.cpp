@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -54,7 +55,7 @@ void OtherAppearance::setValue(CompactString value)
 
 OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
 {
-    OtherAppearance out;
+    PackStage stage{in.scratch(), kOtherAppearanceLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -65,7 +66,7 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(OtherAppearanceBit::type, a.value);
         }
         else
         {
@@ -76,19 +77,16 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherAppearanceContent(out, in, context);
-    return out;
-}
-
-void parseOtherAppearanceContent(OtherAppearance &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherAppearanceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherAppearance out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag)

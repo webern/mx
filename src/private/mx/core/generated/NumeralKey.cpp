@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 #include "mx/core/generated/PackHints.h"
@@ -66,7 +67,7 @@ void NumeralKey::setNumeralMode(NumeralMode value)
 
 NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
 {
-    NumeralKey out;
+    PackStage stage{in.scratch(), kNumeralKeyLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -75,23 +76,17 @@ NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NumeralKeyBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNumeralKeyContent(out, in, context);
-    return out;
-}
-
-void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("numeral-fifths"))
     {
-        out.setNumeralFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        stage.setRequired<Fifths>(NumeralKeyBit::numeralFifths, parseValue<Fifths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -100,7 +95,8 @@ void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &con
     }
     if (in.is("numeral-mode"))
     {
-        out.setNumeralMode(parseValue<NumeralMode>(in.text(), context, in, nullptr));
+        stage.setRequired<NumeralMode>(NumeralKeyBit::numeralMode,
+                                       parseValue<NumeralMode>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -116,6 +112,9 @@ void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    NumeralKey out;
+    out.packBuild(stage);
+    return out;
 }
 
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)
