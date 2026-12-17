@@ -1098,7 +1098,7 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
         if (keyType == core::KeyChoice::Kind::nonTraditionalKey)
         {
             api::KeyData keyData;
-            const auto &nonTraditionalKeyParts = keyChoiceObj.asNonTraditionalKey();
+            const auto nonTraditionalKeyParts = keyChoiceObj.asNonTraditionalKey();
             for (const auto &nonTraditionalKeyPart : nonTraditionalKeyParts)
             {
                 api::KeyComponent keyComponent{};
@@ -1192,7 +1192,7 @@ std::optional<api::TransposeData> MeasureReader::parseAttributes(const core::Att
 
     if (inMxAttributes.choice().isTranspose() && !inMxAttributes.choice().asTranspose().empty())
     {
-        const auto &transposeVec = inMxAttributes.choice().asTranspose();
+        const auto transposeVec = inMxAttributes.choice().asTranspose();
 
         // The very first transpose at measure 0/tick 0 is (still, unconditionally) treated as a
         // property of the part rather than the measure. This selection logic is unchanged.

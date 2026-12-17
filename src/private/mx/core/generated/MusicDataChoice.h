@@ -19,6 +19,7 @@
 #include "mx/core/generated/Sound.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

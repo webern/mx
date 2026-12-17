@@ -313,25 +313,25 @@ void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out)
     switch (v.kind())
     {
     case DirectionTypeChoice::Kind::rehearsal:
-        for (const auto &item : v.asRehearsal().items())
+        for (const auto &item : v.asRehearsal())
         {
             serializeFormattedTextID(item, out, "rehearsal");
         }
         break;
     case DirectionTypeChoice::Kind::segno:
-        for (const auto &item : v.asSegno().items())
+        for (const auto &item : v.asSegno())
         {
             serializeSegno(item, out, "segno");
         }
         break;
     case DirectionTypeChoice::Kind::coda:
-        for (const auto &item : v.asCoda().items())
+        for (const auto &item : v.asCoda())
         {
             serializeCoda(item, out, "coda");
         }
         break;
     case DirectionTypeChoice::Kind::choice:
-        for (const auto &item : v.asChoice().items())
+        for (const auto &item : v.asChoice())
         {
             serializeDirectionTypeChoiceChoice(item, out);
         }
@@ -340,7 +340,7 @@ void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out)
         serializeWedge(v.asWedge(), out, "wedge");
         break;
     case DirectionTypeChoice::Kind::dynamics:
-        for (const auto &item : v.asDynamics().items())
+        for (const auto &item : v.asDynamics())
         {
             serializeDynamics(item, out, "dynamics");
         }
@@ -385,7 +385,7 @@ void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out)
         serializePrincipalVoice(v.asPrincipalVoice(), out, "principal-voice");
         break;
     case DirectionTypeChoice::Kind::percussion:
-        for (const auto &item : v.asPercussion().items())
+        for (const auto &item : v.asPercussion())
         {
             serializePercussion(item, out, "percussion");
         }

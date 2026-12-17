@@ -5,6 +5,7 @@
 #include "mx/core/generated/Empty.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

@@ -8,6 +8,7 @@
 #include "mx/core/generated/YyyyMmDd.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

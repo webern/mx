@@ -215,7 +215,7 @@ TEST(roundTripViolaDynamicWrongTime, Freezing)
     const auto &origDtSpan = originalDirection.directionType();
     CHECK(!origDtSpan.empty());
     CHECK(origDtSpan[0].choice().isDynamics());
-    const auto &origDynItems = origDtSpan[0].choice().asDynamics().items();
+    const auto origDynItems = origDtSpan[0].choice().asDynamics();
     CHECK(!origDynItems.empty());
     const auto &origDynChoiceSpan = origDynItems[0].choice();
     CHECK(!origDynChoiceSpan.empty());
@@ -274,7 +274,7 @@ TEST(roundTripViolaDynamicWrongTime, Freezing)
     const auto &savedDtSpan = savedDirection.directionType();
     CHECK(!savedDtSpan.empty());
     CHECK(savedDtSpan[0].choice().isDynamics());
-    const auto &savedDynItems = savedDtSpan[0].choice().asDynamics().items();
+    const auto savedDynItems = savedDtSpan[0].choice().asDynamics();
     CHECK(!savedDynItems.empty());
     const auto &savedDynChoiceSpan = savedDynItems[0].choice();
     CHECK(!savedDynChoiceSpan.empty());

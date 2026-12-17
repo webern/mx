@@ -6,6 +6,7 @@
 #include "mx/core/generated/Transpose.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
@@ -48,7 +49,7 @@ class AttributesChoice final
     }
 
     /// Precondition: isTranspose().
-    const std::vector<Transpose> &asTranspose() const noexcept
+    std::span<const Transpose> asTranspose() const noexcept
     {
         assert(isTranspose());
         return *std::get_if<0>(&m_value);
@@ -60,7 +61,7 @@ class AttributesChoice final
     }
 
     /// Precondition: isForPart().
-    const std::vector<ForPart> &asForPart() const noexcept
+    std::span<const ForPart> asForPart() const noexcept
     {
         assert(isForPart());
         return *std::get_if<1>(&m_value);

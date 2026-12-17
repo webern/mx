@@ -7,6 +7,7 @@
 #include "mx/core/generated/LyricTextGroup.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

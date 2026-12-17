@@ -536,8 +536,12 @@ void PropertiesWriter::writeTranspose(int staffIndex, const api::TransposeData &
         flushBuffer();
     }
 
-    auto vec =
-        myAttributes.choice().isTranspose() ? myAttributes.choice().asTranspose() : std::vector<core::Transpose>{};
+    std::vector<core::Transpose> vec;
+    if (myAttributes.choice().isTranspose())
+    {
+        const auto present = myAttributes.choice().asTranspose();
+        vec.assign(present.begin(), present.end());
+    }
     vec.push_back(std::move(xpose));
     myAttributes.setChoice(core::AttributesChoice::transpose(std::move(vec)));
     myHasContent = true;
@@ -578,7 +582,12 @@ void PropertiesWriter::writeForPart(const api::ForPartData &inForPartData)
         flushBuffer();
     }
 
-    auto vec = myAttributes.choice().isForPart() ? myAttributes.choice().asForPart() : std::vector<core::ForPart>{};
+    std::vector<core::ForPart> vec;
+    if (myAttributes.choice().isForPart())
+    {
+        const auto present = myAttributes.choice().asForPart();
+        vec.assign(present.begin(), present.end());
+    }
     vec.push_back(std::move(forPart));
     myAttributes.setChoice(core::AttributesChoice::forPart(std::move(vec)));
     myHasContent = true;

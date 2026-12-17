@@ -6,6 +6,7 @@
 #include "mx/core/generated/FormattedText.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

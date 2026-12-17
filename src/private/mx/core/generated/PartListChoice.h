@@ -6,6 +6,7 @@
 #include "mx/core/generated/ScorePart.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

@@ -8,6 +8,7 @@
 #include "mx/core/generated/SemiPitched.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
