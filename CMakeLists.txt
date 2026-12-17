@@ -173,6 +173,7 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/OptRef.h
     ${PRIVATE_DIR}/mx/core/Pack.cpp
     ${PRIVATE_DIR}/mx/core/Pack.h
+    ${PRIVATE_DIR}/mx/core/PackChoice.h
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Result.h
