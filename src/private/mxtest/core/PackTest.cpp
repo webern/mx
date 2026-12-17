@@ -1110,6 +1110,32 @@ TEST(ClassWith63Members, Pack)
     CHECK(items[1] == 201);
 }
 
+// Values of one byte fill each block to its last byte, so a check for room that is
+// off by one would write past the end.
+TEST(ValuesFillABlockToItsLastByte, Pack)
+{
+    constexpr const PackLayout &layout = kPackTestWideLayout;
+    constexpr unsigned values = 62;
+
+    PackTestWide element;
+    const std::int64_t allocations = packTestAllocations([&element] {
+        for (unsigned bit = 1; bit <= values; ++bit)
+        {
+            packSet<std::uint8_t>(element.handle(), layout, bit, static_cast<std::uint8_t>(bit));
+        }
+    });
+    // The mask takes 8 bytes and the values 62. The capacities are 16, 32, 48, 64
+    // and 96.
+    CHECK(allocations == 5);
+
+    bool good = true;
+    for (unsigned bit = 1; bit <= values; ++bit)
+    {
+        good = good && packOptional<std::uint8_t>(element.handle(), layout, bit) == static_cast<std::uint8_t>(bit);
+    }
+    CHECK(good);
+}
+
 // --- Copies, moves and equality ---------------------------------------------
 
 PackTestElement packTestFullElement()

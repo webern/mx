@@ -639,8 +639,9 @@ bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layou
 
 /// Gives back memory that a finished element does not need. A heap block that
 /// can be inline becomes inline. One that wastes kPackTrimBytes or more is
-/// replaced with an exact one. Throws std::bad_alloc, and then the element has
-/// not changed.
+/// replaced with an exact one. A block that is exact already, such as that of a
+/// copy, is left as it is, even if it has lost members since then. Throws
+/// std::bad_alloc, and then the element has not changed.
 void packTrim(PackHandle &handle, const PackLayout &layout);
 
 // --- The base of an element class -------------------------------------------
