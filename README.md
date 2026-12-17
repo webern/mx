@@ -49,9 +49,9 @@ The above build tenets lead to the vendoring of `pugixml`. However, it is possib
 copy of `pugixml` or to substitute a different XML backend. See `src/private/mx/xml/` and the CMake
 option `MX_XML_BACKEND`. `cmake/backend-pugixml/CMakeLists.txt` is a complete example.
 
-Our thanks go to [`pugixml`](https://pugixml.org) by Arseny Kapoulkine: when `mx` needed a streaming
-XML parser, one that does not build a tree, we adapted `pugixml`'s code to write it, and our tests
-use `pugixml` as the reference implementation to compare it with (see its license at
+Our thanks go to [`pugixml`](https://github.com/zeux/pugixml) by Arseny Kapoulkine: when `mx` needed
+a streaming XML parser, one that does not build a tree, we adapted `pugixml`'s code to write it, and
+our tests use `pugixml` as the reference implementation to compare it with (see its license at
 `src/private/mxpugi/pugilicense.txt`).
 
 ### Invalid File Tenets
