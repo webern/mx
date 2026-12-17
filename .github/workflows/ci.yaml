@@ -110,8 +110,45 @@ jobs:
       - name: "Symbol check (no pugixml in mx)"
         run: make symbol-check
 
+  # The mx::core unit tests under AddressSanitizer and
+  # UndefinedBehaviorSanitizer. The storage of core elements manages memory by
+  # hand, where a mistake can corrupt memory without failing a test. This is a
+  # job of its own so that it does not make the long one above longer.
+  sanitizers:
+    name: "linux: sanitizers"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: crazy-max/ghaction-github-runtime@v3
+      - uses: ./.github/actions/mx-sdk
+
+      - name: Create bind-backed volumes
+        run: |
+          mkdir -p build/docker build/docker-cache
+          docker volume create --driver local \
+            --opt type=none --opt o=bind \
+            --opt device="$GITHUB_WORKSPACE/build/docker" mx-build
+          docker volume create --driver local \
+            --opt type=none --opt o=bind \
+            --opt device="$GITHUB_WORKSPACE/build/docker-cache" mx-cache
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: build/docker-cache/ccache
+          key: ccache-${{ runner.os }}-sanitize-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-sanitize-
+
+      - name: Core unit tests under ASan and UBSan
+        run: make core-unit-sanitize
+
   # mx::api cross-compiled to WebAssembly via the mx-sdk emsdk install
   # (#386) -- denigma (rpatters1/denigma) depends on this path staying green.
+  # The tests of the storage of core elements run here too, because this is the
+  # only job where a pointer has 4 bytes.
   emscripten:
     name: emscripten
     runs-on: ubuntu-latest
@@ -149,7 +186,7 @@ jobs:
           key: emcache-${{ runner.os }}-wasm-${{ github.sha }}
           restore-keys: emcache-${{ runner.os }}-wasm-
 
-      - name: mx::api under Node (wasm)
+      - name: mx::api and the element storage tests under Node (wasm)
         run: make wasm-test
 
   # mx built to read and write through a stock pugixml instead of by itself
@@ -281,7 +318,7 @@ jobs:
       - name: Build
         run: >-
           cmake --build build/api
-          --target mx mxtest mxtest-api-roundtrip mxread mxwrite mxhide
+          --target mx mxtest mxtest-api-roundtrip mxtest-core mxread mxwrite mxhide
           --parallel
 
       - name: api examples
@@ -292,6 +329,11 @@ jobs:
 
       - name: mxtest suite (api/impl/file/control)
         run: build/api/mxtest.exe
+
+      # The storage of core elements manages memory by hand, so its tests run
+      # with every compiler. The Linux jobs run the other core unit tests.
+      - name: element storage tests (mx/core/Pack.h)
+        run: build/api/mxtest-core.exe '*_Pack'
 
       - name: api corpus round-trip (regression mode)
         run: >-

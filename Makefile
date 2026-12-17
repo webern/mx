@@ -103,6 +103,11 @@ BENCH_COMMIT_ARG    = $(if $(BENCH_COMMIT),--commit '$(BENCH_COMMIT)')
 BENCH_BASE_COMMIT_ARG = $(if $(BENCH_BASE_COMMIT),--commit '$(BENCH_BASE_COMMIT)')
 BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
 
+# AddressSanitizer and UndefinedBehaviorSanitizer, for the fuzzer and for
+# core-unit-sanitize. Without the second flag, undefined behavior is only
+# printed, and the program goes on and can still succeed.
+SANITIZERS := -fsanitize=address,undefined -fno-sanitize-recover=all
+
 # The fuzzer of mx's XML reader (src/private/mxtest/fuzz). FUZZ_SECONDS is
 # how long `make fuzz` looks for failures. FUZZ_CXX is a Clang that has
 # libFuzzer. FILE is the document that `make fuzz-replay` reads.
@@ -110,7 +115,7 @@ FUZZ_DIR     := $(BUILD_ROOT)/fuzz
 FUZZ_SECONDS ?= 60
 FUZZ_CXX     ?= clang++
 FUZZ_FLAGS   := -std=c++20 -g -O1 -fno-omit-frame-pointer \
-	-fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/private
+	$(SANITIZERS) -Isrc/private
 FUZZ_SOURCES := src/private/mxtest/fuzz/mxfuzz.cpp src/private/mxpugi/mxpugi.cpp \
 	src/private/mx/xml/text/TextInput.cpp src/private/mx/xml/text/TextReader.cpp
 # How a document is run. The longest one is 4 KB: every construct of XML fits
@@ -163,7 +168,7 @@ DOCKER_TARGETS := \
 	api-lib api-build api-test api-examples api-roundtrip \
 	api-roundtrip-discover api-roundtrip-dump api-roundtrip-classify api-wellformed api-coverage \
 	wasm-lib wasm-build wasm-test \
-	core-build core-roundtrip-test core-unit core-coverage \
+	core-build core-roundtrip-test core-unit core-unit-sanitize core-coverage \
 	gen-test audit-test gen-quality gen-lint \
 	fmt fmt-check gen gen-cpp gen-go gen-c gen-schema \
 	audit audit-force \
@@ -207,13 +212,14 @@ help:
 	@echo ''
 	@echo '  WebAssembly (mx::api via Emscripten, issue #386):'
 	@echo '  make wasm-lib            Build the mx static library for wasm (MX_API=ON, emcmake).'
-	@echo '  make wasm-build          wasm-lib plus the mxread/mxwrite/mxhide examples.'
-	@echo '  make wasm-test           Run mxread/mxwrite/mxhide under Node against the wasm build.'
+	@echo '  make wasm-build          wasm-lib plus the mxread/mxwrite/mxhide examples and the mx::core unit tests.'
+	@echo '  make wasm-test           Run the examples and the element storage tests (mx/core/Pack.h) under Node.'
 	@echo ''
 	@echo '  Core substrate (mx::core):'
 	@echo '  make core-build          Build mx_core and the corert + unit test binaries.'
 	@echo "  make core-roundtrip-test Run the core roundtrip suite. Filter: ARGS='[core-roundtrip] lysuite/*'"
 	@echo '  make core-unit           Run the mx::core unit tests (values, shapes, rejection suite).'
+	@echo '  make core-unit-sanitize  Run the same tests under AddressSanitizer and UndefinedBehaviorSanitizer (CI gate).'
 	@echo '  make core-coverage       Instrumented build, corert + unit suites, gcovr -> $(COV_DIR)/.'
 	@echo ''
 	@echo '  Generator (gen/):'
@@ -553,15 +559,21 @@ wasm-lib:
 	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mx --parallel $(JOBS)
 
 wasm-build: wasm-lib
-	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mxread mxwrite mxhide --parallel $(JOBS)
+	emmake $(CMAKE) --build $(BUILD_ROOT)/wasm --target mxread mxwrite mxhide mxtest-core --parallel $(JOBS)
 
 # Runs mxread/mxwrite/mxhide under Node, exercising mx::api, not just a compile.
 # mxwrite's output path is bare -- Emscripten's MEMFS starts empty, no build/wasm/ dir.
+#
+# The storage of core elements (src/private/mx/core/Pack.h) manages memory by
+# hand, and a pointer has 4 bytes here, so its unit tests run too. The filter
+# selects only those. Others read files of the repository, which a program under
+# Node cannot see.
 wasm-test: wasm-build
 	node $(BUILD_ROOT)/wasm/mxread.js
 	node $(BUILD_ROOT)/wasm/mxwrite.js example.musicxml
 	node $(BUILD_ROOT)/wasm/mxhide.js
-	@echo 'wasm-test: mxread/mxwrite/mxhide ran successfully under Node (wasm).'
+	node $(BUILD_ROOT)/wasm/mxtest-core.js '*_Pack'
+	@echo 'wasm-test: the examples and the element storage tests ran successfully under Node (wasm).'
 
 core-build:
 	$(CMAKE) -S . -B $(BUILD_ROOT)/core-dev -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DMX_CORE_DEV=on
@@ -572,6 +584,15 @@ core-roundtrip-test: core-build
 
 core-unit: core-build
 	$(BUILD_ROOT)/core-dev/mxtest-core $(ARGS)
+
+# The sanitizers stop the tests at a memory error or at undefined behavior that
+# would otherwise go unnoticed. On Linux, leaks count as errors too. Only the
+# unit tests are built, which keeps this short.
+core-unit-sanitize:
+	$(CMAKE) -S . -B $(BUILD_ROOT)/core-sanitize -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DMX_API=off -DMX_CORE_DEV=on \
+		-DCMAKE_CXX_FLAGS='-fno-omit-frame-pointer $(SANITIZERS)'
+	$(CMAKE) --build $(BUILD_ROOT)/core-sanitize --target mxtest-core --parallel $(JOBS)
+	$(BUILD_ROOT)/core-sanitize/mxtest-core $(ARGS)
 
 # Instrumented core coverage: build with --coverage (off ccache so the
 # notes/data stay exact), run the corert AND unit suites, then gcovr. The
