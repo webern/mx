@@ -370,6 +370,20 @@ template <typename R> void xmlReaderCaseCallsAfterAnError()
             CHECK_EQUAL(offset, reader.error().offset);
         }
     }
+
+    // What the caller read of an element is gone once next() finds an error in
+    // it. A reader that finds every error when it is opened does not get that
+    // far, and everything is empty from the start.
+    R reader;
+    reader.openString("<a x=\"1\">hi</b>");
+    reader.attributes();
+    reader.text();
+    reader.next();
+    CHECK(!reader.atElement());
+    CHECK(!reader.error());
+    CHECK(reader.name().empty());
+    CHECK(reader.attributes().empty());
+    CHECK(reader.text().empty());
 }
 
 template <typename R> void xmlReaderCaseFailedOpen()
