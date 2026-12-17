@@ -6,94 +6,150 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cfloat>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
+#include <limits>
+#include <utility>
 
 namespace mx::core
 {
 
-// The digit count after the point of a plain spelling (see
-// isFormattedSpelling), or -1 when `text` is not one.
-int decimalPlainFractionDigits(std::string_view text) noexcept
+// The digit form
+// --------------
+// The digit form is an integer and the count of its digits that come after the
+// point. The sign is kept apart from them, so that "-0" is not the same as "0".
+// This is how the 64 bits are used, from the lowest one up:
+//
+//   bit 0        always 1, which tells the digit form from a heap address
+//   bit 1        1 when the number is negative
+//   bits 2-5     the count of digits after the point, 0 to 8
+//   bits 6-63    the digits as an integer, at most 15 of them
+//
+// For example, "-40.00" is the integer 4000 with a count of 2 and the sign bit.
+//
+// The number is the integer divided by a power of ten. That gives the same
+// double, bit for bit, as reading the text with strtod. A double holds every
+// integer of 15 digits without loss, and the powers of ten too, so the division
+// is the only step that rounds. IEEE 754 requires it to give the double closest
+// to the true result, which is also what strtod gives.
+
+constexpr std::uint64_t kDecimalDigitFormBit = 1;
+constexpr std::uint64_t kDecimalNegativeBit = 2;
+constexpr int kDecimalPlacesShift = 2;
+constexpr std::uint64_t kDecimalPlacesMask = 0xF;
+constexpr int kDecimalDigitsShift = 6;
+
+constexpr int kDecimalMaxPlaces = 8;
+constexpr int kDecimalMaxDigits = 15;
+constexpr double kDecimalPowersOfTen[kDecimalMaxPlaces + 1] = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8};
+
+// The division is only right when a double is an IEEE 754 double and is computed
+// as one. Some processors, such as the x87 unit of old PCs, compute with more
+// digits and round a second time when the result is stored. FLT_EVAL_METHOD is
+// the standard's name for what the compiler does. 0, 1 and 16 differ in how they
+// treat types smaller than double, and all three compute a double as a double.
+static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits == 53);
+static_assert(FLT_EVAL_METHOD == 0 || FLT_EVAL_METHOD == 1 || FLT_EVAL_METHOD == 16);
+
+std::uint64_t decimalDigitForm(bool negative, int places, std::uint64_t digits) noexcept
 {
-    std::size_t i = 0;
-    const bool negative = !text.empty() && text[0] == '-';
+    return (digits << kDecimalDigitsShift) | (static_cast<std::uint64_t>(places) << kDecimalPlacesShift) |
+           (negative ? kDecimalNegativeBit : 0) | kDecimalDigitFormBit;
+}
+
+// The digit form of a spelling, or 0 when the digit form cannot hold it (see
+// isFormattedSpelling).
+std::uint64_t decimalDigitFormOfText(std::string_view text) noexcept
+{
+    const bool negative = !text.empty() && text.front() == '-';
     if (negative)
     {
-        ++i;
+        text.remove_prefix(1);
     }
-    const std::size_t intBegin = i;
-    while (i < text.size() && text[i] >= '0' && text[i] <= '9')
+    const std::size_t point = text.find('.');
+    const bool hasPoint = point != std::string_view::npos;
+    const std::size_t integerDigits = hasPoint ? point : text.size();
+    const std::size_t places = hasPoint ? text.size() - point - 1 : 0;
+    if (integerDigits == 0 || (integerDigits > 1 && text.front() == '0'))
     {
-        ++i;
+        return 0;
     }
-    const std::size_t intDigits = i - intBegin;
-    if (intDigits == 0 || (intDigits > 1 && text[intBegin] == '0'))
+    if (hasPoint && (places == 0 || places > static_cast<std::size_t>(kDecimalMaxPlaces)))
     {
-        return -1;
+        return 0;
     }
-    std::size_t fracDigits = 0;
-    if (i < text.size())
+    std::uint64_t digits = 0;
+    int significant = 0;
+    for (std::size_t i = 0; i < text.size(); ++i)
     {
-        if (text[i] != '.')
-        {
-            return -1;
-        }
-        ++i;
-        const std::size_t fracBegin = i;
-        while (i < text.size() && text[i] >= '0' && text[i] <= '9')
-        {
-            ++i;
-        }
-        fracDigits = i - fracBegin;
-        if (i != text.size() || fracDigits == 0 || fracDigits > 8)
-        {
-            return -1;
-        }
-    }
-    // Significant digits are everything after the leading zeros. Zeros at the
-    // end count too, because decimalFormatPlain has to hold them in its scaled
-    // integer.
-    std::size_t significant = 0;
-    bool seenNonZero = false;
-    for (std::size_t k = intBegin; k < text.size(); ++k)
-    {
-        const char c = text[k];
-        if (c == '.')
+        if (i == point)
         {
             continue;
         }
-        seenNonZero = seenNonZero || c != '0';
-        if (seenNonZero)
+        if (text[i] < '0' || text[i] > '9')
         {
-            ++significant;
+            return 0;
+        }
+        digits = digits * 10 + static_cast<std::uint64_t>(text[i] - '0');
+        // Zeros before the first other digit are not significant.
+        if (digits != 0 && ++significant > kDecimalMaxDigits)
+        {
+            return 0;
         }
     }
-    if (negative && !seenNonZero)
-    {
-        return -1;
-    }
-    return significant <= 15 ? static_cast<int>(fracDigits) : -1;
+    return decimalDigitForm(negative, static_cast<int>(places), digits);
 }
 
-// Writes `value` with exactly `fracDigits` digits after the point.
-//
-// Only for values parsed from a plain spelling. Such a spelling has at most
-// 15 significant digits, which a double holds without loss, so the scaled
-// value rounds to exactly the integer those digits spell. This gives the
-// input spelling back without the search formatDouble does.
-std::string decimalFormatPlain(double value, int fracDigits)
+// The digit form of a number, or 0 when there is none that gives back the same
+// double and is written as formatDouble writes it. formatDouble uses as few
+// digits after the point as it can, so this tries the small counts first.
+std::uint64_t decimalDigitFormOfDouble(double value) noexcept
 {
-    constexpr double powersOfTen[] = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8};
-    const long long scaled = std::llround(std::fabs(value) * powersOfTen[fracDigits]);
+    // formatDouble writes -0.0 as "0", and the digit form would write "-0".
+    if (!std::isfinite(value) || (value == 0.0 && std::signbit(value)))
+    {
+        return 0;
+    }
+    const double magnitude = std::fabs(value);
+    for (int places = 0; places <= kDecimalMaxPlaces; ++places)
+    {
+        // The multiplication may round, but only by a small part of 1 when the
+        // result has 15 digits, so llround still finds the right integer if
+        // there is one. The division then tells if there is.
+        const double scaled = magnitude * kDecimalPowersOfTen[places];
+        if (scaled >= 1e15)
+        {
+            return 0;
+        }
+        const auto digits = static_cast<std::uint64_t>(std::llround(scaled));
+        if (static_cast<double>(digits) / kDecimalPowersOfTen[places] == magnitude)
+        {
+            return decimalDigitForm(value < 0, places, digits);
+        }
+    }
+    return 0;
+}
+
+double decimalDigitFormValue(std::uint64_t word) noexcept
+{
+    const auto digits = static_cast<double>(word >> kDecimalDigitsShift);
+    const double magnitude = digits / kDecimalPowersOfTen[(word >> kDecimalPlacesShift) & kDecimalPlacesMask];
+    return (word & kDecimalNegativeBit) != 0 ? -magnitude : magnitude;
+}
+
+std::string decimalDigitFormText(std::uint64_t word)
+{
+    const auto places = static_cast<std::size_t>((word >> kDecimalPlacesShift) & kDecimalPlacesMask);
+    // An integer of 58 bits has at most 18 digits.
     char buffer[24];
-    const auto [end, ec] = std::to_chars(buffer, buffer + sizeof(buffer), scaled);
+    const auto [end, ec] = std::to_chars(buffer, buffer + sizeof(buffer), word >> kDecimalDigitsShift);
     const std::string_view digits(buffer, static_cast<std::size_t>(end - buffer));
-    const auto places = static_cast<std::size_t>(fracDigits);
     std::string out;
+    // Room for the minus, the point and the zero that may come before it.
     out.reserve(digits.size() + places + 3);
-    if (value < 0)
+    if ((word & kDecimalNegativeBit) != 0)
     {
         out += '-';
     }
@@ -103,6 +159,7 @@ std::string decimalFormatPlain(double value, int fracDigits)
     }
     else if (digits.size() <= places)
     {
+        // The integer does not have the zeros that 0.05 starts with.
         out += "0.";
         out.append(places - digits.size(), '0');
         out += digits;
@@ -116,13 +173,43 @@ std::string decimalFormatPlain(double value, int fracDigits)
     return out;
 }
 
-Decimal::Decimal(const Decimal &other) : m_value{other.m_value}, m_spelling{other.m_spelling}
+struct Decimal::Stored
 {
-    if (m_spelling != 0 && (m_spelling & 1) == 0)
+    double value;
+    // Empty when the number did not come from text. formatDouble writes it then.
+    std::string spelling;
+};
+
+std::uint64_t Decimal::allocateWord(double value, std::string_view spelling)
+{
+    static_assert(alignof(Stored) >= 2, "the lowest bit of the address has to be 0");
+    // uintptr_t is the integer type with the size of a pointer. It is smaller
+    // than the word on a 32-bit platform.
+    return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(new Stored{value, std::string{spelling}}));
+}
+
+Decimal::Stored *Decimal::stored() const noexcept
+{
+    return reinterpret_cast<Stored *>(static_cast<std::uintptr_t>(m_word));
+}
+
+void Decimal::replaceWord(std::uint64_t word) noexcept
+{
+    if (isOnHeap())
     {
-        m_spelling =
-            reinterpret_cast<std::uintptr_t>(new std::string(*reinterpret_cast<const std::string *>(other.m_spelling)));
+        delete stored();
     }
+    m_word = word;
+}
+
+Decimal::Decimal(double value)
+{
+    setValue(value);
+}
+
+Decimal::Decimal(const Decimal &other)
+    : m_word{other.isOnHeap() ? allocateWord(other.stored()->value, other.stored()->spelling) : other.m_word}
+{
 }
 
 Decimal &Decimal::operator=(const Decimal &other)
@@ -135,74 +222,65 @@ Decimal &Decimal::operator=(const Decimal &other)
     return *this;
 }
 
-Decimal::Decimal(Decimal &&other) noexcept : m_value{other.m_value}, m_spelling{other.m_spelling}
-{
-    other.m_spelling = 0;
-}
-
 Decimal &Decimal::operator=(Decimal &&other) noexcept
 {
     if (this != &other)
     {
-        clearSpelling();
-        m_value = other.m_value;
-        m_spelling = other.m_spelling;
-        other.m_spelling = 0;
+        replaceWord(other.m_word);
+        other.m_word = 0;
     }
     return *this;
 }
 
-Decimal::~Decimal()
+double Decimal::value() const noexcept
 {
-    clearSpelling();
+    if ((m_word & kDecimalDigitFormBit) != 0)
+    {
+        return decimalDigitFormValue(m_word);
+    }
+    return m_word == 0 ? 0.0 : stored()->value;
 }
 
-void Decimal::clearSpelling() noexcept
+void Decimal::setValue(double value)
 {
-    if (m_spelling != 0 && (m_spelling & 1) == 0)
-    {
-        delete reinterpret_cast<std::string *>(m_spelling);
-    }
-    m_spelling = 0;
+    // The new block is made before replaceWord frees the old one, so the
+    // Decimal does not change if the allocation throws.
+    const std::uint64_t word = decimalDigitFormOfDouble(value);
+    replaceWord(word != 0 ? word : allocateWord(value, {}));
 }
 
 std::string Decimal::toString() const
 {
-    if (m_spelling == 0)
+    if (m_word == 0)
     {
-        return formatDouble(m_value);
+        return "0";
     }
-    if ((m_spelling & 1) != 0)
+    if (!isOnHeap())
     {
-        return decimalFormatPlain(m_value, static_cast<int>(m_spelling >> 1));
+        return decimalDigitFormText(m_word);
     }
-    return *reinterpret_cast<const std::string *>(m_spelling);
+    return stored()->spelling.empty() ? formatDouble(stored()->value) : stored()->spelling;
 }
 
 bool Decimal::isFormattedSpelling(std::string_view text) noexcept
 {
-    return decimalPlainFractionDigits(text) >= 0;
+    return decimalDigitFormOfText(text) != 0;
 }
 
 bool Decimal::tryParse(std::string_view text, Decimal &out)
 {
-    double value = 0.0;
-    if (!tryParseDouble(text, value))
-    {
-        return false;
-    }
-    out.clearSpelling();
-    out.m_value = value;
     const std::string_view spelling = trimWhitespace(text);
-    const int fracDigits = decimalPlainFractionDigits(spelling);
-    if (fracDigits >= 0)
+    std::uint64_t word = decimalDigitFormOfText(spelling);
+    if (word == 0)
     {
-        out.m_spelling = (static_cast<std::uintptr_t>(fracDigits) << 1) | 1;
+        double value = 0.0;
+        if (!tryParseDouble(spelling, value))
+        {
+            return false;
+        }
+        word = allocateWord(value, spelling);
     }
-    else
-    {
-        out.m_spelling = reinterpret_cast<std::uintptr_t>(new std::string(spelling));
-    }
+    out.replaceWord(word);
     return true;
 }
 

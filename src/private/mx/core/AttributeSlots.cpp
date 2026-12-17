@@ -248,7 +248,7 @@ void AttributeSlots::takeFrom(AttributeSlots &other) noexcept
 }
 
 // The bytes of two slots cannot be compared directly. Two equal Decimals can
-// have different bytes, the text of a Decimal may be on the heap, and the part
+// have different bytes, the number of a Decimal may be on the heap, and the part
 // of a slot that a small value does not fill holds leftover bytes.
 bool AttributeSlots::equals(const AttributeSlots &other, AttributeSlotOps ops) const noexcept
 {

@@ -40,7 +40,12 @@
 #include "mx/core/generated/XMLSpace.h"
 #include "mx/core/generated/YyyyMmDd.h"
 
+#include <bit>
+#include <cstdint>
+#include <cstdlib>
+#include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace mx::core;
@@ -175,8 +180,8 @@ TEST(DecimalParsedTextFaceVerbatim, Values)
 
 TEST(DecimalKeepsOnlySpellingsItCannotFormat, Values)
 {
-    // A plain spelling is not stored. The number and the count of digits after
-    // the point are enough to write it again, zeros at the end included.
+    // The digit form holds these. The digits, the sign and the count of digits
+    // after the point are enough to write them again.
     CHECK(Decimal::isFormattedSpelling("0"));
     CHECK(Decimal::isFormattedSpelling("-12.5"));
     CHECK(Decimal::isFormattedSpelling("0.00000001"));
@@ -185,10 +190,13 @@ TEST(DecimalKeepsOnlySpellingsItCannotFormat, Values)
     CHECK(Decimal::isFormattedSpelling("10.0"));
     CHECK(Decimal::isFormattedSpelling("0.50"));
     CHECK(Decimal::isFormattedSpelling("0.00"));
+    CHECK(Decimal::isFormattedSpelling("-0"));
+    CHECK(Decimal::isFormattedSpelling("-0.00"));
     // Any other spelling is stored, and toString gives it back.
     CHECK(!Decimal::isFormattedSpelling("+3"));
-    CHECK(!Decimal::isFormattedSpelling("-0"));
-    CHECK(!Decimal::isFormattedSpelling("-0.00"));
+    CHECK(!Decimal::isFormattedSpelling(""));
+    CHECK(!Decimal::isFormattedSpelling("-"));
+    CHECK(!Decimal::isFormattedSpelling("1.2.3"));
     CHECK(!Decimal::isFormattedSpelling("007"));
     CHECK(!Decimal::isFormattedSpelling(".5"));
     CHECK(!Decimal::isFormattedSpelling("1."));
@@ -210,6 +218,110 @@ TEST(DecimalKeepsOnlySpellingsItCannotFormat, Values)
     CHECK_EQUAL(std::string{"2.25"}, copy.toString());
     CHECK_EQUAL(std::string{"2.250"}, d.toString());
     CHECK(d == copy);
+}
+
+// Tells 0 from -0 and compares NaN, which == does not.
+std::uint64_t decimalTestBits(double value)
+{
+    return std::bit_cast<std::uint64_t>(value);
+}
+
+TEST(DecimalFromDoubleKeepsEveryBit, Values)
+{
+    // Some of these fit the digit form and some do not. It must not matter.
+    constexpr double infinity = std::numeric_limits<double>::infinity();
+    const std::vector<double> values{0.0,
+                                     -0.0,
+                                     1.0,
+                                     -80.0,
+                                     12.5,
+                                     0.1,
+                                     -0.07,
+                                     0.00000001,
+                                     0.000000001,
+                                     1.0 / 3.0,
+                                     0.1 + 0.2,
+                                     6.095999999999998,
+                                     9999999.99999999,
+                                     123456789.12345678,
+                                     999999999999999.0,
+                                     999999999999999.5,
+                                     1e15,
+                                     -1e15,
+                                     1e300,
+                                     std::numeric_limits<double>::max(),
+                                     std::numeric_limits<double>::denorm_min(),
+                                     std::numeric_limits<double>::quiet_NaN(),
+                                     infinity,
+                                     -infinity};
+    for (const double value : values)
+    {
+        const Decimal made{value};
+        CHECK_EQUAL(formatDouble(value), made.toString());
+        CHECK_EQUAL(decimalTestBits(value), decimalTestBits(made.value()));
+        Decimal set = Decimal::parse("+3");
+        set.setValue(value);
+        CHECK_EQUAL(formatDouble(value), set.toString());
+        CHECK_EQUAL(decimalTestBits(value), decimalTestBits(set.value()));
+    }
+    CHECK(Decimal{-0.0} == Decimal{0.0});
+    CHECK(Decimal::parse("-0") == Decimal{});
+}
+
+TEST(DecimalDigitFormHasTheValueOfStrtod, Values)
+{
+    for (const char *text :
+         {"0", "-0", "0.00", "-0.00", "1", "-1", "0.1", "-0.07", "0.3", "1.50", "-40.00", "10.0", "3.14159265",
+          "0.00000001", "-0.00000001", "9999999.99999999", "1234567.12345678", "999999999999999", "-123456789012345"})
+    {
+        CHECK(Decimal::isFormattedSpelling(text));
+        const Decimal parsed = Decimal::parse(text);
+        CHECK_EQUAL(decimalTestBits(std::strtod(text, nullptr)), decimalTestBits(parsed.value()));
+        CHECK_EQUAL(std::string{text}, parsed.toString());
+    }
+}
+
+TEST(DecimalCopiesAndMovesInEveryState, Values)
+{
+    // Zero, the digit form, kept text, and a number without text that does not
+    // fit the digit form.
+    const std::vector<Decimal> states{Decimal{}, Decimal::parse("-1.50"), Decimal::parse("+2.5"), Decimal{1.0 / 3.0}};
+    const auto same = [](const Decimal &a, const Decimal &b) {
+        return a.toString() == b.toString() && decimalTestBits(a.value()) == decimalTestBits(b.value());
+    };
+    for (const Decimal &from : states)
+    {
+        Decimal copy{from};
+        CHECK(same(copy, from));
+        const Decimal moved{std::move(copy)};
+        CHECK(same(moved, from));
+        CHECK(same(copy, Decimal{})); // a move leaves the source zero
+
+        Decimal self{from};
+        const Decimal &alias = self; // through a reference, so that compilers do not warn
+        self = alias;
+        CHECK(same(self, from));
+        self = std::move(const_cast<Decimal &>(alias));
+        CHECK(same(self, from));
+
+        for (const Decimal &to : states)
+        {
+            Decimal copied{to};
+            copied = from;
+            CHECK(same(copied, from));
+            Decimal source{from};
+            Decimal target{to};
+            target = std::move(source);
+            CHECK(same(target, from));
+            CHECK(same(source, Decimal{}));
+            target.setValue(0.1 + 0.2); // a copy does not share the heap block of the original
+            CHECK(same(copied, from));
+
+            Decimal unchanged{to};
+            CHECK(!Decimal::tryParse("abc", unchanged));
+            CHECK(same(unchanged, to));
+        }
+    }
 }
 
 TEST(ColorStructural, Values)

@@ -121,9 +121,9 @@ static_assert(sizeof(void *) <= sizeof(AttributeSlot));
 // moves it. By the letter of the standard, no Decimal was constructed at the
 // new address. In practice the major compilers do what one expects, and widely
 // used libraries such as Qt and Folly move objects this way. It is safe here
-// because a Decimal holds a number and at most a pointer to text on the heap.
-// Neither depends on the address of the Decimal. Only
-// AttributeSlots::takeFrom relies on this.
+// because a Decimal holds either digits or a pointer to the heap, and neither
+// depends on the address of the Decimal. Only AttributeSlots::takeFrom relies
+// on this.
 
 /// True when a T can be moved to another address by copying its bytes and
 /// forgetting the original. Every trivially copyable type can. Another type
