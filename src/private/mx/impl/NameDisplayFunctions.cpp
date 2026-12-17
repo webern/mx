@@ -111,7 +111,7 @@ core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, c
             core::FormattedText ft{};
             ft.setValue(segment.text());
             writeNameDisplaySegmentFormatting(segment, ft);
-            nameDisplay.addChoice(core::NameDisplayChoice::displayText(ft));
+            nameDisplay.addChoice(core::NameDisplayChoice::displayText(std::move(ft)));
             continue;
         }
 
@@ -131,7 +131,7 @@ core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, c
             core::SmuflAccidentalGlyphName glyph;
             if (core::SmuflAccidentalGlyphName::tryParse(*accidentalText.smufl, glyph))
             {
-                at.setSmufl(glyph);
+                at.setSmufl(std::move(glyph));
             }
             else
             {
@@ -141,7 +141,7 @@ core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, c
             }
         }
         writeNameDisplaySegmentFormatting(segment, at);
-        nameDisplay.addChoice(core::NameDisplayChoice::accidentalText(at));
+        nameDisplay.addChoice(core::NameDisplayChoice::accidentalText(std::move(at)));
     }
     if (nameDisplayData.printObject != api::Bool::unspecified)
     {

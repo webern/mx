@@ -35,7 +35,7 @@ class DirectionWriter
     void addDirectionType(core::DirectionType directionType, core::Direction &ioDirection);
     std::vector<core::MusicDataChoice> createHarmonyElements(int inOffset, std::optional<core::YesNo> inOffsetSound);
     std::vector<core::MusicDataChoice> createFiguredBassElements();
-    void addMusicDataChoices(const std::vector<core::MusicDataChoice> &inMdcs,
+    void addMusicDataChoices(std::vector<core::MusicDataChoice> inMdcs,
                              std::vector<core::MusicDataChoice> &ioOutputSet);
 
     // The spanner emitters take inIdentity, the address of the DirectionChoice that holds the

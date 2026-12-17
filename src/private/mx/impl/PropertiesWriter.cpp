@@ -74,7 +74,7 @@ void PropertiesWriter::flushBuffer()
 {
     if (!isPropertiesEmpty())
     {
-        myPartwiseMeasure.addMusicData(core::MusicDataChoice::attributes(myAttributes));
+        myPartwiseMeasure.addMusicData(core::MusicDataChoice::attributes(std::move(myAttributes)));
     }
     allocate();
 }
@@ -150,7 +150,7 @@ void PropertiesWriter::writeKey(int staffIndex, const api::KeyData &inKeyData)
         writeNonTraditionalKey(inKeyData, key);
     }
 
-    myAttributes.addKey(key);
+    myAttributes.addKey(std::move(key));
     myHasContent = true;
 }
 
@@ -170,7 +170,7 @@ void PropertiesWriter::writeNonTraditionalKey(const api::KeyData &inKeyData, cor
         {
             core::KeyAccidental ka{};
             ka.setValue(converter.convert(keyComponent.accidental));
-            nt.setKeyAccidental(ka);
+            nt.setKeyAccidental(std::move(ka));
         }
         const auto isUnknown = keyComponent.step == api::Step::unspecified;
         if (isUnknown)
@@ -201,19 +201,19 @@ void PropertiesWriter::writeTraditionalKey(const api::KeyData &inKeyData, core::
             Converter converter;
             cancel.setLocation(converter.convert(inKeyData.cancelLocation));
         }
-        tkg.setCancel(cancel);
+        tkg.setCancel(std::move(cancel));
     }
 
     // an unspecified or unsupported mode converts to an empty core::Mode, which has no spelling to
     // write; every other KeyMode, including none, writes its <mode> element
     const Converter modeConverter;
-    const auto mode = modeConverter.convert(inKeyData.mode);
+    auto mode = modeConverter.convert(inKeyData.mode);
     if (!mode.value().empty())
     {
-        tkg.setMode(mode);
+        tkg.setMode(std::move(mode));
     }
 
-    ioKey.setChoice(core::KeyChoice::traditionalKey(tkg));
+    ioKey.setChoice(core::KeyChoice::traditionalKey(std::move(tkg)));
 }
 
 // converts a list of api fractions (a primary or interchangeable meter) to a core OneOrMore;
@@ -328,7 +328,7 @@ void PropertiesWriter::writeTime(const api::TimeChoice &value, int staffIndex)
         time.setNumber(core::StaffNumber{staffIndex + 1});
     }
 
-    myAttributes.addTime(time);
+    myAttributes.addTime(std::move(time));
     myHasContent = true;
 }
 
@@ -398,7 +398,7 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
             }
             sdg.addLineDetail(std::move(lineDetail));
         }
-        staffDetails.setGroup(sdg);
+        staffDetails.setGroup(std::move(sdg));
     }
 
     for (const auto &tuning : inDetails.staffTunings)
@@ -432,10 +432,10 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
                            static_cast<double>(scaling.value().value()));
             size.setScaling(scaling);
         }
-        staffDetails.setStaffSize(size);
+        staffDetails.setStaffSize(std::move(size));
     }
 
-    myAttributes.addStaffDetails(staffDetails);
+    myAttributes.addStaffDetails(std::move(staffDetails));
     myHasContent = true;
 }
 
@@ -496,8 +496,8 @@ void PropertiesWriter::writeClef(int staffIndex, const api::ClefData &inClefData
         mxClef.setPrintObject(converter.convert(inClefData.printObject));
     }
 
-    mxClef.setClef(cg);
-    myAttributes.addClef(mxClef);
+    mxClef.setClef(std::move(cg));
+    myAttributes.addClef(std::move(mxClef));
     myHasContent = true;
 }
 
@@ -514,7 +514,7 @@ void PropertiesWriter::writePartSymbol(const api::PartSymbolData &inPartSymbolDa
     {
         ps.setBottomStaff(core::StaffNumber{inPartSymbolData.bottomStaff});
     }
-    myAttributes.setPartSymbol(ps);
+    myAttributes.setPartSymbol(std::move(ps));
     myHasContent = true;
 }
 

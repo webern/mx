@@ -167,7 +167,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
             core::SmuflAccidentalGlyphName glyph;
             if (core::SmuflAccidentalGlyphName::tryParse(*myNoteData.accidentalSmufl, glyph))
             {
-                accidental.setSmufl(glyph);
+                accidental.setSmufl(std::move(glyph));
             }
             else
             {
@@ -235,7 +235,8 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
 
     setLyrics();
 
-    return myOutNote;
+    // Every call starts with a new myOutNote, so the finished one can be moved out.
+    return std::move(myOutNote);
 }
 
 // Records the sound-level <tie> (for the note choice). The matching <tied> notations are written
@@ -273,6 +274,7 @@ void NoteWriter::setNoteChoiceAndFullNoteGroup(bool isStartOfChord) const
 // Installs the assembled full-note group, duration, and ties into the note's
 // choice. (The old writer mutated co-allocated members through shared
 // pointers; under value semantics the alternative is built and installed.)
+// This is the last use of myOutFullNoteGroup for this note, so it is moved.
 void NoteWriter::assembleNoteChoice() const
 {
     const auto duration =
@@ -293,13 +295,13 @@ void NoteWriter::assembleNoteChoice() const
             // <grace/> + <cue/>: the grace-cue group has no <tie> slot, so
             // myOutTies is empty here; the tie survives as a <tied> notation.
             core::GraceCueNoteGroup inner;
-            inner.setFullNote(myOutFullNoteGroup);
+            inner.setFullNote(std::move(myOutFullNoteGroup));
             choiceObj.setGraceNoteChoice(core::GraceNoteChoice::graceCueNoteGroup(std::move(inner)));
         }
         else
         {
             core::GraceNormalNoteGroup inner;
-            inner.setFullNote(myOutFullNoteGroup);
+            inner.setFullNote(std::move(myOutFullNoteGroup));
             for (const auto &tie : myOutTies)
             {
                 const auto added = inner.addTie(tie);
@@ -315,14 +317,14 @@ void NoteWriter::assembleNoteChoice() const
     else if (myNoteData.isCue)
     {
         core::CueNoteGroup choiceObj;
-        choiceObj.setFullNote(myOutFullNoteGroup);
+        choiceObj.setFullNote(std::move(myOutFullNoteGroup));
         choiceObj.setDuration(duration);
         myOutNote.setChoice(core::NoteChoice::cueNoteGroup(std::move(choiceObj)));
     }
     else
     {
         core::NormalNoteGroup choiceObj;
-        choiceObj.setFullNote(myOutFullNoteGroup);
+        choiceObj.setFullNote(std::move(myOutFullNoteGroup));
         choiceObj.setDuration(duration);
         for (const auto &tie : myOutTies)
         {
@@ -576,7 +578,7 @@ void NoteWriter::setLyrics() const
         if (!lyricData.verseNumber.empty())
         {
             core::ValueParseOutcome outcome = core::ValueParseOutcome::valid;
-            const auto number = core::NameToken::parse(lyricData.verseNumber, outcome);
+            auto number = core::NameToken::parse(lyricData.verseNumber, outcome);
             if (outcome != core::ValueParseOutcome::valid)
             {
                 myScoreWriter.getDiagnostics().report(
@@ -584,7 +586,7 @@ void NoteWriter::setLyrics() const
                     "lyric number \"" + lyricData.verseNumber + "\" is not a valid name token; using \"" +
                         number.toString() + "\"");
             }
-            lyric.setNumber(number);
+            lyric.setNumber(std::move(number));
         }
 
         if (!lyricData.verseName.empty())

@@ -11,6 +11,8 @@
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
 #include "mx/impl/Converter.h"
 
+#include <utility>
+
 namespace mx
 {
 namespace impl
@@ -100,7 +102,7 @@ core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::Instrumen
             virtualInstrument.setVirtualLibrary(inData.virtualLibrary);
         }
 
-        outGroup.setVirtualInstrument(virtualInstrument);
+        outGroup.setVirtualInstrument(std::move(virtualInstrument));
     }
 
     if (inData.soundID != api::SoundID::unspecified && inData.soundID != api::SoundID::errorBadString)

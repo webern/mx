@@ -167,14 +167,14 @@ core::ScorePart PartWriter::getScorePart() const
     core::PartName partName{};
     partName.setValue(myPartData.name);
     applyPrintObject(myPartData.namePrintObject, partName);
-    scorePart.setPartName(partName);
+    scorePart.setPartName(std::move(partName));
 
     if (myPartData.abbreviation.size() > 0)
     {
         core::PartName abbrev{};
         abbrev.setValue(myPartData.abbreviation);
         applyPrintObject(myPartData.abbreviationPrintObject, abbrev);
-        scorePart.setPartAbbreviation(abbrev);
+        scorePart.setPartAbbreviation(std::move(abbrev));
     }
 
     if (myPartData.displayName.has_value())
@@ -196,7 +196,7 @@ core::ScorePart PartWriter::getScorePart() const
 
     const core::Token instrumentId = partInstrumentId();
     bool addScoreInstrument = false;
-    const core::ScoreInstrument scoreInstrument =
+    core::ScoreInstrument scoreInstrument =
         makeScoreInstrument(myPartData.instrumentData, instrumentId, addScoreInstrument);
 
     // An instrument change refers to the part's score-instrument by id, so the part needs one.
@@ -223,7 +223,7 @@ core::ScorePart PartWriter::getScorePart() const
 
     if (addScoreInstrument)
     {
-        scorePart.addScoreInstrument(scoreInstrument);
+        scorePart.addScoreInstrument(std::move(scoreInstrument));
     }
 
     for (size_t i = 0; i < myPartData.additionalInstruments.size(); ++i)
@@ -305,7 +305,7 @@ bool PartWriter::addMidiGroup(const api::MidiData &midiData, const core::Token &
             midiDevice.setID(id);
         }
 
-        midiGroup.setMIDIDevice(midiDevice);
+        midiGroup.setMIDIDevice(std::move(midiDevice));
     }
 
     if (midiData.name.size() > 0)
@@ -374,8 +374,8 @@ bool PartWriter::addMidiGroup(const api::MidiData &midiData, const core::Token &
 
     if (addMidiElement)
     {
-        midiGroup.setMIDIInstrument(midiInstrument);
-        outScorePart.addMIDIGroup(midiGroup);
+        midiGroup.setMIDIInstrument(std::move(midiInstrument));
+        outScorePart.addMIDIGroup(std::move(midiGroup));
     }
 
     return addMidiElement;

@@ -131,7 +131,7 @@ core::NotationsChoice notationsWriterMakeTupletStop(const api::TupletStop &inTup
         tuplet.setBracket(inConverter.convert(inTupletStop.bracket));
     }
 
-    return core::NotationsChoice::tuplet(tuplet);
+    return core::NotationsChoice::tuplet(std::move(tuplet));
 }
 
 // What one portion of a tuplet ratio says: how many notes, of what written value, with how many
@@ -215,14 +215,14 @@ core::TupletPortion notationsWriterMakeTupletPortion(const NotationsWriterTuplet
         core::TupletNumber tupletNumber;
         tupletNumber.setValue(core::NonNegativeInteger{inPortion.number});
         reportAdjusted(diagnostics, location, name, inPortion.number, tupletNumber.value().value());
-        outPortion.setTupletNumber(tupletNumber);
+        outPortion.setTupletNumber(std::move(tupletNumber));
     }
 
     if (inPortion.durationName != api::DurationName::unspecified)
     {
         core::TupletType tupletType;
         tupletType.setValue(inConverter.convert(inPortion.durationName));
-        outPortion.setTupletType(tupletType);
+        outPortion.setTupletType(std::move(tupletType));
     }
 
     for (int dot = 0; dot < inPortion.dots; ++dot)
@@ -362,7 +362,7 @@ core::Notations NotationsWriter::getNotations() const
         tuplet.setShowNumber(notationsWriterShowTuplet(tupletStart.showActualNumber, tupletStart.showNormalNumber));
         tuplet.setShowType(notationsWriterShowTuplet(tupletStart.showActualType, tupletStart.showNormalType));
 
-        outNotations.addChoice(core::NotationsChoice::tuplet(tuplet));
+        outNotations.addChoice(core::NotationsChoice::tuplet(std::move(tuplet)));
 
         for (std::size_t stopIndex = 0; stopIndex < tupletStops.size(); ++stopIndex)
         {
@@ -514,7 +514,7 @@ core::Notations NotationsWriter::getNotations() const
                 fermata.setType(core::UprightInverted::inverted());
             }
 
-            outNotations.addChoice(core::NotationsChoice::fermata(fermata));
+            outNotations.addChoice(core::NotationsChoice::fermata(std::move(fermata)));
         }
         else if (isMarkNonArpeggiate(mark.markType))
         {
@@ -534,7 +534,7 @@ core::Notations NotationsWriter::getNotations() const
             }
             setId(nonArpeggiateData.id, nonArpeggiate, myScoreWriter.getDiagnostics(), cursorLocation(myCursor));
 
-            outNotations.addChoice(core::NotationsChoice::nonArpeggiate(nonArpeggiate));
+            outNotations.addChoice(core::NotationsChoice::nonArpeggiate(std::move(nonArpeggiate)));
         }
         else if (isMarkArpeggiate(mark.markType))
         {
@@ -569,7 +569,7 @@ core::Notations NotationsWriter::getNotations() const
             }
             setId(arpeggiateData.id, arpeggiate, myScoreWriter.getDiagnostics(), cursorLocation(myCursor));
 
-            outNotations.addChoice(core::NotationsChoice::arpeggiate(arpeggiate));
+            outNotations.addChoice(core::NotationsChoice::arpeggiate(std::move(arpeggiate)));
         }
         else if (isMarkOtherNotation(mark.markType))
         {
@@ -592,7 +592,7 @@ core::Notations NotationsWriter::getNotations() const
             }
             setId(payload.id, other, myScoreWriter.getDiagnostics(), cursorLocation(myCursor));
 
-            outNotations.addChoice(core::NotationsChoice::otherNotation(other));
+            outNotations.addChoice(core::NotationsChoice::otherNotation(std::move(other)));
         }
         else if (isMarkPedal(mark.markType))
         {
@@ -606,17 +606,17 @@ core::Notations NotationsWriter::getNotations() const
 
     if (!articulations.choice().empty())
     {
-        outNotations.addChoice(core::NotationsChoice::articulations(articulations));
+        outNotations.addChoice(core::NotationsChoice::articulations(std::move(articulations)));
     }
 
     if (!ornaments.group().empty())
     {
-        outNotations.addChoice(core::NotationsChoice::ornaments(ornaments));
+        outNotations.addChoice(core::NotationsChoice::ornaments(std::move(ornaments)));
     }
 
     if (!technicals.choice().empty())
     {
-        outNotations.addChoice(core::NotationsChoice::technical(technicals));
+        outNotations.addChoice(core::NotationsChoice::technical(std::move(technicals)));
     }
 
     return outNotations;
@@ -663,7 +663,7 @@ void NotationsWriter::addTies(core::Notations &outNotations) const
         core::Tied tied;
         writeAttributesFromTieLetRing(*myNoteData.tieLetRing, tied, myScoreWriter.getDiagnostics(),
                                       cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::tied(tied));
+        outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
 }
 
@@ -775,14 +775,14 @@ void NotationsWriter::addCurveContinues(api::CurveType inCurveType, core::Notati
             core::Tied tied;
             writeAttributesFromCurveContinue(curve, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                              cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::tied(tied));
+            outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
         }
         else
         {
             core::Slur slur;
             writeAttributesFromCurveContinue(curve, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                              cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::slur(slur));
+            outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
         }
     }
 }
@@ -803,14 +803,14 @@ void NotationsWriter::addCurveStarts(api::CurveType inCurveType, core::Notations
             core::Tied tied;
             writeAttributesFromCurveStart(curve, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                           cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::tied(tied));
+            outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
         }
         else
         {
             core::Slur slur;
             writeAttributesFromCurveStart(curve, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                           cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::slur(slur));
+            outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
         }
 
         const void *sameNoteStop = spannerResolver.sameNoteSpanPartner(&curve);
@@ -835,14 +835,14 @@ void NotationsWriter::addCurveStop(const api::CurveStop &inCurveStop, core::Nota
         core::Tied tied;
         writeAttributesFromCurveStop(inCurveStop, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                      cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::tied(tied));
+        outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
     else
     {
         core::Slur slur;
         writeAttributesFromCurveStop(inCurveStop, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                      cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::slur(slur));
+        outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
     }
 }
 
@@ -874,14 +874,14 @@ void NotationsWriter::addGlissandoAndSlide(core::Notations &outNotations) const
             core::Slide slide;
             writeAttributesFromGlissandoStart(glissandoStart, slide, resolvedNumber, myScoreWriter.getDiagnostics(),
                                               cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::slide(slide));
+            outNotations.addChoice(core::NotationsChoice::slide(std::move(slide)));
         }
         else
         {
             core::Glissando glissando;
             writeAttributesFromGlissandoStart(glissandoStart, glissando, resolvedNumber, myScoreWriter.getDiagnostics(),
                                               cursorLocation(myCursor));
-            outNotations.addChoice(core::NotationsChoice::glissando(glissando));
+            outNotations.addChoice(core::NotationsChoice::glissando(std::move(glissando)));
         }
 
         const void *sameNoteStop = spannerResolver.sameNoteSpanPartner(&glissandoStart);
@@ -908,14 +908,14 @@ void NotationsWriter::addGlissandoStop(const api::GlissandoStop &inGlissandoStop
         core::Slide slide;
         writeAttributesFromGlissandoStop(inGlissandoStop, slide, resolvedNumber, myScoreWriter.getDiagnostics(),
                                          cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::slide(slide));
+        outNotations.addChoice(core::NotationsChoice::slide(std::move(slide)));
     }
     else
     {
         core::Glissando glissando;
         writeAttributesFromGlissandoStop(inGlissandoStop, glissando, resolvedNumber, myScoreWriter.getDiagnostics(),
                                          cursorLocation(myCursor));
-        outNotations.addChoice(core::NotationsChoice::glissando(glissando));
+        outNotations.addChoice(core::NotationsChoice::glissando(std::move(glissando)));
     }
 }
 
@@ -934,7 +934,7 @@ void NotationsWriter::addWavyLineStopsAndContinues(core::Ornaments &outOrnaments
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineStop.number, &wavyLineStop);
         core::OrnamentsGroup group;
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineStop(wavyLineStop, resolvedNumber)));
-        outOrnaments.addGroup(group);
+        outOrnaments.addGroup(std::move(group));
     }
 
     for (const auto &wavyLineContinue : myNoteData.noteAttachmentData.wavyLineContinuations)
@@ -942,7 +942,7 @@ void NotationsWriter::addWavyLineStopsAndContinues(core::Ornaments &outOrnaments
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineContinue.number, &wavyLineContinue);
         core::OrnamentsGroup group;
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineContinue(wavyLineContinue, resolvedNumber)));
-        outOrnaments.addGroup(group);
+        outOrnaments.addGroup(std::move(group));
     }
 }
 
@@ -955,7 +955,7 @@ void NotationsWriter::addWavyLineStarts(core::Ornaments &outOrnaments) const
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineStart.number, &wavyLineStart);
         core::OrnamentsGroup group;
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineStart(wavyLineStart, resolvedNumber)));
-        outOrnaments.addGroup(group);
+        outOrnaments.addGroup(std::move(group));
 
         // A wavy line that starts and stops on this same note gets its stop here, right after
         // the start (#429).
@@ -970,7 +970,7 @@ void NotationsWriter::addWavyLineStarts(core::Ornaments &outOrnaments) const
                     core::OrnamentsGroup stopGroup;
                     stopGroup.setChoice(
                         core::OrnamentsGroupChoice::wavyLine(writeWavyLineStop(wavyLineStop, stopNumber)));
-                    outOrnaments.addGroup(stopGroup);
+                    outOrnaments.addGroup(std::move(stopGroup));
                 }
             }
         }
@@ -1011,10 +1011,10 @@ void NotationsWriter::addHammerOnsAndPullOffs(core::Technical &outTechnical) con
             reportUnspecified();
             continue;
         }
-        const auto element = writeHammerOnPullOffStart(start, spannerResolver.emittedNumber(start.number, &start));
+        auto element = writeHammerOnPullOffStart(start, spannerResolver.emittedNumber(start.number, &start));
         outTechnical.addChoice(start.hammerOnPullOffType == api::HammerOnPullOffType::pullOff
-                                   ? core::TechnicalChoice::pullOff(element)
-                                   : core::TechnicalChoice::hammerOn(element));
+                                   ? core::TechnicalChoice::pullOff(std::move(element))
+                                   : core::TechnicalChoice::hammerOn(std::move(element)));
 
         const void *sameNoteStop = spannerResolver.sameNoteSpanPartner(&start);
         if (sameNoteStop != nullptr)
@@ -1034,10 +1034,10 @@ void NotationsWriter::addHammerOnPullOffStop(const api::HammerOnPullOffStop &inS
                                              core::Technical &outTechnical) const
 {
     const auto resolvedNumber = myScoreWriter.getSpannerResolver().emittedNumber(inStop.number, &inStop);
-    const auto element = writeHammerOnPullOffStop(inStop, resolvedNumber);
+    auto element = writeHammerOnPullOffStop(inStop, resolvedNumber);
     outTechnical.addChoice(inStop.hammerOnPullOffType == api::HammerOnPullOffType::pullOff
-                               ? core::TechnicalChoice::pullOff(element)
-                               : core::TechnicalChoice::hammerOn(element));
+                               ? core::TechnicalChoice::pullOff(std::move(element))
+                               : core::TechnicalChoice::hammerOn(std::move(element)));
 }
 
 core::NotationsChoice NotationsWriter::makeArticulationsNotationsChoice() const
@@ -1069,7 +1069,7 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
     case core::ArticulationsChoice::Kind::accent: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::accent(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::accent(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::strongAccent: {
@@ -1083,67 +1083,67 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
         {
             sa.setType(core::UpDown::down());
         }
-        outArticulations.addChoice(core::ArticulationsChoice::strongAccent(sa));
+        outArticulations.addChoice(core::ArticulationsChoice::strongAccent(std::move(sa)));
         break;
     }
     case core::ArticulationsChoice::Kind::staccato: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::staccato(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::staccato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::tenuto: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::tenuto(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::tenuto(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::detachedLegato: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::detachedLegato(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::detachedLegato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::staccatissimo: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::staccatissimo(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::staccatissimo(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::spiccato: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::spiccato(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::spiccato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::scoop: {
         core::EmptyLine el;
         setAttributesFromPositionData(mark.positionData, el);
-        outArticulations.addChoice(core::ArticulationsChoice::scoop(el));
+        outArticulations.addChoice(core::ArticulationsChoice::scoop(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::plop: {
         core::EmptyLine el;
         setAttributesFromPositionData(mark.positionData, el);
-        outArticulations.addChoice(core::ArticulationsChoice::plop(el));
+        outArticulations.addChoice(core::ArticulationsChoice::plop(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::doit: {
         core::EmptyLine el;
         setAttributesFromPositionData(mark.positionData, el);
-        outArticulations.addChoice(core::ArticulationsChoice::doit(el));
+        outArticulations.addChoice(core::ArticulationsChoice::doit(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::falloff: {
         core::EmptyLine el;
         setAttributesFromPositionData(mark.positionData, el);
-        outArticulations.addChoice(core::ArticulationsChoice::falloff(el));
+        outArticulations.addChoice(core::ArticulationsChoice::falloff(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::breathMark: {
         core::BreathMark bm;
         setAttributesFromPositionData(mark.positionData, bm);
-        outArticulations.addChoice(core::ArticulationsChoice::breathMark(bm));
+        outArticulations.addChoice(core::ArticulationsChoice::breathMark(std::move(bm)));
         break;
     }
     case core::ArticulationsChoice::Kind::caesura: {
@@ -1173,25 +1173,25 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
             caesuraValue = core::CaesuraValue::single();
         }
         c.setValue(caesuraValue);
-        outArticulations.addChoice(core::ArticulationsChoice::caesura(c));
+        outArticulations.addChoice(core::ArticulationsChoice::caesura(std::move(c)));
         break;
     }
     case core::ArticulationsChoice::Kind::stress: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::stress(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::stress(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::unstress: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::unstress(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::unstress(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::softAccent: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outArticulations.addChoice(core::ArticulationsChoice::softAccent(ep));
+        outArticulations.addChoice(core::ArticulationsChoice::softAccent(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::otherArticulation: {
@@ -1210,7 +1210,7 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
         {
             opt.setSmufl(core::SmuflGlyphName{*mark.choice.otherMark().smufl});
         }
-        outArticulations.addChoice(core::ArticulationsChoice::otherArticulation(opt));
+        outArticulations.addChoice(core::ArticulationsChoice::otherArticulation(std::move(opt)));
         break;
     }
     default:
@@ -1233,69 +1233,69 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
     case core::OrnamentsGroupChoice::Kind::trillMark: {
         core::EmptyTrillSound ets;
         setAttributesFromPositionData(mark.positionData, ets);
-        group.setChoice(core::OrnamentsGroupChoice::trillMark(ets));
+        group.setChoice(core::OrnamentsGroupChoice::trillMark(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::turn: {
         core::HorizontalTurn ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        group.setChoice(core::OrnamentsGroupChoice::turn(ht));
+        group.setChoice(core::OrnamentsGroupChoice::turn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::delayedTurn: {
         core::HorizontalTurn ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        group.setChoice(core::OrnamentsGroupChoice::delayedTurn(ht));
+        group.setChoice(core::OrnamentsGroupChoice::delayedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedTurn: {
         core::HorizontalTurn ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        group.setChoice(core::OrnamentsGroupChoice::invertedTurn(ht));
+        group.setChoice(core::OrnamentsGroupChoice::invertedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::delayedInvertedTurn: {
         core::HorizontalTurn ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        group.setChoice(core::OrnamentsGroupChoice::delayedInvertedTurn(ht));
+        group.setChoice(core::OrnamentsGroupChoice::delayedInvertedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::verticalTurn: {
         core::EmptyTrillSound ets;
         setAttributesFromPositionData(mark.positionData, ets);
-        group.setChoice(core::OrnamentsGroupChoice::verticalTurn(ets));
+        group.setChoice(core::OrnamentsGroupChoice::verticalTurn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedVerticalTurn: {
         core::EmptyTrillSound ets;
         setAttributesFromPositionData(mark.positionData, ets);
-        group.setChoice(core::OrnamentsGroupChoice::invertedVerticalTurn(ets));
+        group.setChoice(core::OrnamentsGroupChoice::invertedVerticalTurn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::shake: {
         core::EmptyTrillSound ets;
         setAttributesFromPositionData(mark.positionData, ets);
-        group.setChoice(core::OrnamentsGroupChoice::shake(ets));
+        group.setChoice(core::OrnamentsGroupChoice::shake(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::mordent: {
         core::Mordent m;
         setAttributesFromPositionData(mark.positionData, m);
         notationsWriterSetMordentSpecificAttributes(mark, m);
-        group.setChoice(core::OrnamentsGroupChoice::mordent(m));
+        group.setChoice(core::OrnamentsGroupChoice::mordent(std::move(m)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedMordent: {
         core::Mordent m;
         setAttributesFromPositionData(mark.positionData, m);
         notationsWriterSetMordentSpecificAttributes(mark, m);
-        group.setChoice(core::OrnamentsGroupChoice::invertedMordent(m));
+        group.setChoice(core::OrnamentsGroupChoice::invertedMordent(std::move(m)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::schleifer: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        group.setChoice(core::OrnamentsGroupChoice::schleifer(ep));
+        group.setChoice(core::OrnamentsGroupChoice::schleifer(std::move(ep)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::tremolo: {
@@ -1325,13 +1325,13 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
             tremolo.setSmufl(core::SmuflGlyphName{*tremoloData.smufl});
         }
 
-        group.setChoice(core::OrnamentsGroupChoice::tremolo(tremolo));
+        group.setChoice(core::OrnamentsGroupChoice::tremolo(std::move(tremolo)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::haydn: {
         core::EmptyTrillSound ets;
         setAttributesFromPositionData(mark.positionData, ets);
-        group.setChoice(core::OrnamentsGroupChoice::haydn(ets));
+        group.setChoice(core::OrnamentsGroupChoice::haydn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::otherOrnament: {
@@ -1346,7 +1346,7 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
         {
             opt.setSmufl(core::SmuflGlyphName{*mark.choice.otherMark().smufl});
         }
-        group.setChoice(core::OrnamentsGroupChoice::otherOrnament(opt));
+        group.setChoice(core::OrnamentsGroupChoice::otherOrnament(std::move(opt)));
         break;
     }
     default:
@@ -1354,7 +1354,7 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
     }
 
     addOrnamentAccidentals(mark, group);
-    outOrnaments.addGroup(group);
+    outOrnaments.addGroup(std::move(group));
 }
 
 // An ornament's accidentals go in its own group, right after it, which is where MusicXML says an
@@ -1397,7 +1397,7 @@ void NotationsWriter::addOrnamentAccidentals(const api::MarkData &mark, core::Or
         core::AccidentalMark accidentalMark;
         accidentalMark.setValue(myConverter.convert(accidental.accidental));
         setAccidentalMarkAttributes(accidental, accidental.positionData, accidental.printData, accidentalMark);
-        outGroup.addAccidentalMark(accidentalMark);
+        outGroup.addAccidentalMark(std::move(accidentalMark));
     }
 }
 
@@ -1431,7 +1431,7 @@ void NotationsWriter::setAccidentalMarkAttributes(const ACCIDENTAL_FIELDS &inFie
         core::SmuflAccidentalGlyphName glyph;
         if (core::SmuflAccidentalGlyphName::tryParse(*inFields.smufl, glyph))
         {
-            outAccidentalMark.setSmufl(glyph);
+            outAccidentalMark.setSmufl(std::move(glyph));
         }
         else
         {
@@ -1457,7 +1457,7 @@ void NotationsWriter::addAccidentalMark(const api::MarkData &mark, core::Notatio
     core::AccidentalMark accidentalMark;
     accidentalMark.setValue(myConverter.convertAccidentalMark(mark.markType));
     setAccidentalMarkAttributes(mark.choice.accidentalMark(), mark.positionData, mark.printData, accidentalMark);
-    outNotations.addChoice(core::NotationsChoice::accidentalMark(accidentalMark));
+    outNotations.addChoice(core::NotationsChoice::accidentalMark(std::move(accidentalMark)));
 }
 
 void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &outTechnical) const
@@ -1474,13 +1474,13 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
     case core::TechnicalChoice::Kind::upBow: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::upBow(ep));
+        outTechnical.addChoice(core::TechnicalChoice::upBow(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::downBow: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::downBow(ep));
+        outTechnical.addChoice(core::TechnicalChoice::downBow(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::harmonic: {
@@ -1515,43 +1515,43 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             break;
         }
 
-        outTechnical.addChoice(core::TechnicalChoice::harmonic(h));
+        outTechnical.addChoice(core::TechnicalChoice::harmonic(std::move(h)));
         break;
     }
     case core::TechnicalChoice::Kind::openString: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::openString(ep));
+        outTechnical.addChoice(core::TechnicalChoice::openString(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::thumbPosition: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::thumbPosition(ep));
+        outTechnical.addChoice(core::TechnicalChoice::thumbPosition(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::doubleTongue: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::doubleTongue(ep));
+        outTechnical.addChoice(core::TechnicalChoice::doubleTongue(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::tripleTongue: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::tripleTongue(ep));
+        outTechnical.addChoice(core::TechnicalChoice::tripleTongue(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::stopped: {
         core::EmptyPlacementSmufl eps;
         setAttributesFromPositionData(mark.positionData, eps);
-        outTechnical.addChoice(core::TechnicalChoice::stopped(eps));
+        outTechnical.addChoice(core::TechnicalChoice::stopped(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::snapPizzicato: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::snapPizzicato(ep));
+        outTechnical.addChoice(core::TechnicalChoice::snapPizzicato(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::fret: {
@@ -1581,7 +1581,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             reportAdjusted(myScoreWriter.getDiagnostics(), cursorLocation(myCursor), "fret", fretValue,
                            f.value().value());
         }
-        outTechnical.addChoice(core::TechnicalChoice::fret(f));
+        outTechnical.addChoice(core::TechnicalChoice::fret(std::move(f)));
         break;
     }
     case core::TechnicalChoice::Kind::string: {
@@ -1595,7 +1595,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
                 "string \"" + mark.name + "\" is not a string number; using " + std::to_string(stringNumber.value()));
         }
         s.setValue(stringNumber);
-        outTechnical.addChoice(core::TechnicalChoice::string(s));
+        outTechnical.addChoice(core::TechnicalChoice::string(std::move(s)));
         break;
     }
     case core::TechnicalChoice::Kind::fingering: {
@@ -1610,32 +1610,32 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         {
             fingering.setAlternate(myConverter.convert(mark.fingeringAlternate));
         }
-        outTechnical.addChoice(core::TechnicalChoice::fingering(fingering));
+        outTechnical.addChoice(core::TechnicalChoice::fingering(std::move(fingering)));
         break;
     }
     case core::TechnicalChoice::Kind::pluck: {
         core::PlacementText pt;
         setAttributesFromPositionData(mark.positionData, pt);
         pt.setValue(mark.name);
-        outTechnical.addChoice(core::TechnicalChoice::pluck(pt));
+        outTechnical.addChoice(core::TechnicalChoice::pluck(std::move(pt)));
         break;
     }
     case core::TechnicalChoice::Kind::heel: {
         core::HeelToe ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        outTechnical.addChoice(core::TechnicalChoice::heel(ht));
+        outTechnical.addChoice(core::TechnicalChoice::heel(std::move(ht)));
         break;
     }
     case core::TechnicalChoice::Kind::toe: {
         core::HeelToe ht;
         setAttributesFromPositionData(mark.positionData, ht);
-        outTechnical.addChoice(core::TechnicalChoice::toe(ht));
+        outTechnical.addChoice(core::TechnicalChoice::toe(std::move(ht)));
         break;
     }
     case core::TechnicalChoice::Kind::fingernails: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::fingernails(ep));
+        outTechnical.addChoice(core::TechnicalChoice::fingernails(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::hole: {
@@ -1648,8 +1648,8 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         else if (mark.name == "windHalfClosedHole3")
             closedValue = core::HoleClosedValue::half();
         holeClosed.setValue(closedValue);
-        hole.setHoleClosed(holeClosed);
-        outTechnical.addChoice(core::TechnicalChoice::hole(hole));
+        hole.setHoleClosed(std::move(holeClosed));
+        outTechnical.addChoice(core::TechnicalChoice::hole(std::move(hole)));
         break;
     }
     case core::TechnicalChoice::Kind::arrow: {
@@ -1683,13 +1683,13 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             acg.setArrowDirection(direction);
             acg.setArrowStyle(notationsWriterArrowStyle(arrowData.style));
             acg.setArrowhead(arrowData.arrowhead);
-            arrow.setChoice(core::ArrowChoice::group(acg));
+            arrow.setChoice(core::ArrowChoice::group(std::move(acg)));
         }
         if (arrowData.smufl.has_value())
         {
             arrow.setSmufl(core::SmuflGlyphName{*arrowData.smufl});
         }
-        outTechnical.addChoice(core::TechnicalChoice::arrow(arrow));
+        outTechnical.addChoice(core::TechnicalChoice::arrow(std::move(arrow)));
         break;
     }
     case core::TechnicalChoice::Kind::bend: {
@@ -1709,20 +1709,20 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             {
                 release.setOffset(core::Divisions{core::Decimal{static_cast<double>(*bendData.releaseOffset)}});
             }
-            bend.setChoice(core::BendChoice::release(release));
+            bend.setChoice(core::BendChoice::release(std::move(release)));
         }
         if (bendData.withBar.has_value())
         {
             core::PlacementText withBar;
             withBar.setValue(*bendData.withBar);
-            bend.setWithBar(withBar);
+            bend.setWithBar(std::move(withBar));
         }
         if (bendData.shape != api::BendShape::unspecified)
         {
             bend.setShape(bendData.shape == api::BendShape::curved ? core::BendShape::curved()
                                                                    : core::BendShape::angled());
         }
-        outTechnical.addChoice(core::TechnicalChoice::bend(bend));
+        outTechnical.addChoice(core::TechnicalChoice::bend(std::move(bend)));
         break;
     }
     case core::TechnicalChoice::Kind::handbell: {
@@ -1750,48 +1750,48 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             value = HB::swing();
         core::Handbell handbell;
         handbell.setValue(value);
-        outTechnical.addChoice(core::TechnicalChoice::handbell(handbell));
+        outTechnical.addChoice(core::TechnicalChoice::handbell(std::move(handbell)));
         break;
     }
     case core::TechnicalChoice::Kind::brassBend: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::brassBend(ep));
+        outTechnical.addChoice(core::TechnicalChoice::brassBend(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::flip: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::flip(ep));
+        outTechnical.addChoice(core::TechnicalChoice::flip(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::smear: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::smear(ep));
+        outTechnical.addChoice(core::TechnicalChoice::smear(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::open: {
         core::EmptyPlacementSmufl eps;
         setAttributesFromPositionData(mark.positionData, eps);
-        outTechnical.addChoice(core::TechnicalChoice::open(eps));
+        outTechnical.addChoice(core::TechnicalChoice::open(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::halfMuted: {
         core::EmptyPlacementSmufl eps;
         setAttributesFromPositionData(mark.positionData, eps);
-        outTechnical.addChoice(core::TechnicalChoice::halfMuted(eps));
+        outTechnical.addChoice(core::TechnicalChoice::halfMuted(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::harmonMute: {
         core::HarmonMute hm;
-        outTechnical.addChoice(core::TechnicalChoice::harmonMute(hm));
+        outTechnical.addChoice(core::TechnicalChoice::harmonMute(std::move(hm)));
         break;
     }
     case core::TechnicalChoice::Kind::golpe: {
         core::EmptyPlacement ep;
         setAttributesFromPositionData(mark.positionData, ep);
-        outTechnical.addChoice(core::TechnicalChoice::golpe(ep));
+        outTechnical.addChoice(core::TechnicalChoice::golpe(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::otherTechnical: {
@@ -1806,7 +1806,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         {
             opt.setSmufl(core::SmuflGlyphName{*mark.choice.otherMark().smufl});
         }
-        outTechnical.addChoice(core::TechnicalChoice::otherTechnical(opt));
+        outTechnical.addChoice(core::TechnicalChoice::otherTechnical(std::move(opt)));
         break;
     }
     default:

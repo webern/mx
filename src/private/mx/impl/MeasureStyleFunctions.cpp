@@ -582,12 +582,12 @@ std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *pr
 
     if (!isMultiStaff || (isEveryStaffPresent && doStavesAgree))
     {
-        for (const auto &change : staffChanges.front())
+        for (auto &change : staffChanges.front())
         {
             MeasureStyleWrite write;
             write.tickTimePosition = change.tickTimePosition;
             write.staffIndex = 0;
-            write.style = change.style;
+            write.style = std::move(change.style);
             writes.push_back(std::move(write));
         }
         return writes;
@@ -595,12 +595,12 @@ std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *pr
 
     for (size_t staffIndex = 0; staffIndex < staffChanges.size(); ++staffIndex)
     {
-        for (const auto &change : staffChanges[staffIndex])
+        for (auto &change : staffChanges[staffIndex])
         {
             MeasureStyleWrite write;
             write.tickTimePosition = change.tickTimePosition;
             write.staffIndex = static_cast<int>(staffIndex);
-            write.style = change.style;
+            write.style = std::move(change.style);
             write.style.setNumber(core::StaffNumber{static_cast<int>(staffIndex) + 1});
             writes.push_back(std::move(write));
         }

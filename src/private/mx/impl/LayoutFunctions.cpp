@@ -76,10 +76,10 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
         core::LeftRightMarginsGroup lrm;
         lrm.setLeftMargin(toTenths(inPageMargins.odd->left, diagnostics, location, "left-margin"));
         lrm.setRightMargin(toTenths(inPageMargins.odd->right, diagnostics, location, "right-margin"));
-        allMargins.setLeftRightMargins(lrm);
+        allMargins.setLeftRightMargins(std::move(lrm));
         allMargins.setTopMargin(toTenths(inPageMargins.odd->top, diagnostics, location, "top-margin"));
         allMargins.setBottomMargin(toTenths(inPageMargins.odd->bottom, diagnostics, location, "bottom-margin"));
-        m.setAllMargins(allMargins);
+        m.setAllMargins(std::move(allMargins));
         out.push_back(std::move(m));
     }
 
@@ -91,10 +91,10 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
         core::LeftRightMarginsGroup lrm;
         lrm.setLeftMargin(toTenths(inPageMargins.even->left, diagnostics, location, "left-margin"));
         lrm.setRightMargin(toTenths(inPageMargins.even->right, diagnostics, location, "right-margin"));
-        allMargins.setLeftRightMargins(lrm);
+        allMargins.setLeftRightMargins(std::move(lrm));
         allMargins.setTopMargin(toTenths(inPageMargins.even->top, diagnostics, location, "top-margin"));
         allMargins.setBottomMargin(toTenths(inPageMargins.even->bottom, diagnostics, location, "bottom-margin"));
-        m.setAllMargins(allMargins);
+        m.setAllMargins(std::move(allMargins));
         out.push_back(std::move(m));
     }
 
@@ -111,7 +111,7 @@ core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout, const
         core::PageLayoutGroup group;
         group.setPageHeight(toTenths(inPageLayout.size->height, diagnostics, location, "page-height"));
         group.setPageWidth(toTenths(inPageLayout.size->width, diagnostics, location, "page-width"));
-        outPageLayout.setGroup(group);
+        outPageLayout.setGroup(std::move(group));
     }
 
     auto marginsVec = createPageMargins(inPageLayout.margins, diagnostics, location);
@@ -147,14 +147,14 @@ void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
     {
         core::EmptyFont musicFont{};
         setAttributesFromFontData(*inDefaults.musicFont, musicFont);
-        defaults.setMusicFont(musicFont);
+        defaults.setMusicFont(std::move(musicFont));
     }
 
     if (inDefaults.wordFont.has_value())
     {
         core::EmptyFont wordFont{};
         setAttributesFromFontData(*inDefaults.wordFont, wordFont);
-        defaults.setWordFont(wordFont);
+        defaults.setWordFont(std::move(wordFont));
     }
 
     if (!inDefaults.lyricFonts.empty())
@@ -177,7 +177,7 @@ void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         defaults.setLyricFont(std::move(lyricFonts));
     }
 
-    outScoreHeaderGroup.setDefaults(defaults);
+    outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -206,8 +206,8 @@ void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &out
     t.setValue(core::Decimal{inDefaults.scalingTenths > 0 ? inDefaults.scalingTenths : 0.0});
     scaling.setTenths(t);
 
-    defaults.setScaling(scaling);
-    outScoreHeaderGroup.setDefaults(defaults);
+    defaults.setScaling(std::move(scaling));
+    outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -221,8 +221,8 @@ void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGro
     auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
     auto layout = defaults.layout();
     layout.setPageLayout(createPageLayout(inPageLayout, diagnostics, api::Location{}));
-    defaults.setLayout(layout);
-    outScoreHeaderGroup.setDefaults(defaults);
+    defaults.setLayout(std::move(layout));
+    outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -254,16 +254,16 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         core::LeftRightMarginsGroup lrm;
         lrm.setLeftMargin(toTenths(margins.left, diagnostics, api::Location{}, "left-margin"));
         lrm.setRightMargin(toTenths(margins.right, diagnostics, api::Location{}, "right-margin"));
-        sm.setLeftRightMargins(lrm);
-        systemLayout.setSystemMargins(sm);
+        sm.setLeftRightMargins(std::move(lrm));
+        systemLayout.setSystemMargins(std::move(sm));
         needsDefaults = true;
     }
 
     if (needsDefaults)
     {
-        layout.setSystemLayout(systemLayout);
-        defaults.setLayout(layout);
-        outScoreHeaderGroup.setDefaults(defaults);
+        layout.setSystemLayout(std::move(systemLayout));
+        defaults.setLayout(std::move(layout));
+        outScoreHeaderGroup.setDefaults(std::move(defaults));
     }
 }
 
@@ -293,11 +293,11 @@ void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup 
         core::StaffLayout staffLayout;
         staffLayout.setNumber(core::StaffNumber{staffIndex + 1});
         staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, api::Location{}, "staff-distance"));
-        layout.addStaffLayout(staffLayout);
+        layout.addStaffLayout(std::move(staffLayout));
     }
 
-    defaults.setLayout(layout);
-    outScoreHeaderGroup.setDefaults(defaults);
+    defaults.setLayout(std::move(layout));
+    outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
@@ -318,7 +318,7 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
             core::LineWidth lw;
             lw.setType(core::LineWidthType{appearanceData.appearanceSubType});
             lw.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "line-width"));
-            appearance.addLineWidth(lw);
+            appearance.addLineWidth(std::move(lw));
         }
         else if (appearanceData.appearanceType == api::AppearanceType::NoteSize)
         {
@@ -327,26 +327,26 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
             const core::NonNegativeDecimal noteSize{core::Decimal{appearanceData.value}};
             reportAdjusted(diagnostics, api::Location{}, "note-size", appearanceData.value, noteSize.value().value());
             ns.setValue(noteSize);
-            appearance.addNoteSize(ns);
+            appearance.addNoteSize(std::move(ns));
         }
         else if (appearanceData.appearanceType == api::AppearanceType::Distance)
         {
             core::Distance di;
             di.setType(core::DistanceType{appearanceData.appearanceSubType});
             di.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "distance"));
-            appearance.addDistance(di);
+            appearance.addDistance(std::move(di));
         }
         else if (appearanceData.appearanceType == api::AppearanceType::OtherAppearance)
         {
             core::OtherAppearance oa;
             oa.setType(appearanceData.appearanceSubType);
             oa.setValue(core::formatDouble(appearanceData.value));
-            appearance.addOtherAppearance(oa);
+            appearance.addOtherAppearance(std::move(oa));
         }
     }
 
-    defaults.setAppearance(appearance);
-    outScoreHeaderGroup.setDefaults(defaults);
+    defaults.setAppearance(std::move(appearance));
+    outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 api::DefaultsData createDefaults(const core::ScoreHeaderGroup &inScoreHeaderGroup,
