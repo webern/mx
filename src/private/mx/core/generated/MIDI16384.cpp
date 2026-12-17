@@ -22,17 +22,17 @@ int clampedMIDI16384(int v)
     return v;
 }
 
-MIDI16384::MIDI16384() : m_value{clampedMIDI16384(int{})}
+MIDI16384::MIDI16384() : m_value{static_cast<Storage>(clampedMIDI16384(int{}))}
 {
 }
 
-MIDI16384::MIDI16384(int value) : m_value{clampedMIDI16384(std::move(value))}
+MIDI16384::MIDI16384(int value) : m_value{static_cast<Storage>(clampedMIDI16384(std::move(value)))}
 {
 }
 
 void MIDI16384::setValue(int value)
 {
-    m_value = clampedMIDI16384(std::move(value));
+    m_value = static_cast<Storage>(clampedMIDI16384(std::move(value)));
 }
 
 std::string MIDI16384::toString() const

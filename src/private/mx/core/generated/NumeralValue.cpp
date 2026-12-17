@@ -22,17 +22,17 @@ int clampedNumeralValue(int v)
     return v;
 }
 
-NumeralValue::NumeralValue() : m_value{clampedNumeralValue(int{})}
+NumeralValue::NumeralValue() : m_value{static_cast<Storage>(clampedNumeralValue(int{}))}
 {
 }
 
-NumeralValue::NumeralValue(int value) : m_value{clampedNumeralValue(std::move(value))}
+NumeralValue::NumeralValue(int value) : m_value{static_cast<Storage>(clampedNumeralValue(std::move(value)))}
 {
 }
 
 void NumeralValue::setValue(int value)
 {
-    m_value = clampedNumeralValue(std::move(value));
+    m_value = static_cast<Storage>(clampedNumeralValue(std::move(value)));
 }
 
 std::string NumeralValue::toString() const

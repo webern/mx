@@ -22,17 +22,17 @@ int clampedOctave(int v)
     return v;
 }
 
-Octave::Octave() : m_value{clampedOctave(int{})}
+Octave::Octave() : m_value{static_cast<Storage>(clampedOctave(int{}))}
 {
 }
 
-Octave::Octave(int value) : m_value{clampedOctave(std::move(value))}
+Octave::Octave(int value) : m_value{static_cast<Storage>(clampedOctave(std::move(value)))}
 {
 }
 
 void Octave::setValue(int value)
 {
-    m_value = clampedOctave(std::move(value));
+    m_value = static_cast<Storage>(clampedOctave(std::move(value)));
 }
 
 std::string Octave::toString() const

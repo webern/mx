@@ -59,6 +59,7 @@ _DISCRIMINANTS: dict[str, tuple[str, ...]] = {
     "node": ("element", "sequence", "choice", "group"),
     "variant_scope": ("bare", "composed"),
     "family": ("decimal", "integer"),
+    "storage_width": ("one-byte", "two-bytes", "unnarrowed"),
 }
 
 

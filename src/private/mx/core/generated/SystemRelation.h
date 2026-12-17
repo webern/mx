@@ -4,6 +4,7 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cstdint>
 #include <string_view>
 
 namespace mx::core
@@ -21,7 +22,7 @@ namespace mx::core
 class SystemRelation final
 {
   public:
-    enum class Tag
+    enum class Tag : std::uint8_t
     {
         onlyTop,
         alsoTop,

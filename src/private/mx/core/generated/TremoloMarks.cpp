@@ -22,17 +22,17 @@ int clampedTremoloMarks(int v)
     return v;
 }
 
-TremoloMarks::TremoloMarks() : m_value{clampedTremoloMarks(int{})}
+TremoloMarks::TremoloMarks() : m_value{static_cast<Storage>(clampedTremoloMarks(int{}))}
 {
 }
 
-TremoloMarks::TremoloMarks(int value) : m_value{clampedTremoloMarks(std::move(value))}
+TremoloMarks::TremoloMarks(int value) : m_value{static_cast<Storage>(clampedTremoloMarks(std::move(value)))}
 {
 }
 
 void TremoloMarks::setValue(int value)
 {
-    m_value = clampedTremoloMarks(std::move(value));
+    m_value = static_cast<Storage>(clampedTremoloMarks(std::move(value)));
 }
 
 std::string TremoloMarks::toString() const

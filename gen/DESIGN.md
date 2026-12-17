@@ -338,6 +338,14 @@ the implied clamp). The IR does not change: a target that does not opt in sees n
 lower bounds (`positive_integer` >= 1, `non_negative_integer` >= 0), tightest bound winning.
 Both backends had hand-mirrored copies of this logic before it was centralized here.
 
+#### Storage width
+
+`storage_width` on `NumberPlate` and `EnumPlate` says how small a type can be stored: `one-byte`,
+`two-bytes` or `unnarrowed`. An integer type narrows when its clamp has a lower bound of at least 0
+and an upper bound that fits in an unsigned integer of that size. An enum narrows by its number of
+variants. The templates pick the language's type for each width, and a target may ignore the field.
+The C++ target uses it and keeps `int` in the interface of the class.
+
 ### JSON Schema as generality proof
 
 The JSON Schema target (`gen/schema/`) reads only the neutral core of each plate:

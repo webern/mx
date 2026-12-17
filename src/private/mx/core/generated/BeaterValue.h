@@ -4,6 +4,7 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cstdint>
 #include <string_view>
 
 namespace mx::core
@@ -17,7 +18,7 @@ namespace mx::core
 class BeaterValue final
 {
   public:
-    enum class Tag
+    enum class Tag : std::uint8_t
     {
         bow,
         chimeHammer,

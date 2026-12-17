@@ -8,6 +8,9 @@
 {{/is_decimal}}
 #include "mx/core/Lexical.h"
 
+{{^is_unnarrowed}}
+#include <cstdint>
+{{/is_unnarrowed}}
 #include <string>
 #include <string_view>
 
@@ -57,7 +60,17 @@ public:
     bool operator==(const {{ident}} &other) const noexcept = default;
 
 private:
+{{#is_unnarrowed}}
     {{target_type}} m_value{};
+{{/is_unnarrowed}}
+{{^is_unnarrowed}}
+    // The schema's range fits in this type, which is smaller than the int that
+    // callers see. An int must be clamped before it is converted to Storage,
+    // because the conversion drops the bits that do not fit.
+    using Storage = {{#is_one_byte}}std::uint8_t{{/is_one_byte}}{{#is_two_bytes}}std::uint16_t{{/is_two_bytes}};
+
+    Storage m_value{};
+{{/is_unnarrowed}}
 };
 
 {{#is_decimal}}

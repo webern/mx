@@ -4,6 +4,7 @@
 
 #include "mx/core/Lexical.h"
 
+#include <cstdint>
 #include <string_view>
 
 namespace mx::core
@@ -16,7 +17,7 @@ namespace mx::core
 class SoundID final
 {
   public:
-    enum class Tag
+    enum class Tag : std::uint16_t
     {
         brassAlphorn,
         brassAltoHorn,

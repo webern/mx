@@ -139,6 +139,10 @@ class ClampStep:
 
 @dataclass
 class EnumPlate:
+    """An enum type. `storage_width` is the fewest bytes that can number every
+    variant from 0: "one-byte", "two-bytes", or "unnarrowed" when two bytes
+    are not enough. A target may ignore it."""
+
     name: Name
     ident: str
     base: str  # IR primitive the tokens are drawn from
@@ -148,10 +152,16 @@ class EnumPlate:
     deps: list[PlateRef] = field(default_factory=list)  # non-primitive types referenced
     kind: str = "enum"
     strategy: str = "enum-class"
+    storage_width: str = "unnarrowed"
 
 
 @dataclass
 class NumberPlate:
+    """A number type. `storage_width` is the fewest bytes that can hold every
+    value the clamp lets through, as an unsigned integer: "one-byte",
+    "two-bytes", or "unnarrowed" when the range is open, negative, too large,
+    or not made of integers. A target may ignore it."""
+
     name: Name
     ident: str
     base: str  # IR primitive: decimal/integer/positive_integer/non_negative_integer
@@ -164,6 +174,7 @@ class NumberPlate:
     deps: list[PlateRef] = field(default_factory=list)
     kind: str = "number"
     strategy: str = "numeric-wrapper"
+    storage_width: str = "unnarrowed"
 
 
 @dataclass

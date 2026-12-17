@@ -260,6 +260,28 @@ def clamp_steps(base: str, bounds: NumberBounds) -> list[ClampStep]:
     return steps
 
 
+def _width_up_to(largest: int) -> str:
+    """The storage width for the whole numbers from 0 to `largest`."""
+    if largest < 2**8:
+        return "one-byte"
+    if largest < 2**16:
+        return "two-bytes"
+    return "unnarrowed"
+
+
+def number_storage_width(base: str, clamp: list[ClampStep]) -> str:
+    """The storage width of a number type (see model.NumberPlate). `clamp` is
+    what clamp_steps returned for it: the replacement of the "<" step is the
+    smallest value the type can have, and that of the ">" step the largest."""
+    if _number_family(base) != "integer":
+        return "unnarrowed"
+    lows = [int(s.replacement) for s in clamp if s.op in ("<", "<=")]
+    highs = [int(s.replacement) for s in clamp if s.op in (">", ">=")]
+    if not lows or not highs or lows[0] < 0:
+        return "unnarrowed"
+    return _width_up_to(highs[0])
+
+
 class PlatesError(Exception):
     """One or more projection failures, collected so a run reports every
     problem at once rather than the first."""
@@ -583,21 +605,24 @@ class _Builder:
                 variants=[self._variant(v.name, value) for value in v.values],
                 doc=v.doc,
                 doc_lines=self._doc_lines(v.doc),
+                storage_width=_width_up_to(len(v.values) - 1),
             )
         if isinstance(v, ir.NumberType):
             bounds = NumberBounds(
                 v.min_inclusive, v.max_inclusive, v.min_exclusive, v.max_exclusive
             )
+            clamp = clamp_steps(v.base, bounds)
             return NumberPlate(
                 name=name,
                 ident=ident,
                 base=v.base,
                 bounds=bounds,
                 family=_number_family(v.base),
-                clamp=clamp_steps(v.base, bounds),
+                clamp=clamp,
                 target_type=self.type_map.get(v.base, v.base),
                 doc=v.doc,
                 doc_lines=self._doc_lines(v.doc),
+                storage_width=number_storage_width(v.base, clamp),
             )
         if isinstance(v, ir.StringType):
             facets = prefix_facets(list(v.patterns))
