@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reports the failing inputs that the fuzzer of mx's XML reader found (src/private/mxfuzz).
+"""Reports the failing inputs that the fuzzer of mx's XML reader found (src/private/mxtest/fuzz).
 
     fuzz_report.py collect <found> <failures> -- <fuzzer> [<option>...]
     fuzz_report.py report <failures> --commit <sha> --job-url <url> --download-url <url> [--post]

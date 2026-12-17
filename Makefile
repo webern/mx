@@ -103,7 +103,7 @@ BENCH_COMMIT_ARG    = $(if $(BENCH_COMMIT),--commit '$(BENCH_COMMIT)')
 BENCH_BASE_COMMIT_ARG = $(if $(BENCH_BASE_COMMIT),--commit '$(BENCH_BASE_COMMIT)')
 BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
 
-# The fuzzer of mx's own XML reader (src/private/mxfuzz). FUZZ_SECONDS is how
+# The fuzzer of mx's own XML reader (src/private/mxtest/fuzz). FUZZ_SECONDS is how
 # long `make fuzz` looks for failures. FUZZ_CXX is a Clang that has libFuzzer.
 # FILE is the document that `make fuzz-replay` reads.
 FUZZ_DIR     := $(BUILD_ROOT)/fuzz
@@ -111,7 +111,7 @@ FUZZ_SECONDS ?= 60
 FUZZ_CXX     ?= clang++
 FUZZ_FLAGS   := -std=c++20 -g -O1 -fno-omit-frame-pointer \
 	-fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/private
-FUZZ_SOURCES := src/private/mxfuzz/mxfuzz.cpp src/private/mxpugi/mxpugi.cpp \
+FUZZ_SOURCES := src/private/mxtest/fuzz/mxfuzz.cpp src/private/mxpugi/mxpugi.cpp \
 	src/private/mx/xml/text/TextInput.cpp src/private/mx/xml/text/TextReader.cpp
 # How a document is run. The longest one is 4 KB: every construct of XML fits
 # in that, short documents run faster, and a failing one fits in an issue. One
@@ -310,7 +310,7 @@ fuzz:
 	find data \( -name '*.xml' -o -name '*.musicxml' \) ! -name '*.features.xml' \
 		-size -$(shell expr $(FUZZ_MAX_BYTES) / 512 + 1) | tar -cf - -T - | tar -xf - -C $(FUZZ_DIR)/seeds
 	$(FUZZ_RUN) -fork=$(JOBS) -ignore_crashes=1 -max_total_time=$(FUZZ_SECONDS) \
-		-dict=src/private/mxfuzz/xml.dict -artifact_prefix=$(FUZZ_DIR)/found/ \
+		-dict=src/private/mxtest/fuzz/xml.dict -artifact_prefix=$(FUZZ_DIR)/found/ \
 		$(FUZZ_DIR)/working $(FUZZ_DIR)/seeds; \
 	status=$$?; \
 	python3 -I scripts/fuzz_report.py collect $(FUZZ_DIR)/found $(FUZZ_DIR)/failures -- $(FUZZ_RUN) && exit $$status

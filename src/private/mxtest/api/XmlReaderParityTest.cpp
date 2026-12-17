@@ -10,7 +10,7 @@
 // ASCII in it, such as <?xml version='1.0' encoding='latin1'?><a, its load_file and load(stream) can report
 // another error or another offset. TextReader does not care where the bytes come from.
 //
-// XmlReaderParity.h has the comparison, which the fuzzer in src/private/mxfuzz uses too.
+// XmlReaderParity.h has the comparison, which the fuzzer in src/private/mxtest/fuzz uses too.
 //
 // They name the reader, so they check the same thing whichever XML backend the build selected.
 // XmlReaderCases.h and ReadFixtures.cpp have the expected result of many documents written out.

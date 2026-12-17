@@ -3,7 +3,7 @@
 // Distributed under the MIT License
 
 // Compares mx's own XML reader with pugixml on one document. XmlReaderParityTest.cpp does it with the
-// documents that it has, and the fuzzer (src/private/mxfuzz) with the ones that it makes up. This does not
+// documents that it has, and the fuzzer (src/private/mxtest/fuzz) with the ones that it makes up. This does not
 // use the test framework, because the fuzzer does not have it.
 
 #pragma once

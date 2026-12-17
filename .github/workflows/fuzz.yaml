@@ -1,6 +1,6 @@
 name: Fuzz the XML reader
 
-# Looks for a document that mx's own XML reader gets wrong (src/private/mxfuzz),
+# Looks for a document that mx's own XML reader gets wrong (src/private/mxtest/fuzz),
 # and reports it as an issue. docs/ai/design/xml-backend.md says how to read and
 # replay a failure. Runs by itself every third night and from the "Run workflow"
 # button, not on pull requests.

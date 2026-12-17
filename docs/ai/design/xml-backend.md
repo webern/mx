@@ -203,7 +203,7 @@ it.
 | `XmlWriterParityTest.cpp` | that `TextWriter`, `TreeWriter` and `mxpugi` write the same bytes |
 | `XmlReadTest.cpp` | reading raw bytes through `mx::api`: encodings, unusual text and broken XML |
 | the core round trip (corert) | every file of the corpus, and a few from their bytes on disk |
-| the fuzzer (`src/private/mxfuzz/`) | the same as `XmlReaderParityTest.cpp`, on documents that it makes up |
+| the fuzzer (`src/private/mxtest/fuzz/`) | the same as `XmlReaderParityTest.cpp`, on documents that it makes up |
 
 The two parity tests show any difference that a new pugixml brings.
 
