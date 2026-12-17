@@ -20,61 +20,60 @@ core::DynamicsChoice dynamicsWriterMakeChoice(core::DynamicsChoice::Kind kind, c
                                               const std::optional<std::string> &smufl)
 {
     using K = core::DynamicsChoice::Kind;
-    core::Empty empty{};
     switch (kind)
     {
     case K::p:
-        return core::DynamicsChoice::p(empty);
+        return core::DynamicsChoice::p(core::Empty{});
     case K::pp:
-        return core::DynamicsChoice::pp(empty);
+        return core::DynamicsChoice::pp(core::Empty{});
     case K::ppp:
-        return core::DynamicsChoice::ppp(empty);
+        return core::DynamicsChoice::ppp(core::Empty{});
     case K::pppp:
-        return core::DynamicsChoice::pppp(empty);
+        return core::DynamicsChoice::pppp(core::Empty{});
     case K::ppppp:
-        return core::DynamicsChoice::ppppp(empty);
+        return core::DynamicsChoice::ppppp(core::Empty{});
     case K::pppppp:
-        return core::DynamicsChoice::pppppp(empty);
+        return core::DynamicsChoice::pppppp(core::Empty{});
     case K::f:
-        return core::DynamicsChoice::f(empty);
+        return core::DynamicsChoice::f(core::Empty{});
     case K::ff:
-        return core::DynamicsChoice::ff(empty);
+        return core::DynamicsChoice::ff(core::Empty{});
     case K::fff:
-        return core::DynamicsChoice::fff(empty);
+        return core::DynamicsChoice::fff(core::Empty{});
     case K::ffff:
-        return core::DynamicsChoice::ffff(empty);
+        return core::DynamicsChoice::ffff(core::Empty{});
     case K::fffff:
-        return core::DynamicsChoice::fffff(empty);
+        return core::DynamicsChoice::fffff(core::Empty{});
     case K::ffffff:
-        return core::DynamicsChoice::ffffff(empty);
+        return core::DynamicsChoice::ffffff(core::Empty{});
     case K::mp:
-        return core::DynamicsChoice::mp(empty);
+        return core::DynamicsChoice::mp(core::Empty{});
     case K::mf:
-        return core::DynamicsChoice::mf(empty);
+        return core::DynamicsChoice::mf(core::Empty{});
     case K::sf:
-        return core::DynamicsChoice::sf(empty);
+        return core::DynamicsChoice::sf(core::Empty{});
     case K::sfp:
-        return core::DynamicsChoice::sfp(empty);
+        return core::DynamicsChoice::sfp(core::Empty{});
     case K::sfpp:
-        return core::DynamicsChoice::sfpp(empty);
+        return core::DynamicsChoice::sfpp(core::Empty{});
     case K::fp:
-        return core::DynamicsChoice::fp(empty);
+        return core::DynamicsChoice::fp(core::Empty{});
     case K::rf:
-        return core::DynamicsChoice::rf(empty);
+        return core::DynamicsChoice::rf(core::Empty{});
     case K::rfz:
-        return core::DynamicsChoice::rfz(empty);
+        return core::DynamicsChoice::rfz(core::Empty{});
     case K::sfz:
-        return core::DynamicsChoice::sfz(empty);
+        return core::DynamicsChoice::sfz(core::Empty{});
     case K::sffz:
-        return core::DynamicsChoice::sffz(empty);
+        return core::DynamicsChoice::sffz(core::Empty{});
     case K::fz:
-        return core::DynamicsChoice::fz(empty);
+        return core::DynamicsChoice::fz(core::Empty{});
     case K::n:
-        return core::DynamicsChoice::n(empty);
+        return core::DynamicsChoice::n(core::Empty{});
     case K::pf:
-        return core::DynamicsChoice::pf(empty);
+        return core::DynamicsChoice::pf(core::Empty{});
     case K::sfzp:
-        return core::DynamicsChoice::sfzp(empty);
+        return core::DynamicsChoice::sfzp(core::Empty{});
     case K::otherDynamics: {
         core::OtherText ot;
         ot.setValue(otherName);
@@ -82,10 +81,10 @@ core::DynamicsChoice dynamicsWriterMakeChoice(core::DynamicsChoice::Kind kind, c
         {
             ot.setSmufl(core::SmuflGlyphName{*smufl});
         }
-        return core::DynamicsChoice::otherDynamics(ot);
+        return core::DynamicsChoice::otherDynamics(std::move(ot));
     }
     default:
-        return core::DynamicsChoice::p(empty);
+        return core::DynamicsChoice::p(core::Empty{});
     }
 }
 

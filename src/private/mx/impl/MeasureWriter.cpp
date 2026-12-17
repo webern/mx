@@ -111,7 +111,8 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
     writeUnreachedMiddleBarlines();
     writeBarlines(api::TICK_TIME_INFINITY);
     myPropertiesWriter = nullptr;
-    return myOutMeasure;
+    // Every call starts with a new myOutMeasure, so the finished one can be moved out.
+    return std::move(myOutMeasure);
 }
 
 void MeasureWriter::reportMidMeasureKeyStaff() const
@@ -262,7 +263,7 @@ void MeasureWriter::writeMeasureGlobals()
     {
         if (write.tickTimePosition <= 0)
         {
-            myPropertiesWriter->writeMeasureStyle(write.style);
+            myPropertiesWriter->writeMeasureStyle(std::move(write.style));
         }
         else
         {
@@ -402,8 +403,8 @@ void MeasureWriter::writePrintLayout()
             lrm.setLeftMargin(toTenths(inMargins.left, diagnostics, location, "left-margin"));
             lrm.setRightMargin(toTenths(inMargins.right, diagnostics, location, "right-margin"));
             core::SystemMargins sysMargins;
-            sysMargins.setLeftRightMargins(lrm);
-            outSystemLayout.setSystemMargins(sysMargins);
+            sysMargins.setLeftRightMargins(std::move(lrm));
+            outSystemLayout.setSystemMargins(std::move(sysMargins));
         }
         if (inSystemLayout.topSystemDistance)
         {
@@ -415,7 +416,7 @@ void MeasureWriter::writePrintLayout()
             outSystemLayout.setSystemDistance(
                 toTenths(inSystemLayout.systemDistance.value(), diagnostics, location, "system-distance"));
         }
-        outLayoutGroup.setSystemLayout(outSystemLayout);
+        outLayoutGroup.setSystemLayout(std::move(outSystemLayout));
     }
 
     for (const auto &[staffIndex, staffDistance] : layout.staffDistances)
@@ -428,7 +429,7 @@ void MeasureWriter::writePrintLayout()
     outPrint.setLayout(std::move(outLayoutGroup));
 
     // The layout is the first part of the <print> to be written, so the measure does not have one yet.
-    myOutMeasure.addMusicData(core::MusicDataChoice::print(outPrint));
+    myOutMeasure.addMusicData(core::MusicDataChoice::print(std::move(outPrint)));
 }
 
 void MeasureWriter::editPrint(const std::function<void(core::Print &)> &inEdit)
@@ -876,7 +877,7 @@ void MeasureWriter::backup(const int inTicks)
 
     core::Backup b{};
     b.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(safeTickAmount)}});
-    myOutMeasure.addMusicData(core::MusicDataChoice::backup(b));
+    myOutMeasure.addMusicData(core::MusicDataChoice::backup(std::move(b)));
     myCursorState.advanceTickTimePosition(-1 * safeTickAmount);
     ++myBackupCount;
 }
@@ -885,7 +886,7 @@ void MeasureWriter::forward(const int ticks)
 {
     core::Forward f{};
     f.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(ticks)}});
-    myOutMeasure.addMusicData(core::MusicDataChoice::forward(f));
+    myOutMeasure.addMusicData(core::MusicDataChoice::forward(std::move(f)));
     myCursorState.advanceTickTimePosition(ticks);
 }
 
@@ -1073,9 +1074,9 @@ void MeasureWriter::addDirection(const SlottedDirection &inDirection)
     DirectionWriter directionWriter{inDirectionData, myCursorState.getCursor(), myScoreWriter.getSpannerResolver(),
                                     myScoreWriter.getDiagnostics()};
     auto mdcSet = directionWriter.getDirectionLikeThings();
-    for (const auto &mdc : mdcSet)
+    for (auto &mdc : mdcSet)
     {
-        myOutMeasure.addMusicData(mdc);
+        myOutMeasure.addMusicData(std::move(mdc));
     }
 }
 
@@ -1134,7 +1135,7 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
     {
         core::BarStyleColor bsc{};
         bsc.setValue(myConverter.convert(barline.barlineType));
-        barlineElement.setBarStyle(bsc);
+        barlineElement.setBarStyle(std::move(bsc));
     }
 
     if (barline.ending.has_value())
@@ -1191,7 +1192,7 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
             ending.setPrintObject(myConverter.convert(endingData.printObject));
         }
 
-        barlineElement.setEnding(ending);
+        barlineElement.setEnding(std::move(ending));
     }
 
     if (barline.location != api::HorizontalAlignment::unspecified)
@@ -1239,14 +1240,14 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
             repeatElement.setWinged(myConverter.convert(barline.repeatWinged));
         }
 
-        barlineElement.setRepeat(repeatElement);
+        barlineElement.setRepeat(std::move(repeatElement));
     }
 
     impl::setId(barline.id, barlineElement, myScoreWriter.getDiagnostics(), cursorLocation(myCursorState.getCursor()));
     auto barlineEditorial = barlineElement.editorial();
     impl::setEditorial(barline.level, barline.footnote, barlineEditorial);
     barlineElement.setEditorial(std::move(barlineEditorial));
-    myOutMeasure.addMusicData(core::MusicDataChoice::barline(barlineElement));
+    myOutMeasure.addMusicData(core::MusicDataChoice::barline(std::move(barlineElement)));
 }
 
 } // namespace impl

@@ -172,7 +172,7 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
         }
 
         setId(p.id, credit, diagnostics, api::Location{});
-        outHeader.addCredit(credit);
+        outHeader.addCredit(std::move(credit));
     }
 
     for (const auto &img : inScoreData.pageImageItems)
@@ -186,7 +186,7 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
         }
 
         setId(img.id, credit, diagnostics, api::Location{});
-        outHeader.addCredit(credit);
+        outHeader.addCredit(std::move(credit));
     }
 }
 

@@ -205,7 +205,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
             core::Offset coreOffset{};
             coreOffset.setValue(core::Divisions{core::Decimal{static_cast<double>(offset)}});
             coreOffset.setSound(offsetSound);
-            direction.setOffset(coreOffset);
+            direction.setOffset(std::move(coreOffset));
         }
     }
     else if (myDirectionData.tickTimePosition != myCursor.tickTimePosition)
@@ -219,7 +219,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
         core::Offset coreOffset{};
         coreOffset.setValue(core::Divisions{core::Decimal{static_cast<double>(offset)}});
         coreOffset.setSound(offsetSound);
-        direction.setOffset(coreOffset);
+        direction.setOffset(std::move(coreOffset));
     }
 
     // The editorial-voice group: the direction's <footnote>, <level> and <voice>. Only emitted when
@@ -247,7 +247,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
             direction.setSound(std::move(sound));
         }
 
-        output.push_back(core::MusicDataChoice::direction(direction));
+        output.push_back(core::MusicDataChoice::direction(std::move(direction)));
     }
     else if (myDirectionData.isSoundDataSpecified && myDirectionData.soundData.isSpecified())
     {
@@ -261,7 +261,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
             core::Offset coreOffset{};
             coreOffset.setValue(core::Divisions{core::Decimal{static_cast<double>(offset)}});
             coreOffset.setSound(core::YesNo::yes());
-            sound.setOffset(coreOffset);
+            sound.setOffset(std::move(coreOffset));
         }
 
         output.push_back(core::MusicDataChoice::sound(std::move(sound)));
@@ -275,10 +275,10 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
     }
 
     auto harmonyMdcs = createHarmonyElements(offset, offsetSound);
-    addMusicDataChoices(harmonyMdcs, output);
+    addMusicDataChoices(std::move(harmonyMdcs), output);
 
     auto figuredBassMdcs = createFiguredBassElements();
-    addMusicDataChoices(figuredBassMdcs, output);
+    addMusicDataChoices(std::move(figuredBassMdcs), output);
 
     // clear state
     myPlacements.clear();
@@ -297,7 +297,7 @@ void DirectionWriter::emitMark(api::MarkData mark, core::Direction &direction)
         DynamicsWriter dynamicsWriter{mark, myCursor, myDiagnostics};
         core::OneOrMore<core::Dynamics> dynamicsSet{dynamicsWriter.getDynamics()};
         core::DirectionType dt{};
-        dt.setChoice(core::DirectionTypeChoice::dynamics(dynamicsSet));
+        dt.setChoice(core::DirectionTypeChoice::dynamics(std::move(dynamicsSet)));
         addDirectionType(std::move(dt), direction);
     }
 
@@ -338,7 +338,7 @@ void DirectionWriter::emitMark(api::MarkData mark, core::Direction &direction)
         }
         setAttributesFromPositionData(mark.positionData, pedal);
         core::DirectionType dt{};
-        dt.setChoice(core::DirectionTypeChoice::pedal(pedal));
+        dt.setChoice(core::DirectionTypeChoice::pedal(std::move(pedal)));
         addDirectionType(std::move(dt), direction);
     }
 
@@ -402,7 +402,7 @@ void DirectionWriter::emitPedal(const api::PedalLineData &item, const void *inId
     setAttributesFromPositionData(item.positionData, pedal);
     setId(item.id, pedal, myDiagnostics, cursorLocation(myCursor));
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::pedal(pedal));
+    dt.setChoice(core::DirectionTypeChoice::pedal(std::move(pedal)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -428,7 +428,7 @@ void DirectionWriter::emitWedgeStop(const api::WedgeStop &wedgeStop, const void 
     setAttributesFromPositionData(wedgeStop.positionData, wedge);
     setId(wedgeStop.id, wedge, myDiagnostics, cursorLocation(myCursor));
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::wedge(wedge));
+    dt.setChoice(core::DirectionTypeChoice::wedge(std::move(wedge)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -470,7 +470,7 @@ void DirectionWriter::emitWedgeStart(const api::WedgeStart &wedgeStart, const vo
     }
     setId(wedgeStart.id, wedge, myDiagnostics, cursorLocation(myCursor));
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::wedge(wedge));
+    dt.setChoice(core::DirectionTypeChoice::wedge(std::move(wedge)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -493,7 +493,7 @@ void DirectionWriter::emitOttavaStop(const api::OttavaStop &ottavaStop, const vo
     }
 
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::octaveShift(os));
+    dt.setChoice(core::DirectionTypeChoice::octaveShift(std::move(os)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -544,7 +544,7 @@ void DirectionWriter::emitOttavaStart(const api::OttavaStart &ottavaStart, const
     }
 
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::octaveShift(os));
+    dt.setChoice(core::DirectionTypeChoice::octaveShift(std::move(os)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -559,7 +559,7 @@ void DirectionWriter::emitBracketStart(const api::SpannerStart &item, const void
     setAttributesFromPrintData(item.printData, bracket);
     applyBracketLineData(item.lineData, bracket, myConverter);
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::bracket(bracket));
+    dt.setChoice(core::DirectionTypeChoice::bracket(std::move(bracket)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -571,7 +571,7 @@ void DirectionWriter::emitBracketStop(const api::SpannerStop &item, const void *
     bracket.setType(core::StartStopContinue::stop());
     applyBracketLineData(item.lineData, bracket, myConverter);
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::bracket(bracket));
+    dt.setChoice(core::DirectionTypeChoice::bracket(std::move(bracket)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -585,7 +585,7 @@ void DirectionWriter::emitDashesStart(const api::SpannerStart &item, const void 
     setAttributesFromPrintData(item.printData, dashes);
     setAttributesFromLineData(item.lineData, dashes);
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::dashes(dashes));
+    dt.setChoice(core::DirectionTypeChoice::dashes(std::move(dashes)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -596,7 +596,7 @@ void DirectionWriter::emitDashesStop(const api::SpannerStop &item, const void *i
                                  cursorLocation(myCursor));
     dashes.setType(core::StartStopContinue::stop());
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::dashes(dashes));
+    dt.setChoice(core::DirectionTypeChoice::dashes(std::move(dashes)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -635,13 +635,13 @@ static core::MetronomeNote makeMetronomeNote(const Converter &converter, const a
         {
             coreBeam.setNumber(core::BeamLevel{*beam.number});
         }
-        out.addMetronomeBeam(coreBeam);
+        out.addMetronomeBeam(std::move(coreBeam));
     }
     if (note.tie.has_value())
     {
         core::MetronomeTied tied{};
         tied.setType(*note.tie == api::MetronomeTieType::start ? core::StartStop::start() : core::StartStop::stop());
-        out.setMetronomeTied(tied);
+        out.setMetronomeTied(std::move(tied));
     }
     if (note.tuplet.has_value())
     {
@@ -661,7 +661,7 @@ static core::MetronomeNote makeMetronomeNote(const Converter &converter, const a
             {
                 group.addNormalDot(core::Empty{});
             }
-            coreTuplet.setGroup(group);
+            coreTuplet.setGroup(std::move(group));
         }
         coreTuplet.setType(tuplet.type == api::MetronomeTupletType::start ? core::StartStop::start()
                                                                           : core::StartStop::stop());
@@ -683,7 +683,7 @@ static core::MetronomeNote makeMetronomeNote(const Converter &converter, const a
         case api::MetronomeShowNumber::unspecified:
             break;
         }
-        out.setMetronomeTuplet(coreTuplet);
+        out.setMetronomeTuplet(std::move(coreTuplet));
     }
     return out;
 }
@@ -727,8 +727,8 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
         {
             mcg.addBeatUnitTied(makeBeatUnitTied(myConverter, tied));
         }
-        mcg.setChoice(core::MetronomeChoiceGroupChoice::perMinute(pm));
-        metronome.setChoice(core::MetronomeChoice::group(mcg));
+        mcg.setChoice(core::MetronomeChoiceGroupChoice::perMinute(std::move(pm)));
+        metronome.setChoice(core::MetronomeChoice::group(std::move(mcg)));
     }
     else if (kind == api::TempoChoice::Kind::metricModulation)
     {
@@ -752,8 +752,8 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
         {
             mcg.addBeatUnitTied(makeBeatUnitTied(myConverter, tied));
         }
-        mcg.setChoice(core::MetronomeChoiceGroupChoice::group(rightBeatUnitHolder));
-        metronome.setChoice(core::MetronomeChoice::group(mcg));
+        mcg.setChoice(core::MetronomeChoiceGroupChoice::group(std::move(rightBeatUnitHolder)));
+        metronome.setChoice(core::MetronomeChoice::group(std::move(mcg)));
     }
     else
     {
@@ -774,9 +774,9 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
             relationGroup.setMetronomeRelation(noteRelation.relation->symbol);
             relationGroup.setMetronomeNote(
                 makeMetronomeNotes(myConverter, noteRelation.relation->notes, myDiagnostics, cursorLocation(myCursor)));
-            group2.setGroup(relationGroup);
+            group2.setGroup(std::move(relationGroup));
         }
-        metronome.setChoice(core::MetronomeChoice::group2(group2));
+        metronome.setChoice(core::MetronomeChoice::group2(std::move(group2)));
     }
 
     // print-style-align (default-x/y, relative-x/y, font, color, halign, valign) + justify +
@@ -802,7 +802,7 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
     }
 
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::metronome(metronome));
+    dt.setChoice(core::DirectionTypeChoice::metronome(std::move(metronome)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -874,7 +874,7 @@ void DirectionWriter::emitWordsRun(const std::vector<api::WordsChoice> &inRun, c
     }
 
     core::DirectionType dt{};
-    dt.setChoice(core::DirectionTypeChoice::choice(choiceSet));
+    dt.setChoice(core::DirectionTypeChoice::choice(std::move(choiceSet)));
     addDirectionType(std::move(dt), direction);
 }
 
@@ -1463,7 +1463,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         core::Offset coreOffset{};
         coreOffset.setValue(core::Divisions{core::Decimal{static_cast<double>(inOffset)}});
         coreOffset.setSound(inOffsetSound);
-        harmony.setOffset(coreOffset);
+        harmony.setOffset(std::move(coreOffset));
     }
 
     if (myDirectionData.isStaffValueSpecified)
@@ -1548,14 +1548,14 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 numeralRoot.setText(chordIter->numeralRootText);
             }
 
-            numeral.setNumeralRoot(numeralRoot);
+            numeral.setNumeralRoot(std::move(numeralRoot));
 
             if (chordIter->hasNumeralAlter)
             {
                 core::HarmonyAlter numeralAlter{};
                 numeralAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->numeralAlter)}});
                 setAttributesFromFontData(chordIter->componentFonts.numeralAlter, numeralAlter);
-                numeral.setNumeralAlter(numeralAlter);
+                numeral.setNumeralAlter(std::move(numeralAlter));
             }
 
             if (chordIter->hasNumeralKey)
@@ -1587,17 +1587,17 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                     break;
                 }
 
-                numeral.setNumeralKey(numeralKey);
+                numeral.setNumeralKey(std::move(numeralKey));
             }
 
-            grp.setChoice(core::HarmonyChordGroupChoice::numeral(numeral));
+            grp.setChoice(core::HarmonyChordGroupChoice::numeral(std::move(numeral)));
             break;
         }
         case api::HarmonyChordSource::function: {
             core::StyleText function{};
             function.setValue(chordIter->functionText);
             setAttributesFromFontData(chordIter->componentFonts.function, function);
-            grp.setChoice(core::HarmonyChordGroupChoice::function(function));
+            grp.setChoice(core::HarmonyChordGroupChoice::function(std::move(function)));
             break;
         }
         case api::HarmonyChordSource::root:
@@ -1614,17 +1614,17 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             rootStep.setValue(myConverter.convert(step));
             rootStep.setText(chordIter->rootText);
             setAttributesFromFontData(chordIter->componentFonts.root, rootStep);
-            root.setRootStep(rootStep);
+            root.setRootStep(std::move(rootStep));
 
             if (chordIter->rootAlter != 0)
             {
                 core::HarmonyAlter rootAlter{};
                 rootAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->rootAlter)}});
                 setAttributesFromFontData(chordIter->componentFonts.rootAlter, rootAlter);
-                root.setRootAlter(rootAlter);
+                root.setRootAlter(std::move(rootAlter));
             }
 
-            grp.setChoice(core::HarmonyChordGroupChoice::root(root));
+            grp.setChoice(core::HarmonyChordGroupChoice::root(std::move(root)));
             break;
         }
         }
@@ -1636,14 +1636,14 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             bassStep.setValue(myConverter.convert(chordIter->bass));
             bassStep.setText(chordIter->bassText);
             setAttributesFromFontData(chordIter->componentFonts.bass, bassStep);
-            bass.setBassStep(bassStep);
+            bass.setBassStep(std::move(bassStep));
 
             if (chordIter->bassSeparator.has_value())
             {
                 core::StyleText bassSeparator{};
                 bassSeparator.setValue(*chordIter->bassSeparator);
                 setAttributesFromFontData(chordIter->componentFonts.bassSeparator, bassSeparator);
-                bass.setBassSeparator(bassSeparator);
+                bass.setBassSeparator(std::move(bassSeparator));
             }
 
             if (chordIter->bassArrangement != api::BassArrangement::unspecified)
@@ -1656,10 +1656,10 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 core::HarmonyAlter bassAlter{};
                 bassAlter.setValue(core::Semitones{core::Decimal{static_cast<double>(chordIter->bassAlter)}});
                 setAttributesFromFontData(chordIter->componentFonts.bassAlter, bassAlter);
-                bass.setBassAlter(bassAlter);
+                bass.setBassAlter(std::move(bassAlter));
             }
 
-            grp.setBass(bass);
+            grp.setBass(std::move(bass));
         }
 
         if (chordIter->hasInversion)
@@ -1669,7 +1669,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             setAttributesFromFontData(chordIter->componentFonts.inversion, inversion);
             reportAdjusted(myDiagnostics, cursorLocation(myCursor), "harmony inversion", chordIter->inversion,
                            inversion.value().value());
-            grp.setInversion(inversion);
+            grp.setInversion(std::move(inversion));
         }
 
         const auto k = myConverter.convert(chordIter->chordKind);
@@ -1699,7 +1699,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             kind.setParenthesesDegrees(isYes ? core::YesNo::yes() : core::YesNo::no());
         }
 
-        grp.setKind(kind);
+        grp.setKind(std::move(kind));
 
         for (const auto &extension : chordIter->extensions)
         {
@@ -1779,9 +1779,9 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             setAttributesFromFontData(extension.componentFonts.type, degreeType);
             setAttributesFromFontData(extension.componentFonts.value, degreeValue);
             setAttributesFromFontData(extension.componentFonts.alter, degreeAlter);
-            degree.setDegreeType(degreeType);
-            degree.setDegreeValue(degreeValue);
-            degree.setDegreeAlter(degreeAlter);
+            degree.setDegreeType(std::move(degreeType));
+            degree.setDegreeValue(std::move(degreeValue));
+            degree.setDegreeAlter(std::move(degreeAlter));
 
             if (extension.printObject != api::Bool::unspecified)
             {
@@ -1789,7 +1789,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 degree.setPrintObject(isYes ? core::YesNo::yes() : core::YesNo::no());
             }
 
-            grp.addDegree(degree);
+            grp.addDegree(std::move(degree));
         }
 
         // Note: ProcessingInstruction is not available in the new core; miscData is skipped.
@@ -1828,7 +1828,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 {
                     firstFret.setLocation(myConverter.convert(chordIter->frameData.firstFretLocation));
                 }
-                frame.setFirstFret(firstFret);
+                frame.setFirstFret(std::move(firstFret));
             }
 
             for (const auto &noteData : chordIter->frameData.notes)
@@ -1836,19 +1836,19 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                 core::FrameNote frameNote{};
                 core::String strObj{};
                 strObj.setValue(core::StringNumber{noteData.stringNumber});
-                frameNote.setString(strObj);
+                frameNote.setString(std::move(strObj));
 
                 core::Fret fret{};
                 fret.setValue(core::NonNegativeInteger{noteData.fretNumber});
                 reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame note fret", noteData.fretNumber,
                                fret.value().value());
-                frameNote.setFret(fret);
+                frameNote.setFret(std::move(fret));
 
                 if (noteData.isFingeringSpecified)
                 {
                     core::Fingering fingering{};
                     fingering.setValue(std::to_string(noteData.fingering));
-                    frameNote.setFingering(fingering);
+                    frameNote.setFingering(std::move(fingering));
                 }
 
                 if (noteData.barre != api::FrameBarre::none)
@@ -1856,21 +1856,21 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                     core::Barre barre{};
                     barre.setType(noteData.barre == api::FrameBarre::start ? core::StartStop::start()
                                                                            : core::StartStop::stop());
-                    frameNote.setBarre(barre);
+                    frameNote.setBarre(std::move(barre));
                 }
 
-                frame.addFrameNote(frameNote);
+                frame.addFrameNote(std::move(frameNote));
             }
 
-            harmony.setFrame(frame);
+            harmony.setFrame(std::move(frame));
         }
 
-        harmony.addHarmonyChord(grp);
+        harmony.addHarmonyChord(std::move(grp));
     }
 
     if (!chords.empty())
     {
-        output.push_back(core::MusicDataChoice::harmony(harmony));
+        output.push_back(core::MusicDataChoice::harmony(std::move(harmony)));
     }
 
     return output;
@@ -1900,21 +1900,21 @@ std::vector<core::MusicDataChoice> DirectionWriter::createFiguredBassElements()
             {
                 core::StyleText prefix{};
                 prefix.setValue(figureData.prefix);
-                figure.setPrefix(prefix);
+                figure.setPrefix(std::move(prefix));
             }
 
             if (!figureData.figureNumber.empty())
             {
                 core::StyleText figureNumber{};
                 figureNumber.setValue(figureData.figureNumber);
-                figure.setFigureNumber(figureNumber);
+                figure.setFigureNumber(std::move(figureNumber));
             }
 
             if (!figureData.suffix.empty())
             {
                 core::StyleText suffix{};
                 suffix.setValue(figureData.suffix);
-                figure.setSuffix(suffix);
+                figure.setSuffix(std::move(suffix));
             }
 
             if (figureData.extend.has_value())
@@ -1940,7 +1940,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createFiguredBassElements()
             auto figureEditorial = figure.editorial();
             setEditorial(figureData.level, figureData.footnote, figureEditorial);
             figure.setEditorial(std::move(figureEditorial));
-            figuredBass.addFigure(figure);
+            figuredBass.addFigure(std::move(figure));
         }
 
         setId(figuredBassData.id, figuredBass, myDiagnostics, cursorLocation(myCursor));
@@ -1965,18 +1965,18 @@ std::vector<core::MusicDataChoice> DirectionWriter::createFiguredBassElements()
             figuredBass.setDuration(duration);
         }
 
-        output.push_back(core::MusicDataChoice::figuredBass(figuredBass));
+        output.push_back(core::MusicDataChoice::figuredBass(std::move(figuredBass)));
     }
 
     return output;
 }
 
-void DirectionWriter::addMusicDataChoices(const std::vector<core::MusicDataChoice> &inMdcs,
+void DirectionWriter::addMusicDataChoices(std::vector<core::MusicDataChoice> inMdcs,
                                           std::vector<core::MusicDataChoice> &ioOutputSet)
 {
-    for (const auto &mdc : inMdcs)
+    for (auto &mdc : inMdcs)
     {
-        ioOutputSet.push_back(mdc);
+        ioOutputSet.push_back(std::move(mdc));
     }
 }
 } // namespace impl

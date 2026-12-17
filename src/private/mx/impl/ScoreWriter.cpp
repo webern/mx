@@ -97,7 +97,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         {
             work.setWorkNumber(myScoreData.workNumber);
         }
-        header.setWork(work);
+        header.setWork(std::move(work));
     }
 
     if (!myScoreData.movementTitle.empty())
@@ -118,7 +118,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText composer{};
         composer.setType(std::string{"composer"});
         composer.setValue(myScoreData.composer);
-        identification.addCreator(composer);
+        identification.addCreator(std::move(composer));
         hasIdentification = true;
     }
 
@@ -127,7 +127,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText lyricist{};
         lyricist.setType(std::string{"lyricist"});
         lyricist.setValue(myScoreData.lyricist);
-        identification.addCreator(lyricist);
+        identification.addCreator(std::move(lyricist));
         hasIdentification = true;
     }
 
@@ -136,7 +136,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText arranger{};
         arranger.setType(std::string{"arranger"});
         arranger.setValue(myScoreData.arranger);
-        identification.addCreator(arranger);
+        identification.addCreator(std::move(arranger));
         hasIdentification = true;
     }
 
@@ -145,7 +145,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText publisher{};
         publisher.setType(std::string{"publisher"});
         publisher.setValue(myScoreData.publisher);
-        identification.addCreator(publisher);
+        identification.addCreator(std::move(publisher));
         hasIdentification = true;
     }
 
@@ -154,7 +154,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText creator{};
         creator.setType(entry.type);
         creator.setValue(entry.name);
-        identification.addCreator(creator);
+        identification.addCreator(std::move(creator));
         hasIdentification = true;
     }
 
@@ -163,7 +163,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText copyright{};
         copyright.setType(myScoreData.copyrightType);
         copyright.setValue(myScoreData.copyright);
-        identification.addRights(copyright);
+        identification.addRights(std::move(copyright));
         hasIdentification = true;
     }
 
@@ -172,7 +172,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         core::TypedText rights{};
         rights.setType(entry.type);
         rights.setValue(entry.text);
-        identification.addRights(rights);
+        identification.addRights(std::move(rights));
         hasIdentification = true;
     }
 
@@ -184,7 +184,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (hasIdentification)
     {
-        header.setIdentification(identification);
+        header.setIdentification(std::move(identification));
     }
 
     createEncoding(myScoreData.encoding, header, myDiagnostics);
@@ -286,7 +286,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         }
     }
 
-    myOutScorePartwise.setScoreHeader(header);
+    myOutScorePartwise.setScoreHeader(std::move(header));
 
     partIndex = 0;
     for (auto &partPair : partPairs)
@@ -428,7 +428,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
     {
         core::GroupName groupName{};
         groupName.setValue(apiGrp.name);
-        mxGrp.setGroupName(groupName);
+        mxGrp.setGroupName(std::move(groupName));
     }
 
     if (apiGrp.displayName.has_value())
@@ -441,7 +441,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
     {
         core::GroupName groupAbbreviation{};
         groupAbbreviation.setValue(apiGrp.abbreviation);
-        mxGrp.setGroupAbbreviation(groupAbbreviation);
+        mxGrp.setGroupAbbreviation(std::move(groupAbbreviation));
     }
 
     if (apiGrp.displayAbbreviation.has_value())
@@ -474,7 +474,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
             setAttributesFromColorData(*apiGrp.bracketColor, groupSymbol);
         }
 
-        mxGrp.setGroupSymbol(groupSymbol);
+        mxGrp.setGroupSymbol(std::move(groupSymbol));
     }
 
     // group-barline is only written when the source modeled one; the api no
@@ -483,7 +483,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
     {
         core::GroupBarline groupBarline{};
         groupBarline.setValue(converter.convert(apiGrp.groupBarline));
-        mxGrp.setGroupBarline(groupBarline);
+        mxGrp.setGroupBarline(std::move(groupBarline));
     }
 
     auto groupEditorial = mxGrp.editorial();

@@ -94,7 +94,7 @@ core::Swing soundFunctionsToCoreSwing(const api::SwingData &inSwingData, const D
             group.setSwingType(soundFunctionsToCoreSwingTypeValue(inSwingData.noteType));
         }
 
-        outSwing.setChoice(core::SwingChoice::group(group));
+        outSwing.setChoice(core::SwingChoice::group(std::move(group)));
     }
 
     if (!inSwingData.style.empty())
