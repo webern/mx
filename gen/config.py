@@ -79,6 +79,9 @@ class TargetSection:
     # ComplexPlate.attribute_set, which a target may use to store only the
     # attributes that are present. None marks no type.
     attribute_set_min: int | None = None
+    # Groups and choices whose members a target stores directly in the
+    # element that contains them (see gen.plates.slots).
+    flatten_types: tuple[str, ...] = ()
 
 
 @dataclass
@@ -272,6 +275,7 @@ def _target(t: dict) -> TargetSection:
         {
             "symbol-prefix", "inheritance", "variant-scope", "promote-primitives",
             "inline-types", "attribute-set-min",
+            "flatten-types",
         },
         "target",
     )
@@ -284,6 +288,7 @@ def _target(t: dict) -> TargetSection:
         ),
         inline_types=_string_list(t.get("inline-types", []), "target.inline-types"),
         attribute_set_min=_optional_count(t, "attribute-set-min", "target"),
+        flatten_types=_string_list(t.get("flatten-types", []), "target.flatten-types"),
     )
     if section.variant_scope not in ("bare", "composed"):
         raise ConfigError(

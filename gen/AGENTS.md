@@ -87,7 +87,7 @@ gen/
   .pylintrc          pylint config
   xsd/               XSD parser (model.py, parser.py, analyze.py) -- no external deps
   ir/                IR model, lowering (build.py), Resolver (resolve.py), sounds fold
-  plates/            projection: model.py, build.py, check.py
+  plates/            projection: model.py, build.py, slots.py, check.py
   press/             engine.py, context.py, render.py, writer.py
   tests/             test suite including test_agnosticism.py and test_press.py
   cpp/               C++ target: config.toml + templates/
@@ -102,6 +102,7 @@ gen/
 |------------------------------|-----------------------------------------------------|
 | IR shape or resolution       | `gen/ir/model.py`, `gen/ir/build.py`, `gen/ir/resolve.py` |
 | Plates projection            | `gen/plates/model.py`, `gen/plates/build.py`        |
+| Flattened storage            | `gen/plates/slots.py`                               |
 | Collision detection          | `gen/plates/check.py`                               |
 | Naming / tokenizer           | `gen/names.py`                                      |
 | Mustache engine              | `gen/press/engine.py`                               |

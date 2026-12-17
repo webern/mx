@@ -324,6 +324,11 @@ class ComplexPlate:
     # members plus content fields plus the base — what a structural target
     # imports instead of `deps` (which serves the flat member view).
     structural_deps: list[PlateRef] = field(default_factory=list)
+    # What the type stores once the [target] flatten-types in its content are
+    # replaced by their members, and where each of them was. With none
+    # listed, `slots` has one entry per field and `flattened` is empty.
+    slots: list[Slot] = field(default_factory=list)
+    flattened: list[FlattenedPlace] = field(default_factory=list)
     kind: str = "complex"
 
     def member(self, wire: str, kind: str | None = None) -> Member:
@@ -460,6 +465,66 @@ class ChoicePlate:
 
 
 GroupLikePlate = GroupPlate | ChoicePlate
+
+
+# --------------------------------------------------------------------------- #
+# Flattened storage (computed by gen.plates.slots)
+# --------------------------------------------------------------------------- #
+
+
+@dataclass
+class Slot:
+    """One thing a complex type stores. It holds either a member, or the
+    number of the active alternative of a flattened choice
+    (`records_alternative`).
+
+    The name, type and cardinality are those of the first member the slot
+    holds. A slot that came from a flattened choice is only filled while its
+    alternative is active, so read `cardinality` here as a list or not a
+    list. Whether the member is required is said by the fields of the type it
+    came from.
+
+    A slot for an alternative has the name and the type of the choice. The
+    `alternatives` are numbered from 0 in schema order, and `bits` is how many
+    bits the largest number needs."""
+
+    name: Name
+    kind: str  # "element" | "group" | "choice"
+    type_ref: PlateRef
+    cardinality: str  # "required" | "optional" | "vector"
+    presence: bool = False  # as in ContentField
+    records_alternative: bool = False
+    alternatives: int = 0
+    bits: int = 0
+
+
+@dataclass
+class SlotMapEntry:
+    """Where one member of a flattened type is. Either `slot` names the slot
+    that holds it, or the member is itself of a flattened type and `place` is
+    the path of its FlattenedPlace."""
+
+    member: Name
+    slot: Name | None = None
+    place: list[Name] = field(default_factory=list)
+
+
+@dataclass
+class FlattenedPlace:
+    """One place in a complex type where a flattened type was replaced by its
+    members. `path` has the names of the fields that lead to it from the
+    complex type, and no two places have the same one. `slot_map` has an
+    entry for each member of the type, in the order of the type's own fields
+    or alternatives. For a choice, `alternative_slot` names the slot that
+    records the active alternative.
+
+    A place comes after the places inside it, so a target that writes out the
+    maps in order can refer to the ones it has written."""
+
+    type_ref: PlateRef
+    path: list[Name]
+    alternative_slot: Name | None = None
+    slot_map: list[SlotMapEntry] = field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- #
