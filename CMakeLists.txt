@@ -29,6 +29,17 @@ if(EMSCRIPTEN)
     add_link_options(-fexceptions -sSTACK_SIZE=1048576)
 endif()
 
+# For a test program that reads files of the repository. Under Emscripten a
+# program has an empty file system in memory, unless NODERAWFS gives it the files
+# of the machine that runs Node. ALLOW_MEMORY_GROWTH lets it use more than the
+# 16 MiB it starts with, and EXIT_RUNTIME prints what is still in the output
+# buffers when it ends.
+function(mx_link_for_node target)
+    if(EMSCRIPTEN)
+        target_link_options(${target} PRIVATE -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=1)
+    endif()
+endfunction()
+
 option(MX_CORE_DEV "Build the core roundtrip (corert) test binary against the regenerated mx/core." OFF)
 
 option(MX_API "Build the mx::api/mx::impl product library and its tests." ON)
@@ -268,6 +279,7 @@ if(MX_CORE_GENERATED_SOURCES)
     add_executable(mxtest-core ${SRC_MXTEST_CORE} ${SRC_MXTEST_TREE_WRITER} ${SRC_CPUL_CORE})
     target_include_directories(mxtest-core PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest-core mx_core mxpugi)
+    mx_link_for_node(mxtest-core)
 endif()
 
 if(MX_CORE_DEV)
@@ -414,6 +426,7 @@ if(MX_API)
         ${PRIVATE_DIR}/mxtest/import/CommaSeparatedFields.h)
     target_include_directories(mxtest-api-roundtrip PRIVATE ${PRIVATE_DIR})
     target_link_libraries(mxtest-api-roundtrip mx mxpugi ${CMAKE_THREAD_LIBS_INIT})
+    mx_link_for_node(mxtest-api-roundtrip)
 
 endif()
 

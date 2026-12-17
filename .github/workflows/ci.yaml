@@ -147,11 +147,14 @@ jobs:
 
   # mx::api cross-compiled to WebAssembly via the mx-sdk emsdk install
   # (#386) -- denigma (rpatters1/denigma) depends on this path staying green.
-  # The tests of the storage of core elements run here too, because this is the
-  # only job where a pointer has 4 bytes.
+  # A few tests run here too, because this is the only job where a pointer has 4
+  # bytes. Keep them few: CI has to stay quick.
   emscripten:
     name: emscripten
     runs-on: ubuntu-latest
+    # It takes 10 to 15 minutes when mx has to be compiled. Without a limit, GitHub
+    # lets a job that is stuck run for 6 hours.
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v5
@@ -186,7 +189,7 @@ jobs:
           key: emcache-${{ runner.os }}-wasm-${{ github.sha }}
           restore-keys: emcache-${{ runner.os }}-wasm-
 
-      - name: mx::api and the element storage tests under Node (wasm)
+      - name: mx::api and a few tests under Node (wasm)
         run: make wasm-test
 
   # mx built to read and write through a stock pugixml instead of by itself

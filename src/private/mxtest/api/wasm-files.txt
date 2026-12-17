@@ -1,0 +1,26 @@
+# The corpus files that `make wasm-test` reads and writes as WebAssembly. Each one
+# is also in roundtrip-baseline.txt.
+#
+# Emscripten runs in one of the CI jobs, which has to stay quick, so this is a short
+# list of files that differ from each other. The whole corpus runs natively.
+
+# Directions, harmony and tuplets
+lysuite/ly31a_Directions.xml
+lysuite/ly71c_ChordsFrets.xml
+lysuite/ly23b_Tuplets_Styles.xml
+
+# Many attributes on notes
+musuite/testNoteAttributes2.xml
+
+# Segno and coda
+custom/segno_coda_roundtrip.3.1.xml
+
+# Exported by the author of denigma, which runs mx in the browser
+rpatters1/slurs_overbars.musicxml
+
+# Lyrics that are not in the Latin alphabet
+recsuite/MozaChloSample2.xml
+
+# Many parts, and a whole piano piece with its layout
+ksuite/k013a_OrchestralScoreFinale.xml
+musetrainer/Prlude_No._4_in_E_Minor_Op._28_-_Frdric_Chopin.xml

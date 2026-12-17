@@ -184,11 +184,11 @@ The storage of core elements (`src/private/mx/core/Pack.h`) manages memory by ha
 it, run `make core-unit-sanitize`, which runs the core unit tests under AddressSanitizer and
 UndefinedBehaviorSanitizer.
 
-`make wasm-test` builds `mx::api` for Emscripten and runs the examples under Node: CI's check that
-mx still compiles and works client-side in a browser (a consumer, denigma, depends on this; issue
-#386). `make symbol-check` fails when the default build of mx has a symbol of pugixml in it.
-`make backend-pugixml-test` runs the core suites on an mx that reads and writes through a stock
-pugixml (`MX_XML_BACKEND=pugixml`). See `docs/ai/design/xml-backend.md`.
+`make wasm-test` builds `mx::api` for Emscripten and runs the examples and a few tests under Node:
+CI's check that mx still compiles and works client-side in a browser (a consumer, denigma, depends
+on this; issue #386). `make symbol-check` fails when the default build of mx has a symbol of pugixml
+in it. `make backend-pugixml-test` runs the core suites on an mx that reads and writes through a
+stock pugixml (`MX_XML_BACKEND=pugixml`). See `docs/ai/design/xml-backend.md`.
 
 A scheduled workflow fuzzes the XML reader and opens an issue when a document fails. The issue has
 the command to replay it. See "The fuzzer" in `docs/ai/design/xml-backend.md`.
