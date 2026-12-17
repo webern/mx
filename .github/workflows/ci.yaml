@@ -25,7 +25,7 @@ env:
 # expensive and run only on demand from .github/workflows/coverage.yaml (the
 # "Run workflow" button or a `/coverage` PR comment).
 #
-# Every Linux job runs its make targets inside the pinned mx-sdk Docker
+# Every Linux job runs its make targets inside the mx-sdk Docker
 # toolchain (ccache baked into the image); the macOS and Windows jobs build
 # natively to catch AppleClang and MSVC fallout, kept incremental across runs by
 # a content-addressed compiler cache -- ccache on macOS, sccache on Windows.
@@ -59,7 +59,7 @@ jobs:
 
   # The deep gate: every C++ suite -- the mx::core substrate (corert + unit)
   # and the mx::api product surface (mxtest + examples + corpus round-trip +
-  # well-formed output) -- built once through the pinned mx-sdk toolchain. This
+  # well-formed output) -- built once through the mx-sdk toolchain. This
   # is the one place the core suites run, so it is the authoritative C++
   # correctness check.
   test-linux:
@@ -100,7 +100,7 @@ jobs:
           key: ccache-${{ runner.os }}-test-${{ github.sha }}
           restore-keys: ccache-${{ runner.os }}-test-
 
-      # corert file counts are pinned by an in-suite counts case (see CoreRoundtripTest.cpp).
+      # corert file counts are checked by an in-suite counts case (see CoreRoundtripTest.cpp).
       - name: All C++ suites (core roundtrip + unit, api mxtest + examples + roundtrip + well-formed)
         run: make test-all
 
@@ -110,7 +110,7 @@ jobs:
       - name: "Symbol check (no pugixml in mx)"
         run: make symbol-check
 
-  # mx::api cross-compiled to WebAssembly via the pinned mx-sdk emsdk install
+  # mx::api cross-compiled to WebAssembly via the mx-sdk emsdk install
   # (#386) -- denigma (rpatters1/denigma) depends on this path staying green.
   emscripten:
     name: emscripten
@@ -191,7 +191,7 @@ jobs:
 
   # The api product surface, built natively with AppleClang. macOS is a
   # portability check on the product tier only (the core suites run on Linux in
-  # test-linux); this is the only C++ job off the pinned toolchain, by design,
+  # test-linux); this is the only C++ job off the mx-sdk toolchain, by design,
   # to keep finding AppleClang fallout.
   #
   # Incremental across runs via ccache (content-addressed, like the mx-sdk image

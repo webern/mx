@@ -21,11 +21,11 @@ one fixed order (`src/private/mx/impl/NotationsWriter.cpp`, `getNotations`). Tha
 Within one kind, a stop that closes a spanner from an earlier note comes before a start (#139), and
 a spanner that starts and stops on the same note is written start first (#429, #431).
 
-The api round trip (`make api-roundtrip`) reads each pinned corpus file through `mx::api`, writes it
-back out, and compares the two documents element by element in order. Before comparing, the harness
-brings the source (the expected side) into the shape the api writes wherever the difference does not
-change the meaning: `<encoding>` children (#220), odd/even page margins (#277), a leading `<print>` (#476,
-#477), and others in `src/private/mxtest/api/CorpusRoundtripMain.cpp`.
+The api round trip (`make api-roundtrip`) reads each baseline corpus file through `mx::api`, writes
+it back out, and compares the two documents element by element in order. Before comparing, the
+harness brings the source (the expected side) into the shape the api writes wherever the difference
+does not change the meaning: `<encoding>` children (#220), odd/even page margins (#277), a leading
+`<print>` (#476, #477), and others in `src/private/mxtest/api/CorpusRoundtripMain.cpp`.
 
 ### Glossary
 
@@ -44,11 +44,11 @@ change the meaning: `<encoding>` children (#220), odd/even page margins (#277), 
 
 ## Problem
 
-The round-trip comparison is strict about the order of `<notations>` children. A source that orders `<notations>` children
-differently from the writer fails the round trip even when it means the same music, so a file can
-never be pinned because of a harmless export habit. The comparison cannot simply ignore order,
-though, because within a spanner group the order is the music: a chain and a single-note spanner
-hold the same two elements in opposite orders.
+The round-trip comparison is strict about the order of `<notations>` children. A source that orders
+`<notations>` children differently from the writer fails the round trip even when it means the same
+music, so a file can never join the baseline because of a harmless export habit. The comparison
+cannot simply ignore order, though, because within a spanner group the order is the music: a chain
+and a single-note spanner hold the same two elements in opposite orders.
 
 The writer's order itself also needs checking. #490 chose it from the corpus, but counted only the
 ties, tuplets and slurs; where the marks and containers after them belong was not examined.
@@ -162,4 +162,4 @@ reversed continue and stop, and a reorder inside `<ornaments>`. The `mxtest` bin
 ## Plan
 
 One PR: the design doc, the harness change, the unit tests, and any corpus files that newly pass
-pinned in `roundtrip-baseline.txt`. The writer is unchanged.
+listed in `roundtrip-baseline.txt`. The writer is unchanged.

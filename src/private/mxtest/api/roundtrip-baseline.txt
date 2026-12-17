@@ -1,4 +1,4 @@
-# The pinned corpus api-roundtrip pass-list.
+# The corpus api-roundtrip pass-list.
 #
 # Captured 2026-06-12 from old master 71fc402: the old library's honest api
 # roundtrip (createFromFile -> getData -> createFromScore -> writeToFile) was
@@ -210,7 +210,7 @@ synthetic/cancel.location.3.0.xml
 
 # Grace-cue support (#288): NoteData models grace/cue as two independent bools,
 # so a <grace/><cue/> note maps to core's GraceCueNoteGroup on both read and
-# write. This synthetic fixture pins all four combinations (normal, cue, grace,
+# write. This synthetic fixture checks all four combinations (normal, cue, grace,
 # grace-cue) through the strict round-trip.
 synthetic/grace-cue.4.0.xml
 
@@ -223,7 +223,7 @@ synthetic/grace-cue.4.0.xml
 lysuite/ly43d_MultiStaff_StaffChange.xml
 
 # Catch-up: already passing since lyric support (#290 "Write lyricdata") landed,
-# but never pinned. No code change here -- discovery mode confirms these
+# but never listed here. No code change here -- discovery mode confirms these
 # round-trip losslessly today; this commit only grows the pass-list to match.
 lysuite/ly01c_Pitches_NoVoiceElement.xml
 lysuite/ly46a_Barlines.xml
@@ -317,7 +317,7 @@ lysuite/ly11h_TimeSignatures_SenzaMisura.xml
 # Added to the repo ahead of the TimeSignatureData redesign as the fixture
 # that motivated it. timesigs_composite-ref-modified.musicxml trims the
 # Finale <score-part>/<group>, <measure-numbering> multiple-rest-*/system
-# attributes, and <sound>/<swing> that the original carries, so it pins the
+# attributes, and <sound>/<swing> that the original carries, so it checks the
 # composite time-signature round-trip in isolation from those.
 rpatters1/timesigs_composite-ref-modified.musicxml
 
@@ -333,7 +333,7 @@ lysuite/ly24c_GraceNote_MeasureEnd.xml
 lysuite/ly02e_Rests_NoType.xml
 
 # Found already passing when discovery was re-run for the writeStaffNumber
-# work; unlocked by earlier merged changes and never pinned. Pinned here to
+# work; unlocked by earlier merged changes and never listed. Listed here to
 # defend them.
 custom/systems-and-pages.xml
 ksuite/k008a_Beaming.xml
@@ -351,7 +351,7 @@ rpatters1/timesigs_composite-ref.musicxml
 # The issue #297 spanner-number scenario (unified SpannerNumber + writer-side
 # assignment): two slurs that do not overlap in musical time but do overlap in
 # the serialized stream once voice 1 is written ahead of voice 2, plus a wedge.
-# Pins explicit slur/wedge numbers surviving read -> write -> read verbatim.
+# Checks that explicit slur/wedge numbers survive read -> write -> read verbatim.
 rpatters1/slurs_overbars.musicxml
 
 # Unblocked by the spurious-divisions fix: a score whose source declares no
@@ -679,7 +679,7 @@ synthetic/wedge.3.1.xml
 
 # Discovered already passing while working on #372 (automatic octave-shift stop
 # size); neither file contains an <octave-shift>, so they were unblocked by
-# earlier work and simply had not been pinned yet.
+# earlier work and simply had not been listed yet.
 lysuite/ly71c_ChordsFrets.xml
 musuite/testHarmony3.xml
 
@@ -734,7 +734,7 @@ lysuite/ly33b_Spanners_Tie.xml
 # export of a glissando and a tab slide drawn from a note toward a rest, so
 # each line starts and stops on the one note it can anchor to, written
 # start-then-stop. The writer used to emit every stop before every start,
-# inverting the pair. (Its sibling tuplet_singletons-ref.xml is pinned with the
+# inverting the pair. (Its sibling tuplet_singletons-ref.xml is listed with the
 # tuplet portion work below.)
 rpatters1/gliss_to_rest-ref.xml
 

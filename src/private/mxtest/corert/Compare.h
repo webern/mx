@@ -13,7 +13,7 @@ namespace mxtest
 namespace corert
 {
 
-// The harness baseline both sides' root `version` attribute is pinned to
+// The harness baseline both sides' root `version` attribute is set to
 // (a harness choice, not a property of the corpus -- see AGENTS.md).
 inline constexpr const char *const kMusicXmlVersionBaseline = "3.0";
 
@@ -24,7 +24,7 @@ struct CompareFailure
 };
 
 // The shared normalize-for-comparison pipeline (applied identically to the
-// expected and actual documents): pin the root version attribute to the
+// expected and actual documents): set the root version attribute to the
 // harness baseline, strip whitespace-only text nodes, fold line ends in
 // text, strip trailing zeros from decimal fields, re-space
 // comma-separated-text fields, sort attributes (must be last).

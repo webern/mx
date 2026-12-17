@@ -249,7 +249,7 @@ class Projection(unittest.TestCase):
         plates = build_plates(tiny_ir(), config)
         enum = plates.plate("up-down")
         self.assertEqual([v.ident for v in enum.variants], ["UpDownUp", "UpDownDown"])
-        # A composed constant colliding with a TYPE identifier is caught: pin
+        # A composed constant colliding with a TYPE identifier is caught: set
         # casings so type "no" + variant "te" composes to the type ident
         # "Note" of the existing note type.
         config.renames.types["up-down"] = RenameEntry(fundamental="no")

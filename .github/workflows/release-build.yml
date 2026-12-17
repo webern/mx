@@ -118,7 +118,7 @@ jobs:
           done
 
           # release-manifest.json: version, base SHA A, this run's
-          # ID (the run pins itself into B -- dispatch inputs are not queryable
+          # ID (the run records itself in B -- dispatch inputs are not queryable
           # later), every target's fragment, and the union of paths B may touch.
           jq -s \
             --arg version "$VERSION" \
@@ -233,7 +233,7 @@ jobs:
           # pre-release separator, so this is the release-candidate test. Say so
           # in the PR, since it changes what publishing does at the far end.
           case "$VERSION" in
-            *-*) sed -i "s|__PRERELEASE_NOTE__|- v$VERSION is a release candidate. The published Release is marked as a pre-release, so it does not become the repository's \"latest\", and a SwiftPM consumer reaches it only by pinning it exactly.|" "$RUNNER_TEMP/body.md" ;;
+            *-*) sed -i "s|__PRERELEASE_NOTE__|- v$VERSION is a release candidate. The published Release is marked as a pre-release, so it does not become the repository's \"latest\", and a SwiftPM consumer reaches it only by asking for that exact version.|" "$RUNNER_TEMP/body.md" ;;
             *) sed -i "/__PRERELEASE_NOTE__/d" "$RUNNER_TEMP/body.md" ;;
           esac
 

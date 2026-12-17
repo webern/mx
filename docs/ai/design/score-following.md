@@ -249,7 +249,7 @@ Three PRs, each passing `make test-all` and `make fmt-check`, each adding what i
    `wait` and `other-listen` fixtures and adds them to the baseline with `synthetic/listen.4.0.xml`.
 3. Listening changes: `SyncType`, `SyncData`, `ListeningData`, `DirectionData::listening`, the
    standalone `<listening>` read and write, and the `isListening()` skip sites. Repairs the `sync`
-   and `other-listening` fixtures, adds `data/custom/score-following.musicxml` (bumping the pinned
+   and `other-listening` fixtures, adds `data/custom/score-following.musicxml` (bumping the expected
    count in `CoreRoundtripTest.cpp`); baseline: these and `synthetic/listening.4.0.xml`.
 
 Each PR adds api tests in `src/private/mxtest/api/ScoreFollowingApiTest.cpp` for authoring, the

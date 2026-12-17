@@ -87,6 +87,6 @@ Makefile   text eol=lf
 *.rtf  diff=astextplain
 *.RTF  diff=astextplain
 
-# Branches append pins to the end of the api round-trip baseline, so two of them
+# Branches append entries to the end of the api round-trip baseline, so two of them
 # always conflict there. A union merge keeps both sides' lines.
 src/private/mxtest/api/roundtrip-baseline.txt merge=union

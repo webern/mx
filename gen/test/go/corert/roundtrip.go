@@ -16,7 +16,7 @@ import (
 )
 
 // The MusicXML version the generated model supports comes from the model
-// itself (the generator emits it from the schema the config pins), so
+// itself (the generator emits it from the schema the config names), so
 // retargeting the schema cannot leave the gate stale. Documents declaring a
 // NEWER version may use elements the model has no types for; MusicXML is
 // backward compatible, so older documents are fine.

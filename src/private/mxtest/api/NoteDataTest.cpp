@@ -643,7 +643,7 @@ TEST(measuredTremolo, NoteData)
 T_END;
 
 // Parse the synthetic tremolo file (a <tremolo type="start"> with one slash) and confirm mx::api
-// surfaces it as a tremoloStart mark. This pins the core -> api read path for measured tremolos.
+// surfaces it as a tremoloStart mark. This checks the core -> api read path for measured tremolos.
 TEST(measuredTremoloFromSyntheticFile, NoteData)
 {
     const std::string path = mxtest::getResourcesDirectoryPath() + "synthetic/tremolo.3.0.xml";
@@ -702,7 +702,7 @@ TEST(unmeasuredTremolo, NoteData)
 T_END;
 
 // Parse the synthetic unmeasured-tremolo file and confirm mx::api surfaces it as a
-// tremoloUnmeasured mark carrying the file's smufl glyph name. This pins the core -> api read path
+// tremoloUnmeasured mark carrying the file's smufl glyph name. This checks the core -> api read path
 // for unmeasured tremolos, which were previously dropped.
 TEST(unmeasuredTremoloFromSyntheticFile, NoteData)
 {
@@ -1611,7 +1611,7 @@ TEST(noteheadAttributesDefaultToAbsent, NoteData)
 
 T_END;
 
-// Parse the synthetic notehead file and confirm mx::api surfaces both attributes. This pins the
+// Parse the synthetic notehead file and confirm mx::api surfaces both attributes. This checks the
 // core -> api read path independently of what the writer emits.
 TEST(noteheadSyntheticFileRead, NoteData)
 {

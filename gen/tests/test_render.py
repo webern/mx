@@ -1,7 +1,7 @@
 """Tests for the press's context builder and manifest-driven rendering.
 
 The context builder's enrichments are mechanical (discriminant expansion,
-quoted companions, loop metadata, member splits) -- each is pinned here. The
+quoted companions, loop metadata, member splits) -- each is checked here. The
 render path is exercised end to end against a tiny in-memory IR and real
 template files in a temporary target directory, including the fail-loud
 manifest checks (coverage, collisions, unknown strategies/placeholders) and

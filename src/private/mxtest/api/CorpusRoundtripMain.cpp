@@ -19,7 +19,7 @@
 //       testOutput/, generalxml/, smufl/, *.fixup.xml, *.features.xml and the
 //       corpus.xml audit artifacts, and *.invalid markers).
 //       Print one line per file: PASS|FAIL|SKIP<TAB>relpath<TAB>detail.
-//       Exit 0 always. Use to grow the pinned list.
+//       Exit 0 always. Use to grow the baseline list.
 //
 //   write <dataRoot> <outDir>
 //       Walk the same files as discovery and write each one twice:
@@ -839,7 +839,7 @@ int main(int argc, char *argv[])
                 std::cout << "FAIL\t" << rel << "\t" << r.detail << std::endl;
             }
         }
-        std::cout << "\n" << passed << " passed, " << failed << " failed (of " << pinnedList.size() << " pinned)\n";
+        std::cout << "\n" << passed << " passed, " << failed << " failed (of " << pinnedList.size() << " listed)\n";
         return failed == 0 ? 0 : 1;
     }
     else if (mode == "discovery")

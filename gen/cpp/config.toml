@@ -55,7 +55,7 @@ attribute-set-min = 3
 # Freeform, passed verbatim to this target's templates.
 namespace = "mx::core"
 # The DOCTYPE values mx::core's serializer writes (version-matched to the
-# pinned XSD; update on retarget).
+# XSD above; update on retarget).
 # (Spelled with escaped quotes: vars pass to templates verbatim, and these
 # land inside C++ string literals.)
 doctype-partwise = 'score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"'

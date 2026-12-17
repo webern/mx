@@ -393,7 +393,7 @@ void selfTestGeneratedScore(SelfTestReport &report)
     }
 
     const bool pinned = first.size() == kPinnedScoreSize && generatedScoreHash(first) == kPinnedScoreHash;
-    report.check(pinned, "the generated score's MusicXML has the pinned size and hash");
+    report.check(pinned, "the generated score's MusicXML has the expected size and hash");
     if (!pinned)
     {
         std::cout << "      size " << first.size() << " hash " << generatedScoreHash(first) << '\n';

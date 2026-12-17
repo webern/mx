@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 #
-# mx-sdk: the pinned developer toolchain for mx. Not a project deliverable.
+# mx-sdk: the developer toolchain for mx. Not a project deliverable.
 
 # deslag is built in its own stage so the image does not carry a Rust
 # toolchain, only the binary. The Makefile reads DESLAG_VERSION from the ARG
-# below for native installs, so this is the only place the version is pinned.
+# below for native installs, so this is the only place that sets the version.
 # Bookworm's glibc is older than Ubuntu 24.04's, so the binary runs there.
 FROM rust:1.91.1-slim-bookworm AS deslag
 ARG DESLAG_VERSION=0.0.8
@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Unversioned name, for running the formatter by hand in the container.
 RUN ln -sf /usr/bin/clang-format-18 /usr/local/bin/clang-format
 
-# emsdk: pinned Emscripten toolchain for building mx to WebAssembly (#386).
+# emsdk: a fixed version of the Emscripten toolchain for building mx to WebAssembly (#386).
 ARG EMSDK_VERSION=6.0.6
 RUN git clone --depth 1 --branch ${EMSDK_VERSION} https://github.com/emscripten-core/emsdk.git /opt/emsdk \
     && /opt/emsdk/emsdk install ${EMSDK_VERSION} \
@@ -50,8 +50,8 @@ ENV EMSDK=/opt/emsdk \
     PATH="${PATH}:/opt/emsdk/node/current-bin:/opt/emsdk/upstream/emscripten"
 
 # Python quality tooling for `make gen-quality` / `make gen-lint`. Isolated in a
-# venv (Ubuntu 24.04 marks the system Python externally-managed) and pinned in
-# gen/requirements-quality.txt: the gen-quality floor compares an exact score,
+# venv (Ubuntu 24.04 marks the system Python externally-managed) at the versions
+# in gen/requirements-quality.txt: the gen-quality floor compares an exact score,
 # so the analyzers must be reproducible across CI runs. This comes after emsdk
 # so a change to the requirements does not reinstall emsdk.
 COPY gen/requirements-quality.txt /opt/requirements-quality.txt
@@ -63,7 +63,7 @@ COPY --from=deslag /opt/deslag/bin/deslag /usr/local/bin/deslag
 ENV DESLAG=/usr/local/bin/deslag
 
 # MX_TOOLCHAIN=native makes the Makefile run the tools directly instead of
-# forwarding into Docker again. Build with the pinned GCC through ccache.
+# forwarding into Docker again. Build with GCC 14 through ccache.
 ENV MX_TOOLCHAIN=native \
     CC=gcc-14 \
     CXX=g++-14 \

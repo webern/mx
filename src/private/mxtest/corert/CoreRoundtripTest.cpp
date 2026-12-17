@@ -194,7 +194,7 @@ TEST_CASE("zz-corert-raw-files-are-eligible", "[core-roundtrip][raw]")
     }
 }
 
-// Pinned counts: 862 eligible files, none skipped. Count drift is a failure
+// Expected counts: 862 eligible files, none skipped. Count drift is a failure
 // even with zero individual fails, so a corpus or version-gate change is a
 // conscious decision, not silent decay. Registered last (registration is
 // discovery order; "zz" keeps it last alphabetically for shuffled runs too).

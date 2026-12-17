@@ -137,6 +137,6 @@ structure (fill the numbers and signatures from Step 2; do not invent them):
    means the fix helps many files but does not flip any file alone. Flag it as enabling, with a
    lower immediate yield.
 
-Be honest about caveats: the comparison is strict full-DOM, and if the pinned baseline
+Be honest about caveats: the comparison is strict full-DOM, and if the baseline
 (`roundtrip-baseline.txt`) is ungrown, almost the whole corpus shows as failing. Those failures are
 the raw landscape and do not indicate a regression.

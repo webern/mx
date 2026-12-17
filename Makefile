@@ -5,7 +5,7 @@
 # (emitted by `make gen-cpp`, committed). MX_TOOLCHAIN picks where the
 # targets run:
 #
-#   docker (default)  Build the pinned `mx-sdk` image once and run the same
+#   docker (default)  Build the `mx-sdk` image once and run the same
 #                     make target inside it.
 #   native            Run the tools directly on this machine. The mx-sdk
 #                     image sets this, and so does the macOS CI job, which has
@@ -44,7 +44,7 @@ COV_DIR := data/testOutput/coverage
 # gen-quality / gen-lint: static analysis of the gen/ generator. The floors are
 # the CI gate -- a build fails below them; ratchet them upward as the generator
 # improves. gen-quality scores design (size + complexity); gen-lint enforces
-# genuine lint defects. The analyzers are pinned in QUALITY_REQS and run from
+# genuine lint defects. QUALITY_REQS lists the analyzers at exact versions. They run from
 # the Python venv at QUALITY_VENV. The mx-sdk image has its own venv and sets
 # QUALITY_VENV to it. Natively, `make quality-venv` builds one under build/.
 # GEN_PY is every .py under gen/ except the measurer itself.
@@ -56,7 +56,7 @@ GEN_QUALITY_FLOOR ?= 84.5
 GEN_LINT_FLOOR    ?= 9.29
 
 # deslag, a Rust CLI that lints prose (deslag.toml picks the files). fmt-check
-# runs it. The version is pinned once, in the
+# runs it. The version is set once, in the
 # Dockerfile. The mx-sdk image installs it and sets DESLAG to it. Natively,
 # `make deslag` installs it under build/ with a cargo home of its own, so it
 # does not use or change the deslag or the cargo home in your home directory.
@@ -475,7 +475,7 @@ api-examples: api-build
 	@echo 'api-examples: all three examples ran successfully.'
 
 # Corpus api roundtrip -- regression mode (CI gate): every file in the
-# pinned baseline must pass; exit non-zero if any fails.
+# baseline must pass; exit non-zero if any fails.
 api-roundtrip: api-build
 	$(BUILD_ROOT)/api/mxtest-api-roundtrip regression \
 		$(CURDIR)/data \
@@ -491,7 +491,7 @@ api-wellformed: api-build
 	python3 -I scripts/check_wellformed.py $(BUILD_ROOT)/api/written
 
 # Discovery mode: walk the full corpus and report pass/fail.
-# Never a CI gate; use to grow the pinned list (manual commits only).
+# Never a CI gate; use to grow the baseline list (manual commits only).
 api-roundtrip-discover: api-build
 	$(BUILD_ROOT)/api/mxtest-api-roundtrip discovery $(CURDIR)/data
 

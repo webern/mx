@@ -263,7 +263,7 @@ a numberless style landing on every staff of a two-staff part.
 In the corpus, `lysuite/ly22b_Staff_Notestyles.xml` (mid-measure slash and rhythm slashes),
 `mjbsuite/ezinar.xml` (a `%` run) and the `synthetic/` files for `slash`, `beat-repeat`,
 `measure-repeat`, `slash-type`, `slash-dot`, `except-voice` and `measure-style` exercise the
-feature. Each one that passes `make api-roundtrip` is pinned in `roundtrip-baseline.txt`.
+feature. Each one that passes `make api-roundtrip` is listed in `roundtrip-baseline.txt`.
 
 ## Plan
 

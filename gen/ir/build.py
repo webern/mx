@@ -273,7 +273,7 @@ class _Builder:
         """Resolve an imported attribute ref (xml:lang, xlink:type, ...) to the
         type its declaration names.
 
-        The pinned refs in _EXTERNAL_ATTR never look at the import: their
+        The refs listed in _EXTERNAL_ATTR never look at the import: their
         declared type is an XML-Schema BUILTIN with nothing to read. The rest
         are declared in the imported xml/xlink schemas, which the XSD parser
         has already read beside the main one.

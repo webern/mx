@@ -14,7 +14,7 @@
 
 /* The MusicXML version the generated model supports comes from the model
    itself (MX_SUPPORTED_MUSICXML_VERSION in mx_runtime.h, emitted from the
-   schema the config pins), so retargeting the schema cannot leave this gate
+   schema the config names), so retargeting the schema cannot leave this gate
    stale. Documents declaring a NEWER version may use elements the model has
    no types for; MusicXML is backward compatible, so older documents are
    fine. An absent version attribute means MusicXML 1.0. */

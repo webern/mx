@@ -17,11 +17,11 @@ to that clock with `Cursor::convertDurationToGlobalTickScale` (`src/private/mx/i
 The writer emits the one value in the first measure of every part
 (`src/private/mx/impl/MeasureWriter.cpp`) and writes every length in those ticks.
 
-The api round trip (`make api-roundtrip`) reads each pinned corpus file through `mx::api`, writes it
-back, and compares the two documents element by element. Before comparing, the harness brings the
+The api round trip (`make api-roundtrip`) reads each baseline corpus file through `mx::api`, writes
+it back, and compares the two documents element by element. Before comparing, the harness brings the
 source into the shape the api writes wherever the difference does not change the music (see
-`docs/ai/design/notations-order.md` for a precedent). The core round trip is strict and is not
-part of this design.
+`docs/ai/design/notations-order.md` for a precedent). The core round trip is strict and is not part
+of this design.
 
 ### Glossary
 
@@ -232,6 +232,6 @@ only.
    tests, the two calls in `CorpusRoundtripMain.cpp`, CMake entries for `mxtest` and
    `mxtest-api-roundtrip`, and baseline entries for the corpus files that pass.
 2. The #590 fix: mx converts direction and harmony offsets to the score's ticks on read, the
-   product test asserts a pass, and the files that then pass are pinned.
+   product test asserts a pass, and the files that then pass join the baseline.
 
 Recording per-part divisions in the api, and any other product change, is outside this design.

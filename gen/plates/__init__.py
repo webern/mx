@@ -12,7 +12,7 @@ __all__ = ["Plates", "PlatesError", "build_plates", "build_for_config"]
 
 def build_for_config(config_path):
     """The whole pipeline for one target, shared by the CLI and tests: load
-    the config, lower its pinned XSD to the IR, apply companion patches, and
+    the config, lower the XSD it names to the IR, apply companion patches, and
     project. Returns (plates, config)."""
     from gen.config import load as load_config
     from gen.ir.build import build_ir

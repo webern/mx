@@ -27,7 +27,7 @@ TEST(locationDefaultsToUnknown, Result)
 T_END
 
 // formatError is the one way errors are written to logs, so its output is
-// pinned: an error rendered today renders the same next year. Unknown
+// fixed: an error rendered today renders the same next year. Unknown
 // positions are left out rather than printed as part=-1.
 TEST(formatErrorRendersCodeMessageAndPosition, Result)
 {
