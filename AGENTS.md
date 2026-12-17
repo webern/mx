@@ -186,6 +186,9 @@ mx still compiles and works client-side in a browser (a consumer, denigma, depen
 `make backend-pugixml-test` runs the core suites on an mx that reads and writes through a stock
 pugixml (`MX_XML_BACKEND=pugixml`). See `docs/ai/design/xml-backend.md`.
 
+A scheduled workflow fuzzes the XML reader and opens an issue when a document fails. The issue has
+the command to replay it. See "The fuzzer" in `docs/ai/design/xml-backend.md`.
+
 Look at what will run in CI `.github/workflows/ci.yaml` and anticipate issues there when coding
 locally. Code coverage is not part of the normal CI run; trigger it on demand with a `/coverage`
 comment on a PR or the Coverage workflow's "Run workflow" button

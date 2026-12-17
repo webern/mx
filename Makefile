@@ -103,6 +103,25 @@ BENCH_COMMIT_ARG    = $(if $(BENCH_COMMIT),--commit '$(BENCH_COMMIT)')
 BENCH_BASE_COMMIT_ARG = $(if $(BENCH_BASE_COMMIT),--commit '$(BENCH_BASE_COMMIT)')
 BENCH_PROFILE_ARGS  = --step '$(STEP)' --file '$(FILE)' --data-dir $(CURDIR)/data
 
+# The fuzzer of mx's own XML reader (src/private/mxtest/fuzz). FUZZ_SECONDS is
+# how long `make fuzz` looks for failures. FUZZ_CXX is a Clang that has
+# libFuzzer. FILE is the document that `make fuzz-replay` reads.
+FUZZ_DIR     := $(BUILD_ROOT)/fuzz
+FUZZ_SECONDS ?= 60
+FUZZ_CXX     ?= clang++
+FUZZ_FLAGS   := -std=c++20 -g -O1 -fno-omit-frame-pointer \
+	-fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/private
+FUZZ_SOURCES := src/private/mxtest/fuzz/mxfuzz.cpp src/private/mxpugi/mxpugi.cpp \
+	src/private/mx/xml/text/TextInput.cpp src/private/mx/xml/text/TextReader.cpp
+# How a document is run. The longest one is 4 KB: every construct of XML fits
+# in that, short documents run faster, and a failing one fits in an issue. One
+# that takes more than 10 seconds fails, since most take less than a
+# millisecond. Memory leaks are not looked for, because Apple's Clang cannot
+# do that, and a failure has to show on a Mac too.
+FUZZ_MAX_BYTES := 4096
+FUZZ_TIMEOUT   := 10
+FUZZ_RUN       := $(FUZZ_DIR)/mxfuzz -max_len=$(FUZZ_MAX_BYTES) -timeout=$(FUZZ_TIMEOUT) -detect_leaks=0
+
 # For GitHub Actions. When present, push/pull the Docker layer cache to the
 # GitHub Actions cache.
 ifneq ($(ACTIONS_RUNTIME_TOKEN),)
@@ -163,7 +182,7 @@ FIND_CPP := find src \
 
 .DEFAULT_GOAL := help
 .PHONY: help doctor sdk vendor-pugixml quality-venv deslag clean clean-docker check-docker docker-volume \
-        clean-docker-all bench-build bench-profile-build $(DOCKER_TARGETS)
+        clean-docker-all bench-build bench-profile-build fuzz fuzz-replay $(DOCKER_TARGETS)
 
 help:
 	@echo 'mx targets (see AGENTS.md). They run in the mx-sdk Docker image by default'
@@ -223,6 +242,12 @@ help:
 	@echo '  make bench-cpu STEP=<step> FILE=<file>   Profile one step under samply (macOS) or perf (Linux).'
 	@echo '  make bench-instructions [STEP=<step>] [FILE=<file>]  Exact instruction counts under Callgrind.'
 	@echo ''
+	@echo '  Fuzzing the XML reader (always on this machine, without Docker):'
+	@echo '  make fuzz [FUZZ_SECONDS=<n>]   Give made-up documents to TextReader and pugixml for <n> seconds'
+	@echo '                      (default 60) and compare. FUZZ_CXX=<path> is a Clang with libFuzzer, which'
+	@echo '                      Apple'"'"'s does not have. Failing documents go to $(FUZZ_DIR)/failures/.'
+	@echo '  make fuzz-replay FILE=<file>   Compare the two on one document. Any GCC or Clang can do it.'
+	@echo ''
 	@echo '  Generated Go target:'
 	@echo '  make build-go       Build Go corert tests.'
 	@echo '  make test-go        Run Go corert tests.'
@@ -263,6 +288,41 @@ clean:
 vendor-pugixml:
 	@test -n "$(VERSION)" || { echo "usage: make vendor-pugixml VERSION=1.16"; exit 1; }
 	python3 -I scripts/vendor_pugixml.py --version $(VERSION) --out src/private/mxpugi
+
+# --- Fuzzing ----------------------------------------------------------------
+#
+# These two run on the host in either mode. The mx-sdk image has GCC, which
+# does not have libFuzzer, and replaying a document needs only a compiler.
+
+# libFuzzer keeps the documents that reach new code in working/ and makes the
+# next ones from them. The next run goes on from there. seeds/ has the files of
+# the corpus that are not longer than a document may be, to begin with. `find`
+# counts their size in blocks of 512 bytes.
+#
+# -fork runs one process on each core, and -ignore_crashes goes on after a
+# failure, so that a known failure does not hide others. The failing documents
+# go to found/. fuzz_report.py runs them again, sorts them into failures/, and
+# fails when there are any, also when one does not fail a second time. The exit
+# status of mxfuzz cannot say that. It is the one of the last process that
+# ended, so it can be 0 after another process failed. It is only used when
+# nothing was found, to notice when mxfuzz does not run at all.
+fuzz:
+	rm -rf $(FUZZ_DIR)/seeds $(FUZZ_DIR)/found $(FUZZ_DIR)/failures
+	mkdir -p $(FUZZ_DIR)/working $(FUZZ_DIR)/seeds $(FUZZ_DIR)/found
+	$(FUZZ_CXX) $(FUZZ_FLAGS) -fsanitize=fuzzer $(FUZZ_SOURCES) -o $(FUZZ_DIR)/mxfuzz
+	find data \( -name '*.xml' -o -name '*.musicxml' \) ! -name '*.features.xml' \
+		-size -$(shell expr $(FUZZ_MAX_BYTES) / 512 + 1) | tar -cf - -T - | tar -xf - -C $(FUZZ_DIR)/seeds
+	$(FUZZ_RUN) -fork=$(JOBS) -ignore_crashes=1 -max_total_time=$(FUZZ_SECONDS) \
+		-dict=src/private/mxtest/fuzz/xml.dict -artifact_prefix=$(FUZZ_DIR)/found/ \
+		$(FUZZ_DIR)/working $(FUZZ_DIR)/seeds; \
+	status=$$?; \
+	python3 -I scripts/fuzz_report.py collect $(FUZZ_DIR)/found $(FUZZ_DIR)/failures -- $(FUZZ_RUN) && exit $$status
+
+fuzz-replay:
+	@test -f '$(FILE)' || { echo 'usage: make fuzz-replay FILE=<the document to read>'; exit 1; }
+	@mkdir -p $(FUZZ_DIR)
+	$(CXX) $(FUZZ_FLAGS) -DMXFUZZ_REPLAY_SECONDS=$(FUZZ_TIMEOUT) $(FUZZ_SOURCES) -o $(FUZZ_DIR)/mxfuzz-replay
+	$(FUZZ_DIR)/mxfuzz-replay '$(FILE)'
 
 # Removes only what belongs to this worktree. The stamp goes too, so the next
 # run checks the image again.

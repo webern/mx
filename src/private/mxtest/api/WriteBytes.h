@@ -3,11 +3,10 @@
 // Distributed under the MIT License
 
 // Shared by the tests that check the exact bytes that mx writes: a comparison that says where two
-// documents first differ, and a destination that fails after a number of bytes.
+// documents first differ, and a destination that fails after a number of bytes. The fuzzer uses the
+// comparison too, so this does not include the test framework. A test that uses CHECK_BYTES does.
 
 #pragma once
-
-#include "cpul/cpulTestHarness.h"
 
 #include <algorithm>
 #include <cstddef>
