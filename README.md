@@ -46,9 +46,8 @@ prefer not to use it (`MX_TOOLCHAIN=native`).
 * `mx` should not depend on a package manager.
 
 Because of the above build tenets, `mx` reads and writes XML with its own code, and does not use an
-XML library. The reader is adapted from `pugixml` (MIT license), and a copy of `pugixml` is in the
-repo for the tests. It is possible to have `mx` use your copy of `pugixml`, or a different XML
-backend, instead. See the CMake option `MX_XML_BACKEND` and `docs/ai/design/xml-backend.md`.
+XML library. It is possible to have `mx` use your copy of `pugixml`, or a different XML backend,
+instead. See the CMake option `MX_XML_BACKEND` and `docs/ai/design/xml-backend.md`.
 `cmake/backend-pugixml/CMakeLists.txt` is a complete example.
 
 Our thanks go to [`pugixml`](https://github.com/zeux/pugixml) by Arseny Kapoulkine: when `mx` needed
