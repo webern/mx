@@ -2,7 +2,7 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// The reader over pugixml. pugixml cannot read XML piece by piece: it only
+// The reader of a build with MX_XML_BACKEND=pugixml. pugixml cannot read XML piece by piece: it only
 // gives back a tree that is complete. So this reader loads the whole tree when
 // it is opened, and then walks it.
 

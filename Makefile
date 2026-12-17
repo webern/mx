@@ -171,8 +171,8 @@ help:
 	@echo ''
 	@echo '  Everything C++ (the default deep gate, run in CI on Linux):'
 	@echo '  make test-all       core-roundtrip-test + core-unit + api-test + api-roundtrip + api-wellformed.'
-	@echo '  make symbol-check   Fail if a built archive exports a global pugi:: symbol (CI gate).'
-	@echo '  make backend-pugixml-test  Build mx against a stock pugixml (MX_XML_BACKEND=pugixml) and run the core suites (CI gate).'
+	@echo '  make symbol-check   Fail if libmx or libmx_core has a symbol of pugixml (CI gate).'
+	@echo '  make backend-pugixml-test  Build mx to read and write through a stock pugixml (MX_XML_BACKEND=pugixml) and run the core suites (CI gate).'
 	@echo ''
 	@echo '  Product surface (mx::api / mx::impl):'
 	@echo '  make api-lib             Build the mx static library (MX_API=ON).'
@@ -323,15 +323,17 @@ export CCACHE_BASEDIR
 # their targets).
 test-all: core-roundtrip-test core-unit api-test api-roundtrip api-wellformed
 
-# mx compiles pugixml under its own namespace (src/private/mxpugi) so that a
-# consumer who links a stock pugixml does not get duplicate symbols from mx.
-# This gate reads every archive the api and core-dev builds produced and
-# fails on any symbol in the stock `pugi::` namespace. The mxpugi:: count is
-# printed, and must be non-zero, so an empty or stale archive cannot pass.
-# `nm -g | c++filt` is the same on GNU and Apple toolchains. The check only
-# makes sense for the default MX_XML_BACKEND=vendored build, which is what
-# build/api and build/core-dev hold; a pugixml-mode build references pugi::
-# on purpose (see backend-pugixml-test).
+# The default build of mx reads and writes XML without an XML library, so that a
+# consumer can link any pugixml, or none. This gate reads the archives that the api
+# and core-dev builds made and fails when one of them defines or uses a symbol of
+# pugixml, in its own namespace (pugi::) or in the one of the copy that the tests
+# use (mxpugi::). Two things make sure that the check sees real output: each
+# libmx_core.a must have mx::core:: symbols, and at least one libmx_core.a must be
+# there. libmxpugi.a is only for the test binaries. It must not have a pugi::
+# symbol, because a test binary can link it and a stock pugixml. `nm -g | c++filt`
+# is the same on GNU and Apple toolchains. The check is for the default
+# MX_XML_BACKEND=text build, which is what build/api and build/core-dev hold.
+# backend-pugixml-test checks a build that uses pugixml.
 SYMBOL_CHECK_ARCHIVES := \
 	$(BUILD_ROOT)/api/libmx.a \
 	$(BUILD_ROOT)/api/libmx_core.a \
@@ -340,37 +342,41 @@ SYMBOL_CHECK_ARCHIVES := \
 	$(BUILD_ROOT)/core-dev/libmxpugi.a
 
 symbol-check:
-	@found=0; total=0; status=0; \
+	@cores=0; status=0; \
 	for archive in $(SYMBOL_CHECK_ARCHIVES); do \
 	  [ -f "$$archive" ] || continue; \
-	  found=$$((found + 1)); \
+	  case "$$archive" in */libmx_core.a) cores=$$((cores + 1));; esac; \
 	  symbols=$$(nm -g "$$archive" | c++filt); \
-	  ours=$$(printf '%s\n' "$$symbols" | grep -c 'mxpugi::' || true); \
-	  total=$$((total + ours)); \
-	  leaked=$$(printf '%s\n' "$$symbols" | grep -E '(^|[^A-Za-z0-9_])pugi::' || true); \
+	  forbidden='(mx)?pugi::'; \
+	  case "$$archive" in */libmxpugi.a) forbidden='pugi::';; esac; \
+	  leaked=$$(printf '%s\n' "$$symbols" | grep -E "(^|[^A-Za-z0-9_])$$forbidden" || true); \
 	  if [ -n "$$leaked" ]; then \
-	    echo "symbol-check: $$archive exports symbols in the stock pugi:: namespace:"; \
+	    echo "symbol-check: $$archive has symbols of pugixml:"; \
 	    printf '%s\n' "$$leaked" | head -n 20; \
 	    status=1; \
-	  else \
-	    echo "symbol-check: $$archive: no pugi:: symbols, $$ours mxpugi:: symbols"; \
+	    continue; \
 	  fi; \
+	  case "$$archive" in */libmx_core.a) \
+	    if ! printf '%s\n' "$$symbols" | grep 'mx::core::' >/dev/null; then \
+	      echo "symbol-check: $$archive does not have an mx::core:: symbol; the check did not see real output"; \
+	      status=1; \
+	      continue; \
+	    fi;; \
+	  esac; \
+	  echo "symbol-check: $$archive: ok"; \
 	done; \
-	if [ "$$found" -eq 0 ]; then \
-	  echo "symbol-check: no archives found under $(BUILD_ROOT)/api or $(BUILD_ROOT)/core-dev; build first"; exit 1; \
-	fi; \
-	if [ "$$total" -eq 0 ]; then \
-	  echo "symbol-check: the check did not see an mxpugi:: symbol in $$found archives; it is not looking at real output"; exit 1; \
+	if [ "$$cores" -eq 0 ]; then \
+	  echo "symbol-check: no libmx_core.a found under $(BUILD_ROOT)/api or $(BUILD_ROOT)/core-dev; build first"; exit 1; \
 	fi; \
 	[ "$$status" -eq 0 ] || exit 1; \
-	echo "symbol-check passed: $$found archives, $$total mxpugi:: symbols, 0 pugi:: symbols."
+	echo "symbol-check passed: mx does not have a symbol of pugixml."
 
 # mx against a stock pugixml (MX_XML_BACKEND=pugixml). The consumer project
 # in cmake/backend-pugixml fetches pugixml 1.16 and adds mx as a
 # subdirectory; mx's CMakeLists puts the binaries at the top of that build
-# tree. After the core suites, nm proves the mode took: libmx_core.a must
-# reference pugi:: and must not contain an mxpugi:: symbol. The test binaries
-# still link mxpugi, which is why the archive, not the binaries, is checked.
+# tree. After the core suites, nm proves that mx uses that pugixml: libmx_core.a
+# must reference pugi:: and must not have an mxpugi:: symbol. The test binaries
+# link mxpugi as well, which is why the archive, not the binaries, is checked.
 BACKEND_PUGIXML_DIR := $(BUILD_ROOT)/backend-pugixml
 
 backend-pugixml-test:

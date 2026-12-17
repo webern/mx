@@ -52,7 +52,7 @@ def _results(records, instructions_counted=False, compiler_version="17.0.0"):
             "standardLibraryVersion": "190102",
         },
         "buildType": "Release",
-        "xmlBackend": "vendored",
+        "xmlBackend": "text",
         "xmlTreeCounted": True,
         "instructionsCounted": instructions_counted,
         "repeat": 5,
@@ -117,6 +117,19 @@ class CompareTest(unittest.TestCase):
         code, out, _ = self._run("compare", before, after, "--force")
         self.assertEqual(code, 0)
         self.assertIn("a.xml", out)
+
+    def test_a_step_that_only_one_run_has_is_not_compared(self):
+        # An older mxbench measures a step that this one does not know.
+        before = self._write(
+            "before.json", _results([_record("a.xml", "xml-parse"), _record("a.xml", "core-read", peak=1000)])
+        )
+        after = self._write("after.json", _results([_record("a.xml", "core-read", peak=500)]))
+        code, out, err = self._run("compare", before, after)
+        self.assertEqual(code, 0, err)
+        compared, not_compared = out.split("not compared:")
+        self.assertIn("core-read", compared)
+        self.assertNotIn("xml-parse", compared)
+        self.assertEqual(not_compared.split("\n")[1:-1], ["  a.xml  xml-parse: ok -> absent"])
 
     def test_rows_are_sorted_by_the_change_in_peak(self):
         before, after = self._basic_pair()
@@ -257,8 +270,8 @@ class CompareTest(unittest.TestCase):
 
 class FlameTest(unittest.TestCase):
     FOLDED = (
-        "main;mx::core::parse(mx::xml::Document const&);std::vector<int, std::allocator<int>>::push_back(int&&) 6\n"
-        "main;mx::core::parse(mx::xml::Document const&);mx::core::Note::fromXml(a & b) 3\n"
+        "main;mx::core::parse(mx::core::Cursor&);std::vector<int, std::allocator<int>>::push_back(int&&) 6\n"
+        "main;mx::core::parse(mx::core::Cursor&);mx::core::Note::fromXml(a & b) 3\n"
         "main;mx::api::getScore(\"x\") 1\n"
     )
 
@@ -310,7 +323,7 @@ class FlameTest(unittest.TestCase):
                 [
                     "all",
                     "main",
-                    "mx::core::parse(mx::xml::Document const&)",
+                    "mx::core::parse(mx::core::Cursor&)",
                     "std::vector<int, std::allocator<int>>::push_back(int&&)",
                     "mx::core::Note::fromXml(a & b)",
                     'mx::api::getScore("x")',
@@ -335,7 +348,7 @@ class FlameTest(unittest.TestCase):
         self.assertAlmostEqual(total, bench.FLAME_WIDTH - 2 * bench.FLAME_PAD, places=2)
         for box in boxes:
             self.assertAlmostEqual(box["width"], total * box["value"] / 10, places=2)
-        parse = by_name["mx::core::parse(mx::xml::Document const&)"]
+        parse = by_name["mx::core::parse(mx::core::Cursor&)"]
         children = [b for b in boxes if b["depth"] == parse["depth"] + 1 and parse["x"] - 1e-3 <= b["x"] < parse["x"] + parse["width"]]
         self.assertEqual(len(children), 2)
         self.assertAlmostEqual(sum(b["width"] for b in children), parse["width"], places=2)
@@ -394,15 +407,15 @@ class FlameTest(unittest.TestCase):
 # chain leaf first, then a blank line. The first two have the same stack.
 PERF_SCRIPT = """\
 mxbench 41213 12345.678901:     250000 cycles:u: 
-\t    55d4c3a2b1c0 mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&)+0x20 (/work/build/bench/profile-build/mxbench)
-\t    55d4c3a2a000 mx::core::parse(mx::xml::Document const&, mx::core::ParseContext)+0x1a4 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2b1c0 mx::core::parseNote(mx::core::Cursor&, mx::core::ParseContext const&)+0x20 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2a000 mx::core::parse(mx::core::Cursor&)+0x1a4 (/work/build/bench/profile-build/mxbench)
 \t    55d4c3a29000 main+0x50 (/work/build/bench/profile-build/mxbench)
 \t    7f1d2c029d90 __libc_start_call_main+0x80 (/usr/lib/x86_64-linux-gnu/libc.so.6)
 \t    55d4c3a28000 _start+0x25 (/work/build/bench/profile-build/mxbench)
 
 mxbench 41213 12345.679901:     250000 cycles:u: 
-\t    55d4c3a2b1d4 mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&)+0x34 (/work/build/bench/profile-build/mxbench)
-\t    55d4c3a2a010 mx::core::parse(mx::xml::Document const&, mx::core::ParseContext)+0x1b4 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2b1d4 mx::core::parseNote(mx::core::Cursor&, mx::core::ParseContext const&)+0x34 (/work/build/bench/profile-build/mxbench)
+\t    55d4c3a2a010 mx::core::parse(mx::core::Cursor&)+0x1b4 (/work/build/bench/profile-build/mxbench)
 \t    55d4c3a29000 main+0x50 (/work/build/bench/profile-build/mxbench)
 \t    7f1d2c029d90 __libc_start_call_main+0x80 (/usr/lib/x86_64-linux-gnu/libc.so.6)
 
@@ -517,8 +530,8 @@ class FoldPerfTest(unittest.TestCase):
         self.assertEqual(
             out.splitlines(),
             [
-                "main;mx::core::parse(mx::xml::Document const&, mx::core::ParseContext);"
-                "mx::core::parseNote(mx::xml::Element const&, mx::core::ParseContext&) 2",
+                "main;mx::core::parse(mx::core::Cursor&);"
+                "mx::core::parseNote(mx::core::Cursor&, mx::core::ParseContext const&) 2",
                 "main;std::vector<int, std::allocator<int> >::push_back(int const&);malloc;[libc.so.6] 1",
             ],
         )

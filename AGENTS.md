@@ -26,8 +26,8 @@ mx/
   docs/ai/design/                <- design docs
   docs/musicxml-4.0-ed15c23.xsd  <- the current musicxml.xsd schema
   src/include/mx/api/            <- the public mx::api headers; mx's public interface
-  src/private/mxpugi/            <- vendored pugixml 1.16 in the mxpugi namespace (generated)
-  src/private/mx/xml/            <- the XML seam; text/ is mx's own code, only pugixml/ uses mxpugi
+  src/private/mxpugi/            <- pugixml 1.16 in the mxpugi namespace, for the tests (generated)
+  src/private/mx/xml/            <- the XML seam; text/ is the default, pugixml/ is optional
   src/private/mx/core/           <- mx::core's hand-written runtime
   src/private/mx/core/generated/ <- MusicXML XSD C++ typed model (generated, see gen/cpp)
   src/private/mx/api/            <- mx::api implementation
@@ -182,9 +182,9 @@ use it.
 
 `make wasm-test` builds `mx::api` for Emscripten and runs the examples under Node: CI's check that
 mx still compiles and works client-side in a browser (a consumer, denigma, depends on this; issue
-#386). `make backend-pugixml-test` builds mx against a stock pugixml (`MX_XML_BACKEND=pugixml`, see
-the README's "Bringing your own XML library") and runs the core suites: CI's check that the XML
-backend option works. `make symbol-check` only applies to the default vendored build.
+#386). `make symbol-check` fails when the default build of mx has a symbol of pugixml in it.
+`make backend-pugixml-test` runs the core suites on an mx that reads and writes through a stock
+pugixml (`MX_XML_BACKEND=pugixml`). See `docs/ai/design/xml-backend.md`.
 
 Look at what will run in CI `.github/workflows/ci.yaml` and anticipate issues there when coding
 locally. Code coverage is not part of the normal CI run; trigger it on demand with a `/coverage`

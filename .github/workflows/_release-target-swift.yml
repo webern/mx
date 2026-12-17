@@ -41,10 +41,10 @@ jobs:
       # Three static-library slices via CMake's built-in Apple cross-compilation
       # support (CMAKE_SYSTEM_NAME=iOS plus per-slice sysroot/archs); CMake drives
       # clang directly -- no .xcodeproj, no third-party toolchain file. Each slice
-      # builds only the `mx` target and its dependencies (mx_core, mxpugi -- mx's
-      # private copy of pugixml), then libtool merges the three .a files so each
-      # XCFramework slice carries a single library. Deployment floors: macOS 11.0
-      # (first arm64 macOS), iOS 13.0 -- raise deliberately, never by accident.
+      # builds only the `mx` target and its dependency mx_core, then libtool merges
+      # the two .a files so each XCFramework slice carries a single library.
+      # Deployment floors: macOS 11.0 (first arm64 macOS), iOS 13.0 -- raise
+      # deliberately, never by accident.
       - name: Build slices (macOS universal, iOS device, iOS simulator)
         run: |
           set -euxo pipefail
@@ -54,8 +54,7 @@ jobs:
             cmake --build "build/release-$slice" --target mx --parallel 4
             libtool -static -o "build/release-$slice/libMxAll.a" \
               "build/release-$slice/libmx.a" \
-              "build/release-$slice/libmx_core.a" \
-              "build/release-$slice/libmxpugi.a"
+              "build/release-$slice/libmx_core.a"
           }
           build_slice macos \
             -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
@@ -73,28 +72,30 @@ jobs:
             -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
             -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
 
-      # mx ships pugixml under its private mxpugi namespace so a consumer who
-      # links a stock pugixml does not get duplicate symbols. Every merged slice must
-      # therefore be free of global pugi:: symbols; the mxpugi:: count is shown
-      # so an empty archive cannot pass. Same check as `make symbol-check`.
-      - name: "Check slices for global pugi:: symbols"
+      # mx does not have an XML library in it, so a consumer can link any pugixml
+      # without getting duplicate symbols. No merged slice may define or use a
+      # symbol of pugixml, neither in its own namespace (pugi) nor in the one of the
+      # copy that mx's tests use (mxpugi). The mx::core:: symbols are counted so
+      # that an empty archive cannot pass. Same check as `make symbol-check`.
+      - name: "Check slices for pugixml symbols"
         run: |
           set -euo pipefail
           status=0
           for slice in macos ios iossim; do
             archive="build/release-$slice/libMxAll.a"
             symbols=$(nm -g "$archive" | c++filt)
-            ours=$(printf '%s\n' "$symbols" | grep -c 'mxpugi::' || true)
-            leaked=$(printf '%s\n' "$symbols" | grep -E '(^|[^A-Za-z0-9_])pugi::' || true)
+            core=$(printf '%s\n' "$symbols" | grep -c 'mx::core::' || true)
+            leaked=$(printf '%s\n' "$symbols" | grep -E '(^|[^A-Za-z0-9_])(mx)?pugi::' || true)
             if [ -n "$leaked" ]; then
-              echo "::error::$archive exports symbols in the stock pugi:: namespace"
-              printf '%s\n' "$leaked" | head -n 20
+              echo "::error::$archive has symbols of pugixml"
+              # Not a pipe: head stops early, and pipefail would end the step.
+              head -n 20 <<< "$leaked"
               status=1
-            elif [ "$ours" -eq 0 ]; then
-              echo "::error::$archive does not export an mxpugi:: symbol; the check did not see real output"
+            elif [ "$core" -eq 0 ]; then
+              echo "::error::$archive does not have an mx::core:: symbol; the check did not see real output"
               status=1
             else
-              echo "$archive: no pugi:: symbols, $ours mxpugi:: symbols"
+              echo "$archive: no pugixml symbols, $core mx::core:: symbols"
             fi
           done
           exit $status

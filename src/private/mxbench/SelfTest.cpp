@@ -275,25 +275,31 @@ void selfTestObserverHook(SelfTestReport &report)
     report.checkTotals(totals, selfTestTotals(2, 30, 30, 30), "the observer's own allocations are not counted");
 }
 
-void selfTestXmlTree(SelfTestReport &report, bool xmlTreeCounted)
+// Opens the test score with the reader alone, and checks that the counter sees the
+// memory of the reader. Every reader that mx has keeps the text or more than it. A
+// parse would not show a reader that is not counted, because the document takes
+// more memory than the text.
+void selfTestXmlBackend(SelfTestReport &report, bool xmlBackendCounted)
 {
-    if (!xmlTreeCounted)
+    if (!xmlBackendCounted)
     {
-        std::cout << "skip  the XML tree's allocations (the XML backend is not pugixml)\n";
+        std::cout << "skip  the XML backend's allocations (the backend is " << xmlBackendName() << ")\n";
         return;
     }
+    const std::string text = kSelfTestMusicXml;
     AllocationScope scope;
-    AllocationTotals loaded;
-    bool parsed = false;
+    AllocationTotals opened;
+    bool ok = false;
     {
         mx::xml::Reader reader;
-        parsed = static_cast<bool>(reader.openString(kSelfTestMusicXml));
-        loaded = scope.finish();
+        ok = static_cast<bool>(reader.openString(text));
+        opened = scope.finish();
     }
     const AllocationTotals destroyed = scope.finish();
-    report.check(parsed, "pugixml parses the test score");
-    report.check(loaded.allocations > 0 && loaded.retainedBytes > 0, "the XML tree's allocations are counted");
-    report.check(destroyed.retainedBytes == 0, "the XML tree's frees are counted");
+    report.check(ok, "the reader opens the test score");
+    report.check(opened.retainedBytes >= static_cast<std::int64_t>(text.size()),
+                 "the reader's allocations are counted");
+    report.check(destroyed.retainedBytes == 0, "the reader's frees are counted");
 }
 
 void selfTestStepsRepeat(SelfTestReport &report, const std::string &subjectName)
@@ -622,8 +628,7 @@ void selfTestAllocationStacks(SelfTestReport &report)
     report.check(selfTestFoldedSum(counts) == counted.allocations && selfTestFoldedSum(bytes) == counted.allocatedBytes,
                  "the stacks add up to what the counter counted");
 
-    // A real step, which also allocates through pugixml's hooks, and a
-    // second recording of it to check that the output is the same.
+    // A real step, recorded twice to check that the output is the same.
     Subject subject;
     subject.name = "selftest-score";
     subject.text = kSelfTestMusicXml;
@@ -689,11 +694,11 @@ void selfTestResultsText(SelfTestReport &report)
 
 int runSelfTest()
 {
-    const bool xmlTreeCounted = installXmlTreeCounting();
+    const bool xmlBackendCounted = installXmlBackendCounting();
     SelfTestReport report;
     selfTestCounter(report);
     selfTestObserverHook(report);
-    selfTestXmlTree(report, xmlTreeCounted);
+    selfTestXmlBackend(report, xmlBackendCounted);
     selfTestStepsRepeat(report, "selftest-score");
     selfTestStepsRepeat(report, generatedScoreName(GeneratedScoreParameters{2, 4}));
     selfTestGeneratedScore(report);

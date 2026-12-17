@@ -455,7 +455,7 @@ struct MainRecord
 {
     std::string file;
     std::uint64_t bytes = 0;
-    StepId step = StepId::xmlParse;
+    StepId step = StepId::coreRead;
     StepMeasurement measurement;
 };
 
@@ -500,7 +500,7 @@ class MainTable
     std::size_t m_fileWidth;
 };
 
-bool mainWriteResults(const std::string &path, const MainRunOptions &options, bool xmlTreeCounted,
+bool mainWriteResults(const std::string &path, const MainRunOptions &options, bool xmlBackendCounted,
                       bool instructionsCounted, const std::vector<MainRecord> &records, std::string &error)
 {
     const MainToolchain toolchain = mainToolchain();
@@ -521,7 +521,9 @@ bool mainWriteResults(const std::string &path, const MainRunOptions &options, bo
     out << "  },\n";
     out << "  \"buildType\": " << jsonString(mainBuildType()) << ",\n";
     out << "  \"xmlBackend\": " << jsonString(xmlBackendName()) << ",\n";
-    out << "  \"xmlTreeCounted\": " << (xmlTreeCounted ? "true" : "false") << ",\n";
+    // bench.py compares this key between two runs. It means the XML backend's
+    // allocations, and has the name that older results files have.
+    out << "  \"xmlTreeCounted\": " << (xmlBackendCounted ? "true" : "false") << ",\n";
     out << "  \"instructionsCounted\": " << (instructionsCounted ? "true" : "false") << ",\n";
     out << "  \"repeat\": " << options.repeat << ",\n";
     out << "  \"results\": [";
@@ -575,7 +577,7 @@ int mainList(const MainRunOptions &options)
     return 0;
 }
 
-int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
+int mainRun(const MainRunOptions &options, bool xmlBackendCounted)
 {
     std::vector<std::string> names;
     std::string error;
@@ -596,10 +598,10 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
         }
     }
     const bool instructionsCounted = instructionCounter && instructionCounter->available();
-    if (!xmlTreeCounted)
+    if (!xmlBackendCounted)
     {
-        std::cout << "the XML tree's allocations are not counted: the XML backend is " << xmlBackendName()
-                  << ", not pugixml\n";
+        std::cout << "the XML backend's allocations are not counted if they do not use operator new: the backend is "
+                  << xmlBackendName() << '\n';
     }
 
     const MainToolchain toolchain = mainToolchain();
@@ -659,7 +661,7 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
 
     if (!options.output.empty())
     {
-        if (!mainWriteResults(options.output, options, xmlTreeCounted, instructionsCounted, records, error))
+        if (!mainWriteResults(options.output, options, xmlBackendCounted, instructionsCounted, records, error))
         {
             std::cerr << "mxbench: " << error << '\n';
             return kMainExitError;
@@ -688,9 +690,9 @@ int mainRun(const MainRunOptions &options, bool xmlTreeCounted)
 
 int mainDispatch(int argc, char **argv)
 {
-    // Before any XML document exists, so that every block pugixml frees
+    // Before anything reads or writes XML, so that every block pugixml frees
     // was allocated through the counter.
-    const bool xmlTreeCounted = installXmlTreeCounting();
+    const bool xmlBackendCounted = installXmlBackendCounting();
 
     std::vector<std::string> arguments{argv + 1, argv + argc};
     // An argument that starts with '-' is an option of the default command.
@@ -749,7 +751,7 @@ int mainDispatch(int argc, char **argv)
             std::cout << kMainUsage;
             return 0;
         }
-        return command == "run" ? mainRun(options, xmlTreeCounted) : mainList(options);
+        return command == "run" ? mainRun(options, xmlBackendCounted) : mainList(options);
     }
     std::cerr << "mxbench: unknown command '" << command << "'\n\n" << kMainUsage;
     return kMainExitUsage;

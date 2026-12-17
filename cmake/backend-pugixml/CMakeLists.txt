@@ -1,5 +1,5 @@
-# A small consumer project that builds mx against a stock pugixml instead of
-# mx's private copy (MX_XML_BACKEND=pugixml). `make backend-pugixml-test`
+# A small consumer project whose mx reads and writes through a stock pugixml
+# instead of by itself (MX_XML_BACKEND=pugixml). `make backend-pugixml-test`
 # configures it into build/backend-pugixml, builds it, runs the core suites
 # and checks that libmx_core.a references pugi:: and not mxpugi::. CI runs
 # that target; a consumer who wants this mode can copy the shape below.

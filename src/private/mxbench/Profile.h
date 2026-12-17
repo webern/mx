@@ -17,7 +17,7 @@ namespace mxbench
 struct ProfileOptions
 {
     // The one step to repeat.
-    StepId step = StepId::xmlParse;
+    StepId step = StepId::coreRead;
 
     // A data/-relative path or a generated score's name.
     std::string file;

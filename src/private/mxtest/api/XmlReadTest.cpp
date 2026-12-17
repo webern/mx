@@ -118,6 +118,10 @@ std::string xmlReadDescribe(const XmlReadFixture &fixture)
     {
         return xmlReadDescribe(text->title, text->rightsType, text->rights, text->partName);
     }
+    if (const auto *const document = std::get_if<XmlReadDocumentError>(&fixture.expected))
+    {
+        return "mx: " + document->resultCode + " at " + document->xmlPath + ": " + document->message;
+    }
 
     ApiError error{};
     if (const auto *const syntax = std::get_if<XmlReadSyntaxError>(&fixture.expected))
@@ -125,12 +129,6 @@ std::string xmlReadDescribe(const XmlReadFixture &fixture)
         error.code = ResultCode::xmlSyntaxError;
         error.location.byteOffset = syntax->offset;
         error.message = syntax->message;
-    }
-    else if (const auto *const document = std::get_if<XmlReadDocumentError>(&fixture.expected))
-    {
-        error.code = ResultCode::invalidDocument;
-        error.location.xmlPath = document->xmlPath;
-        error.message = document->message;
     }
     return formatError(error);
 }
