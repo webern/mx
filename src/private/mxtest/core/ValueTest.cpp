@@ -175,21 +175,28 @@ TEST(DecimalParsedTextFaceVerbatim, Values)
 
 TEST(DecimalKeepsOnlySpellingsItCannotFormat, Values)
 {
-    // A spelling that formatDouble gives back is not stored.
+    // A plain spelling is not stored. The number and the count of digits after
+    // the point are enough to write it again, zeros at the end included.
     CHECK(Decimal::isFormattedSpelling("0"));
     CHECK(Decimal::isFormattedSpelling("-12.5"));
     CHECK(Decimal::isFormattedSpelling("0.00000001"));
     CHECK(Decimal::isFormattedSpelling("123456789012345"));
+    CHECK(Decimal::isFormattedSpelling("-40.00"));
+    CHECK(Decimal::isFormattedSpelling("10.0"));
+    CHECK(Decimal::isFormattedSpelling("0.50"));
+    CHECK(Decimal::isFormattedSpelling("0.00"));
     // Any other spelling is stored, and toString gives it back.
-    CHECK(!Decimal::isFormattedSpelling("1.50"));
     CHECK(!Decimal::isFormattedSpelling("+3"));
     CHECK(!Decimal::isFormattedSpelling("-0"));
+    CHECK(!Decimal::isFormattedSpelling("-0.00"));
     CHECK(!Decimal::isFormattedSpelling("007"));
     CHECK(!Decimal::isFormattedSpelling(".5"));
     CHECK(!Decimal::isFormattedSpelling("1."));
     CHECK(!Decimal::isFormattedSpelling("0.000000001"));
     CHECK(!Decimal::isFormattedSpelling("1234567890123456"));
-    for (const char *text : {"0", "-12.5", "1.50", "+3", "-0", "007", ".5", "1.", "1e2", "0.000000001"})
+    CHECK(!Decimal::isFormattedSpelling("123456789012345.0"));
+    for (const char *text : {"0", "-12.5", "1.50", "-40.00", "0.00", "+3", "-0", "-0.00", "007", ".5", "1.", "1e2",
+                             "0.000000001", "123456789012345.0"})
     {
         CHECK_EQUAL(std::string{text}, Decimal::parse(text).toString());
     }
