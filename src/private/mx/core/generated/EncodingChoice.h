@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Supports.h"
 #include "mx/core/generated/TypedText.h"
 #include "mx/core/generated/YyyyMmDd.h"
@@ -39,8 +40,8 @@ class EncodingChoice final
 
     static EncodingChoice encodingDate(YyyyMmDd value);
     static EncodingChoice encoder(TypedText value);
-    static EncodingChoice software(std::string value);
-    static EncodingChoice encodingDescription(std::string value);
+    static EncodingChoice software(CompactString value);
+    static EncodingChoice encodingDescription(CompactString value);
     static EncodingChoice supports(Supports value);
 
     Kind kind() const noexcept
@@ -78,7 +79,8 @@ class EncodingChoice final
     }
 
     /// Precondition: isSoftware().
-    const std::string &asSoftware() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view asSoftware() const noexcept MX_LIFETIMEBOUND
     {
         assert(isSoftware());
         return *std::get_if<2>(&m_value);
@@ -90,7 +92,8 @@ class EncodingChoice final
     }
 
     /// Precondition: isEncodingDescription().
-    const std::string &asEncodingDescription() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view asEncodingDescription() const noexcept MX_LIFETIMEBOUND
     {
         assert(isEncodingDescription());
         return *std::get_if<3>(&m_value);
@@ -111,7 +114,7 @@ class EncodingChoice final
     bool operator==(const EncodingChoice &other) const = default;
 
   private:
-    using Storage = std::variant<YyyyMmDd, TypedText, std::string, std::string, Supports>;
+    using Storage = std::variant<YyyyMmDd, TypedText, CompactString, CompactString, Supports>;
 
     explicit EncodingChoice(Storage value) : m_value{std::move(value)}
     {

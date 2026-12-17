@@ -2,39 +2,32 @@
 
 #include "mx/core/generated/Mode.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
-std::string repairedMode(std::string v)
-{
-    return v;
-}
-
-Mode::Mode(std::string value) : m_value{repairedMode(std::move(value))}
+Mode::Mode(std::string_view value) : m_value{value}
 {
 }
 
-void Mode::setValue(std::string value)
+void Mode::setValue(std::string_view value)
 {
-    m_value = repairedMode(std::move(value));
+    m_value = value;
 }
 
 bool Mode::tryParse(std::string_view text, Mode &out)
 {
-    out = Mode{std::string{text}};
+    out = Mode{text};
     return true;
 }
 
 Mode Mode::parse(std::string_view text)
 {
-    return Mode{std::string{text}};
+    return Mode{text};
 }
 
 Mode Mode::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    Mode out{std::string{text}};
+    Mode out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

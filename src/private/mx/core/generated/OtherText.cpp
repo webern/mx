@@ -23,12 +23,12 @@ void OtherText::setSmufl(std::optional<SmuflGlyphName> value)
     m_smufl = std::move(value);
 }
 
-const std::string &OtherText::value() const noexcept
+std::string_view OtherText::value() const noexcept
 {
     return m_value;
 }
 
-void OtherText::setValue(std::string value)
+void OtherText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -57,7 +57,7 @@ OtherText parseOtherText(Cursor &in, const ParseContext &context)
 
 void parseOtherTextContent(OtherText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

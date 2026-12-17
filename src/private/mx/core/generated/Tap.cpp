@@ -169,12 +169,12 @@ void Tap::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(TapAttr::placement, std::move(value));
 }
 
-const std::string &Tap::value() const noexcept
+std::string_view Tap::value() const noexcept
 {
     return m_value;
 }
 
-void Tap::setValue(std::string value)
+void Tap::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -243,7 +243,7 @@ Tap parseTap(Cursor &in, const ParseContext &context)
 
 void parseTapContent(Tap &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

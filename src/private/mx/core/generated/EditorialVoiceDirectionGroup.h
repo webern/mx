@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -31,14 +32,14 @@ class EditorialVoiceDirectionGroup final
     void setFootnote(BoxedOptional<FormattedText> value);
     const BoxedOptional<Level> &level() const noexcept;
     void setLevel(BoxedOptional<Level> value);
-    const std::optional<std::string> &voice() const noexcept;
-    void setVoice(std::optional<std::string> value);
+    const std::optional<CompactString> &voice() const noexcept;
+    void setVoice(std::optional<CompactString> value);
     bool operator==(const EditorialVoiceDirectionGroup &other) const = default;
 
   private:
     BoxedOptional<FormattedText> m_footnote;
     BoxedOptional<Level> m_level;
-    std::optional<std::string> m_voice;
+    std::optional<CompactString> m_voice;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

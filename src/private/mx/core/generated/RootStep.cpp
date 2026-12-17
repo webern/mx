@@ -33,7 +33,7 @@ bool attributeOpsRootStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     switch (static_cast<RootStepAttr>(bit))
     {
     case RootStepAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case RootStepAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case RootStepAttr::defaultY:
@@ -56,12 +56,12 @@ bool attributeOpsRootStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptRef<std::string> RootStep::text() const noexcept
+OptRef<CompactString> RootStep::text() const noexcept
 {
-    return m_attributes.get<std::string>(RootStepAttr::text);
+    return m_attributes.get<CompactString>(RootStepAttr::text);
 }
 
-void RootStep::setText(std::optional<std::string> value)
+void RootStep::setText(std::optional<CompactString> value)
 {
     m_attributes.set(RootStepAttr::text, std::move(value));
 }
@@ -177,7 +177,7 @@ RootStep parseRootStep(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

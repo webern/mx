@@ -2,8 +2,6 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
-#include <utility>
-
 namespace {{vars.namespace}}
 {
 
@@ -23,7 +21,7 @@ bool isNameChar{{ident}}(char c) noexcept
     repair();
 }
 
-{{ident}}::{{ident}}(Kind kind, std::string part) : m_kind{kind}, m_part{std::move(part)}
+{{ident}}::{{ident}}(Kind kind, std::string_view part) : m_kind{kind}, m_part{part}
 {
     repair();
 }
@@ -34,9 +32,9 @@ void {{ident}}::setKind(Kind value)
     repair();
 }
 
-void {{ident}}::setPart(std::string value)
+void {{ident}}::setPart(std::string_view value)
 {
-    m_part = std::move(value);
+    m_part = value;
     repair();
 }
 
@@ -47,8 +45,8 @@ void {{ident}}::repair()
         m_kind = Kind::wiggle;
     }
     std::string cleaned;
-    cleaned.reserve(m_part.size());
-    for (const char c : m_part)
+    cleaned.reserve(m_part.view().size());
+    for (const char c : m_part.view())
     {
         if (isNameChar{{ident}}(c))
         {
@@ -59,7 +57,7 @@ void {{ident}}::repair()
     {
         cleaned = "X";
     }
-    m_part = std::move(cleaned);
+    m_part = cleaned;
 }
 
 std::string {{ident}}::toString() const
@@ -67,11 +65,11 @@ std::string {{ident}}::toString() const
     if (m_kind == Kind::wiggle)
     {
         std::string out{kWiggle};
-        out += m_part;
+        out += m_part.view();
         return out;
     }
     std::string out{kGuitar};
-    out += m_part;
+    out += m_part.view();
     out += kVibratoStroke;
     return out;
 }
@@ -91,7 +89,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
     if (text.size() > kWiggle.size() && text.substr(0, kWiggle.size()) == kWiggle &&
         allNameChars(text.substr(kWiggle.size())))
     {
-        out = {{ident}}{Kind::wiggle, std::string{text.substr(kWiggle.size())}};
+        out = {{ident}}{Kind::wiggle, text.substr(kWiggle.size())};
         return true;
     }
     if (text.size() >= kGuitar.size() + kVibratoStroke.size() &&
@@ -102,7 +100,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
             text.substr(kGuitar.size(), text.size() - kGuitar.size() - kVibratoStroke.size());
         if (allNameChars(middle))
         {
-            out = {{ident}}{Kind::guitarVibratoStroke, std::string{middle}};
+            out = {{ident}}{Kind::guitarVibratoStroke, middle};
             return true;
         }
     }
@@ -117,7 +115,7 @@ bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
         return out;
     }
     // Repair: keep what we can of the text as a wiggle suffix.
-    return {{ident}}{Kind::wiggle, std::string{text}};
+    return {{ident}}{Kind::wiggle, text};
 }
 
 {{ident}} {{ident}}::parse(std::string_view text, ValueParseOutcome &outcome)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EndingNumber.h"
 #include "mx/core/generated/FontFamily.h"
@@ -78,15 +79,16 @@ class Ending final
     void setColor(std::optional<Color> value);
     OptRef<SystemRelation> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelation> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const Ending &other) const = default;
 
   private:
     AttributeSet<EndingAttr, &attributeOpsEnding> m_attributes;
     EndingNumber m_number{};
     StartStopDiscontinue m_type{};
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

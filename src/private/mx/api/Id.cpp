@@ -23,17 +23,18 @@ namespace api
 class Id::Impl
 {
   public:
-    explicit Impl(core::Token inToken) : token{std::move(inToken)}
+    explicit Impl(core::Token inToken) : token{std::move(inToken)}, text{token.value()}
     {
     }
 
-    explicit Impl(const std::string &text)
+    explicit Impl(const std::string &inText)
     {
         core::ValueParseOutcome outcome = core::ValueParseOutcome::valid;
-        token = core::Token::parse(text, outcome);
+        token = core::Token::parse(inText, outcome);
+        text = token.value();
         if (outcome != core::ValueParseOutcome::valid)
         {
-            scrubbedText = text;
+            scrubbedText = inText;
         }
     }
 
@@ -42,6 +43,10 @@ class Id::Impl
     static const std::shared_ptr<const Impl> &movedFrom();
 
     core::Token token;
+
+    // The text of the token. A Token does not hold a std::string, and Id::value returns a reference
+    // to one.
+    std::string text;
 
     // The text the Id was built from, when building it scrubbed the text.
     std::optional<std::string> scrubbedText;
@@ -88,7 +93,7 @@ Id::~Id() = default;
 
 const std::string &Id::value() const
 {
-    return myImpl->token.value();
+    return myImpl->text;
 }
 
 bool Id::operator==(const Id &other) const
@@ -98,7 +103,7 @@ bool Id::operator==(const Id &other) const
 
 bool Id::operator<(const Id &other) const
 {
-    return myImpl->token.value() < other.myImpl->token.value();
+    return myImpl->text < other.myImpl->text;
 }
 
 const core::Token &IdAccess::token(const Id &inId)

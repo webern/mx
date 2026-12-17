@@ -4,7 +4,7 @@
 
 #include "mx/core/Token.h"
 
-#include <utility>
+#include <string>
 
 namespace mx::core
 {
@@ -22,45 +22,41 @@ bool tokenIsNameChar(char c) noexcept
     return tokenIsNameStart(c) || (c >= '0' && c <= '9') || c == '-' || c == '.';
 }
 
-Token::Token()
+// The nearest valid NCName.
+CompactString tokenRepaired(std::string_view value)
 {
-    repair();
-}
-
-Token::Token(std::string value) : m_value{std::move(value)}
-{
-    repair();
-}
-
-void Token::setValue(std::string value)
-{
-    m_value = std::move(value);
-    repair();
-}
-
-void Token::repair()
-{
-    std::string cleaned;
-    cleaned.reserve(m_value.size());
-    for (const char c : m_value)
+    if (Token::isValid(value))
     {
-        if (tokenIsNameChar(c))
+        return value;
+    }
+    std::string cleaned;
+    cleaned.reserve(value.size());
+    for (const char c : value)
+    {
+        // An NCName cannot begin with a digit, '-', or '.'.
+        if (cleaned.empty() ? tokenIsNameStart(c) : tokenIsNameChar(c))
         {
             cleaned.push_back(c);
         }
     }
-    // An NCName cannot begin with a digit, '-', or '.'.
-    std::size_t start = 0;
-    while (start < cleaned.size() && !tokenIsNameStart(cleaned[start]))
-    {
-        ++start;
-    }
-    cleaned.erase(0, start);
     if (cleaned.empty())
     {
         cleaned = "X";
     }
-    m_value = std::move(cleaned);
+    return cleaned;
+}
+
+Token::Token() : m_value{"X"}
+{
+}
+
+Token::Token(std::string_view value) : m_value{tokenRepaired(value)}
+{
+}
+
+void Token::setValue(std::string_view value)
+{
+    m_value = tokenRepaired(value);
 }
 
 bool Token::isValid(std::string_view text) noexcept
@@ -85,19 +81,18 @@ bool Token::tryParse(std::string_view text, Token &out)
     {
         return false;
     }
-    out = Token{std::string{text}};
+    out = Token{text};
     return true;
 }
 
 Token Token::parse(std::string_view text)
 {
-    return Token{std::string{text}};
+    return Token{text};
 }
 
 Token Token::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    Token strict;
-    outcome = tryParse(trimWhitespace(text), strict) ? ValueParseOutcome::valid : ValueParseOutcome::invalid;
+    outcome = isValid(trimWhitespace(text)) ? ValueParseOutcome::valid : ValueParseOutcome::invalid;
     return parse(text);
 }
 

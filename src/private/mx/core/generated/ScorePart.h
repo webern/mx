@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Identification.h"
@@ -50,9 +51,9 @@ class ScorePart final
     void setPartAbbreviation(BoxedOptional<PartName> value);
     const BoxedOptional<NameDisplay> &partAbbreviationDisplay() const noexcept;
     void setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value);
-    std::span<const std::string> group() const noexcept;
-    void addGroup(std::string value);
-    void setGroup(std::vector<std::string> value);
+    std::span<const CompactString> group() const noexcept;
+    void addGroup(CompactString value);
+    void setGroup(std::vector<CompactString> value);
     std::span<const ScoreInstrument> scoreInstrument() const noexcept;
     void addScoreInstrument(ScoreInstrument value);
     void setScoreInstrument(std::vector<ScoreInstrument> value);
@@ -72,7 +73,7 @@ class ScorePart final
     BoxedOptional<NameDisplay> m_partNameDisplay;
     BoxedOptional<PartName> m_partAbbreviation;
     BoxedOptional<NameDisplay> m_partAbbreviationDisplay;
-    std::vector<std::string> m_group;
+    std::vector<CompactString> m_group;
     std::vector<ScoreInstrument> m_scoreInstrument;
     std::vector<Player> m_player;
     std::vector<ScorePartMIDIGroup> m_midiGroup;

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -54,13 +55,14 @@ class OtherPlacementText final
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const OtherPlacementText &other) const = default;
 
   private:
     AttributeSet<OtherPlacementTextAttr, &attributeOpsOtherPlacementText> m_attributes;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

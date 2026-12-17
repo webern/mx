@@ -33,7 +33,7 @@ bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     switch (static_cast<InversionAttr>(bit))
     {
     case InversionAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case InversionAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case InversionAttr::defaultY:
@@ -56,12 +56,12 @@ bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
     return true;
 }
 
-OptRef<std::string> Inversion::text() const noexcept
+OptRef<CompactString> Inversion::text() const noexcept
 {
-    return m_attributes.get<std::string>(InversionAttr::text);
+    return m_attributes.get<CompactString>(InversionAttr::text);
 }
 
-void Inversion::setText(std::optional<std::string> value)
+void Inversion::setText(std::optional<CompactString> value)
 {
     m_attributes.set(InversionAttr::text, std::move(value));
 }
@@ -177,7 +177,7 @@ Inversion parseInversion(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

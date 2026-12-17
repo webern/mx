@@ -33,12 +33,12 @@ void EditorialVoiceGroup::setLevel(BoxedOptional<Level> value)
     m_level = std::move(value);
 }
 
-const std::optional<std::string> &EditorialVoiceGroup::voice() const noexcept
+const std::optional<CompactString> &EditorialVoiceGroup::voice() const noexcept
 {
     return m_voice;
 }
 
-void EditorialVoiceGroup::setVoice(std::optional<std::string> value)
+void EditorialVoiceGroup::setVoice(std::optional<CompactString> value)
 {
     m_voice = std::move(value);
 }
@@ -58,7 +58,7 @@ EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &con
     }
     if (in.is("voice"))
     {
-        out.setVoice(std::string{in.text()});
+        out.setVoice(in.text());
         in.next();
     }
     return out;

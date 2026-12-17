@@ -325,12 +325,12 @@ void FormattedTextID::setID(std::optional<Token> value)
     m_attributes.set(FormattedTextIDAttr::id, std::move(value));
 }
 
-const std::string &FormattedTextID::value() const noexcept
+std::string_view FormattedTextID::value() const noexcept
 {
     return m_value;
 }
 
-void FormattedTextID::setValue(std::string value)
+void FormattedTextID::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -447,7 +447,7 @@ FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context)
 
 void parseFormattedTextIDContent(FormattedTextID &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

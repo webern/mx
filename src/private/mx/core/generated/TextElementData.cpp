@@ -182,12 +182,12 @@ void TextElementData::setDir(std::optional<TextDirection> value)
     m_attributes.set(TextElementDataAttr::dir, std::move(value));
 }
 
-const std::string &TextElementData::value() const noexcept
+std::string_view TextElementData::value() const noexcept
 {
     return m_value;
 }
 
-void TextElementData::setValue(std::string value)
+void TextElementData::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -260,7 +260,7 @@ TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
 
 void parseTextElementDataContent(TextElementData &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

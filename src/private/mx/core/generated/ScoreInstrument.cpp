@@ -23,22 +23,22 @@ void ScoreInstrument::setID(Token value)
     m_id = std::move(value);
 }
 
-const std::string &ScoreInstrument::instrumentName() const noexcept
+std::string_view ScoreInstrument::instrumentName() const noexcept
 {
     return m_instrumentName;
 }
 
-void ScoreInstrument::setInstrumentName(std::string value)
+void ScoreInstrument::setInstrumentName(CompactString value)
 {
     m_instrumentName = std::move(value);
 }
 
-const std::optional<std::string> &ScoreInstrument::instrumentAbbreviation() const noexcept
+const std::optional<CompactString> &ScoreInstrument::instrumentAbbreviation() const noexcept
 {
     return m_instrumentAbbreviation;
 }
 
-void ScoreInstrument::setInstrumentAbbreviation(std::optional<std::string> value)
+void ScoreInstrument::setInstrumentAbbreviation(std::optional<CompactString> value)
 {
     m_instrumentAbbreviation = std::move(value);
 }
@@ -86,7 +86,7 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
     in.descend();
     if (in.is("instrument-name"))
     {
-        out.setInstrumentName(std::string{in.text()});
+        out.setInstrumentName(in.text());
         in.next();
     }
     else
@@ -95,7 +95,7 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
     }
     if (in.is("instrument-abbreviation"))
     {
-        out.setInstrumentAbbreviation(std::string{in.text()});
+        out.setInstrumentAbbreviation(in.text());
         in.next();
     }
     if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))

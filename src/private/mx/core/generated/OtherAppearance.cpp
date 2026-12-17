@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::string &OtherAppearance::type() const noexcept
+std::string_view OtherAppearance::type() const noexcept
 {
     return m_type;
 }
 
-void OtherAppearance::setType(std::string value)
+void OtherAppearance::setType(CompactString value)
 {
     m_type = std::move(value);
 }
 
-const std::string &OtherAppearance::value() const noexcept
+std::string_view OtherAppearance::value() const noexcept
 {
     return m_value;
 }
 
-void OtherAppearance::setValue(std::string value)
+void OtherAppearance::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -46,7 +46,7 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value});
+            out.setType(a.value);
         }
         else
         {
@@ -63,7 +63,7 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
 
 void parseOtherAppearanceContent(OtherAppearance &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

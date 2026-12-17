@@ -23,12 +23,12 @@ void Swing::setChoice(SwingChoice value)
     m_choice = std::move(value);
 }
 
-const std::optional<std::string> &Swing::swingStyle() const noexcept
+const std::optional<CompactString> &Swing::swingStyle() const noexcept
 {
     return m_swingStyle;
 }
 
-void Swing::setSwingStyle(std::optional<std::string> value)
+void Swing::setSwingStyle(std::optional<CompactString> value)
 {
     m_swingStyle = std::move(value);
 }
@@ -61,7 +61,7 @@ void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("swing-style"))
     {
-        out.setSwingStyle(std::string{in.text()});
+        out.setSwingStyle(in.text());
         in.next();
     }
     if (in.atElement())

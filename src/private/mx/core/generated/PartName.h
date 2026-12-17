@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -54,13 +55,14 @@ class PartName final
     void setPrintObject(std::optional<YesNo> value);
     OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
     void setJustify(std::optional<LeftCenterRight> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const PartName &other) const = default;
 
   private:
     AttributeSet<PartNameAttr, &attributeOpsPartName> m_attributes;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

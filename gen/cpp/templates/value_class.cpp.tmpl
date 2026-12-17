@@ -15,7 +15,7 @@ namespace {{vars.namespace}}
 
 {{>attributes_impl}}
 {{#value}}
-const {{type_ref.ident}} &{{type.ident}}::{{ident}}() const noexcept
+{{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
     return m_{{ident}};
 }
@@ -37,7 +37,7 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context)
 {
 {{#value}}
-    out.set{{name.pascal}}({{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(in.text(), context, in, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}std::string{in.text()}{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_decimal}});
+    out.set{{name.pascal}}({{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(in.text(), context, in, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}in.text(){{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_decimal}});
 {{/value}}
     in.descend();
     if (in.atElement())

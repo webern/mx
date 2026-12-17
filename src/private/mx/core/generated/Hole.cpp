@@ -156,12 +156,12 @@ void Hole::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HoleAttr::placement, std::move(value));
 }
 
-const std::optional<std::string> &Hole::holeType() const noexcept
+const std::optional<CompactString> &Hole::holeType() const noexcept
 {
     return m_holeType;
 }
 
-void Hole::setHoleType(std::optional<std::string> value)
+void Hole::setHoleType(std::optional<CompactString> value)
 {
     m_holeType = std::move(value);
 }
@@ -176,12 +176,12 @@ void Hole::setHoleClosed(HoleClosed value)
     m_holeClosed = std::move(value);
 }
 
-const std::optional<std::string> &Hole::holeShape() const noexcept
+const std::optional<CompactString> &Hole::holeShape() const noexcept
 {
     return m_holeShape;
 }
 
-void Hole::setHoleShape(std::optional<std::string> value)
+void Hole::setHoleShape(std::optional<CompactString> value)
 {
     m_holeShape = std::move(value);
 }
@@ -249,7 +249,7 @@ void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
     in.descend();
     if (in.is("hole-type"))
     {
-        out.setHoleType(std::string{in.text()});
+        out.setHoleType(in.text());
         in.next();
     }
     if (in.is("hole-closed"))
@@ -263,7 +263,7 @@ void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("hole-shape"))
     {
-        out.setHoleShape(std::string{in.text()});
+        out.setHoleShape(in.text());
         in.next();
     }
     if (in.atElement())

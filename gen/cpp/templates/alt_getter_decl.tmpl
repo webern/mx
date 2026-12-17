@@ -1,0 +1,13 @@
+    /// Precondition: is{{name.pascal}}().
+{{#is_required}}
+{{#type_ref.is_primitive_string}}
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND
+{{/type_ref.is_primitive_string}}
+{{^type_ref.is_primitive_string}}
+    const {{>alt_payload_type}} &as{{name.pascal}}() const noexcept
+{{/type_ref.is_primitive_string}}
+{{/is_required}}
+{{#is_vector}}
+    const {{>alt_payload_type}} &as{{name.pascal}}() const noexcept
+{{/is_vector}}

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TimeOnly.h"
@@ -23,21 +24,23 @@ class ParseContext;
 class OtherListening final
 {
   public:
-    const std::string &type() const noexcept;
-    void setType(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view type() const noexcept MX_LIFETIMEBOUND;
+    void setType(CompactString value);
     const std::optional<Token> &player() const noexcept;
     void setPlayer(std::optional<Token> value);
     const std::optional<TimeOnly> &timeOnly() const noexcept;
     void setTimeOnly(std::optional<TimeOnly> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const OtherListening &other) const = default;
 
   private:
-    std::string m_type{};
+    CompactString m_type{};
     std::optional<Token> m_player;
     std::optional<TimeOnly> m_timeOnly;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -52,8 +53,8 @@ class Kind final
   public:
     OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
     void setUseSymbols(std::optional<YesNo> value);
-    OptRef<std::string> text() const noexcept MX_LIFETIMEBOUND;
-    void setText(std::optional<std::string> value);
+    OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
+    void setText(std::optional<CompactString> value);
     OptRef<YesNo> stackDegrees() const noexcept MX_LIFETIMEBOUND;
     void setStackDegrees(std::optional<YesNo> value);
     OptRef<YesNo> parenthesesDegrees() const noexcept MX_LIFETIMEBOUND;

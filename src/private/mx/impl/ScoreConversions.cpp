@@ -49,10 +49,10 @@ core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const D
     int partIndex = 0;
     for (const auto &part : inScore.part())
     {
-        if (!partIds.insert(part.id().value()).second)
+        if (!partIds.emplace(part.id().value()).second)
         {
             diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, partLocation(partIndex),
-                               "part id \"" + part.id().value() +
+                               "part id \"" + part.id().toString() +
                                    "\" is used by an earlier part; writing the earlier part in its place");
         }
         ++partIndex;
@@ -147,7 +147,7 @@ core::ScorePartwise timewisePartwise(const core::ScoreTimewise &inScore, const D
         std::set<std::string> ids;
         for (const auto &part : m.part())
         {
-            const auto &id = part.id().value();
+            const std::string id = part.id().toString();
             const auto isScorePart = [&id](const core::ScorePart *sp) { return sp->id().value() == id; };
             api::Location location;
             location.measureIndex = measureIndex;

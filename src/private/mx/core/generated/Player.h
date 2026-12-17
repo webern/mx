@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 
@@ -28,13 +29,14 @@ class Player final
   public:
     const Token &id() const noexcept;
     void setID(Token value);
-    const std::string &playerName() const noexcept;
-    void setPlayerName(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view playerName() const noexcept MX_LIFETIMEBOUND;
+    void setPlayerName(CompactString value);
     bool operator==(const Player &other) const = default;
 
   private:
     Token m_id{};
-    std::string m_playerName{};
+    CompactString m_playerName{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

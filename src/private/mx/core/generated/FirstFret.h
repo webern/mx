@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/LeftRight.h"
 #include "mx/core/generated/PositiveInteger.h"
 
@@ -22,8 +23,8 @@ class ParseContext;
 class FirstFret final
 {
   public:
-    const std::optional<std::string> &text() const noexcept;
-    void setText(std::optional<std::string> value);
+    const std::optional<CompactString> &text() const noexcept;
+    void setText(std::optional<CompactString> value);
     const std::optional<LeftRight> &location() const noexcept;
     void setLocation(std::optional<LeftRight> value);
     const PositiveInteger &value() const noexcept;
@@ -31,7 +32,7 @@ class FirstFret final
     bool operator==(const FirstFret &other) const = default;
 
   private:
-    std::optional<std::string> m_text;
+    std::optional<CompactString> m_text;
     std::optional<LeftRight> m_location;
     PositiveInteger m_value{};
 };

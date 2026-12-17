@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LayoutGroup.h"
@@ -49,8 +50,8 @@ class Print final
     void setNewPage(std::optional<YesNo> value);
     OptRef<PositiveInteger> blankPage() const noexcept MX_LIFETIMEBOUND;
     void setBlankPage(std::optional<PositiveInteger> value);
-    OptRef<std::string> pageNumber() const noexcept MX_LIFETIMEBOUND;
-    void setPageNumber(std::optional<std::string> value);
+    OptRef<CompactString> pageNumber() const noexcept MX_LIFETIMEBOUND;
+    void setPageNumber(std::optional<CompactString> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const LayoutGroup &layout() const noexcept;

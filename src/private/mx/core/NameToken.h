@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -24,18 +25,19 @@ class NameToken final
   public:
     NameToken();
 
-    explicit NameToken(std::string value);
+    explicit NameToken(std::string_view value);
 
-    const std::string &value() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND
     {
         return m_value;
     }
 
-    void setValue(std::string value);
+    void setValue(std::string_view value);
 
     std::string toString() const
     {
-        return m_value;
+        return std::string{m_value.view()};
     }
 
     /// Strict: a non-empty all-name-character token.
@@ -51,9 +53,11 @@ class NameToken final
     bool operator==(const NameToken &other) const noexcept = default;
 
   private:
-    void repair();
-
-    std::string m_value;
+    CompactString m_value;
 };
+
+/// The only member is a CompactString, so this can be moved as one can.
+template <> inline constexpr bool kAttributeRelocatable<NameToken> = true;
+static_assert(kAttributeInPlace<NameToken>);
 
 } // namespace mx::core

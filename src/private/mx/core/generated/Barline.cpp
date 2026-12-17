@@ -30,9 +30,9 @@ bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
     case BarlineAttr::location:
         return attributeSlotOp<RightLeftMiddle>(op, to, from);
     case BarlineAttr::segnoSound:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case BarlineAttr::codaSound:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case BarlineAttr::divisions:
         return attributeSlotOp<Divisions>(op, to, from);
     case BarlineAttr::id:
@@ -51,22 +51,22 @@ void Barline::setLocation(std::optional<RightLeftMiddle> value)
     m_attributes.set(BarlineAttr::location, std::move(value));
 }
 
-OptRef<std::string> Barline::segnoSound() const noexcept
+OptRef<CompactString> Barline::segnoSound() const noexcept
 {
-    return m_attributes.get<std::string>(BarlineAttr::segnoSound);
+    return m_attributes.get<CompactString>(BarlineAttr::segnoSound);
 }
 
-void Barline::setSegnoSound(std::optional<std::string> value)
+void Barline::setSegnoSound(std::optional<CompactString> value)
 {
     m_attributes.set(BarlineAttr::segnoSound, std::move(value));
 }
 
-OptRef<std::string> Barline::codaSound() const noexcept
+OptRef<CompactString> Barline::codaSound() const noexcept
 {
-    return m_attributes.get<std::string>(BarlineAttr::codaSound);
+    return m_attributes.get<CompactString>(BarlineAttr::codaSound);
 }
 
-void Barline::setCodaSound(std::optional<std::string> value)
+void Barline::setCodaSound(std::optional<CompactString> value)
 {
     m_attributes.set(BarlineAttr::codaSound, std::move(value));
 }
@@ -196,11 +196,11 @@ Barline parseBarline(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "segno")
         {
-            out.setSegnoSound(std::string{a.value});
+            out.setSegnoSound(a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCodaSound(std::string{a.value});
+            out.setCodaSound(a.value);
         }
         else if (a.name == "divisions")
         {

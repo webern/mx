@@ -2,39 +2,32 @@
 
 #include "mx/core/generated/DistanceType.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
-std::string repairedDistanceType(std::string v)
-{
-    return v;
-}
-
-DistanceType::DistanceType(std::string value) : m_value{repairedDistanceType(std::move(value))}
+DistanceType::DistanceType(std::string_view value) : m_value{value}
 {
 }
 
-void DistanceType::setValue(std::string value)
+void DistanceType::setValue(std::string_view value)
 {
-    m_value = repairedDistanceType(std::move(value));
+    m_value = value;
 }
 
 bool DistanceType::tryParse(std::string_view text, DistanceType &out)
 {
-    out = DistanceType{std::string{text}};
+    out = DistanceType{text};
     return true;
 }
 
 DistanceType DistanceType::parse(std::string_view text)
 {
-    return DistanceType{std::string{text}};
+    return DistanceType{text};
 }
 
 DistanceType DistanceType::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    DistanceType out{std::string{text}};
+    DistanceType out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

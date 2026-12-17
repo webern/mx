@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -85,13 +86,14 @@ class FormattedTextID final
     void setEnclosure(std::optional<EnclosureShape> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const FormattedTextID &other) const = default;
 
   private:
     AttributeSet<FormattedTextIDAttr, &attributeOpsFormattedTextID> m_attributes;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

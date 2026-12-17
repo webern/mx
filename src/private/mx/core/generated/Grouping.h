@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Feature.h"
@@ -39,10 +40,10 @@ class Grouping final
   public:
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
-    OptRef<std::string> number() const noexcept MX_LIFETIMEBOUND;
-    void setNumber(std::optional<std::string> value);
-    OptRef<std::string> memberOf() const noexcept MX_LIFETIMEBOUND;
-    void setMemberOf(std::optional<std::string> value);
+    OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
+    void setNumber(std::optional<CompactString> value);
+    OptRef<CompactString> memberOf() const noexcept MX_LIFETIMEBOUND;
+    void setMemberOf(std::optional<CompactString> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const Feature> feature() const noexcept;

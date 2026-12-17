@@ -45,7 +45,7 @@ api::InstrumentChangeData readVirtualInstrumentData(const core::VirtualInstrumen
         else
         {
             diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, location,
-                               "instrument-sound \"" + instrSound.asString() +
+                               "instrument-sound \"" + instrSound.toString() +
                                    "\" is not a known sound; it is not read");
         }
     }

@@ -23,17 +23,17 @@ void SlashGroup::setGroup(BoxedOptional<SlashGroupGroup> value)
     m_group = std::move(value);
 }
 
-std::span<const std::string> SlashGroup::exceptVoice() const noexcept
+std::span<const CompactString> SlashGroup::exceptVoice() const noexcept
 {
     return m_exceptVoice;
 }
 
-void SlashGroup::addExceptVoice(std::string value)
+void SlashGroup::addExceptVoice(CompactString value)
 {
     m_exceptVoice.push_back(std::move(value));
 }
 
-void SlashGroup::setExceptVoice(std::vector<std::string> value)
+void SlashGroup::setExceptVoice(std::vector<CompactString> value)
 {
     m_exceptVoice = std::move(value);
 }
@@ -47,7 +47,7 @@ SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("except-voice"))
     {
-        out.addExceptVoice(std::string{in.text()});
+        out.addExceptVoice(in.text());
         in.next();
     }
     return out;

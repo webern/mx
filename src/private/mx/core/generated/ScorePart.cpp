@@ -88,17 +88,17 @@ void ScorePart::setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value)
     m_partAbbreviationDisplay = std::move(value);
 }
 
-std::span<const std::string> ScorePart::group() const noexcept
+std::span<const CompactString> ScorePart::group() const noexcept
 {
     return m_group;
 }
 
-void ScorePart::addGroup(std::string value)
+void ScorePart::addGroup(CompactString value)
 {
     m_group.push_back(std::move(value));
 }
 
-void ScorePart::setGroup(std::vector<std::string> value)
+void ScorePart::setGroup(std::vector<CompactString> value)
 {
     m_group = std::move(value);
 }
@@ -215,7 +215,7 @@ void parseScorePartContent(ScorePart &out, Cursor &in, const ParseContext &conte
     }
     while (in.is("group"))
     {
-        out.addGroup(std::string{in.text()});
+        out.addGroup(in.text());
         in.next();
     }
     while (in.is("score-instrument"))

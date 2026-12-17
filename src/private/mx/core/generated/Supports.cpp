@@ -43,12 +43,12 @@ void Supports::setAttribute(std::optional<NameToken> value)
     m_attribute = std::move(value);
 }
 
-const std::optional<std::string> &Supports::value() const noexcept
+const std::optional<CompactString> &Supports::value() const noexcept
 {
     return m_value;
 }
 
-void Supports::setValue(std::optional<std::string> value)
+void Supports::setValue(std::optional<CompactString> value)
 {
     m_value = std::move(value);
 }
@@ -80,7 +80,7 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "value")
         {
-            out.setValue(std::string{a.value});
+            out.setValue(a.value);
         }
         else
         {

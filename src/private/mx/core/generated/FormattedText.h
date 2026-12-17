@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
@@ -81,13 +82,14 @@ class FormattedText final
     void setDir(std::optional<TextDirection> value);
     OptRef<EnclosureShape> enclosure() const noexcept MX_LIFETIMEBOUND;
     void setEnclosure(std::optional<EnclosureShape> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const FormattedText &other) const = default;
 
   private:
     AttributeSet<FormattedTextAttr, &attributeOpsFormattedText> m_attributes;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

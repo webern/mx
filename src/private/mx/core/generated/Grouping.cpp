@@ -26,9 +26,9 @@ bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     switch (static_cast<GroupingAttr>(bit))
     {
     case GroupingAttr::number:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case GroupingAttr::memberOf:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case GroupingAttr::id:
         return attributeSlotOp<Token>(op, to, from);
     }
@@ -45,22 +45,22 @@ void Grouping::setType(StartStopSingle value)
     m_type = std::move(value);
 }
 
-OptRef<std::string> Grouping::number() const noexcept
+OptRef<CompactString> Grouping::number() const noexcept
 {
-    return m_attributes.get<std::string>(GroupingAttr::number);
+    return m_attributes.get<CompactString>(GroupingAttr::number);
 }
 
-void Grouping::setNumber(std::optional<std::string> value)
+void Grouping::setNumber(std::optional<CompactString> value)
 {
     m_attributes.set(GroupingAttr::number, std::move(value));
 }
 
-OptRef<std::string> Grouping::memberOf() const noexcept
+OptRef<CompactString> Grouping::memberOf() const noexcept
 {
-    return m_attributes.get<std::string>(GroupingAttr::memberOf);
+    return m_attributes.get<CompactString>(GroupingAttr::memberOf);
 }
 
-void Grouping::setMemberOf(std::optional<std::string> value)
+void Grouping::setMemberOf(std::optional<CompactString> value)
 {
     m_attributes.set(GroupingAttr::memberOf, std::move(value));
 }
@@ -107,11 +107,11 @@ Grouping parseGrouping(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "number")
         {
-            out.setNumber(std::string{a.value});
+            out.setNumber(a.value);
         }
         else if (a.name == "member-of")
         {
-            out.setMemberOf(std::string{a.value});
+            out.setMemberOf(a.value);
         }
         else if (a.name == "id")
         {

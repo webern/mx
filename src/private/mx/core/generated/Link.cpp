@@ -35,13 +35,13 @@ bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     switch (static_cast<LinkAttr>(bit))
     {
     case LinkAttr::name:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case LinkAttr::xlinkType:
         return attributeSlotOp<TypeType>(op, to, from);
     case LinkAttr::xlinkRole:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case LinkAttr::xlinkTitle:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case LinkAttr::xlinkShow:
         return attributeSlotOp<ShowType>(op, to, from);
     case LinkAttr::xlinkActuate:
@@ -62,22 +62,22 @@ bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     return true;
 }
 
-OptRef<std::string> Link::name() const noexcept
+OptRef<CompactString> Link::name() const noexcept
 {
-    return m_attributes.get<std::string>(LinkAttr::name);
+    return m_attributes.get<CompactString>(LinkAttr::name);
 }
 
-void Link::setName(std::optional<std::string> value)
+void Link::setName(std::optional<CompactString> value)
 {
     m_attributes.set(LinkAttr::name, std::move(value));
 }
 
-const std::string &Link::xlinkHref() const noexcept
+std::string_view Link::xlinkHref() const noexcept
 {
     return m_xlinkHref;
 }
 
-void Link::setXlinkHref(std::string value)
+void Link::setXlinkHref(CompactString value)
 {
     m_xlinkHref = std::move(value);
 }
@@ -92,22 +92,22 @@ void Link::setXlinkType(std::optional<TypeType> value)
     m_attributes.set(LinkAttr::xlinkType, std::move(value));
 }
 
-OptRef<std::string> Link::xlinkRole() const noexcept
+OptRef<CompactString> Link::xlinkRole() const noexcept
 {
-    return m_attributes.get<std::string>(LinkAttr::xlinkRole);
+    return m_attributes.get<CompactString>(LinkAttr::xlinkRole);
 }
 
-void Link::setXlinkRole(std::optional<std::string> value)
+void Link::setXlinkRole(std::optional<CompactString> value)
 {
     m_attributes.set(LinkAttr::xlinkRole, std::move(value));
 }
 
-OptRef<std::string> Link::xlinkTitle() const noexcept
+OptRef<CompactString> Link::xlinkTitle() const noexcept
 {
-    return m_attributes.get<std::string>(LinkAttr::xlinkTitle);
+    return m_attributes.get<CompactString>(LinkAttr::xlinkTitle);
 }
 
-void Link::setXlinkTitle(std::optional<std::string> value)
+void Link::setXlinkTitle(std::optional<CompactString> value)
 {
     m_attributes.set(LinkAttr::xlinkTitle, std::move(value));
 }
@@ -204,12 +204,12 @@ Link parseLink(Cursor &in, const ParseContext &context)
         }
         if (a.name == "name")
         {
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(std::string{a.value});
+            out.setXlinkHref(a.value);
         }
         else if (a.name == "xlink:type")
         {
@@ -217,11 +217,11 @@ Link parseLink(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(std::string{a.value});
+            out.setXlinkRole(a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(std::string{a.value});
+            out.setXlinkTitle(a.value);
         }
         else if (a.name == "xlink:show")
         {

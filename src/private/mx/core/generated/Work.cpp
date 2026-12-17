@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &Work::workNumber() const noexcept
+const std::optional<CompactString> &Work::workNumber() const noexcept
 {
     return m_workNumber;
 }
 
-void Work::setWorkNumber(std::optional<std::string> value)
+void Work::setWorkNumber(std::optional<CompactString> value)
 {
     m_workNumber = std::move(value);
 }
 
-const std::optional<std::string> &Work::workTitle() const noexcept
+const std::optional<CompactString> &Work::workTitle() const noexcept
 {
     return m_workTitle;
 }
 
-void Work::setWorkTitle(std::optional<std::string> value)
+void Work::setWorkTitle(std::optional<CompactString> value)
 {
     m_workTitle = std::move(value);
 }
@@ -63,12 +63,12 @@ void parseWorkContent(Work &out, Cursor &in, const ParseContext &context)
     in.descend();
     if (in.is("work-number"))
     {
-        out.setWorkNumber(std::string{in.text()});
+        out.setWorkNumber(in.text());
         in.next();
     }
     if (in.is("work-title"))
     {
-        out.setWorkTitle(std::string{in.text()});
+        out.setWorkTitle(in.text());
         in.next();
     }
     if (in.is("opus"))

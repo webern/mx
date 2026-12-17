@@ -1,0 +1,98 @@
+// {{generated_banner}}
+
+#pragma once
+
+#include "mx/core/CompactString.h"
+#include "mx/core/Lexical.h"
+{{#deps}}
+#include "mx/core/generated/{{name.pascal}}.h"
+{{/deps}}
+
+#include <cassert>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace {{vars.namespace}}
+{
+
+{{#doc_lines}}
+/// {{value}}
+{{/doc_lines}}
+/// Either a value of an enumeration or, for anything that it does not list, a
+/// string. Both are stored in the same 8 bytes.
+class {{ident}} final
+{
+public:
+    enum class Kind
+    {
+{{#cases}}
+        {{tag_ident}},
+{{/cases}}
+    };
+
+    /// The natural zero: the enumeration's natural zero.
+    {{ident}}();
+
+{{#cases}}
+    static {{type.ident}} {{tag_ident}}({{#is_enum}}{{ref.ident}}{{/is_enum}}{{#is_primitive_string}}std::string_view{{/is_primitive_string}} value);
+{{/cases}}
+
+    Kind kind() const noexcept
+    {
+        return {{#cases}}{{#is_primitive_string}}m_value.isText() ? Kind::{{tag_ident}} : {{/is_primitive_string}}{{/cases}}{{#cases}}{{#is_enum}}Kind::{{tag_ident}}{{/is_enum}}{{/cases}};
+    }
+
+{{#cases}}
+    bool is{{name.pascal}}() const noexcept
+    {
+        return kind() == Kind::{{tag_ident}};
+    }
+
+    /// Precondition: is{{name.pascal}}().
+{{#is_enum}}
+    {{ref.ident}} as{{name.pascal}}() const noexcept
+    {
+        assert(is{{name.pascal}}());
+        return m_value.value();
+    }
+{{/is_enum}}
+{{#is_primitive_string}}
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND
+    {
+        assert(is{{name.pascal}}());
+        return m_value.text();
+    }
+{{/is_primitive_string}}
+
+{{/cases}}
+    std::string toString() const;
+
+    /// Strict: the enumeration first, and then the string, which takes any
+    /// text.
+    static bool tryParse(std::string_view text, {{ident}} &out);
+
+    static {{ident}} parse(std::string_view text);
+
+    /// The outcome is always valid, because the string takes any text.
+    static {{ident}} parse(std::string_view text, ValueParseOutcome &outcome);
+
+    bool operator==(const {{ident}} &other) const noexcept = default;
+
+private:
+    using Storage = CompactStringOr<{{#cases}}{{#is_enum}}{{ref.ident}}{{/is_enum}}{{/cases}}>;
+
+    explicit {{ident}}(Storage value) noexcept : m_value{std::move(value)}
+    {
+    }
+
+    Storage m_value;
+};
+
+/// The only member is the size of a CompactString and is stored in one, so
+/// this can be moved as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<{{ident}}> = true;
+static_assert(kAttributeInPlace<{{ident}}>);
+
+} // namespace {{vars.namespace}}

@@ -33,17 +33,17 @@ void Credit::setID(std::optional<Token> value)
     m_id = std::move(value);
 }
 
-std::span<const std::string> Credit::creditType() const noexcept
+std::span<const CompactString> Credit::creditType() const noexcept
 {
     return m_creditType;
 }
 
-void Credit::addCreditType(std::string value)
+void Credit::addCreditType(CompactString value)
 {
     m_creditType.push_back(std::move(value));
 }
 
-void Credit::setCreditType(std::vector<std::string> value)
+void Credit::setCreditType(std::vector<CompactString> value)
 {
     m_creditType = std::move(value);
 }
@@ -119,7 +119,7 @@ void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
     in.descend();
     while (in.is("credit-type"))
     {
-        out.addCreditType(std::string{in.text()});
+        out.addCreditType(in.text());
         in.next();
     }
     while (in.is("link"))

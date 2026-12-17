@@ -23,22 +23,22 @@ void ScoreHeaderGroup::setWork(BoxedOptional<Work> value)
     m_work = std::move(value);
 }
 
-const std::optional<std::string> &ScoreHeaderGroup::movementNumber() const noexcept
+const std::optional<CompactString> &ScoreHeaderGroup::movementNumber() const noexcept
 {
     return m_movementNumber;
 }
 
-void ScoreHeaderGroup::setMovementNumber(std::optional<std::string> value)
+void ScoreHeaderGroup::setMovementNumber(std::optional<CompactString> value)
 {
     m_movementNumber = std::move(value);
 }
 
-const std::optional<std::string> &ScoreHeaderGroup::movementTitle() const noexcept
+const std::optional<CompactString> &ScoreHeaderGroup::movementTitle() const noexcept
 {
     return m_movementTitle;
 }
 
-void ScoreHeaderGroup::setMovementTitle(std::optional<std::string> value)
+void ScoreHeaderGroup::setMovementTitle(std::optional<CompactString> value)
 {
     m_movementTitle = std::move(value);
 }
@@ -98,12 +98,12 @@ ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("movement-number"))
     {
-        out.setMovementNumber(std::string{in.text()});
+        out.setMovementNumber(in.text());
         in.next();
     }
     if (in.is("movement-title"))
     {
-        out.setMovementTitle(std::string{in.text()});
+        out.setMovementTitle(in.text());
         in.next();
     }
     if (in.is("identification"))

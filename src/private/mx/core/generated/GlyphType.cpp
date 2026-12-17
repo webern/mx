@@ -2,39 +2,32 @@
 
 #include "mx/core/generated/GlyphType.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
-std::string repairedGlyphType(std::string v)
-{
-    return v;
-}
-
-GlyphType::GlyphType(std::string value) : m_value{repairedGlyphType(std::move(value))}
+GlyphType::GlyphType(std::string_view value) : m_value{value}
 {
 }
 
-void GlyphType::setValue(std::string value)
+void GlyphType::setValue(std::string_view value)
 {
-    m_value = repairedGlyphType(std::move(value));
+    m_value = value;
 }
 
 bool GlyphType::tryParse(std::string_view text, GlyphType &out)
 {
-    out = GlyphType{std::string{text}};
+    out = GlyphType{text};
     return true;
 }
 
 GlyphType GlyphType::parse(std::string_view text)
 {
-    return GlyphType{std::string{text}};
+    return GlyphType{text};
 }
 
 GlyphType GlyphType::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    GlyphType out{std::string{text}};
+    GlyphType out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

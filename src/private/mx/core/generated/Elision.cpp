@@ -104,12 +104,12 @@ void Elision::setColor(std::optional<Color> value)
     m_attributes.set(ElisionAttr::color, std::move(value));
 }
 
-const std::string &Elision::value() const noexcept
+std::string_view Elision::value() const noexcept
 {
     return m_value;
 }
 
-void Elision::setValue(std::string value)
+void Elision::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -158,7 +158,7 @@ Elision parseElision(Cursor &in, const ParseContext &context)
 
 void parseElisionContent(Elision &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

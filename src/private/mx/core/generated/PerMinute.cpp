@@ -78,12 +78,12 @@ void PerMinute::setFontWeight(std::optional<FontWeight> value)
     m_attributes.set(PerMinuteAttr::fontWeight, std::move(value));
 }
 
-const std::string &PerMinute::value() const noexcept
+std::string_view PerMinute::value() const noexcept
 {
     return m_value;
 }
 
-void PerMinute::setValue(std::string value)
+void PerMinute::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -124,7 +124,7 @@ PerMinute parsePerMinute(Cursor &in, const ParseContext &context)
 
 void parsePerMinuteContent(PerMinute &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

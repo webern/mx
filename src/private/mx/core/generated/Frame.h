@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/Token.h"
@@ -45,8 +46,8 @@ class Frame final
     void setHeight(std::optional<Tenths> value);
     OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);
-    OptRef<std::string> unplayed() const noexcept MX_LIFETIMEBOUND;
-    void setUnplayed(std::optional<std::string> value);
+    OptRef<CompactString> unplayed() const noexcept MX_LIFETIMEBOUND;
+    void setUnplayed(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

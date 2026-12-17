@@ -2,114 +2,115 @@
 
 #include "mx/core/generated/FontFamily.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <utility>
 
 namespace mx::core
 {
 
-FontFamily::FontFamily()
+// Takes the first item and the separator after it off the front of `rest`.
+// Returns false when it was the last item.
+bool takeItemFontFamily(std::string_view &rest, std::string_view &item) noexcept
 {
-    repair();
-}
-
-FontFamily::FontFamily(std::vector<std::string> items) : m_items{std::move(items)}
-{
-    repair();
-}
-
-void FontFamily::setItems(std::vector<std::string> items)
-{
-    m_items = std::move(items);
-    m_text.clear();
-    repair();
-}
-
-void FontFamily::addItem(std::string item)
-{
-    if (m_hasPlaceholder)
+    const std::size_t comma = rest.find(',');
+    item = rest.substr(0, comma);
+    if (comma == std::string_view::npos)
     {
-        m_items.clear();
+        return false;
     }
-    m_items.push_back(std::move(item));
-    m_text.clear();
-    repair();
+    rest.remove_prefix(comma + 1);
+    // The pattern allows one optional space after each comma.
+    if (rest.starts_with(' '))
+    {
+        rest.remove_prefix(1);
+    }
+    return true;
 }
 
-void FontFamily::repair()
+FontFamily::FontFamily(std::vector<std::string> items)
 {
-    std::vector<std::string> cleaned;
-    cleaned.reserve(m_items.size());
-    for (auto &item : m_items)
-    {
-        for (auto &c : item)
-        {
-            if (c == ',')
-            {
-                c = ' ';
-            }
-        }
-        if (!item.empty())
-        {
-            cleaned.push_back(std::move(item));
-        }
-    }
-    m_hasPlaceholder = cleaned.empty();
-    if (m_hasPlaceholder)
-    {
-        cleaned.emplace_back("-");
-    }
-    m_items = std::move(cleaned);
+    setItems(std::move(items));
 }
 
-std::string FontFamily::toString() const
+std::vector<std::string> FontFamily::items() const
 {
-    if (!m_text.empty())
+    std::vector<std::string> out;
+    std::string_view rest = text();
+    std::string_view item;
+    bool more = true;
+    while (more)
     {
-        return m_text;
-    }
-    std::string out;
-    for (const auto &item : m_items)
-    {
-        if (!out.empty())
-        {
-            out += ", ";
-        }
-        out += item;
+        more = takeItemFontFamily(rest, item);
+        out.emplace_back(item);
     }
     return out;
 }
 
+void FontFamily::setItems(std::vector<std::string> items)
+{
+    std::string joined;
+    for (auto &item : items)
+    {
+        if (item.empty())
+        {
+            continue;
+        }
+        std::replace(item.begin(), item.end(), ',', ' ');
+        if (!joined.empty())
+        {
+            joined += ", ";
+        }
+        joined += item;
+    }
+    m_text = joined;
+}
+
+void FontFamily::addItem(std::string item)
+{
+    std::vector<std::string> all;
+    if (m_text != "")
+    {
+        all = items();
+    }
+    all.push_back(std::move(item));
+    setItems(std::move(all));
+}
+
+bool FontFamily::operator==(const FontFamily &other) const noexcept
+{
+    std::string_view rest = text();
+    std::string_view otherRest = other.text();
+    std::string_view item;
+    std::string_view otherItem;
+    bool more = true;
+    bool otherMore = true;
+    while (more && otherMore)
+    {
+        more = takeItemFontFamily(rest, item);
+        otherMore = takeItemFontFamily(otherRest, otherItem);
+        if (item != otherItem)
+        {
+            return false;
+        }
+    }
+    return more == otherMore;
+}
+
 bool FontFamily::tryParse(std::string_view text, FontFamily &out)
 {
-    if (text.empty())
+    std::string_view rest = text;
+    std::string_view item;
+    bool more = true;
+    while (more)
     {
-        return false;
-    }
-    std::vector<std::string> items;
-    std::size_t start = 0;
-    while (true)
-    {
-        const std::size_t comma = text.find(',', start);
-        std::string_view item =
-            comma == std::string_view::npos ? text.substr(start) : text.substr(start, comma - start);
-        // The pattern allows one optional space after each comma.
-        if (start > 0 && !item.empty() && item.front() == ' ')
-        {
-            item.remove_prefix(1);
-        }
+        more = takeItemFontFamily(rest, item);
         if (item.empty())
         {
             return false;
         }
-        items.emplace_back(item);
-        if (comma == std::string_view::npos)
-        {
-            break;
-        }
-        start = comma + 1;
     }
-    out = FontFamily{std::move(items)};
-    out.m_text.assign(text);
+    out.m_text = text;
     return true;
 }
 

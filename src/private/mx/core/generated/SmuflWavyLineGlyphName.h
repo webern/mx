@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -30,22 +31,23 @@ class SmuflWavyLineGlyphName final
     /// The natural zero: wiggle with the placeholder suffix "X".
     SmuflWavyLineGlyphName();
 
-    SmuflWavyLineGlyphName(Kind kind, std::string part);
+    SmuflWavyLineGlyphName(Kind kind, std::string_view part);
 
     Kind kind() const noexcept
     {
         return m_kind;
     }
 
-    /// The variable part: the wiggle suffix, or the guitar middle.
-    const std::string &part() const noexcept
+    /// The variable part: the wiggle suffix, or the guitar middle. The view is
+    /// valid until this object is changed, moved or destroyed.
+    std::string_view part() const noexcept MX_LIFETIMEBOUND
     {
         return m_part;
     }
 
     void setKind(Kind value);
 
-    void setPart(std::string value);
+    void setPart(std::string_view value);
 
     std::string toString() const;
 
@@ -64,7 +66,12 @@ class SmuflWavyLineGlyphName final
     void repair();
 
     Kind m_kind{Kind::wiggle};
-    std::string m_part;
+    CompactString m_part;
 };
+
+/// The members are an enumeration and a CompactString, so this can be moved
+/// as a CompactString can.
+template <> inline constexpr bool kAttributeRelocatable<SmuflWavyLineGlyphName> = true;
+static_assert(kAttributeInPlace<SmuflWavyLineGlyphName>);
 
 } // namespace mx::core

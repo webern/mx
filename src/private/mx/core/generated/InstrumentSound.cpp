@@ -2,72 +2,47 @@
 
 #include "mx/core/generated/InstrumentSound.h"
 
-#include "mx/core/Lexical.h"
-
-#include <utility>
-
 namespace mx::core
 {
 
-InstrumentSound::InstrumentSound()
+InstrumentSound::InstrumentSound() : m_value{SoundID{}}
 {
-    *this = InstrumentSound::soundID(SoundID{});
 }
 
 InstrumentSound InstrumentSound::soundID(SoundID value)
 {
-    return InstrumentSound{Storage{std::in_place_index<0>, std::move(value)}};
+    return InstrumentSound{Storage{value}};
 }
 
-InstrumentSound InstrumentSound::string(std::string value)
+InstrumentSound InstrumentSound::string(std::string_view value)
 {
-    return InstrumentSound{Storage{std::in_place_index<1>, std::move(value)}};
+    return InstrumentSound{Storage{CompactString{value}}};
 }
 
 std::string InstrumentSound::toString() const
 {
-    switch (m_value.index())
-    {
-    case 0:
-        return std::string{std::get_if<0>(&m_value)->toString()};
-    case 1:
-        return *std::get_if<1>(&m_value);
-    default:
-        return {};
-    }
+    return std::string{m_value.isText() ? m_value.text() : m_value.value().toString()};
 }
 
 bool InstrumentSound::tryParse(std::string_view text, InstrumentSound &out)
 {
-    {
-        SoundID v;
-        if (SoundID::tryParse(text, v))
-        {
-            out = InstrumentSound::soundID(v);
-            return true;
-        }
-    }
-    out = InstrumentSound::string(std::string{text});
+    out = parse(text);
     return true;
-    return false; // unreachable: the open string member matched
 }
 
 InstrumentSound InstrumentSound::parse(std::string_view text)
 {
-    ValueParseOutcome outcome = ValueParseOutcome::valid;
-    return parse(text, outcome);
+    if (SoundID value; SoundID::tryParse(text, value))
+    {
+        return InstrumentSound::soundID(value);
+    }
+    return InstrumentSound::string(text);
 }
 
 InstrumentSound InstrumentSound::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    InstrumentSound out;
-    if (tryParse(text, out))
-    {
-        outcome = ValueParseOutcome::valid;
-        return out;
-    }
-    outcome = ValueParseOutcome::invalid;
-    return InstrumentSound::soundID(SoundID::parse(text));
+    outcome = ValueParseOutcome::valid;
+    return parse(text);
 }
 
 } // namespace mx::core

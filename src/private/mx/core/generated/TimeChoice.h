@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/TimeChoiceGroup.h"
 
 #include <cassert>
@@ -33,7 +34,7 @@ class TimeChoice final
     TimeChoice();
 
     static TimeChoice group(TimeChoiceGroup value);
-    static TimeChoice senzaMisura(std::string value);
+    static TimeChoice senzaMisura(CompactString value);
 
     Kind kind() const noexcept
     {
@@ -58,7 +59,8 @@ class TimeChoice final
     }
 
     /// Precondition: isSenzaMisura().
-    const std::string &asSenzaMisura() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view asSenzaMisura() const noexcept MX_LIFETIMEBOUND
     {
         assert(isSenzaMisura());
         return *std::get_if<1>(&m_value);
@@ -67,7 +69,7 @@ class TimeChoice final
     bool operator==(const TimeChoice &other) const = default;
 
   private:
-    using Storage = std::variant<TimeChoiceGroup, std::string>;
+    using Storage = std::variant<TimeChoiceGroup, CompactString>;
 
     explicit TimeChoice(Storage value) : m_value{std::move(value)}
     {

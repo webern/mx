@@ -36,7 +36,7 @@ bool attributeOpsDegreeValue(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
     case DegreeValueAttr::symbol:
         return attributeSlotOp<DegreeSymbolValue>(op, to, from);
     case DegreeValueAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case DegreeValueAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case DegreeValueAttr::defaultY:
@@ -69,12 +69,12 @@ void DegreeValue::setSymbol(std::optional<DegreeSymbolValue> value)
     m_attributes.set(DegreeValueAttr::symbol, std::move(value));
 }
 
-OptRef<std::string> DegreeValue::text() const noexcept
+OptRef<CompactString> DegreeValue::text() const noexcept
 {
-    return m_attributes.get<std::string>(DegreeValueAttr::text);
+    return m_attributes.get<CompactString>(DegreeValueAttr::text);
 }
 
-void DegreeValue::setText(std::optional<std::string> value)
+void DegreeValue::setText(std::optional<CompactString> value)
 {
     m_attributes.set(DegreeValueAttr::text, std::move(value));
 }
@@ -194,7 +194,7 @@ DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

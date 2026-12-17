@@ -23,12 +23,12 @@ void LyricLanguage::setNumber(std::optional<NameToken> value)
     m_number = std::move(value);
 }
 
-const std::optional<std::string> &LyricLanguage::name() const noexcept
+const std::optional<CompactString> &LyricLanguage::name() const noexcept
 {
     return m_name;
 }
 
-void LyricLanguage::setName(std::optional<std::string> value)
+void LyricLanguage::setName(std::optional<CompactString> value)
 {
     m_name = std::move(value);
 }
@@ -59,7 +59,7 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "name")
         {
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else if (a.name == "xml:lang")
         {

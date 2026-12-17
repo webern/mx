@@ -5,7 +5,6 @@
 #include "mx/core/Language.h"
 
 #include <cstddef>
-#include <utility>
 
 namespace mx::core
 {
@@ -62,28 +61,23 @@ bool languageMatchesPattern(std::string_view text) noexcept
     return true;
 }
 
+// The tag without surrounding XML whitespace, which is not a repair (the
+// contract the identity wrappers share), or empty when the tag is not valid.
+std::string_view languageRepaired(std::string_view value) noexcept
+{
+    const std::string_view tag = trimWhitespace(value);
+    return languageMatchesPattern(tag) ? tag : std::string_view{};
+}
+
 Language::Language() = default;
 
-Language::Language(std::string value) : m_value{std::move(value)}
+Language::Language(std::string_view value) : m_value{languageRepaired(value)}
 {
-    repair();
 }
 
-void Language::setValue(std::string value)
+void Language::setValue(std::string_view value)
 {
-    m_value = std::move(value);
-    repair();
-}
-
-void Language::repair()
-{
-    // Surrounding XML whitespace is not a repair (the contract the identity
-    // wrappers share), so normalize it away before judging the tag.
-    m_value = std::string{trimWhitespace(m_value)};
-    if (!m_value.empty() && !languageMatchesPattern(m_value))
-    {
-        m_value.clear();
-    }
+    m_value = languageRepaired(value);
 }
 
 bool Language::tryParse(std::string_view text, Language &out)
@@ -92,13 +86,13 @@ bool Language::tryParse(std::string_view text, Language &out)
     {
         return false;
     }
-    out = Language{std::string{text}};
+    out = Language{text};
     return true;
 }
 
 Language Language::parse(std::string_view text)
 {
-    return Language{std::string{text}};
+    return Language{text};
 }
 
 Language Language::parse(std::string_view text, ValueParseOutcome &outcome)

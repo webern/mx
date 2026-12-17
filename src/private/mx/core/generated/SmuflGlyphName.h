@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -22,18 +23,19 @@ class SmuflGlyphName final
     /// The natural zero: the placeholder "X".
     SmuflGlyphName();
 
-    explicit SmuflGlyphName(std::string value);
+    explicit SmuflGlyphName(std::string_view value);
 
-    const std::string &value() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND
     {
         return m_value;
     }
 
-    void setValue(std::string value);
+    void setValue(std::string_view value);
 
     std::string toString() const
     {
-        return m_value;
+        return std::string{m_value.view()};
     }
 
     /// Strict: a non-empty all-name-character token.
@@ -50,7 +52,11 @@ class SmuflGlyphName final
   private:
     void repair();
 
-    std::string m_value;
+    CompactString m_value;
 };
+
+/// The only member is a CompactString, so this can be moved as one can.
+template <> inline constexpr bool kAttributeRelocatable<SmuflGlyphName> = true;
+static_assert(kAttributeInPlace<SmuflGlyphName>);
 
 } // namespace mx::core

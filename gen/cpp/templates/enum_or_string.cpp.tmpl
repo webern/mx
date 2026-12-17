@@ -1,0 +1,66 @@
+// {{generated_banner}}
+
+#include "mx/core/generated/{{name.pascal}}.h"
+
+namespace {{vars.namespace}}
+{
+
+{{#cases}}
+{{#is_enum}}
+{{type.ident}}::{{type.ident}}() : m_value{ {{ref.ident}}{} }
+{
+}
+
+{{/is_enum}}
+{{/cases}}
+{{#cases}}
+{{#is_enum}}
+{{type.ident}} {{type.ident}}::{{tag_ident}}({{ref.ident}} value)
+{
+    return {{type.ident}}{Storage{value}};
+}
+
+{{/is_enum}}
+{{#is_primitive_string}}
+{{type.ident}} {{type.ident}}::{{tag_ident}}(std::string_view value)
+{
+    return {{type.ident}}{Storage{CompactString{value}}};
+}
+
+{{/is_primitive_string}}
+{{/cases}}
+std::string {{ident}}::toString() const
+{
+    return std::string{m_value.isText() ? m_value.text() : m_value.value().toString()};
+}
+
+bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
+{
+    out = parse(text);
+    return true;
+}
+
+{{ident}} {{ident}}::parse(std::string_view text)
+{
+{{#cases}}
+{{#is_enum}}
+    if ({{ref.ident}} value; {{ref.ident}}::tryParse(text, value))
+    {
+        return {{type.ident}}::{{tag_ident}}(value);
+    }
+{{/is_enum}}
+{{/cases}}
+{{#cases}}
+{{#is_primitive_string}}
+    return {{type.ident}}::{{tag_ident}}(text);
+{{/is_primitive_string}}
+{{/cases}}
+}
+
+{{ident}} {{ident}}::parse(std::string_view text, ValueParseOutcome &outcome)
+{
+    outcome = ValueParseOutcome::valid;
+    return parse(text);
+}
+
+} // namespace {{vars.namespace}}

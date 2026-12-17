@@ -78,9 +78,11 @@ acronyms = ["midi", "id", "xml", "css", "uri", "url"]
 [types]
 # IR primitive -> C++ spelling. Decimal is mx::core's own wrapper class: a
 # target decision, which is exactly why it lives here.
-string               = "std::string"
-token                = "std::string"
-date                 = "std::string"
+# CompactString is mx::core's own 8-byte string. The templates return it from a
+# getter as a std::string_view.
+string               = "CompactString"
+token                = "CompactString"
+date                 = "CompactString"
 # The NCName-derived identity primitives get hand-written repairing wrappers
 # (valid-by-construction): a lexically invalid id/idref/nmtoken
 # cannot exist through the public API. Token enforces NCName (xs:ID/IDREF);
@@ -216,6 +218,18 @@ types    = ["color"]
 template = "color.cpp.tmpl"
 output   = "{pascal}.cpp"
 
+# A union of one enumeration and an open string, which fit in the 8 bytes of a
+# CompactString together.
+[[render.type]]
+types    = ["instrument-sound"]
+template = "enum_or_string.h.tmpl"
+output   = "{pascal}.h"
+
+[[render.type]]
+types    = ["instrument-sound"]
+template = "enum_or_string.cpp.tmpl"
+output   = "{pascal}.cpp"
+
 [[render.type]]
 types    = ["yyyy-mm-dd"]
 template = "yyyy_mm_dd.h.tmpl"
@@ -227,7 +241,7 @@ template = "yyyy_mm_dd.cpp.tmpl"
 output   = "{pascal}.cpp"
 
 # comma-separated-text and font-family share one pattern and therefore one
-# structural shape: a never-empty item list.
+# shape: a never-empty item list, kept as its text.
 [[render.type]]
 types    = ["comma-separated-text", "font-family"]
 template = "comma_separated_text.h.tmpl"

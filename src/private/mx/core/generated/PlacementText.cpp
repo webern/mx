@@ -156,12 +156,12 @@ void PlacementText::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(PlacementTextAttr::placement, std::move(value));
 }
 
-const std::string &PlacementText::value() const noexcept
+std::string_view PlacementText::value() const noexcept
 {
     return m_value;
 }
 
-void PlacementText::setValue(std::string value)
+void PlacementText::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -226,7 +226,7 @@ PlacementText parsePlacementText(Cursor &in, const ParseContext &context)
 
 void parsePlacementTextContent(PlacementText &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/DegreeTypeValue.h"
 #include "mx/core/generated/FontFamily.h"
@@ -32,8 +33,8 @@ bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 class DegreeType final
 {
   public:
-    OptRef<std::string> text() const noexcept MX_LIFETIMEBOUND;
-    void setText(std::optional<std::string> value);
+    OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
+    void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

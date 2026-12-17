@@ -2,8 +2,6 @@
 
 #include "mx/core/generated/SmuflGlyphName.h"
 
-#include <utility>
-
 namespace mx::core
 {
 
@@ -19,22 +17,22 @@ SmuflGlyphName::SmuflGlyphName()
     repair();
 }
 
-SmuflGlyphName::SmuflGlyphName(std::string value) : m_value{std::move(value)}
+SmuflGlyphName::SmuflGlyphName(std::string_view value) : m_value{value}
 {
     repair();
 }
 
-void SmuflGlyphName::setValue(std::string value)
+void SmuflGlyphName::setValue(std::string_view value)
 {
-    m_value = std::move(value);
+    m_value = value;
     repair();
 }
 
 void SmuflGlyphName::repair()
 {
     std::string cleaned;
-    cleaned.reserve(m_value.size());
-    for (const char c : m_value)
+    cleaned.reserve(m_value.view().size());
+    for (const char c : m_value.view())
     {
         if (isNameCharSmuflGlyphName(c))
         {
@@ -45,7 +43,7 @@ void SmuflGlyphName::repair()
     {
         cleaned = "X";
     }
-    m_value = std::move(cleaned);
+    m_value = cleaned;
 }
 
 bool SmuflGlyphName::tryParse(std::string_view text, SmuflGlyphName &out)
@@ -61,13 +59,13 @@ bool SmuflGlyphName::tryParse(std::string_view text, SmuflGlyphName &out)
             return false;
         }
     }
-    out = SmuflGlyphName{std::string{text}};
+    out = SmuflGlyphName{text};
     return true;
 }
 
 SmuflGlyphName SmuflGlyphName::parse(std::string_view text)
 {
-    return SmuflGlyphName{std::string{text}};
+    return SmuflGlyphName{text};
 }
 
 SmuflGlyphName SmuflGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

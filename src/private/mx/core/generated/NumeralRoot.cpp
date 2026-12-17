@@ -33,7 +33,7 @@ bool attributeOpsNumeralRoot(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
     switch (static_cast<NumeralRootAttr>(bit))
     {
     case NumeralRootAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case NumeralRootAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case NumeralRootAttr::defaultY:
@@ -56,12 +56,12 @@ bool attributeOpsNumeralRoot(AttributeSlotOp op, std::uint32_t bit, AttributeSlo
     return true;
 }
 
-OptRef<std::string> NumeralRoot::text() const noexcept
+OptRef<CompactString> NumeralRoot::text() const noexcept
 {
-    return m_attributes.get<std::string>(NumeralRootAttr::text);
+    return m_attributes.get<CompactString>(NumeralRootAttr::text);
 }
 
-void NumeralRoot::setText(std::optional<std::string> value)
+void NumeralRoot::setText(std::optional<CompactString> value)
 {
     m_attributes.set(NumeralRootAttr::text, std::move(value));
 }
@@ -177,7 +177,7 @@ NumeralRoot parseNumeralRoot(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

@@ -91,12 +91,12 @@ void Level::setSize(std::optional<SymbolSize> value)
     m_attributes.set(LevelAttr::size, std::move(value));
 }
 
-const std::string &Level::value() const noexcept
+std::string_view Level::value() const noexcept
 {
     return m_value;
 }
 
-void Level::setValue(std::string value)
+void Level::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -141,7 +141,7 @@ Level parseLevel(Cursor &in, const ParseContext &context)
 
 void parseLevelContent(Level &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

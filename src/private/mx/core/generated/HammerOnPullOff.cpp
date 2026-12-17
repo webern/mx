@@ -179,12 +179,12 @@ void HammerOnPullOff::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HammerOnPullOffAttr::placement, std::move(value));
 }
 
-const std::string &HammerOnPullOff::value() const noexcept
+std::string_view HammerOnPullOff::value() const noexcept
 {
     return m_value;
 }
 
-void HammerOnPullOff::setValue(std::string value)
+void HammerOnPullOff::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -263,7 +263,7 @@ HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context)
 
 void parseHammerOnPullOffContent(HammerOnPullOff &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

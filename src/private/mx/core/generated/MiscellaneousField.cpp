@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::string &MiscellaneousField::name() const noexcept
+std::string_view MiscellaneousField::name() const noexcept
 {
     return m_name;
 }
 
-void MiscellaneousField::setName(std::string value)
+void MiscellaneousField::setName(CompactString value)
 {
     m_name = std::move(value);
 }
 
-const std::string &MiscellaneousField::value() const noexcept
+std::string_view MiscellaneousField::value() const noexcept
 {
     return m_value;
 }
 
-void MiscellaneousField::setValue(std::string value)
+void MiscellaneousField::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -46,7 +46,7 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
         if (a.name == "name")
         {
             seen_name = true;
-            out.setName(std::string{a.value});
+            out.setName(a.value);
         }
         else
         {
@@ -63,7 +63,7 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
 
 void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

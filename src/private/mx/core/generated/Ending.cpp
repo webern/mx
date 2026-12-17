@@ -228,12 +228,12 @@ void Ending::setSystem(std::optional<SystemRelation> value)
     m_attributes.set(EndingAttr::system, std::move(value));
 }
 
-const std::string &Ending::value() const noexcept
+std::string_view Ending::value() const noexcept
 {
     return m_value;
 }
 
-void Ending::setValue(std::string value)
+void Ending::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -334,7 +334,7 @@ Ending parseEnding(Cursor &in, const ParseContext &context)
 
 void parseEndingContent(Ending &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

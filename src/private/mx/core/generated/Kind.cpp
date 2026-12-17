@@ -41,7 +41,7 @@ bool attributeOpsKind(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
     case KindAttr::useSymbols:
         return attributeSlotOp<YesNo>(op, to, from);
     case KindAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case KindAttr::stackDegrees:
         return attributeSlotOp<YesNo>(op, to, from);
     case KindAttr::parenthesesDegrees:
@@ -84,12 +84,12 @@ void Kind::setUseSymbols(std::optional<YesNo> value)
     m_attributes.set(KindAttr::useSymbols, std::move(value));
 }
 
-OptRef<std::string> Kind::text() const noexcept
+OptRef<CompactString> Kind::text() const noexcept
 {
-    return m_attributes.get<std::string>(KindAttr::text);
+    return m_attributes.get<CompactString>(KindAttr::text);
 }
 
-void Kind::setText(std::optional<std::string> value)
+void Kind::setText(std::optional<CompactString> value)
 {
     m_attributes.set(KindAttr::text, std::move(value));
 }
@@ -259,7 +259,7 @@ Kind parseKind(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "stack-degrees")
         {

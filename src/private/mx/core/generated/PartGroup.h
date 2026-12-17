@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/GroupBarline.h"
@@ -40,8 +41,8 @@ class PartGroup final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<std::string> &number() const noexcept;
-    void setNumber(std::optional<std::string> value);
+    const std::optional<CompactString> &number() const noexcept;
+    void setNumber(std::optional<CompactString> value);
     const BoxedOptional<GroupName> &groupName() const noexcept;
     void setGroupName(BoxedOptional<GroupName> value);
     const BoxedOptional<NameDisplay> &groupNameDisplay() const noexcept;
@@ -62,7 +63,7 @@ class PartGroup final
 
   private:
     StartStop m_type{};
-    std::optional<std::string> m_number;
+    std::optional<CompactString> m_number;
     BoxedOptional<GroupName> m_groupName;
     BoxedOptional<NameDisplay> m_groupNameDisplay;
     BoxedOptional<GroupName> m_groupAbbreviation;

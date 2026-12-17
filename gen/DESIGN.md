@@ -321,7 +321,7 @@ After recasing and renames, the binding applies a sanitizer:
 The IR primitive set (`string`, `token`, `decimal`, `integer`, `positive_integer`,
 `non_negative_integer`, `date`, `nmtoken`) maps to target types through `Plates.type_map`,
 seeded from `[types]` in `config.toml`. This is the single place a target decides that
-`decimal` is a `Decimal` wrapper or that `token` is `std::string`.
+`decimal` is a `Decimal` wrapper or that `token` is a `CompactString`.
 
 A target can also list numeric primitives under `[target] promote-primitives`. Plates then
 synthesizes a facet-free number type for each one, named after it (`positive_integer` ->

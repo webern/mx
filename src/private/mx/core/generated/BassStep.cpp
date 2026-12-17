@@ -33,7 +33,7 @@ bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     switch (static_cast<BassStepAttr>(bit))
     {
     case BassStepAttr::text:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case BassStepAttr::defaultX:
         return attributeSlotOp<Tenths>(op, to, from);
     case BassStepAttr::defaultY:
@@ -56,12 +56,12 @@ bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
     return true;
 }
 
-OptRef<std::string> BassStep::text() const noexcept
+OptRef<CompactString> BassStep::text() const noexcept
 {
-    return m_attributes.get<std::string>(BassStepAttr::text);
+    return m_attributes.get<CompactString>(BassStepAttr::text);
 }
 
-void BassStep::setText(std::optional<std::string> value)
+void BassStep::setText(std::optional<CompactString> value)
 {
     m_attributes.set(BassStepAttr::text, std::move(value));
 }
@@ -177,7 +177,7 @@ BassStep parseBassStep(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(std::string{a.value});
+            out.setText(a.value);
         }
         else if (a.name == "default-x")
         {

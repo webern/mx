@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Opus.h"
 
 #include <optional>
@@ -24,17 +25,17 @@ class ParseContext;
 class Work final
 {
   public:
-    const std::optional<std::string> &workNumber() const noexcept;
-    void setWorkNumber(std::optional<std::string> value);
-    const std::optional<std::string> &workTitle() const noexcept;
-    void setWorkTitle(std::optional<std::string> value);
+    const std::optional<CompactString> &workNumber() const noexcept;
+    void setWorkNumber(std::optional<CompactString> value);
+    const std::optional<CompactString> &workTitle() const noexcept;
+    void setWorkTitle(std::optional<CompactString> value);
     const BoxedOptional<Opus> &opus() const noexcept;
     void setOpus(BoxedOptional<Opus> value);
     bool operator==(const Work &other) const = default;
 
   private:
-    std::optional<std::string> m_workNumber;
-    std::optional<std::string> m_workTitle;
+    std::optional<CompactString> m_workNumber;
+    std::optional<CompactString> m_workTitle;
     BoxedOptional<Opus> m_opus;
 };
 

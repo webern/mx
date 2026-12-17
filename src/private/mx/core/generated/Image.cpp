@@ -53,22 +53,22 @@ bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     return true;
 }
 
-const std::string &Image::source() const noexcept
+std::string_view Image::source() const noexcept
 {
     return m_source;
 }
 
-void Image::setSource(std::string value)
+void Image::setSource(CompactString value)
 {
     m_source = std::move(value);
 }
 
-const std::string &Image::type() const noexcept
+std::string_view Image::type() const noexcept
 {
     return m_type;
 }
 
-void Image::setType(std::string value)
+void Image::setType(CompactString value)
 {
     m_type = std::move(value);
 }
@@ -177,12 +177,12 @@ Image parseImage(Cursor &in, const ParseContext &context)
         if (a.name == "source")
         {
             seen_source = true;
-            out.setSource(std::string{a.value});
+            out.setSource(a.value);
         }
         else if (a.name == "type")
         {
             seen_type = true;
-            out.setType(std::string{a.value});
+            out.setType(a.value);
         }
         else if (a.name == "height")
         {

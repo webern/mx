@@ -218,12 +218,12 @@ void Glissando::setID(std::optional<Token> value)
     m_attributes.set(GlissandoAttr::id, std::move(value));
 }
 
-const std::string &Glissando::value() const noexcept
+std::string_view Glissando::value() const noexcept
 {
     return m_value;
 }
 
-void Glissando::setValue(std::string value)
+void Glissando::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -314,7 +314,7 @@ Glissando parseGlissando(Cursor &in, const ParseContext &context)
 
 void parseGlissandoContent(Glissando &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

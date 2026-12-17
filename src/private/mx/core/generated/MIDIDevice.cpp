@@ -33,12 +33,12 @@ void MIDIDevice::setID(std::optional<Token> value)
     m_id = std::move(value);
 }
 
-const std::string &MIDIDevice::value() const noexcept
+std::string_view MIDIDevice::value() const noexcept
 {
     return m_value;
 }
 
-void MIDIDevice::setValue(std::string value)
+void MIDIDevice::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -71,7 +71,7 @@ MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
 
 void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

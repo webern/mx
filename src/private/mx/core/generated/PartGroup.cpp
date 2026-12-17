@@ -23,12 +23,12 @@ void PartGroup::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<std::string> &PartGroup::number() const noexcept
+const std::optional<CompactString> &PartGroup::number() const noexcept
 {
     return m_number;
 }
 
-void PartGroup::setNumber(std::optional<std::string> value)
+void PartGroup::setNumber(std::optional<CompactString> value)
 {
     m_number = std::move(value);
 }
@@ -130,7 +130,7 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "number")
         {
-            out.setNumber(std::string{a.value});
+            out.setNumber(a.value);
         }
         else
         {

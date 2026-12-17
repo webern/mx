@@ -287,6 +287,37 @@ TEST(FontFamilyAddItemReplacesPlaceholder, Values)
     CHECK_EQUAL(std::string{"Arial"}, f.toString());
 }
 
+TEST(FontFamilyKeepsOnlyItsText, Values)
+{
+    // The placeholder and a "-" that was given read the same. Only the
+    // placeholder is replaced by the next item.
+    FontFamily given = FontFamily::parse("-");
+    CHECK(given == FontFamily{});
+    given.addItem("Arial");
+    CHECK_EQUAL(std::string{"-, Arial"}, given.toString());
+    CHECK(FontFamily{}.items() == std::vector<std::string>{"-"});
+
+    // Equal items are equal, however they are separated.
+    const FontFamily tight = FontFamily::parse("Maestro,music");
+    const FontFamily spaced = FontFamily::parse("Maestro, music");
+    CHECK(tight == spaced);
+    CHECK_EQUAL(std::string{"Maestro,music"}, tight.toString());
+    CHECK(tight.items() == spaced.items());
+    CHECK(tight != FontFamily::parse("Maestro"));
+    CHECK(FontFamily::parse("Maestro") != tight);
+    CHECK(tight != FontFamily::parse("Maestro,  music")); // a space in the name
+
+    // Adding an item writes the whole list again.
+    FontFamily added = tight;
+    added.addItem("serif");
+    CHECK_EQUAL(std::string{"Maestro, music, serif"}, added.toString());
+
+    // Text that is not a list is repaired into one item.
+    CHECK_EQUAL(std::string{"a  b"}, FontFamily::parse("a,,b").toString());
+    CHECK_EQUAL(std::string{"a "}, FontFamily::parse("a,").toString());
+    CHECK_EQUAL(std::string{"-"}, FontFamily::parse("").toString());
+}
+
 TEST(TimeOnlyAddValueReplacesPlaceholder, Values)
 {
     TimeOnly t;
@@ -405,6 +436,15 @@ TEST(UnionDispatch, Values)
     InstrumentSound open = InstrumentSound::parse("custom.thing");
     CHECK(open.isString());
     CHECK_EQUAL(std::string{"custom.thing"}, open.toString());
+    CHECK(open.asString() == "custom.thing");
+    CHECK(open.kind() == InstrumentSound::Kind::string);
+    CHECK(s.kind() == InstrumentSound::Kind::soundID);
+    CHECK(s.asSoundID() == SoundID::brassAlphorn());
+    CHECK_EQUAL(std::string{"brass.alphorn"}, s.toString());
+    CHECK(InstrumentSound{}.asSoundID() == SoundID{});
+    // The text of a sound ID, given as a string, stays a string.
+    CHECK(InstrumentSound::string("brass.alphorn") != s);
+    CHECK(InstrumentSound::string("") != InstrumentSound{});
 }
 
 TEST(ModePlainString, Values)

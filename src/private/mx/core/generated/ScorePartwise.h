@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/ScoreHeaderGroup.h"
@@ -24,8 +25,8 @@ class ParseContext;
 class ScorePartwise final
 {
   public:
-    const std::optional<std::string> &version() const noexcept;
-    void setVersion(std::optional<std::string> value);
+    const std::optional<CompactString> &version() const noexcept;
+    void setVersion(std::optional<CompactString> value);
     const ScoreHeaderGroup &scoreHeader() const noexcept;
     void setScoreHeader(ScoreHeaderGroup value);
     std::span<const PartwisePart> part() const noexcept;
@@ -34,7 +35,7 @@ class ScorePartwise final
     bool operator==(const ScorePartwise &other) const = default;
 
   private:
-    std::optional<std::string> m_version;
+    std::optional<CompactString> m_version;
     ScoreHeaderGroup m_scoreHeader{};
     OneOrMore<PartwisePart> m_part;
 };

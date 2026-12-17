@@ -2,53 +2,51 @@
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
-#include <utility>
-
 namespace {{vars.namespace}}
 {
 
-std::string repaired{{ident}}(std::string v)
-{
 {{#min_length}}
+CompactString repaired{{ident}}(std::string_view v)
+{
     // Deterministic repair to the schema's minLength: pad
     // with '-' so a too-short value is unrepresentable.
-    while (v.size() < {{min_length}})
+    if (v.size() < {{min_length}})
     {
-        v.push_back('-');
+        std::string padded{v};
+        padded.resize({{min_length}}, '-');
+        return padded;
     }
-{{/min_length}}
     return v;
 }
 
-{{#min_length}}
-{{ident}}::{{ident}}() : m_value{repaired{{ident}}(std::string{})}
+{{ident}}::{{ident}}() : m_value{repaired{{ident}}({})}
 {
 }
 
 {{/min_length}}
-{{ident}}::{{ident}}(std::string value) : m_value{repaired{{ident}}(std::move(value))}
+{{ident}}::{{ident}}(std::string_view value) : m_value{ {{#min_length}}repaired{{ident}}(value){{/min_length}}{{^min_length}}value{{/min_length}} }
 {
 }
 
-void {{ident}}::setValue(std::string value)
+void {{ident}}::setValue(std::string_view value)
 {
-    m_value = repaired{{ident}}(std::move(value));
+    m_value = {{#min_length}}repaired{{ident}}(value){{/min_length}}{{^min_length}}value{{/min_length}};
 }
 
 bool {{ident}}::tryParse(std::string_view text, {{ident}} &out)
 {
-    out = {{ident}}{std::string{text}};
+    out = {{ident}}{text};
     return true;
 }
 
 {{ident}} {{ident}}::parse(std::string_view text)
 {
-    return {{ident}}{std::string{text}};
+    return {{ident}}{text};
 }
 
 {{ident}} {{ident}}::parse(std::string_view text, ValueParseOutcome &outcome)
 {
-    {{ident}} out{std::string{text}};
+    {{ident}} out{text};
     outcome = out.value() == text ? ValueParseOutcome::valid : ValueParseOutcome::adjusted;
     return out;
 }

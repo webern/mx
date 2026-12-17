@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/generated/MetronomeNote.h"
 
@@ -24,15 +25,16 @@ class ParseContext;
 class MetronomeChoiceGroup2Group final
 {
   public:
-    const std::string &metronomeRelation() const noexcept;
-    void setMetronomeRelation(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view metronomeRelation() const noexcept MX_LIFETIMEBOUND;
+    void setMetronomeRelation(CompactString value);
     std::span<const MetronomeNote> metronomeNote() const noexcept;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
     bool operator==(const MetronomeChoiceGroup2Group &other) const = default;
 
   private:
-    std::string m_metronomeRelation{};
+    CompactString m_metronomeRelation{};
     OneOrMore<MetronomeNote> m_metronomeNote;
 };
 

@@ -153,6 +153,8 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/AttributeSlots.h
     ${PRIVATE_DIR}/mx/core/Box.h
     ${PRIVATE_DIR}/mx/core/BoxedOptional.h
+    ${PRIVATE_DIR}/mx/core/CompactString.cpp
+    ${PRIVATE_DIR}/mx/core/CompactString.h
     ${PRIVATE_DIR}/mx/core/Cursor.cpp
     ${PRIVATE_DIR}/mx/core/Cursor.h
     ${PRIVATE_DIR}/mx/core/Decimal.cpp

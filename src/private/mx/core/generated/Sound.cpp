@@ -47,19 +47,19 @@ bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
     case SoundAttr::dacapo:
         return attributeSlotOp<YesNo>(op, to, from);
     case SoundAttr::segno:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case SoundAttr::dalsegno:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case SoundAttr::coda:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case SoundAttr::tocoda:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case SoundAttr::divisions:
         return attributeSlotOp<Divisions>(op, to, from);
     case SoundAttr::forwardRepeat:
         return attributeSlotOp<YesNo>(op, to, from);
     case SoundAttr::fine:
-        return attributeSlotOp<std::string>(op, to, from);
+        return attributeSlotOp<CompactString>(op, to, from);
     case SoundAttr::timeOnly:
         return attributeSlotOp<TimeOnly>(op, to, from);
     case SoundAttr::pizzicato:
@@ -110,42 +110,42 @@ void Sound::setDacapo(std::optional<YesNo> value)
     m_attributes.set(SoundAttr::dacapo, std::move(value));
 }
 
-OptRef<std::string> Sound::segno() const noexcept
+OptRef<CompactString> Sound::segno() const noexcept
 {
-    return m_attributes.get<std::string>(SoundAttr::segno);
+    return m_attributes.get<CompactString>(SoundAttr::segno);
 }
 
-void Sound::setSegno(std::optional<std::string> value)
+void Sound::setSegno(std::optional<CompactString> value)
 {
     m_attributes.set(SoundAttr::segno, std::move(value));
 }
 
-OptRef<std::string> Sound::dalsegno() const noexcept
+OptRef<CompactString> Sound::dalsegno() const noexcept
 {
-    return m_attributes.get<std::string>(SoundAttr::dalsegno);
+    return m_attributes.get<CompactString>(SoundAttr::dalsegno);
 }
 
-void Sound::setDalsegno(std::optional<std::string> value)
+void Sound::setDalsegno(std::optional<CompactString> value)
 {
     m_attributes.set(SoundAttr::dalsegno, std::move(value));
 }
 
-OptRef<std::string> Sound::coda() const noexcept
+OptRef<CompactString> Sound::coda() const noexcept
 {
-    return m_attributes.get<std::string>(SoundAttr::coda);
+    return m_attributes.get<CompactString>(SoundAttr::coda);
 }
 
-void Sound::setCoda(std::optional<std::string> value)
+void Sound::setCoda(std::optional<CompactString> value)
 {
     m_attributes.set(SoundAttr::coda, std::move(value));
 }
 
-OptRef<std::string> Sound::tocoda() const noexcept
+OptRef<CompactString> Sound::tocoda() const noexcept
 {
-    return m_attributes.get<std::string>(SoundAttr::tocoda);
+    return m_attributes.get<CompactString>(SoundAttr::tocoda);
 }
 
-void Sound::setTocoda(std::optional<std::string> value)
+void Sound::setTocoda(std::optional<CompactString> value)
 {
     m_attributes.set(SoundAttr::tocoda, std::move(value));
 }
@@ -170,12 +170,12 @@ void Sound::setForwardRepeat(std::optional<YesNo> value)
     m_attributes.set(SoundAttr::forwardRepeat, std::move(value));
 }
 
-OptRef<std::string> Sound::fine() const noexcept
+OptRef<CompactString> Sound::fine() const noexcept
 {
-    return m_attributes.get<std::string>(SoundAttr::fine);
+    return m_attributes.get<CompactString>(SoundAttr::fine);
 }
 
-void Sound::setFine(std::optional<std::string> value)
+void Sound::setFine(std::optional<CompactString> value)
 {
     m_attributes.set(SoundAttr::fine, std::move(value));
 }
@@ -318,19 +318,19 @@ Sound parseSound(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "segno")
         {
-            out.setSegno(std::string{a.value});
+            out.setSegno(a.value);
         }
         else if (a.name == "dalsegno")
         {
-            out.setDalsegno(std::string{a.value});
+            out.setDalsegno(a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCoda(std::string{a.value});
+            out.setCoda(a.value);
         }
         else if (a.name == "tocoda")
         {
-            out.setTocoda(std::string{a.value});
+            out.setTocoda(a.value);
         }
         else if (a.name == "divisions")
         {
@@ -342,7 +342,7 @@ Sound parseSound(Cursor &in, const ParseContext &context)
         }
         else if (a.name == "fine")
         {
-            out.setFine(std::string{a.value});
+            out.setFine(a.value);
         }
         else if (a.name == "time-only")
         {

@@ -224,6 +224,9 @@ def plate_context(plates: Plates, plate) -> dict:
         else:
             items = list(plate.alternatives)
         refs += [f.type_ref for f in items]
+        ctx["any_string"] = any(
+            r.kind == "primitive-string" and not r.wrapper for r in refs
+        )
         ctx["any_decimal"] = any(r.kind == "primitive-decimal" for r in refs)
         ctx["any_name_token"] = any(r.name_token for r in refs)
         ctx["any_language"] = any(r.wire == "language" for r in refs)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Encoding.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/TypedText.h"
@@ -35,8 +36,8 @@ class Identification final
     void setRights(std::vector<TypedText> value);
     const std::optional<Encoding> &encoding() const noexcept;
     void setEncoding(std::optional<Encoding> value);
-    const std::optional<std::string> &source() const noexcept;
-    void setSource(std::optional<std::string> value);
+    const std::optional<CompactString> &source() const noexcept;
+    void setSource(std::optional<CompactString> value);
     std::span<const TypedText> relation() const noexcept;
     void addRelation(TypedText value);
     void setRelation(std::vector<TypedText> value);
@@ -48,7 +49,7 @@ class Identification final
     std::vector<TypedText> m_creator;
     std::vector<TypedText> m_rights;
     std::optional<Encoding> m_encoding;
-    std::optional<std::string> m_source;
+    std::optional<CompactString> m_source;
     std::vector<TypedText> m_relation;
     std::optional<Miscellaneous> m_miscellaneous;
 };

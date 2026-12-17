@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
 
 #include <string>
@@ -20,18 +21,19 @@ class DistanceType final
   public:
     DistanceType() = default;
 
-    explicit DistanceType(std::string value);
+    explicit DistanceType(std::string_view value);
 
-    const std::string &value() const noexcept
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND
     {
         return m_value;
     }
 
-    void setValue(std::string value);
+    void setValue(std::string_view value);
 
     std::string toString() const
     {
-        return m_value;
+        return std::string{m_value.view()};
     }
 
     static bool tryParse(std::string_view text, DistanceType &out);
@@ -44,7 +46,11 @@ class DistanceType final
     bool operator==(const DistanceType &other) const noexcept = default;
 
   private:
-    std::string m_value;
+    CompactString m_value;
 };
+
+/// The only member is a CompactString, so this can be moved as one can.
+template <> inline constexpr bool kAttributeRelocatable<DistanceType> = true;
+static_assert(kAttributeInPlace<DistanceType>);
 
 } // namespace mx::core

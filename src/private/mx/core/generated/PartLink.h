@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/InstrumentLink.h"
 #include "mx/core/generated/ShowType.h"
@@ -34,14 +35,15 @@ bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 class PartLink final
 {
   public:
-    const std::string &xlinkHref() const noexcept;
-    void setXlinkHref(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view xlinkHref() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkHref(CompactString value);
     OptRef<TypeType> xlinkType() const noexcept MX_LIFETIMEBOUND;
     void setXlinkType(std::optional<TypeType> value);
-    OptRef<std::string> xlinkRole() const noexcept MX_LIFETIMEBOUND;
-    void setXlinkRole(std::optional<std::string> value);
-    OptRef<std::string> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
-    void setXlinkTitle(std::optional<std::string> value);
+    OptRef<CompactString> xlinkRole() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkRole(std::optional<CompactString> value);
+    OptRef<CompactString> xlinkTitle() const noexcept MX_LIFETIMEBOUND;
+    void setXlinkTitle(std::optional<CompactString> value);
     OptRef<ShowType> xlinkShow() const noexcept MX_LIFETIMEBOUND;
     void setXlinkShow(std::optional<ShowType> value);
     OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
@@ -49,16 +51,16 @@ class PartLink final
     std::span<const InstrumentLink> instrumentLink() const noexcept;
     void addInstrumentLink(InstrumentLink value);
     void setInstrumentLink(std::vector<InstrumentLink> value);
-    std::span<const std::string> groupLink() const noexcept;
-    void addGroupLink(std::string value);
-    void setGroupLink(std::vector<std::string> value);
+    std::span<const CompactString> groupLink() const noexcept;
+    void addGroupLink(CompactString value);
+    void setGroupLink(std::vector<CompactString> value);
     bool operator==(const PartLink &other) const = default;
 
   private:
     AttributeSet<PartLinkAttr, &attributeOpsPartLink> m_attributes;
-    std::string m_xlinkHref{};
+    CompactString m_xlinkHref{};
     std::vector<InstrumentLink> m_instrumentLink;
-    std::vector<std::string> m_groupLink;
+    std::vector<CompactString> m_groupLink;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

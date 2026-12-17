@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
@@ -22,15 +23,15 @@ class LyricLanguage final
   public:
     const std::optional<NameToken> &number() const noexcept;
     void setNumber(std::optional<NameToken> value);
-    const std::optional<std::string> &name() const noexcept;
-    void setName(std::optional<std::string> value);
+    const std::optional<CompactString> &name() const noexcept;
+    void setName(std::optional<CompactString> value);
     const Language &xmlLang() const noexcept;
     void setXMLLang(Language value);
     bool operator==(const LyricLanguage &other) const = default;
 
   private:
     std::optional<NameToken> m_number;
-    std::optional<std::string> m_name;
+    std::optional<CompactString> m_name;
     Language m_xmlLang{};
 };
 

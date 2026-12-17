@@ -4,7 +4,6 @@
 
 #include <cstddef>
 #include <iterator>
-#include <utility>
 
 namespace mx::core
 {
@@ -25,35 +24,35 @@ SmuflCodaGlyphName::SmuflCodaGlyphName()
     repair();
 }
 
-SmuflCodaGlyphName::SmuflCodaGlyphName(std::string suffix) : m_suffix{std::move(suffix)}
+SmuflCodaGlyphName::SmuflCodaGlyphName(std::string_view suffix) : m_suffix{suffix}
 {
     repair();
 }
 
-void SmuflCodaGlyphName::setSuffix(std::string value)
+void SmuflCodaGlyphName::setSuffix(std::string_view value)
 {
-    m_suffix = std::move(value);
+    m_suffix = value;
     repair();
 }
 
 void SmuflCodaGlyphName::repair()
 {
     std::string cleaned;
-    cleaned.reserve(m_suffix.size());
-    for (const char c : m_suffix)
+    cleaned.reserve(m_suffix.view().size());
+    for (const char c : m_suffix.view())
     {
         if (isNameCharSmuflCodaGlyphName(c))
         {
             cleaned.push_back(c);
         }
     }
-    m_suffix = std::move(cleaned);
+    m_suffix = cleaned;
 }
 
 std::string SmuflCodaGlyphName::toString() const
 {
     std::string out{kSmuflCodaGlyphNamePrefix[0]};
-    out += m_suffix;
+    out += m_suffix.view();
     return out;
 }
 
@@ -80,7 +79,7 @@ bool SmuflCodaGlyphName::tryParse(std::string_view text, SmuflCodaGlyphName &out
         {
             continue;
         }
-        out = SmuflCodaGlyphName{std::string{suffix}};
+        out = SmuflCodaGlyphName{suffix};
         return true;
     }
     return false;
@@ -94,7 +93,7 @@ SmuflCodaGlyphName SmuflCodaGlyphName::parse(std::string_view text)
         return out;
     }
     // Repair: keep what we can of the text as a suffix.
-    return SmuflCodaGlyphName{std::string{text}};
+    return SmuflCodaGlyphName{text};
 }
 
 SmuflCodaGlyphName SmuflCodaGlyphName::parse(std::string_view text, ValueParseOutcome &outcome)

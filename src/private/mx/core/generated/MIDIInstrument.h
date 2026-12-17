@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI128.h"
@@ -35,8 +36,8 @@ class MIDIInstrument final
     void setID(Token value);
     const std::optional<MIDI16> &midiChannel() const noexcept;
     void setMIDIChannel(std::optional<MIDI16> value);
-    const std::optional<std::string> &midiName() const noexcept;
-    void setMIDIName(std::optional<std::string> value);
+    const std::optional<CompactString> &midiName() const noexcept;
+    void setMIDIName(std::optional<CompactString> value);
     const std::optional<MIDI16384> &midiBank() const noexcept;
     void setMIDIBank(std::optional<MIDI16384> value);
     const std::optional<MIDI128> &midiProgram() const noexcept;
@@ -54,7 +55,7 @@ class MIDIInstrument final
   private:
     Token m_id{};
     std::optional<MIDI16> m_midiChannel;
-    std::optional<std::string> m_midiName;
+    std::optional<CompactString> m_midiName;
     std::optional<MIDI16384> m_midiBank;
     std::optional<MIDI128> m_midiProgram;
     std::optional<MIDI128> m_midiUnpitched;

@@ -169,12 +169,12 @@ void PartName::setJustify(std::optional<LeftCenterRight> value)
     m_attributes.set(PartNameAttr::justify, std::move(value));
 }
 
-const std::string &PartName::value() const noexcept
+std::string_view PartName::value() const noexcept
 {
     return m_value;
 }
 
-void PartName::setValue(std::string value)
+void PartName::setValue(CompactString value)
 {
     m_value = std::move(value);
 }
@@ -243,7 +243,7 @@ PartName parsePartName(Cursor &in, const ParseContext &context)
 
 void parsePartNameContent(PartName &out, Cursor &in, const ParseContext &context)
 {
-    out.setValue(std::string{in.text()});
+    out.setValue(in.text());
     in.descend();
     if (in.atElement())
     {

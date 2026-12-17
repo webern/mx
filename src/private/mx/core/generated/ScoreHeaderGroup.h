@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/generated/Credit.h"
 #include "mx/core/generated/Defaults.h"
 #include "mx/core/generated/Identification.h"
@@ -31,10 +32,10 @@ class ScoreHeaderGroup final
   public:
     const BoxedOptional<Work> &work() const noexcept;
     void setWork(BoxedOptional<Work> value);
-    const std::optional<std::string> &movementNumber() const noexcept;
-    void setMovementNumber(std::optional<std::string> value);
-    const std::optional<std::string> &movementTitle() const noexcept;
-    void setMovementTitle(std::optional<std::string> value);
+    const std::optional<CompactString> &movementNumber() const noexcept;
+    void setMovementNumber(std::optional<CompactString> value);
+    const std::optional<CompactString> &movementTitle() const noexcept;
+    void setMovementTitle(std::optional<CompactString> value);
     const BoxedOptional<Identification> &identification() const noexcept;
     void setIdentification(BoxedOptional<Identification> value);
     const BoxedOptional<Defaults> &defaults() const noexcept;
@@ -48,8 +49,8 @@ class ScoreHeaderGroup final
 
   private:
     BoxedOptional<Work> m_work;
-    std::optional<std::string> m_movementNumber;
-    std::optional<std::string> m_movementTitle;
+    std::optional<CompactString> m_movementNumber;
+    std::optional<CompactString> m_movementTitle;
     BoxedOptional<Identification> m_identification;
     BoxedOptional<Defaults> m_defaults;
     std::vector<Credit> m_credit;

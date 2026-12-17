@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI16.h"
@@ -29,14 +30,15 @@ class MIDIDevice final
     void setPort(std::optional<MIDI16> value);
     const std::optional<Token> &id() const noexcept;
     void setID(std::optional<Token> value);
-    const std::string &value() const noexcept;
-    void setValue(std::string value);
+    /// The view is valid until this object is changed, moved or destroyed.
+    std::string_view value() const noexcept MX_LIFETIMEBOUND;
+    void setValue(CompactString value);
     bool operator==(const MIDIDevice &other) const = default;
 
   private:
     std::optional<MIDI16> m_port;
     std::optional<Token> m_id;
-    std::string m_value{};
+    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

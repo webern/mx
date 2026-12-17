@@ -102,7 +102,7 @@ api::NoteData NoteFunctions::parseNote() const
 
     for (const auto &instrument : myNote.instrument())
     {
-        myOutNoteData.instruments.push_back(instrument.id().value());
+        myOutNoteData.instruments.push_back(instrument.id().toString());
     }
 
     myOutNoteData.userRequestedVoiceNumber = reader.getVoiceNumber();

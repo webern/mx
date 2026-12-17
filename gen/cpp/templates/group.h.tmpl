@@ -5,6 +5,9 @@
 {{#deps}}
 #include "mx/core/generated/{{ident}}.h"
 {{/deps}}
+{{#any_string}}
+#include "mx/core/CompactString.h"
+{{/any_string}}
 {{#any_decimal}}
 #include "mx/core/Decimal.h"
 {{/any_decimal}}

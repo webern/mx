@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const std::optional<std::string> &VirtualInstrument::virtualLibrary() const noexcept
+const std::optional<CompactString> &VirtualInstrument::virtualLibrary() const noexcept
 {
     return m_virtualLibrary;
 }
 
-void VirtualInstrument::setVirtualLibrary(std::optional<std::string> value)
+void VirtualInstrument::setVirtualLibrary(std::optional<CompactString> value)
 {
     m_virtualLibrary = std::move(value);
 }
 
-const std::optional<std::string> &VirtualInstrument::virtualName() const noexcept
+const std::optional<CompactString> &VirtualInstrument::virtualName() const noexcept
 {
     return m_virtualName;
 }
 
-void VirtualInstrument::setVirtualName(std::optional<std::string> value)
+void VirtualInstrument::setVirtualName(std::optional<CompactString> value)
 {
     m_virtualName = std::move(value);
 }
@@ -53,12 +53,12 @@ void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const Par
     in.descend();
     if (in.is("virtual-library"))
     {
-        out.setVirtualLibrary(std::string{in.text()});
+        out.setVirtualLibrary(in.text());
         in.next();
     }
     if (in.is("virtual-name"))
     {
-        out.setVirtualName(std::string{in.text()});
+        out.setVirtualName(in.text());
         in.next();
     }
     if (in.atElement())
