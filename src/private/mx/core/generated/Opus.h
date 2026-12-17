@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/ShowType.h"
 #include "mx/core/generated/TypeType.h"

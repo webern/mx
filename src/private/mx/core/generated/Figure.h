@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/StyleText.h"
@@ -25,14 +26,14 @@ class ParseContext;
 class Figure final
 {
   public:
-    const BoxedOptional<StyleText> &prefix() const noexcept;
-    void setPrefix(BoxedOptional<StyleText> value);
-    const BoxedOptional<StyleText> &figureNumber() const noexcept;
-    void setFigureNumber(BoxedOptional<StyleText> value);
-    const BoxedOptional<StyleText> &suffix() const noexcept;
-    void setSuffix(BoxedOptional<StyleText> value);
-    const BoxedOptional<Extend> &extend() const noexcept;
-    void setExtend(BoxedOptional<Extend> value);
+    OptRef<StyleText> prefix() const noexcept MX_LIFETIMEBOUND;
+    void setPrefix(std::optional<StyleText> value);
+    OptRef<StyleText> figureNumber() const noexcept MX_LIFETIMEBOUND;
+    void setFigureNumber(std::optional<StyleText> value);
+    OptRef<StyleText> suffix() const noexcept MX_LIFETIMEBOUND;
+    void setSuffix(std::optional<StyleText> value);
+    OptRef<Extend> extend() const noexcept MX_LIFETIMEBOUND;
+    void setExtend(std::optional<Extend> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
     bool operator==(const Figure &other) const = default;

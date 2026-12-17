@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflGlyphName> &OtherText::smufl() const noexcept
+OptRef<SmuflGlyphName> OtherText::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflGlyphName>::of(m_smufl);
 }
 
 void OtherText::setSmufl(std::optional<SmuflGlyphName> value)

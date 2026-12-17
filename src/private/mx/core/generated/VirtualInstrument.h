@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 
 #include <optional>
 #include <span>
@@ -24,9 +25,9 @@ class ParseContext;
 class VirtualInstrument final
 {
   public:
-    const std::optional<CompactString> &virtualLibrary() const noexcept;
+    OptRef<CompactString> virtualLibrary() const noexcept MX_LIFETIMEBOUND;
     void setVirtualLibrary(std::optional<CompactString> value);
-    const std::optional<CompactString> &virtualName() const noexcept;
+    OptRef<CompactString> virtualName() const noexcept MX_LIFETIMEBOUND;
     void setVirtualName(std::optional<CompactString> value);
     bool operator==(const VirtualInstrument &other) const = default;
 

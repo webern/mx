@@ -13,19 +13,19 @@
 namespace mx::core
 {
 
-const BoxedOptional<SystemMargins> &SystemLayout::systemMargins() const noexcept
+OptRef<SystemMargins> SystemLayout::systemMargins() const noexcept
 {
-    return m_systemMargins;
+    return OptRef<SystemMargins>::of(m_systemMargins);
 }
 
-void SystemLayout::setSystemMargins(BoxedOptional<SystemMargins> value)
+void SystemLayout::setSystemMargins(std::optional<SystemMargins> value)
 {
     m_systemMargins = std::move(value);
 }
 
-const std::optional<Tenths> &SystemLayout::systemDistance() const noexcept
+OptRef<Tenths> SystemLayout::systemDistance() const noexcept
 {
-    return m_systemDistance;
+    return OptRef<Tenths>::of(m_systemDistance);
 }
 
 void SystemLayout::setSystemDistance(std::optional<Tenths> value)
@@ -33,9 +33,9 @@ void SystemLayout::setSystemDistance(std::optional<Tenths> value)
     m_systemDistance = std::move(value);
 }
 
-const std::optional<Tenths> &SystemLayout::topSystemDistance() const noexcept
+OptRef<Tenths> SystemLayout::topSystemDistance() const noexcept
 {
-    return m_topSystemDistance;
+    return OptRef<Tenths>::of(m_topSystemDistance);
 }
 
 void SystemLayout::setTopSystemDistance(std::optional<Tenths> value)
@@ -43,12 +43,12 @@ void SystemLayout::setTopSystemDistance(std::optional<Tenths> value)
     m_topSystemDistance = std::move(value);
 }
 
-const BoxedOptional<SystemDividers> &SystemLayout::systemDividers() const noexcept
+OptRef<SystemDividers> SystemLayout::systemDividers() const noexcept
 {
-    return m_systemDividers;
+    return OptRef<SystemDividers>::of(m_systemDividers);
 }
 
-void SystemLayout::setSystemDividers(BoxedOptional<SystemDividers> value)
+void SystemLayout::setSystemDividers(std::optional<SystemDividers> value)
 {
     m_systemDividers = std::move(value);
 }

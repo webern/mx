@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/StartStopSingle.h"
 #include "mx/core/generated/SymbolSize.h"
 #include "mx/core/generated/YesNo.h"

@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/YesNo.h"
@@ -32,12 +33,12 @@ class Slash final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<YesNo> &useDots() const noexcept;
+    OptRef<YesNo> useDots() const noexcept MX_LIFETIMEBOUND;
     void setUseDots(std::optional<YesNo> value);
-    const std::optional<YesNo> &useStems() const noexcept;
+    OptRef<YesNo> useStems() const noexcept MX_LIFETIMEBOUND;
     void setUseStems(std::optional<YesNo> value);
-    const BoxedOptional<SlashGroup> &slash() const noexcept;
-    void setSlash(BoxedOptional<SlashGroup> value);
+    OptRef<SlashGroup> slash() const noexcept MX_LIFETIMEBOUND;
+    void setSlash(std::optional<SlashGroup> value);
     bool operator==(const Slash &other) const = default;
 
   private:

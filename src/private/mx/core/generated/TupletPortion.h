@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/TupletDot.h"
 #include "mx/core/generated/TupletNumber.h"
 #include "mx/core/generated/TupletType.h"
@@ -28,10 +29,10 @@ class ParseContext;
 class TupletPortion final
 {
   public:
-    const BoxedOptional<TupletNumber> &tupletNumber() const noexcept;
-    void setTupletNumber(BoxedOptional<TupletNumber> value);
-    const BoxedOptional<TupletType> &tupletType() const noexcept;
-    void setTupletType(BoxedOptional<TupletType> value);
+    OptRef<TupletNumber> tupletNumber() const noexcept MX_LIFETIMEBOUND;
+    void setTupletNumber(std::optional<TupletNumber> value);
+    OptRef<TupletType> tupletType() const noexcept MX_LIFETIMEBOUND;
+    void setTupletType(std::optional<TupletType> value);
     std::span<const TupletDot> tupletDot() const noexcept;
     void addTupletDot(TupletDot value);
     void setTupletDot(std::vector<TupletDot> value);

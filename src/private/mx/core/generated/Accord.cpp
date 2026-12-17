@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<StringNumber> &Accord::string() const noexcept
+OptRef<StringNumber> Accord::string() const noexcept
 {
-    return m_string;
+    return OptRef<StringNumber>::of(m_string);
 }
 
 void Accord::setString(std::optional<StringNumber> value)

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &MultipleRest::useSymbols() const noexcept
+OptRef<YesNo> MultipleRest::useSymbols() const noexcept
 {
-    return m_useSymbols;
+    return OptRef<YesNo>::of(m_useSymbols);
 }
 
 void MultipleRest::setUseSymbols(std::optional<YesNo> value)

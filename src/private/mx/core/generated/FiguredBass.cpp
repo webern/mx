@@ -275,9 +275,9 @@ void FiguredBass::setFigure(OneOrMore<Figure> value)
     m_figure = std::move(value);
 }
 
-const std::optional<PositiveDivisions> &FiguredBass::duration() const noexcept
+OptRef<PositiveDivisions> FiguredBass::duration() const noexcept
 {
-    return m_duration;
+    return OptRef<PositiveDivisions>::of(m_duration);
 }
 
 void FiguredBass::setDuration(std::optional<PositiveDivisions> value)

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<BeamLevel> &MetronomeBeam::number() const noexcept
+OptRef<BeamLevel> MetronomeBeam::number() const noexcept
 {
-    return m_number;
+    return OptRef<BeamLevel>::of(m_number);
 }
 
 void MetronomeBeam::setNumber(std::optional<BeamLevel> value)

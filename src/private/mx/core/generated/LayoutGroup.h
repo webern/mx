@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PageLayout.h"
 #include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/SystemLayout.h"
@@ -26,10 +27,10 @@ class ParseContext;
 class LayoutGroup final
 {
   public:
-    const BoxedOptional<PageLayout> &pageLayout() const noexcept;
-    void setPageLayout(BoxedOptional<PageLayout> value);
-    const BoxedOptional<SystemLayout> &systemLayout() const noexcept;
-    void setSystemLayout(BoxedOptional<SystemLayout> value);
+    OptRef<PageLayout> pageLayout() const noexcept MX_LIFETIMEBOUND;
+    void setPageLayout(std::optional<PageLayout> value);
+    OptRef<SystemLayout> systemLayout() const noexcept MX_LIFETIMEBOUND;
+    void setSystemLayout(std::optional<SystemLayout> value);
     std::span<const StaffLayout> staffLayout() const noexcept;
     void addStaffLayout(StaffLayout value);
     void setStaffLayout(std::vector<StaffLayout> value);

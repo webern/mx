@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Color> &BarStyleColor::color() const noexcept
+OptRef<Color> BarStyleColor::color() const noexcept
 {
-    return m_color;
+    return OptRef<Color>::of(m_color);
 }
 
 void BarStyleColor::setColor(std::optional<Color> value)

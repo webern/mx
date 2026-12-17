@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SystemDividers.h"
 #include "mx/core/generated/SystemMargins.h"
 #include "mx/core/generated/Tenths.h"
@@ -41,14 +42,14 @@ class ParseContext;
 class SystemLayout final
 {
   public:
-    const BoxedOptional<SystemMargins> &systemMargins() const noexcept;
-    void setSystemMargins(BoxedOptional<SystemMargins> value);
-    const std::optional<Tenths> &systemDistance() const noexcept;
+    OptRef<SystemMargins> systemMargins() const noexcept MX_LIFETIMEBOUND;
+    void setSystemMargins(std::optional<SystemMargins> value);
+    OptRef<Tenths> systemDistance() const noexcept MX_LIFETIMEBOUND;
     void setSystemDistance(std::optional<Tenths> value);
-    const std::optional<Tenths> &topSystemDistance() const noexcept;
+    OptRef<Tenths> topSystemDistance() const noexcept MX_LIFETIMEBOUND;
     void setTopSystemDistance(std::optional<Tenths> value);
-    const BoxedOptional<SystemDividers> &systemDividers() const noexcept;
-    void setSystemDividers(BoxedOptional<SystemDividers> value);
+    OptRef<SystemDividers> systemDividers() const noexcept MX_LIFETIMEBOUND;
+    void setSystemDividers(std::optional<SystemDividers> value);
     bool operator==(const SystemLayout &other) const = default;
 
   private:

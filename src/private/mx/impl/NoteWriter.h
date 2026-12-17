@@ -10,7 +10,9 @@
 #include "mx/core/generated/Notations.h"
 #include "mx/core/generated/NotationsChoice.h"
 #include "mx/core/generated/Note.h"
+#include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Percent.h"
+#include "mx/core/generated/Tie.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MeasureCursor.h"
 

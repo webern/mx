@@ -17,6 +17,7 @@
 #include "mx/core/Box.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
@@ -69,11 +70,17 @@ public:
         return m_value.index() == {{index0}};
     }
 
+    /// Precondition: is{{name.pascal}}().
+{{#is_required}}
 {{>alt_getter_decl}}
     {
         assert(is{{name.pascal}}());
         return unbox(*std::get_if<{{index0}}>(&m_value));
     }
+{{/is_required}}
+{{#is_vector}}
+{{>alt_list_getter}}
+{{/is_vector}}
 
 {{/alternatives}}
     bool operator==(const {{ident}} &other) const = default;

@@ -15,6 +15,7 @@
 #include "mx/core/generated/Wood.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

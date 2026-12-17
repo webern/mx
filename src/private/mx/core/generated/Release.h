@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Empty.h"
 
@@ -24,7 +25,7 @@ class ParseContext;
 class Release : public Empty
 {
   public:
-    const std::optional<Divisions> &offset() const noexcept;
+    OptRef<Divisions> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Divisions> value);
     bool operator==(const Release &other) const = default;
 

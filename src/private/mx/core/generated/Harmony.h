@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -91,13 +92,13 @@ class Harmony final
     std::span<const HarmonyChordGroup> harmonyChord() const noexcept;
     void addHarmonyChord(HarmonyChordGroup value);
     void setHarmonyChord(OneOrMore<HarmonyChordGroup> value);
-    const BoxedOptional<Frame> &frame() const noexcept;
-    void setFrame(BoxedOptional<Frame> value);
-    const std::optional<Offset> &offset() const noexcept;
+    OptRef<Frame> frame() const noexcept MX_LIFETIMEBOUND;
+    void setFrame(std::optional<Frame> value);
+    OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    const std::optional<PositiveInteger> &staff() const noexcept;
+    OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
     bool operator==(const Harmony &other) const = default;
 

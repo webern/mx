@@ -5,6 +5,7 @@
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AccordionMiddle.h"
 #include "mx/core/generated/Color.h"
@@ -69,7 +70,7 @@ class AccordionRegistration final
     void setID(std::optional<Token> value);
     bool accordionHigh() const noexcept;
     void setAccordionHigh(bool value) noexcept;
-    const std::optional<AccordionMiddle> &accordionMiddle() const noexcept;
+    OptRef<AccordionMiddle> accordionMiddle() const noexcept MX_LIFETIMEBOUND;
     void setAccordionMiddle(std::optional<AccordionMiddle> value);
     bool accordionLow() const noexcept;
     void setAccordionLow(bool value) noexcept;

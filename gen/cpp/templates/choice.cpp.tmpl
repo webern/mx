@@ -103,7 +103,7 @@ void serialize{{ident}}(const {{ident}} &v, Emitter &out)
         {{#type_ref.is_complex}}serialize{{type_ref.ident}}(v.as{{name.pascal}}(), out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}());{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(v.as{{name.pascal}}()));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, v.as{{name.pascal}}().toString());{{/type_ref.is_primitive_decimal}}
 {{/is_required}}
 {{#is_vector}}
-        for (const auto &item : v.as{{name.pascal}}(){{#min1}}.items(){{/min1}})
+        for (const auto &item : v.as{{name.pascal}}())
         {
             {{#type_ref.is_complex}}serialize{{type_ref.ident}}(item, out, {{tag_q}});{{/type_ref.is_complex}}{{#type_ref.is_value}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_value}}{{#type_ref.is_primitive_string}}writeTextElement(out, {{tag_q}}, item);{{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}writeTextElement(out, {{tag_q}}, formatInt(item));{{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}writeTextElement(out, {{tag_q}}, item.toString());{{/type_ref.is_primitive_decimal}}
         }
@@ -114,7 +114,7 @@ void serialize{{ident}}(const {{ident}} &v, Emitter &out)
         serialize{{type_ref.ident}}(v.as{{name.pascal}}(), out);
 {{/is_required}}
 {{#is_vector}}
-        for (const auto &item : v.as{{name.pascal}}(){{#min1}}.items(){{/min1}})
+        for (const auto &item : v.as{{name.pascal}}())
         {
             serialize{{type_ref.ident}}(item, out);
         }

@@ -334,9 +334,9 @@ void Note::setEditorialVoice(EditorialVoiceGroup value)
     m_editorialVoice = std::move(value);
 }
 
-const std::optional<NoteType> &Note::type() const noexcept
+OptRef<NoteType> Note::type() const noexcept
 {
-    return m_type;
+    return OptRef<NoteType>::of(m_type);
 }
 
 void Note::setType(std::optional<NoteType> value)
@@ -359,19 +359,19 @@ void Note::setDot(std::vector<EmptyPlacement> value)
     m_dot = std::move(value);
 }
 
-const BoxedOptional<Accidental> &Note::accidental() const noexcept
+OptRef<Accidental> Note::accidental() const noexcept
 {
-    return m_accidental;
+    return OptRef<Accidental>::of(m_accidental);
 }
 
-void Note::setAccidental(BoxedOptional<Accidental> value)
+void Note::setAccidental(std::optional<Accidental> value)
 {
     m_accidental = std::move(value);
 }
 
-const std::optional<TimeModification> &Note::timeModification() const noexcept
+OptRef<TimeModification> Note::timeModification() const noexcept
 {
-    return m_timeModification;
+    return OptRef<TimeModification>::of(m_timeModification);
 }
 
 void Note::setTimeModification(std::optional<TimeModification> value)
@@ -379,9 +379,9 @@ void Note::setTimeModification(std::optional<TimeModification> value)
     m_timeModification = std::move(value);
 }
 
-const std::optional<Stem> &Note::stem() const noexcept
+OptRef<Stem> Note::stem() const noexcept
 {
-    return m_stem;
+    return OptRef<Stem>::of(m_stem);
 }
 
 void Note::setStem(std::optional<Stem> value)
@@ -389,29 +389,29 @@ void Note::setStem(std::optional<Stem> value)
     m_stem = std::move(value);
 }
 
-const BoxedOptional<Notehead> &Note::notehead() const noexcept
+OptRef<Notehead> Note::notehead() const noexcept
 {
-    return m_notehead;
+    return OptRef<Notehead>::of(m_notehead);
 }
 
-void Note::setNotehead(BoxedOptional<Notehead> value)
+void Note::setNotehead(std::optional<Notehead> value)
 {
     m_notehead = std::move(value);
 }
 
-const BoxedOptional<NoteheadText> &Note::noteheadText() const noexcept
+OptRef<NoteheadText> Note::noteheadText() const noexcept
 {
-    return m_noteheadText;
+    return OptRef<NoteheadText>::of(m_noteheadText);
 }
 
-void Note::setNoteheadText(BoxedOptional<NoteheadText> value)
+void Note::setNoteheadText(std::optional<NoteheadText> value)
 {
     m_noteheadText = std::move(value);
 }
 
-const std::optional<PositiveInteger> &Note::staff() const noexcept
+OptRef<PositiveInteger> Note::staff() const noexcept
 {
-    return m_staff;
+    return OptRef<PositiveInteger>::of(m_staff);
 }
 
 void Note::setStaff(std::optional<PositiveInteger> value)
@@ -469,22 +469,22 @@ void Note::setLyric(std::vector<Lyric> value)
     m_lyric = std::move(value);
 }
 
-const BoxedOptional<Play> &Note::play() const noexcept
+OptRef<Play> Note::play() const noexcept
 {
-    return m_play;
+    return OptRef<Play>::of(m_play);
 }
 
-void Note::setPlay(BoxedOptional<Play> value)
+void Note::setPlay(std::optional<Play> value)
 {
     m_play = std::move(value);
 }
 
-const BoxedOptional<Listen> &Note::listen() const noexcept
+OptRef<Listen> Note::listen() const noexcept
 {
-    return m_listen;
+    return OptRef<Listen>::of(m_listen);
 }
 
-void Note::setListen(BoxedOptional<Listen> value)
+void Note::setListen(std::optional<Listen> value)
 {
     m_listen = std::move(value);
 }

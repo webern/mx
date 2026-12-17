@@ -10,6 +10,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/Cursor.h"
+#include "mx/core/Diagnostic.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"

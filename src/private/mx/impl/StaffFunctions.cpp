@@ -9,6 +9,7 @@
 #include "mx/core/generated/Harmony.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/Note.h"
+#include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/utility/Throw.h"
 #include "mx/utility/Unused.h"
 

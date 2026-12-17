@@ -4,11 +4,15 @@
 
 #include "mx/impl/ScoreConversions.h"
 
+#include "mx/core/OneOrMore.h"
 #include "mx/core/generated/PartList.h"
 #include "mx/core/generated/PartListChoice.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/PartwisePart.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePart.h"
+#include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/ScoreTimewise.h"
 #include "mx/core/generated/TimewiseMeasure.h"
 #include "mx/core/generated/TimewisePart.h"
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -26,9 +27,9 @@ class ParseContext;
 class Rest final
 {
   public:
-    const std::optional<YesNo> &measure() const noexcept;
+    OptRef<YesNo> measure() const noexcept MX_LIFETIMEBOUND;
     void setMeasure(std::optional<YesNo> value);
-    const std::optional<DisplayStepOctaveGroup> &displayStepOctave() const noexcept;
+    OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value);
     bool operator==(const Rest &other) const = default;
 

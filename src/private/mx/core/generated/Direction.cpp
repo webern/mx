@@ -93,9 +93,9 @@ void Direction::setDirectionType(OneOrMore<DirectionType> value)
     m_directionType = std::move(value);
 }
 
-const std::optional<Offset> &Direction::offset() const noexcept
+OptRef<Offset> Direction::offset() const noexcept
 {
-    return m_offset;
+    return OptRef<Offset>::of(m_offset);
 }
 
 void Direction::setOffset(std::optional<Offset> value)
@@ -113,9 +113,9 @@ void Direction::setEditorialVoiceDirection(EditorialVoiceDirectionGroup value)
     m_editorialVoiceDirection = std::move(value);
 }
 
-const std::optional<PositiveInteger> &Direction::staff() const noexcept
+OptRef<PositiveInteger> Direction::staff() const noexcept
 {
-    return m_staff;
+    return OptRef<PositiveInteger>::of(m_staff);
 }
 
 void Direction::setStaff(std::optional<PositiveInteger> value)
@@ -123,22 +123,22 @@ void Direction::setStaff(std::optional<PositiveInteger> value)
     m_staff = std::move(value);
 }
 
-const BoxedOptional<Sound> &Direction::sound() const noexcept
+OptRef<Sound> Direction::sound() const noexcept
 {
-    return m_sound;
+    return OptRef<Sound>::of(m_sound);
 }
 
-void Direction::setSound(BoxedOptional<Sound> value)
+void Direction::setSound(std::optional<Sound> value)
 {
     m_sound = std::move(value);
 }
 
-const BoxedOptional<Listening> &Direction::listening() const noexcept
+OptRef<Listening> Direction::listening() const noexcept
 {
-    return m_listening;
+    return OptRef<Listening>::of(m_listening);
 }
 
-void Direction::setListening(BoxedOptional<Listening> value)
+void Direction::setListening(std::optional<Listening> value)
 {
     m_listening = std::move(value);
 }

@@ -3,6 +3,8 @@
 // Distributed under the MIT License
 
 #include "mx/impl/ScoreReader.h"
+#include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Identification.h"
 #include "mx/core/generated/Miscellaneous.h"
@@ -16,6 +18,7 @@
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TypedText.h"
 #include "mx/core/generated/Work.h"
 #include "mx/impl/Converter.h"
@@ -35,12 +38,20 @@
 #include <algorithm>
 #include <limits>
 #include <numeric>
+#include <optional>
 #include <set>
 
 namespace mx
 {
 namespace impl
 {
+
+// The text of an optional member, in the form that mx::api holds it.
+static std::optional<std::string> scoreReaderText(core::OptRef<core::CompactString> text)
+{
+    return text ? std::optional<std::string>{*text} : std::nullopt;
+}
+
 namespace
 {
 std::string partGroupNumberText(int number)
@@ -262,7 +273,7 @@ api::ScoreData ScoreReader::getScoreData() const
             if (!isNamed)
             {
                 myOutScoreData.additionalCreators.push_back(
-                    api::CreatorData{std::string{creator.value()}, std::optional<std::string>{creator.type()}});
+                    api::CreatorData{std::string{creator.value()}, scoreReaderText(creator.type())});
             }
         }
 
@@ -272,14 +283,14 @@ api::ScoreData ScoreReader::getScoreData() const
         if (!rights.empty())
         {
             myOutScoreData.copyright = rights.front().value();
-            myOutScoreData.copyrightType = rights.front().type();
+            myOutScoreData.copyrightType = scoreReaderText(rights.front().type());
         }
         for (size_t r = 1; r < rights.size(); ++r)
         {
             myOutScoreData.additionalRights.push_back(
-                api::RightsData{std::string{rights[r].value()}, std::optional<std::string>{rights[r].type()}});
+                api::RightsData{std::string{rights[r].value()}, scoreReaderText(rights[r].type())});
         }
-        myOutScoreData.source = ident.source();
+        myOutScoreData.source = scoreReaderText(ident.source());
 
         api::EncodingData encodingData;
 

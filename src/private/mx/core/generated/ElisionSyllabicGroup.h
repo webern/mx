@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Elision.h"
 #include "mx/core/generated/Syllabic.h"
 
@@ -26,7 +27,7 @@ class ElisionSyllabicGroup final
   public:
     const Elision &elision() const noexcept;
     void setElision(Elision value);
-    const std::optional<Syllabic> &syllabic() const noexcept;
+    OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
     void setSyllabic(std::optional<Syllabic> value);
     bool operator==(const ElisionSyllabicGroup &other) const = default;
 

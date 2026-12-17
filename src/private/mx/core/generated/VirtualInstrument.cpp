@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &VirtualInstrument::virtualLibrary() const noexcept
+OptRef<CompactString> VirtualInstrument::virtualLibrary() const noexcept
 {
-    return m_virtualLibrary;
+    return OptRef<CompactString>::of(m_virtualLibrary);
 }
 
 void VirtualInstrument::setVirtualLibrary(std::optional<CompactString> value)
@@ -23,9 +23,9 @@ void VirtualInstrument::setVirtualLibrary(std::optional<CompactString> value)
     m_virtualLibrary = std::move(value);
 }
 
-const std::optional<CompactString> &VirtualInstrument::virtualName() const noexcept
+OptRef<CompactString> VirtualInstrument::virtualName() const noexcept
 {
-    return m_virtualName;
+    return OptRef<CompactString>::of(m_virtualName);
 }
 
 void VirtualInstrument::setVirtualName(std::optional<CompactString> value)

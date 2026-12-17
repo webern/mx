@@ -21,6 +21,7 @@
 #include "mx/core/generated/Tap.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
@@ -37,12 +38,12 @@ class BeatRepeat final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<PositiveInteger> &slashes() const noexcept;
+    OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
     void setSlashes(std::optional<PositiveInteger> value);
-    const std::optional<YesNo> &useDots() const noexcept;
+    OptRef<YesNo> useDots() const noexcept MX_LIFETIMEBOUND;
     void setUseDots(std::optional<YesNo> value);
-    const BoxedOptional<SlashGroup> &slash() const noexcept;
-    void setSlash(BoxedOptional<SlashGroup> value);
+    OptRef<SlashGroup> slash() const noexcept MX_LIFETIMEBOUND;
+    void setSlash(std::optional<SlashGroup> value);
     bool operator==(const BeatRepeat &other) const = default;
 
   private:

@@ -4,6 +4,7 @@
 
 #include "mx/impl/ArpeggiateFunctions.h"
 #include "mx/core/generated/Arpeggiate.h"
+#include "mx/core/generated/UpDown.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/IdFunctions.h"
 #include "mx/impl/MarkDataFunctions.h"

@@ -23,19 +23,19 @@ void Numeral::setNumeralRoot(NumeralRoot value)
     m_numeralRoot = std::move(value);
 }
 
-const BoxedOptional<HarmonyAlter> &Numeral::numeralAlter() const noexcept
+OptRef<HarmonyAlter> Numeral::numeralAlter() const noexcept
 {
-    return m_numeralAlter;
+    return OptRef<HarmonyAlter>::of(m_numeralAlter);
 }
 
-void Numeral::setNumeralAlter(BoxedOptional<HarmonyAlter> value)
+void Numeral::setNumeralAlter(std::optional<HarmonyAlter> value)
 {
     m_numeralAlter = std::move(value);
 }
 
-const std::optional<NumeralKey> &Numeral::numeralKey() const noexcept
+OptRef<NumeralKey> Numeral::numeralKey() const noexcept
 {
-    return m_numeralKey;
+    return OptRef<NumeralKey>::of(m_numeralKey);
 }
 
 void Numeral::setNumeralKey(std::optional<NumeralKey> value)

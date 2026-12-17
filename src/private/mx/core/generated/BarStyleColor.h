@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BarStyle.h"
 #include "mx/core/generated/Color.h"
 
@@ -19,7 +20,7 @@ class ParseContext;
 class BarStyleColor final
 {
   public:
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const BarStyle &value() const noexcept;
     void setValue(BarStyle value);

@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/ShowFrets.h"
 #include "mx/core/generated/StaffDetailsGroup.h"
@@ -48,17 +49,17 @@ class StaffDetails final
     void setPrintObject(std::optional<YesNo> value);
     OptRef<YesNo> printSpacing() const noexcept MX_LIFETIMEBOUND;
     void setPrintSpacing(std::optional<YesNo> value);
-    const std::optional<StaffType> &staffType() const noexcept;
+    OptRef<StaffType> staffType() const noexcept MX_LIFETIMEBOUND;
     void setStaffType(std::optional<StaffType> value);
-    const BoxedOptional<StaffDetailsGroup> &group() const noexcept;
-    void setGroup(BoxedOptional<StaffDetailsGroup> value);
+    OptRef<StaffDetailsGroup> group() const noexcept MX_LIFETIMEBOUND;
+    void setGroup(std::optional<StaffDetailsGroup> value);
     std::span<const StaffTuning> staffTuning() const noexcept;
     void addStaffTuning(StaffTuning value);
     void setStaffTuning(std::vector<StaffTuning> value);
-    const std::optional<NonNegativeInteger> &capo() const noexcept;
+    OptRef<NonNegativeInteger> capo() const noexcept MX_LIFETIMEBOUND;
     void setCapo(std::optional<NonNegativeInteger> value);
-    const BoxedOptional<StaffSize> &staffSize() const noexcept;
-    void setStaffSize(BoxedOptional<StaffSize> value);
+    OptRef<StaffSize> staffSize() const noexcept MX_LIFETIMEBOUND;
+    void setStaffSize(std::optional<StaffSize> value);
     bool operator==(const StaffDetails &other) const = default;
 
   private:

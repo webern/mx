@@ -12,6 +12,7 @@
 #include "mx/core/Attribution.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/Version.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Encoding.h"

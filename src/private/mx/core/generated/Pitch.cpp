@@ -23,9 +23,9 @@ void Pitch::setStep(Step value)
     m_step = std::move(value);
 }
 
-const std::optional<Semitones> &Pitch::alter() const noexcept
+OptRef<Semitones> Pitch::alter() const noexcept
 {
-    return m_alter;
+    return OptRef<Semitones>::of(m_alter);
 }
 
 void Pitch::setAlter(std::optional<Semitones> value)

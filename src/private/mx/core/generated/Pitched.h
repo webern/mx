@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PitchedValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -21,7 +22,7 @@ class ParseContext;
 class Pitched final
 {
   public:
-    const std::optional<SmuflPictogramGlyphName> &smufl() const noexcept;
+    OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const PitchedValue &value() const noexcept;
     void setValue(PitchedValue value);

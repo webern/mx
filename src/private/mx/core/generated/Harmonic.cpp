@@ -169,9 +169,9 @@ void Harmonic::setPlacement(std::optional<AboveBelow> value)
     m_attributes.set(HarmonicAttr::placement, std::move(value));
 }
 
-const std::optional<HarmonicChoice> &Harmonic::choice() const noexcept
+OptRef<HarmonicChoice> Harmonic::choice() const noexcept
 {
-    return m_choice;
+    return OptRef<HarmonicChoice>::of(m_choice);
 }
 
 void Harmonic::setChoice(std::optional<HarmonicChoice> value)
@@ -179,9 +179,9 @@ void Harmonic::setChoice(std::optional<HarmonicChoice> value)
     m_choice = std::move(value);
 }
 
-const std::optional<HarmonicChoice2> &Harmonic::choice2() const noexcept
+OptRef<HarmonicChoice2> Harmonic::choice2() const noexcept
 {
-    return m_choice2;
+    return OptRef<HarmonicChoice2>::of(m_choice2);
 }
 
 void Harmonic::setChoice2(std::optional<HarmonicChoice2> value)

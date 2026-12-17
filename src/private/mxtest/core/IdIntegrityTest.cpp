@@ -8,9 +8,12 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Diagnostic.h"
 #include "mx/core/IdIntegrity.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/generated/Document.h"
+#include "mx/core/generated/PartList.h"
 
 #include <sstream>
 #include <string>

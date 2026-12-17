@@ -6,6 +6,7 @@
 #include "mx/core/generated/TraditionalKeyGroup.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
@@ -60,7 +61,7 @@ class KeyChoice final
     }
 
     /// Precondition: isNonTraditionalKey().
-    const std::vector<NonTraditionalKeyGroup> &asNonTraditionalKey() const noexcept
+    std::span<const NonTraditionalKeyGroup> asNonTraditionalKey() const noexcept
     {
         assert(isNonTraditionalKey());
         return *std::get_if<1>(&m_value);

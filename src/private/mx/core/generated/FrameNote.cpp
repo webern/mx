@@ -33,19 +33,19 @@ void FrameNote::setFret(Fret value)
     m_fret = std::move(value);
 }
 
-const BoxedOptional<Fingering> &FrameNote::fingering() const noexcept
+OptRef<Fingering> FrameNote::fingering() const noexcept
 {
-    return m_fingering;
+    return OptRef<Fingering>::of(m_fingering);
 }
 
-void FrameNote::setFingering(BoxedOptional<Fingering> value)
+void FrameNote::setFingering(std::optional<Fingering> value)
 {
     m_fingering = std::move(value);
 }
 
-const std::optional<Barre> &FrameNote::barre() const noexcept
+OptRef<Barre> FrameNote::barre() const noexcept
 {
-    return m_barre;
+    return OptRef<Barre>::of(m_barre);
 }
 
 void FrameNote::setBarre(std::optional<Barre> value)

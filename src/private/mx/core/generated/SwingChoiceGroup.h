@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/SwingTypeValue.h"
 
@@ -28,7 +29,7 @@ class SwingChoiceGroup final
     void setFirst(PositiveInteger value);
     const PositiveInteger &second() const noexcept;
     void setSecond(PositiveInteger value);
-    const std::optional<SwingTypeValue> &swingType() const noexcept;
+    OptRef<SwingTypeValue> swingType() const noexcept MX_LIFETIMEBOUND;
     void setSwingType(std::optional<SwingTypeValue> value);
     bool operator==(const SwingChoiceGroup &other) const = default;
 

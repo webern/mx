@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 
 #include <optional>

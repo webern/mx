@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/StringNumber.h"
 #include "mx/core/generated/TuningGroup.h"
 
@@ -25,7 +26,7 @@ class ParseContext;
 class Accord final
 {
   public:
-    const std::optional<StringNumber> &string() const noexcept;
+    OptRef<StringNumber> string() const noexcept MX_LIFETIMEBOUND;
     void setString(std::optional<StringNumber> value);
     const TuningGroup &tuning() const noexcept;
     void setTuning(TuningGroup value);

@@ -27,6 +27,7 @@
 #include "mx/core/generated/Wedge.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
@@ -115,10 +116,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isRehearsal().
-    const OneOrMore<FormattedTextID> &asRehearsal() const noexcept
+    std::span<const FormattedTextID> asRehearsal() const noexcept
     {
         assert(isRehearsal());
-        return unbox(*std::get_if<0>(&m_value));
+        return std::get_if<0>(&m_value)->items();
     }
 
     bool isSegno() const noexcept
@@ -127,10 +128,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isSegno().
-    const OneOrMore<Segno> &asSegno() const noexcept
+    std::span<const Segno> asSegno() const noexcept
     {
         assert(isSegno());
-        return unbox(*std::get_if<1>(&m_value));
+        return std::get_if<1>(&m_value)->items();
     }
 
     bool isCoda() const noexcept
@@ -139,10 +140,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isCoda().
-    const OneOrMore<Coda> &asCoda() const noexcept
+    std::span<const Coda> asCoda() const noexcept
     {
         assert(isCoda());
-        return unbox(*std::get_if<2>(&m_value));
+        return std::get_if<2>(&m_value)->items();
     }
 
     bool isChoice() const noexcept
@@ -151,10 +152,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isChoice().
-    const OneOrMore<DirectionTypeChoiceChoice> &asChoice() const noexcept
+    std::span<const DirectionTypeChoiceChoice> asChoice() const noexcept
     {
         assert(isChoice());
-        return unbox(*std::get_if<3>(&m_value));
+        return std::get_if<3>(&m_value)->items();
     }
 
     bool isWedge() const noexcept
@@ -175,10 +176,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isDynamics().
-    const OneOrMore<Dynamics> &asDynamics() const noexcept
+    std::span<const Dynamics> asDynamics() const noexcept
     {
         assert(isDynamics());
-        return unbox(*std::get_if<5>(&m_value));
+        return std::get_if<5>(&m_value)->items();
     }
 
     bool isDashes() const noexcept
@@ -343,10 +344,10 @@ class DirectionTypeChoice final
     }
 
     /// Precondition: isPercussion().
-    const OneOrMore<Percussion> &asPercussion() const noexcept
+    std::span<const Percussion> asPercussion() const noexcept
     {
         assert(isPercussion());
-        return unbox(*std::get_if<19>(&m_value));
+        return std::get_if<19>(&m_value)->items();
     }
 
     bool isAccordionRegistration() const noexcept

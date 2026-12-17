@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AllMarginsGroup.h"
 #include "mx/core/generated/MarginType.h"
 
@@ -26,7 +27,7 @@ class ParseContext;
 class PageMargins final
 {
   public:
-    const std::optional<MarginType> &type() const noexcept;
+    OptRef<MarginType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<MarginType> value);
     const AllMarginsGroup &allMargins() const noexcept;
     void setAllMargins(AllMarginsGroup value);

@@ -5,6 +5,8 @@
 #pragma once
 
 #include "mx/api/LineData.h"
+#include "mx/core/generated/LineEnd.h"
+#include "mx/core/generated/LineType.h"
 #include "mx/impl/Converter.h"
 #include "mx/utility/OptionalMembers.h"
 

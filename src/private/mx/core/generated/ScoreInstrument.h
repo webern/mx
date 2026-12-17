@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
@@ -38,7 +39,7 @@ class ScoreInstrument final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view instrumentName() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentName(CompactString value);
-    const std::optional<CompactString> &instrumentAbbreviation() const noexcept;
+    OptRef<CompactString> instrumentAbbreviation() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentAbbreviation(std::optional<CompactString> value);
     const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);

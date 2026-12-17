@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &FirstFret::text() const noexcept
+OptRef<CompactString> FirstFret::text() const noexcept
 {
-    return m_text;
+    return OptRef<CompactString>::of(m_text);
 }
 
 void FirstFret::setText(std::optional<CompactString> value)
@@ -23,9 +23,9 @@ void FirstFret::setText(std::optional<CompactString> value)
     m_text = std::move(value);
 }
 
-const std::optional<LeftRight> &FirstFret::location() const noexcept
+OptRef<LeftRight> FirstFret::location() const noexcept
 {
-    return m_location;
+    return OptRef<LeftRight>::of(m_location);
 }
 
 void FirstFret::setLocation(std::optional<LeftRight> value)

@@ -23,9 +23,9 @@ void KeyOctave::setNumber(PositiveInteger value)
     m_number = std::move(value);
 }
 
-const std::optional<YesNo> &KeyOctave::cancel() const noexcept
+OptRef<YesNo> KeyOctave::cancel() const noexcept
 {
-    return m_cancel;
+    return OptRef<YesNo>::of(m_cancel);
 }
 
 void KeyOctave::setCancel(std::optional<YesNo> value)

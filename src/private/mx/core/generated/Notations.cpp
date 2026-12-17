@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Notations::printObject() const noexcept
+OptRef<YesNo> Notations::printObject() const noexcept
 {
-    return m_printObject;
+    return OptRef<YesNo>::of(m_printObject);
 }
 
 void Notations::setPrintObject(std::optional<YesNo> value)
@@ -23,9 +23,9 @@ void Notations::setPrintObject(std::optional<YesNo> value)
     m_printObject = std::move(value);
 }
 
-const std::optional<Token> &Notations::id() const noexcept
+OptRef<Token> Notations::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Notations::setID(std::optional<Token> value)

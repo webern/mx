@@ -6,6 +6,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"

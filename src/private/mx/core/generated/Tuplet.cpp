@@ -179,22 +179,22 @@ void Tuplet::setID(std::optional<Token> value)
     m_attributes.set(TupletAttr::id, std::move(value));
 }
 
-const BoxedOptional<TupletPortion> &Tuplet::tupletActual() const noexcept
+OptRef<TupletPortion> Tuplet::tupletActual() const noexcept
 {
-    return m_tupletActual;
+    return OptRef<TupletPortion>::of(m_tupletActual);
 }
 
-void Tuplet::setTupletActual(BoxedOptional<TupletPortion> value)
+void Tuplet::setTupletActual(std::optional<TupletPortion> value)
 {
     m_tupletActual = std::move(value);
 }
 
-const BoxedOptional<TupletPortion> &Tuplet::tupletNormal() const noexcept
+OptRef<TupletPortion> Tuplet::tupletNormal() const noexcept
 {
-    return m_tupletNormal;
+    return OptRef<TupletPortion>::of(m_tupletNormal);
 }
 
-void Tuplet::setTupletNormal(BoxedOptional<TupletPortion> value)
+void Tuplet::setTupletNormal(std::optional<TupletPortion> value)
 {
     m_tupletNormal = std::move(value);
 }

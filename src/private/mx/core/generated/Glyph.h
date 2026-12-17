@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/GlyphType.h"
 #include "mx/core/generated/SmuflGlyphName.h"
 

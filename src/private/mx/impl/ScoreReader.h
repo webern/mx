@@ -5,6 +5,10 @@
 #pragma once
 
 #include "mx/api/ScoreData.h"
+#include "mx/core/generated/PartGroup.h"
+#include "mx/core/generated/PartwisePart.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
+#include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
 #include "mx/impl/DiagnosticsContext.h"
 

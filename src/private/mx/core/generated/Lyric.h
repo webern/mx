@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"

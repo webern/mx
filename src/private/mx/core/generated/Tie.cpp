@@ -23,9 +23,9 @@ void Tie::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<TimeOnly> &Tie::timeOnly() const noexcept
+OptRef<TimeOnly> Tie::timeOnly() const noexcept
 {
-    return m_timeOnly;
+    return OptRef<TimeOnly>::of(m_timeOnly);
 }
 
 void Tie::setTimeOnly(std::optional<TimeOnly> value)

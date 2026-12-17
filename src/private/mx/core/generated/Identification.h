@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Encoding.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/TypedText.h"
@@ -34,14 +35,14 @@ class Identification final
     std::span<const TypedText> rights() const noexcept;
     void addRights(TypedText value);
     void setRights(std::vector<TypedText> value);
-    const std::optional<Encoding> &encoding() const noexcept;
+    OptRef<Encoding> encoding() const noexcept MX_LIFETIMEBOUND;
     void setEncoding(std::optional<Encoding> value);
-    const std::optional<CompactString> &source() const noexcept;
+    OptRef<CompactString> source() const noexcept MX_LIFETIMEBOUND;
     void setSource(std::optional<CompactString> value);
     std::span<const TypedText> relation() const noexcept;
     void addRelation(TypedText value);
     void setRelation(std::vector<TypedText> value);
-    const std::optional<Miscellaneous> &miscellaneous() const noexcept;
+    OptRef<Miscellaneous> miscellaneous() const noexcept MX_LIFETIMEBOUND;
     void setMiscellaneous(std::optional<Miscellaneous> value);
     bool operator==(const Identification &other) const = default;
 

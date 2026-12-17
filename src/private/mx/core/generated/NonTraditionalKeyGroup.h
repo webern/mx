@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/KeyAccidental.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -30,8 +31,8 @@ class NonTraditionalKeyGroup final
     void setKeyStep(Step value);
     const Semitones &keyAlter() const noexcept;
     void setKeyAlter(Semitones value);
-    const BoxedOptional<KeyAccidental> &keyAccidental() const noexcept;
-    void setKeyAccidental(BoxedOptional<KeyAccidental> value);
+    OptRef<KeyAccidental> keyAccidental() const noexcept MX_LIFETIMEBOUND;
+    void setKeyAccidental(std::optional<KeyAccidental> value);
     bool operator==(const NonTraditionalKeyGroup &other) const = default;
 
   private:

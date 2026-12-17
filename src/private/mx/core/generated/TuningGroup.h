@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -28,7 +29,7 @@ class TuningGroup final
   public:
     const Step &tuningStep() const noexcept;
     void setTuningStep(Step value);
-    const std::optional<Semitones> &tuningAlter() const noexcept;
+    OptRef<Semitones> tuningAlter() const noexcept MX_LIFETIMEBOUND;
     void setTuningAlter(std::optional<Semitones> value);
     const Octave &tuningOctave() const noexcept;
     void setTuningOctave(Octave value);

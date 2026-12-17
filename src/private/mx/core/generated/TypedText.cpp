@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &TypedText::type() const noexcept
+OptRef<CompactString> TypedText::type() const noexcept
 {
-    return m_type;
+    return OptRef<CompactString>::of(m_type);
 }
 
 void TypedText::setType(std::optional<CompactString> value)

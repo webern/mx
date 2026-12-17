@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -28,7 +29,7 @@ class Pitch final
   public:
     const Step &step() const noexcept;
     void setStep(Step value);
-    const std::optional<Semitones> &alter() const noexcept;
+    OptRef<Semitones> alter() const noexcept MX_LIFETIMEBOUND;
     void setAlter(std::optional<Semitones> value);
     const Octave &octave() const noexcept;
     void setOctave(Octave value);

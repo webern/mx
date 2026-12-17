@@ -69,6 +69,7 @@
 #include "mx/core/generated/TimeSymbol.h"
 #include "mx/core/generated/TipDirection.h"
 #include "mx/core/generated/Transpose.h"
+#include "mx/core/generated/TransposeGroup.h"
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/WedgeType.h"
 #include "mx/core/generated/Winged.h"

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/PageLayoutGroup.h"
 #include "mx/core/generated/PageMargins.h"
@@ -33,8 +34,8 @@ class ParseContext;
 class PageLayout final
 {
   public:
-    const BoxedOptional<PageLayoutGroup> &group() const noexcept;
-    void setGroup(BoxedOptional<PageLayoutGroup> value);
+    OptRef<PageLayoutGroup> group() const noexcept MX_LIFETIMEBOUND;
+    void setGroup(std::optional<PageLayoutGroup> value);
     std::span<const PageMargins> pageMargins() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.

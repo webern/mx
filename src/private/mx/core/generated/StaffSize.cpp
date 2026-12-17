@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<NonNegativeDecimal> &StaffSize::scaling() const noexcept
+OptRef<NonNegativeDecimal> StaffSize::scaling() const noexcept
 {
-    return m_scaling;
+    return OptRef<NonNegativeDecimal>::of(m_scaling);
 }
 
 void StaffSize::setScaling(std::optional<NonNegativeDecimal> value)

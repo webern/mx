@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ArticulationsChoice.h"
 
@@ -25,7 +26,7 @@ class ParseContext;
 class Articulations final
 {
   public:
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const ArticulationsChoice> choice() const noexcept;
     void addChoice(ArticulationsChoice value);

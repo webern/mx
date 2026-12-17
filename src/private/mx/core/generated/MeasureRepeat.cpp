@@ -23,9 +23,9 @@ void MeasureRepeat::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<PositiveInteger> &MeasureRepeat::slashes() const noexcept
+OptRef<PositiveInteger> MeasureRepeat::slashes() const noexcept
 {
-    return m_slashes;
+    return OptRef<PositiveInteger>::of(m_slashes);
 }
 
 void MeasureRepeat::setSlashes(std::optional<PositiveInteger> value)

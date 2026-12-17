@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupBarlineValue.h"
 
@@ -19,7 +20,7 @@ class ParseContext;
 class GroupBarline final
 {
   public:
-    const std::optional<Color> &color() const noexcept;
+    OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const GroupBarlineValue &value() const noexcept;
     void setValue(GroupBarlineValue value);

@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Credit.h"
 #include "mx/core/generated/Defaults.h"
 #include "mx/core/generated/Identification.h"
@@ -30,16 +31,16 @@ class ParseContext;
 class ScoreHeaderGroup final
 {
   public:
-    const BoxedOptional<Work> &work() const noexcept;
-    void setWork(BoxedOptional<Work> value);
-    const std::optional<CompactString> &movementNumber() const noexcept;
+    OptRef<Work> work() const noexcept MX_LIFETIMEBOUND;
+    void setWork(std::optional<Work> value);
+    OptRef<CompactString> movementNumber() const noexcept MX_LIFETIMEBOUND;
     void setMovementNumber(std::optional<CompactString> value);
-    const std::optional<CompactString> &movementTitle() const noexcept;
+    OptRef<CompactString> movementTitle() const noexcept MX_LIFETIMEBOUND;
     void setMovementTitle(std::optional<CompactString> value);
-    const BoxedOptional<Identification> &identification() const noexcept;
-    void setIdentification(BoxedOptional<Identification> value);
-    const BoxedOptional<Defaults> &defaults() const noexcept;
-    void setDefaults(BoxedOptional<Defaults> value);
+    OptRef<Identification> identification() const noexcept MX_LIFETIMEBOUND;
+    void setIdentification(std::optional<Identification> value);
+    OptRef<Defaults> defaults() const noexcept MX_LIFETIMEBOUND;
+    void setDefaults(std::optional<Defaults> value);
     std::span<const Credit> credit() const noexcept;
     void addCredit(Credit value);
     void setCredit(std::vector<Credit> value);

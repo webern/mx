@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Offset::sound() const noexcept
+OptRef<YesNo> Offset::sound() const noexcept
 {
-    return m_sound;
+    return OptRef<YesNo>::of(m_sound);
 }
 
 void Offset::setSound(std::optional<YesNo> value)

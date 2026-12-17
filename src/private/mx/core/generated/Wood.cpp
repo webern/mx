@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflPictogramGlyphName> &Wood::smufl() const noexcept
+OptRef<SmuflPictogramGlyphName> Wood::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
 }
 
 void Wood::setSmufl(std::optional<SmuflPictogramGlyphName> value)

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflPictogramGlyphName> &Timpani::smufl() const noexcept
+OptRef<SmuflPictogramGlyphName> Timpani::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
 }
 
 void Timpani::setSmufl(std::optional<SmuflPictogramGlyphName> value)

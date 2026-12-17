@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SmuflGlyphName.h"
 
 #include <optional>
@@ -21,7 +22,7 @@ class ParseContext;
 class OtherText final
 {
   public:
-    const std::optional<SmuflGlyphName> &smufl() const noexcept;
+    OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<NameToken> &LyricLanguage::number() const noexcept
+OptRef<NameToken> LyricLanguage::number() const noexcept
 {
-    return m_number;
+    return OptRef<NameToken>::of(m_number);
 }
 
 void LyricLanguage::setNumber(std::optional<NameToken> value)
@@ -23,9 +23,9 @@ void LyricLanguage::setNumber(std::optional<NameToken> value)
     m_number = std::move(value);
 }
 
-const std::optional<CompactString> &LyricLanguage::name() const noexcept
+OptRef<CompactString> LyricLanguage::name() const noexcept
 {
-    return m_name;
+    return OptRef<CompactString>::of(m_name);
 }
 
 void LyricLanguage::setName(std::optional<CompactString> value)

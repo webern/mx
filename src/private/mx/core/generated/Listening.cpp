@@ -28,9 +28,9 @@ void Listening::setChoice(OneOrMore<ListeningChoice> value)
     m_choice = std::move(value);
 }
 
-const std::optional<Offset> &Listening::offset() const noexcept
+OptRef<Offset> Listening::offset() const noexcept
 {
-    return m_offset;
+    return OptRef<Offset>::of(m_offset);
 }
 
 void Listening::setOffset(std::optional<Offset> value)

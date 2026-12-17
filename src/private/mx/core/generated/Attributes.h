@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AttributesChoice.h"
 #include "mx/core/generated/Clef.h"
 #include "mx/core/generated/Directive.h"
@@ -37,7 +38,7 @@ class Attributes final
   public:
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    const std::optional<PositiveDivisions> &divisions() const noexcept;
+    OptRef<PositiveDivisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<PositiveDivisions> value);
     std::span<const Key> key() const noexcept;
     void addKey(Key value);
@@ -45,11 +46,11 @@ class Attributes final
     std::span<const Time> time() const noexcept;
     void addTime(Time value);
     void setTime(std::vector<Time> value);
-    const std::optional<NonNegativeInteger> &staves() const noexcept;
+    OptRef<NonNegativeInteger> staves() const noexcept MX_LIFETIMEBOUND;
     void setStaves(std::optional<NonNegativeInteger> value);
-    const BoxedOptional<PartSymbol> &partSymbol() const noexcept;
-    void setPartSymbol(BoxedOptional<PartSymbol> value);
-    const std::optional<NonNegativeInteger> &instruments() const noexcept;
+    OptRef<PartSymbol> partSymbol() const noexcept MX_LIFETIMEBOUND;
+    void setPartSymbol(std::optional<PartSymbol> value);
+    OptRef<NonNegativeInteger> instruments() const noexcept MX_LIFETIMEBOUND;
     void setInstruments(std::optional<NonNegativeInteger> value);
     std::span<const Clef> clef() const noexcept;
     void addClef(Clef value);

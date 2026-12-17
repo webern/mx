@@ -23,9 +23,9 @@ void MetronomeTuplet::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<YesNo> &MetronomeTuplet::bracket() const noexcept
+OptRef<YesNo> MetronomeTuplet::bracket() const noexcept
 {
-    return m_bracket;
+    return OptRef<YesNo>::of(m_bracket);
 }
 
 void MetronomeTuplet::setBracket(std::optional<YesNo> value)
@@ -33,9 +33,9 @@ void MetronomeTuplet::setBracket(std::optional<YesNo> value)
     m_bracket = std::move(value);
 }
 
-const std::optional<ShowTuplet> &MetronomeTuplet::showNumber() const noexcept
+OptRef<ShowTuplet> MetronomeTuplet::showNumber() const noexcept
 {
-    return m_showNumber;
+    return OptRef<ShowTuplet>::of(m_showNumber);
 }
 
 void MetronomeTuplet::setShowNumber(std::optional<ShowTuplet> value)

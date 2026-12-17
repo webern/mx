@@ -9,8 +9,10 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Cancel.h"
+#include "mx/core/generated/CancelLocation.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Key.h"
 #include "mx/core/generated/KeyChoice.h"
@@ -19,6 +21,7 @@
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/Step.h"
 #include "mx/core/generated/TraditionalKeyGroup.h"
 #include "mxtest/api/TestHelpers.h"
 
@@ -256,14 +259,14 @@ TEST(NonTraditional1, KeyData)
     const auto &coreKey = getFirstCoreKey(coreDoc);
     const auto &coreKeyChoice = coreKey.choice();
     CHECK(coreKeyChoice.isNonTraditionalKey());
-    const auto &coreKeyComponents = coreKeyChoice.asNonTraditionalKey();
+    const auto coreKeyComponents = coreKeyChoice.asNonTraditionalKey();
     REQUIRE(2 == coreKeyComponents.size());
 
     // check if the staff number was written (staffIndex -1 means no staff number)
     CHECK(!coreKey.number().has_value())
 
     // check first key component (C#)
-    const auto &comp0 = coreKeyComponents.at(0);
+    const auto &comp0 = coreKeyComponents[0];
     CHECK(core::Step::Tag::c == comp0.keyStep().tag());
     CHECK_DOUBLES_EQUAL(1.0, comp0.keyAlter().value().value(), 0.0001)
     CHECK(comp0.keyAccidental().has_value());
@@ -273,7 +276,7 @@ TEST(NonTraditional1, KeyData)
     }
 
     // check second key component (D quarter-flat)
-    const auto &comp1 = coreKeyComponents.at(1);
+    const auto &comp1 = coreKeyComponents[1];
     CHECK(core::Step::Tag::d == comp1.keyStep().tag());
     CHECK_DOUBLES_EQUAL(-0.50, comp1.keyAlter().value().value(), 0.0001)
     CHECK(comp1.keyAccidental().has_value());

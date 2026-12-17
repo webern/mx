@@ -12,6 +12,8 @@
 #include "mx/core/generated/DirectionType.h"
 #include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/OctaveShift.h"
+#include "mx/core/generated/UpDownStopContinue.h"
+#include "mx/core/generated/YesNo.h"
 #include "mx/impl/DirectionReader.h"
 #include "mx/impl/DirectionWriter.h"
 #include "mx/impl/SpannerResolver.h"

@@ -33,9 +33,9 @@ void Supports::setElement(NameToken value)
     m_element = std::move(value);
 }
 
-const std::optional<NameToken> &Supports::attribute() const noexcept
+OptRef<NameToken> Supports::attribute() const noexcept
 {
-    return m_attribute;
+    return OptRef<NameToken>::of(m_attribute);
 }
 
 void Supports::setAttribute(std::optional<NameToken> value)
@@ -43,9 +43,9 @@ void Supports::setAttribute(std::optional<NameToken> value)
     m_attribute = std::move(value);
 }
 
-const std::optional<CompactString> &Supports::value() const noexcept
+OptRef<CompactString> Supports::value() const noexcept
 {
-    return m_value;
+    return OptRef<CompactString>::of(m_value);
 }
 
 void Supports::setValue(std::optional<CompactString> value)

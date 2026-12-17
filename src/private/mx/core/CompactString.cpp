@@ -13,6 +13,10 @@ namespace mx::core
 // the lowest bit of the address is 0.
 static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 2);
 
+// m_word keeps the address of a block in 64 bits. A platform with larger
+// pointers would lose part of the address.
+static_assert(sizeof(std::uintptr_t) <= sizeof(std::uint64_t));
+
 std::uint64_t CompactString::makeWord(std::string_view text)
 {
     const std::size_t size = text.size();

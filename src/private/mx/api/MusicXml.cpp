@@ -3,10 +3,13 @@
 // Distributed under the MIT License
 
 #include "mx/api/MusicXml.h"
+#include "mx/core/Diagnostic.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Error.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/SerializeOptions.h"
 #include "mx/core/generated/Document.h"
+#include "mx/core/generated/ScorePartwise.h"
 #include "mx/impl/ScoreConversions.h"
 #include "mx/impl/ScoreReader.h"
 #include "mx/impl/ScoreWriter.h"

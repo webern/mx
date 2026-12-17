@@ -8,6 +8,8 @@
 #include "mx/core/generated/Note.h"
 #include "mx/core/generated/NoteChoice.h"
 #include "mx/core/generated/NoteType.h"
+#include "mx/core/generated/ShowTuplet.h"
+#include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeModification.h"
 #include "mx/core/generated/TimeModificationGroup.h"
 #include "mx/core/generated/Tuplet.h"

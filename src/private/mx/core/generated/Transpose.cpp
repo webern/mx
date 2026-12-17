@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &Transpose::number() const noexcept
+OptRef<StaffNumber> Transpose::number() const noexcept
 {
-    return m_number;
+    return OptRef<StaffNumber>::of(m_number);
 }
 
 void Transpose::setNumber(std::optional<StaffNumber> value)
@@ -23,9 +23,9 @@ void Transpose::setNumber(std::optional<StaffNumber> value)
     m_number = std::move(value);
 }
 
-const std::optional<Token> &Transpose::id() const noexcept
+OptRef<Token> Transpose::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Transpose::setID(std::optional<Token> value)

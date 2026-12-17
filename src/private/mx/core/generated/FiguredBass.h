@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -85,7 +86,7 @@ class FiguredBass final
     std::span<const Figure> figure() const noexcept;
     void addFigure(Figure value);
     void setFigure(OneOrMore<Figure> value);
-    const std::optional<PositiveDivisions> &duration() const noexcept;
+    OptRef<PositiveDivisions> duration() const noexcept MX_LIFETIMEBOUND;
     void setDuration(std::optional<PositiveDivisions> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);

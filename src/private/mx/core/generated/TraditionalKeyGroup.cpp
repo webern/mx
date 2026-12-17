@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Cancel> &TraditionalKeyGroup::cancel() const noexcept
+OptRef<Cancel> TraditionalKeyGroup::cancel() const noexcept
 {
-    return m_cancel;
+    return OptRef<Cancel>::of(m_cancel);
 }
 
 void TraditionalKeyGroup::setCancel(std::optional<Cancel> value)
@@ -33,9 +33,9 @@ void TraditionalKeyGroup::setFifths(Fifths value)
     m_fifths = std::move(value);
 }
 
-const std::optional<Mode> &TraditionalKeyGroup::mode() const noexcept
+OptRef<Mode> TraditionalKeyGroup::mode() const noexcept
 {
-    return m_mode;
+    return OptRef<Mode>::of(m_mode);
 }
 
 void TraditionalKeyGroup::setMode(std::optional<Mode> value)

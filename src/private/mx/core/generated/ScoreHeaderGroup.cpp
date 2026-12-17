@@ -13,19 +13,19 @@
 namespace mx::core
 {
 
-const BoxedOptional<Work> &ScoreHeaderGroup::work() const noexcept
+OptRef<Work> ScoreHeaderGroup::work() const noexcept
 {
-    return m_work;
+    return OptRef<Work>::of(m_work);
 }
 
-void ScoreHeaderGroup::setWork(BoxedOptional<Work> value)
+void ScoreHeaderGroup::setWork(std::optional<Work> value)
 {
     m_work = std::move(value);
 }
 
-const std::optional<CompactString> &ScoreHeaderGroup::movementNumber() const noexcept
+OptRef<CompactString> ScoreHeaderGroup::movementNumber() const noexcept
 {
-    return m_movementNumber;
+    return OptRef<CompactString>::of(m_movementNumber);
 }
 
 void ScoreHeaderGroup::setMovementNumber(std::optional<CompactString> value)
@@ -33,9 +33,9 @@ void ScoreHeaderGroup::setMovementNumber(std::optional<CompactString> value)
     m_movementNumber = std::move(value);
 }
 
-const std::optional<CompactString> &ScoreHeaderGroup::movementTitle() const noexcept
+OptRef<CompactString> ScoreHeaderGroup::movementTitle() const noexcept
 {
-    return m_movementTitle;
+    return OptRef<CompactString>::of(m_movementTitle);
 }
 
 void ScoreHeaderGroup::setMovementTitle(std::optional<CompactString> value)
@@ -43,22 +43,22 @@ void ScoreHeaderGroup::setMovementTitle(std::optional<CompactString> value)
     m_movementTitle = std::move(value);
 }
 
-const BoxedOptional<Identification> &ScoreHeaderGroup::identification() const noexcept
+OptRef<Identification> ScoreHeaderGroup::identification() const noexcept
 {
-    return m_identification;
+    return OptRef<Identification>::of(m_identification);
 }
 
-void ScoreHeaderGroup::setIdentification(BoxedOptional<Identification> value)
+void ScoreHeaderGroup::setIdentification(std::optional<Identification> value)
 {
     m_identification = std::move(value);
 }
 
-const BoxedOptional<Defaults> &ScoreHeaderGroup::defaults() const noexcept
+OptRef<Defaults> ScoreHeaderGroup::defaults() const noexcept
 {
-    return m_defaults;
+    return OptRef<Defaults>::of(m_defaults);
 }
 
-void ScoreHeaderGroup::setDefaults(BoxedOptional<Defaults> value)
+void ScoreHeaderGroup::setDefaults(std::optional<Defaults> value)
 {
     m_defaults = std::move(value);
 }

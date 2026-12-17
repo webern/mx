@@ -11,6 +11,7 @@
 #include "mx/core/generated/StrongAccent.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

@@ -23,12 +23,12 @@ void ScorePart::setID(Token value)
     m_id = std::move(value);
 }
 
-const BoxedOptional<Identification> &ScorePart::identification() const noexcept
+OptRef<Identification> ScorePart::identification() const noexcept
 {
-    return m_identification;
+    return OptRef<Identification>::of(m_identification);
 }
 
-void ScorePart::setIdentification(BoxedOptional<Identification> value)
+void ScorePart::setIdentification(std::optional<Identification> value)
 {
     m_identification = std::move(value);
 }
@@ -58,32 +58,32 @@ void ScorePart::setPartName(PartName value)
     m_partName = std::move(value);
 }
 
-const BoxedOptional<NameDisplay> &ScorePart::partNameDisplay() const noexcept
+OptRef<NameDisplay> ScorePart::partNameDisplay() const noexcept
 {
-    return m_partNameDisplay;
+    return OptRef<NameDisplay>::of(m_partNameDisplay);
 }
 
-void ScorePart::setPartNameDisplay(BoxedOptional<NameDisplay> value)
+void ScorePart::setPartNameDisplay(std::optional<NameDisplay> value)
 {
     m_partNameDisplay = std::move(value);
 }
 
-const BoxedOptional<PartName> &ScorePart::partAbbreviation() const noexcept
+OptRef<PartName> ScorePart::partAbbreviation() const noexcept
 {
-    return m_partAbbreviation;
+    return OptRef<PartName>::of(m_partAbbreviation);
 }
 
-void ScorePart::setPartAbbreviation(BoxedOptional<PartName> value)
+void ScorePart::setPartAbbreviation(std::optional<PartName> value)
 {
     m_partAbbreviation = std::move(value);
 }
 
-const BoxedOptional<NameDisplay> &ScorePart::partAbbreviationDisplay() const noexcept
+OptRef<NameDisplay> ScorePart::partAbbreviationDisplay() const noexcept
 {
-    return m_partAbbreviationDisplay;
+    return OptRef<NameDisplay>::of(m_partAbbreviationDisplay);
 }
 
-void ScorePart::setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value)
+void ScorePart::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
 {
     m_partAbbreviationDisplay = std::move(value);
 }

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Octave.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/YesNo.h"
@@ -28,7 +29,7 @@ class KeyOctave final
   public:
     const PositiveInteger &number() const noexcept;
     void setNumber(PositiveInteger value);
-    const std::optional<YesNo> &cancel() const noexcept;
+    OptRef<YesNo> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<YesNo> value);
     const Octave &value() const noexcept;
     void setValue(Octave value);

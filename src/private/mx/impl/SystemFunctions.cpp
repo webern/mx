@@ -12,6 +12,7 @@
 #include "mx/core/generated/PageLayoutGroup.h"
 #include "mx/core/generated/PageMargins.h"
 #include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/StaffLayout.h"
 #include "mx/core/generated/SystemLayout.h"
 #include "mx/core/generated/SystemMargins.h"

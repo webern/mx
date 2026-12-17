@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TimeOnly.h"
 
@@ -24,9 +25,9 @@ class ParseContext;
 class Wait final
 {
   public:
-    const std::optional<Token> &player() const noexcept;
+    OptRef<Token> player() const noexcept MX_LIFETIMEBOUND;
     void setPlayer(std::optional<Token> value);
-    const std::optional<TimeOnly> &timeOnly() const noexcept;
+    OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);
     bool operator==(const Wait &other) const = default;
 

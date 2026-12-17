@@ -23,9 +23,9 @@ void PartGroup::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<CompactString> &PartGroup::number() const noexcept
+OptRef<CompactString> PartGroup::number() const noexcept
 {
-    return m_number;
+    return OptRef<CompactString>::of(m_number);
 }
 
 void PartGroup::setNumber(std::optional<CompactString> value)
@@ -33,59 +33,59 @@ void PartGroup::setNumber(std::optional<CompactString> value)
     m_number = std::move(value);
 }
 
-const BoxedOptional<GroupName> &PartGroup::groupName() const noexcept
+OptRef<GroupName> PartGroup::groupName() const noexcept
 {
-    return m_groupName;
+    return OptRef<GroupName>::of(m_groupName);
 }
 
-void PartGroup::setGroupName(BoxedOptional<GroupName> value)
+void PartGroup::setGroupName(std::optional<GroupName> value)
 {
     m_groupName = std::move(value);
 }
 
-const BoxedOptional<NameDisplay> &PartGroup::groupNameDisplay() const noexcept
+OptRef<NameDisplay> PartGroup::groupNameDisplay() const noexcept
 {
-    return m_groupNameDisplay;
+    return OptRef<NameDisplay>::of(m_groupNameDisplay);
 }
 
-void PartGroup::setGroupNameDisplay(BoxedOptional<NameDisplay> value)
+void PartGroup::setGroupNameDisplay(std::optional<NameDisplay> value)
 {
     m_groupNameDisplay = std::move(value);
 }
 
-const BoxedOptional<GroupName> &PartGroup::groupAbbreviation() const noexcept
+OptRef<GroupName> PartGroup::groupAbbreviation() const noexcept
 {
-    return m_groupAbbreviation;
+    return OptRef<GroupName>::of(m_groupAbbreviation);
 }
 
-void PartGroup::setGroupAbbreviation(BoxedOptional<GroupName> value)
+void PartGroup::setGroupAbbreviation(std::optional<GroupName> value)
 {
     m_groupAbbreviation = std::move(value);
 }
 
-const BoxedOptional<NameDisplay> &PartGroup::groupAbbreviationDisplay() const noexcept
+OptRef<NameDisplay> PartGroup::groupAbbreviationDisplay() const noexcept
 {
-    return m_groupAbbreviationDisplay;
+    return OptRef<NameDisplay>::of(m_groupAbbreviationDisplay);
 }
 
-void PartGroup::setGroupAbbreviationDisplay(BoxedOptional<NameDisplay> value)
+void PartGroup::setGroupAbbreviationDisplay(std::optional<NameDisplay> value)
 {
     m_groupAbbreviationDisplay = std::move(value);
 }
 
-const BoxedOptional<GroupSymbol> &PartGroup::groupSymbol() const noexcept
+OptRef<GroupSymbol> PartGroup::groupSymbol() const noexcept
 {
-    return m_groupSymbol;
+    return OptRef<GroupSymbol>::of(m_groupSymbol);
 }
 
-void PartGroup::setGroupSymbol(BoxedOptional<GroupSymbol> value)
+void PartGroup::setGroupSymbol(std::optional<GroupSymbol> value)
 {
     m_groupSymbol = std::move(value);
 }
 
-const std::optional<GroupBarline> &PartGroup::groupBarline() const noexcept
+OptRef<GroupBarline> PartGroup::groupBarline() const noexcept
 {
-    return m_groupBarline;
+    return OptRef<GroupBarline>::of(m_groupBarline);
 }
 
 void PartGroup::setGroupBarline(std::optional<GroupBarline> value)

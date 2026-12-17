@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<int> &TransposeGroup::diatonic() const noexcept
+OptRef<int> TransposeGroup::diatonic() const noexcept
 {
-    return m_diatonic;
+    return OptRef<int>::of(m_diatonic);
 }
 
 void TransposeGroup::setDiatonic(std::optional<int> value)
@@ -33,9 +33,9 @@ void TransposeGroup::setChromatic(Semitones value)
     m_chromatic = std::move(value);
 }
 
-const std::optional<int> &TransposeGroup::octaveChange() const noexcept
+OptRef<int> TransposeGroup::octaveChange() const noexcept
 {
-    return m_octaveChange;
+    return OptRef<int>::of(m_octaveChange);
 }
 
 void TransposeGroup::setOctaveChange(std::optional<int> value)
@@ -43,9 +43,9 @@ void TransposeGroup::setOctaveChange(std::optional<int> value)
     m_octaveChange = std::move(value);
 }
 
-const std::optional<Double> &TransposeGroup::double_() const noexcept
+OptRef<Double> TransposeGroup::double_() const noexcept
 {
-    return m_double_;
+    return OptRef<Double>::of(m_double_);
 }
 
 void TransposeGroup::setDouble(std::optional<Double> value)

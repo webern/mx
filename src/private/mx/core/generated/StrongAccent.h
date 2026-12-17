@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/UpDown.h"
 
@@ -22,7 +23,7 @@ class ParseContext;
 class StrongAccent : public EmptyPlacement
 {
   public:
-    const std::optional<UpDown> &type() const noexcept;
+    OptRef<UpDown> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<UpDown> value);
     bool operator==(const StrongAccent &other) const = default;
 

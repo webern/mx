@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/LayoutGroup.h"
 #include "mx/core/generated/MeasureLayout.h"
@@ -56,14 +57,14 @@ class Print final
     void setID(std::optional<Token> value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
-    const std::optional<MeasureLayout> &measureLayout() const noexcept;
+    OptRef<MeasureLayout> measureLayout() const noexcept MX_LIFETIMEBOUND;
     void setMeasureLayout(std::optional<MeasureLayout> value);
-    const BoxedOptional<MeasureNumbering> &measureNumbering() const noexcept;
-    void setMeasureNumbering(BoxedOptional<MeasureNumbering> value);
-    const BoxedOptional<NameDisplay> &partNameDisplay() const noexcept;
-    void setPartNameDisplay(BoxedOptional<NameDisplay> value);
-    const BoxedOptional<NameDisplay> &partAbbreviationDisplay() const noexcept;
-    void setPartAbbreviationDisplay(BoxedOptional<NameDisplay> value);
+    OptRef<MeasureNumbering> measureNumbering() const noexcept MX_LIFETIMEBOUND;
+    void setMeasureNumbering(std::optional<MeasureNumbering> value);
+    OptRef<NameDisplay> partNameDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setPartNameDisplay(std::optional<NameDisplay> value);
+    OptRef<NameDisplay> partAbbreviationDisplay() const noexcept MX_LIFETIMEBOUND;
+    void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
     bool operator==(const Print &other) const = default;
 
   private:

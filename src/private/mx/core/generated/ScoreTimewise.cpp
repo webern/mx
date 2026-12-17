@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<CompactString> &ScoreTimewise::version() const noexcept
+OptRef<CompactString> ScoreTimewise::version() const noexcept
 {
-    return m_version;
+    return OptRef<CompactString>::of(m_version);
 }
 
 void ScoreTimewise::setVersion(std::optional<CompactString> value)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/AttributeSet.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BackwardForward.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/Winged.h"

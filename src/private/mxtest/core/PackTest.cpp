@@ -17,6 +17,7 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/Decimal.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 
 #include <array>

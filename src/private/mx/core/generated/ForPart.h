@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PartClef.h"
 #include "mx/core/generated/PartTranspose.h"
@@ -31,11 +32,11 @@ class ParseContext;
 class ForPart final
 {
   public:
-    const std::optional<StaffNumber> &number() const noexcept;
+    OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const std::optional<PartClef> &partClef() const noexcept;
+    OptRef<PartClef> partClef() const noexcept MX_LIFETIMEBOUND;
     void setPartClef(std::optional<PartClef> value);
     const PartTranspose &partTranspose() const noexcept;
     void setPartTranspose(PartTranspose value);

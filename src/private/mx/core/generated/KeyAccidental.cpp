@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<SmuflAccidentalGlyphName> &KeyAccidental::smufl() const noexcept
+OptRef<SmuflAccidentalGlyphName> KeyAccidental::smufl() const noexcept
 {
-    return m_smufl;
+    return OptRef<SmuflAccidentalGlyphName>::of(m_smufl);
 }
 
 void KeyAccidental::setSmufl(std::optional<SmuflAccidentalGlyphName> value)

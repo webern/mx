@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/RootStep.h"
 
@@ -29,8 +30,8 @@ class Root final
   public:
     const RootStep &rootStep() const noexcept;
     void setRootStep(RootStep value);
-    const BoxedOptional<HarmonyAlter> &rootAlter() const noexcept;
-    void setRootAlter(BoxedOptional<HarmonyAlter> value);
+    OptRef<HarmonyAlter> rootAlter() const noexcept MX_LIFETIMEBOUND;
+    void setRootAlter(std::optional<HarmonyAlter> value);
     bool operator==(const Root &other) const = default;
 
   private:

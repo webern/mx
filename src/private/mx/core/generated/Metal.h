@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/MetalValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -20,7 +21,7 @@ class ParseContext;
 class Metal final
 {
   public:
-    const std::optional<SmuflPictogramGlyphName> &smufl() const noexcept;
+    OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const MetalValue &value() const noexcept;
     void setValue(MetalValue value);

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MetronomeBeam.h"
 #include "mx/core/generated/MetronomeTied.h"
@@ -35,10 +36,10 @@ class MetronomeNote final
     std::span<const MetronomeBeam> metronomeBeam() const noexcept;
     void addMetronomeBeam(MetronomeBeam value);
     void setMetronomeBeam(std::vector<MetronomeBeam> value);
-    const std::optional<MetronomeTied> &metronomeTied() const noexcept;
+    OptRef<MetronomeTied> metronomeTied() const noexcept MX_LIFETIMEBOUND;
     void setMetronomeTied(std::optional<MetronomeTied> value);
-    const BoxedOptional<MetronomeTuplet> &metronomeTuplet() const noexcept;
-    void setMetronomeTuplet(BoxedOptional<MetronomeTuplet> value);
+    OptRef<MetronomeTuplet> metronomeTuplet() const noexcept MX_LIFETIMEBOUND;
+    void setMetronomeTuplet(std::optional<MetronomeTuplet> value);
     bool operator==(const MetronomeNote &other) const = default;
 
   private:

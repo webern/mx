@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/TimeRelation.h"
 #include "mx/core/generated/TimeSeparator.h"
 #include "mx/core/generated/TimeSignatureGroup.h"
@@ -30,11 +31,11 @@ class ParseContext;
 class Interchangeable final
 {
   public:
-    const std::optional<TimeSymbol> &symbol() const noexcept;
+    OptRef<TimeSymbol> symbol() const noexcept MX_LIFETIMEBOUND;
     void setSymbol(std::optional<TimeSymbol> value);
-    const std::optional<TimeSeparator> &separator() const noexcept;
+    OptRef<TimeSeparator> separator() const noexcept MX_LIFETIMEBOUND;
     void setSeparator(std::optional<TimeSeparator> value);
-    const std::optional<TimeRelation> &timeRelation() const noexcept;
+    OptRef<TimeRelation> timeRelation() const noexcept MX_LIFETIMEBOUND;
     void setTimeRelation(std::optional<TimeRelation> value);
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
     void addTimeSignature(TimeSignatureGroup value);

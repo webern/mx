@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &Technical::id() const noexcept
+OptRef<Token> Technical::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Technical::setID(std::optional<Token> value)

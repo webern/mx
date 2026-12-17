@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/DegreeAlter.h"
 #include "mx/core/generated/DegreeType.h"
 #include "mx/core/generated/DegreeValue.h"
@@ -31,7 +32,7 @@ class ParseContext;
 class Degree final
 {
   public:
-    const std::optional<YesNo> &printObject() const noexcept;
+    OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     const DegreeValue &degreeValue() const noexcept;
     void setDegreeValue(DegreeValue value);

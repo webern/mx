@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
@@ -19,7 +20,7 @@ class ParseContext;
 class Timpani final
 {
   public:
-    const std::optional<SmuflPictogramGlyphName> &smufl() const noexcept;
+    OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     bool operator==(const Timpani &other) const = default;
 

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Color> &GroupBarline::color() const noexcept
+OptRef<Color> GroupBarline::color() const noexcept
 {
-    return m_color;
+    return OptRef<Color>::of(m_color);
 }
 
 void GroupBarline::setColor(std::optional<Color> value)

@@ -6,6 +6,7 @@
 #include "mx/core/generated/MetronomeChoiceGroup2.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

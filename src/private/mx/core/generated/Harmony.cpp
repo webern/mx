@@ -249,19 +249,19 @@ void Harmony::setHarmonyChord(OneOrMore<HarmonyChordGroup> value)
     m_harmonyChord = std::move(value);
 }
 
-const BoxedOptional<Frame> &Harmony::frame() const noexcept
+OptRef<Frame> Harmony::frame() const noexcept
 {
-    return m_frame;
+    return OptRef<Frame>::of(m_frame);
 }
 
-void Harmony::setFrame(BoxedOptional<Frame> value)
+void Harmony::setFrame(std::optional<Frame> value)
 {
     m_frame = std::move(value);
 }
 
-const std::optional<Offset> &Harmony::offset() const noexcept
+OptRef<Offset> Harmony::offset() const noexcept
 {
-    return m_offset;
+    return OptRef<Offset>::of(m_offset);
 }
 
 void Harmony::setOffset(std::optional<Offset> value)
@@ -279,9 +279,9 @@ void Harmony::setEditorial(EditorialGroup value)
     m_editorial = std::move(value);
 }
 
-const std::optional<PositiveInteger> &Harmony::staff() const noexcept
+OptRef<PositiveInteger> Harmony::staff() const noexcept
 {
-    return m_staff;
+    return OptRef<PositiveInteger>::of(m_staff);
 }
 
 void Harmony::setStaff(std::optional<PositiveInteger> value)

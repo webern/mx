@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const BoxedOptional<MIDIDevice> &ScorePartMIDIGroup::midiDevice() const noexcept
+OptRef<MIDIDevice> ScorePartMIDIGroup::midiDevice() const noexcept
 {
-    return m_midiDevice;
+    return OptRef<MIDIDevice>::of(m_midiDevice);
 }
 
-void ScorePartMIDIGroup::setMIDIDevice(BoxedOptional<MIDIDevice> value)
+void ScorePartMIDIGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
     m_midiDevice = std::move(value);
 }
 
-const BoxedOptional<MIDIInstrument> &ScorePartMIDIGroup::midiInstrument() const noexcept
+OptRef<MIDIInstrument> ScorePartMIDIGroup::midiInstrument() const noexcept
 {
-    return m_midiInstrument;
+    return OptRef<MIDIInstrument>::of(m_midiInstrument);
 }
 
-void ScorePartMIDIGroup::setMIDIInstrument(BoxedOptional<MIDIInstrument> value)
+void ScorePartMIDIGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
     m_midiInstrument = std::move(value);
 }

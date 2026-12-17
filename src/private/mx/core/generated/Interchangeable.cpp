@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<TimeSymbol> &Interchangeable::symbol() const noexcept
+OptRef<TimeSymbol> Interchangeable::symbol() const noexcept
 {
-    return m_symbol;
+    return OptRef<TimeSymbol>::of(m_symbol);
 }
 
 void Interchangeable::setSymbol(std::optional<TimeSymbol> value)
@@ -23,9 +23,9 @@ void Interchangeable::setSymbol(std::optional<TimeSymbol> value)
     m_symbol = std::move(value);
 }
 
-const std::optional<TimeSeparator> &Interchangeable::separator() const noexcept
+OptRef<TimeSeparator> Interchangeable::separator() const noexcept
 {
-    return m_separator;
+    return OptRef<TimeSeparator>::of(m_separator);
 }
 
 void Interchangeable::setSeparator(std::optional<TimeSeparator> value)
@@ -33,9 +33,9 @@ void Interchangeable::setSeparator(std::optional<TimeSeparator> value)
     m_separator = std::move(value);
 }
 
-const std::optional<TimeRelation> &Interchangeable::timeRelation() const noexcept
+OptRef<TimeRelation> Interchangeable::timeRelation() const noexcept
 {
-    return m_timeRelation;
+    return OptRef<TimeRelation>::of(m_timeRelation);
 }
 
 void Interchangeable::setTimeRelation(std::optional<TimeRelation> value)

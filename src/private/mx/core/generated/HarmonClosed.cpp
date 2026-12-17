@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<HarmonClosedLocation> &HarmonClosed::location() const noexcept
+OptRef<HarmonClosedLocation> HarmonClosed::location() const noexcept
 {
-    return m_location;
+    return OptRef<HarmonClosedLocation>::of(m_location);
 }
 
 void HarmonClosed::setLocation(std::optional<HarmonClosedLocation> value)

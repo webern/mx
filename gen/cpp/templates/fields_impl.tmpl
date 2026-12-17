@@ -25,12 +25,12 @@ void {{type.ident}}::set{{name.pascal}}(bool value) noexcept
 
 {{/presence}}
 {{^presence}}
-const {{>optional_field_type}} &{{type.ident}}::{{ident}}() const noexcept
+OptRef<{{type_ref.ident}}> {{type.ident}}::{{ident}}() const noexcept
 {
-    return m_{{ident}};
+    return OptRef<{{type_ref.ident}}>::of(m_{{ident}});
 }
 
-void {{type.ident}}::set{{name.pascal}}({{>optional_field_type}} value)
+void {{type.ident}}::set{{name.pascal}}(std::optional<{{type_ref.ident}}> value)
 {
     m_{{ident}} = std::move(value);
 }

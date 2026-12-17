@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/SmuflAccidentalGlyphName.h"
 
@@ -21,7 +22,7 @@ class ParseContext;
 class KeyAccidental final
 {
   public:
-    const std::optional<SmuflAccidentalGlyphName> &smufl() const noexcept;
+    OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     const AccidentalValue &value() const noexcept;
     void setValue(AccidentalValue value);

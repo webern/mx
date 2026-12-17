@@ -23,9 +23,9 @@ void Slash::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<YesNo> &Slash::useDots() const noexcept
+OptRef<YesNo> Slash::useDots() const noexcept
 {
-    return m_useDots;
+    return OptRef<YesNo>::of(m_useDots);
 }
 
 void Slash::setUseDots(std::optional<YesNo> value)
@@ -33,9 +33,9 @@ void Slash::setUseDots(std::optional<YesNo> value)
     m_useDots = std::move(value);
 }
 
-const std::optional<YesNo> &Slash::useStems() const noexcept
+OptRef<YesNo> Slash::useStems() const noexcept
 {
-    return m_useStems;
+    return OptRef<YesNo>::of(m_useStems);
 }
 
 void Slash::setUseStems(std::optional<YesNo> value)
@@ -43,12 +43,12 @@ void Slash::setUseStems(std::optional<YesNo> value)
     m_useStems = std::move(value);
 }
 
-const BoxedOptional<SlashGroup> &Slash::slash() const noexcept
+OptRef<SlashGroup> Slash::slash() const noexcept
 {
-    return m_slash;
+    return OptRef<SlashGroup>::of(m_slash);
 }
 
-void Slash::setSlash(BoxedOptional<SlashGroup> value)
+void Slash::setSlash(std::optional<SlashGroup> value)
 {
     m_slash = std::move(value);
 }

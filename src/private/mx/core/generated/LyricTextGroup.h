@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/LyricSyllableGroup.h"
 #include "mx/core/generated/Syllabic.h"
@@ -26,15 +27,15 @@ class ParseContext;
 class LyricTextGroup final
 {
   public:
-    const std::optional<Syllabic> &syllabic() const noexcept;
+    OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
     void setSyllabic(std::optional<Syllabic> value);
     const TextElementData &text() const noexcept;
     void setText(TextElementData value);
     std::span<const LyricSyllableGroup> lyricSyllableGroup() const noexcept;
     void addLyricSyllableGroup(LyricSyllableGroup value);
     void setLyricSyllableGroup(std::vector<LyricSyllableGroup> value);
-    const BoxedOptional<Extend> &extend() const noexcept;
-    void setExtend(BoxedOptional<Extend> value);
+    OptRef<Extend> extend() const noexcept MX_LIFETIMEBOUND;
+    void setExtend(std::optional<Extend> value);
     bool operator==(const LyricTextGroup &other) const = default;
 
   private:

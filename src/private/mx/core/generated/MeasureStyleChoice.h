@@ -8,6 +8,7 @@
 #include "mx/core/generated/Slash.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

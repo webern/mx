@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<StaffNumber> &StaffLayout::number() const noexcept
+OptRef<StaffNumber> StaffLayout::number() const noexcept
 {
-    return m_number;
+    return OptRef<StaffNumber>::of(m_number);
 }
 
 void StaffLayout::setNumber(std::optional<StaffNumber> value)
@@ -23,9 +23,9 @@ void StaffLayout::setNumber(std::optional<StaffNumber> value)
     m_number = std::move(value);
 }
 
-const std::optional<Tenths> &StaffLayout::staffDistance() const noexcept
+OptRef<Tenths> StaffLayout::staffDistance() const noexcept
 {
-    return m_staffDistance;
+    return OptRef<Tenths>::of(m_staffDistance);
 }
 
 void StaffLayout::setStaffDistance(std::optional<Tenths> value)

@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<UpDown> &StrongAccent::type() const noexcept
+OptRef<UpDown> StrongAccent::type() const noexcept
 {
-    return m_type;
+    return OptRef<UpDown>::of(m_type);
 }
 
 void StrongAccent::setType(std::optional<UpDown> value)

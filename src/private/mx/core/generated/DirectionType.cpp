@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &DirectionType::id() const noexcept
+OptRef<Token> DirectionType::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void DirectionType::setID(std::optional<Token> value)

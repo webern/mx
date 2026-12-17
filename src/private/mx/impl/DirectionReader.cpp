@@ -4,7 +4,10 @@
 
 #include "mx/impl/DirectionReader.h"
 #include "mx/api/WedgeData.h"
+#include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Accord.h"
 #include "mx/core/generated/AccordionRegistration.h"
 #include "mx/core/generated/Barre.h"
@@ -31,6 +34,7 @@
 #include "mx/core/generated/FrameNote.h"
 #include "mx/core/generated/Fret.h"
 #include "mx/core/generated/Glass.h"
+#include "mx/core/generated/Harmony.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/HarmonyChordGroup.h"
 #include "mx/core/generated/HarmonyChordGroupChoice.h"
@@ -422,9 +426,9 @@ void DirectionReader::parseDirectionType(const core::DirectionType &directionTyp
 
 void DirectionReader::parseRehearsal(const core::DirectionType &directionType)
 {
-    const auto &rehearsalSet = directionType.choice().asRehearsal();
+    const auto rehearsalSet = directionType.choice().asRehearsal();
 
-    for (const auto &rehearsal : rehearsalSet.items())
+    for (const auto &rehearsal : rehearsalSet)
     {
         api::RehearsalData outRehearsal;
         outRehearsal.text = rehearsal.value();
@@ -450,9 +454,9 @@ void DirectionReader::parseRehearsal(const core::DirectionType &directionType)
 
 void DirectionReader::parseSegno(const core::DirectionType &directionType)
 {
-    const auto &segnoSet = directionType.choice().asSegno();
+    const auto segnoSet = directionType.choice().asSegno();
 
-    for (const auto &segno : segnoSet.items())
+    for (const auto &segno : segnoSet)
     {
         api::SegnoData outSegno;
         outSegno.positionData = getPositionData(segno);
@@ -476,11 +480,11 @@ void DirectionReader::parseWordsRun(const core::DirectionType &directionType)
 {
     // The core `choice` alternative holds this direction-type's ordered (words|symbol)+ run.
     // The whole run becomes one wordsRun DirectionChoice so the interleaving survives.
-    const auto &choiceItems = directionType.choice().asChoice();
+    const auto choiceItems = directionType.choice().asChoice();
 
     std::vector<api::WordsChoice> run;
 
-    for (const auto &item : choiceItems.items())
+    for (const auto &item : choiceItems)
     {
         if (item.isSymbol())
         {
@@ -539,9 +543,9 @@ void DirectionReader::parseWordsRun(const core::DirectionType &directionType)
 
 void DirectionReader::parseCoda(const core::DirectionType &directionType)
 {
-    const auto &codaSet = directionType.choice().asCoda();
+    const auto codaSet = directionType.choice().asCoda();
 
-    for (const auto &coda : codaSet.items())
+    for (const auto &coda : codaSet)
     {
         api::CodaData outCoda;
         outCoda.positionData = getPositionData(coda);
@@ -617,7 +621,7 @@ void DirectionReader::parseWedge(const core::DirectionType &directionType)
 
 void DirectionReader::parseDynamics(const core::DirectionType &directionType)
 {
-    for (const auto &dynamic : directionType.choice().asDynamics().items())
+    for (const auto &dynamic : directionType.choice().asDynamics())
     {
         std::vector<api::MarkData> marks;
         DynamicsReader reader{dynamic, myCursor};
@@ -1211,8 +1215,8 @@ api::PercussionDataChoice DirectionReader::getPercussionChoice(const core::Percu
 
 void DirectionReader::parsePercussion(const core::DirectionType &directionType)
 {
-    const auto &percussionSet = directionType.choice().asPercussion();
-    for (const auto &percussion : percussionSet.items())
+    const auto percussionSet = directionType.choice().asPercussion();
+    for (const auto &percussion : percussionSet)
     {
         api::PercussionData outPercussion;
         outPercussion.choice = getPercussionChoice(percussion.choice());
@@ -1541,7 +1545,7 @@ void DirectionReader::parseHarmony(const core::Harmony &inHarmony, const core::H
         {
             chord.frameData.isFirstFretSpecified = true;
             chord.frameData.firstFret = frame.firstFret()->value().value();
-            chord.frameData.firstFretText = frame.firstFret()->text();
+            chord.frameData.firstFretText = directionReaderText(frame.firstFret()->text());
             if (frame.firstFret()->location().has_value())
             {
                 chord.frameData.firstFretLocation = myConverter.convert(*frame.firstFret()->location());

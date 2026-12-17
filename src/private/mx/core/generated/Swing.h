@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/SwingChoice.h"
 
 #include <optional>
@@ -39,7 +40,7 @@ class Swing final
   public:
     const SwingChoice &choice() const noexcept;
     void setChoice(SwingChoice value);
-    const std::optional<CompactString> &swingStyle() const noexcept;
+    OptRef<CompactString> swingStyle() const noexcept MX_LIFETIMEBOUND;
     void setSwingStyle(std::optional<CompactString> value);
     bool operator==(const Swing &other) const = default;
 

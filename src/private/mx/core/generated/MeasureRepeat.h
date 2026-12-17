@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/PositiveIntegerOrEmpty.h"
 #include "mx/core/generated/StartStop.h"
@@ -30,7 +31,7 @@ class MeasureRepeat final
   public:
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    const std::optional<PositiveInteger> &slashes() const noexcept;
+    OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
     void setSlashes(std::optional<PositiveInteger> value);
     const PositiveIntegerOrEmpty &value() const noexcept;
     void setValue(PositiveIntegerOrEmpty value);

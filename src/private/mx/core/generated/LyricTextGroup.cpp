@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Syllabic> &LyricTextGroup::syllabic() const noexcept
+OptRef<Syllabic> LyricTextGroup::syllabic() const noexcept
 {
-    return m_syllabic;
+    return OptRef<Syllabic>::of(m_syllabic);
 }
 
 void LyricTextGroup::setSyllabic(std::optional<Syllabic> value)
@@ -48,12 +48,12 @@ void LyricTextGroup::setLyricSyllableGroup(std::vector<LyricSyllableGroup> value
     m_lyricSyllableGroup = std::move(value);
 }
 
-const BoxedOptional<Extend> &LyricTextGroup::extend() const noexcept
+OptRef<Extend> LyricTextGroup::extend() const noexcept
 {
-    return m_extend;
+    return OptRef<Extend>::of(m_extend);
 }
 
-void LyricTextGroup::setExtend(BoxedOptional<Extend> value)
+void LyricTextGroup::setExtend(std::optional<Extend> value)
 {
     m_extend = std::move(value);
 }

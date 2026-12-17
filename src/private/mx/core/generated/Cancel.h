@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/CancelLocation.h"
 #include "mx/core/generated/Fifths.h"
 
@@ -23,7 +24,7 @@ class ParseContext;
 class Cancel final
 {
   public:
-    const std::optional<CancelLocation> &location() const noexcept;
+    OptRef<CancelLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<CancelLocation> value);
     const Fifths &value() const noexcept;
     void setValue(Fifths value);

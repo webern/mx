@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/TimeModificationGroup.h"
 
@@ -32,8 +33,8 @@ class TimeModification
     void setActualNotes(NonNegativeInteger value);
     const NonNegativeInteger &normalNotes() const noexcept;
     void setNormalNotes(NonNegativeInteger value);
-    const BoxedOptional<TimeModificationGroup> &group() const noexcept;
-    void setGroup(BoxedOptional<TimeModificationGroup> value);
+    OptRef<TimeModificationGroup> group() const noexcept MX_LIFETIMEBOUND;
+    void setGroup(std::optional<TimeModificationGroup> value);
     bool operator==(const TimeModification &other) const = default;
 
   private:

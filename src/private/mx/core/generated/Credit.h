@@ -5,6 +5,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Bookmark.h"
 #include "mx/core/generated/CreditChoice.h"
@@ -43,9 +44,9 @@ class ParseContext;
 class Credit final
 {
   public:
-    const std::optional<PositiveInteger> &page() const noexcept;
+    OptRef<PositiveInteger> page() const noexcept MX_LIFETIMEBOUND;
     void setPage(std::optional<PositiveInteger> value);
-    const std::optional<Token> &id() const noexcept;
+    OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const CompactString> creditType() const noexcept;
     void addCreditType(CompactString value);

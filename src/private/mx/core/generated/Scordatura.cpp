@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &Scordatura::id() const noexcept
+OptRef<Token> Scordatura::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Scordatura::setID(std::optional<Token> value)

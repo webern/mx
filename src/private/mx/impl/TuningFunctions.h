@@ -6,6 +6,9 @@
 
 #include "mx/api/ApiCommon.h"
 #include "mx/api/Diagnostics.h"
+#include "mx/core/Decimal.h"
+#include "mx/core/generated/Octave.h"
+#include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/TuningGroup.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/DiagnosticsContext.h"

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -22,7 +23,7 @@ class ParseContext;
 class HeelToe : public EmptyPlacement
 {
   public:
-    const std::optional<YesNo> &substitution() const noexcept;
+    OptRef<YesNo> substitution() const noexcept MX_LIFETIMEBOUND;
     void setSubstitution(std::optional<YesNo> value);
     bool operator==(const HeelToe &other) const = default;
 

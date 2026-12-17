@@ -7,8 +7,13 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/Diagnostic.h"
+#include "mx/core/Error.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/generated/Document.h"
+#include "mx/core/generated/Note.h"
+#include "mx/core/generated/StartStop.h"
+#include "mx/core/generated/TiedType.h"
 
 #include <string>
 #include <utility>

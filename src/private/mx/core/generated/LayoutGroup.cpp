@@ -13,22 +13,22 @@
 namespace mx::core
 {
 
-const BoxedOptional<PageLayout> &LayoutGroup::pageLayout() const noexcept
+OptRef<PageLayout> LayoutGroup::pageLayout() const noexcept
 {
-    return m_pageLayout;
+    return OptRef<PageLayout>::of(m_pageLayout);
 }
 
-void LayoutGroup::setPageLayout(BoxedOptional<PageLayout> value)
+void LayoutGroup::setPageLayout(std::optional<PageLayout> value)
 {
     m_pageLayout = std::move(value);
 }
 
-const BoxedOptional<SystemLayout> &LayoutGroup::systemLayout() const noexcept
+OptRef<SystemLayout> LayoutGroup::systemLayout() const noexcept
 {
-    return m_systemLayout;
+    return OptRef<SystemLayout>::of(m_systemLayout);
 }
 
-void LayoutGroup::setSystemLayout(BoxedOptional<SystemLayout> value)
+void LayoutGroup::setSystemLayout(std::optional<SystemLayout> value)
 {
     m_systemLayout = std::move(value);
 }

@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Accidental.h"
@@ -126,22 +127,22 @@ class Note final
     void setInstrument(std::vector<Instrument> value);
     const EditorialVoiceGroup &editorialVoice() const noexcept;
     void setEditorialVoice(EditorialVoiceGroup value);
-    const std::optional<NoteType> &type() const noexcept;
+    OptRef<NoteType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<NoteType> value);
     std::span<const EmptyPlacement> dot() const noexcept;
     void addDot(EmptyPlacement value);
     void setDot(std::vector<EmptyPlacement> value);
-    const BoxedOptional<Accidental> &accidental() const noexcept;
-    void setAccidental(BoxedOptional<Accidental> value);
-    const std::optional<TimeModification> &timeModification() const noexcept;
+    OptRef<Accidental> accidental() const noexcept MX_LIFETIMEBOUND;
+    void setAccidental(std::optional<Accidental> value);
+    OptRef<TimeModification> timeModification() const noexcept MX_LIFETIMEBOUND;
     void setTimeModification(std::optional<TimeModification> value);
-    const std::optional<Stem> &stem() const noexcept;
+    OptRef<Stem> stem() const noexcept MX_LIFETIMEBOUND;
     void setStem(std::optional<Stem> value);
-    const BoxedOptional<Notehead> &notehead() const noexcept;
-    void setNotehead(BoxedOptional<Notehead> value);
-    const BoxedOptional<NoteheadText> &noteheadText() const noexcept;
-    void setNoteheadText(BoxedOptional<NoteheadText> value);
-    const std::optional<PositiveInteger> &staff() const noexcept;
+    OptRef<Notehead> notehead() const noexcept MX_LIFETIMEBOUND;
+    void setNotehead(std::optional<Notehead> value);
+    OptRef<NoteheadText> noteheadText() const noexcept MX_LIFETIMEBOUND;
+    void setNoteheadText(std::optional<NoteheadText> value);
+    OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
     std::span<const Beam> beam() const noexcept;
     /// Bounded by the schema: at most 8 occurrences. An over-cap
@@ -154,10 +155,10 @@ class Note final
     std::span<const Lyric> lyric() const noexcept;
     void addLyric(Lyric value);
     void setLyric(std::vector<Lyric> value);
-    const BoxedOptional<Play> &play() const noexcept;
-    void setPlay(BoxedOptional<Play> value);
-    const BoxedOptional<Listen> &listen() const noexcept;
-    void setListen(BoxedOptional<Listen> value);
+    OptRef<Play> play() const noexcept MX_LIFETIMEBOUND;
+    void setPlay(std::optional<Play> value);
+    OptRef<Listen> listen() const noexcept MX_LIFETIMEBOUND;
+    void setListen(std::optional<Listen> value);
     bool operator==(const Note &other) const = default;
 
   private:

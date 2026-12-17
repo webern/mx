@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 
 #include <optional>
@@ -26,7 +27,7 @@ class ParseContext;
 class Unpitched final
 {
   public:
-    const std::optional<DisplayStepOctaveGroup> &displayStepOctave() const noexcept;
+    OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value);
     bool operator==(const Unpitched &other) const = default;
 

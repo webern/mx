@@ -4,6 +4,7 @@
 
 #include "mx/core/AttributeSet.h"
 #include "mx/core/BoxedOptional.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BendChoice.h"
 #include "mx/core/generated/BendShape.h"
 #include "mx/core/generated/Color.h"
@@ -74,10 +75,10 @@ class Bend final
     void setLastBeat(std::optional<Percent> value);
     const Semitones &bendAlter() const noexcept;
     void setBendAlter(Semitones value);
-    const BoxedOptional<BendChoice> &choice() const noexcept;
-    void setChoice(BoxedOptional<BendChoice> value);
-    const BoxedOptional<PlacementText> &withBar() const noexcept;
-    void setWithBar(BoxedOptional<PlacementText> value);
+    OptRef<BendChoice> choice() const noexcept MX_LIFETIMEBOUND;
+    void setChoice(std::optional<BendChoice> value);
+    OptRef<PlacementText> withBar() const noexcept MX_LIFETIMEBOUND;
+    void setWithBar(std::optional<PlacementText> value);
     bool operator==(const Bend &other) const = default;
 
   private:

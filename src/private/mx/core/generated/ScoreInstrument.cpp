@@ -33,9 +33,9 @@ void ScoreInstrument::setInstrumentName(CompactString value)
     m_instrumentName = std::move(value);
 }
 
-const std::optional<CompactString> &ScoreInstrument::instrumentAbbreviation() const noexcept
+OptRef<CompactString> ScoreInstrument::instrumentAbbreviation() const noexcept
 {
-    return m_instrumentAbbreviation;
+    return OptRef<CompactString>::of(m_instrumentAbbreviation);
 }
 
 void ScoreInstrument::setInstrumentAbbreviation(std::optional<CompactString> value)

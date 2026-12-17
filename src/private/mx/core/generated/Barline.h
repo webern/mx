@@ -6,6 +6,7 @@
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/BarStyleColor.h"
@@ -65,25 +66,25 @@ class Barline final
     void setDivisions(std::optional<Divisions> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const std::optional<BarStyleColor> &barStyle() const noexcept;
+    OptRef<BarStyleColor> barStyle() const noexcept MX_LIFETIMEBOUND;
     void setBarStyle(std::optional<BarStyleColor> value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    const BoxedOptional<WavyLine> &wavyLine() const noexcept;
-    void setWavyLine(BoxedOptional<WavyLine> value);
-    const BoxedOptional<Segno> &segno() const noexcept;
-    void setSegno(BoxedOptional<Segno> value);
-    const BoxedOptional<Coda> &coda() const noexcept;
-    void setCoda(BoxedOptional<Coda> value);
+    OptRef<WavyLine> wavyLine() const noexcept MX_LIFETIMEBOUND;
+    void setWavyLine(std::optional<WavyLine> value);
+    OptRef<Segno> segno() const noexcept MX_LIFETIMEBOUND;
+    void setSegno(std::optional<Segno> value);
+    OptRef<Coda> coda() const noexcept MX_LIFETIMEBOUND;
+    void setCoda(std::optional<Coda> value);
     std::span<const Fermata> fermata() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addFermata(Fermata value);
     void clearFermata() noexcept;
-    const BoxedOptional<Ending> &ending() const noexcept;
-    void setEnding(BoxedOptional<Ending> value);
-    const BoxedOptional<Repeat> &repeat() const noexcept;
-    void setRepeat(BoxedOptional<Repeat> value);
+    OptRef<Ending> ending() const noexcept MX_LIFETIMEBOUND;
+    void setEnding(std::optional<Ending> value);
+    OptRef<Repeat> repeat() const noexcept MX_LIFETIMEBOUND;
+    void setRepeat(std::optional<Repeat> value);
     bool operator==(const Barline &other) const = default;
 
   private:

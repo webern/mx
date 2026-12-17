@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -21,7 +22,7 @@ class ParseContext;
 class MultipleRest final
 {
   public:
-    const std::optional<YesNo> &useSymbols() const noexcept;
+    OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
     void setUseSymbols(std::optional<YesNo> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);

@@ -23,9 +23,9 @@ void Barre::setType(StartStop value)
     m_type = std::move(value);
 }
 
-const std::optional<Color> &Barre::color() const noexcept
+OptRef<Color> Barre::color() const noexcept
 {
-    return m_color;
+    return OptRef<Color>::of(m_color);
 }
 
 void Barre::setColor(std::optional<Color> value)

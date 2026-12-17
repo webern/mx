@@ -7,6 +7,7 @@
 #include "mx/core/generated/NormalNoteGroup.h"
 
 #include <cassert>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>

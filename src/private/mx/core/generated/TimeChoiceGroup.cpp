@@ -28,12 +28,12 @@ void TimeChoiceGroup::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
     m_timeSignature = std::move(value);
 }
 
-const BoxedOptional<Interchangeable> &TimeChoiceGroup::interchangeable() const noexcept
+OptRef<Interchangeable> TimeChoiceGroup::interchangeable() const noexcept
 {
-    return m_interchangeable;
+    return OptRef<Interchangeable>::of(m_interchangeable);
 }
 
-void TimeChoiceGroup::setInterchangeable(BoxedOptional<Interchangeable> value)
+void TimeChoiceGroup::setInterchangeable(std::optional<Interchangeable> value)
 {
     m_interchangeable = std::move(value);
 }

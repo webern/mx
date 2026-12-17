@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/BeamLevel.h"
 #include "mx/core/generated/BeamValue.h"
 
@@ -20,7 +21,7 @@ class ParseContext;
 class MetronomeBeam final
 {
   public:
-    const std::optional<BeamLevel> &number() const noexcept;
+    OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<BeamLevel> value);
     const BeamValue &value() const noexcept;
     void setValue(BeamValue value);

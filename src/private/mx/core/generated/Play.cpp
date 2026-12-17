@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<Token> &Play::id() const noexcept
+OptRef<Token> Play::id() const noexcept
 {
-    return m_id;
+    return OptRef<Token>::of(m_id);
 }
 
 void Play::setID(std::optional<Token> value)

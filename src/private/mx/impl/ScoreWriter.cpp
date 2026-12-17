@@ -21,6 +21,7 @@
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
+#include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/Transpose.h"
 #include "mx/core/generated/TransposeGroup.h"
 #include "mx/core/generated/TypedText.h"

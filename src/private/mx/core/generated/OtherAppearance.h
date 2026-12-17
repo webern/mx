@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 
 #include <optional>
 #include <string>

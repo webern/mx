@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/DistanceType.h"
 #include "mx/core/generated/Tenths.h"
 

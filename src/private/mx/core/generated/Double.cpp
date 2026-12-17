@@ -13,9 +13,9 @@
 namespace mx::core
 {
 
-const std::optional<YesNo> &Double::above() const noexcept
+OptRef<YesNo> Double::above() const noexcept
 {
-    return m_above;
+    return OptRef<YesNo>::of(m_above);
 }
 
 void Double::setAbove(std::optional<YesNo> value)

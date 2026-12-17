@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
 
 #include <optional>
 #include <string>
@@ -18,7 +19,7 @@ class ParseContext;
 class TypedText final
 {
   public:
-    const std::optional<CompactString> &type() const noexcept;
+    OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;

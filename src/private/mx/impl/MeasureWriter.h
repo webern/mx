@@ -7,6 +7,7 @@
 #include "mx/api/BarlineData.h"
 #include "mx/api/MeasureData.h"
 #include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/Print.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/DirectionPlacement.h"
 #include "mx/impl/MeasureCursor.h"

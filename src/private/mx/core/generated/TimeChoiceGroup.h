@@ -4,6 +4,7 @@
 
 #include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
+#include "mx/core/OptRef.h"
 #include "mx/core/generated/Interchangeable.h"
 #include "mx/core/generated/TimeSignatureGroup.h"
 
@@ -28,8 +29,8 @@ class TimeChoiceGroup final
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
-    const BoxedOptional<Interchangeable> &interchangeable() const noexcept;
-    void setInterchangeable(BoxedOptional<Interchangeable> value);
+    OptRef<Interchangeable> interchangeable() const noexcept MX_LIFETIMEBOUND;
+    void setInterchangeable(std::optional<Interchangeable> value);
     bool operator==(const TimeChoiceGroup &other) const = default;
 
   private:
