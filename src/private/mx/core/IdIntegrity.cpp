@@ -4,20 +4,22 @@
 
 #include "mx/core/IdIntegrity.h"
 
+#include <array>
+#include <cstddef>
+#include <iterator>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 
 namespace mx::core
 {
 
-const IdAttributeKind kIdDefines = IdAttributeKind::definition;
-const IdAttributeKind kIdRefers = IdAttributeKind::reference;
+constexpr IdAttributeKind kIdDefines = IdAttributeKind::definition;
+constexpr IdAttributeKind kIdRefers = IdAttributeKind::reference;
 
 // xs:ID. All but the last four come from the optional-unique-id attribute
 // group; bookmark, player, score-instrument and score-part declare their own
 // and require it.
-const IdAttribute kIdAttributes[] = {
+constexpr IdAttribute kIdAttributes[] = {
     {"accidental-mark", "id", kIdDefines, ""},
     {"accordion-registration", "id", kIdDefines, ""},
     {"arpeggiate", "id", kIdDefines, ""},
@@ -100,21 +102,57 @@ const IdAttribute kIdAttributes[] = {
     {"wait", "player", kIdRefers, "player"},
 };
 
+// The serializer looks up the name of every element it writes, so the lookup
+// has to be quick. The names are kept in a small table, at a place that comes
+// from their length and their first and last letters, which differ for nearly
+// all of them. A name that is not at its place, or at one of the places after
+// it, is not in the table.
+constexpr std::size_t kIdAttributeSlots = 256;
+
+// A lookup stops at an empty place, so the table must have one.
+static_assert(std::size(kIdAttributes) < kIdAttributeSlots);
+
+constexpr std::size_t idAttributeSlotOf(std::string_view name) noexcept
+{
+    if (name.empty())
+    {
+        return 0;
+    }
+    return (name.size() * 31u + static_cast<unsigned char>(name.front()) * 7u +
+            static_cast<unsigned char>(name.back())) %
+           kIdAttributeSlots;
+}
+
+constexpr std::array<const IdAttribute *, kIdAttributeSlots> idAttributeTableMake()
+{
+    std::array<const IdAttribute *, kIdAttributeSlots> table{};
+    for (const IdAttribute &entry : kIdAttributes)
+    {
+        std::size_t slot = idAttributeSlotOf(entry.element);
+        while (table[slot] != nullptr)
+        {
+            slot = (slot + 1) % kIdAttributeSlots;
+        }
+        table[slot] = &entry;
+    }
+    return table;
+}
+
+constexpr std::array<const IdAttribute *, kIdAttributeSlots> kIdAttributeTable = idAttributeTableMake();
+
 // An element name is enough to classify: no MusicXML element declares an
 // identity attribute one way in one place and the other way somewhere else.
 // IdSchemaDriftTest checks that against the schema.
 const IdAttribute *classifyIdAttribute(std::string_view elementName)
 {
-    static const std::unordered_map<std::string_view, const IdAttribute *> byName = [] {
-        std::unordered_map<std::string_view, const IdAttribute *> out;
-        for (const IdAttribute &entry : kIdAttributes)
+    for (std::size_t slot = idAttributeSlotOf(elementName);; slot = (slot + 1) % kIdAttributeSlots)
+    {
+        const IdAttribute *const entry = kIdAttributeTable[slot];
+        if (entry == nullptr || entry->element == elementName)
         {
-            out.emplace(entry.element, &entry);
+            return entry;
         }
-        return out;
-    }();
-    const auto found = byName.find(elementName);
-    return found == byName.end() ? nullptr : found->second;
+    }
 }
 
 std::string danglingIdMessage(const IdAttribute &reference, std::string_view value, const char *foundElement)
