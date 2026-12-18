@@ -12,6 +12,7 @@
 #include "mx/core/generated/NumberLevel.h"
 #include "mx/core/generated/OverUnder.h"
 #include "mx/core/generated/Slur.h"
+#include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Tied.h"
 #include "mx/core/generated/TiedType.h"

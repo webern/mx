@@ -4,6 +4,7 @@
 
 #include "mx/impl/AccidentalMarkFunctions.h"
 #include "mx/core/generated/AccidentalMark.h"
+#include "mx/core/generated/SmuflAccidentalGlyphName.h"
 #include "mx/impl/IdFunctions.h"
 #include "mx/impl/MarkDataFunctions.h"
 

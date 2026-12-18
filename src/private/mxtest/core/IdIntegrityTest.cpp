@@ -14,6 +14,9 @@
 #include "mx/core/SerializeOptions.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/PartList.h"
+#include "mx/core/generated/PartListChoice.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
+#include "mx/core/generated/ScorePart.h"
 
 #include <sstream>
 #include <string>

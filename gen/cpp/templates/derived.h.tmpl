@@ -2,9 +2,7 @@
 
 #pragma once
 
-{{#structural_deps}}
-#include "mx/core/generated/{{ident}}.h"
-{{/structural_deps}}
+#include "mx/core/generated/{{base.ident}}.h"
 {{#any_string}}
 #include "mx/core/CompactString.h"
 {{/any_string}}
@@ -30,6 +28,12 @@ namespace {{vars.namespace}}
 class Cursor;
 class Emitter;
 class ParseContext;
+{{#has_structural_deps}}
+
+{{/has_structural_deps}}
+{{#structural_deps}}
+{{>forward_decl}}
+{{/structural_deps}}
 
 /// The layout of the attributes that {{ident}} adds to its base class.
 extern const PackLayout k{{ident}}Layout;

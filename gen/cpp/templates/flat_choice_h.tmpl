@@ -1,9 +1,6 @@
 
 #pragma once
 
-{{#deps}}
-#include "mx/core/generated/{{ident}}.h"
-{{/deps}}
 {{#any_string}}
 #include "mx/core/CompactString.h"
 {{/any_string}}
@@ -28,6 +25,12 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+{{#has_deps}}
+
+{{/has_deps}}
+{{#deps}}
+{{>forward_decl}}
+{{/deps}}
 class {{ident}}View;
 
 extern const PackLayout k{{ident}}Layout;
@@ -83,10 +86,10 @@ public:
 {{/type_ref.is_flattened}}
 {{^type_ref.is_flattened}}
 {{#is_required}}
-    {{>required_getter_type}}as{{name.pascal}}() const noexcept;
+    {{>required_getter_type}}as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND;
 {{/is_required}}
 {{#is_vector}}
-    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept;
+    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND;
 {{/is_vector}}
 {{/type_ref.is_flattened}}
 

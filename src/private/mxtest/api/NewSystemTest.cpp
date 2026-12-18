@@ -9,6 +9,8 @@
 #include "mx/api/MusicXml.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/MusicDataChoice.h"
+#include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/Print.h"
 #include "mx/core/generated/YesNo.h"
 

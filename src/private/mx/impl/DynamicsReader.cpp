@@ -5,6 +5,7 @@
 #include "mx/impl/DynamicsReader.h"
 #include "mx/core/generated/Dynamics.h"
 #include "mx/core/generated/DynamicsChoice.h"
+#include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MarkDataFunctions.h"
 

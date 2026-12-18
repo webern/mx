@@ -11,6 +11,11 @@
 
 namespace mx
 {
+namespace core
+{
+class PackContext;
+} // namespace core
+
 namespace impl
 {
 void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup &header,

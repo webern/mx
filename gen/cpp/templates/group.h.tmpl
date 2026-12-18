@@ -6,9 +6,6 @@
 
 #pragma once
 
-{{#deps}}
-#include "mx/core/generated/{{ident}}.h"
-{{/deps}}
 {{#any_string}}
 #include "mx/core/CompactString.h"
 {{/any_string}}
@@ -35,6 +32,12 @@ namespace {{vars.namespace}}
 class Cursor;
 class Emitter;
 class ParseContext;
+{{#has_deps}}
+
+{{/has_deps}}
+{{#deps}}
+{{>forward_decl}}
+{{/deps}}
 
 extern const PackLayout k{{ident}}Layout;
 

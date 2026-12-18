@@ -45,6 +45,7 @@
 #include "mx/core/generated/HarmonicChoice.h"
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/Key.h"
+#include "mx/core/generated/KeyChoice.h"
 #include "mx/core/generated/Lyric.h"
 #include "mx/core/generated/MIDI128.h"
 #include "mx/core/generated/MIDI16.h"

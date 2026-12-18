@@ -5,6 +5,7 @@
 #include "mx/impl/EditorialFunctions.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/FontFunctions.h"
 #include "mx/impl/PositionFunctions.h"

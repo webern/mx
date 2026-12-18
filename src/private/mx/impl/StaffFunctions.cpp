@@ -8,8 +8,10 @@
 #include "mx/core/generated/Forward.h"
 #include "mx/core/generated/Harmony.h"
 #include "mx/core/generated/MusicDataChoice.h"
+#include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/Note.h"
 #include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PositiveInteger.h"
 #include "mx/utility/Throw.h"
 #include "mx/utility/Unused.h"
 

@@ -14,6 +14,8 @@
 #include "mx/core/generated/NormalNoteGroup.h"
 #include "mx/core/generated/Note.h"
 #include "mx/core/generated/NoteChoice.h"
+#include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PartwisePart.h"
 #include "mxtest/file/MxFileRepository.h"
 #include <sstream>
 #include <vector>

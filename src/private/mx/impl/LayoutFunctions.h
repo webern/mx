@@ -12,6 +12,11 @@
 
 namespace mx
 {
+namespace core
+{
+class PackContext;
+} // namespace core
+
 namespace impl
 {
 // A layout distance in tenths, for <defaults> and <print> alike. MusicXML tenths may be negative,

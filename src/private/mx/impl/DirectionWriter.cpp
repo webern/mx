@@ -30,6 +30,7 @@
 #include "mx/core/generated/DirectionTypeChoiceChoice.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Dynamics.h"
+#include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/EditorialVoiceDirectionGroup.h"
 #include "mx/core/generated/Effect.h"
 #include "mx/core/generated/Empty.h"

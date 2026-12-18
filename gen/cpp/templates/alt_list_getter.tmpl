@@ -1,4 +1,4 @@
-    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept
+    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND
     {
 {{#min1}}
         return packGetRequiredList<{{type_ref.ident}}>({{index0}});

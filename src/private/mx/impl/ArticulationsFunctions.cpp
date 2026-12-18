@@ -5,6 +5,7 @@
 #include "mx/impl/ArticulationsFunctions.h"
 #include "mx/core/generated/ArticulationsChoice.h"
 #include "mx/core/generated/CaesuraValue.h"
+#include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/UpDown.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/MarkDataFunctions.h"
