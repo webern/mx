@@ -77,7 +77,7 @@ OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     OrnamentsGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

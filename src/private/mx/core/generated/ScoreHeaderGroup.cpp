@@ -160,7 +160,7 @@ ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
         throwMissingOrMisplaced(in, "part-list");
     }
     ScoreHeaderGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

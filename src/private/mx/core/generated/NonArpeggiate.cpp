@@ -200,7 +200,7 @@ NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NonArpeggiate out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

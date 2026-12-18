@@ -719,7 +719,7 @@ Note parseNote(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Note out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -40,7 +40,7 @@ class Scaling final : public Packed<kScalingLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Scaling parseScaling(Cursor &in, const ParseContext &context);
 
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag);

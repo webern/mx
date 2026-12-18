@@ -41,7 +41,7 @@ class SystemDividers final : public Packed<kSystemDividersLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context);
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag);

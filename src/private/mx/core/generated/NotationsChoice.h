@@ -21,6 +21,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -237,13 +238,15 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
 
   private:
     template <typename T>
+        requires(!std::is_reference_v<T>)
     NotationsChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 NotationsChoice parseNotationsChoice(Cursor &in, const ParseContext &context);
 
 void serializeNotationsChoice(const NotationsChoice &v, Emitter &out);

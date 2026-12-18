@@ -78,7 +78,7 @@ DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContex
         throwMissingOrMisplaced(in, "display-octave");
     }
     DisplayStepOctaveGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

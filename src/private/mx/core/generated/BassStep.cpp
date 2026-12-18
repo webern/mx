@@ -222,7 +222,7 @@ BassStep parseBassStep(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     BassStep out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

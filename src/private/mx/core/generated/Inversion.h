@@ -58,7 +58,7 @@ class Inversion final : public Packed<kInversionLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Inversion parseInversion(Cursor &in, const ParseContext &context);
 
 void serializeInversion(const Inversion &v, Emitter &out, const char *tag);

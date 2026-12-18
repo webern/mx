@@ -37,7 +37,7 @@ class Wait final : public Packed<kWaitLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Wait parseWait(Cursor &in, const ParseContext &context);
 
 void serializeWait(const Wait &v, Emitter &out, const char *tag);

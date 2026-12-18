@@ -78,7 +78,7 @@ Feature parseFeature(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Feature out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

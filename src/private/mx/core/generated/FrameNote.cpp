@@ -126,7 +126,7 @@ FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     FrameNote out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

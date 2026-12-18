@@ -11,6 +11,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -97,13 +98,16 @@ class PlayChoice final : public PackedChoice<kPlayChoiceLayout>
     }
 
   private:
-    template <typename T> PlayChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    PlayChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 PlayChoice parsePlayChoice(Cursor &in, const ParseContext &context);
 
 void serializePlayChoice(const PlayChoice &v, Emitter &out);

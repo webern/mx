@@ -74,7 +74,7 @@ class OtherDirection final : public Packed<kOtherDirectionLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context);
 
 void serializeOtherDirection(const OtherDirection &v, Emitter &out, const char *tag);

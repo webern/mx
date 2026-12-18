@@ -159,7 +159,7 @@ Elision parseElision(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Elision out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

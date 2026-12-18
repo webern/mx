@@ -225,7 +225,7 @@ DegreeType parseDegreeType(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     DegreeType out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -84,7 +84,7 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
     }
     in.ascend();
     MiscellaneousField out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

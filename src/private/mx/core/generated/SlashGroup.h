@@ -40,7 +40,8 @@ class SlashGroup final : public Packed<kSlashGroupLayout>
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context);
 
 void serializeSlashGroup(const SlashGroup &v, Emitter &out);

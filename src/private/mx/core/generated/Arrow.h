@@ -67,7 +67,7 @@ class Arrow final : public Packed<kArrowLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Arrow parseArrow(Cursor &in, const ParseContext &context);
 
 void serializeArrow(const Arrow &v, Emitter &out, const char *tag);

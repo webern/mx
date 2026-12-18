@@ -39,7 +39,7 @@ class Offset final : public Packed<kOffsetLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Offset parseOffset(Cursor &in, const ParseContext &context);
 
 void serializeOffset(const Offset &v, Emitter &out, const char *tag);

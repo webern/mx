@@ -115,7 +115,7 @@ EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     EmptyFont out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

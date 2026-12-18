@@ -404,7 +404,7 @@ FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     FiguredBass out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

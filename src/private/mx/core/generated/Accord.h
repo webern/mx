@@ -37,7 +37,7 @@ class Accord final : public Packed<kAccordLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Accord parseAccord(Cursor &in, const ParseContext &context);
 
 void serializeAccord(const Accord &v, Emitter &out, const char *tag);

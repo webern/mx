@@ -42,7 +42,7 @@ class Play final : public Packed<kPlayLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Play parsePlay(Cursor &in, const ParseContext &context);
 
 void serializePlay(const Play &v, Emitter &out, const char *tag);

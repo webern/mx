@@ -91,7 +91,7 @@ VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const Par
         in.next();
     }
     VirtualInstrumentDataGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

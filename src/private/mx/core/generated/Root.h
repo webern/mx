@@ -39,7 +39,7 @@ class Root final : public Packed<kRootLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Root parseRoot(Cursor &in, const ParseContext &context);
 
 void serializeRoot(const Root &v, Emitter &out, const char *tag);

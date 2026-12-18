@@ -98,7 +98,7 @@ DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     DirectionType out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

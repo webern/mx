@@ -323,7 +323,7 @@ EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context)
         }
     }
     EmptyTrillSound out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     parseEmptyTrillSoundContent(out, in, context);
     return out;
 }

@@ -29,6 +29,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -366,13 +367,15 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     friend DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context);
 
     template <typename T>
+        requires(!std::is_reference_v<T>)
     DirectionTypeChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context);
 
 void serializeDirectionTypeChoice(const DirectionTypeChoice &v, Emitter &out);

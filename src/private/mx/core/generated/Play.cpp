@@ -90,7 +90,7 @@ Play parsePlay(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Play out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

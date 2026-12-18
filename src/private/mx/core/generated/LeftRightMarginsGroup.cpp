@@ -78,7 +78,7 @@ LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext 
         throwMissingOrMisplaced(in, "right-margin");
     }
     LeftRightMarginsGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

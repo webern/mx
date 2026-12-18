@@ -267,7 +267,7 @@ StaffDivide parseStaffDivide(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     StaffDivide out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

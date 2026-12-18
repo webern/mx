@@ -81,7 +81,7 @@ Wait parseWait(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Wait out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

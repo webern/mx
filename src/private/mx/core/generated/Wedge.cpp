@@ -263,7 +263,7 @@ Wedge parseWedge(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Wedge out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

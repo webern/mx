@@ -97,7 +97,7 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
         throwMissingOrMisplaced(in, "bottom-margin");
     }
     AllMarginsGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

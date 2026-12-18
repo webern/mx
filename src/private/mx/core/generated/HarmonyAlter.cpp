@@ -240,7 +240,7 @@ HarmonyAlter parseHarmonyAlter(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     HarmonyAlter out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

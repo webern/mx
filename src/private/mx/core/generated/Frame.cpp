@@ -316,7 +316,7 @@ Frame parseFrame(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Frame out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -57,7 +57,7 @@ class EmptyPlacementSmufl final : public Packed<kEmptyPlacementSmuflLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyPlacementSmufl parseEmptyPlacementSmufl(Cursor &in, const ParseContext &context);
 
 void serializeEmptyPlacementSmufl(const EmptyPlacementSmufl &v, Emitter &out, const char *tag);

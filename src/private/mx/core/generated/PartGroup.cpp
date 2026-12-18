@@ -229,7 +229,7 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PartGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

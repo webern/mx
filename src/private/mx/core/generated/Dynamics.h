@@ -92,7 +92,7 @@ class Dynamics final : public Packed<kDynamicsLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Dynamics parseDynamics(Cursor &in, const ParseContext &context);
 
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag);

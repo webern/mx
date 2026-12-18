@@ -96,7 +96,7 @@ PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PageLayout out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

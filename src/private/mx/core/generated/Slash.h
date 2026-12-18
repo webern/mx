@@ -46,7 +46,7 @@ class Slash final : public Packed<kSlashLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Slash parseSlash(Cursor &in, const ParseContext &context);
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag);

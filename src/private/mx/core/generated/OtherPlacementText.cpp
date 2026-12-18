@@ -244,7 +244,7 @@ OtherPlacementText parseOtherPlacementText(Cursor &in, const ParseContext &conte
     }
     in.ascend();
     OtherPlacementText out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

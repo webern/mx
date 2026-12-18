@@ -79,7 +79,7 @@ MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     MultipleRest out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

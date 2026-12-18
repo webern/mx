@@ -83,7 +83,7 @@ class Lyric final : public Packed<kLyricLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Lyric parseLyric(Cursor &in, const ParseContext &context);
 
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag);

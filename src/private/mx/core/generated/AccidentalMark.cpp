@@ -308,7 +308,7 @@ AccidentalMark parseAccidentalMark(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     AccidentalMark out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -77,7 +77,7 @@ TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext 
         in.next();
     }
     TimeModificationGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

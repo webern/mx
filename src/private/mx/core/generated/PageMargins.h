@@ -38,7 +38,7 @@ class PageMargins final : public Packed<kPageMarginsLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context);
 
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag);

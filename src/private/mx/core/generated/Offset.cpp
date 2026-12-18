@@ -78,7 +78,7 @@ Offset parseOffset(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Offset out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -100,7 +100,7 @@ TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TimewisePart out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

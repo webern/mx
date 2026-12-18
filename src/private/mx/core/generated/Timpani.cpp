@@ -66,7 +66,7 @@ Timpani parseTimpani(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Timpani out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

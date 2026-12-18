@@ -38,7 +38,7 @@ class PartwisePart final : public Packed<kPartwisePartLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context);
 
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag);

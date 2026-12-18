@@ -38,7 +38,7 @@ class Glyph final : public Packed<kGlyphLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Glyph parseGlyph(Cursor &in, const ParseContext &context);
 
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag);

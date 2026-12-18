@@ -145,7 +145,7 @@ TupletNumber parseTupletNumber(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TupletNumber out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

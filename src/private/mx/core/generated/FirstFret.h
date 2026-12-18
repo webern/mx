@@ -38,7 +38,7 @@ class FirstFret final : public Packed<kFirstFretLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context);
 
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag);

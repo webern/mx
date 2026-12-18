@@ -79,7 +79,7 @@ MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in,
         in.next();
     }
     MetronomeChoiceGroupChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

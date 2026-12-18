@@ -82,7 +82,7 @@ class MeasureNumbering final : public Packed<kMeasureNumberingLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context);
 
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag);

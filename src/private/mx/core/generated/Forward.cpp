@@ -105,7 +105,7 @@ Forward parseForward(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Forward out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

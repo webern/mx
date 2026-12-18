@@ -66,7 +66,7 @@ class Wedge final : public Packed<kWedgeLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Wedge parseWedge(Cursor &in, const ParseContext &context);
 
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag);

@@ -71,8 +71,8 @@ void Mordent::packSettle(PackArena *arena)
 
 void Mordent::packSeal(PackArena *arena)
 {
-    packSealMember(static_cast<EmptyTrillSound &>(*this), arena);
-    m_added.packSeal(arena);
+    PackParsing::seal(static_cast<EmptyTrillSound &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 Mordent parseMordent(Cursor &in, const ParseContext &context)
@@ -171,7 +171,7 @@ Mordent parseMordent(Cursor &in, const ParseContext &context)
     }
     parseEmptyTrillSoundContent(out, in, context);
     // What a parser returns is finished.
-    out.packSeal(in.pack().arena());
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

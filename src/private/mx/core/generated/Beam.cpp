@@ -142,7 +142,7 @@ Beam parseBeam(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Beam out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

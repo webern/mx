@@ -74,7 +74,7 @@ class Tremolo final : public Packed<kTremoloLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Tremolo parseTremolo(Cursor &in, const ParseContext &context);
 
 void serializeTremolo(const Tremolo &v, Emitter &out, const char *tag);

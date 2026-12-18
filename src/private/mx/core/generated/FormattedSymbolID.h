@@ -87,7 +87,7 @@ class FormattedSymbolID final : public Packed<kFormattedSymbolIDLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context);
 
 void serializeFormattedSymbolID(const FormattedSymbolID &v, Emitter &out, const char *tag);

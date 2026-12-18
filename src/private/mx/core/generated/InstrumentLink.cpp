@@ -71,7 +71,7 @@ InstrumentLink parseInstrumentLink(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     InstrumentLink out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -91,7 +91,7 @@ TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
         throwMissingOrMisplaced(in, "tuning-octave");
     }
     TuningGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -74,7 +74,7 @@ GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
         throwMissingElement(in, "chord");
     }
     GraceNoteGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -66,7 +66,7 @@ class TextElementData final : public Packed<kTextElementDataLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TextElementData parseTextElementData(Cursor &in, const ParseContext &context);
 
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag);

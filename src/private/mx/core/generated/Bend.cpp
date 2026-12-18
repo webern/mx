@@ -331,7 +331,7 @@ Bend parseBend(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Bend out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -75,7 +75,7 @@ CreditChoiceGroup parseCreditChoiceGroup(Cursor &in, const ParseContext &context
         stage.add<CreditChoiceGroupGroup>(CreditChoiceGroupBit::group, parseCreditChoiceGroupGroup(in, context));
     }
     CreditChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

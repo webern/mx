@@ -49,7 +49,7 @@ class Swing final : public Packed<kSwingLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Swing parseSwing(Cursor &in, const ParseContext &context);
 
 void serializeSwing(const Swing &v, Emitter &out, const char *tag);

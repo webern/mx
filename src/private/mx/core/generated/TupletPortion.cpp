@@ -106,7 +106,7 @@ TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TupletPortion out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

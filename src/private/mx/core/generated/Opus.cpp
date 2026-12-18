@@ -152,7 +152,7 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Opus out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

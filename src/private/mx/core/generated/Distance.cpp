@@ -84,7 +84,7 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Distance out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

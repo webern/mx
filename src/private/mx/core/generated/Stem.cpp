@@ -142,7 +142,7 @@ Stem parseStem(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Stem out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

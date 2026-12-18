@@ -34,7 +34,7 @@ class Feature final : public Packed<kFeatureLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Feature parseFeature(Cursor &in, const ParseContext &context);
 
 void serializeFeature(const Feature &v, Emitter &out, const char *tag);

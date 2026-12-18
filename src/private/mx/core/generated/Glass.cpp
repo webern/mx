@@ -79,7 +79,7 @@ Glass parseGlass(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Glass out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

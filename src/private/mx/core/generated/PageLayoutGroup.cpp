@@ -74,7 +74,7 @@ PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
         throwMissingOrMisplaced(in, "page-width");
     }
     PageLayoutGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

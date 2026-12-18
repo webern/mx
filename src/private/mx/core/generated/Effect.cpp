@@ -79,7 +79,7 @@ Effect parseEffect(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Effect out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

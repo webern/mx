@@ -46,7 +46,7 @@ class PartList final : public Packed<kPartListLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartList parsePartList(Cursor &in, const ParseContext &context);
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag);

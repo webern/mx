@@ -85,7 +85,7 @@ Rest parseRest(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Rest out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

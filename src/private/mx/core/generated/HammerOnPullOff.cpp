@@ -264,7 +264,7 @@ HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     HammerOnPullOff out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

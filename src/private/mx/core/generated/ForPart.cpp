@@ -123,7 +123,7 @@ ForPart parseForPart(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     ForPart out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

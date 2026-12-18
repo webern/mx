@@ -142,7 +142,7 @@ Level parseLevel(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Level out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

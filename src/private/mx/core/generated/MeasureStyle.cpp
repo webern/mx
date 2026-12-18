@@ -187,7 +187,7 @@ MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     MeasureStyle out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

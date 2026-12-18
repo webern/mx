@@ -85,7 +85,7 @@ class Tied final : public Packed<kTiedLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Tied parseTied(Cursor &in, const ParseContext &context);
 
 void serializeTied(const Tied &v, Emitter &out, const char *tag);

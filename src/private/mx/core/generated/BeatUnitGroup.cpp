@@ -76,7 +76,7 @@ BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     BeatUnitGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

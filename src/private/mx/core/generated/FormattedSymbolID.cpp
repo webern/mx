@@ -401,7 +401,7 @@ FormattedSymbolID parseFormattedSymbolID(Cursor &in, const ParseContext &context
     }
     in.ascend();
     FormattedSymbolID out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

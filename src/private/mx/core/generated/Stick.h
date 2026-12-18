@@ -46,7 +46,7 @@ class Stick final : public Packed<kStickLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Stick parseStick(Cursor &in, const ParseContext &context);
 
 void serializeStick(const Stick &v, Emitter &out, const char *tag);

@@ -274,7 +274,7 @@ HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     HarpPedals out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -96,7 +96,7 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
         in.next();
     }
     NonTraditionalKeyGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

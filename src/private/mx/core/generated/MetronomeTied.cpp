@@ -71,7 +71,7 @@ MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     MetronomeTied out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

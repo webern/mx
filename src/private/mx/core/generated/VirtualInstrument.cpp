@@ -84,7 +84,7 @@ VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context
     }
     in.ascend();
     VirtualInstrument out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

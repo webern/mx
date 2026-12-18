@@ -112,7 +112,7 @@ NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NumeralKey out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

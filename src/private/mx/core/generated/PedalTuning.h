@@ -36,7 +36,7 @@ class PedalTuning final : public Packed<kPedalTuningLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context);
 
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag);

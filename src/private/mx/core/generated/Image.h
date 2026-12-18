@@ -56,7 +56,7 @@ class Image final : public Packed<kImageLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Image parseImage(Cursor &in, const ParseContext &context);
 
 void serializeImage(const Image &v, Emitter &out, const char *tag);

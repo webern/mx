@@ -117,7 +117,7 @@ ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     ScorePartwise out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

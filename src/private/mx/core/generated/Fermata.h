@@ -61,7 +61,7 @@ class Fermata final : public Packed<kFermataLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Fermata parseFermata(Cursor &in, const ParseContext &context);
 
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag);

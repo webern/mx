@@ -57,7 +57,7 @@ class PartLink final : public Packed<kPartLinkLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartLink parsePartLink(Cursor &in, const ParseContext &context);
 
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag);

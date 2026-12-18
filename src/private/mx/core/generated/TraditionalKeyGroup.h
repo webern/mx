@@ -39,7 +39,8 @@ class TraditionalKeyGroup final : public Packed<kTraditionalKeyGroupLayout>
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context);
 
 void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out);

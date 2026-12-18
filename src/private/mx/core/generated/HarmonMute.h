@@ -60,7 +60,7 @@ class HarmonMute final : public Packed<kHarmonMuteLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context);
 
 void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag);

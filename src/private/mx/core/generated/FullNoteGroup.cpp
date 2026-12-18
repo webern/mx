@@ -70,7 +70,7 @@ FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
         throwMissingElement(in, "pitch");
     }
     FullNoteGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

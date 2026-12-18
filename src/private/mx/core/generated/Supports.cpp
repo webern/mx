@@ -125,7 +125,7 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Supports out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

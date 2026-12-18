@@ -161,7 +161,7 @@ class Note final : public Packed<kNoteLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Note parseNote(Cursor &in, const ParseContext &context);
 
 void serializeNote(const Note &v, Emitter &out, const char *tag);

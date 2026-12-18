@@ -310,7 +310,7 @@ AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext 
     }
     in.ascend();
     AccordionRegistration out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

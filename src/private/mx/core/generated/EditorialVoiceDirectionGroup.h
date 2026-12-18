@@ -42,7 +42,8 @@ class EditorialVoiceDirectionGroup final : public Packed<kEditorialVoiceDirectio
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out);

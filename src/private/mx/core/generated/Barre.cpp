@@ -87,7 +87,7 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Barre out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

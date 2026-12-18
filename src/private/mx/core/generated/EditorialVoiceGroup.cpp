@@ -83,7 +83,7 @@ EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &con
         in.next();
     }
     EditorialVoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

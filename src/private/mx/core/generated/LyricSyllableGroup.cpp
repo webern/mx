@@ -72,7 +72,7 @@ LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &conte
         throwMissingOrMisplaced(in, "text");
     }
     LyricSyllableGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

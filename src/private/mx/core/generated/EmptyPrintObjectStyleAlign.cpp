@@ -268,7 +268,7 @@ EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const Par
     }
     in.ascend();
     EmptyPrintObjectStyleAlign out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

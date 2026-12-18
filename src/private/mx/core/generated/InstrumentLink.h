@@ -34,7 +34,7 @@ class InstrumentLink final : public Packed<kInstrumentLinkLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 InstrumentLink parseInstrumentLink(Cursor &in, const ParseContext &context);
 
 void serializeInstrumentLink(const InstrumentLink &v, Emitter &out, const char *tag);

@@ -372,7 +372,7 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Slide out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

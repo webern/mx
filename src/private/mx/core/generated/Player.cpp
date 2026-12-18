@@ -96,7 +96,7 @@ Player parsePlayer(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Player out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -109,7 +109,7 @@ LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     LyricTextGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

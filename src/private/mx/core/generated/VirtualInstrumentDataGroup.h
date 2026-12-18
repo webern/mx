@@ -40,7 +40,8 @@ class VirtualInstrumentDataGroup final : public Packed<kVirtualInstrumentDataGro
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context);
 
 void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out);

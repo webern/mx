@@ -80,7 +80,7 @@ HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     HoleClosed out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

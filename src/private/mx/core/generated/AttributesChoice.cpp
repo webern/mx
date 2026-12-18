@@ -44,7 +44,7 @@ AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)
             in.next();
         } while ((in.is("transpose")));
         PackListBox<Transpose> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return AttributesChoice{AttributesChoice::Kind::transpose, std::move(list)};
     }
     if ((in.is("for-part")))
@@ -56,7 +56,7 @@ AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)
             in.next();
         } while ((in.is("for-part")));
         PackListBox<ForPart> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return AttributesChoice{AttributesChoice::Kind::forPart, std::move(list)};
     }
     if (in.atElement())

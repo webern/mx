@@ -67,7 +67,7 @@ class HammerOnPullOff final : public Packed<kHammerOnPullOffLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context);
 
 void serializeHammerOnPullOff(const HammerOnPullOff &v, Emitter &out, const char *tag);

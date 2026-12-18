@@ -59,7 +59,7 @@ class DegreeType final : public Packed<kDegreeTypeLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 DegreeType parseDegreeType(Cursor &in, const ParseContext &context);
 
 void serializeDegreeType(const DegreeType &v, Emitter &out, const char *tag);

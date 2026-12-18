@@ -216,7 +216,7 @@ Dashes parseDashes(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Dashes out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

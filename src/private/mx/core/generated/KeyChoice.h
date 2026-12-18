@@ -9,6 +9,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -73,13 +74,16 @@ class KeyChoice final : public PackedChoice<kKeyChoiceLayout>
     // std::vector in between.
     friend KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
 
-    template <typename T> KeyChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    KeyChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
 
 void serializeKeyChoice(const KeyChoice &v, Emitter &out);

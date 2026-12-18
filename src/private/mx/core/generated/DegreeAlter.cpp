@@ -224,7 +224,7 @@ DegreeAlter parseDegreeAlter(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     DegreeAlter out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

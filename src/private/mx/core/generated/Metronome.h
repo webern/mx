@@ -83,7 +83,7 @@ class Metronome final : public Packed<kMetronomeLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Metronome parseMetronome(Cursor &in, const ParseContext &context);
 
 void serializeMetronome(const Metronome &v, Emitter &out, const char *tag);

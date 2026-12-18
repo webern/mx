@@ -310,7 +310,7 @@ Glissando parseGlissando(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Glissando out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

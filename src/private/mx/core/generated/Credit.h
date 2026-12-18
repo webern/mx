@@ -66,7 +66,7 @@ class Credit final : public Packed<kCreditLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Credit parseCredit(Cursor &in, const ParseContext &context);
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag);

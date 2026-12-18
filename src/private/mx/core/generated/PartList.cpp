@@ -114,7 +114,7 @@ PartList parsePartList(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PartList out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

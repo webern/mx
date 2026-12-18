@@ -236,7 +236,7 @@ HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     HarmonMute out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -65,7 +65,7 @@ Double parseDouble(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Double out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

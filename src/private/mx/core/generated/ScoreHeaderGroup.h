@@ -53,7 +53,8 @@ class ScoreHeaderGroup final : public Packed<kScoreHeaderGroupLayout>
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context);
 
 void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out);

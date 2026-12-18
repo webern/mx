@@ -89,7 +89,7 @@ Accord parseAccord(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Accord out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

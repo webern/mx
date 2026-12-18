@@ -47,8 +47,8 @@ void Release::packSettle(PackArena *arena)
 
 void Release::packSeal(PackArena *arena)
 {
-    packSealMember(static_cast<Empty &>(*this), arena);
-    m_added.packSeal(arena);
+    PackParsing::seal(static_cast<Empty &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 Release parseRelease(Cursor &in, const ParseContext &context)
@@ -71,7 +71,7 @@ Release parseRelease(Cursor &in, const ParseContext &context)
     }
     parseEmptyContent(out, in, context);
     // What a parser returns is finished.
-    out.packSeal(in.pack().arena());
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

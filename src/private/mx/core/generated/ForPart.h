@@ -47,7 +47,7 @@ class ForPart final : public Packed<kForPartLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 ForPart parseForPart(Cursor &in, const ParseContext &context);
 
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag);

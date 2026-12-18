@@ -80,7 +80,7 @@ KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     KeyAccidental out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

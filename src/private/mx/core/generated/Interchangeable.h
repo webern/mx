@@ -47,7 +47,7 @@ class Interchangeable final : public Packed<kInterchangeableLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context);
 
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag);

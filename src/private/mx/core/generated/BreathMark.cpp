@@ -225,7 +225,7 @@ BreathMark parseBreathMark(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     BreathMark out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

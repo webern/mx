@@ -115,7 +115,7 @@ Grace parseGrace(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Grace out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

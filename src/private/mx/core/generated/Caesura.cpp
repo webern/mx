@@ -222,7 +222,7 @@ Caesura parseCaesura(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Caesura out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

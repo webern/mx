@@ -207,7 +207,7 @@ EmptyPlacement parseEmptyPlacement(Cursor &in, const ParseContext &context)
         }
     }
     EmptyPlacement out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     parseEmptyPlacementContent(out, in, context);
     return out;
 }

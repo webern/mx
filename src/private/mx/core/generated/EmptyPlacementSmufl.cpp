@@ -233,7 +233,7 @@ EmptyPlacementSmufl parseEmptyPlacementSmufl(Cursor &in, const ParseContext &con
     }
     in.ascend();
     EmptyPlacementSmufl out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

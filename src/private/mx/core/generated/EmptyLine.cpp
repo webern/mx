@@ -292,7 +292,7 @@ EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     EmptyLine out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

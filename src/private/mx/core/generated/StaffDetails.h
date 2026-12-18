@@ -62,7 +62,7 @@ class StaffDetails final : public Packed<kStaffDetailsLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context);
 
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag);

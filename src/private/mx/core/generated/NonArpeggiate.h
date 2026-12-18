@@ -53,7 +53,7 @@ class NonArpeggiate final : public Packed<kNonArpeggiateLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context);
 
 void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag);

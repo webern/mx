@@ -88,7 +88,7 @@ Backup parseBackup(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Backup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

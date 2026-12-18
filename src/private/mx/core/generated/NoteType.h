@@ -35,7 +35,7 @@ class NoteType final : public Packed<kNoteTypeLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NoteType parseNoteType(Cursor &in, const ParseContext &context);
 
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag);

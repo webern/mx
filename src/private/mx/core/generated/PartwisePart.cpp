@@ -101,7 +101,7 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PartwisePart out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

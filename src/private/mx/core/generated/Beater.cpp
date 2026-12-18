@@ -78,7 +78,7 @@ Beater parseBeater(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Beater out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

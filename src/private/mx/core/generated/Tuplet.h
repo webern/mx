@@ -80,7 +80,7 @@ class Tuplet final : public Packed<kTupletLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Tuplet parseTuplet(Cursor &in, const ParseContext &context);
 
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag);

@@ -79,7 +79,7 @@ GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     GroupBarline out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

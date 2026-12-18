@@ -70,7 +70,7 @@ ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &c
         in.next();
     }
     ElisionSyllabicGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

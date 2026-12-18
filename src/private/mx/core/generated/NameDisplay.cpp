@@ -90,7 +90,7 @@ NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NameDisplay out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

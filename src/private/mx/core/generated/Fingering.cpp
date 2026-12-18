@@ -256,7 +256,7 @@ Fingering parseFingering(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Fingering out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

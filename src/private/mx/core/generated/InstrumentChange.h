@@ -40,7 +40,7 @@ class InstrumentChange final : public Packed<kInstrumentChangeLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context);
 
 void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag);

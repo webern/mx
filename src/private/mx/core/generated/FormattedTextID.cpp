@@ -426,7 +426,7 @@ FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     FormattedTextID out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

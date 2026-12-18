@@ -87,7 +87,7 @@ TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &con
         in.next();
     }
     TraditionalKeyGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

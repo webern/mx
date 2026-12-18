@@ -214,7 +214,7 @@ MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     MIDIInstrument out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -78,7 +78,7 @@ TimeModification parseTimeModification(Cursor &in, const ParseContext &context)
         throwUnknownAttribute(in, a.name);
     }
     TimeModification out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     parseTimeModificationContent(out, in, context);
     return out;
 }
@@ -120,7 +120,7 @@ void parseTimeModificationContent(TimeModification &out, Cursor &in, const Parse
         throwUnknownElement(in);
     }
     in.ascend();
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
 }
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag)

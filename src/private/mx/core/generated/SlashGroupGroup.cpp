@@ -76,7 +76,7 @@ SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     SlashGroupGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

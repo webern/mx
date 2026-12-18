@@ -151,7 +151,7 @@ MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     MetronomeNote out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

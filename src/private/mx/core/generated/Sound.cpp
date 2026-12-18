@@ -402,7 +402,7 @@ Sound parseSound(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Sound out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

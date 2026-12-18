@@ -225,7 +225,7 @@ GroupName parseGroupName(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     GroupName out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

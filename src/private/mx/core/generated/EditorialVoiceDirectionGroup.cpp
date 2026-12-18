@@ -88,7 +88,7 @@ EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const
         in.next();
     }
     EditorialVoiceDirectionGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -119,7 +119,7 @@ Sync parseSync(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Sync out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

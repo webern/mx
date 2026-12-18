@@ -80,7 +80,7 @@ StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     StaffSize out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -84,7 +84,7 @@ MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const Par
         in.next();
     } while (in.is("metronome-note"));
     MetronomeChoiceGroup2Group out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

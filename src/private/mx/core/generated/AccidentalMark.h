@@ -72,7 +72,7 @@ class AccidentalMark final : public Packed<kAccidentalMarkLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 AccidentalMark parseAccidentalMark(Cursor &in, const ParseContext &context);
 
 void serializeAccidentalMark(const AccidentalMark &v, Emitter &out, const char *tag);

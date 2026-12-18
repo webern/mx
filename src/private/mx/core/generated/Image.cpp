@@ -237,7 +237,7 @@ Image parseImage(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Image out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

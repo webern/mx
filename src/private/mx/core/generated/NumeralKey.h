@@ -42,7 +42,7 @@ class NumeralKey final : public Packed<kNumeralKeyLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context);
 
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag);

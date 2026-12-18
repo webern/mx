@@ -109,7 +109,7 @@ Pitch parsePitch(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Pitch out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

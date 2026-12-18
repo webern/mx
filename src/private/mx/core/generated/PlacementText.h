@@ -58,7 +58,7 @@ class PlacementText final : public Packed<kPlacementTextLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PlacementText parsePlacementText(Cursor &in, const ParseContext &context);
 
 void serializePlacementText(const PlacementText &v, Emitter &out, const char *tag);

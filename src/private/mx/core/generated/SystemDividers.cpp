@@ -96,7 +96,7 @@ SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     SystemDividers out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -116,7 +116,7 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     OtherListening out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -79,7 +79,7 @@ Wood parseWood(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Wood out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

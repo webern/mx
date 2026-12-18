@@ -95,7 +95,7 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     StaffTuning out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

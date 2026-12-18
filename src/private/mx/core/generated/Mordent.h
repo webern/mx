@@ -53,9 +53,13 @@ class Mordent : public EmptyTrillSound
 
     /// See Packed. A class that has two handles has to do this for both.
     void packSettle(PackArena *arena);
-    void packSeal(PackArena *arena);
 
   private:
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
     // The handle in the base class only has the members of the base class. The
     // attributes that are added here have a handle of their own.
     class Added final : public Packed<kMordentLayout>
@@ -79,8 +83,11 @@ class Mordent : public EmptyTrillSound
     Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<Mordent> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Mordent parseMordent(Cursor &in, const ParseContext &context);
 
 void serializeMordent(const Mordent &v, Emitter &out, const char *tag);

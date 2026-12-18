@@ -85,7 +85,7 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     LineWidth out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

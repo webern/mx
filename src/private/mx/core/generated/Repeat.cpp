@@ -121,7 +121,7 @@ Repeat parseRepeat(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Repeat out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

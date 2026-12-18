@@ -44,7 +44,7 @@ class Sync final : public Packed<kSyncLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Sync parseSync(Cursor &in, const ParseContext &context);
 
 void serializeSync(const Sync &v, Emitter &out, const char *tag);

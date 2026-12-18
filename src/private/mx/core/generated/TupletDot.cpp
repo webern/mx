@@ -131,7 +131,7 @@ TupletDot parseTupletDot(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TupletDot out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

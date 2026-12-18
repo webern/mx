@@ -262,7 +262,7 @@ TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TextElementData out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

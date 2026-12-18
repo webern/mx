@@ -125,7 +125,7 @@ Bass parseBass(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Bass out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

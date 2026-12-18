@@ -360,7 +360,7 @@ Slur parseSlur(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Slur out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

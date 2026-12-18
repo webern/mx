@@ -129,7 +129,7 @@ Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Interchangeable out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

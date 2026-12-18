@@ -43,7 +43,7 @@ class OtherListening final : public Packed<kOtherListeningLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherListening parseOtherListening(Cursor &in, const ParseContext &context);
 
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag);

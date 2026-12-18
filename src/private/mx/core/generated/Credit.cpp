@@ -172,7 +172,7 @@ Credit parseCredit(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Credit out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

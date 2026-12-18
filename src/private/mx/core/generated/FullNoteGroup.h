@@ -39,7 +39,8 @@ class FullNoteGroup final : public Packed<kFullNoteGroupLayout>
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out);

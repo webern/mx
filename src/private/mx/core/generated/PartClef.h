@@ -34,7 +34,7 @@ class PartClef final : public Packed<kPartClefLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartClef parsePartClef(Cursor &in, const ParseContext &context);
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag);

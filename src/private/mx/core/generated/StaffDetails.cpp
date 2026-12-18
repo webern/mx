@@ -208,7 +208,7 @@ StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     StaffDetails out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

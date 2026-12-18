@@ -78,7 +78,7 @@ BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     BarStyleColor out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

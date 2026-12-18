@@ -37,7 +37,7 @@ class TimewisePart final : public Packed<kTimewisePartLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context);
 
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag);

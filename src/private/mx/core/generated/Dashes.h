@@ -52,7 +52,7 @@ class Dashes final : public Packed<kDashesLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Dashes parseDashes(Cursor &in, const ParseContext &context);
 
 void serializeDashes(const Dashes &v, Emitter &out, const char *tag);

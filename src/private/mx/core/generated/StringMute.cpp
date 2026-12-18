@@ -266,7 +266,7 @@ StringMute parseStringMute(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     StringMute out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

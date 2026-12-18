@@ -58,7 +58,7 @@ class RootStep final : public Packed<kRootStepLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 RootStep parseRootStep(Cursor &in, const ParseContext &context);
 
 void serializeRootStep(const RootStep &v, Emitter &out, const char *tag);

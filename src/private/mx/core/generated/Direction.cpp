@@ -231,7 +231,7 @@ Direction parseDirection(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Direction out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

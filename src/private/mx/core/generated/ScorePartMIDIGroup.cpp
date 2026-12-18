@@ -66,7 +66,7 @@ ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &conte
         in.next();
     }
     ScorePartMIDIGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -34,7 +34,7 @@ class KeyAccidental final : public Packed<kKeyAccidentalLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context);
 
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag);

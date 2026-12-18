@@ -298,7 +298,7 @@ OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     OctaveShift out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

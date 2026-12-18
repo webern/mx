@@ -97,7 +97,7 @@ MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(Cursor &in, const ParseContext 
                                               parseMetronomeChoiceGroup2Group(in, context));
     }
     MetronomeChoiceGroup2 out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

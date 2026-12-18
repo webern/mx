@@ -79,7 +79,7 @@ Metal parseMetal(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Metal out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

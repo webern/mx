@@ -254,7 +254,7 @@ Tremolo parseTremolo(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Tremolo out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

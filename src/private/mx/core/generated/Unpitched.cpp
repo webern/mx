@@ -66,7 +66,7 @@ Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Unpitched out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

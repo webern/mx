@@ -88,7 +88,7 @@ Root parseRoot(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Root out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

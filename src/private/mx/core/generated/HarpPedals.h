@@ -72,7 +72,7 @@ class HarpPedals final : public Packed<kHarpPedalsLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context);
 
 void serializeHarpPedals(const HarpPedals &v, Emitter &out, const char *tag);

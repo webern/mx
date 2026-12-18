@@ -94,7 +94,7 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     SwingChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -34,7 +34,7 @@ class Tie final : public Packed<kTieLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Tie parseTie(Cursor &in, const ParseContext &context);
 
 void serializeTie(const Tie &v, Emitter &out, const char *tag);

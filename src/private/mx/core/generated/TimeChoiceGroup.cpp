@@ -74,7 +74,7 @@ TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     TimeChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

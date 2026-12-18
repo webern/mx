@@ -99,7 +99,7 @@ MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &c
         throwMissingElement(in, "per-minute");
     }
     MetronomeChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

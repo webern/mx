@@ -79,7 +79,7 @@ Membrane parseMembrane(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Membrane out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

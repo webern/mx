@@ -66,7 +66,7 @@ class Hole final : public Packed<kHoleLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Hole parseHole(Cursor &in, const ParseContext &context);
 
 void serializeHole(const Hole &v, Emitter &out, const char *tag);

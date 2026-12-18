@@ -200,7 +200,7 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PartLink out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

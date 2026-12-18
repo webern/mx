@@ -100,7 +100,7 @@ SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     SoundGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -73,7 +73,7 @@ class Glissando final : public Packed<kGlissandoLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Glissando parseGlissando(Cursor &in, const ParseContext &context);
 
 void serializeGlissando(const Glissando &v, Emitter &out, const char *tag);

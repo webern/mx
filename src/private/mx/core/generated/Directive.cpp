@@ -224,7 +224,7 @@ Directive parseDirective(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Directive out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

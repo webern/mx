@@ -101,7 +101,7 @@ Work parseWork(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Work out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

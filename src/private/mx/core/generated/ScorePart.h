@@ -71,7 +71,7 @@ class ScorePart final : public Packed<kScorePartLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 ScorePart parseScorePart(Cursor &in, const ParseContext &context);
 
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag);

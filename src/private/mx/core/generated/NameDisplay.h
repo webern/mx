@@ -40,7 +40,7 @@ class NameDisplay final : public Packed<kNameDisplayLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context);
 
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag);

@@ -11,6 +11,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -97,13 +98,15 @@ class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
 
   private:
     template <typename T>
+        requires(!std::is_reference_v<T>)
     MeasureStyleChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 MeasureStyleChoice parseMeasureStyleChoice(Cursor &in, const ParseContext &context);
 
 void serializeMeasureStyleChoice(const MeasureStyleChoice &v, Emitter &out);

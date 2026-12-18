@@ -444,7 +444,7 @@ AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     AccidentalText out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

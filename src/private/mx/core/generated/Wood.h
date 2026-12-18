@@ -33,7 +33,7 @@ class Wood final : public Packed<kWoodLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Wood parseWood(Cursor &in, const ParseContext &context);
 
 void serializeWood(const Wood &v, Emitter &out, const char *tag);

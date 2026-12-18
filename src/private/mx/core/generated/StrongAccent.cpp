@@ -47,8 +47,8 @@ void StrongAccent::packSettle(PackArena *arena)
 
 void StrongAccent::packSeal(PackArena *arena)
 {
-    packSealMember(static_cast<EmptyPlacement &>(*this), arena);
-    m_added.packSeal(arena);
+    PackParsing::seal(static_cast<EmptyPlacement &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 StrongAccent parseStrongAccent(Cursor &in, const ParseContext &context)
@@ -111,7 +111,7 @@ StrongAccent parseStrongAccent(Cursor &in, const ParseContext &context)
     }
     parseEmptyPlacementContent(out, in, context);
     // What a parser returns is finished.
-    out.packSeal(in.pack().arena());
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

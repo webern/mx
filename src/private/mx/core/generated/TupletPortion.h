@@ -43,7 +43,7 @@ class TupletPortion final : public Packed<kTupletPortionLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context);
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag);

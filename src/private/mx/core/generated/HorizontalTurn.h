@@ -77,7 +77,7 @@ class HorizontalTurn final : public Packed<kHorizontalTurnLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context);
 
 void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag);

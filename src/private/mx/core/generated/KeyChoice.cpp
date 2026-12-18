@@ -47,7 +47,7 @@ KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)
             items.add<NonTraditionalKeyGroup>(kPackBoxBit, parseNonTraditionalKeyGroup(in, context));
         } while ((in.is("key-step")));
         PackListBox<NonTraditionalKeyGroup> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return KeyChoice{KeyChoice::Kind::nonTraditionalKey, std::move(list)};
     }
     if (in.atElement())

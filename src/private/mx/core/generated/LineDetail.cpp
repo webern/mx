@@ -135,7 +135,7 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     LineDetail out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

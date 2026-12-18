@@ -93,7 +93,7 @@ PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PedalTuning out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

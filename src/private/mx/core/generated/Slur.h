@@ -76,7 +76,7 @@ class Slur final : public Packed<kSlurLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Slur parseSlur(Cursor &in, const ParseContext &context);
 
 void serializeSlur(const Slur &v, Emitter &out, const char *tag);

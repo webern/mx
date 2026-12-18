@@ -53,7 +53,7 @@ class EmptyPlacement : public Packed<kEmptyPlacementLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyPlacement parseEmptyPlacement(Cursor &in, const ParseContext &context);
 
 /// Parses what is inside the element, after its attributes. The parser of a class

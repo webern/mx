@@ -75,7 +75,7 @@ NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NoteheadText out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

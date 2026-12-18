@@ -75,7 +75,7 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
         throwMissingOrMisplaced(in, "beat-type");
     }
     TimeSignatureGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

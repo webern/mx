@@ -250,7 +250,7 @@ EmptyPrintStyleAlignID parseEmptyPrintStyleAlignID(Cursor &in, const ParseContex
     }
     in.ascend();
     EmptyPrintStyleAlignID out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

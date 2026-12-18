@@ -33,7 +33,7 @@ class Metal final : public Packed<kMetalLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Metal parseMetal(Cursor &in, const ParseContext &context);
 
 void serializeMetal(const Metal &v, Emitter &out, const char *tag);

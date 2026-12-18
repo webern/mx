@@ -70,7 +70,7 @@ SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     SlashGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

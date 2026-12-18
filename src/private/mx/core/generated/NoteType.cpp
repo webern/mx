@@ -78,7 +78,7 @@ NoteType parseNoteType(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NoteType out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

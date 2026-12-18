@@ -119,7 +119,7 @@ SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     SystemLayout out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

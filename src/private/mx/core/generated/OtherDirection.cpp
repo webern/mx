@@ -291,7 +291,7 @@ OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     OtherDirection out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

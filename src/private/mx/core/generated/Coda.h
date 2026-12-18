@@ -64,7 +64,7 @@ class Coda final : public Packed<kCodaLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Coda parseCoda(Cursor &in, const ParseContext &context);
 
 void serializeCoda(const Coda &v, Emitter &out, const char *tag);

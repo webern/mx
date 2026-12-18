@@ -75,7 +75,7 @@ Listen parseListen(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Listen out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

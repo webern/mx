@@ -426,7 +426,7 @@ FormattedText parseFormattedText(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     FormattedText out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

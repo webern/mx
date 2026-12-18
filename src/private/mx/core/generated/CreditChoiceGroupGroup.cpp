@@ -99,7 +99,7 @@ CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContex
         throwMissingElement(in, "credit-words");
     }
     CreditChoiceGroupGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

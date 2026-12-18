@@ -45,7 +45,7 @@ class PerMinute final : public Packed<kPerMinuteLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PerMinute parsePerMinute(Cursor &in, const ParseContext &context);
 
 void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag);

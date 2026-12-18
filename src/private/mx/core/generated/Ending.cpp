@@ -332,7 +332,7 @@ Ending parseEnding(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Ending out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

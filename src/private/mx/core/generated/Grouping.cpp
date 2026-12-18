@@ -146,7 +146,7 @@ Grouping parseGrouping(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Grouping out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

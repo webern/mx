@@ -145,7 +145,7 @@ Extend parseExtend(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Extend out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

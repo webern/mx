@@ -224,7 +224,7 @@ NumeralRoot parseNumeralRoot(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     NumeralRoot out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

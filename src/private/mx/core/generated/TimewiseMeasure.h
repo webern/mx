@@ -53,7 +53,7 @@ class TimewiseMeasure final : public Packed<kTimewiseMeasureLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context);
 
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag);

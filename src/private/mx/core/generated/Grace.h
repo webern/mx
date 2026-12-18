@@ -42,7 +42,7 @@ class Grace final : public Packed<kGraceLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Grace parseGrace(Cursor &in, const ParseContext &context);
 
 void serializeGrace(const Grace &v, Emitter &out, const char *tag);

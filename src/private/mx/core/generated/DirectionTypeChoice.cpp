@@ -170,7 +170,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             in.next();
         } while ((in.is("rehearsal")));
         PackRequiredListBox<FormattedTextID> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::rehearsal, std::move(list)};
     }
     if ((in.is("segno")))
@@ -182,7 +182,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             in.next();
         } while ((in.is("segno")));
         PackRequiredListBox<Segno> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::segno, std::move(list)};
     }
     if ((in.is("coda")))
@@ -194,7 +194,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             in.next();
         } while ((in.is("coda")));
         PackRequiredListBox<Coda> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::coda, std::move(list)};
     }
     if ((in.is("words") || in.is("symbol")))
@@ -205,7 +205,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             items.add<DirectionTypeChoiceChoice>(kPackBoxBit, parseDirectionTypeChoiceChoice(in, context));
         } while ((in.is("words") || in.is("symbol")));
         PackRequiredListBox<DirectionTypeChoiceChoice> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::choice, std::move(list)};
     }
     if ((in.is("wedge")))
@@ -223,7 +223,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             in.next();
         } while ((in.is("dynamics")));
         PackRequiredListBox<Dynamics> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::dynamics, std::move(list)};
     }
     if ((in.is("dashes")))
@@ -313,7 +313,7 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
             in.next();
         } while ((in.is("percussion")));
         PackRequiredListBox<Percussion> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return DirectionTypeChoice{DirectionTypeChoice::Kind::percussion, std::move(list)};
     }
     if ((in.is("accordion-registration")))

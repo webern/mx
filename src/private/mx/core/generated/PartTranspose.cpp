@@ -70,7 +70,7 @@ PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     PartTranspose out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

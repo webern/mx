@@ -289,7 +289,7 @@ Percussion parsePercussion(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Percussion out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

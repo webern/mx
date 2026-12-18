@@ -40,7 +40,7 @@ class ScoreTimewise final : public Packed<kScoreTimewiseLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context);
 
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag);

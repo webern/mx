@@ -94,7 +94,7 @@ InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     InstrumentChange out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

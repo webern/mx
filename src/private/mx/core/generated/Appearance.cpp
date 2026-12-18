@@ -161,7 +161,7 @@ Appearance parseAppearance(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Appearance out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -90,7 +90,7 @@ ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     ArrowChoiceGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

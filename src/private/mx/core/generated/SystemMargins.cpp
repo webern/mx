@@ -72,7 +72,7 @@ SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     SystemMargins out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

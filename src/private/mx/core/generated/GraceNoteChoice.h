@@ -9,6 +9,7 @@
 
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -69,13 +70,15 @@ class GraceNoteChoice final : public PackedChoice<kGraceNoteChoiceLayout>
 
   private:
     template <typename T>
+        requires(!std::is_reference_v<T>)
     GraceNoteChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context);
 
 void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out);

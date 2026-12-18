@@ -238,7 +238,7 @@ Tap parseTap(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Tap out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

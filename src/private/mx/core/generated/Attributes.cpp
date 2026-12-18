@@ -288,7 +288,7 @@ Attributes parseAttributes(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     Attributes out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -34,7 +34,7 @@ class Distance final : public Packed<kDistanceLayout>
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Distance parseDistance(Cursor &in, const ParseContext &context);
 
 void serializeDistance(const Distance &v, Emitter &out, const char *tag);

@@ -71,8 +71,8 @@ void MetronomeTuplet::packSettle(PackArena *arena)
 
 void MetronomeTuplet::packSeal(PackArena *arena)
 {
-    packSealMember(static_cast<TimeModification &>(*this), arena);
-    m_added.packSeal(arena);
+    PackParsing::seal(static_cast<TimeModification &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
@@ -109,7 +109,7 @@ MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
     }
     parseTimeModificationContent(out, in, context);
     // What a parser returns is finished.
-    out.packSeal(in.pack().arena());
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

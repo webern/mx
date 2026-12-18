@@ -105,7 +105,7 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
         in.next();
     }
     NormalNoteGroup out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

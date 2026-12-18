@@ -78,7 +78,7 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
     }
     in.ascend();
     TypedText out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 
