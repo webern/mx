@@ -42,20 +42,6 @@ namespace = "mx::core"
 # land inside C++ string literals.)
 doctype-partwise = 'score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\"'
 doctype-timewise = 'score-timewise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Timewise//EN\" \"http://www.musicxml.org/dtds/timewise.dtd\"'
-# The rows of a C++ table: the name of a class, and how many bytes a typical
-# element of it takes in memory. An element that is built with setters starts with
-# this much room, so that it does not have to move each time it gets a member.
-# Classes that are not listed start small. `make bench-heap` shows which classes
-# allocate often.
-pack-hints = """
-    {"Dynamics", 48},
-    {"EmptyPlacement", 32},
-    {"NormalNoteGroup", 32},
-    {"Notations", 48},
-    {"Note", 80},
-    {"PartwiseMeasure", 160},
-    {"Pitch", 32},
-    {"Slur", 32},"""
 
 [naming]
 extends = "../naming.base.toml"  # schema-forced renames shared by all targets
@@ -394,10 +380,6 @@ output     = "{pascal}.cpp"
 [[render.once]]
 template = "version.h.tmpl"
 output   = "Version.h"
-
-[[render.once]]
-template = "pack_hints.h.tmpl"
-output   = "PackHints.h"
 
 [[render.once]]
 template = "document.h.tmpl"

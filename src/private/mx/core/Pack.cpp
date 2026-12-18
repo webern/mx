@@ -5,9 +5,8 @@
 // Pack.h explains how an element is stored, and the rules that these functions
 // keep. Read it first.
 //
-// A block is memory from ::operator new or the 8 bytes of a handle. Nothing here
-// knows the types of the members. Trivial values are copied as bytes, and
-// everything else goes through the PackOps of the member.
+// Nothing here knows the types of the members. Trivial values are copied as
+// bytes, and everything else goes through the PackOps of the member.
 
 #include "mx/core/Pack.h"
 
@@ -49,11 +48,252 @@ static void packStoreMask(std::byte *block, const PackLayout &layout, PackMask m
     }
 }
 
+static std::byte *packAllocate(std::size_t bytes)
+{
+    return static_cast<std::byte *>(::operator new(bytes));
+}
+
+// --- The store of free blocks -----------------------------------------------
+//
+// Open blocks and the memory of their lists are needed for a short time, over
+// and over. Each thread keeps the ones that were given back, sorted by size, and
+// hands them out again. The sizes are powers of two, from 32 bytes up. Anything
+// larger than the largest goes to the allocator directly.
+
+static constexpr std::size_t kPackPoolSmallest = 32;
+static constexpr unsigned kPackPoolSizes = 12;
+static constexpr std::size_t kPackPoolLargest = kPackPoolSmallest << (kPackPoolSizes - 1);
+
+// How many bytes of each size a thread keeps for later, at most.
+static constexpr std::size_t kPackPoolKeptBytes = std::size_t{64} * 1024;
+
+/// Which size holds `bytes`: the lowest s with 32 * 2^s >= bytes.
+static unsigned packPoolSize(std::size_t bytes) noexcept
+{
+    const std::size_t steps = (std::max(bytes, kPackPoolSmallest) - 1) / kPackPoolSmallest;
+    return static_cast<unsigned>(std::bit_width(steps));
+}
+
+// The free blocks of a thread. It does not have a constructor or a destructor,
+// so it can be used at any time in the life of the thread, also by the destructor
+// of another object that lives as long as the thread.
+struct PackPool
+{
+    // A free block has the address of the next one in its first bytes.
+    std::byte *free[kPackPoolSizes];
+    std::size_t kept[kPackPoolSizes];
+
+    // Set when the thread ends. After that, blocks are not kept.
+    bool isOver;
+};
+
+static constinit thread_local PackPool tPackPool{};
+
+void packReleaseFreeBlocks() noexcept
+{
+    PackPool &pool = tPackPool;
+    for (unsigned size = 0; size < kPackPoolSizes; ++size)
+    {
+        while (std::byte *const block = pool.free[size])
+        {
+            pool.free[size] = packLoad<std::byte *>(block);
+            ::operator delete(block);
+        }
+        pool.kept[size] = 0;
+    }
+}
+
+// Frees the blocks that a thread has kept, when the thread ends.
+struct PackPoolEnd
+{
+    PackPoolEnd() noexcept = default;
+    PackPoolEnd(const PackPoolEnd &) = delete;
+    PackPoolEnd &operator=(const PackPoolEnd &) = delete;
+
+    ~PackPoolEnd()
+    {
+        tPackPool.isOver = true;
+        packReleaseFreeBlocks();
+    }
+
+    // Makes sure that the object exists in this thread.
+    void use() const noexcept
+    {
+    }
+};
+
+/// Memory for at least `bytes` bytes. `room` gets how many there are.
+static std::byte *packPoolTake(std::size_t bytes, std::size_t &room)
+{
+    if (bytes > kPackPoolLargest)
+    {
+        room = bytes;
+        return packAllocate(bytes);
+    }
+    const unsigned size = packPoolSize(bytes);
+    room = kPackPoolSmallest << size;
+    PackPool &pool = tPackPool;
+    if (std::byte *const block = pool.free[size]; block != nullptr)
+    {
+        pool.free[size] = packLoad<std::byte *>(block);
+        --pool.kept[size];
+        return block;
+    }
+    return packAllocate(room);
+}
+
+/// Gives back memory from packPoolTake. `bytes` is what was asked for, or
+/// anything between that and the room that was given, as long as it is more than
+/// half of the room. That keeps it in the same size.
+static void packPoolGive(std::byte *block, std::size_t bytes) noexcept
+{
+    if (bytes > kPackPoolLargest)
+    {
+        ::operator delete(block);
+        return;
+    }
+    const unsigned size = packPoolSize(bytes);
+    PackPool &pool = tPackPool;
+    const bool isFull =
+        (pool.kept[size] + 1) * (kPackPoolSmallest << size) > kPackPoolKeptBytes && pool.kept[size] >= 4;
+    if (isFull || pool.isOver)
+    {
+        ::operator delete(block);
+        return;
+    }
+    if (pool.free[size] == nullptr)
+    {
+        thread_local const PackPoolEnd end;
+        end.use();
+    }
+    packStore(block, pool.free[size]);
+    pool.free[size] = block;
+    ++pool.kept[size];
+}
+
+// --- The arena --------------------------------------------------------------
+
+// The size of the first piece of an arena, and the size that the pieces grow to.
+// Each one is twice as large as the one before it, so a small document does not
+// hold much more memory than it uses, and a large one asks the allocator only a
+// few hundred times.
+static constexpr std::size_t kPackArenaFirstBytes = 1024;
+static constexpr std::size_t kPackArenaMostBytes = std::size_t{256} * 1024;
+
+struct PackArena
+{
+    struct Piece
+    {
+        Piece *next;
+    };
+
+    // The PackContext and the open blocks that use this arena. The last one that
+    // lets go frees it.
+    std::size_t owners = 1;
+
+    Piece *pieces = nullptr;
+
+    // The free part of the newest piece.
+    std::byte *at = nullptr;
+    std::byte *end = nullptr;
+
+    std::size_t nextBytes = kPackArenaFirstBytes;
+    std::size_t bytes = 0;
+};
+
+static std::byte *packArenaPiece(PackArena &arena, std::size_t room, bool atFront)
+{
+    const std::size_t header = packRoundUp(sizeof(PackArena::Piece), kPackMaxAlign);
+    std::byte *const memory = packAllocate(header + room);
+    arena.bytes += header + room;
+    auto *const piece = ::new (static_cast<void *>(memory)) PackArena::Piece{nullptr};
+    if (atFront || arena.pieces == nullptr)
+    {
+        piece->next = arena.pieces;
+        arena.pieces = piece;
+    }
+    else
+    {
+        piece->next = arena.pieces->next;
+        arena.pieces->next = piece;
+    }
+    return memory + header;
+}
+
+/// Memory for a packed block, at a multiple of 8.
+static std::byte *packArenaAllocate(PackArena &arena, std::size_t bytes)
+{
+    bytes = packRoundUp(bytes, kPackMaxAlign);
+    if (static_cast<std::size_t>(arena.end - arena.at) >= bytes)
+    {
+        std::byte *const block = arena.at;
+        arena.at += bytes;
+        return block;
+    }
+    if (bytes > kPackArenaMostBytes / 4)
+    {
+        // A block this large gets a piece of its own, and the newest piece goes
+        // on being used for the blocks after it.
+        return packArenaPiece(arena, bytes, false);
+    }
+    while (arena.nextBytes < 4 * bytes)
+    {
+        arena.nextBytes *= 2;
+    }
+    std::byte *const block = packArenaPiece(arena, arena.nextBytes, true);
+    arena.at = block + bytes;
+    arena.end = block + arena.nextBytes;
+    arena.nextBytes = std::min(2 * arena.nextBytes, kPackArenaMostBytes);
+    return block;
+}
+
+static void packArenaRetain(PackArena *arena) noexcept
+{
+    if (arena != nullptr)
+    {
+        ++arena->owners;
+    }
+}
+
+static void packArenaRelease(PackArena *arena) noexcept
+{
+    if (arena == nullptr || --arena->owners != 0)
+    {
+        return;
+    }
+    for (PackArena::Piece *piece = arena->pieces; piece != nullptr;)
+    {
+        PackArena::Piece *const next = piece->next;
+        ::operator delete(piece);
+        piece = next;
+    }
+    delete arena;
+}
+
+PackContext::~PackContext()
+{
+    packArenaRelease(m_arena);
+}
+
+PackArena *PackContext::arena()
+{
+    if (m_arena == nullptr)
+    {
+        m_arena = new PackArena{};
+    }
+    return m_arena;
+}
+
+std::size_t PackContext::arenaBytes() const noexcept
+{
+    return m_arena != nullptr ? m_arena->bytes : 0;
+}
+
 // --- Going through a block --------------------------------------------------
 
-/// A member that takes up space in a block. A value is treated like a list of one
-/// item that does not have a header, so most code does not need to tell them
-/// apart.
+/// A member that takes up space in a packed block. A value is treated like a list
+/// of one item that does not have a header, so most code does not need to tell
+/// them apart.
 struct PackMember
 {
     unsigned bit;
@@ -77,9 +317,9 @@ struct PackMember
     }
 };
 
-/// Works out the place of each member in `mask` and calls visit(member), in the
-/// order in which they are stored. Returns the size of the block, which is where
-/// the last member ends.
+/// Works out the place of each member in `mask` in a packed block and calls
+/// visit(member), in the order in which they are stored. Returns the size of the
+/// block, which is where the last member ends.
 ///
 /// The mask does not say how long a list is. countOf(bit, header) returns that,
 /// where `header` is the offset of the header of the list.
@@ -87,13 +327,16 @@ template <typename CountOf, typename Visit>
 static std::size_t packWalk(PackMask mask, const PackLayout &layout, CountOf countOf, Visit visit)
 {
     std::size_t end = layout.maskBytes;
-    for (PackMask rest = mask & layout.valueBits; rest != 0;)
+    for (const PackMask sameAlign : layout.alignBits)
     {
-        const unsigned bit = packTakeLowest(rest);
-        const PackField &field = layout.field(bit);
-        const std::size_t offset = packRoundUp(end, field.align);
-        visit(PackMember{bit, field, offset, 1});
-        end = offset + field.size;
+        for (PackMask rest = mask & sameAlign; rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            const PackField &field = layout.field(bit);
+            const std::size_t offset = packRoundUp(end, field.align);
+            visit(PackMember{bit, field, offset, 1});
+            end = offset + field.size;
+        }
     }
     for (PackMask rest = mask & layout.listBits; rest != 0;)
     {
@@ -107,7 +350,8 @@ static std::size_t packWalk(PackMask mask, const PackLayout &layout, CountOf cou
     return end;
 }
 
-/// Goes through the members that a block has. `mask` is the mask of the block.
+/// Goes through the members that a packed block has. `mask` is the mask of the
+/// block.
 template <typename Visit>
 static std::size_t packWalkBlock(const std::byte *block, PackMask mask, const PackLayout &layout, Visit visit)
 {
@@ -115,8 +359,8 @@ static std::size_t packWalkBlock(const std::byte *block, PackMask mask, const Pa
         mask, layout, [block](unsigned, std::size_t header) { return packLoadCount(block + header); }, visit);
 }
 
-/// The places of all the members of one block, for code that needs them in
-/// another order than the one they are stored in. Only the entries of members
+/// The places of all the members of one packed block, for code that needs them
+/// in another order than the one they are stored in. Only the entries of members
 /// that are present have a meaning.
 struct PackPlan
 {
@@ -131,21 +375,63 @@ struct PackPlan
     }
 };
 
-/// How many bytes of a block its members may use. `raw` is its mask with the tag,
-/// and `size` is the number of bytes that they use now.
-static std::size_t packRoom(PackMask raw, std::size_t size, const PackLayout &layout) noexcept
-{
-    return (raw & kPackTag) != 0 ? size : packCapacity(size, layout);
-}
-
 static bool packFitsInline(PackMask mask, std::size_t size, const PackLayout &layout) noexcept
 {
     return size <= kPackHandleBytes && (mask & ~layout.inlineBits) == 0;
 }
 
-static std::byte *packAllocate(std::size_t bytes)
+static PackOpenHeader *packOpenOf(const PackHandle &handle) noexcept
 {
-    return static_cast<std::byte *>(::operator new(bytes));
+    return reinterpret_cast<PackOpenHeader *>(handle.pointer());
+}
+
+static PackOpenList *packOpenList(PackOpenHeader *open, const PackField &field) noexcept
+{
+    return packObject<PackOpenList>(static_cast<void *>(reinterpret_cast<std::byte *>(open) + field.open));
+}
+
+static std::byte *packOpenValue(PackOpenHeader *open, const PackField &field) noexcept
+{
+    return reinterpret_cast<std::byte *>(open) + field.open;
+}
+
+/// Where the members of one element are, open or packed. Only the entries of
+/// members that are present have a meaning.
+struct PackPlaces
+{
+    std::byte *items[64];
+    std::uint32_t count[64];
+};
+
+/// Finds the members of an element. `block` is what packBlock returned for it,
+/// and it must not be empty.
+static void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &places) noexcept
+{
+    // The element that the block belongs to is not const where the members are
+    // changed through this, and they are not const themselves.
+    auto *const at = const_cast<std::byte *>(block.at);
+    if (!block.isOpen)
+    {
+        packWalkBlock(at, block.mask, layout, [&places, at](const PackMember &member) {
+            places.items[member.bit] = at + member.offset;
+            places.count[member.bit] = member.count;
+        });
+        return;
+    }
+    auto *const open = reinterpret_cast<PackOpenHeader *>(at);
+    for (PackMask rest = block.mask & layout.valueBits; rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        places.items[bit] = packOpenValue(open, layout.field(bit));
+        places.count[bit] = 1;
+    }
+    for (PackMask rest = block.mask & layout.listBits; rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const PackOpenList *const list = packOpenList(open, layout.field(bit));
+        places.items[bit] = list->items;
+        places.count[bit] = list->count;
+    }
 }
 
 // --- Items ------------------------------------------------------------------
@@ -162,128 +448,44 @@ static void packDestroyItems(std::byte *items, std::uint32_t count, const PackFi
     }
 }
 
-/// Moves `count` objects from `from` to `to`, where the two ranges may overlap.
-/// `up` says that `to` is the higher address. The last object then has to move
-/// first, so that none is overwritten before it has moved.
-static void packMoveItems(std::byte *to, std::byte *from, std::uint32_t count, const PackField &field, bool up) noexcept
+/// Moves `count` objects from `from` to `to`. The two ranges must not overlap.
+static void packMoveItems(std::byte *to, std::byte *from, std::uint32_t count, const PackField &field) noexcept
 {
-    if (to == from)
-    {
-        return;
-    }
     if (field.ops->isRelocatable)
     {
-        std::memmove(to, from, std::size_t{count} * field.size);
+        std::memcpy(to, from, std::size_t{count} * field.size);
         return;
     }
     for (std::uint32_t i = 0; i < count; ++i)
     {
-        const std::size_t at = std::size_t{up ? count - 1 - i : i} * field.size;
+        const std::size_t at = std::size_t{i} * field.size;
         field.ops->relocate(to + at, from + at);
     }
 }
 
-// --- Changing the members ---------------------------------------------------
-
-/// Every change that can move members goes through here. The member `bit` keeps
-/// its first `kept` items, its other items are destroyed, and `added` new ones
-/// follow. For a value, count it as a list of one item. If no item is left, the
-/// member is removed.
-///
-/// Returns the address for the new items, which the caller has to construct. The
-/// mask and the count already include them.
-///
-/// The first half decides where the members go, and allocates. It can throw, and
-/// does not change anything. The second half moves them and cannot throw.
-static std::byte *packReshape(PackHandle &handle, const PackLayout &layout, unsigned bit, std::uint32_t kept,
-                              std::uint32_t added)
+/// Constructs copies of `count` objects. If one of them throws, the copies that
+/// were made are destroyed again.
+static void packCopyItems(std::byte *to, const std::byte *from, std::uint32_t count, const PackField &field)
 {
-    std::byte *const from = handle.block();
-    const PackMask oldRaw = from ? packLoadMask(from, layout) : 0;
-    const PackMask oldMask = oldRaw & ~kPackTag;
-    const std::uint32_t newCount = kept + added;
-    const PackMask newMask = newCount != 0 ? oldMask | packBit(bit) : oldMask & ~packBit(bit);
-
-    if (newMask == 0)
+    if (field.ops->isTrivial)
     {
-        packDestroy(handle, layout);
-        return nullptr;
+        std::memcpy(to, from, std::size_t{count} * field.size);
+        return;
     }
-
-    PackPlan before;
-    before.count[bit] = 0;
-    before.size = packWalkBlock(from, oldMask, layout, [&before](const PackMember &member) { before.add(member); });
-    const std::uint32_t oldCount = before.count[bit];
-
-    PackPlan after;
-    after.size = packWalk(
-        newMask, layout,
-        [&before, bit, newCount](unsigned list, std::size_t) { return list == bit ? newCount : before.count[list]; },
-        [&after](const PackMember &member) { after.add(member); });
-
-    // An inline block stays inline while it can, and a heap block stays where it
-    // is while it has room. A heap block that has become small enough for the
-    // handle is not moved there, because it is probably about to grow again.
-    std::byte *to;
-    PackMask tag;
-    if (!handle.isHeap() && packFitsInline(newMask, after.size, layout))
+    std::uint32_t made = 0;
+    try
     {
-        to = handle.word();
-        tag = kPackTag;
-    }
-    else if (handle.isHeap() && after.size <= packRoom(oldRaw, before.size, layout))
-    {
-        to = from;
-        tag = oldRaw & kPackTag;
-    }
-    else
-    {
-        to = packAllocate(packCapacity(after.size, layout)); // The only line that can throw.
-        tag = 0;
-    }
-
-    if (oldCount > kept)
-    {
-        const PackField &field = layout.field(bit);
-        packDestroyItems(from + before.offset[bit] + std::size_t{kept} * field.size, oldCount - kept, field);
-    }
-
-    // In the same block, the members before `bit` stay where they are. If `bit`
-    // gets larger, the ones after it move up, and if it gets smaller, they move
-    // down. As with the items of a list, the order has to be from the last to the
-    // first to move up, and from the first to the last to move down. In a new
-    // block the order does not matter.
-    const bool up = newCount >= oldCount;
-    PackMask rest = oldMask & (layout.valueBits | layout.listBits);
-    if (kept == 0)
-    {
-        rest &= ~packBit(bit);
-    }
-    while (rest != 0)
-    {
-        const unsigned moved = up ? packTakeHighest(rest) : packTakeLowest(rest);
-        const std::uint32_t count = moved == bit ? kept : before.count[moved];
-        packMoveItems(to + after.offset[moved], from + before.offset[moved], count, layout.field(moved), up);
-    }
-
-    // The headers come last, because their new places may have held items that
-    // had not moved yet.
-    for (PackMask lists = newMask & layout.listBits; lists != 0;)
-    {
-        const unsigned list = packTakeLowest(lists);
-        packStoreCount(to + after.offset[list] - kPackListHeaderBytes, after.count[list]);
-    }
-    packStoreMask(to, layout, newMask | tag);
-
-    if (to != handle.word() && to != from)
-    {
-        if (handle.isHeap())
+        for (; made < count; ++made)
         {
-            ::operator delete(from);
+            const std::size_t at = std::size_t{made} * field.size;
+            field.ops->copy(to + at, from + at);
         }
-        handle.setHeap(to);
     }
-    return newCount != 0 ? to + after.offset[bit] + std::size_t{kept} * layout.field(bit).size : nullptr;
+    catch (...)
+    {
+        packDestroyItems(to, made, field);
+        throw;
+    }
 }
 
 /// The number of items in a list of `count` items that gets `added` more. Throws
@@ -309,234 +511,521 @@ static std::uint32_t packCheckedCount(std::uint32_t count, std::size_t added, co
     return total;
 }
 
-void *packInsert(PackHandle &handle, const PackLayout &layout, unsigned bit)
-{
-    assert((layout.valueBits & packBit(bit)) != 0 && !packHas(handle, layout, bit));
+// --- Open blocks ------------------------------------------------------------
 
-    // The usual case when an element is built: the new value comes after all the
-    // others, and there is room for it. Only the mask changes.
-    const PackField &field = layout.field(bit);
-    if (std::byte *const block = handle.block(); block != nullptr)
+/// Makes an open block without members, which uses `arena`.
+static PackOpenHeader *packNewOpen(const PackLayout &layout, PackArena *arena)
+{
+    std::size_t room;
+    std::byte *const memory = packPoolTake(layout.openBytes, room);
+    auto *const open = ::new (static_cast<void *>(memory)) PackOpenHeader{arena, 0};
+    for (PackMask rest = layout.listBits; rest != 0;)
     {
+        ::new (static_cast<void *>(memory + layout.field(packTakeLowest(rest)).open)) PackOpenList{nullptr, 0, 0};
+    }
+    packArenaRetain(arena);
+    return open;
+}
+
+/// Memory for `count` items of a list of an open block, or more.
+static std::byte *packTakeItems(std::size_t count, const PackField &field, std::uint32_t &capacity)
+{
+    std::size_t room;
+    std::byte *const items = packPoolTake(count * field.size, room);
+    capacity = static_cast<std::uint32_t>(std::min<std::size_t>(room / field.size, 0xffffffffu));
+    return items;
+}
+
+static void packGiveItems(PackOpenList *list, const PackField &field) noexcept
+{
+    if (list->items != nullptr)
+    {
+        packPoolGive(list->items, std::size_t{list->capacity} * field.size);
+    }
+    *list = PackOpenList{nullptr, 0, 0};
+}
+
+/// Gives back an open block whose members do not exist any more, and the memory
+/// of its lists.
+static void packFreeOpen(PackOpenHeader *open, const PackLayout &layout) noexcept
+{
+    for (PackMask rest = layout.listBits; rest != 0;)
+    {
+        const PackField &field = layout.field(packTakeLowest(rest));
+        packGiveItems(packOpenList(open, field), field);
+    }
+    packArenaRelease(open->arena);
+    packPoolGive(reinterpret_cast<std::byte *>(open), layout.openBytes);
+}
+
+PackOpenHeader *packOpen(PackHandle &handle, const PackLayout &layout)
+{
+    assert(!handle.isOpen());
+    PackOpenHeader *const open = packNewOpen(layout, nullptr);
+    if (!handle.isEmpty())
+    {
+        std::byte *const block = handle.isInline() ? handle.bytes() : handle.pointer();
         const PackMask raw = packLoadMask(block, layout);
-        const PackMask after = layout.listBits | (layout.valueBits & packBitsAbove(bit));
-        if ((raw & after) == 0 && (!handle.isInline() || field.ops->isTrivial))
+        const PackMask mask = raw & ~kPackTag;
+
+        // What can throw comes first: the memory of the lists.
+        try
         {
-            const std::size_t end = packValueEnd(raw, layout);
-            const std::size_t offset = packRoundUp(end, field.align);
-            const std::size_t room = handle.isInline() ? kPackHandleBytes : packRoom(raw, end, layout);
-            if (offset + field.size <= room)
+            packWalkBlock(block, mask, layout, [open](const PackMember &member) {
+                if (member.isList())
+                {
+                    PackOpenList *const list = packOpenList(open, member.field);
+                    list->items = packTakeItems(member.count, member.field, list->capacity);
+                }
+            });
+        }
+        catch (...)
+        {
+            packFreeOpen(open, layout);
+            throw;
+        }
+
+        packWalkBlock(block, mask, layout, [open, block](const PackMember &member) {
+            if (member.isList())
             {
-                packStoreMask(block, layout, raw | packBit(bit));
-                return block + offset;
+                PackOpenList *const list = packOpenList(open, member.field);
+                packMoveItems(list->items, block + member.offset, member.count, member.field);
+                list->count = member.count;
             }
+            else
+            {
+                packMoveItems(packOpenValue(open, member.field), block + member.offset, 1, member.field);
+            }
+        });
+        open->mask = mask;
+        if (!handle.isInline() && (raw & kPackTag) == 0)
+        {
+            ::operator delete(block);
         }
     }
-    return packReshape(handle, layout, bit, 0, 1);
+    handle.setOpen(open);
+    return open;
 }
 
-void *packAppend(PackHandle &handle, const PackLayout &layout, unsigned bit)
+void packOpenWith(PackHandle &handle, const PackLayout &layout, PackContext &context)
 {
-    assert((layout.listBits & packBit(bit)) != 0);
+    assert(handle.isEmpty());
+    handle.setOpen(packNewOpen(layout, context.arena()));
+}
 
-    const PackField &field = layout.field(bit);
-    const PackItems old = packItems(handle, layout, bit);
-    packCheckedCount(old.count, 1, field);
-
-    // The usual case when an element is built: the list is the last member, and
-    // there is room for another item. Only the count changes.
-    if (old.count != 0)
+/// Makes room for `count` items in a list of an open block, which has fewer. The
+/// items that it has stay.
+static void packGrowList(PackOpenList *list, const PackField &field, std::size_t count)
+{
+    std::uint32_t capacity;
+    std::byte *const items =
+        packTakeItems(std::max<std::size_t>(count, 2 * std::size_t{list->capacity}), field, capacity);
+    if (list->items != nullptr)
     {
-        std::byte *const block = handle.block();
-        const PackMask raw = packLoadMask(block, layout);
-        if ((raw & layout.listBits & packBitsAbove(bit)) == 0)
-        {
-            const auto first = static_cast<std::size_t>(old.first - block);
-            const std::size_t end = first + std::size_t{old.count} * field.size;
-            if (end + field.size <= packRoom(raw, end, layout))
-            {
-                packStoreCount(block + first - kPackListHeaderBytes, old.count + 1);
-                return block + end;
-            }
-        }
+        packMoveItems(items, list->items, list->count, field);
+        packPoolGive(list->items, std::size_t{list->capacity} * field.size);
     }
-    return packReshape(handle, layout, bit, old.count, 1);
+    list->items = items;
+    list->capacity = capacity;
 }
 
-void *packReplaceList(PackHandle &handle, const PackLayout &layout, unsigned bit, std::size_t count)
+void *packAppend(PackOpenHeader *open, const PackLayout &layout, unsigned bit)
 {
     assert((layout.listBits & packBit(bit)) != 0);
-    return packReshape(handle, layout, bit, 0, packCheckedCount(0, count, layout.field(bit)));
+    const PackField &field = layout.field(bit);
+    PackOpenList *const list = packOpenList(open, field);
+    const std::uint32_t count = packCheckedCount(list->count, 1, field);
+    if (count > list->capacity)
+    {
+        packGrowList(list, field, count);
+    }
+    std::byte *const place = list->items + std::size_t{list->count} * field.size;
+    list->count = count;
+    open->mask |= packBit(bit);
+    return place;
 }
 
-void packSetFlags(PackHandle &handle, const PackLayout &layout, PackMask which, PackMask on) noexcept
+void *packReplaceList(PackOpenHeader *open, const PackLayout &layout, unsigned bit, std::size_t count)
+{
+    assert((layout.listBits & packBit(bit)) != 0);
+    const PackField &field = layout.field(bit);
+    PackOpenList *const list = packOpenList(open, field);
+    const std::uint32_t checked = packCheckedCount(0, count, field);
+
+    // The memory comes first, because asking for it can throw.
+    std::byte *items = list->items;
+    std::uint32_t capacity = list->capacity;
+    if (checked > capacity)
+    {
+        items = packTakeItems(checked, field, capacity);
+    }
+    packDestroyItems(list->items, list->count, field);
+    if (items != list->items)
+    {
+        packGiveItems(list, field);
+    }
+    *list = PackOpenList{items, checked, capacity};
+    open->mask = checked != 0 ? open->mask | packBit(bit) : open->mask & ~packBit(bit);
+    return checked != 0 ? items : nullptr;
+}
+
+void packSetFlags(PackHandle &handle, const PackLayout &layout, PackMask which, PackMask on)
 {
     assert((which & (kPackTag | layout.valueBits | layout.listBits | packBitsAbove(layout.fieldCount))) == 0);
-
-    // A flag does not take up space, so the other members stay where they are.
-    std::byte *block = handle.block();
-    PackMask raw = ((block ? packLoadMask(block, layout) : 0) & ~which) | (on & which);
-    if ((raw & ~kPackTag) == 0)
+    const PackMask before = packMask(handle, layout);
+    const PackMask after = (before & ~which) | (on & which);
+    if (after != before)
     {
-        packDestroy(handle, layout);
-        return;
+        packOpened(handle, layout)->mask = after;
     }
-    if (block == nullptr)
-    {
-        // The first member of an element. A mask always fits in the handle.
-        block = handle.word();
-        raw |= kPackTag;
-    }
-    packStoreMask(block, layout, raw);
 }
 
-// packReshape does not allocate here. The block does not get larger, so it stays
-// where it is.
-void packErase(PackHandle &handle, const PackLayout &layout, unsigned bit) noexcept
+void packErase(PackHandle &handle, const PackLayout &layout, unsigned bit)
 {
     if (!packHas(handle, layout, bit))
     {
         return;
     }
-    if (layout.field(bit).kind == PackKind::flag)
+    PackOpenHeader *const open = packOpened(handle, layout);
+    const PackField &field = layout.field(bit);
+    if (field.kind == PackKind::value)
     {
-        packSetFlags(handle, layout, packBit(bit), 0);
-        return;
+        packDestroyItems(packOpenValue(open, field), 1, field);
     }
-    packReshape(handle, layout, bit, 0, 0);
+    else if (field.kind == PackKind::list)
+    {
+        // The memory stays, for the items that may come next.
+        PackOpenList *const list = packOpenList(open, field);
+        packDestroyItems(list->items, list->count, field);
+        list->count = 0;
+    }
+    open->mask &= ~packBit(bit);
 }
 
-void packEraseAll(PackHandle &handle, const PackLayout &layout, PackMask bits) noexcept
+// --- Building a packed block ------------------------------------------------
+
+/// Makes one packed block for members that are somewhere else, and moves them
+/// into it. `to` must be empty. `mask` has the members, without the tag. The
+/// block is in `arena`, or comes from the allocator if that is null.
+///
+/// forEach(visit) has to call visit(bit, items, count) for every value and every
+/// part of a list. They can come in any order, but the parts of one list have to
+/// come in theirs. It is called twice, first to count and then to move. The caller
+/// must not destroy the objects after that, because moving does it.
+///
+/// Only the allocation can throw, and it comes before anything is changed.
+template <typename ForEach>
+static void packBuildBlock(PackHandle &to, const PackLayout &layout, PackMask mask, PackArena *arena, ForEach forEach)
 {
-    // From the last to the first, so that fewer members have to move.
-    for (PackMask rest = packMask(handle, layout) & bits; rest != 0;)
+    assert(to.isEmpty());
+    if (mask == 0)
     {
-        packErase(handle, layout, packTakeHighest(rest));
+        return;
     }
+
+    PackPlan plan;
+    const PackMask lists = mask & layout.listBits;
+    if (lists != 0)
+    {
+        for (PackMask rest = lists; rest != 0;)
+        {
+            plan.count[packTakeLowest(rest)] = 0;
+        }
+        forEach([&plan, &layout, lists](unsigned bit, std::byte *, std::uint32_t count) {
+            if ((lists & packBit(bit)) != 0)
+            {
+                plan.count[bit] = packCheckedCount(plan.count[bit], count, layout.field(bit));
+            }
+        });
+    }
+    plan.size = packWalk(
+        mask, layout, [&plan](unsigned list, std::size_t) { return plan.count[list]; },
+        [&plan](const PackMember &member) { plan.add(member); });
+
+    const bool isInline = packFitsInline(mask, plan.size, layout);
+    // The only line that can throw.
+    std::byte *const block = isInline           ? to.bytes()
+                             : arena != nullptr ? packArenaAllocate(*arena, plan.size)
+                                                : packAllocate(plan.size);
+
+    for (PackMask rest = lists; rest != 0;)
+    {
+        const unsigned list = packTakeLowest(rest);
+        packStoreCount(block + plan.offset[list] - kPackListHeaderBytes, plan.count[list]);
+    }
+    forEach([&plan, &layout, block](unsigned bit, std::byte *items, std::uint32_t count) {
+        const PackField &field = layout.field(bit);
+        packMoveItems(block + plan.offset[bit], items, count, field);
+        // The next part of the same list goes after this one.
+        plan.offset[bit] += std::size_t{count} * field.size;
+    });
+
+    packStoreMask(block, layout, isInline || arena != nullptr ? mask | kPackTag : mask);
+    if (!isInline)
+    {
+        to.setPacked(block);
+    }
+}
+
+void packSeal(PackHandle &handle, const PackLayout &layout, PackArena *arena)
+{
+    assert(handle.isOpen());
+    PackOpenHeader *const open = packOpenOf(handle);
+    PackHandle packed;
+    packBuildBlock(packed, layout, open->mask, arena, [open, &layout](auto visit) {
+        for (PackMask rest = open->mask & layout.valueBits; rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            visit(bit, packOpenValue(open, layout.field(bit)), 1);
+        }
+        for (PackMask rest = open->mask & layout.listBits; rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            const PackOpenList *const list = packOpenList(open, layout.field(bit));
+            visit(bit, list->items, list->count);
+        }
+    });
+    packFreeOpen(open, layout);
+    handle.clear();
+    handle.swap(packed);
+}
+
+/// Finishes the members of a block that hold elements, for an element that uses
+/// the allocator.
+static void packSettleMembers(const PackBlock &block, const PackLayout &layout)
+{
+    if (block.mask == 0)
+    {
+        return;
+    }
+    PackPlaces places;
+    packLocate(block, layout, places);
+    for (PackMask rest = block.mask & (layout.valueBits | layout.listBits); rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const PackField &field = layout.field(bit);
+        if (field.ops->settle == nullptr)
+        {
+            continue;
+        }
+        for (std::uint32_t i = 0; i < places.count[bit]; ++i)
+        {
+            field.ops->settle(places.items[bit] + std::size_t{i} * field.size, nullptr);
+        }
+    }
+}
+
+void packSettle(PackHandle &handle, const PackLayout &layout, PackArena *arena)
+{
+    if (handle.isOpen())
+    {
+        const PackOpenHeader *const open = packOpenOf(handle);
+        // An element that was packed and then opened does not know the arena
+        // that the blocks of its members may be in. So its members are looked
+        // at too, which costs little when their blocks are from the allocator.
+        if (open->arena == nullptr || open->arena != arena)
+        {
+            packSettleMembers(packBlock(handle, layout), layout);
+        }
+        packSeal(handle, layout, arena);
+        return;
+    }
+    if (!handle.isPacked())
+    {
+        return;
+    }
+    std::byte *const from = handle.pointer();
+    const PackMask raw = packLoadMask(from, layout);
+    if ((raw & kPackTag) == 0)
+    {
+        // A block from the allocator does not have blocks of an arena below it.
+        return;
+    }
+    const PackMask mask = raw & ~kPackTag;
+
+    // The members first: if one of them cannot be moved, this block is still
+    // marked as one of an arena, and it is looked at again the next time.
+    packSettleMembers(PackBlock{from, mask, false}, layout);
+
+    const std::size_t size = packWalkBlock(from, mask, layout, [](const PackMember &) {});
+    std::byte *const to = packAllocate(size);
+    packWalkBlock(from, mask, layout, [from, to](const PackMember &member) {
+        if (member.isList())
+        {
+            packStoreCount(to + member.header(), member.count);
+        }
+        packMoveItems(to + member.offset, from + member.offset, member.count, member.field);
+    });
+    packStoreMask(to, layout, mask);
+    handle.setPacked(to);
 }
 
 // --- Whole elements ---------------------------------------------------------
 
-PackItems packItems(const PackHandle &handle, const PackLayout &layout, unsigned bit) noexcept
-{
-    PackItems items{nullptr, 0};
-    const PackMask mask = packMask(handle, layout);
-    if ((mask & packBit(bit)) != 0)
-    {
-        // Only the members up to this one matter for its place.
-        const std::byte *const block = handle.block();
-        packWalkBlock(block, mask & (packBitsBelow(bit) | packBit(bit)), layout,
-                      [&items, block](const PackMember &member) { items = {block + member.offset, member.count}; });
-    }
-    return items;
-}
-
 void packDestroy(PackHandle &handle, const PackLayout &layout) noexcept
 {
     // The members of an inline block are trivial and do not have to be destroyed.
-    if (handle.isHeap())
+    if (handle.hasMemory())
     {
-        std::byte *const block = handle.block();
-        packWalkBlock(block, packMask(handle, layout), layout, [block](const PackMember &member) {
-            packDestroyItems(block + member.offset, member.count, member.field);
-        });
-        ::operator delete(block);
+        const PackBlock block = packBlock(handle, layout);
+        if (block.mask != 0)
+        {
+            PackPlaces places;
+            packLocate(block, layout, places);
+            for (PackMask rest = block.mask & (layout.valueBits | layout.listBits); rest != 0;)
+            {
+                const unsigned bit = packTakeLowest(rest);
+                packDestroyItems(places.items[bit], places.count[bit], layout.field(bit));
+            }
+        }
+        if (block.isOpen)
+        {
+            packFreeOpen(packOpenOf(handle), layout);
+        }
+        else if ((packLoadMask(block.at, layout) & kPackTag) == 0)
+        {
+            ::operator delete(handle.pointer());
+        }
     }
     handle.clear();
 }
 
-void packCopy(PackHandle &to, const PackHandle &from, const PackLayout &layout)
+void packCopyPacked(PackHandle &to, const PackHandle &from, const PackLayout &layout)
 {
     assert(to.isEmpty());
-    if (from.isEmpty())
+    const PackBlock source = packBlock(from, layout);
+    if (source.mask == 0)
     {
         return;
     }
-    const std::byte *const source = from.block();
-    const PackMask mask = packMask(from, layout);
-    const std::size_t size = packWalkBlock(source, mask, layout, [](const PackMember &) {});
+    PackPlaces places;
+    packLocate(source, layout, places);
 
-    if (packFitsInline(mask, size, layout))
-    {
-        // The source may be a heap block. Its members have the same places.
-        std::memcpy(to.word(), source, size);
-        packStoreMask(to.word(), layout, mask | kPackTag);
-        return;
-    }
+    PackPlan plan;
+    plan.size = packWalk(
+        source.mask, layout, [&places](unsigned list, std::size_t) { return places.count[list]; },
+        [&plan](const PackMember &member) { plan.add(member); });
 
-    // `copied` has the members that exist in the new block. They are copied in
-    // order, so the new block with `copied` as its mask is a correct block at any
-    // time, and packDestroy can clean it up if a copy throws.
-    std::byte *const block = packAllocate(size);
-    PackMask copied = mask & ~(layout.valueBits | layout.listBits);
+    const bool isInline = packFitsInline(source.mask, plan.size, layout);
+    std::byte *const block = isInline ? to.bytes() : packAllocate(plan.size);
+
+    // `copied` has the members that exist in the new block, which have to be
+    // destroyed if a later one throws.
+    PackMask copied = 0;
     try
     {
-        packWalkBlock(source, mask, layout, [&](const PackMember &member) {
-            std::byte *const items = block + member.offset;
-            if (member.field.ops->isTrivial)
-            {
-                std::memcpy(items, source + member.offset, std::size_t{member.count} * member.field.size);
-            }
-            else
-            {
-                for (std::uint32_t i = 0; i < member.count; ++i)
-                {
-                    const std::size_t at = std::size_t{i} * member.field.size;
-                    member.field.ops->copy(items + at, source + member.offset + at);
-                    if (member.isList())
-                    {
-                        // If the next item throws, this many have to be destroyed.
-                        packStoreCount(block + member.header(), i + 1);
-                        copied |= packBit(member.bit);
-                    }
-                }
-            }
-            if (member.isList())
-            {
-                packStoreCount(block + member.header(), member.count);
-            }
-            copied |= packBit(member.bit);
-        });
+        for (PackMask rest = source.mask & (layout.valueBits | layout.listBits); rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            packCopyItems(block + plan.offset[bit], places.items[bit], plan.count[bit], layout.field(bit));
+            copied |= packBit(bit);
+        }
     }
     catch (...)
     {
-        packStoreMask(block, layout, copied);
-        PackHandle partial;
-        partial.setHeap(block);
-        packDestroy(partial, layout);
+        while (copied != 0)
+        {
+            const unsigned bit = packTakeLowest(copied);
+            packDestroyItems(block + plan.offset[bit], plan.count[bit], layout.field(bit));
+        }
+        if (!isInline)
+        {
+            ::operator delete(block);
+        }
+        to.clear();
         throw;
     }
-    packStoreMask(block, layout, mask | kPackTag);
-    to.setHeap(block);
+    for (PackMask rest = source.mask & layout.listBits; rest != 0;)
+    {
+        const unsigned list = packTakeLowest(rest);
+        packStoreCount(block + plan.offset[list] - kPackListHeaderBytes, plan.count[list]);
+    }
+    packStoreMask(block, layout, isInline ? source.mask | kPackTag : source.mask);
+    if (!isInline)
+    {
+        to.setPacked(block);
+    }
 }
 
-/// One of the two blocks that packEqual goes through.
+void packCopyOpen(PackHandle &to, const PackHandle &from, const PackLayout &layout)
+{
+    assert(to.isEmpty());
+    const PackBlock source = packBlock(from, layout);
+    if (source.mask == 0)
+    {
+        return;
+    }
+    PackPlaces places;
+    packLocate(source, layout, places);
+
+    PackOpenHeader *const open = packNewOpen(layout, nullptr);
+    try
+    {
+        for (PackMask rest = source.mask & (layout.valueBits | layout.listBits); rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            const PackField &field = layout.field(bit);
+            if (field.kind == PackKind::list)
+            {
+                PackOpenList *const list = packOpenList(open, field);
+                list->items = packTakeItems(places.count[bit], field, list->capacity);
+                packCopyItems(list->items, places.items[bit], places.count[bit], field);
+                list->count = places.count[bit];
+            }
+            else
+            {
+                packCopyItems(packOpenValue(open, field), places.items[bit], 1, field);
+            }
+            // With its bit set, the member is destroyed with the block if a later
+            // one throws.
+            open->mask |= packBit(bit);
+        }
+    }
+    catch (...)
+    {
+        to.setOpen(open);
+        packDestroy(to, layout);
+        throw;
+    }
+    open->mask = source.mask;
+    to.setOpen(open);
+}
+
+/// One of the two elements that packEqual goes through.
 struct PackSide
 {
-    const std::byte *block;
-    PackMask mask;
+    PackBlock block;
 
-    /// Where the members that were taken so far end.
+    /// In a packed block, where the members that were taken so far end.
     std::size_t end;
 
-    /// The items of a member, or none if the block does not have it. The members
-    /// have to be taken in the order in which they are stored.
+    /// The items of a member, or none if the element does not have it. The
+    /// members have to be taken in the order in which a packed block stores them.
     PackItems take(unsigned bit, const PackField &field) noexcept
     {
-        if ((mask & packBit(bit)) == 0)
+        if ((block.mask & packBit(bit)) == 0)
         {
             return {nullptr, 0};
+        }
+        if (block.isOpen)
+        {
+            if (field.kind == PackKind::list)
+            {
+                const auto list = packLoad<PackOpenList>(block.at + field.open);
+                return {list.items, list.count};
+            }
+            return {block.at + field.open, 1};
         }
         std::uint32_t count = 1;
         std::size_t offset = packRoundUp(end, field.align);
         if (field.kind == PackKind::list)
         {
             const std::size_t header = packRoundUp(end, kPackListHeaderBytes);
-            count = packLoadCount(block + header);
+            count = packLoadCount(block.at + header);
             offset = header + kPackListHeaderBytes;
         }
         end = offset + std::size_t{count} * field.size;
-        return {block + offset, count};
+        return {block.at + offset, count};
     }
 };
 
@@ -565,18 +1054,20 @@ static bool packEqualMember(const PackItems &a, const PackItems &b, const PackFi
 
 // Comparing two elements compares the elements inside them in the same way, so
 // this is called again for every level of a document. It goes through both blocks
-// at once, because two PackPlans at each level would need a lot of stack.
+// at once, because working out all the places first would need a lot of stack at
+// each level.
 bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layout) noexcept
 {
-    PackSide sideA{a.block(), packMask(a, layout), layout.maskBytes};
-    PackSide sideB{b.block(), packMask(b, layout), layout.maskBytes};
+    PackSide sideA{packBlock(a, layout), layout.maskBytes};
+    PackSide sideB{packBlock(b, layout), layout.maskBytes};
     // XOR leaves the members that only one of them has.
-    if (((sideA.mask ^ sideB.mask) & ~layout.requiredBits) != 0)
+    if (((sideA.block.mask ^ sideB.block.mask) & ~layout.requiredBits) != 0)
     {
         return false;
     }
-    const PackMask either = sideA.mask | sideB.mask;
-    for (const PackMask stored : {layout.valueBits, layout.listBits})
+    const PackMask either = sideA.block.mask | sideB.block.mask;
+    for (const PackMask stored :
+         {layout.alignBits[0], layout.alignBits[1], layout.alignBits[2], layout.alignBits[3], layout.listBits})
     {
         for (PackMask rest = either & stored; rest != 0;)
         {
@@ -593,109 +1084,7 @@ bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layou
     return true;
 }
 
-void packTrim(PackHandle &handle, const PackLayout &layout)
-{
-    if (!handle.isHeap())
-    {
-        return;
-    }
-    std::byte *const from = handle.block();
-    const PackMask raw = packLoadMask(from, layout);
-    if ((raw & kPackTag) != 0)
-    {
-        return; // It is already exact.
-    }
-    const std::size_t size = packWalkBlock(from, raw, layout, [](const PackMember &) {});
-
-    if (packFitsInline(raw, size, layout))
-    {
-        // All the members are trivial, and they have the same places.
-        handle.clear();
-        std::memcpy(handle.word(), from, size);
-        packStoreMask(handle.word(), layout, raw | kPackTag);
-        ::operator delete(from);
-        return;
-    }
-    if (packCapacity(size, layout) - size < kPackTrimBytes)
-    {
-        // Not worth a move. Calling the block exact saves looking at it again.
-        packStoreMask(from, layout, raw | kPackTag);
-        return;
-    }
-
-    std::byte *const to = packAllocate(size); // The only line that can throw.
-    packWalkBlock(from, raw, layout, [from, to](const PackMember &member) {
-        if (member.isList())
-        {
-            packStoreCount(to + member.header(), member.count);
-        }
-        packMoveItems(to + member.offset, from + member.offset, member.count, member.field, true);
-    });
-    packStoreMask(to, layout, raw | kPackTag);
-    ::operator delete(from);
-    handle.setHeap(to);
-}
-
 // --- Building in one step ---------------------------------------------------
-
-/// Makes one block for members that are somewhere else, and moves them into it.
-/// `to` must be empty. `mask` has the members, without the tag.
-///
-/// forEach(visit) has to call visit(bit, items, count) for every value and every
-/// part of a list. They can come in any order, but the parts of one list have to
-/// come in theirs. It is called twice, first to count and then to move. The caller
-/// must not destroy the objects after that, because moving does it.
-///
-/// Only the allocation can throw, and it comes before anything is changed.
-template <typename ForEach>
-static void packBuildBlock(PackHandle &to, const PackLayout &layout, PackMask mask, ForEach forEach)
-{
-    assert(to.isEmpty());
-    if (mask == 0)
-    {
-        return;
-    }
-
-    PackPlan plan;
-    const PackMask lists = mask & layout.listBits;
-    if (lists != 0)
-    {
-        for (PackMask rest = lists; rest != 0;)
-        {
-            plan.count[packTakeLowest(rest)] = 0;
-        }
-        forEach([&plan, &layout, lists](unsigned bit, std::byte *, std::uint32_t count) {
-            if ((lists & packBit(bit)) != 0)
-            {
-                plan.count[bit] = packCheckedCount(plan.count[bit], count, layout.field(bit));
-            }
-        });
-    }
-    plan.size = packWalk(
-        mask, layout, [&plan](unsigned list, std::size_t) { return plan.count[list]; },
-        [&plan](const PackMember &member) { plan.add(member); });
-
-    const bool isInline = packFitsInline(mask, plan.size, layout);
-    std::byte *const block = isInline ? to.word() : packAllocate(plan.size); // The only line that can throw.
-
-    for (PackMask rest = lists; rest != 0;)
-    {
-        const unsigned list = packTakeLowest(rest);
-        packStoreCount(block + plan.offset[list] - kPackListHeaderBytes, plan.count[list]);
-    }
-    forEach([&plan, &layout, block](unsigned bit, std::byte *items, std::uint32_t count) {
-        const PackField &field = layout.field(bit);
-        packMoveItems(block + plan.offset[bit], items, count, field, true);
-        // The next part of the same list goes after this one.
-        plan.offset[bit] += std::size_t{count} * field.size;
-    });
-
-    packStoreMask(block, layout, mask | kPackTag);
-    if (!isInline)
-    {
-        to.setHeap(block);
-    }
-}
 
 // The size of the first chunk. The members that wait at the same time are those of
 // the open elements, and in most documents they fit in this.
@@ -707,12 +1096,15 @@ static std::size_t packRunBytes(std::size_t count, const PackField &field) noexc
     return packRoundUp(count * field.size, kPackMaxAlign);
 }
 
-PackScratch::PackScratch() : m_first{makeChunk(kPackFirstChunkBytes)}, m_top{m_first, start(m_first)}
+PackScratch::PackScratch(PackContext &context)
+    : m_arena{context.arena()}, m_first{makeChunk(kPackFirstChunkBytes)}, m_top{m_first, start(m_first)}
 {
+    packArenaRetain(m_arena);
 }
 
 PackScratch::~PackScratch()
 {
+    packArenaRelease(m_arena);
     for (Chunk *chunk = m_first; chunk != nullptr;)
     {
         Chunk *const next = chunk->next;
@@ -861,7 +1253,7 @@ void PackStage::clear() noexcept
 void packBuild(PackHandle &to, const PackLayout &layout, PackStage &stage)
 {
     assert(&layout == &stage.m_layout);
-    packBuildBlock(to, layout, stage.m_mask, [&stage](auto visit) {
+    packBuildBlock(to, layout, stage.m_mask, stage.m_scratch.m_arena, [&stage](auto visit) {
         stage.forEachRun([&visit](PackRun &run) { visit(run.bit, run.items(), run.count); });
     });
     stage.clear();

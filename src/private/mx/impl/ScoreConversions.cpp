@@ -46,7 +46,8 @@ std::vector<const core::ScorePart *> headerPartList(const core::ScoreHeaderGroup
 
 } // namespace
 
-core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const DiagnosticsContext &diagnostics)
+core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const DiagnosticsContext &diagnostics,
+                                     core::PackContext &packContext)
 {
     // Each score-part below takes the first part with its id.
     std::set<std::string> partIds;
@@ -62,7 +63,7 @@ core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const D
         ++partIndex;
     }
 
-    core::ScoreTimewise outScore;
+    core::ScoreTimewise outScore{packContext};
     outScore.setScoreHeader(inScore.scoreHeader());
     outScore.setVersion(inScore.version());
 
@@ -81,7 +82,7 @@ core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const D
     /* Outer Loop, Once for each Measure */
     for (size_t currentMeasureIndex = 0; currentMeasureIndex < measureCount; ++currentMeasureIndex)
     {
-        core::TimewiseMeasure newMeasure;
+        core::TimewiseMeasure newMeasure{packContext};
         std::vector<core::TimewisePart> newParts;
 
         /* First Nested Loop, for each Part */
@@ -107,7 +108,7 @@ core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const D
             const core::PartwiseMeasure &sourceMeasure = partIter->measure()[currentMeasureIndex];
 
             /* Create and add the Part Music to the outer loop's Measure */
-            core::TimewisePart newPart;
+            core::TimewisePart newPart{packContext};
             newPart.setID(partIter->id());
             newPart.setMusicData({sourceMeasure.musicData().begin(), sourceMeasure.musicData().end()});
             newParts.push_back(std::move(newPart));
@@ -137,9 +138,10 @@ core::ScoreTimewise partwiseTimewise(const core::ScorePartwise &inScore, const D
     return outScore;
 }
 
-core::ScorePartwise timewisePartwise(const core::ScoreTimewise &inScore, const DiagnosticsContext &diagnostics)
+core::ScorePartwise timewisePartwise(const core::ScoreTimewise &inScore, const DiagnosticsContext &diagnostics,
+                                     core::PackContext &packContext)
 {
-    core::ScorePartwise outScore;
+    core::ScorePartwise outScore{packContext};
     outScore.setScoreHeader(inScore.scoreHeader());
     outScore.setVersion(inScore.version());
 
@@ -173,14 +175,14 @@ core::ScorePartwise timewisePartwise(const core::ScoreTimewise &inScore, const D
     std::vector<core::PartwisePart> outParts;
     for (const auto *sp : headerPartList(inScore.scoreHeader()))
     {
-        core::PartwisePart newPart;
+        core::PartwisePart newPart{packContext};
         newPart.setID(sp->id());
 
         /* inner loop: for each measure in inScore */
         std::vector<core::PartwiseMeasure> newMeasures;
         for (const auto &m : inScore.measure())
         {
-            core::PartwiseMeasure newMeasure;
+            core::PartwiseMeasure newMeasure{packContext};
             newMeasure.setNumber(m.number());
             newMeasure.setText(m.text());
             newMeasure.setImplicit(m.implicit());

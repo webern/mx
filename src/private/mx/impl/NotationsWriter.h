@@ -30,6 +30,7 @@ class NotationsWriter
     const api::NoteData &myNoteData;
     const MeasureCursor &myCursor;
     const ScoreWriter &myScoreWriter;
+    core::PackContext &myPackContext;
     const Converter myConverter;
 
   private:

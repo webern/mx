@@ -29,9 +29,11 @@ class DirectionWriter
   public:
     // inSpannerResolver supplies the resolved 'number' for start/stop pairs such as wedge, pedal,
     // octave-shift, bracket, and dashes and stop semantics such as the size attribute of an
-    // octave-shift (see SpannerResolver); it outlives this writer.
+    // octave-shift (see SpannerResolver); it outlives this writer. The elements are built with
+    // packContext.
     DirectionWriter(const api::DirectionData &inDirectionData, const MeasureCursor &inCursor,
-                    const SpannerResolver &inSpannerResolver, DiagnosticsContext diagnostics = {});
+                    const SpannerResolver &inSpannerResolver, core::PackContext &packContext,
+                    DiagnosticsContext diagnostics = {});
     std::vector<core::MusicDataChoice> getDirectionLikeThings();
 
   private:
@@ -82,6 +84,7 @@ class DirectionWriter
     const api::DirectionData &myDirectionData;
     const MeasureCursor myCursor;
     const SpannerResolver &mySpannerResolver;
+    core::PackContext &myPackContext;
     const Converter myConverter;
     DiagnosticsContext myDiagnostics;
     bool myIsDirectionTypeAdded;

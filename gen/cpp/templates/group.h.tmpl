@@ -43,6 +43,8 @@ extern const PackLayout k{{ident}}Layout;
 class {{ident}} final : public Packed<k{{ident}}Layout>
 {
 public:
+    using Packed::Packed;
+
 {{>fields_api}}
 };
 

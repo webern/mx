@@ -18,7 +18,7 @@ bool {{type.ident}}::{{ident}}() const noexcept
     return packHas(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
-void {{type.ident}}::set{{name.pascal}}(bool value) noexcept
+void {{type.ident}}::set{{name.pascal}}(bool value)
 {
     packSetFlag(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, value);
 }
@@ -59,7 +59,7 @@ Result<void> {{type.ident}}::add{{name.pascal}}({{type_ref.ident}} value)
     return {};
 }
 
-void {{type.ident}}::clear{{name.pascal}}() noexcept
+void {{type.ident}}::clear{{name.pascal}}()
 {
     packErase(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }

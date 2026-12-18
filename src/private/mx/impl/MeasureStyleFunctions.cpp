@@ -348,15 +348,16 @@ core::MeasureStyleChoice makeMeasureRepeatStop()
 std::optional<core::SlashGroup> makeMeasureStyleSlashGroup(const api::SlashNotationChoice &choice,
                                                            const api::StaffData &staff,
                                                            const DiagnosticsContext &diagnostics,
-                                                           const api::Location &location)
+                                                           const api::Location &location,
+                                                           core::PackContext &packContext)
 {
-    core::SlashGroup group;
+    core::SlashGroup group{packContext};
     bool isUsed = false;
 
     if (choice.beatDurationName != api::DurationName::unspecified)
     {
         const Converter converter;
-        core::SlashGroupGroup beat;
+        core::SlashGroupGroup beat{packContext};
         beat.setSlashType(converter.convert(choice.beatDurationName));
         for (int i = 0; i < choice.beatDots; ++i)
         {
@@ -393,7 +394,8 @@ std::optional<core::SlashGroup> makeMeasureStyleSlashGroup(const api::SlashNotat
 }
 
 core::MeasureStyleChoice makeSlashNotationStart(const api::SlashNotationChoice &choice, const api::StaffData &staff,
-                                                const DiagnosticsContext &diagnostics, const api::Location &location)
+                                                const DiagnosticsContext &diagnostics, const api::Location &location,
+                                                core::PackContext &packContext)
 {
     const Converter converter;
     std::optional<core::YesNo> useDots;
@@ -404,7 +406,7 @@ core::MeasureStyleChoice makeSlashNotationStart(const api::SlashNotationChoice &
 
     if (choice.isBeatRepeat())
     {
-        core::BeatRepeat beatRepeat;
+        core::BeatRepeat beatRepeat{packContext};
         beatRepeat.setType(core::StartStop::start());
         const auto slashes = choice.beatRepeat().slashes;
         if (slashes.has_value())
@@ -412,11 +414,11 @@ core::MeasureStyleChoice makeSlashNotationStart(const api::SlashNotationChoice &
             beatRepeat.setSlashes(measureStylePositive(*slashes, "beat repeat slashes", diagnostics, location));
         }
         beatRepeat.setUseDots(useDots);
-        beatRepeat.setSlash(makeMeasureStyleSlashGroup(choice, staff, diagnostics, location));
+        beatRepeat.setSlash(makeMeasureStyleSlashGroup(choice, staff, diagnostics, location, packContext));
         return core::MeasureStyleChoice::beatRepeat(std::move(beatRepeat));
     }
 
-    core::Slash slash;
+    core::Slash slash{packContext};
     slash.setType(core::StartStop::start());
     slash.setUseDots(useDots);
     const auto useStems = choice.slash().useStems;
@@ -424,7 +426,7 @@ core::MeasureStyleChoice makeSlashNotationStart(const api::SlashNotationChoice &
     {
         slash.setUseStems(converter.convert(useStems));
     }
-    slash.setSlash(makeMeasureStyleSlashGroup(choice, staff, diagnostics, location));
+    slash.setSlash(makeMeasureStyleSlashGroup(choice, staff, diagnostics, location, packContext));
     return core::MeasureStyleChoice::slash(std::move(slash));
 }
 
@@ -453,10 +455,11 @@ std::vector<api::SlashNotationChoice> sortedSlashNotation(const api::StaffData &
 }
 
 // A <measure-style> element holding choice. Stops are written without formatting.
-core::MeasureStyle makeMeasureStyleElement(core::MeasureStyleChoice choice, const api::FontData &fontData = {},
+core::MeasureStyle makeMeasureStyleElement(core::MeasureStyleChoice choice, core::PackContext &packContext,
+                                           const api::FontData &fontData = {},
                                            const std::optional<api::ColorData> &color = std::nullopt)
 {
-    core::MeasureStyle style;
+    core::MeasureStyle style{packContext};
     writeMeasureStyleFormatting(fontData, color, style);
     style.setChoice(std::move(choice));
     return style;
@@ -476,7 +479,8 @@ struct MeasureStyleChange
 std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffData *previous,
                                                              const api::StaffData &staff,
                                                              const DiagnosticsContext &diagnostics,
-                                                             const api::Location &location)
+                                                             const api::Location &location,
+                                                             core::PackContext &packContext)
 {
     std::vector<MeasureStyleChange> changes;
 
@@ -485,13 +489,13 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
     const bool isRepeatContinued = previousRepeat.has_value() && staff.measureRepeat == previousRepeat;
     if (previousRepeat.has_value() && !isRepeatContinued)
     {
-        changes.push_back({0, makeMeasureStyleElement(makeMeasureRepeatStop())});
+        changes.push_back({0, makeMeasureStyleElement(makeMeasureRepeatStop(), packContext)});
     }
     if (staff.measureRepeat.has_value() && !isRepeatContinued)
     {
         const auto &repeat = *staff.measureRepeat;
         changes.push_back({0, makeMeasureStyleElement(makeMeasureRepeatStart(repeat, diagnostics, location),
-                                                      repeat.fontData, repeat.color)});
+                                                      packContext, repeat.fontData, repeat.color)});
     }
 
     std::optional<api::SlashNotationChoice> previousOpen;
@@ -511,7 +515,7 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
 
     if (previousOpen.has_value() && !isSlashContinued)
     {
-        changes.push_back({0, makeMeasureStyleElement(makeSlashNotationStop(*previousOpen))});
+        changes.push_back({0, makeMeasureStyleElement(makeSlashNotationStop(*previousOpen), packContext)});
     }
 
     for (size_t i = 0; i < entries.size(); ++i)
@@ -520,9 +524,9 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
         const int start = std::max(entry.tickTimePosition, 0);
         if (i > 0 || !isSlashContinued)
         {
-            changes.push_back(
-                {start, makeMeasureStyleElement(makeSlashNotationStart(entry, staff, diagnostics, location),
-                                                entry.fontData, entry.color)});
+            changes.push_back({start, makeMeasureStyleElement(
+                                          makeSlashNotationStart(entry, staff, diagnostics, location, packContext),
+                                          packContext, entry.fontData, entry.color)});
         }
 
         std::optional<int> stop = entry.stopTickTimePosition;
@@ -541,7 +545,8 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
                 diagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, std::move(stopLocation),
                                    "a slash notation stop at or before its start is written at the start");
             }
-            changes.push_back({std::max(*stop, start), makeMeasureStyleElement(makeSlashNotationStop(entry))});
+            changes.push_back(
+                {std::max(*stop, start), makeMeasureStyleElement(makeSlashNotationStop(entry), packContext)});
         }
     }
 
@@ -553,7 +558,7 @@ std::vector<MeasureStyleChange> makeStaffMeasureStyleChanges(const api::StaffDat
 
 std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *previous, const api::MeasureData &measure,
                                                       int partStaffCount, const DiagnosticsContext &diagnostics,
-                                                      const api::Location &location)
+                                                      const api::Location &location, core::PackContext &packContext)
 {
     std::vector<std::vector<MeasureStyleChange>> staffChanges;
     for (size_t staffIndex = 0; staffIndex < measure.staves.size(); ++staffIndex)
@@ -566,8 +571,8 @@ std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *pr
 
         auto staffLocation = location;
         staffLocation.staffIndex = static_cast<int>(staffIndex);
-        staffChanges.push_back(
-            makeStaffMeasureStyleChanges(previousStaff, measure.staves[staffIndex], diagnostics, staffLocation));
+        staffChanges.push_back(makeStaffMeasureStyleChanges(previousStaff, measure.staves[staffIndex], diagnostics,
+                                                            staffLocation, packContext));
     }
 
     std::vector<MeasureStyleWrite> writes;

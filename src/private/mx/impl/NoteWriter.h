@@ -39,6 +39,7 @@ class NoteWriter
     const api::NoteData &myNoteData;
     const impl::MeasureCursor &myCursor;
     const impl::ScoreWriter &myScoreWriter;
+    core::PackContext &myPackContext;
     const Converter myConverter;
     const bool myIsPreviousNoteAChordMember;
     const std::vector<mx::api::NoteData> &mySiblingNotes;

@@ -384,7 +384,7 @@ TEST(InheritedAttributesAreComparedToo, Shapes)
     second.setLong(YesNo::yes());
     CHECK(first != second);
 
-    // As a part of another element, each of the two handles is trimmed and kept.
+    // As a part of another element, each of the two handles is packed and kept.
     OrnamentsGroupChoice choice = OrnamentsGroupChoice::mordent(second);
     CHECK(choice.asMordent() == second);
 }

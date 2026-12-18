@@ -24,7 +24,7 @@
 //   - A PackListBox or a PackRequiredListBox, for an alternative that is a list.
 //
 // The boxes are elements with a single member, so they also are a handle of 8
-// bytes. Copying, growing and freeing their memory is done by Pack.cpp.
+// bytes. Copying and freeing their memory is done by Pack.cpp.
 //
 // The type of the object depends on the index. Each class has a table with one
 // entry for each alternative, the PackChoiceLayout, and everything that depends on
@@ -57,7 +57,7 @@ inline constexpr std::size_t kPackSlotBytes = kPackHandleBytes;
 /// The bit of the one member that a box has.
 inline constexpr unsigned kPackBoxBit = 1;
 
-template <typename T> inline constexpr PackField kPackBoxFields[] = {packRequiredValue<T>()};
+template <typename T> inline constexpr auto kPackBoxFields = packFields({packRequiredValue<T>()});
 template <typename T> inline constexpr PackLayout kPackBoxLayout = packLayout(kPackBoxFields<T>);
 
 /// Holds one T that is too large for the slot. It is stored like a required
@@ -65,12 +65,14 @@ template <typename T> inline constexpr PackLayout kPackBoxLayout = packLayout(kP
 template <typename T> class PackBox final : public Packed<kPackBoxLayout<T>>
 {
   public:
+    using Packed<kPackBoxLayout<T>>::Packed;
+
     PackBox() noexcept = default;
 
     explicit PackBox(T &&value)
     {
         packSetRequired<T>(this->handle(), kPackBoxLayout<T>, kPackBoxBit, std::move(value));
-        this->packTrimForParent();
+        this->packSettle(nullptr);
     }
 
     const T &value() const noexcept MX_LIFETIMEBOUND
@@ -79,19 +81,21 @@ template <typename T> class PackBox final : public Packed<kPackBoxLayout<T>>
     }
 };
 
-template <typename T> inline constexpr PackField kPackListBoxFields[] = {packList<T>()};
+template <typename T> inline constexpr auto kPackListBoxFields = packFields({packList<T>()});
 template <typename T> inline constexpr PackLayout kPackListBoxLayout = packLayout(kPackListBoxFields<T>);
 
 /// Holds a list of T. An empty list does not allocate.
 template <typename T> class PackListBox final : public Packed<kPackListBoxLayout<T>>
 {
   public:
+    using Packed<kPackListBoxLayout<T>>::Packed;
+
     PackListBox() noexcept = default;
 
     explicit PackListBox(std::vector<T> &&items)
     {
         packSetList<T>(this->handle(), kPackListBoxLayout<T>, kPackBoxBit, std::move(items));
-        this->packTrimForParent();
+        this->packSettle(nullptr);
     }
 
     std::span<const T> items() const noexcept MX_LIFETIMEBOUND
@@ -100,7 +104,7 @@ template <typename T> class PackListBox final : public Packed<kPackListBoxLayout
     }
 };
 
-template <typename T> inline constexpr PackField kPackRequiredListBoxFields[] = {packRequiredList<T>()};
+template <typename T> inline constexpr auto kPackRequiredListBoxFields = packFields({packRequiredList<T>()});
 template <typename T>
 inline constexpr PackLayout kPackRequiredListBoxLayout = packLayout(kPackRequiredListBoxFields<T>);
 
@@ -109,12 +113,14 @@ inline constexpr PackLayout kPackRequiredListBoxLayout = packLayout(kPackRequire
 template <typename T> class PackRequiredListBox final : public Packed<kPackRequiredListBoxLayout<T>>
 {
   public:
+    using Packed<kPackRequiredListBoxLayout<T>>::Packed;
+
     PackRequiredListBox() noexcept = default;
 
     explicit PackRequiredListBox(OneOrMore<T> &&items)
     {
         packSetRequiredList<T>(this->handle(), kPackRequiredListBoxLayout<T>, kPackBoxBit, std::move(items));
-        this->packTrimForParent();
+        this->packSettle(nullptr);
     }
 
     std::span<const T> items() const noexcept MX_LIFETIMEBOUND
@@ -216,9 +222,9 @@ consteval PackChoiceLayout packChoiceLayout(const PackAlternative (&alternatives
 /// A choice that was moved from still has the same alternative, with an
 /// unspecified value. It can be assigned to and destroyed.
 ///
-/// The alternative can only be replaced as a whole. An element or a list is
-/// trimmed on its way into the slot (see packTrim) and cannot grow after that, so
-/// a choice does not have to be trimmed when it gets a parent itself.
+/// The alternative can only be replaced as a whole. An element that is still
+/// open stays open in the slot, and is packed when the choice becomes a member.
+/// See packSettle.
 template <const PackChoiceLayout &Layout> class PackedChoice
 {
   public:
@@ -265,6 +271,16 @@ template <const PackChoiceLayout &Layout> class PackedChoice
         return a.m_index == b.m_index && a.alternative().ops->equal(a.m_slot, b.m_slot);
     }
 
+    /// Called when this choice is about to become a member of an element. See
+    /// packSettle in Pack.h.
+    void packSettle(PackArena *arena)
+    {
+        if (alternative().ops->settle != nullptr)
+        {
+            alternative().ops->settle(m_slot, arena);
+        }
+    }
+
   protected:
     /// Makes a choice with the alternative `index`. T is the type that this
     /// alternative was declared with in the layout. Debug builds check that, here
@@ -274,7 +290,6 @@ template <const PackChoiceLayout &Layout> class PackedChoice
     PackedChoice(unsigned index, T &&value) : m_index{static_cast<std::uint8_t>(index)}
     {
         assert(isAlternative<T>(index));
-        packTrimMember(value);
         ::new (static_cast<void *>(m_slot)) typename PackSlotType<T>::type(std::move(value));
     }
 

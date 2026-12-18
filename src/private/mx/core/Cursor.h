@@ -172,6 +172,13 @@ class Cursor
         return m_scratch;
     }
 
+    /// The context of the elements that are parsed. Their blocks are in its
+    /// arena. The document takes it over when the root is parsed.
+    PackContext &pack() noexcept
+    {
+        return m_pack;
+    }
+
     /// Only with the root current: goes to the end of the document, past
     /// everything that is left. The parser calls this before it rejects the root,
     /// so that a file that is not XML at all is reported as that, and not as a
@@ -248,7 +255,8 @@ class Cursor
     [[noreturn]] void throwReaderError() const;
 
     const ParseContext m_context;
-    PackScratch m_scratch;
+    PackContext m_pack;
+    PackScratch m_scratch{m_pack};
     xml::Reader m_reader;
     Place m_place = Place::notOpened;
 

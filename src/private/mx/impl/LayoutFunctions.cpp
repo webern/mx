@@ -62,7 +62,7 @@ core::Tenths toTenths(double value, const DiagnosticsContext &diagnostics, const
 
 static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsData &inPageMargins,
                                                         const DiagnosticsContext &diagnostics,
-                                                        const api::Location &location)
+                                                        const api::Location &location, core::PackContext &packContext)
 {
     std::vector<core::PageMargins> out;
     if (!inPageMargins.isUsed())
@@ -74,10 +74,10 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
 
     if (inPageMargins.odd)
     {
-        core::PageMargins m;
+        core::PageMargins m{packContext};
         m.setType(areEvenOddSame ? core::MarginType::both() : core::MarginType::odd());
-        core::AllMarginsGroup allMargins;
-        core::LeftRightMarginsGroup lrm;
+        core::AllMarginsGroup allMargins{packContext};
+        core::LeftRightMarginsGroup lrm{packContext};
         lrm.setLeftMargin(toTenths(inPageMargins.odd->left, diagnostics, location, "left-margin"));
         lrm.setRightMargin(toTenths(inPageMargins.odd->right, diagnostics, location, "right-margin"));
         allMargins.setLeftRightMargins(std::move(lrm));
@@ -89,10 +89,10 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
 
     if (inPageMargins.even && !areEvenOddSame)
     {
-        core::PageMargins m;
+        core::PageMargins m{packContext};
         m.setType(core::MarginType::even());
-        core::AllMarginsGroup allMargins;
-        core::LeftRightMarginsGroup lrm;
+        core::AllMarginsGroup allMargins{packContext};
+        core::LeftRightMarginsGroup lrm{packContext};
         lrm.setLeftMargin(toTenths(inPageMargins.even->left, diagnostics, location, "left-margin"));
         lrm.setRightMargin(toTenths(inPageMargins.even->right, diagnostics, location, "right-margin"));
         allMargins.setLeftRightMargins(std::move(lrm));
@@ -106,19 +106,19 @@ static std::vector<core::PageMargins> createPageMargins(const api::PageMarginsDa
 }
 
 core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout, const DiagnosticsContext &diagnostics,
-                                  const api::Location &location)
+                                  const api::Location &location, core::PackContext &packContext)
 {
-    core::PageLayout outPageLayout;
+    core::PageLayout outPageLayout{packContext};
 
     if (inPageLayout.size)
     {
-        core::PageLayoutGroup group;
+        core::PageLayoutGroup group{packContext};
         group.setPageHeight(toTenths(inPageLayout.size->height, diagnostics, location, "page-height"));
         group.setPageWidth(toTenths(inPageLayout.size->width, diagnostics, location, "page-width"));
         outPageLayout.setGroup(std::move(group));
     }
 
-    auto marginsVec = createPageMargins(inPageLayout.margins, diagnostics, location);
+    auto marginsVec = createPageMargins(inPageLayout.margins, diagnostics, location, packContext);
     for (auto &m : marginsVec)
     {
         (void)outPageLayout.addPageMargins(std::move(m));
@@ -128,35 +128,36 @@ core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout, const
 }
 
 void addDefaultsData(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                     const DiagnosticsContext &diagnostics)
+                     const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
-    addScaling(inDefaults, outScoreHeaderGroup, diagnostics);
-    addPageLayout(inDefaults.pageLayout, outScoreHeaderGroup, diagnostics);
-    addSystemMargins(inDefaults, outScoreHeaderGroup, diagnostics);
-    addStaffLayout(inDefaults, outScoreHeaderGroup, diagnostics);
-    addAppearance(inDefaults, outScoreHeaderGroup, diagnostics);
-    addDefaultsFonts(inDefaults, outScoreHeaderGroup);
+    addScaling(inDefaults, outScoreHeaderGroup, diagnostics, packContext);
+    addPageLayout(inDefaults.pageLayout, outScoreHeaderGroup, diagnostics, packContext);
+    addSystemMargins(inDefaults, outScoreHeaderGroup, diagnostics, packContext);
+    addStaffLayout(inDefaults, outScoreHeaderGroup, diagnostics, packContext);
+    addAppearance(inDefaults, outScoreHeaderGroup, diagnostics, packContext);
+    addDefaultsFonts(inDefaults, outScoreHeaderGroup, packContext);
 }
 
-void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup)
+void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                      core::PackContext &packContext)
 {
     if (!inDefaults.musicFont.has_value() && !inDefaults.wordFont.has_value() && inDefaults.lyricFonts.empty())
     {
         return;
     }
 
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
 
     if (inDefaults.musicFont.has_value())
     {
-        core::EmptyFont musicFont{};
+        core::EmptyFont musicFont{packContext};
         setAttributesFromFontData(*inDefaults.musicFont, musicFont);
         defaults.setMusicFont(std::move(musicFont));
     }
 
     if (inDefaults.wordFont.has_value())
     {
-        core::EmptyFont wordFont{};
+        core::EmptyFont wordFont{packContext};
         setAttributesFromFontData(*inDefaults.wordFont, wordFont);
         defaults.setWordFont(std::move(wordFont));
     }
@@ -166,7 +167,7 @@ void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
         std::vector<core::LyricFont> lyricFonts;
         for (const auto &lf : inDefaults.lyricFonts)
         {
-            core::LyricFont coreLyricFont{};
+            core::LyricFont coreLyricFont{packContext};
             if (!lf.number.empty())
             {
                 coreLyricFont.setNumber(core::NameToken{lf.number});
@@ -185,7 +186,7 @@ void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
 }
 
 void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                const DiagnosticsContext &diagnostics)
+                const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     if (inDefaults.scalingMillimeters <= 0 && inDefaults.scalingTenths <= 0)
     {
@@ -199,8 +200,8 @@ void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &out
                                                               : "scaling tenths are unspecified; using 0");
     }
 
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
-    core::Scaling scaling{};
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
+    core::Scaling scaling{packContext};
 
     core::Millimeters mm;
     mm.setValue(core::Decimal{inDefaults.scalingMillimeters > 0 ? inDefaults.scalingMillimeters : 0.0});
@@ -215,27 +216,27 @@ void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &out
 }
 
 void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                   const DiagnosticsContext &diagnostics)
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     if (!inPageLayout.isUsed())
     {
         return;
     }
 
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
     auto layout = defaults.layout();
-    layout.setPageLayout(createPageLayout(inPageLayout, diagnostics, api::Location{}));
+    layout.setPageLayout(createPageLayout(inPageLayout, diagnostics, api::Location{}, packContext));
     defaults.setLayout(std::move(layout));
     outScoreHeaderGroup.setDefaults(std::move(defaults));
 }
 
 void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                      const DiagnosticsContext &diagnostics)
+                      const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     bool needsDefaults = false;
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
     auto layout = defaults.layout();
-    auto systemLayout = layout.systemLayout().value_or(core::SystemLayout{});
+    auto systemLayout = layout.systemLayout().value_or(core::SystemLayout{packContext});
 
     if (inDefaults.systemLayout.systemDistance)
     {
@@ -254,8 +255,8 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
     if (inDefaults.systemLayout.margins)
     {
         const auto &margins = inDefaults.systemLayout.margins.value();
-        core::SystemMargins sm;
-        core::LeftRightMarginsGroup lrm;
+        core::SystemMargins sm{packContext};
+        core::LeftRightMarginsGroup lrm{packContext};
         lrm.setLeftMargin(toTenths(margins.left, diagnostics, api::Location{}, "left-margin"));
         lrm.setRightMargin(toTenths(margins.right, diagnostics, api::Location{}, "right-margin"));
         sm.setLeftRightMargins(std::move(lrm));
@@ -272,14 +273,14 @@ void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGrou
 }
 
 void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                    const DiagnosticsContext &diagnostics)
+                    const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     if (inDefaults.staffDistances.empty())
     {
         return;
     }
 
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
     auto layout = defaults.layout();
 
     for (const auto &[staffIndex, staffDistance] : inDefaults.staffDistances)
@@ -294,7 +295,7 @@ void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup 
             continue;
         }
 
-        core::StaffLayout staffLayout;
+        core::StaffLayout staffLayout{packContext};
         staffLayout.setNumber(core::StaffNumber{staffIndex + 1});
         staffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, api::Location{}, "staff-distance"));
         layout.addStaffLayout(std::move(staffLayout));
@@ -305,28 +306,28 @@ void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup 
 }
 
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                   const DiagnosticsContext &diagnostics)
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     if (inDefaults.appearance.empty())
     {
         return;
     }
 
-    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{});
-    auto appearance = defaults.appearance().value_or(core::Appearance{});
+    auto defaults = outScoreHeaderGroup.defaults().value_or(core::Defaults{packContext});
+    auto appearance = defaults.appearance().value_or(core::Appearance{packContext});
 
     for (const auto &appearanceData : inDefaults.appearance)
     {
         if (appearanceData.appearanceType == api::AppearanceType::LineWidth)
         {
-            core::LineWidth lw;
+            core::LineWidth lw{packContext};
             lw.setType(core::LineWidthType{appearanceData.appearanceSubType});
             lw.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "line-width"));
             appearance.addLineWidth(std::move(lw));
         }
         else if (appearanceData.appearanceType == api::AppearanceType::NoteSize)
         {
-            core::NoteSize ns;
+            core::NoteSize ns{packContext};
             ns.setType(core::NoteSizeType::parse(appearanceData.appearanceSubType));
             const core::NonNegativeDecimal noteSize{core::Decimal{appearanceData.value}};
             reportAdjusted(diagnostics, api::Location{}, "note-size", appearanceData.value, noteSize.value().value());
@@ -335,14 +336,14 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
         }
         else if (appearanceData.appearanceType == api::AppearanceType::Distance)
         {
-            core::Distance di;
+            core::Distance di{packContext};
             di.setType(core::DistanceType{appearanceData.appearanceSubType});
             di.setValue(toTenths(appearanceData.value, diagnostics, api::Location{}, "distance"));
             appearance.addDistance(std::move(di));
         }
         else if (appearanceData.appearanceType == api::AppearanceType::OtherAppearance)
         {
-            core::OtherAppearance oa;
+            core::OtherAppearance oa{packContext};
             oa.setType(appearanceData.appearanceSubType);
             oa.setValue(core::formatDouble(appearanceData.value));
             appearance.addOtherAppearance(std::move(oa));

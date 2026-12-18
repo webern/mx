@@ -6,7 +6,7 @@
 {{#is_optional}}
 {{#presence}}
     bool {{ident}}() const noexcept;
-    void set{{name.pascal}}(bool value) noexcept;
+    void set{{name.pascal}}(bool value);
 {{/presence}}
 {{^presence}}
     OptRef<{{type_ref.ident}}> {{ident}}() const noexcept MX_LIFETIMEBOUND;
@@ -19,7 +19,7 @@
     /// Bounded by the schema: at most {{max}} occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> add{{name.pascal}}({{type_ref.ident}} value);
-    void clear{{name.pascal}}() noexcept;
+    void clear{{name.pascal}}();
 {{/max}}
 {{^max}}
     void add{{name.pascal}}({{type_ref.ident}} value);

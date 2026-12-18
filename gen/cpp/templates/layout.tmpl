@@ -13,12 +13,12 @@ struct {{ident}}Bit
     };
 };
 
-constexpr PackField k{{ident}}Fields[] = {
+constexpr auto k{{ident}}Fields = packFields({
 {{>attributes_table}}
 {{#value}}
     packRequiredValue<{{type_ref.ident}}>(),
 {{/value}}
 {{>fields_table}}
-};
-constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields, packHint({{ident_q}}));
+});
+constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields);
 

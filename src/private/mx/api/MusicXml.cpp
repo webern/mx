@@ -375,10 +375,12 @@ Result<MusicXml> fromScore(ScoreData score, Diagnostics &diagnostics)
 
         if (isTimewise)
         {
-            return MusicXml{core::Document{impl::partwiseTimewise(scorePartwise, context)}, writeMxVersion};
+            core::PackContext timewiseContext;
+            core::ScoreTimewise scoreTimewise = impl::partwiseTimewise(scorePartwise, context, timewiseContext);
+            return MusicXml{core::Document{std::move(scoreTimewise), std::move(timewiseContext)}, writeMxVersion};
         }
 
-        return MusicXml{core::Document{std::move(scorePartwise)}, writeMxVersion};
+        return MusicXml{core::Document{std::move(scorePartwise), writer.takePackContext()}, writeMxVersion};
     }
     catch (const impl::WriteRefusal &refusal)
     {
@@ -417,7 +419,9 @@ Result<ScoreData> getScore(const MusicXml &document, Diagnostics &diagnostics)
         if (coreDocument.isScoreTimewise())
         {
             const impl::DiagnosticsContext context{diagnostics};
-            const core::ScorePartwise scorePartwise = impl::timewisePartwise(coreDocument.asScoreTimewise(), context);
+            core::PackContext packContext;
+            const core::ScorePartwise scorePartwise =
+                impl::timewisePartwise(coreDocument.asScoreTimewise(), context, packContext);
             impl::ScoreReader reader{scorePartwise, context};
             auto score = reader.getScoreData();
             score.musicXmlType = "timewise";

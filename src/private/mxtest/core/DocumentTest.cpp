@@ -9,11 +9,14 @@
 
 #include "cpul/cpulTestHarness.h"
 
+#include "mx/core/CompactString.h"
 #include "mx/core/Cursor.h"
 #include "mx/core/Diagnostic.h"
 #include "mx/core/Error.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Pack.h"
 #include "mx/core/ParseContext.h"
+#include "mx/core/Token.h"
 #include "mx/core/generated/DefaultsProbe.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/Version.h"
@@ -23,8 +26,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <ios>
+#include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace mx::core;
@@ -291,6 +296,113 @@ TEST(RoundTripMinimalScore, Document)
     auto reparsed = parseString(documentTestSerialize(parsed.value()), ParseContext{});
     CHECK(reparsed.ok());
     CHECK(parsed.value() == reparsed.value());
+}
+
+constexpr const char *kDocumentTestScoreWithNotes =
+    "<score-partwise version=\"4.0\">"
+    "<part-list><score-part id=\"P1\"><part-name>Music</part-name></score-part>"
+    "<score-part id=\"P2\"><part-name>Bass</part-name></score-part></part-list>"
+    "<part id=\"P1\"><measure number=\"1\">"
+    "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>"
+    "<note><rest/><duration>1</duration></note>"
+    "</measure></part>"
+    "<part id=\"P2\"><measure number=\"1\">"
+    "<note><pitch><step>E</step><alter>-1</alter><octave>2</octave></pitch><duration>2</duration></note>"
+    "</measure></part>"
+    "</score-partwise>";
+
+// Builds a copy of `from` member by member, with `context`, so that its blocks are
+// in the arena of `context`.
+inline ScorePartwise documentTestRootWith(PackContext &context, const ScorePartwise &from)
+{
+    ScorePartwise root{context};
+    root.setVersion(CompactString{from.version().value()});
+    root.setScoreHeader(from.scoreHeader());
+    for (const PartwisePart &fromPart : from.part())
+    {
+        PartwisePart part{context};
+        part.setID(fromPart.id());
+        for (const PartwiseMeasure &measure : fromPart.measure())
+        {
+            part.addMeasure(measure);
+        }
+        root.addPart(std::move(part));
+    }
+    return root;
+}
+
+TEST(DocumentKeepsTheContextOfItsRoot, Document)
+{
+    auto parsed = parseString(kDocumentTestScoreWithNotes, ParseContext{});
+    CHECK(parsed.ok());
+    const std::string written = documentTestSerialize(parsed.value());
+
+    PackContext context;
+    ScorePartwise root = documentTestRootWith(context, parsed.value().asScorePartwise());
+    CHECK(context.arenaBytes() > 0);
+    Document document{std::move(root), std::move(context)};
+    CHECK(document == parsed.value());
+    CHECK_EQUAL(written, documentTestSerialize(document));
+
+    // A copy does not share the arena, so it outlives the document.
+    std::optional<Document> copy;
+    copy.emplace(document);
+    document = Document{};
+    CHECK(*copy == parsed.value());
+    CHECK_EQUAL(written, documentTestSerialize(*copy));
+
+    // Moving the document moves the arena with it.
+    Document moved = std::move(*copy);
+    copy.reset();
+    CHECK_EQUAL(written, documentTestSerialize(moved));
+    Document assigned;
+    assigned = std::move(moved);
+    CHECK_EQUAL(written, documentTestSerialize(assigned));
+}
+
+// Without the context, the document takes the blocks of the root out of the
+// arena, so the context can go first.
+TEST(DocumentWithoutTheContextOfItsRoot, Document)
+{
+    auto parsed = parseString(kDocumentTestScoreWithNotes, ParseContext{});
+    CHECK(parsed.ok());
+    const std::string written = documentTestSerialize(parsed.value());
+
+    std::optional<Document> document;
+    {
+        PackContext context;
+        document.emplace(documentTestRootWith(context, parsed.value().asScorePartwise()));
+    }
+    CHECK(*document == parsed.value());
+    CHECK_EQUAL(written, documentTestSerialize(*document));
+
+    // The same for a root that is set later.
+    {
+        PackContext context;
+        document->setRoot(documentTestRootWith(context, parsed.value().asScorePartwise()));
+    }
+    CHECK(*document == parsed.value());
+    CHECK_EQUAL(written, documentTestSerialize(*document));
+}
+
+// A parsed document keeps the arena that the parser built it in. Its copy and the
+// members that are taken from it do not need that arena.
+TEST(MembersOfAParsedDocumentOutliveIt, Document)
+{
+    std::optional<ScorePartwise> root;
+    std::optional<PartwisePart> part;
+    std::string written;
+    {
+        auto parsed = parseString(kDocumentTestScoreWithNotes, ParseContext{});
+        CHECK(parsed.ok());
+        written = documentTestSerialize(parsed.value());
+        root.emplace(parsed.value().asScorePartwise());
+        part.emplace(parsed.value().asScorePartwise().part()[1]);
+    }
+    CHECK(part->id() == Token{"P2"});
+    CHECK_EQUAL(std::size_t{1}, part->measure().size());
+    const Document document{std::move(*root)};
+    CHECK_EQUAL(written, documentTestSerialize(document));
 }
 
 TEST(SerializeReportsAFailedStream, Document)

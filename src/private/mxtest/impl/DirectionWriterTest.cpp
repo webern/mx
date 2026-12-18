@@ -57,7 +57,8 @@ TEST(ottavaStartStop, DirectionWriter)
     directionData.directionTypes.emplace_back(api::DirectionChoice{start});
 
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
     CHECK(mdcSet.front().isDirection());
     const auto &direction = mdcSet.front().asDirection();
@@ -95,7 +96,8 @@ TEST(ottava22maAnd22mb, DirectionWriter)
 
     MeasureCursor cursor{1, 100};
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
 
     REQUIRE(mdcSet.size() == 1);
@@ -169,7 +171,8 @@ TEST(segnoAndCodaRoundTrip, DirectionWriter)
 
     MeasureCursor cursor{1, 100};
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
     REQUIRE(mdcSet.size() >= 1);
     CHECK(mdcSet.front().isDirection());
@@ -222,7 +225,8 @@ TEST(rehearsalRoundTrip, DirectionWriter)
 
     MeasureCursor cursor{1, 100};
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
     REQUIRE(mdcSet.size() >= 1);
     CHECK(mdcSet.front().isDirection());
@@ -251,7 +255,8 @@ TEST(directiveRoundTrip, DirectionWriter)
 
     MeasureCursor cursor{1, 100};
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
     REQUIRE(mdcSet.size() >= 1);
     REQUIRE(mdcSet.front().isDirection());
@@ -277,7 +282,8 @@ TEST(directiveUnspecifiedWritesNoAttribute, DirectionWriter)
 
     MeasureCursor cursor{1, 100};
     SpannerResolver spannerResolver;
-    DirectionWriter writer{directionData, cursor, spannerResolver};
+    core::PackContext packContext;
+    DirectionWriter writer{directionData, cursor, spannerResolver, packContext};
     const auto mdcSet = writer.getDirectionLikeThings();
     REQUIRE(mdcSet.size() >= 1);
     REQUIRE(mdcSet.front().isDirection());

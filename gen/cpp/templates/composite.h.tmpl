@@ -49,6 +49,8 @@ extern const PackLayout k{{ident}}Layout;
 class {{ident}}{{^is_base}} final{{/is_base}} : public Packed<k{{ident}}Layout>
 {
 public:
+    using Packed::Packed;
+
 {{>attributes_api}}
 {{>fields_api}}
 };

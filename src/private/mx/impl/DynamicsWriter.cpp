@@ -88,15 +88,17 @@ core::DynamicsChoice dynamicsWriterMakeChoice(core::DynamicsChoice::Kind kind, c
     }
 }
 
-DynamicsWriter::DynamicsWriter(const api::MarkData &inMark, MeasureCursor inCursor, DiagnosticsContext diagnostics)
-    : myMarkData{inMark}, myCursor{inCursor}, myConverter{}, myDiagnostics{std::move(diagnostics)}
+DynamicsWriter::DynamicsWriter(const api::MarkData &inMark, MeasureCursor inCursor, core::PackContext &packContext,
+                               DiagnosticsContext diagnostics)
+    : myMarkData{inMark}, myCursor{inCursor}, myPackContext{packContext}, myConverter{},
+      myDiagnostics{std::move(diagnostics)}
 {
     MX_ASSERT(isMarkDynamic(inMark.markType));
 }
 
 core::Dynamics DynamicsWriter::getDynamics() const
 {
-    core::Dynamics dyn;
+    core::Dynamics dyn{myPackContext};
     if (myMarkData.choice.isDynamic())
     {
         dyn.addChoice(dynamicsWriterMakeChoice(myConverter.convert(myMarkData.choice.dynamic()), {}, {}));

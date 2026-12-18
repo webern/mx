@@ -5,6 +5,7 @@
 #pragma once
 
 #include "mx/api/ScoreData.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PartGroup.h"
 #include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/ScorePart.h"
@@ -28,8 +29,20 @@ class ScoreWriter
     ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnostics = {});
 
     // Builds the core score. The result is moved out to the caller rather than copied, so each call
-    // builds the score again from the start.
+    // builds the score again from the start, with a context of its own. The score keeps its arena
+    // alive, but to keep its blocks in that arena when it goes into a core::Document, give the
+    // document the context too (see takePackContext).
     core::ScorePartwise getScorePartwise() const;
+
+    // The context of the score that getScorePartwise built last. The writer is left with an empty
+    // context.
+    core::PackContext takePackContext();
+
+    // The context that the writers build core elements with.
+    inline core::PackContext &getPackContext() const
+    {
+        return myPackContext;
+    }
 
     inline const api::ScoreData &getScoreData() const
     {
@@ -62,6 +75,9 @@ class ScoreWriter
     SpannerResolver mySpannerResolver;
     PrintLayouts myPrintLayouts;
     mutable std::mutex myMutex;
+    // The arena of the score being built. It is mutable because the writers build with it from
+    // const functions.
+    mutable core::PackContext myPackContext;
     mutable core::ScorePartwise myOutScorePartwise;
 
   private:

@@ -22,23 +22,24 @@ core::Tenths toTenths(double value, const DiagnosticsContext &diagnostics, const
 
 // The page size and margins of a <page-layout>, for <defaults> and <print> alike.
 core::PageLayout createPageLayout(const api::PageLayoutData &inPageLayout, const DiagnosticsContext &diagnostics,
-                                  const api::Location &location);
+                                  const api::Location &location, core::PackContext &packContext);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // api::DefaultsData -> core::ScoreHeaderGroup
 void addDefaultsData(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                     const DiagnosticsContext &diagnostics);
+                     const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 void addScaling(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                const DiagnosticsContext &diagnostics);
+                const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 void addPageLayout(const api::PageLayoutData &inPageLayout, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                   const DiagnosticsContext &diagnostics);
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 void addSystemMargins(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                      const DiagnosticsContext &diagnostics);
+                      const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 void addStaffLayout(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                    const DiagnosticsContext &diagnostics);
+                    const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
-                   const DiagnosticsContext &diagnostics);
-void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup);
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext);
+void addDefaultsFonts(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &outScoreHeaderGroup,
+                      core::PackContext &packContext);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // core::ScoreHeaderGroup -> api::DefaultsData

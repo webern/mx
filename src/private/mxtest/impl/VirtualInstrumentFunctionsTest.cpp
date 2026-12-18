@@ -21,7 +21,8 @@ TEST(ensembleWritesEmpty, VirtualInstrumentFunctions)
 {
     api::InstrumentChangeData data{};
     data.soloOrEnsemble = api::SoloOrEnsemble::ensemble;
-    const auto group = writeVirtualInstrumentData(data);
+    core::PackContext packContext;
+    const auto group = writeVirtualInstrumentData(data, packContext);
     CHECK(group.choice().has_value());
     CHECK(group.choice()->isEnsemble());
     CHECK(group.choice()->asEnsemble().isEmpty());

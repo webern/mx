@@ -73,9 +73,10 @@ api::InstrumentChangeData readVirtualInstrumentData(const core::VirtualInstrumen
     return out;
 }
 
-core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::InstrumentChangeData &inData)
+core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::InstrumentChangeData &inData,
+                                                            core::PackContext &packContext)
 {
-    core::VirtualInstrumentDataGroup outGroup{};
+    core::VirtualInstrumentDataGroup outGroup{packContext};
 
     if (inData.soloOrEnsemble == api::SoloOrEnsemble::ensemble)
     {
@@ -90,7 +91,7 @@ core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::Instrumen
 
     if (inData.virtualName.size() > 0 || inData.virtualLibrary.size() > 0 || inData.writeEmptyVirtualInstrument)
     {
-        core::VirtualInstrument virtualInstrument{};
+        core::VirtualInstrument virtualInstrument{packContext};
 
         if (inData.virtualName.size() > 0)
         {

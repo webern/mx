@@ -135,7 +135,7 @@ core::Token PartWriter::additionalInstrumentId(size_t index) const
 PartWriter::PartWriter(const api::PartData &inPartData, int inPartIndex, int inTicksPerQuarter,
                        const ScoreWriter &inScoreWriter)
     : myPartData{inPartData}, myPartIndex{inPartIndex}, myTicksPerQuarter{inTicksPerQuarter}, myMutex{},
-      myScoreWriter{inScoreWriter}
+      myScoreWriter{inScoreWriter}, myPackContext{inScoreWriter.getPackContext()}
 {
 }
 
@@ -159,20 +159,20 @@ core::Token PartWriter::writtenToken(const char *name, const std::string &text) 
 
 core::ScorePart PartWriter::getScorePart() const
 {
-    core::ScorePart scorePart{};
+    core::ScorePart scorePart{myPackContext};
     scorePart.setID(writtenToken("part id", myPartData.uniqueId));
 
     // <part-name> is required, so always write it. print-object is round-
     // tripped from the model (not force-hidden); deprecated formatting is never
     // written here -- it goes to <part-name-display> below. See api/PartData.h.
-    core::PartName partName{};
+    core::PartName partName{myPackContext};
     partName.setValue(myPartData.name);
     applyPrintObject(myPartData.namePrintObject, partName);
     scorePart.setPartName(std::move(partName));
 
     if (myPartData.abbreviation.size() > 0)
     {
-        core::PartName abbrev{};
+        core::PartName abbrev{myPackContext};
         abbrev.setValue(myPartData.abbreviation);
         applyPrintObject(myPartData.abbreviationPrintObject, abbrev);
         scorePart.setPartAbbreviation(std::move(abbrev));
@@ -181,13 +181,13 @@ core::ScorePart PartWriter::getScorePart() const
     if (myPartData.displayName.has_value())
     {
         scorePart.setPartNameDisplay(
-            makeNameDisplay(*myPartData.displayName, diagnostics(), partLocation(myPartIndex)));
+            makeNameDisplay(*myPartData.displayName, diagnostics(), partLocation(myPartIndex), myPackContext));
     }
 
     if (myPartData.displayAbbreviation.has_value())
     {
         scorePart.setPartAbbreviationDisplay(
-            makeNameDisplay(*myPartData.displayAbbreviation, diagnostics(), partLocation(myPartIndex)));
+            makeNameDisplay(*myPartData.displayAbbreviation, diagnostics(), partLocation(myPartIndex), myPackContext));
     }
 
     for (const auto &group : myPartData.groups)
@@ -242,7 +242,7 @@ core::ScorePart PartWriter::getScorePart() const
 core::ScoreInstrument PartWriter::makeScoreInstrument(const api::InstrumentData &instrument, const core::Token &id,
                                                       bool &outHasContent) const
 {
-    core::ScoreInstrument scoreInstrument{};
+    core::ScoreInstrument scoreInstrument{myPackContext};
     scoreInstrument.setID(id);
 
     if (instrument.name.size() > 0)
@@ -263,7 +263,7 @@ core::ScoreInstrument PartWriter::makeScoreInstrument(const api::InstrumentData 
     sound.virtualLibrary = instrument.midiData.virtualLibrary;
     sound.virtualName = instrument.midiData.virtualName;
     sound.writeEmptyVirtualInstrument = instrument.midiData.writeEmptyVirtualInstrument;
-    scoreInstrument.setVirtualInstrumentData(writeVirtualInstrumentData(sound));
+    scoreInstrument.setVirtualInstrumentData(writeVirtualInstrumentData(sound, myPackContext));
 
     if (scoreInstrument.virtualInstrumentData() != core::VirtualInstrumentDataGroup{})
     {
@@ -277,9 +277,9 @@ bool PartWriter::addMidiGroup(const api::MidiData &midiData, const core::Token &
                               core::ScorePart &outScorePart) const
 {
     bool addMidiElement = false;
-    core::ScorePartMIDIGroup midiGroup{};
-    core::MIDIDevice midiDevice{};
-    core::MIDIInstrument midiInstrument{};
+    core::ScorePartMIDIGroup midiGroup{myPackContext};
+    core::MIDIDevice midiDevice{myPackContext};
+    core::MIDIInstrument midiInstrument{myPackContext};
     midiInstrument.setID(id);
 
     if (midiData.device.size() > 0 || midiData.devicePort.has_value())
@@ -384,7 +384,7 @@ bool PartWriter::addMidiGroup(const api::MidiData &midiData, const core::Token &
 
 core::PartwisePart PartWriter::getPartwisePart() const
 {
-    core::PartwisePart partwisePart{};
+    core::PartwisePart partwisePart{myPackContext};
     // getScorePart reports a scrubbed part id
     partwisePart.setID(core::Token{myPartData.uniqueId});
     writeMeasures(partwisePart);

@@ -73,13 +73,15 @@ static_assert(sizeof(PackRun) == kPackMaxAlign);
 class PackScratch final
 {
   public:
-    PackScratch();
+    /// The blocks that are built from this scratch go into the arena of `context`.
+    explicit PackScratch(PackContext &context);
     ~PackScratch();
     PackScratch(const PackScratch &) = delete;
     PackScratch &operator=(const PackScratch &) = delete;
 
   private:
     friend class PackStage;
+    friend void packBuild(PackHandle &to, const PackLayout &layout, PackStage &stage);
 
     // The header of a chunk. The runs follow after it.
     struct Chunk
@@ -103,6 +105,9 @@ class PackScratch final
     static std::size_t roomAt(const Place &place) noexcept;
     void goToNextChunk(std::size_t room);
 
+    // Kept alive as long as the scratch exists.
+    PackArena *const m_arena;
+
     Chunk *const m_first;
 
     // Where the free memory starts.
@@ -117,8 +122,8 @@ class PackScratch final
 /// That is always so when a parser makes its stage in a local variable and calls
 /// the parsers of its children.
 ///
-/// A value that is added is expected to be finished. It is not trimmed, as a setter
-/// would do, because what a parser returns has the right size already.
+/// A value that is added has to be finished, as every member is. What a parser
+/// returns is.
 class PackStage final
 {
   public:

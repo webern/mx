@@ -220,13 +220,14 @@ bool notationsWriterWriteTupletPortion(api::Bool inFidelity, const NotationsWrit
 core::TupletPortion notationsWriterMakeTupletPortion(const NotationsWriterTupletPortion &inPortion,
                                                      const Converter &inConverter,
                                                      const DiagnosticsContext &diagnostics,
-                                                     const api::Location &location, const std::string &name)
+                                                     const api::Location &location, const std::string &name,
+                                                     core::PackContext &packContext)
 {
-    core::TupletPortion outPortion;
+    core::TupletPortion outPortion{packContext};
 
     if (inPortion.number != api::VALUE_UNSPECIFIED)
     {
-        core::TupletNumber tupletNumber;
+        core::TupletNumber tupletNumber{packContext};
         tupletNumber.setValue(core::NonNegativeInteger{inPortion.number});
         reportAdjusted(diagnostics, location, name, inPortion.number, tupletNumber.value().value());
         outPortion.setTupletNumber(std::move(tupletNumber));
@@ -234,14 +235,14 @@ core::TupletPortion notationsWriterMakeTupletPortion(const NotationsWriterTuplet
 
     if (inPortion.durationName != api::DurationName::unspecified)
     {
-        core::TupletType tupletType;
+        core::TupletType tupletType{packContext};
         tupletType.setValue(inConverter.convert(inPortion.durationName));
         outPortion.setTupletType(std::move(tupletType));
     }
 
     for (int dot = 0; dot < inPortion.dots; ++dot)
     {
-        outPortion.addTupletDot(core::TupletDot{});
+        outPortion.addTupletDot(core::TupletDot{packContext});
     }
 
     return outPortion;
@@ -268,7 +269,8 @@ std::optional<core::ShowTuplet> notationsWriterShowTuplet(api::Bool inShowActual
 
 NotationsWriter::NotationsWriter(const api::NoteData &inNoteData, const MeasureCursor &inCursor,
                                  const ScoreWriter &inScoreWriter)
-    : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter}, myConverter{}
+    : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter},
+      myPackContext{inScoreWriter.getPackContext()}, myConverter{}
 {
 }
 
@@ -298,10 +300,10 @@ std::optional<core::ArrowStyle> notationsWriterArrowStyle(api::ArrowStyle inStyl
 
 core::Notations NotationsWriter::getNotations() const
 {
-    core::Notations outNotations;
-    core::Articulations articulations;
-    core::Ornaments ornaments;
-    core::Technical technicals;
+    core::Notations outNotations{myPackContext};
+    core::Articulations articulations{myPackContext};
+    core::Ornaments ornaments{myPackContext};
+    core::Technical technicals{myPackContext};
 
     const auto &spannerResolver = myScoreWriter.getSpannerResolver();
 
@@ -336,7 +338,7 @@ core::Notations NotationsWriter::getNotations() const
 
     for (const auto &tupletStart : myNoteData.noteAttachmentData.tupletStarts)
     {
-        core::Tuplet tuplet;
+        core::Tuplet tuplet{myPackContext};
         tuplet.setType(core::StartStop::start());
         setAttributesFromPositionData(tupletStart.positionData, tuplet);
         setId(tupletStart.id, tuplet, myScoreWriter.getDiagnostics(), cursorLocation(myCursor));
@@ -346,7 +348,8 @@ core::Notations NotationsWriter::getNotations() const
         if (notationsWriterWriteTupletPortion(tupletStart.writeActual, actual, impliedActual, noteHasTimeModification))
         {
             tuplet.setTupletActual(notationsWriterMakeTupletPortion(actual, myConverter, myScoreWriter.getDiagnostics(),
-                                                                    cursorLocation(myCursor), "tuplet-actual number"));
+                                                                    cursorLocation(myCursor), "tuplet-actual number",
+                                                                    myPackContext));
         }
 
         const NotationsWriterTupletPortion normal{tupletStart.normalNumber, tupletStart.normalDurationName,
@@ -354,7 +357,8 @@ core::Notations NotationsWriter::getNotations() const
         if (notationsWriterWriteTupletPortion(tupletStart.writeNormal, normal, impliedNormal, noteHasTimeModification))
         {
             tuplet.setTupletNormal(notationsWriterMakeTupletPortion(normal, myConverter, myScoreWriter.getDiagnostics(),
-                                                                    cursorLocation(myCursor), "tuplet-normal number"));
+                                                                    cursorLocation(myCursor), "tuplet-normal number",
+                                                                    myPackContext));
         }
 
         const auto resolvedNumber = spannerResolver.emittedNumber(tupletStart.number, &tupletStart);
@@ -443,12 +447,12 @@ core::Notations NotationsWriter::getNotations() const
         }
         else if (isMarkDynamic(mark.markType))
         {
-            DynamicsWriter dynamicsWriter{mark, myCursor, myScoreWriter.getDiagnostics()};
+            DynamicsWriter dynamicsWriter{mark, myCursor, myPackContext, myScoreWriter.getDiagnostics()};
             outNotations.addChoice(core::NotationsChoice::dynamics(dynamicsWriter.getDynamics()));
         }
         else if (isMarkFermata(mark.markType))
         {
-            core::Fermata fermata;
+            core::Fermata fermata{myPackContext};
             impl::setAttributesFromMarkData(mark, fermata);
 
             if (mark.markType == api::MarkType::fermata)
@@ -532,7 +536,7 @@ core::Notations NotationsWriter::getNotations() const
         }
         else if (isMarkNonArpeggiate(mark.markType))
         {
-            core::NonArpeggiate nonArpeggiate;
+            core::NonArpeggiate nonArpeggiate{myPackContext};
             impl::setAttributesFromMarkData(mark, nonArpeggiate);
 
             const auto nonArpeggiateData = mark.choice.nonArpeggiate();
@@ -552,7 +556,7 @@ core::Notations NotationsWriter::getNotations() const
         }
         else if (isMarkArpeggiate(mark.markType))
         {
-            core::Arpeggiate arpeggiate;
+            core::Arpeggiate arpeggiate{myPackContext};
             impl::setAttributesFromMarkData(mark, arpeggiate);
 
             if (mark.markType == api::MarkType::arpeggiate)
@@ -587,7 +591,7 @@ core::Notations NotationsWriter::getNotations() const
         }
         else if (isMarkOtherNotation(mark.markType))
         {
-            core::OtherNotation other;
+            core::OtherNotation other{myPackContext};
             impl::setAttributesFromMarkData(mark, other);
             other.setValue(mark.name);
 
@@ -645,7 +649,7 @@ void NotationsWriter::addTies(core::Notations &outNotations) const
     addCurveStops(api::CurveType::tie, outNotations);
     if (myNoteData.isTieStop && !hasTieCurve(false))
     {
-        core::Tied tied;
+        core::Tied tied{myPackContext};
         tied.setType(core::TiedType::stop());
         outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
@@ -659,7 +663,7 @@ void NotationsWriter::addTies(core::Notations &outNotations) const
     addCurveStarts(api::CurveType::tie, outNotations);
     if (myNoteData.isTieStart && !hasTieCurve(true))
     {
-        core::Tied tied;
+        core::Tied tied{myPackContext};
         tied.setType(core::TiedType::start());
         outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
@@ -674,7 +678,7 @@ void NotationsWriter::addTies(core::Notations &outNotations) const
     // curve vectors above.
     if (myNoteData.tieLetRing.has_value())
     {
-        core::Tied tied;
+        core::Tied tied{myPackContext};
         writeAttributesFromTieLetRing(*myNoteData.tieLetRing, tied, myScoreWriter.getDiagnostics(),
                                       cursorLocation(myCursor));
         outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
@@ -700,7 +704,7 @@ void NotationsWriter::addPartialTie(const api::PartialTie &inPartialTie, core::N
 {
     for (const auto &type : {core::TiedType::start(), core::TiedType::stop()})
     {
-        core::Tied tied;
+        core::Tied tied{myPackContext};
         writeAttributesFromPartialTie(inPartialTie, type, tied);
         outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
@@ -786,14 +790,14 @@ void NotationsWriter::addCurveContinues(api::CurveType inCurveType, core::Notati
         const auto resolvedNumber = spannerResolver.emittedNumber(curve.number, &curve);
         if (inCurveType == api::CurveType::tie)
         {
-            core::Tied tied;
+            core::Tied tied{myPackContext};
             writeAttributesFromCurveContinue(curve, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                              cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
         }
         else
         {
-            core::Slur slur;
+            core::Slur slur{myPackContext};
             writeAttributesFromCurveContinue(curve, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                              cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
@@ -814,14 +818,14 @@ void NotationsWriter::addCurveStarts(api::CurveType inCurveType, core::Notations
         const auto resolvedNumber = spannerResolver.emittedNumber(curve.number, &curve);
         if (inCurveType == api::CurveType::tie)
         {
-            core::Tied tied;
+            core::Tied tied{myPackContext};
             writeAttributesFromCurveStart(curve, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                           cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
         }
         else
         {
-            core::Slur slur;
+            core::Slur slur{myPackContext};
             writeAttributesFromCurveStart(curve, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                           cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
@@ -846,14 +850,14 @@ void NotationsWriter::addCurveStop(const api::CurveStop &inCurveStop, core::Nota
     const auto resolvedNumber = myScoreWriter.getSpannerResolver().emittedNumber(inCurveStop.number, &inCurveStop);
     if (inCurveStop.curveType == api::CurveType::tie)
     {
-        core::Tied tied;
+        core::Tied tied{myPackContext};
         writeAttributesFromCurveStop(inCurveStop, tied, resolvedNumber, myScoreWriter.getDiagnostics(),
                                      cursorLocation(myCursor));
         outNotations.addChoice(core::NotationsChoice::tied(std::move(tied)));
     }
     else
     {
-        core::Slur slur;
+        core::Slur slur{myPackContext};
         writeAttributesFromCurveStop(inCurveStop, slur, resolvedNumber, myScoreWriter.getDiagnostics(),
                                      cursorLocation(myCursor));
         outNotations.addChoice(core::NotationsChoice::slur(std::move(slur)));
@@ -885,14 +889,14 @@ void NotationsWriter::addGlissandoAndSlide(core::Notations &outNotations) const
         const auto resolvedNumber = spannerResolver.emittedNumber(glissandoStart.number, &glissandoStart);
         if (glissandoStart.glissandoType == api::GlissandoType::slide)
         {
-            core::Slide slide;
+            core::Slide slide{myPackContext};
             writeAttributesFromGlissandoStart(glissandoStart, slide, resolvedNumber, myScoreWriter.getDiagnostics(),
                                               cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::slide(std::move(slide)));
         }
         else
         {
-            core::Glissando glissando;
+            core::Glissando glissando{myPackContext};
             writeAttributesFromGlissandoStart(glissandoStart, glissando, resolvedNumber, myScoreWriter.getDiagnostics(),
                                               cursorLocation(myCursor));
             outNotations.addChoice(core::NotationsChoice::glissando(std::move(glissando)));
@@ -919,14 +923,14 @@ void NotationsWriter::addGlissandoStop(const api::GlissandoStop &inGlissandoStop
 
     if (inGlissandoStop.glissandoType == api::GlissandoType::slide)
     {
-        core::Slide slide;
+        core::Slide slide{myPackContext};
         writeAttributesFromGlissandoStop(inGlissandoStop, slide, resolvedNumber, myScoreWriter.getDiagnostics(),
                                          cursorLocation(myCursor));
         outNotations.addChoice(core::NotationsChoice::slide(std::move(slide)));
     }
     else
     {
-        core::Glissando glissando;
+        core::Glissando glissando{myPackContext};
         writeAttributesFromGlissandoStop(inGlissandoStop, glissando, resolvedNumber, myScoreWriter.getDiagnostics(),
                                          cursorLocation(myCursor));
         outNotations.addChoice(core::NotationsChoice::glissando(std::move(glissando)));
@@ -946,7 +950,7 @@ void NotationsWriter::addWavyLineStopsAndContinues(core::Ornaments &outOrnaments
             continue;
         }
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineStop.number, &wavyLineStop);
-        core::OrnamentsGroup group;
+        core::OrnamentsGroup group{myPackContext};
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineStop(wavyLineStop, resolvedNumber)));
         outOrnaments.addGroup(std::move(group));
     }
@@ -954,7 +958,7 @@ void NotationsWriter::addWavyLineStopsAndContinues(core::Ornaments &outOrnaments
     for (const auto &wavyLineContinue : myNoteData.noteAttachmentData.wavyLineContinuations)
     {
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineContinue.number, &wavyLineContinue);
-        core::OrnamentsGroup group;
+        core::OrnamentsGroup group{myPackContext};
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineContinue(wavyLineContinue, resolvedNumber)));
         outOrnaments.addGroup(std::move(group));
     }
@@ -967,7 +971,7 @@ void NotationsWriter::addWavyLineStarts(core::Ornaments &outOrnaments) const
     for (const auto &wavyLineStart : myNoteData.noteAttachmentData.wavyLineStarts)
     {
         const auto resolvedNumber = spannerResolver.emittedNumber(wavyLineStart.number, &wavyLineStart);
-        core::OrnamentsGroup group;
+        core::OrnamentsGroup group{myPackContext};
         group.setChoice(core::OrnamentsGroupChoice::wavyLine(writeWavyLineStart(wavyLineStart, resolvedNumber)));
         outOrnaments.addGroup(std::move(group));
 
@@ -981,7 +985,7 @@ void NotationsWriter::addWavyLineStarts(core::Ornaments &outOrnaments) const
                 if (&wavyLineStop == sameNoteStop)
                 {
                     const auto stopNumber = spannerResolver.emittedNumber(wavyLineStop.number, &wavyLineStop);
-                    core::OrnamentsGroup stopGroup;
+                    core::OrnamentsGroup stopGroup{myPackContext};
                     stopGroup.setChoice(
                         core::OrnamentsGroupChoice::wavyLine(writeWavyLineStop(wavyLineStop, stopNumber)));
                     outOrnaments.addGroup(std::move(stopGroup));
@@ -1056,17 +1060,17 @@ void NotationsWriter::addHammerOnPullOffStop(const api::HammerOnPullOffStop &inS
 
 core::NotationsChoice NotationsWriter::makeArticulationsNotationsChoice() const
 {
-    return core::NotationsChoice::articulations(core::Articulations{});
+    return core::NotationsChoice::articulations(core::Articulations{myPackContext});
 }
 
 core::NotationsChoice NotationsWriter::makeOrnamentsNotationsChoice() const
 {
-    return core::NotationsChoice::ornaments(core::Ornaments{});
+    return core::NotationsChoice::ornaments(core::Ornaments{myPackContext});
 }
 
 core::NotationsChoice NotationsWriter::makeTechnicalNotationsChoice() const
 {
-    return core::NotationsChoice::technical(core::Technical{});
+    return core::NotationsChoice::technical(core::Technical{myPackContext});
 }
 
 void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulations &outArticulations) const
@@ -1081,13 +1085,13 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
     switch (kind)
     {
     case core::ArticulationsChoice::Kind::accent: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::accent(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::strongAccent: {
-        core::StrongAccent sa;
+        core::StrongAccent sa{myPackContext};
         setAttributesFromPositionData(mark.positionData, sa);
         if (mark.markType == api::MarkType::strongAccentUp)
         {
@@ -1101,67 +1105,67 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
         break;
     }
     case core::ArticulationsChoice::Kind::staccato: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::staccato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::tenuto: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::tenuto(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::detachedLegato: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::detachedLegato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::staccatissimo: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::staccatissimo(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::spiccato: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::spiccato(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::scoop: {
-        core::EmptyLine el;
+        core::EmptyLine el{myPackContext};
         setAttributesFromPositionData(mark.positionData, el);
         outArticulations.addChoice(core::ArticulationsChoice::scoop(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::plop: {
-        core::EmptyLine el;
+        core::EmptyLine el{myPackContext};
         setAttributesFromPositionData(mark.positionData, el);
         outArticulations.addChoice(core::ArticulationsChoice::plop(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::doit: {
-        core::EmptyLine el;
+        core::EmptyLine el{myPackContext};
         setAttributesFromPositionData(mark.positionData, el);
         outArticulations.addChoice(core::ArticulationsChoice::doit(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::falloff: {
-        core::EmptyLine el;
+        core::EmptyLine el{myPackContext};
         setAttributesFromPositionData(mark.positionData, el);
         outArticulations.addChoice(core::ArticulationsChoice::falloff(std::move(el)));
         break;
     }
     case core::ArticulationsChoice::Kind::breathMark: {
-        core::BreathMark bm;
+        core::BreathMark bm{myPackContext};
         setAttributesFromPositionData(mark.positionData, bm);
         outArticulations.addChoice(core::ArticulationsChoice::breathMark(std::move(bm)));
         break;
     }
     case core::ArticulationsChoice::Kind::caesura: {
-        core::Caesura c;
+        core::Caesura c{myPackContext};
         setAttributesFromPositionData(mark.positionData, c);
         // MarkType::caesura is the common empty form <caesura/>; the variants carry an
         // explicit text value.
@@ -1191,25 +1195,25 @@ void NotationsWriter::addArticulation(const api::MarkData &mark, core::Articulat
         break;
     }
     case core::ArticulationsChoice::Kind::stress: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::stress(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::unstress: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::unstress(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::softAccent: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outArticulations.addChoice(core::ArticulationsChoice::softAccent(std::move(ep)));
         break;
     }
     case core::ArticulationsChoice::Kind::otherArticulation: {
-        core::OtherPlacementText opt;
+        core::OtherPlacementText opt{myPackContext};
         setAttributesFromPositionData(mark.positionData, opt);
         setAttributesFromPrintData(mark.printData, opt);
         if (api::isMarkCustom(mark.markType))
@@ -1240,80 +1244,80 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
     }
 
     const auto kind = myConverter.convertOrnament(mark.markType);
-    core::OrnamentsGroup group;
+    core::OrnamentsGroup group{myPackContext};
 
     switch (kind)
     {
     case core::OrnamentsGroupChoice::Kind::trillMark: {
-        core::EmptyTrillSound ets;
+        core::EmptyTrillSound ets{myPackContext};
         setAttributesFromPositionData(mark.positionData, ets);
         group.setChoice(core::OrnamentsGroupChoice::trillMark(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::turn: {
-        core::HorizontalTurn ht;
+        core::HorizontalTurn ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         group.setChoice(core::OrnamentsGroupChoice::turn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::delayedTurn: {
-        core::HorizontalTurn ht;
+        core::HorizontalTurn ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         group.setChoice(core::OrnamentsGroupChoice::delayedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedTurn: {
-        core::HorizontalTurn ht;
+        core::HorizontalTurn ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         group.setChoice(core::OrnamentsGroupChoice::invertedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::delayedInvertedTurn: {
-        core::HorizontalTurn ht;
+        core::HorizontalTurn ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         group.setChoice(core::OrnamentsGroupChoice::delayedInvertedTurn(std::move(ht)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::verticalTurn: {
-        core::EmptyTrillSound ets;
+        core::EmptyTrillSound ets{myPackContext};
         setAttributesFromPositionData(mark.positionData, ets);
         group.setChoice(core::OrnamentsGroupChoice::verticalTurn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedVerticalTurn: {
-        core::EmptyTrillSound ets;
+        core::EmptyTrillSound ets{myPackContext};
         setAttributesFromPositionData(mark.positionData, ets);
         group.setChoice(core::OrnamentsGroupChoice::invertedVerticalTurn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::shake: {
-        core::EmptyTrillSound ets;
+        core::EmptyTrillSound ets{myPackContext};
         setAttributesFromPositionData(mark.positionData, ets);
         group.setChoice(core::OrnamentsGroupChoice::shake(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::mordent: {
-        core::Mordent m;
+        core::Mordent m{myPackContext};
         setAttributesFromPositionData(mark.positionData, m);
         notationsWriterSetMordentSpecificAttributes(mark, m);
         group.setChoice(core::OrnamentsGroupChoice::mordent(std::move(m)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::invertedMordent: {
-        core::Mordent m;
+        core::Mordent m{myPackContext};
         setAttributesFromPositionData(mark.positionData, m);
         notationsWriterSetMordentSpecificAttributes(mark, m);
         group.setChoice(core::OrnamentsGroupChoice::invertedMordent(std::move(m)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::schleifer: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         group.setChoice(core::OrnamentsGroupChoice::schleifer(std::move(ep)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::tremolo: {
-        core::Tremolo tremolo;
+        core::Tremolo tremolo{myPackContext};
         setAttributesFromPositionData(mark.positionData, tremolo);
         const auto tremoloData = mark.choice.isTremolo() ? mark.choice.tremolo() : api::TremoloMarkData{};
 
@@ -1343,13 +1347,13 @@ void NotationsWriter::addOrnament(const api::MarkData &mark, core::Ornaments &ou
         break;
     }
     case core::OrnamentsGroupChoice::Kind::haydn: {
-        core::EmptyTrillSound ets;
+        core::EmptyTrillSound ets{myPackContext};
         setAttributesFromPositionData(mark.positionData, ets);
         group.setChoice(core::OrnamentsGroupChoice::haydn(std::move(ets)));
         break;
     }
     case core::OrnamentsGroupChoice::Kind::otherOrnament: {
-        core::OtherPlacementText opt;
+        core::OtherPlacementText opt{myPackContext};
         setAttributesFromPositionData(mark.positionData, opt);
         setAttributesFromPrintData(mark.printData, opt);
         if (!mark.name.empty())
@@ -1408,7 +1412,7 @@ void NotationsWriter::addOrnamentAccidentals(const api::MarkData &mark, core::Or
             continue;
         }
 
-        core::AccidentalMark accidentalMark;
+        core::AccidentalMark accidentalMark{myPackContext};
         accidentalMark.setValue(myConverter.convert(accidental.accidental));
         setAccidentalMarkAttributes(accidental, accidental.positionData, accidental.printData, accidentalMark);
         outGroup.addAccidentalMark(std::move(accidentalMark));
@@ -1468,7 +1472,7 @@ void NotationsWriter::addAccidentalMark(const api::MarkData &mark, core::Notatio
         return;
     }
 
-    core::AccidentalMark accidentalMark;
+    core::AccidentalMark accidentalMark{myPackContext};
     accidentalMark.setValue(myConverter.convertAccidentalMark(mark.markType));
     setAccidentalMarkAttributes(mark.choice.accidentalMark(), mark.positionData, mark.printData, accidentalMark);
     outNotations.addChoice(core::NotationsChoice::accidentalMark(std::move(accidentalMark)));
@@ -1486,19 +1490,19 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
     switch (kind)
     {
     case core::TechnicalChoice::Kind::upBow: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::upBow(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::downBow: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::downBow(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::harmonic: {
-        core::Harmonic h;
+        core::Harmonic h{myPackContext};
         impl::setAttributesFromMarkData(mark, h);
         const auto harmonicData = mark.choice.isHarmonic() ? mark.choice.harmonic() : api::HarmonicMarkData{};
 
@@ -1533,43 +1537,43 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         break;
     }
     case core::TechnicalChoice::Kind::openString: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::openString(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::thumbPosition: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::thumbPosition(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::doubleTongue: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::doubleTongue(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::tripleTongue: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::tripleTongue(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::stopped: {
-        core::EmptyPlacementSmufl eps;
+        core::EmptyPlacementSmufl eps{myPackContext};
         setAttributesFromPositionData(mark.positionData, eps);
         outTechnical.addChoice(core::TechnicalChoice::stopped(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::snapPizzicato: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::snapPizzicato(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::fret: {
-        core::Fret f;
+        core::Fret f{myPackContext};
         int fretValue = 0;
         std::size_t length = 0;
         if (!mark.name.empty())
@@ -1599,7 +1603,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         break;
     }
     case core::TechnicalChoice::Kind::string: {
-        core::String s;
+        core::String s{myPackContext};
         core::ValueParseOutcome outcome = core::ValueParseOutcome::valid;
         const auto stringNumber = core::StringNumber::parse(mark.name, outcome);
         if (outcome != core::ValueParseOutcome::valid)
@@ -1613,7 +1617,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         break;
     }
     case core::TechnicalChoice::Kind::fingering: {
-        core::Fingering fingering;
+        core::Fingering fingering{myPackContext};
         setAttributesFromPositionData(mark.positionData, fingering);
         fingering.setValue(mark.name);
         if (mark.fingeringSubstitution != api::Bool::unspecified)
@@ -1628,34 +1632,34 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         break;
     }
     case core::TechnicalChoice::Kind::pluck: {
-        core::PlacementText pt;
+        core::PlacementText pt{myPackContext};
         setAttributesFromPositionData(mark.positionData, pt);
         pt.setValue(mark.name);
         outTechnical.addChoice(core::TechnicalChoice::pluck(std::move(pt)));
         break;
     }
     case core::TechnicalChoice::Kind::heel: {
-        core::HeelToe ht;
+        core::HeelToe ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         outTechnical.addChoice(core::TechnicalChoice::heel(std::move(ht)));
         break;
     }
     case core::TechnicalChoice::Kind::toe: {
-        core::HeelToe ht;
+        core::HeelToe ht{myPackContext};
         setAttributesFromPositionData(mark.positionData, ht);
         outTechnical.addChoice(core::TechnicalChoice::toe(std::move(ht)));
         break;
     }
     case core::TechnicalChoice::Kind::fingernails: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::fingernails(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::hole: {
-        core::Hole hole;
+        core::Hole hole{myPackContext};
         setAttributesFromPositionData(mark.positionData, hole);
-        core::HoleClosed holeClosed;
+        core::HoleClosed holeClosed{myPackContext};
         core::HoleClosedValue closedValue = core::HoleClosedValue::no();
         if (mark.name == "windClosedHole")
             closedValue = core::HoleClosedValue::yes();
@@ -1667,7 +1671,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         break;
     }
     case core::TechnicalChoice::Kind::arrow: {
-        core::Arrow arrow;
+        core::Arrow arrow{myPackContext};
         setAttributesFromPositionData(mark.positionData, arrow);
         core::ArrowDirection direction = core::ArrowDirection::up();
         if (mark.name == "arrowOpenLeft")
@@ -1693,7 +1697,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         }
         else
         {
-            core::ArrowChoiceGroup acg;
+            core::ArrowChoiceGroup acg{myPackContext};
             acg.setArrowDirection(direction);
             acg.setArrowStyle(notationsWriterArrowStyle(arrowData.style));
             acg.setArrowhead(arrowData.arrowhead);
@@ -1709,7 +1713,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
     case core::TechnicalChoice::Kind::bend: {
         // A release offset is written in ticks, because <divisions> is ScoreData::ticksPerQuarter.
         const auto bendData = mark.choice.bend();
-        core::Bend bend;
+        core::Bend bend{myPackContext};
         setAttributesFromMarkData(mark, bend);
         bend.setBendAlter(core::Semitones{core::Decimal{bendData.alter}});
         if (bendData.kind == api::BendKind::preBend)
@@ -1718,7 +1722,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         }
         else if (bendData.kind == api::BendKind::release)
         {
-            core::Release release;
+            core::Release release{myPackContext};
             if (bendData.releaseOffset.has_value())
             {
                 release.setOffset(core::Divisions{core::Decimal{static_cast<double>(*bendData.releaseOffset)}});
@@ -1727,7 +1731,7 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
         }
         if (bendData.withBar.has_value())
         {
-            core::PlacementText withBar;
+            core::PlacementText withBar{myPackContext};
             withBar.setValue(*bendData.withBar);
             bend.setWithBar(std::move(withBar));
         }
@@ -1762,54 +1766,54 @@ void NotationsWriter::addTechnical(const api::MarkData &mark, core::Technical &o
             value = HB::pluckLift();
         else if (mark.name == "handbellsSwing")
             value = HB::swing();
-        core::Handbell handbell;
+        core::Handbell handbell{myPackContext};
         handbell.setValue(value);
         outTechnical.addChoice(core::TechnicalChoice::handbell(std::move(handbell)));
         break;
     }
     case core::TechnicalChoice::Kind::brassBend: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::brassBend(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::flip: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::flip(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::smear: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::smear(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::open: {
-        core::EmptyPlacementSmufl eps;
+        core::EmptyPlacementSmufl eps{myPackContext};
         setAttributesFromPositionData(mark.positionData, eps);
         outTechnical.addChoice(core::TechnicalChoice::open(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::halfMuted: {
-        core::EmptyPlacementSmufl eps;
+        core::EmptyPlacementSmufl eps{myPackContext};
         setAttributesFromPositionData(mark.positionData, eps);
         outTechnical.addChoice(core::TechnicalChoice::halfMuted(std::move(eps)));
         break;
     }
     case core::TechnicalChoice::Kind::harmonMute: {
-        core::HarmonMute hm;
+        core::HarmonMute hm{myPackContext};
         outTechnical.addChoice(core::TechnicalChoice::harmonMute(std::move(hm)));
         break;
     }
     case core::TechnicalChoice::Kind::golpe: {
-        core::EmptyPlacement ep;
+        core::EmptyPlacement ep{myPackContext};
         setAttributesFromPositionData(mark.positionData, ep);
         outTechnical.addChoice(core::TechnicalChoice::golpe(std::move(ep)));
         break;
     }
     case core::TechnicalChoice::Kind::otherTechnical: {
-        core::OtherPlacementText opt;
+        core::OtherPlacementText opt{myPackContext};
         setAttributesFromPositionData(mark.positionData, opt);
         setAttributesFromPrintData(mark.printData, opt);
         if (!mark.name.empty())

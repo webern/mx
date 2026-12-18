@@ -42,10 +42,25 @@ extern const PackLayout k{{ident}}Layout;
 class {{ident}} : public {{base.ident}}
 {
 public:
+    {{ident}}() = default;
+
+    /// See Packed.
+    explicit {{ident}}(PackContext &context) : {{base.ident}}{packMakeWith<{{base.ident}}>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    {{ident}}(PackPackedCopy, const {{ident}} &other)
+        : {{base.ident}}{packPackedCopyOf<{{base.ident}}>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
 {{>attributes_api}}
     bool operator==(const {{ident}} &other) const = default;
 
-    void packTrimForParent();
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+    void packSeal(PackArena *arena);
 
 private:
     // The handle in the base class only has the members of the base class. The
@@ -53,6 +68,7 @@ private:
     class Added final : public Packed<k{{ident}}Layout>
     {
     public:
+        using Packed::Packed;
         using Packed::handle;
     };
 

@@ -7,7 +7,6 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -16,10 +15,16 @@ namespace {{vars.namespace}}
 
 {{>layout}}
 {{>attributes_impl}}
-void {{ident}}::packTrimForParent()
+void {{ident}}::packSettle(PackArena *arena)
 {
-    packTrimMember(static_cast<{{base.ident}} &>(*this));
-    m_added.packTrimForParent();
+    packSettleMember(static_cast<{{base.ident}} &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void {{ident}}::packSeal(PackArena *arena)
+{
+    packSealMember(static_cast<{{base.ident}} &>(*this), arena);
+    m_added.packSeal(arena);
 }
 
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
@@ -27,8 +32,8 @@ void {{ident}}::packTrimForParent()
     {{ident}} out;
 {{>attributes_parse}}
     parse{{base.ident}}Content(out, in, context);
-    // The setters can leave room to grow, which a finished element does not need.
-    out.packTrimForParent();
+    // What a parser returns is finished.
+    out.packSeal(in.pack().arena());
     return out;
 }
 

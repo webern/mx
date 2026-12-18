@@ -13,8 +13,9 @@ namespace mx
 {
 namespace core
 {
+class PackContext;
 class Sound;
-}
+} // namespace core
 
 namespace impl
 {
@@ -26,6 +27,7 @@ api::SoundData readSoundData(const core::Sound &inSound, const std::string &inst
 // api -> core: write api::SoundData onto a core::Sound element. An instrument change is written
 // for instrumentId, the id of the part's instrument.
 void writeSoundData(const api::SoundData &inSoundData, core::Sound &outSound, const std::string &instrumentId,
-                    const DiagnosticsContext &diagnostics, const api::Location &location);
+                    const DiagnosticsContext &diagnostics, const api::Location &location,
+                    core::PackContext &packContext);
 } // namespace impl
 } // namespace mx

@@ -9,8 +9,8 @@ struct {{ident}}Bit
     };
 };
 
-constexpr PackField k{{ident}}Fields[] = {
+constexpr auto k{{ident}}Fields = packFields({
 {{>fields_table}}
-};
-constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields, packHint({{ident_q}}));
+});
+constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields);
 

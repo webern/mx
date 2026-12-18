@@ -21,13 +21,13 @@ namespace mx
 namespace impl
 {
 void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup &header,
-                    const DiagnosticsContext &diagnostics)
+                    const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     // The old code mutated co-allocated identification/encoding through
     // shared pointers; under value semantics we build local copies and
     // install them at the end if anything was set.
-    core::Identification identification = header.identification().value_or(core::Identification{});
-    core::Encoding encoding = identification.encoding().value_or(core::Encoding{});
+    core::Identification identification = header.identification().value_or(core::Identification{packContext});
+    core::Encoding encoding = identification.encoding().value_or(core::Encoding{packContext});
     bool hasIdentification = header.identification().has_value();
     bool hasEncoding = identification.encoding().has_value();
 
@@ -35,7 +35,7 @@ void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup 
     {
         hasIdentification = true;
         hasEncoding = true;
-        core::TypedText encoder;
+        core::TypedText encoder{packContext};
         encoder.setValue(inEncoding.encoder);
         encoding.addChoice(core::EncodingChoice::encoder(std::move(encoder)));
     }
@@ -82,7 +82,7 @@ void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup 
     {
         hasIdentification = true;
         hasEncoding = true;
-        core::Supports supports;
+        core::Supports supports{packContext};
 
         if (!s.elementName.empty())
         {
@@ -104,13 +104,13 @@ void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup 
     }
 
     bool hasMiscellaneous = identification.miscellaneous().has_value();
-    core::Miscellaneous miscellaneous = identification.miscellaneous().value_or(core::Miscellaneous{});
+    core::Miscellaneous miscellaneous = identification.miscellaneous().value_or(core::Miscellaneous{packContext});
     for (const auto &m : inEncoding.miscellaneousFields)
     {
         hasIdentification = true;
         hasEncoding = true;
         hasMiscellaneous = true;
-        core::MiscellaneousField item;
+        core::MiscellaneousField item{packContext};
         item.setName(m.key);
         item.setValue(m.value);
         miscellaneous.addMiscellaneousField(std::move(item));

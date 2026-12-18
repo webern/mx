@@ -58,10 +58,10 @@ namespace impl
 MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const api::MeasureData *inPreviousMeasureData,
                              const MeasureCursor &inCursor, const ScoreWriter &inScoreWriter)
     : myMeasureData{inMeasureData}, myPreviousMeasureData{inPreviousMeasureData}, myOutMeasure{},
-      myPreviousCursor{inCursor}, myScoreWriter{inScoreWriter}, myPropertiesWriter{nullptr}, myConverter{},
-      myBarlinesIter{inMeasureData.barlines.cbegin()}, myBarlinesEnd{inMeasureData.barlines.cend()},
-      myMeasureKeysIter{inMeasureData.keys.cbegin()}, myMeasureKeysEnd{inMeasureData.keys.cend()},
-      myMeasureTransposeIter{inMeasureData.transpositions.cbegin()},
+      myPreviousCursor{inCursor}, myScoreWriter{inScoreWriter}, myPackContext{inScoreWriter.getPackContext()},
+      myPropertiesWriter{nullptr}, myConverter{}, myBarlinesIter{inMeasureData.barlines.cbegin()},
+      myBarlinesEnd{inMeasureData.barlines.cend()}, myMeasureKeysIter{inMeasureData.keys.cbegin()},
+      myMeasureKeysEnd{inMeasureData.keys.cend()}, myMeasureTransposeIter{inMeasureData.transpositions.cbegin()},
       myMeasureTransposeEnd{inMeasureData.transpositions.cend()}, myMeasureForPartIter{inMeasureData.forParts.cbegin()},
       myMeasureForPartEnd{inMeasureData.forParts.cend()}, myCursorState{inCursor}, myMeasureStyleWrites{},
       myMeasureStyleIter{myMeasureStyleWrites.cend()}
@@ -70,9 +70,9 @@ MeasureWriter::MeasureWriter(const api::MeasureData &inMeasureData, const api::M
 
 core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
 {
-    myOutMeasure = core::PartwiseMeasure{};
+    myOutMeasure = core::PartwiseMeasure{myPackContext};
     myPropertiesWriter = std::unique_ptr<PropertiesWriter>{new PropertiesWriter{
-        myOutMeasure, myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor())}};
+        myOutMeasure, myPackContext, myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor())}};
     auto cursor = myCursorState.getCursor();
     cursor.reset();
     myCursorState = CursorState{cursor};
@@ -82,9 +82,9 @@ core::PartwiseMeasure MeasureWriter::getPartwiseMeasure()
     myMeasureKeysIter = myMeasureData.keys.cbegin();
     myMeasureTransposeIter = myMeasureData.transpositions.cbegin();
     myMeasureForPartIter = myMeasureData.forParts.cbegin();
-    myMeasureStyleWrites =
-        makeMeasureStyleWrites(myPreviousMeasureData, myMeasureData, myCursorState.getCursor().getNumStaves(),
-                               myScoreWriter.getDiagnostics(), measureOnlyLocation(myCursorState.getCursor()));
+    myMeasureStyleWrites = makeMeasureStyleWrites(
+        myPreviousMeasureData, myMeasureData, myCursorState.getCursor().getNumStaves(), myScoreWriter.getDiagnostics(),
+        measureOnlyLocation(myCursorState.getCursor()), myPackContext);
     myMeasureStyleIter = myMeasureStyleWrites.cbegin();
 
     const int endTick = measureEndTick(myMeasureData);
@@ -366,7 +366,7 @@ void MeasureWriter::writePrintLayout()
 
     const auto &diagnostics = myScoreWriter.getDiagnostics();
     const auto location = measureOnlyLocation(cursor);
-    core::Print outPrint{};
+    core::Print outPrint{myPackContext};
 
     if (layout.newPage)
     {
@@ -389,20 +389,20 @@ void MeasureWriter::writePrintLayout()
     auto outLayoutGroup = outPrint.layout();
     if (layout.pageLayout.isUsed())
     {
-        outLayoutGroup.setPageLayout(createPageLayout(layout.pageLayout, diagnostics, location));
+        outLayoutGroup.setPageLayout(createPageLayout(layout.pageLayout, diagnostics, location, myPackContext));
     }
 
     const auto &inSystemLayout = layout.systemLayout;
     if (inSystemLayout.isUsed())
     {
-        core::SystemLayout outSystemLayout{};
+        core::SystemLayout outSystemLayout{myPackContext};
         if (inSystemLayout.margins)
         {
             const auto &inMargins = inSystemLayout.margins.value();
-            core::LeftRightMarginsGroup lrm;
+            core::LeftRightMarginsGroup lrm{myPackContext};
             lrm.setLeftMargin(toTenths(inMargins.left, diagnostics, location, "left-margin"));
             lrm.setRightMargin(toTenths(inMargins.right, diagnostics, location, "right-margin"));
-            core::SystemMargins sysMargins;
+            core::SystemMargins sysMargins{myPackContext};
             sysMargins.setLeftRightMargins(std::move(lrm));
             outSystemLayout.setSystemMargins(std::move(sysMargins));
         }
@@ -421,7 +421,7 @@ void MeasureWriter::writePrintLayout()
 
     for (const auto &[staffIndex, staffDistance] : layout.staffDistances)
     {
-        core::StaffLayout outStaffLayout{};
+        core::StaffLayout outStaffLayout{myPackContext};
         outStaffLayout.setNumber(core::StaffNumber{staffIndex + 1});
         outStaffLayout.setStaffDistance(toTenths(staffDistance, diagnostics, location, "staff-distance"));
         outLayoutGroup.addStaffLayout(std::move(outStaffLayout));
@@ -439,7 +439,7 @@ void MeasureWriter::editPrint(const std::function<void(core::Print &)> &inEdit)
     const auto found = std::find_if(newData.begin(), newData.end(), [](const auto &mdc) { return mdc.isPrint(); });
     if (found == newData.end())
     {
-        core::Print outPrint{};
+        core::Print outPrint{myPackContext};
         inEdit(outPrint);
         myOutMeasure.addMusicData(core::MusicDataChoice::print(std::move(outPrint)));
         return;
@@ -453,7 +453,7 @@ void MeasureWriter::editPrint(const std::function<void(core::Print &)> &inEdit)
 
 void MeasureWriter::writeMeasureNumbering()
 {
-    core::MeasureNumbering outMeasureNumbering{};
+    core::MeasureNumbering outMeasureNumbering{myPackContext};
     outMeasureNumbering.setValue(myConverter.convertMeasureNumbering(myMeasureData.measureNumbering));
 
     if (myMeasureData.measureNumberingMultipleRestAlways != api::Bool::unspecified)
@@ -491,13 +491,14 @@ void MeasureWriter::writePartNameDisplays()
     editPrint([&](core::Print &outPrint) {
         if (myMeasureData.partNameDisplay.has_value())
         {
-            outPrint.setPartNameDisplay(makeNameDisplay(*myMeasureData.partNameDisplay, diagnostics, location));
+            outPrint.setPartNameDisplay(
+                makeNameDisplay(*myMeasureData.partNameDisplay, diagnostics, location, myPackContext));
         }
 
         if (myMeasureData.partAbbreviationDisplay.has_value())
         {
             outPrint.setPartAbbreviationDisplay(
-                makeNameDisplay(*myMeasureData.partAbbreviationDisplay, diagnostics, location));
+                makeNameDisplay(*myMeasureData.partAbbreviationDisplay, diagnostics, location, myPackContext));
         }
     });
 }
@@ -875,7 +876,7 @@ void MeasureWriter::backup(const int inTicks)
         return;
     }
 
-    core::Backup b{};
+    core::Backup b{myPackContext};
     b.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(safeTickAmount)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::backup(std::move(b)));
     myCursorState.advanceTickTimePosition(-1 * safeTickAmount);
@@ -884,7 +885,7 @@ void MeasureWriter::backup(const int inTicks)
 
 void MeasureWriter::forward(const int ticks)
 {
-    core::Forward f{};
+    core::Forward f{myPackContext};
     f.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(ticks)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::forward(std::move(f)));
     myCursorState.advanceTickTimePosition(ticks);
@@ -1072,7 +1073,7 @@ void MeasureWriter::addDirection(const SlottedDirection &inDirection)
     }
 
     DirectionWriter directionWriter{inDirectionData, myCursorState.getCursor(), myScoreWriter.getSpannerResolver(),
-                                    myScoreWriter.getDiagnostics()};
+                                    myPackContext, myScoreWriter.getDiagnostics()};
     auto mdcSet = directionWriter.getDirectionLikeThings();
     for (auto &mdc : mdcSet)
     {
@@ -1129,11 +1130,11 @@ void MeasureWriter::writeUnreachedMiddleBarlines()
 
 void MeasureWriter::writeBarline(const api::BarlineData &barline)
 {
-    core::Barline barlineElement{};
+    core::Barline barlineElement{myPackContext};
 
     if (barline.barlineType != api::BarlineType::unspecified && barline.barlineType != api::BarlineType::unsupported)
     {
-        core::BarStyleColor bsc{};
+        core::BarStyleColor bsc{myPackContext};
         bsc.setValue(myConverter.convert(barline.barlineType));
         barlineElement.setBarStyle(std::move(bsc));
     }
@@ -1141,7 +1142,7 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
     if (barline.ending.has_value())
     {
         const auto &endingData = *barline.ending;
-        core::Ending ending{};
+        core::Ending ending{myPackContext};
         ending.setType(myConverter.convert(endingData.type));
 
         // number is a required attribute; an empty list serializes as number="", which is
@@ -1210,7 +1211,7 @@ void MeasureWriter::writeBarline(const api::BarlineData &barline)
 
     if (barline.repeat)
     {
-        core::Repeat repeatElement{};
+        core::Repeat repeatElement{myPackContext};
 
         if (barline.repeatDirection != api::RepeatDirection::unspecified)
         {

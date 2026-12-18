@@ -37,8 +37,8 @@ class PropertiesWriter
 {
   public:
     // location is the part and measure written, for reports.
-    explicit PropertiesWriter(core::PartwiseMeasure &inPartwiseMeasure, DiagnosticsContext diagnostics = {},
-                              api::Location location = {});
+    explicit PropertiesWriter(core::PartwiseMeasure &inPartwiseMeasure, core::PackContext &packContext,
+                              DiagnosticsContext diagnostics = {}, api::Location location = {});
 
     // destroy and reallocate a new properties element
     // without inserting it into the measure
@@ -56,7 +56,7 @@ class PropertiesWriter
 
     void writeDivisions(int value);
     void writeKey(int staffIndex, const api::KeyData &inKeyData);
-    static void writeTraditionalKey(const api::KeyData &inKeyData, core::Key &ioKey);
+    void writeTraditionalKey(const api::KeyData &inKeyData, core::Key &ioKey) const;
     void writeNonTraditionalKey(const api::KeyData &inKeyData, core::Key &ioKey) const;
     // staffIndex is INDEX_UNSPECIFIED for the unscoped <time>, else the zero-based staff index of a
     // <time number="N"> override.
@@ -82,6 +82,7 @@ class PropertiesWriter
     core::Attributes myAttributes;
     bool myHasContent;
     core::PartwiseMeasure &myPartwiseMeasure;
+    core::PackContext &myPackContext;
     DiagnosticsContext myDiagnostics;
     api::Location myLocation;
 };

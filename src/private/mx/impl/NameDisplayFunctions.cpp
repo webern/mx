@@ -101,14 +101,14 @@ template std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const 
 template std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const core::GroupName &);
 
 core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, const DiagnosticsContext &diagnostics,
-                                  const api::Location &location)
+                                  const api::Location &location, core::PackContext &packContext)
 {
-    core::NameDisplay nameDisplay{};
+    core::NameDisplay nameDisplay{packContext};
     for (const auto &segment : nameDisplayData.segments)
     {
         if (segment.isText())
         {
-            core::FormattedText ft{};
+            core::FormattedText ft{packContext};
             ft.setValue(segment.text());
             writeNameDisplaySegmentFormatting(segment, ft);
             nameDisplay.addChoice(core::NameDisplayChoice::displayText(std::move(ft)));
@@ -122,7 +122,7 @@ core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, c
             continue;
         }
         Converter converter;
-        core::AccidentalText at{};
+        core::AccidentalText at{packContext};
         at.setValue(converter.convert(accidentalText.accidental));
         // An empty glyph name does not name a glyph, so it is treated the same as no smufl.
         if (accidentalText.smufl.has_value() && !accidentalText.smufl->empty())
