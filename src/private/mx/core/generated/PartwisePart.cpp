@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PartwisePartBit
     };
 };
 
-constexpr PackField kPartwisePartFields[] = {
+constexpr auto kPartwisePartFields = packFields({
     packRequiredValue<Token>(),
     packRequiredList<PartwiseMeasure>(),
-};
-constinit const PackLayout kPartwisePartLayout = packLayout(kPartwisePartFields, packHint("PartwisePart"));
+});
+constinit const PackLayout kPartwisePartLayout = packLayout(kPartwisePartFields);
 
 const Token &PartwisePart::id() const noexcept
 {

@@ -29,6 +29,8 @@ extern const PackLayout kRepeatLayout;
 class Repeat final : public Packed<kRepeatLayout>
 {
   public:
+    using Packed::Packed;
+
     const BackwardForward &direction() const noexcept;
     void setDirection(BackwardForward value);
     OptRef<NonNegativeInteger> times() const noexcept MX_LIFETIMEBOUND;

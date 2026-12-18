@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct MetalBit
     };
 };
 
-constexpr PackField kMetalFields[] = {
+constexpr auto kMetalFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<MetalValue>(),
-};
-constinit const PackLayout kMetalLayout = packLayout(kMetalFields, packHint("Metal"));
+});
+constinit const PackLayout kMetalLayout = packLayout(kMetalFields);
 
 OptRef<SmuflPictogramGlyphName> Metal::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Metal parseMetal(Cursor &in, const ParseContext &context)
 void serializeMetal(const Metal &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeMetalContent(v, out);
     out.end();

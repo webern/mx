@@ -31,6 +31,8 @@ extern const PackLayout kBassStepLayout;
 class BassStep final : public Packed<kBassStepLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

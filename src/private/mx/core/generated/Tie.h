@@ -25,6 +25,8 @@ extern const PackLayout kTieLayout;
 class Tie final : public Packed<kTieLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;

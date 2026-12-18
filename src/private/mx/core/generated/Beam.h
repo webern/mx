@@ -37,6 +37,8 @@ extern const PackLayout kBeamLayout;
 class Beam final : public Packed<kBeamLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<BeamLevel> value);
     OptRef<YesNo> repeater() const noexcept MX_LIFETIMEBOUND;

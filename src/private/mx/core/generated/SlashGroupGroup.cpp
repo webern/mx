@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct SlashGroupGroupBit
     };
 };
 
-constexpr PackField kSlashGroupGroupFields[] = {
+constexpr auto kSlashGroupGroupFields = packFields({
     packRequiredValue<NoteTypeValue>(),
     packList<Empty>(),
-};
-constinit const PackLayout kSlashGroupGroupLayout = packLayout(kSlashGroupGroupFields, packHint("SlashGroupGroup"));
+});
+constinit const PackLayout kSlashGroupGroupLayout = packLayout(kSlashGroupGroupFields);
 
 const NoteTypeValue &SlashGroupGroup::slashType() const noexcept
 {

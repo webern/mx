@@ -32,6 +32,8 @@ extern const PackLayout kTransposeLayout;
 class Transpose final : public Packed<kTransposeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;

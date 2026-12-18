@@ -32,6 +32,8 @@ extern const PackLayout kPlayLayout;
 class Play final : public Packed<kPlayLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const PlayChoice> choice() const noexcept;

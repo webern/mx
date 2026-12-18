@@ -30,6 +30,8 @@ extern const PackLayout kDirectionTypeLayout;
 class DirectionType final : public Packed<kDirectionTypeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const DirectionTypeChoice &choice() const noexcept;

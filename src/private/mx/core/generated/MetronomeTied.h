@@ -24,6 +24,8 @@ extern const PackLayout kMetronomeTiedLayout;
 class MetronomeTied final : public Packed<kMetronomeTiedLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
 };

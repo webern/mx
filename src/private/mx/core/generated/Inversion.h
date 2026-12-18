@@ -31,6 +31,8 @@ extern const PackLayout kInversionLayout;
 class Inversion final : public Packed<kInversionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct TransposeBit
     };
 };
 
-constexpr PackField kTransposeFields[] = {
+constexpr auto kTransposeFields = packFields({
     packValue<StaffNumber>(),
     packValue<Token>(),
     packRequiredValue<TransposeGroup>(),
-};
-constinit const PackLayout kTransposeLayout = packLayout(kTransposeFields, packHint("Transpose"));
+});
+constinit const PackLayout kTransposeLayout = packLayout(kTransposeFields);
 
 OptRef<StaffNumber> Transpose::number() const noexcept
 {
@@ -113,13 +112,13 @@ Transpose parseTranspose(Cursor &in, const ParseContext &context)
 void serializeTranspose(const Transpose &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTransposeContent(v, out);
     out.end();

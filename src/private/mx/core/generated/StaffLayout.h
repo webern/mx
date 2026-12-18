@@ -32,6 +32,8 @@ extern const PackLayout kStaffLayoutLayout;
 class StaffLayout final : public Packed<kStaffLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Tenths> staffDistance() const noexcept MX_LIFETIMEBOUND;

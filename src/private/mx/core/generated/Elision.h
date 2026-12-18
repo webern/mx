@@ -34,6 +34,8 @@ extern const PackLayout kElisionLayout;
 class Elision final : public Packed<kElisionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflLyricsGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflLyricsGlyphName> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;

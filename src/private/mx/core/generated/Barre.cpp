@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct BarreBit
     };
 };
 
-constexpr PackField kBarreFields[] = {
+constexpr auto kBarreFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<Color>(),
-};
-constinit const PackLayout kBarreLayout = packLayout(kBarreFields, packHint("Barre"));
+});
+constinit const PackLayout kBarreLayout = packLayout(kBarreFields);
 
 const StartStop &Barre::type() const noexcept
 {
@@ -96,9 +95,9 @@ void serializeBarre(const Barre &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeBarreContent(v, out);
     out.end();

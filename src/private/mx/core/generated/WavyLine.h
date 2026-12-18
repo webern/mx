@@ -35,6 +35,8 @@ extern const PackLayout kWavyLineLayout;
 class WavyLine final : public Packed<kWavyLineLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

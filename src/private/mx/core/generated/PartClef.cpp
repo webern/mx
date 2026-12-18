@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct PartClefBit
     };
 };
 
-constexpr PackField kPartClefFields[] = {
+constexpr auto kPartClefFields = packFields({
     packRequiredValue<ClefGroup>(),
-};
-constinit const PackLayout kPartClefLayout = packLayout(kPartClefFields, packHint("PartClef"));
+});
+constinit const PackLayout kPartClefLayout = packLayout(kPartClefFields);
 
 const ClefGroup &PartClef::clef() const noexcept
 {

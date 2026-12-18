@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PedalTuningBit
     };
 };
 
-constexpr PackField kPedalTuningFields[] = {
+constexpr auto kPedalTuningFields = packFields({
     packRequiredValue<Step>(),
     packRequiredValue<Semitones>(),
-};
-constinit const PackLayout kPedalTuningLayout = packLayout(kPedalTuningFields, packHint("PedalTuning"));
+});
+constinit const PackLayout kPedalTuningLayout = packLayout(kPedalTuningFields);
 
 const Step &PedalTuning::pedalStep() const noexcept
 {

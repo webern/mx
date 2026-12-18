@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct GlassBit
     };
 };
 
-constexpr PackField kGlassFields[] = {
+constexpr auto kGlassFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<GlassValue>(),
-};
-constinit const PackLayout kGlassLayout = packLayout(kGlassFields, packHint("Glass"));
+});
+constinit const PackLayout kGlassLayout = packLayout(kGlassFields);
 
 OptRef<SmuflPictogramGlyphName> Glass::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Glass parseGlass(Cursor &in, const ParseContext &context)
 void serializeGlass(const Glass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeGlassContent(v, out);
     out.end();

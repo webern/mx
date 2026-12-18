@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct StaffTuningBit
     };
 };
 
-constexpr PackField kStaffTuningFields[] = {
+constexpr auto kStaffTuningFields = packFields({
     packRequiredValue<StaffLine>(),
     packRequiredValue<TuningGroup>(),
-};
-constinit const PackLayout kStaffTuningLayout = packLayout(kStaffTuningFields, packHint("StaffTuning"));
+});
+constinit const PackLayout kStaffTuningLayout = packLayout(kStaffTuningFields);
 
 const StaffLine &StaffTuning::line() const noexcept
 {

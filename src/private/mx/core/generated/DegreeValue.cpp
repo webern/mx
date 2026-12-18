@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -37,7 +36,7 @@ struct DegreeValueBit
     };
 };
 
-constexpr PackField kDegreeValueFields[] = {
+constexpr auto kDegreeValueFields = packFields({
     packValue<DegreeSymbolValue>(),
     packValue<CompactString>(),
     packValue<Tenths>(),
@@ -50,8 +49,8 @@ constexpr PackField kDegreeValueFields[] = {
     packValue<FontWeight>(),
     packValue<Color>(),
     packRequiredValue<PositiveInteger>(),
-};
-constinit const PackLayout kDegreeValueLayout = packLayout(kDegreeValueFields, packHint("DegreeValue"));
+});
+constinit const PackLayout kDegreeValueLayout = packLayout(kDegreeValueFields);
 
 OptRef<DegreeSymbolValue> DegreeValue::symbol() const noexcept
 {
@@ -250,49 +249,49 @@ DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context)
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.symbol())
+    if (const auto present = v.symbol())
     {
-        setAttribute(out, "symbol", v.symbol()->toString());
+        setAttribute(out, "symbol", present->toString());
     }
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeDegreeValueContent(v, out);
     out.end();

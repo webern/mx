@@ -30,6 +30,8 @@ extern const PackLayout kOffsetLayout;
 class Offset final : public Packed<kOffsetLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> sound() const noexcept MX_LIFETIMEBOUND;
     void setSound(std::optional<YesNo> value);
     const Divisions &value() const noexcept;

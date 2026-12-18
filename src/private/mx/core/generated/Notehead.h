@@ -38,6 +38,8 @@ extern const PackLayout kNoteheadLayout;
 class Notehead final : public Packed<kNoteheadLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> filled() const noexcept MX_LIFETIMEBOUND;
     void setFilled(std::optional<YesNo> value);
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;

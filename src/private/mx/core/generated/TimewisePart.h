@@ -27,6 +27,8 @@ extern const PackLayout kTimewisePartLayout;
 class TimewisePart final : public Packed<kTimewisePartLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     std::span<const MusicDataChoice> musicData() const noexcept;

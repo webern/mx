@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct OtherListeningBit
     };
 };
 
-constexpr PackField kOtherListeningFields[] = {
+constexpr auto kOtherListeningFields = packFields({
     packRequiredValue<CompactString>(),
     packValue<Token>(),
     packValue<TimeOnly>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kOtherListeningLayout = packLayout(kOtherListeningFields, packHint("OtherListening"));
+});
+constinit const PackLayout kOtherListeningLayout = packLayout(kOtherListeningFields);
 
 std::string_view OtherListening::type() const noexcept
 {
@@ -125,13 +124,13 @@ void serializeOtherListening(const OtherListening &v, Emitter &out, const char *
 {
     out.start(tag);
     setAttribute(out, "type", v.type());
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeOtherListeningContent(v, out);
     out.end();

@@ -26,6 +26,8 @@ extern const PackLayout kExtendLayout;
 class Extend final : public Packed<kExtendLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StartStopContinue> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<StartStopContinue> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

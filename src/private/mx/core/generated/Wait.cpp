@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct WaitBit
     };
 };
 
-constexpr PackField kWaitFields[] = {
+constexpr auto kWaitFields = packFields({
     packValue<Token>(),
     packValue<TimeOnly>(),
-};
-constinit const PackLayout kWaitLayout = packLayout(kWaitFields, packHint("Wait"));
+});
+constinit const PackLayout kWaitLayout = packLayout(kWaitFields);
 
 OptRef<Token> Wait::player() const noexcept
 {
@@ -89,13 +88,13 @@ Wait parseWait(Cursor &in, const ParseContext &context)
 void serializeWait(const Wait &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeWaitContent(v, out);
     out.end();

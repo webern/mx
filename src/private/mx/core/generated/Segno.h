@@ -33,6 +33,8 @@ extern const PackLayout kSegnoLayout;
 class Segno final : public Packed<kSegnoLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflSegnoGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflSegnoGlyphName> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

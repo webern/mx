@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -41,7 +40,7 @@ struct AccidentalMarkBit
     };
 };
 
-constexpr PackField kAccidentalMarkFields[] = {
+constexpr auto kAccidentalMarkFields = packFields({
     packValue<SmuflAccidentalGlyphName>(),
     packValue<YesNo>(),
     packValue<YesNo>(),
@@ -58,8 +57,8 @@ constexpr PackField kAccidentalMarkFields[] = {
     packValue<AboveBelow>(),
     packValue<Token>(),
     packRequiredValue<AccidentalValue>(),
-};
-constinit const PackLayout kAccidentalMarkLayout = packLayout(kAccidentalMarkFields, packHint("AccidentalMark"));
+});
+constinit const PackLayout kAccidentalMarkLayout = packLayout(kAccidentalMarkFields);
 
 OptRef<SmuflAccidentalGlyphName> AccidentalMark::smufl() const noexcept
 {
@@ -316,65 +315,65 @@ AccidentalMark parseAccidentalMark(Cursor &in, const ParseContext &context)
 void serializeAccidentalMark(const AccidentalMark &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeAccidentalMarkContent(v, out);
     out.end();

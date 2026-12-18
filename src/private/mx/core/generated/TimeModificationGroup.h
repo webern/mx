@@ -27,6 +27,8 @@ extern const PackLayout kTimeModificationGroupLayout;
 class TimeModificationGroup final : public Packed<kTimeModificationGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &normalType() const noexcept;
     void setNormalType(NoteTypeValue value);
     std::span<const Empty> normalDot() const noexcept;

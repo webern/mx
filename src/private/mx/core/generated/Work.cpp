@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct WorkBit
     };
 };
 
-constexpr PackField kWorkFields[] = {
+constexpr auto kWorkFields = packFields({
     packValue<CompactString>(),
     packValue<CompactString>(),
     packValue<Opus>(),
-};
-constinit const PackLayout kWorkLayout = packLayout(kWorkFields, packHint("Work"));
+});
+constinit const PackLayout kWorkLayout = packLayout(kWorkFields);
 
 OptRef<CompactString> Work::workNumber() const noexcept
 {
@@ -115,17 +114,17 @@ void serializeWork(const Work &v, Emitter &out, const char *tag)
 
 void serializeWorkContent(const Work &v, Emitter &out)
 {
-    if (v.workNumber())
+    if (const auto present = v.workNumber())
     {
-        writeTextElement(out, "work-number", *v.workNumber());
+        writeTextElement(out, "work-number", *present);
     }
-    if (v.workTitle())
+    if (const auto present = v.workTitle())
     {
-        writeTextElement(out, "work-title", *v.workTitle());
+        writeTextElement(out, "work-title", *present);
     }
-    if (v.opus())
+    if (const auto present = v.opus())
     {
-        serializeOpus(*v.opus(), out, "opus");
+        serializeOpus(*present, out, "opus");
     }
 }
 

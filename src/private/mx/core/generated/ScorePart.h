@@ -39,6 +39,8 @@ extern const PackLayout kScorePartLayout;
 class ScorePart final : public Packed<kScorePartLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     OptRef<Identification> identification() const noexcept MX_LIFETIMEBOUND;

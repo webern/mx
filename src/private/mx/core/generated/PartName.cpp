@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -37,12 +36,21 @@ struct PartNameBit
     };
 };
 
-constexpr PackField kPartNameFields[] = {
-    packValue<Tenths>(),     packValue<Tenths>(),    packValue<Tenths>(),          packValue<Tenths>(),
-    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(),        packValue<FontWeight>(),
-    packValue<Color>(),      packValue<YesNo>(),     packValue<LeftCenterRight>(), packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kPartNameLayout = packLayout(kPartNameFields, packHint("PartName"));
+constexpr auto kPartNameFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<LeftCenterRight>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kPartNameLayout = packLayout(kPartNameFields);
 
 OptRef<Tenths> PartName::defaultX() const noexcept
 {
@@ -238,49 +246,49 @@ PartName parsePartName(Cursor &in, const ParseContext &context)
 void serializePartName(const PartName &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.justify())
+    if (const auto present = v.justify())
     {
-        setAttribute(out, "justify", v.justify()->toString());
+        setAttribute(out, "justify", present->toString());
     }
     serializePartNameContent(v, out);
     out.end();

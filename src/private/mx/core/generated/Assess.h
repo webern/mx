@@ -31,6 +31,8 @@ extern const PackLayout kAssessLayout;
 class Assess final : public Packed<kAssessLayout>
 {
   public:
+    using Packed::Packed;
+
     const YesNo &type() const noexcept;
     void setType(YesNo value);
     OptRef<Token> player() const noexcept MX_LIFETIMEBOUND;

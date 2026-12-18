@@ -30,8 +30,10 @@ extern const PackLayout kFullNoteGroupLayout;
 class FullNoteGroup final : public Packed<kFullNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     bool chord() const noexcept;
-    void setChord(bool value) noexcept;
+    void setChord(bool value);
     const FullNoteGroupChoice &choice() const noexcept;
     void setChoice(FullNoteGroupChoice value);
 };

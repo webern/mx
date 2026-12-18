@@ -32,6 +32,8 @@ extern const PackLayout kEmptyLineLayout;
 class EmptyLine final : public Packed<kEmptyLineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<LineShape> lineShape() const noexcept MX_LIFETIMEBOUND;
     void setLineShape(std::optional<LineShape> value);
     OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;

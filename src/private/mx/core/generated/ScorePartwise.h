@@ -28,6 +28,8 @@ extern const PackLayout kScorePartwiseLayout;
 class ScorePartwise final : public Packed<kScorePartwiseLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
     const ScoreHeaderGroup &scoreHeader() const noexcept;

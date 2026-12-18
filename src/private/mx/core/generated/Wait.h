@@ -28,6 +28,8 @@ extern const PackLayout kWaitLayout;
 class Wait final : public Packed<kWaitLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> player() const noexcept MX_LIFETIMEBOUND;
     void setPlayer(std::optional<Token> value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;

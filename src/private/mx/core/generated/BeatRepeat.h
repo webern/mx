@@ -38,6 +38,8 @@ extern const PackLayout kBeatRepeatLayout;
 class BeatRepeat final : public Packed<kBeatRepeatLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;

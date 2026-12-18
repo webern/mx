@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct ScordaturaBit
     };
 };
 
-constexpr PackField kScordaturaFields[] = {
+constexpr auto kScordaturaFields = packFields({
     packValue<Token>(),
     packRequiredList<Accord>(),
-};
-constinit const PackLayout kScordaturaLayout = packLayout(kScordaturaFields, packHint("Scordatura"));
+});
+constinit const PackLayout kScordaturaLayout = packLayout(kScordaturaFields);
 
 OptRef<Token> Scordatura::id() const noexcept
 {
@@ -103,9 +102,9 @@ Scordatura parseScordatura(Cursor &in, const ParseContext &context)
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeScordaturaContent(v, out);
     out.end();

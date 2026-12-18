@@ -32,6 +32,8 @@ extern const PackLayout kBracketLayout;
 class Bracket final : public Packed<kBracketLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

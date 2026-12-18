@@ -30,6 +30,8 @@ extern const PackLayout kMIDIDeviceLayout;
 class MIDIDevice final : public Packed<kMIDIDeviceLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MIDI16> port() const noexcept MX_LIFETIMEBOUND;
     void setPort(std::optional<MIDI16> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;

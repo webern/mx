@@ -28,6 +28,8 @@ extern const PackLayout kWorkLayout;
 class Work final : public Packed<kWorkLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> workNumber() const noexcept MX_LIFETIMEBOUND;
     void setWorkNumber(std::optional<CompactString> value);
     OptRef<CompactString> workTitle() const noexcept MX_LIFETIMEBOUND;

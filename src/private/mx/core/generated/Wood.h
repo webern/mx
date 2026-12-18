@@ -24,6 +24,8 @@ extern const PackLayout kWoodLayout;
 class Wood final : public Packed<kWoodLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const WoodValue &value() const noexcept;

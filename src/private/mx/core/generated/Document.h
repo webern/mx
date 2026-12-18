@@ -20,6 +20,10 @@ namespace mx::core
 
 class Cursor;
 class ParseContext;
+class Document;
+
+/// What parseFile and the others do once the input is open. See below.
+Result<Document> parse(Cursor &in);
 
 /// An attribute of the root element that the MusicXML schema does not
 /// describe, kept verbatim so that it can be written back: a namespace
@@ -42,12 +46,55 @@ class Document final
     /// The natural zero: a default ScorePartwise.
     Document() = default;
 
+    /// The blocks of `root` that are in an arena are moved out of it. To keep
+    /// them there, pass the context of the root too.
     explicit Document(ScorePartwise root) : m_root{std::in_place_index<0>, std::move(root)}
     {
+        settleRoot();
     }
 
+    /// For a root that was built with `context`. The document keeps the arena.
+    Document(ScorePartwise root, PackContext context)
+        : m_context{std::move(context)}, m_root{std::in_place_index<0>, std::move(root)}
+    {
+        settleRoot();
+    }
+
+    /// The blocks of `root` that are in an arena are moved out of it. To keep
+    /// them there, pass the context of the root too.
     explicit Document(ScoreTimewise root) : m_root{std::in_place_index<1>, std::move(root)}
     {
+        settleRoot();
+    }
+
+    /// For a root that was built with `context`. The document keeps the arena.
+    Document(ScoreTimewise root, PackContext context)
+        : m_context{std::move(context)}, m_root{std::in_place_index<1>, std::move(root)}
+    {
+        settleRoot();
+    }
+
+    /// The copy does not share memory with `other`.
+    Document(const Document &other) : m_root{other.m_root}, m_rootExtraAttributes{other.m_rootExtraAttributes}
+    {
+        // The copy of an element is open, and a document holds a finished root.
+        settleRoot();
+    }
+
+    Document(Document &&other) noexcept = default;
+
+    Document &operator=(const Document &other)
+    {
+        return *this = Document{other};
+    }
+
+    Document &operator=(Document &&other) noexcept
+    {
+        // The root goes before the arena that its blocks may be in.
+        m_root = std::move(other.m_root);
+        m_context = std::move(other.m_context);
+        m_rootExtraAttributes = std::move(other.m_rootExtraAttributes);
+        return *this;
     }
 
     bool isScorePartwise() const noexcept
@@ -82,6 +129,7 @@ class Document final
     void setRoot(Root value)
     {
         m_root = std::move(value);
+        settleRoot();
     }
 
     const std::vector<RootExtraAttribute> &rootExtraAttributes() const noexcept
@@ -94,9 +142,25 @@ class Document final
         m_rootExtraAttributes = std::move(value);
     }
 
-    bool operator==(const Document &other) const = default;
+    friend bool operator==(const Document &a, const Document &b)
+    {
+        return a.m_root == b.m_root && a.m_rootExtraAttributes == b.m_rootExtraAttributes;
+    }
 
   private:
+    friend Result<Document> parse(Cursor &in);
+
+    // Finishes the root, as an element does with its members. See packSettle.
+    void settleRoot()
+    {
+        PackArena *const arena = m_context.arenaIfAny();
+        std::visit([arena](auto &root) { root.packSettle(arena); }, m_root);
+    }
+
+    // The arena that the blocks of the root may be in. It is declared first, so
+    // that it is destroyed last.
+    PackContext m_context;
+
     Root m_root;
     std::vector<RootExtraAttribute> m_rootExtraAttributes;
 };

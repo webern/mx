@@ -29,6 +29,8 @@ extern const PackLayout kPageMarginsLayout;
 class PageMargins final : public Packed<kPageMarginsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MarginType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<MarginType> value);
     const AllMarginsGroup &allMargins() const noexcept;

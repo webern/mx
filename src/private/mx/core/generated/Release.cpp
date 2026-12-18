@@ -7,7 +7,6 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -25,10 +24,10 @@ struct ReleaseBit
     };
 };
 
-constexpr PackField kReleaseFields[] = {
+constexpr auto kReleaseFields = packFields({
     packValue<Divisions>(),
-};
-constinit const PackLayout kReleaseLayout = packLayout(kReleaseFields, packHint("Release"));
+});
+constinit const PackLayout kReleaseLayout = packLayout(kReleaseFields);
 
 OptRef<Divisions> Release::offset() const noexcept
 {
@@ -40,10 +39,16 @@ void Release::setOffset(std::optional<Divisions> value)
     packSetOptional(handle(), kReleaseLayout, ReleaseBit::offset, std::move(value));
 }
 
-void Release::packTrimForParent()
+void Release::packSettle(PackArena *arena)
 {
-    packTrimMember(static_cast<Empty &>(*this));
-    m_added.packTrimForParent();
+    packSettleMember(static_cast<Empty &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void Release::packSeal(PackArena *arena)
+{
+    packSealMember(static_cast<Empty &>(*this), arena);
+    m_added.packSeal(arena);
 }
 
 Release parseRelease(Cursor &in, const ParseContext &context)
@@ -65,17 +70,17 @@ Release parseRelease(Cursor &in, const ParseContext &context)
         }
     }
     parseEmptyContent(out, in, context);
-    // The setters can leave room to grow, which a finished element does not need.
-    out.packTrimForParent();
+    // What a parser returns is finished.
+    out.packSeal(in.pack().arena());
     return out;
 }
 
 void serializeRelease(const Release &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        setAttribute(out, "offset", v.offset()->toString());
+        setAttribute(out, "offset", present->toString());
     }
     serializeEmptyContent(v, out);
     out.end();

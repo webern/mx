@@ -33,6 +33,8 @@ extern const PackLayout kPartListLayout;
 class PartList final : public Packed<kPartListLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const PartGroup> partGroup() const noexcept;
     void addPartGroup(PartGroup value);
     void setPartGroup(std::vector<PartGroup> value);

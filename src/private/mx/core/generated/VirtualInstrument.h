@@ -27,6 +27,8 @@ extern const PackLayout kVirtualInstrumentLayout;
 class VirtualInstrument final : public Packed<kVirtualInstrumentLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> virtualLibrary() const noexcept MX_LIFETIMEBOUND;
     void setVirtualLibrary(std::optional<CompactString> value);
     OptRef<CompactString> virtualName() const noexcept MX_LIFETIMEBOUND;

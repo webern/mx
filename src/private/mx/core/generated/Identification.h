@@ -31,6 +31,8 @@ extern const PackLayout kIdentificationLayout;
 class Identification final : public Packed<kIdentificationLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const TypedText> creator() const noexcept;
     void addCreator(TypedText value);
     void setCreator(std::vector<TypedText> value);

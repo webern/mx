@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct ForwardBit
     };
 };
 
-constexpr PackField kForwardFields[] = {
+constexpr auto kForwardFields = packFields({
     packRequiredValue<PositiveDivisions>(),
     packRequiredValue<EditorialVoiceGroup>(),
     packValue<PositiveInteger>(),
-};
-constinit const PackLayout kForwardLayout = packLayout(kForwardFields, packHint("Forward"));
+});
+constinit const PackLayout kForwardLayout = packLayout(kForwardFields);
 
 const PositiveDivisions &Forward::duration() const noexcept
 {
@@ -121,9 +120,9 @@ void serializeForwardContent(const Forward &v, Emitter &out)
 {
     writeTextElement(out, "duration", v.duration().toString());
     serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
 }
 

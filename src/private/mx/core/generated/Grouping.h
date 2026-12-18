@@ -36,6 +36,8 @@ extern const PackLayout kGroupingLayout;
 class Grouping final : public Packed<kGroupingLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
     OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;

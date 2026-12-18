@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -36,12 +35,20 @@ struct ScorePartBit
     };
 };
 
-constexpr PackField kScorePartFields[] = {
-    packRequiredValue<Token>(),  packValue<Identification>(), packRequiredValue<PartName>(),  packValue<NameDisplay>(),
-    packValue<PartName>(),       packValue<NameDisplay>(),    packList<PartLink>(),           packList<CompactString>(),
-    packList<ScoreInstrument>(), packList<Player>(),          packList<ScorePartMIDIGroup>(),
-};
-constinit const PackLayout kScorePartLayout = packLayout(kScorePartFields, packHint("ScorePart"));
+constexpr auto kScorePartFields = packFields({
+    packRequiredValue<Token>(),
+    packValue<Identification>(),
+    packRequiredValue<PartName>(),
+    packValue<NameDisplay>(),
+    packValue<PartName>(),
+    packValue<NameDisplay>(),
+    packList<PartLink>(),
+    packList<CompactString>(),
+    packList<ScoreInstrument>(),
+    packList<Player>(),
+    packList<ScorePartMIDIGroup>(),
+});
+constinit const PackLayout kScorePartLayout = packLayout(kScorePartFields);
 
 const Token &ScorePart::id() const noexcept
 {
@@ -282,26 +289,26 @@ void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag)
 
 void serializeScorePartContent(const ScorePart &v, Emitter &out)
 {
-    if (v.identification())
+    if (const auto present = v.identification())
     {
-        serializeIdentification(*v.identification(), out, "identification");
+        serializeIdentification(*present, out, "identification");
     }
     for (const auto &item : v.partLink())
     {
         serializePartLink(item, out, "part-link");
     }
     serializePartName(v.partName(), out, "part-name");
-    if (v.partNameDisplay())
+    if (const auto present = v.partNameDisplay())
     {
-        serializeNameDisplay(*v.partNameDisplay(), out, "part-name-display");
+        serializeNameDisplay(*present, out, "part-name-display");
     }
-    if (v.partAbbreviation())
+    if (const auto present = v.partAbbreviation())
     {
-        serializePartName(*v.partAbbreviation(), out, "part-abbreviation");
+        serializePartName(*present, out, "part-abbreviation");
     }
-    if (v.partAbbreviationDisplay())
+    if (const auto present = v.partAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.partAbbreviationDisplay(), out, "part-abbreviation-display");
+        serializeNameDisplay(*present, out, "part-abbreviation-display");
     }
     for (const auto &item : v.group())
     {

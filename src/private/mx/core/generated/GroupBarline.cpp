@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct GroupBarlineBit
     };
 };
 
-constexpr PackField kGroupBarlineFields[] = {
+constexpr auto kGroupBarlineFields = packFields({
     packValue<Color>(),
     packRequiredValue<GroupBarlineValue>(),
-};
-constinit const PackLayout kGroupBarlineLayout = packLayout(kGroupBarlineFields, packHint("GroupBarline"));
+});
+constinit const PackLayout kGroupBarlineLayout = packLayout(kGroupBarlineFields);
 
 OptRef<Color> GroupBarline::color() const noexcept
 {
@@ -87,9 +86,9 @@ GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeGroupBarlineContent(v, out);
     out.end();

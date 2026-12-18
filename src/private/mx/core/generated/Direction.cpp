@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -35,14 +34,19 @@ struct DirectionBit
     };
 };
 
-constexpr PackField kDirectionFields[] = {
-    packValue<AboveBelow>(),      packValue<YesNo>(),
-    packValue<SystemRelation>(),  packValue<Token>(),
-    packValue<Offset>(),          packRequiredValue<EditorialVoiceDirectionGroup>(),
-    packValue<PositiveInteger>(), packValue<Sound>(),
-    packValue<Listening>(),       packRequiredList<DirectionType>(),
-};
-constinit const PackLayout kDirectionLayout = packLayout(kDirectionFields, packHint("Direction"));
+constexpr auto kDirectionFields = packFields({
+    packValue<AboveBelow>(),
+    packValue<YesNo>(),
+    packValue<SystemRelation>(),
+    packValue<Token>(),
+    packValue<Offset>(),
+    packRequiredValue<EditorialVoiceDirectionGroup>(),
+    packValue<PositiveInteger>(),
+    packValue<Sound>(),
+    packValue<Listening>(),
+    packRequiredList<DirectionType>(),
+});
+constinit const PackLayout kDirectionLayout = packLayout(kDirectionFields);
 
 OptRef<AboveBelow> Direction::placement() const noexcept
 {
@@ -234,21 +238,21 @@ Direction parseDirection(Cursor &in, const ParseContext &context)
 void serializeDirection(const Direction &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.directive())
+    if (const auto present = v.directive())
     {
-        setAttribute(out, "directive", v.directive()->toString());
+        setAttribute(out, "directive", present->toString());
     }
-    if (v.system())
+    if (const auto present = v.system())
     {
-        setAttribute(out, "system", v.system()->toString());
+        setAttribute(out, "system", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeDirectionContent(v, out);
     out.end();
@@ -260,22 +264,22 @@ void serializeDirectionContent(const Direction &v, Emitter &out)
     {
         serializeDirectionType(item, out, "direction-type");
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
     serializeEditorialVoiceDirectionGroup(v.editorialVoiceDirection(), out);
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
-    if (v.sound())
+    if (const auto present = v.sound())
     {
-        serializeSound(*v.sound(), out, "sound");
+        serializeSound(*present, out, "sound");
     }
-    if (v.listening())
+    if (const auto present = v.listening())
     {
-        serializeListening(*v.listening(), out, "listening");
+        serializeListening(*present, out, "listening");
     }
 }
 

@@ -30,6 +30,8 @@ extern const PackLayout kPlacementTextLayout;
 class PlacementText final : public Packed<kPlacementTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

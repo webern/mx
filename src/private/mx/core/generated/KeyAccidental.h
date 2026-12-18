@@ -25,6 +25,8 @@ extern const PackLayout kKeyAccidentalLayout;
 class KeyAccidental final : public Packed<kKeyAccidentalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     const AccidentalValue &value() const noexcept;

@@ -30,6 +30,8 @@ extern const PackLayout kEncodingLayout;
 class Encoding final : public Packed<kEncodingLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const EncodingChoice> choice() const noexcept;
     void addChoice(EncodingChoice value);
     void setChoice(std::vector<EncodingChoice> value);

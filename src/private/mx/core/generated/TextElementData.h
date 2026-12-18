@@ -34,6 +34,8 @@ extern const PackLayout kTextElementDataLayout;
 class TextElementData final : public Packed<kTextElementDataLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;

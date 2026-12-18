@@ -24,6 +24,8 @@ extern const PackLayout kEffectLayout;
 class Effect final : public Packed<kEffectLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const EffectValue &value() const noexcept;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -41,7 +40,7 @@ struct LyricBit
     };
 };
 
-constexpr PackField kLyricFields[] = {
+constexpr auto kLyricFields = packFields({
     packValue<NameToken>(),
     packValue<CompactString>(),
     packValue<TimeOnly>(),
@@ -58,8 +57,8 @@ constexpr PackField kLyricFields[] = {
     packFlag(),
     packFlag(),
     packRequiredValue<EditorialGroup>(),
-};
-constinit const PackLayout kLyricLayout = packLayout(kLyricFields, packHint("Lyric"));
+});
+constinit const PackLayout kLyricLayout = packLayout(kLyricFields);
 
 OptRef<NameToken> Lyric::number() const noexcept
 {
@@ -196,7 +195,7 @@ bool Lyric::endLine() const noexcept
     return packHas(handle(), kLyricLayout, LyricBit::endLine);
 }
 
-void Lyric::setEndLine(bool value) noexcept
+void Lyric::setEndLine(bool value)
 {
     packSetFlag(handle(), kLyricLayout, LyricBit::endLine, value);
 }
@@ -206,7 +205,7 @@ bool Lyric::endParagraph() const noexcept
     return packHas(handle(), kLyricLayout, LyricBit::endParagraph);
 }
 
-void Lyric::setEndParagraph(bool value) noexcept
+void Lyric::setEndParagraph(bool value)
 {
     packSetFlag(handle(), kLyricLayout, LyricBit::endParagraph, value);
 }
@@ -326,53 +325,53 @@ Lyric parseLyric(Cursor &in, const ParseContext &context)
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.justify())
+    if (const auto present = v.justify())
     {
-        setAttribute(out, "justify", v.justify()->toString());
+        setAttribute(out, "justify", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeLyricContent(v, out);
     out.end();
@@ -381,12 +380,12 @@ void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 void serializeLyricContent(const Lyric &v, Emitter &out)
 {
     serializeLyricChoice(v.choice(), out);
-    if (v.endLine())
+    if (const auto present = v.endLine())
     {
         out.start("end-line");
         out.end();
     }
-    if (v.endParagraph())
+    if (const auto present = v.endParagraph())
     {
         out.start("end-paragraph");
         out.end();

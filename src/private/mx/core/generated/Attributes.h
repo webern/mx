@@ -38,6 +38,8 @@ extern const PackLayout kAttributesLayout;
 class Attributes final : public Packed<kAttributesLayout>
 {
   public:
+    using Packed::Packed;
+
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
     OptRef<PositiveDivisions> divisions() const noexcept MX_LIFETIMEBOUND;

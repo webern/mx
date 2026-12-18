@@ -28,6 +28,8 @@ extern const PackLayout kOtherListeningLayout;
 class OtherListening final : public Packed<kOtherListeningLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view type() const noexcept MX_LIFETIMEBOUND;
     void setType(CompactString value);

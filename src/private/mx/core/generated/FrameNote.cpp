@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct FrameNoteBit
     };
 };
 
-constexpr PackField kFrameNoteFields[] = {
+constexpr auto kFrameNoteFields = packFields({
     packRequiredValue<String>(),
     packRequiredValue<Fret>(),
     packValue<Fingering>(),
     packValue<Barre>(),
-};
-constinit const PackLayout kFrameNoteLayout = packLayout(kFrameNoteFields, packHint("FrameNote"));
+});
+constinit const PackLayout kFrameNoteLayout = packLayout(kFrameNoteFields);
 
 const String &FrameNote::string() const noexcept
 {
@@ -142,13 +141,13 @@ void serializeFrameNoteContent(const FrameNote &v, Emitter &out)
 {
     serializeString(v.string(), out, "string");
     serializeFret(v.fret(), out, "fret");
-    if (v.fingering())
+    if (const auto present = v.fingering())
     {
-        serializeFingering(*v.fingering(), out, "fingering");
+        serializeFingering(*present, out, "fingering");
     }
-    if (v.barre())
+    if (const auto present = v.barre())
     {
-        serializeBarre(*v.barre(), out, "barre");
+        serializeBarre(*present, out, "barre");
     }
 }
 

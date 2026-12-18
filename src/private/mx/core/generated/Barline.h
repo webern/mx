@@ -53,6 +53,8 @@ extern const PackLayout kBarlineLayout;
 class Barline final : public Packed<kBarlineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<RightLeftMiddle> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<RightLeftMiddle> value);
     OptRef<CompactString> segnoSound() const noexcept MX_LIFETIMEBOUND;
@@ -77,7 +79,7 @@ class Barline final : public Packed<kBarlineLayout>
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addFermata(Fermata value);
-    void clearFermata() noexcept;
+    void clearFermata();
     OptRef<Ending> ending() const noexcept MX_LIFETIMEBOUND;
     void setEnding(std::optional<Ending> value);
     OptRef<Repeat> repeat() const noexcept MX_LIFETIMEBOUND;

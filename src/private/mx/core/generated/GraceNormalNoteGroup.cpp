@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct GraceNormalNoteGroupBit
     };
 };
 
-constexpr PackField kGraceNormalNoteGroupFields[] = {
+constexpr auto kGraceNormalNoteGroupFields = packFields({
     packRequiredValue<FullNoteGroup>(),
     packList<Tie>(),
-};
-constinit const PackLayout kGraceNormalNoteGroupLayout =
-    packLayout(kGraceNormalNoteGroupFields, packHint("GraceNormalNoteGroup"));
+});
+constinit const PackLayout kGraceNormalNoteGroupLayout = packLayout(kGraceNormalNoteGroupFields);
 
 const FullNoteGroup &GraceNormalNoteGroup::fullNote() const noexcept
 {
@@ -60,7 +58,7 @@ Result<void> GraceNormalNoteGroup::addTie(Tie value)
     return {};
 }
 
-void GraceNormalNoteGroup::clearTie() noexcept
+void GraceNormalNoteGroup::clearTie()
 {
     packErase(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::tie);
 }

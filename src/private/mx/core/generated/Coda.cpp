@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -38,7 +37,7 @@ struct CodaBit
     };
 };
 
-constexpr PackField kCodaFields[] = {
+constexpr auto kCodaFields = packFields({
     packValue<SmuflCodaGlyphName>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
@@ -52,8 +51,8 @@ constexpr PackField kCodaFields[] = {
     packValue<LeftCenterRight>(),
     packValue<Valign>(),
     packValue<Token>(),
-};
-constinit const PackLayout kCodaLayout = packLayout(kCodaFields, packHint("Coda"));
+});
+constinit const PackLayout kCodaLayout = packLayout(kCodaFields);
 
 OptRef<SmuflCodaGlyphName> Coda::smufl() const noexcept
 {
@@ -266,57 +265,57 @@ Coda parseCoda(Cursor &in, const ParseContext &context)
 void serializeCoda(const Coda &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeCodaContent(v, out);
     out.end();

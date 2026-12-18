@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct TieBit
     };
 };
 
-constexpr PackField kTieFields[] = {
+constexpr auto kTieFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<TimeOnly>(),
-};
-constinit const PackLayout kTieLayout = packLayout(kTieFields, packHint("Tie"));
+});
+constinit const PackLayout kTieLayout = packLayout(kTieFields);
 
 const StartStop &Tie::type() const noexcept
 {
@@ -96,9 +95,9 @@ void serializeTie(const Tie &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeTieContent(v, out);
     out.end();

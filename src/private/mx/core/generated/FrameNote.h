@@ -30,6 +30,8 @@ extern const PackLayout kFrameNoteLayout;
 class FrameNote final : public Packed<kFrameNoteLayout>
 {
   public:
+    using Packed::Packed;
+
     const String &string() const noexcept;
     void setString(String value);
     const Fret &fret() const noexcept;

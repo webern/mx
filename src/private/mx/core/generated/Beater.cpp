@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct BeaterBit
     };
 };
 
-constexpr PackField kBeaterFields[] = {
+constexpr auto kBeaterFields = packFields({
     packValue<TipDirection>(),
     packRequiredValue<BeaterValue>(),
-};
-constinit const PackLayout kBeaterLayout = packLayout(kBeaterFields, packHint("Beater"));
+});
+constinit const PackLayout kBeaterLayout = packLayout(kBeaterFields);
 
 OptRef<TipDirection> Beater::tip() const noexcept
 {
@@ -86,9 +85,9 @@ Beater parseBeater(Cursor &in, const ParseContext &context)
 void serializeBeater(const Beater &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.tip())
+    if (const auto present = v.tip())
     {
-        setAttribute(out, "tip", v.tip()->toString());
+        setAttribute(out, "tip", present->toString());
     }
     serializeBeaterContent(v, out);
     out.end();

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct LineWidthBit
     };
 };
 
-constexpr PackField kLineWidthFields[] = {
+constexpr auto kLineWidthFields = packFields({
     packRequiredValue<LineWidthType>(),
     packRequiredValue<Tenths>(),
-};
-constinit const PackLayout kLineWidthLayout = packLayout(kLineWidthFields, packHint("LineWidth"));
+});
+constinit const PackLayout kLineWidthLayout = packLayout(kLineWidthFields);
 
 const LineWidthType &LineWidth::type() const noexcept
 {

@@ -30,6 +30,8 @@ extern const PackLayout kSlashGroupLayout;
 class SlashGroup final : public Packed<kSlashGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SlashGroupGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<SlashGroupGroup> value);
     std::span<const CompactString> exceptVoice() const noexcept;

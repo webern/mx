@@ -31,6 +31,8 @@ extern const PackLayout kTupletPortionLayout;
 class TupletPortion final : public Packed<kTupletPortionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TupletNumber> tupletNumber() const noexcept MX_LIFETIMEBOUND;
     void setTupletNumber(std::optional<TupletNumber> value);
     OptRef<TupletType> tupletType() const noexcept MX_LIFETIMEBOUND;

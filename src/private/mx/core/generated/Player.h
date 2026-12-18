@@ -30,6 +30,8 @@ extern const PackLayout kPlayerLayout;
 class Player final : public Packed<kPlayerLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     /// The view is valid until this object is changed, moved or destroyed.

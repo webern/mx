@@ -30,6 +30,8 @@ extern const PackLayout kMetronomeNoteLayout;
 class MetronomeNote final : public Packed<kMetronomeNoteLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &metronomeType() const noexcept;
     void setMetronomeType(NoteTypeValue value);
     std::span<const Empty> metronomeDot() const noexcept;

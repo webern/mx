@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct SwingBit
     };
 };
 
-constexpr PackField kSwingFields[] = {
+constexpr auto kSwingFields = packFields({
     packRequiredValue<SwingChoice>(),
     packValue<CompactString>(),
-};
-constinit const PackLayout kSwingLayout = packLayout(kSwingFields, packHint("Swing"));
+});
+constinit const PackLayout kSwingLayout = packLayout(kSwingFields);
 
 const SwingChoice &Swing::choice() const noexcept
 {
@@ -102,9 +101,9 @@ void serializeSwing(const Swing &v, Emitter &out, const char *tag)
 void serializeSwingContent(const Swing &v, Emitter &out)
 {
     serializeSwingChoice(v.choice(), out);
-    if (v.swingStyle())
+    if (const auto present = v.swingStyle())
     {
-        writeTextElement(out, "swing-style", *v.swingStyle());
+        writeTextElement(out, "swing-style", *present);
     }
 }
 

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct EncodingBit
     };
 };
 
-constexpr PackField kEncodingFields[] = {
+constexpr auto kEncodingFields = packFields({
     packList<EncodingChoice>(),
-};
-constinit const PackLayout kEncodingLayout = packLayout(kEncodingFields, packHint("Encoding"));
+});
+constinit const PackLayout kEncodingLayout = packLayout(kEncodingFields);
 
 std::span<const EncodingChoice> Encoding::choice() const noexcept
 {

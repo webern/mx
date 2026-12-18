@@ -42,6 +42,8 @@ extern const PackLayout kTiedLayout;
 class Tied final : public Packed<kTiedLayout>
 {
   public:
+    using Packed::Packed;
+
     const TiedType &type() const noexcept;
     void setType(TiedType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

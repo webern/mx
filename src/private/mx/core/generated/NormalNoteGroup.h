@@ -29,6 +29,8 @@ extern const PackLayout kNormalNoteGroupLayout;
 class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const FullNoteGroup &fullNote() const noexcept;
     void setFullNote(FullNoteGroup value);
     const PositiveDivisions &duration() const noexcept;
@@ -37,7 +39,7 @@ class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);
-    void clearTie() noexcept;
+    void clearTie();
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

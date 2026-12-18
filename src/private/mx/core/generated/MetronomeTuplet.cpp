@@ -7,7 +7,6 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,12 @@ struct MetronomeTupletBit
     };
 };
 
-constexpr PackField kMetronomeTupletFields[] = {
+constexpr auto kMetronomeTupletFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<YesNo>(),
     packValue<ShowTuplet>(),
-};
-constinit const PackLayout kMetronomeTupletLayout = packLayout(kMetronomeTupletFields, packHint("MetronomeTuplet"));
+});
+constinit const PackLayout kMetronomeTupletLayout = packLayout(kMetronomeTupletFields);
 
 const StartStop &MetronomeTuplet::type() const noexcept
 {
@@ -64,10 +63,16 @@ void MetronomeTuplet::setShowNumber(std::optional<ShowTuplet> value)
     packSetOptional(handle(), kMetronomeTupletLayout, MetronomeTupletBit::showNumber, std::move(value));
 }
 
-void MetronomeTuplet::packTrimForParent()
+void MetronomeTuplet::packSettle(PackArena *arena)
 {
-    packTrimMember(static_cast<TimeModification &>(*this));
-    m_added.packTrimForParent();
+    packSettleMember(static_cast<TimeModification &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void MetronomeTuplet::packSeal(PackArena *arena)
+{
+    packSealMember(static_cast<TimeModification &>(*this), arena);
+    m_added.packSeal(arena);
 }
 
 MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
@@ -103,8 +108,8 @@ MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
         throwMissingAttribute(in, "type");
     }
     parseTimeModificationContent(out, in, context);
-    // The setters can leave room to grow, which a finished element does not need.
-    out.packTrimForParent();
+    // What a parser returns is finished.
+    out.packSeal(in.pack().arena());
     return out;
 }
 
@@ -112,13 +117,13 @@ void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.showNumber())
+    if (const auto present = v.showNumber())
     {
-        setAttribute(out, "show-number", v.showNumber()->toString());
+        setAttribute(out, "show-number", present->toString());
     }
     serializeTimeModificationContent(v, out);
     out.end();

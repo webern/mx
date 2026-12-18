@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct MetronomeTiedBit
     };
 };
 
-constexpr PackField kMetronomeTiedFields[] = {
+constexpr auto kMetronomeTiedFields = packFields({
     packRequiredValue<StartStop>(),
-};
-constinit const PackLayout kMetronomeTiedLayout = packLayout(kMetronomeTiedFields, packHint("MetronomeTied"));
+});
+constinit const PackLayout kMetronomeTiedLayout = packLayout(kMetronomeTiedFields);
 
 const StartStop &MetronomeTied::type() const noexcept
 {

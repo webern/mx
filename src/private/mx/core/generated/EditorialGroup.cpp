@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct EditorialGroupBit
     };
 };
 
-constexpr PackField kEditorialGroupFields[] = {
+constexpr auto kEditorialGroupFields = packFields({
     packValue<FormattedText>(),
     packValue<Level>(),
-};
-constinit const PackLayout kEditorialGroupLayout = packLayout(kEditorialGroupFields, packHint("EditorialGroup"));
+});
+constinit const PackLayout kEditorialGroupLayout = packLayout(kEditorialGroupFields);
 
 OptRef<FormattedText> EditorialGroup::footnote() const noexcept
 {
@@ -73,13 +72,13 @@ EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context)
 
 void serializeEditorialGroup(const EditorialGroup &v, Emitter &out)
 {
-    if (v.footnote())
+    if (const auto present = v.footnote())
     {
-        serializeFormattedText(*v.footnote(), out, "footnote");
+        serializeFormattedText(*present, out, "footnote");
     }
-    if (v.level())
+    if (const auto present = v.level())
     {
-        serializeLevel(*v.level(), out, "level");
+        serializeLevel(*present, out, "level");
     }
 }
 

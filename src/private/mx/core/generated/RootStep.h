@@ -31,6 +31,8 @@ extern const PackLayout kRootStepLayout;
 class RootStep final : public Packed<kRootStepLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

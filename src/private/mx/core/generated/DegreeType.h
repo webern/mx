@@ -32,6 +32,8 @@ extern const PackLayout kDegreeTypeLayout;
 class DegreeType final : public Packed<kDegreeTypeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

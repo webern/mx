@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct ScorePartwiseBit
     };
 };
 
-constexpr PackField kScorePartwiseFields[] = {
+constexpr auto kScorePartwiseFields = packFields({
     packValue<CompactString>(),
     packRequiredValue<ScoreHeaderGroup>(),
     packRequiredList<PartwisePart>(),
-};
-constinit const PackLayout kScorePartwiseLayout = packLayout(kScorePartwiseFields, packHint("ScorePartwise"));
+});
+constinit const PackLayout kScorePartwiseLayout = packLayout(kScorePartwiseFields);
 
 OptRef<CompactString> ScorePartwise::version() const noexcept
 {
@@ -125,9 +124,9 @@ ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.version())
+    if (const auto present = v.version())
     {
-        setAttribute(out, "version", *v.version());
+        setAttribute(out, "version", *present);
     }
     serializeScorePartwiseContent(v, out);
     out.end();

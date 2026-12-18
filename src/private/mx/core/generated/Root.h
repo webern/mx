@@ -30,6 +30,8 @@ extern const PackLayout kRootLayout;
 class Root final : public Packed<kRootLayout>
 {
   public:
+    using Packed::Packed;
+
     const RootStep &rootStep() const noexcept;
     void setRootStep(RootStep value);
     OptRef<HarmonyAlter> rootAlter() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct SystemDividersBit
     };
 };
 
-constexpr PackField kSystemDividersFields[] = {
+constexpr auto kSystemDividersFields = packFields({
     packRequiredValue<EmptyPrintObjectStyleAlign>(),
     packRequiredValue<EmptyPrintObjectStyleAlign>(),
-};
-constinit const PackLayout kSystemDividersLayout = packLayout(kSystemDividersFields, packHint("SystemDividers"));
+});
+constinit const PackLayout kSystemDividersLayout = packLayout(kSystemDividersFields);
 
 const EmptyPrintObjectStyleAlign &SystemDividers::leftDivider() const noexcept
 {

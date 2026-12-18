@@ -40,6 +40,8 @@ extern const PackLayout kPrintLayout;
 class Print final : public Packed<kPrintLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> staffSpacing() const noexcept MX_LIFETIMEBOUND;
     void setStaffSpacing(std::optional<Tenths> value);
     OptRef<YesNo> newSystem() const noexcept MX_LIFETIMEBOUND;

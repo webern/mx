@@ -27,6 +27,8 @@ extern const PackLayout kPartTransposeLayout;
 class PartTranspose final : public Packed<kPartTransposeLayout>
 {
   public:
+    using Packed::Packed;
+
     const TransposeGroup &transpose() const noexcept;
     void setTranspose(TransposeGroup value);
 };

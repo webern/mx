@@ -30,6 +30,8 @@ extern const PackLayout kKeyOctaveLayout;
 class KeyOctave final : public Packed<kKeyOctaveLayout>
 {
   public:
+    using Packed::Packed;
+
     const PositiveInteger &number() const noexcept;
     void setNumber(PositiveInteger value);
     OptRef<YesNo> cancel() const noexcept MX_LIFETIMEBOUND;

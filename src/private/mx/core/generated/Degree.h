@@ -34,6 +34,8 @@ extern const PackLayout kDegreeLayout;
 class Degree final : public Packed<kDegreeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     const DegreeValue &degreeValue() const noexcept;

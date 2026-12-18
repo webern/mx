@@ -26,6 +26,8 @@ extern const PackLayout kTupletDotLayout;
 class TupletDot final : public Packed<kTupletDotLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
     OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;

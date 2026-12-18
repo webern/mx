@@ -29,6 +29,8 @@ extern const PackLayout kLyricTextGroupLayout;
 class LyricTextGroup final : public Packed<kLyricTextGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
     void setSyllabic(std::optional<Syllabic> value);
     const TextElementData &text() const noexcept;

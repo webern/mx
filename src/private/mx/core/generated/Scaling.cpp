@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct ScalingBit
     };
 };
 
-constexpr PackField kScalingFields[] = {
+constexpr auto kScalingFields = packFields({
     packRequiredValue<Millimeters>(),
     packRequiredValue<Tenths>(),
-};
-constinit const PackLayout kScalingLayout = packLayout(kScalingFields, packHint("Scaling"));
+});
+constinit const PackLayout kScalingLayout = packLayout(kScalingFields);
 
 const Millimeters &Scaling::millimeters() const noexcept
 {

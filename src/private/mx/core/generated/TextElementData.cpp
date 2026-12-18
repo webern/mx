@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -38,7 +37,7 @@ struct TextElementDataBit
     };
 };
 
-constexpr PackField kTextElementDataFields[] = {
+constexpr auto kTextElementDataFields = packFields({
     packValue<Language>(),
     packValue<FontFamily>(),
     packValue<FontStyle>(),
@@ -52,8 +51,8 @@ constexpr PackField kTextElementDataFields[] = {
     packValue<NumberOrNormal>(),
     packValue<TextDirection>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kTextElementDataLayout = packLayout(kTextElementDataFields, packHint("TextElementData"));
+});
+constinit const PackLayout kTextElementDataLayout = packLayout(kTextElementDataFields);
 
 OptRef<Language> TextElementData::xmlLang() const noexcept
 {
@@ -270,53 +269,53 @@ TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.xmlLang())
+    if (const auto present = v.xmlLang())
     {
-        setAttribute(out, "xml:lang", v.xmlLang()->toString());
+        setAttribute(out, "xml:lang", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.underline())
+    if (const auto present = v.underline())
     {
-        setAttribute(out, "underline", v.underline()->toString());
+        setAttribute(out, "underline", present->toString());
     }
-    if (v.overline())
+    if (const auto present = v.overline())
     {
-        setAttribute(out, "overline", v.overline()->toString());
+        setAttribute(out, "overline", present->toString());
     }
-    if (v.lineThrough())
+    if (const auto present = v.lineThrough())
     {
-        setAttribute(out, "line-through", v.lineThrough()->toString());
+        setAttribute(out, "line-through", present->toString());
     }
-    if (v.rotation())
+    if (const auto present = v.rotation())
     {
-        setAttribute(out, "rotation", v.rotation()->toString());
+        setAttribute(out, "rotation", present->toString());
     }
-    if (v.letterSpacing())
+    if (const auto present = v.letterSpacing())
     {
-        setAttribute(out, "letter-spacing", v.letterSpacing()->toString());
+        setAttribute(out, "letter-spacing", present->toString());
     }
-    if (v.dir())
+    if (const auto present = v.dir())
     {
-        setAttribute(out, "dir", v.dir()->toString());
+        setAttribute(out, "dir", present->toString());
     }
     serializeTextElementDataContent(v, out);
     out.end();

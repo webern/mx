@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct NumeralBit
     };
 };
 
-constexpr PackField kNumeralFields[] = {
+constexpr auto kNumeralFields = packFields({
     packRequiredValue<NumeralRoot>(),
     packValue<HarmonyAlter>(),
     packValue<NumeralKey>(),
-};
-constinit const PackLayout kNumeralLayout = packLayout(kNumeralFields, packHint("Numeral"));
+});
+constinit const PackLayout kNumeralLayout = packLayout(kNumeralFields);
 
 const NumeralRoot &Numeral::numeralRoot() const noexcept
 {
@@ -120,13 +119,13 @@ void serializeNumeral(const Numeral &v, Emitter &out, const char *tag)
 void serializeNumeralContent(const Numeral &v, Emitter &out)
 {
     serializeNumeralRoot(v.numeralRoot(), out, "numeral-root");
-    if (v.numeralAlter())
+    if (const auto present = v.numeralAlter())
     {
-        serializeHarmonyAlter(*v.numeralAlter(), out, "numeral-alter");
+        serializeHarmonyAlter(*present, out, "numeral-alter");
     }
-    if (v.numeralKey())
+    if (const auto present = v.numeralKey())
     {
-        serializeNumeralKey(*v.numeralKey(), out, "numeral-key");
+        serializeNumeralKey(*present, out, "numeral-key");
     }
 }
 

@@ -74,6 +74,8 @@ extern const PackLayout kSoundLayout;
 class Sound final : public Packed<kSoundLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NonNegativeDecimal> tempo() const noexcept MX_LIFETIMEBOUND;
     void setTempo(std::optional<NonNegativeDecimal> value);
     OptRef<NonNegativeDecimal> dynamics() const noexcept MX_LIFETIMEBOUND;

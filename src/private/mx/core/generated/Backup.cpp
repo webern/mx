@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct BackupBit
     };
 };
 
-constexpr PackField kBackupFields[] = {
+constexpr auto kBackupFields = packFields({
     packRequiredValue<PositiveDivisions>(),
     packRequiredValue<EditorialGroup>(),
-};
-constinit const PackLayout kBackupLayout = packLayout(kBackupFields, packHint("Backup"));
+});
+constinit const PackLayout kBackupLayout = packLayout(kBackupFields);
 
 const PositiveDivisions &Backup::duration() const noexcept
 {

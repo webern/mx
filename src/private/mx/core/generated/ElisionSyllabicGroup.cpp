@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct ElisionSyllabicGroupBit
     };
 };
 
-constexpr PackField kElisionSyllabicGroupFields[] = {
+constexpr auto kElisionSyllabicGroupFields = packFields({
     packRequiredValue<Elision>(),
     packValue<Syllabic>(),
-};
-constinit const PackLayout kElisionSyllabicGroupLayout =
-    packLayout(kElisionSyllabicGroupFields, packHint("ElisionSyllabicGroup"));
+});
+constinit const PackLayout kElisionSyllabicGroupLayout = packLayout(kElisionSyllabicGroupFields);
 
 const Elision &ElisionSyllabicGroup::elision() const noexcept
 {
@@ -79,9 +77,9 @@ ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &c
 void serializeElisionSyllabicGroup(const ElisionSyllabicGroup &v, Emitter &out)
 {
     serializeElision(v.elision(), out, "elision");
-    if (v.syllabic())
+    if (const auto present = v.syllabic())
     {
-        writeTextElement(out, "syllabic", v.syllabic()->toString());
+        writeTextElement(out, "syllabic", present->toString());
     }
 }
 

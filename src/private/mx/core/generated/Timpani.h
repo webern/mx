@@ -23,6 +23,8 @@ extern const PackLayout kTimpaniLayout;
 class Timpani final : public Packed<kTimpaniLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
 };

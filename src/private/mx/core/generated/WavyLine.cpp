@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -41,7 +40,7 @@ struct WavyLineBit
     };
 };
 
-constexpr PackField kWavyLineFields[] = {
+constexpr auto kWavyLineFields = packFields({
     packRequiredValue<StartStopContinue>(),
     packValue<NumberLevel>(),
     packValue<SmuflWavyLineGlyphName>(),
@@ -58,8 +57,8 @@ constexpr PackField kWavyLineFields[] = {
     packValue<TrillBeats>(),
     packValue<Percent>(),
     packValue<Percent>(),
-};
-constinit const PackLayout kWavyLineLayout = packLayout(kWavyLineFields, packHint("WavyLine"));
+});
+constinit const PackLayout kWavyLineLayout = packLayout(kWavyLineFields);
 
 const StartStopContinue &WavyLine::type() const noexcept
 {
@@ -323,65 +322,65 @@ void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.startNote())
+    if (const auto present = v.startNote())
     {
-        setAttribute(out, "start-note", v.startNote()->toString());
+        setAttribute(out, "start-note", present->toString());
     }
-    if (v.trillStep())
+    if (const auto present = v.trillStep())
     {
-        setAttribute(out, "trill-step", v.trillStep()->toString());
+        setAttribute(out, "trill-step", present->toString());
     }
-    if (v.twoNoteTurn())
+    if (const auto present = v.twoNoteTurn())
     {
-        setAttribute(out, "two-note-turn", v.twoNoteTurn()->toString());
+        setAttribute(out, "two-note-turn", present->toString());
     }
-    if (v.accelerate())
+    if (const auto present = v.accelerate())
     {
-        setAttribute(out, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", present->toString());
     }
-    if (v.beats())
+    if (const auto present = v.beats())
     {
-        setAttribute(out, "beats", v.beats()->toString());
+        setAttribute(out, "beats", present->toString());
     }
-    if (v.secondBeat())
+    if (const auto present = v.secondBeat())
     {
-        setAttribute(out, "second-beat", v.secondBeat()->toString());
+        setAttribute(out, "second-beat", present->toString());
     }
-    if (v.lastBeat())
+    if (const auto present = v.lastBeat())
     {
-        setAttribute(out, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", present->toString());
     }
     serializeWavyLineContent(v, out);
     out.end();

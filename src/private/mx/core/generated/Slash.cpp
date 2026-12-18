@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct SlashBit
     };
 };
 
-constexpr PackField kSlashFields[] = {
+constexpr auto kSlashFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<YesNo>(),
     packValue<YesNo>(),
     packValue<SlashGroup>(),
-};
-constinit const PackLayout kSlashLayout = packLayout(kSlashFields, packHint("Slash"));
+});
+constinit const PackLayout kSlashLayout = packLayout(kSlashFields);
 
 const StartStop &Slash::type() const noexcept
 {
@@ -132,13 +131,13 @@ void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.useDots())
+    if (const auto present = v.useDots())
     {
-        setAttribute(out, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", present->toString());
     }
-    if (v.useStems())
+    if (const auto present = v.useStems())
     {
-        setAttribute(out, "use-stems", v.useStems()->toString());
+        setAttribute(out, "use-stems", present->toString());
     }
     serializeSlashContent(v, out);
     out.end();
@@ -146,9 +145,9 @@ void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 
 void serializeSlashContent(const Slash &v, Emitter &out)
 {
-    if (v.slash())
+    if (const auto present = v.slash())
     {
-        serializeSlashGroup(*v.slash(), out);
+        serializeSlashGroup(*present, out);
     }
 }
 

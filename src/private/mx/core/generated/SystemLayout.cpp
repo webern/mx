@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct SystemLayoutBit
     };
 };
 
-constexpr PackField kSystemLayoutFields[] = {
+constexpr auto kSystemLayoutFields = packFields({
     packValue<SystemMargins>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
     packValue<SystemDividers>(),
-};
-constinit const PackLayout kSystemLayoutLayout = packLayout(kSystemLayoutFields, packHint("SystemLayout"));
+});
+constinit const PackLayout kSystemLayoutLayout = packLayout(kSystemLayoutFields);
 
 OptRef<SystemMargins> SystemLayout::systemMargins() const noexcept
 {
@@ -133,21 +132,21 @@ void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)
 
 void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out)
 {
-    if (v.systemMargins())
+    if (const auto present = v.systemMargins())
     {
-        serializeSystemMargins(*v.systemMargins(), out, "system-margins");
+        serializeSystemMargins(*present, out, "system-margins");
     }
-    if (v.systemDistance())
+    if (const auto present = v.systemDistance())
     {
-        writeTextElement(out, "system-distance", v.systemDistance()->toString());
+        writeTextElement(out, "system-distance", present->toString());
     }
-    if (v.topSystemDistance())
+    if (const auto present = v.topSystemDistance())
     {
-        writeTextElement(out, "top-system-distance", v.topSystemDistance()->toString());
+        writeTextElement(out, "top-system-distance", present->toString());
     }
-    if (v.systemDividers())
+    if (const auto present = v.systemDividers())
     {
-        serializeSystemDividers(*v.systemDividers(), out, "system-dividers");
+        serializeSystemDividers(*present, out, "system-dividers");
     }
 }
 

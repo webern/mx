@@ -29,8 +29,10 @@ extern const PackLayout kMetronomeChoiceGroup2Layout;
 class MetronomeChoiceGroup2 final : public Packed<kMetronomeChoiceGroup2Layout>
 {
   public:
+    using Packed::Packed;
+
     bool metronomeArrows() const noexcept;
-    void setMetronomeArrows(bool value) noexcept;
+    void setMetronomeArrows(bool value);
     std::span<const MetronomeNote> metronomeNote() const noexcept;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);

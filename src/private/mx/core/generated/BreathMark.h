@@ -29,6 +29,8 @@ extern const PackLayout kBreathMarkLayout;
 class BreathMark final : public Packed<kBreathMarkLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

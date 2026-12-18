@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct UnpitchedBit
     };
 };
 
-constexpr PackField kUnpitchedFields[] = {
+constexpr auto kUnpitchedFields = packFields({
     packValue<DisplayStepOctaveGroup>(),
-};
-constinit const PackLayout kUnpitchedLayout = packLayout(kUnpitchedFields, packHint("Unpitched"));
+});
+constinit const PackLayout kUnpitchedLayout = packLayout(kUnpitchedFields);
 
 OptRef<DisplayStepOctaveGroup> Unpitched::displayStepOctave() const noexcept
 {
@@ -80,9 +79,9 @@ void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)
 
 void serializeUnpitchedContent(const Unpitched &v, Emitter &out)
 {
-    if (v.displayStepOctave())
+    if (const auto present = v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
+        serializeDisplayStepOctaveGroup(*present, out);
     }
 }
 

@@ -26,6 +26,8 @@ extern const PackLayout kOpusLayout;
 class Opus final : public Packed<kOpusLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view xlinkHref() const noexcept MX_LIFETIMEBOUND;
     void setXlinkHref(CompactString value);

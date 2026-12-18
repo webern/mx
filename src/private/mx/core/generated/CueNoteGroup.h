@@ -28,6 +28,8 @@ extern const PackLayout kCueNoteGroupLayout;
 class CueNoteGroup final : public Packed<kCueNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Empty &cue() const noexcept;
     void setCue(Empty value);
     const FullNoteGroup &fullNote() const noexcept;

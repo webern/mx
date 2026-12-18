@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct MiscellaneousBit
     };
 };
 
-constexpr PackField kMiscellaneousFields[] = {
+constexpr auto kMiscellaneousFields = packFields({
     packList<MiscellaneousField>(),
-};
-constinit const PackLayout kMiscellaneousLayout = packLayout(kMiscellaneousFields, packHint("Miscellaneous"));
+});
+constinit const PackLayout kMiscellaneousLayout = packLayout(kMiscellaneousFields);
 
 std::span<const MiscellaneousField> Miscellaneous::miscellaneousField() const noexcept
 {

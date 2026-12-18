@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct TypedTextBit
     };
 };
 
-constexpr PackField kTypedTextFields[] = {
+constexpr auto kTypedTextFields = packFields({
     packValue<CompactString>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kTypedTextLayout = packLayout(kTypedTextFields, packHint("TypedText"));
+});
+constinit const PackLayout kTypedTextLayout = packLayout(kTypedTextFields);
 
 OptRef<CompactString> TypedText::type() const noexcept
 {
@@ -86,9 +85,9 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", *v.type());
+        setAttribute(out, "type", *present);
     }
     serializeTypedTextContent(v, out);
     out.end();

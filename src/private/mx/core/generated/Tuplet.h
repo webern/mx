@@ -47,6 +47,8 @@ extern const PackLayout kTupletLayout;
 class Tuplet final : public Packed<kTupletLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

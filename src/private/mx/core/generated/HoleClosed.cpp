@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct HoleClosedBit
     };
 };
 
-constexpr PackField kHoleClosedFields[] = {
+constexpr auto kHoleClosedFields = packFields({
     packValue<HoleClosedLocation>(),
     packRequiredValue<HoleClosedValue>(),
-};
-constinit const PackLayout kHoleClosedLayout = packLayout(kHoleClosedFields, packHint("HoleClosed"));
+});
+constinit const PackLayout kHoleClosedLayout = packLayout(kHoleClosedFields);
 
 OptRef<HoleClosedLocation> HoleClosed::location() const noexcept
 {
@@ -88,9 +87,9 @@ HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeHoleClosedContent(v, out);
     out.end();

@@ -25,6 +25,8 @@ extern const PackLayout kPitchedLayout;
 class Pitched final : public Packed<kPitchedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const PitchedValue &value() const noexcept;

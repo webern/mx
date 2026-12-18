@@ -37,6 +37,8 @@ extern const PackLayout kHarmonyChordGroupLayout;
 class HarmonyChordGroup final : public Packed<kHarmonyChordGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const HarmonyChordGroupChoice &choice() const noexcept;
     void setChoice(HarmonyChordGroupChoice value);
     const Kind &kind() const noexcept;

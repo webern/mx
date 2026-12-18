@@ -26,6 +26,8 @@ extern const PackLayout kInstrumentLayout;
 class Instrument final : public Packed<kInstrumentLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
 };

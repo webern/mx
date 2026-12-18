@@ -28,6 +28,8 @@ extern const PackLayout kPartwisePartLayout;
 class PartwisePart final : public Packed<kPartwisePartLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     std::span<const PartwiseMeasure> measure() const noexcept;

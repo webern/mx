@@ -30,6 +30,8 @@ extern const PackLayout kSupportsLayout;
 class Supports final : public Packed<kSupportsLayout>
 {
   public:
+    using Packed::Packed;
+
     const YesNo &type() const noexcept;
     void setType(YesNo value);
     const NameToken &element() const noexcept;

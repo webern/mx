@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -38,7 +37,7 @@ struct WedgeBit
     };
 };
 
-constexpr PackField kWedgeFields[] = {
+constexpr auto kWedgeFields = packFields({
     packRequiredValue<WedgeType>(),
     packValue<NumberLevel>(),
     packValue<Tenths>(),
@@ -52,8 +51,8 @@ constexpr PackField kWedgeFields[] = {
     packValue<Tenths>(),
     packValue<Color>(),
     packValue<Token>(),
-};
-constinit const PackLayout kWedgeLayout = packLayout(kWedgeFields, packHint("Wedge"));
+});
+constinit const PackLayout kWedgeLayout = packLayout(kWedgeFields);
 
 const WedgeType &Wedge::type() const noexcept
 {
@@ -272,53 +271,53 @@ void serializeWedge(const Wedge &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.spread())
+    if (const auto present = v.spread())
     {
-        setAttribute(out, "spread", v.spread()->toString());
+        setAttribute(out, "spread", present->toString());
     }
-    if (v.niente())
+    if (const auto present = v.niente())
     {
-        setAttribute(out, "niente", v.niente()->toString());
+        setAttribute(out, "niente", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.dashLength())
+    if (const auto present = v.dashLength())
     {
-        setAttribute(out, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", present->toString());
     }
-    if (v.spaceLength())
+    if (const auto present = v.spaceLength())
     {
-        setAttribute(out, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeWedgeContent(v, out);
     out.end();

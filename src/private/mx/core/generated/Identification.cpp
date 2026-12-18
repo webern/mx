@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct IdentificationBit
     };
 };
 
-constexpr PackField kIdentificationFields[] = {
-    packValue<Encoding>(), packValue<CompactString>(), packValue<Miscellaneous>(),
-    packList<TypedText>(), packList<TypedText>(),      packList<TypedText>(),
-};
-constinit const PackLayout kIdentificationLayout = packLayout(kIdentificationFields, packHint("Identification"));
+constexpr auto kIdentificationFields = packFields({
+    packValue<Encoding>(),
+    packValue<CompactString>(),
+    packValue<Miscellaneous>(),
+    packList<TypedText>(),
+    packList<TypedText>(),
+    packList<TypedText>(),
+});
+constinit const PackLayout kIdentificationLayout = packLayout(kIdentificationFields);
 
 std::span<const TypedText> Identification::creator() const noexcept
 {
@@ -186,21 +189,21 @@ void serializeIdentificationContent(const Identification &v, Emitter &out)
     {
         serializeTypedText(item, out, "rights");
     }
-    if (v.encoding())
+    if (const auto present = v.encoding())
     {
-        serializeEncoding(*v.encoding(), out, "encoding");
+        serializeEncoding(*present, out, "encoding");
     }
-    if (v.source())
+    if (const auto present = v.source())
     {
-        writeTextElement(out, "source", *v.source());
+        writeTextElement(out, "source", *present);
     }
     for (const auto &item : v.relation())
     {
         serializeTypedText(item, out, "relation");
     }
-    if (v.miscellaneous())
+    if (const auto present = v.miscellaneous())
     {
-        serializeMiscellaneous(*v.miscellaneous(), out, "miscellaneous");
+        serializeMiscellaneous(*present, out, "miscellaneous");
     }
 }
 

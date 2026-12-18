@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PitchedBit
     };
 };
 
-constexpr PackField kPitchedFields[] = {
+constexpr auto kPitchedFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<PitchedValue>(),
-};
-constinit const PackLayout kPitchedLayout = packLayout(kPitchedFields, packHint("Pitched"));
+});
+constinit const PackLayout kPitchedLayout = packLayout(kPitchedFields);
 
 OptRef<SmuflPictogramGlyphName> Pitched::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Pitched parsePitched(Cursor &in, const ParseContext &context)
 void serializePitched(const Pitched &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializePitchedContent(v, out);
     out.end();

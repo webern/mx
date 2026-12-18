@@ -37,6 +37,8 @@ extern const PackLayout kFormattedTextLayout;
 class FormattedText final : public Packed<kFormattedTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
     OptRef<XMLSpace> xmlSpace() const noexcept MX_LIFETIMEBOUND;

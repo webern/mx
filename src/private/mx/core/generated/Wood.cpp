@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct WoodBit
     };
 };
 
-constexpr PackField kWoodFields[] = {
+constexpr auto kWoodFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<WoodValue>(),
-};
-constinit const PackLayout kWoodLayout = packLayout(kWoodFields, packHint("Wood"));
+});
+constinit const PackLayout kWoodLayout = packLayout(kWoodFields);
 
 OptRef<SmuflPictogramGlyphName> Wood::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Wood parseWood(Cursor &in, const ParseContext &context)
 void serializeWood(const Wood &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeWoodContent(v, out);
     out.end();

@@ -35,6 +35,8 @@ extern const PackLayout kOctaveShiftLayout;
 class OctaveShift final : public Packed<kOctaveShiftLayout>
 {
   public:
+    using Packed::Packed;
+
     const UpDownStopContinue &type() const noexcept;
     void setType(UpDownStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

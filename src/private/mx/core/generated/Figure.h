@@ -28,6 +28,8 @@ extern const PackLayout kFigureLayout;
 class Figure final : public Packed<kFigureLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StyleText> prefix() const noexcept MX_LIFETIMEBOUND;
     void setPrefix(std::optional<StyleText> value);
     OptRef<StyleText> figureNumber() const noexcept MX_LIFETIMEBOUND;

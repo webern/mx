@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct StaffDetailsGroupBit
     };
 };
 
-constexpr PackField kStaffDetailsGroupFields[] = {
+constexpr auto kStaffDetailsGroupFields = packFields({
     packRequiredValue<NonNegativeInteger>(),
     packList<LineDetail>(),
-};
-constinit const PackLayout kStaffDetailsGroupLayout =
-    packLayout(kStaffDetailsGroupFields, packHint("StaffDetailsGroup"));
+});
+constinit const PackLayout kStaffDetailsGroupLayout = packLayout(kStaffDetailsGroupFields);
 
 const NonNegativeInteger &StaffDetailsGroup::staffLines() const noexcept
 {

@@ -29,6 +29,8 @@ extern const PackLayout kTuningGroupLayout;
 class TuningGroup final : public Packed<kTuningGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &tuningStep() const noexcept;
     void setTuningStep(Step value);
     OptRef<Semitones> tuningAlter() const noexcept MX_LIFETIMEBOUND;

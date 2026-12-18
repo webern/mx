@@ -42,6 +42,8 @@ extern const PackLayout kBendLayout;
 class Bend final : public Packed<kBendLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<BendShape> shape() const noexcept MX_LIFETIMEBOUND;
     void setShape(std::optional<BendShape> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

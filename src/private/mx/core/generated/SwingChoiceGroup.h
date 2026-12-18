@@ -27,6 +27,8 @@ extern const PackLayout kSwingChoiceGroupLayout;
 class SwingChoiceGroup final : public Packed<kSwingChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const PositiveInteger &first() const noexcept;
     void setFirst(PositiveInteger value);
     const PositiveInteger &second() const noexcept;

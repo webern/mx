@@ -36,6 +36,8 @@ extern const PackLayout kHorizontalTurnLayout;
 class HorizontalTurn final : public Packed<kHorizontalTurnLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> slash() const noexcept MX_LIFETIMEBOUND;
     void setSlash(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -32,7 +31,7 @@ struct PartwiseMeasureBit
     };
 };
 
-constexpr PackField kPartwiseMeasureFields[] = {
+constexpr auto kPartwiseMeasureFields = packFields({
     packRequiredValue<CompactString>(),
     packValue<MeasureText>(),
     packValue<YesNo>(),
@@ -40,8 +39,8 @@ constexpr PackField kPartwiseMeasureFields[] = {
     packValue<Tenths>(),
     packValue<Token>(),
     packList<MusicDataChoice>(),
-};
-constinit const PackLayout kPartwiseMeasureLayout = packLayout(kPartwiseMeasureFields, packHint("PartwiseMeasure"));
+});
+constinit const PackLayout kPartwiseMeasureLayout = packLayout(kPartwiseMeasureFields);
 
 std::string_view PartwiseMeasure::number() const noexcept
 {
@@ -190,25 +189,25 @@ void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char
 {
     out.start(tag);
     setAttribute(out, "number", v.number());
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", v.text()->toString());
+        setAttribute(out, "text", present->toString());
     }
-    if (v.implicit())
+    if (const auto present = v.implicit())
     {
-        setAttribute(out, "implicit", v.implicit()->toString());
+        setAttribute(out, "implicit", present->toString());
     }
-    if (v.nonControlling())
+    if (const auto present = v.nonControlling())
     {
-        setAttribute(out, "non-controlling", v.nonControlling()->toString());
+        setAttribute(out, "non-controlling", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePartwiseMeasureContent(v, out);
     out.end();

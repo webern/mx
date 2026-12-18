@@ -23,6 +23,8 @@ extern const PackLayout kOtherPlayLayout;
 class OtherPlay final : public Packed<kOtherPlayLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view type() const noexcept MX_LIFETIMEBOUND;
     void setType(CompactString value);

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct GlyphBit
     };
 };
 
-constexpr PackField kGlyphFields[] = {
+constexpr auto kGlyphFields = packFields({
     packRequiredValue<GlyphType>(),
     packRequiredValue<SmuflGlyphName>(),
-};
-constinit const PackLayout kGlyphLayout = packLayout(kGlyphFields, packHint("Glyph"));
+});
+constinit const PackLayout kGlyphLayout = packLayout(kGlyphFields);
 
 const GlyphType &Glyph::type() const noexcept
 {

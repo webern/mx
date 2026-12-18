@@ -32,6 +32,8 @@ extern const PackLayout kSystemDividersLayout;
 class SystemDividers final : public Packed<kSystemDividersLayout>
 {
   public:
+    using Packed::Packed;
+
     const EmptyPrintObjectStyleAlign &leftDivider() const noexcept;
     void setLeftDivider(EmptyPrintObjectStyleAlign value);
     const EmptyPrintObjectStyleAlign &rightDivider() const noexcept;

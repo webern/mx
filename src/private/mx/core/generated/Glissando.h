@@ -35,6 +35,8 @@ extern const PackLayout kGlissandoLayout;
 class Glissando final : public Packed<kGlissandoLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

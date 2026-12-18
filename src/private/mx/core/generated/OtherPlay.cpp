@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct OtherPlayBit
     };
 };
 
-constexpr PackField kOtherPlayFields[] = {
+constexpr auto kOtherPlayFields = packFields({
     packRequiredValue<CompactString>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kOtherPlayLayout = packLayout(kOtherPlayFields, packHint("OtherPlay"));
+});
+constinit const PackLayout kOtherPlayLayout = packLayout(kOtherPlayFields);
 
 std::string_view OtherPlay::type() const noexcept
 {

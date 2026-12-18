@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -33,7 +32,7 @@ struct DefaultsBit
     };
 };
 
-constexpr PackField kDefaultsFields[] = {
+constexpr auto kDefaultsFields = packFields({
     packValue<Scaling>(),
     packFlag(),
     packRequiredValue<LayoutGroup>(),
@@ -42,8 +41,8 @@ constexpr PackField kDefaultsFields[] = {
     packValue<EmptyFont>(),
     packList<LyricFont>(),
     packList<LyricLanguage>(),
-};
-constinit const PackLayout kDefaultsLayout = packLayout(kDefaultsFields, packHint("Defaults"));
+});
+constinit const PackLayout kDefaultsLayout = packLayout(kDefaultsFields);
 
 OptRef<Scaling> Defaults::scaling() const noexcept
 {
@@ -60,7 +59,7 @@ bool Defaults::concertScore() const noexcept
     return packHas(handle(), kDefaultsLayout, DefaultsBit::concertScore);
 }
 
-void Defaults::setConcertScore(bool value) noexcept
+void Defaults::setConcertScore(bool value)
 {
     packSetFlag(handle(), kDefaultsLayout, DefaultsBit::concertScore, value);
 }
@@ -212,27 +211,27 @@ void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)
 
 void serializeDefaultsContent(const Defaults &v, Emitter &out)
 {
-    if (v.scaling())
+    if (const auto present = v.scaling())
     {
-        serializeScaling(*v.scaling(), out, "scaling");
+        serializeScaling(*present, out, "scaling");
     }
-    if (v.concertScore())
+    if (const auto present = v.concertScore())
     {
         out.start("concert-score");
         out.end();
     }
     serializeLayoutGroup(v.layout(), out);
-    if (v.appearance())
+    if (const auto present = v.appearance())
     {
-        serializeAppearance(*v.appearance(), out, "appearance");
+        serializeAppearance(*present, out, "appearance");
     }
-    if (v.musicFont())
+    if (const auto present = v.musicFont())
     {
-        serializeEmptyFont(*v.musicFont(), out, "music-font");
+        serializeEmptyFont(*present, out, "music-font");
     }
-    if (v.wordFont())
+    if (const auto present = v.wordFont())
     {
-        serializeEmptyFont(*v.wordFont(), out, "word-font");
+        serializeEmptyFont(*present, out, "word-font");
     }
     for (const auto &item : v.lyricFont())
     {

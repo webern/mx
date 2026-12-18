@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -35,7 +34,7 @@ struct PartGroupBit
     };
 };
 
-constexpr PackField kPartGroupFields[] = {
+constexpr auto kPartGroupFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<CompactString>(),
     packValue<GroupName>(),
@@ -46,8 +45,8 @@ constexpr PackField kPartGroupFields[] = {
     packValue<GroupBarline>(),
     packFlag(),
     packRequiredValue<EditorialGroup>(),
-};
-constinit const PackLayout kPartGroupLayout = packLayout(kPartGroupFields, packHint("PartGroup"));
+});
+constinit const PackLayout kPartGroupLayout = packLayout(kPartGroupFields);
 
 const StartStop &PartGroup::type() const noexcept
 {
@@ -134,7 +133,7 @@ bool PartGroup::groupTime() const noexcept
     return packHas(handle(), kPartGroupLayout, PartGroupBit::groupTime);
 }
 
-void PartGroup::setGroupTime(bool value) noexcept
+void PartGroup::setGroupTime(bool value)
 {
     packSetFlag(handle(), kPartGroupLayout, PartGroupBit::groupTime, value);
 }
@@ -238,9 +237,9 @@ void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", *v.number());
+        setAttribute(out, "number", *present);
     }
     serializePartGroupContent(v, out);
     out.end();
@@ -248,31 +247,31 @@ void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 
 void serializePartGroupContent(const PartGroup &v, Emitter &out)
 {
-    if (v.groupName())
+    if (const auto present = v.groupName())
     {
-        serializeGroupName(*v.groupName(), out, "group-name");
+        serializeGroupName(*present, out, "group-name");
     }
-    if (v.groupNameDisplay())
+    if (const auto present = v.groupNameDisplay())
     {
-        serializeNameDisplay(*v.groupNameDisplay(), out, "group-name-display");
+        serializeNameDisplay(*present, out, "group-name-display");
     }
-    if (v.groupAbbreviation())
+    if (const auto present = v.groupAbbreviation())
     {
-        serializeGroupName(*v.groupAbbreviation(), out, "group-abbreviation");
+        serializeGroupName(*present, out, "group-abbreviation");
     }
-    if (v.groupAbbreviationDisplay())
+    if (const auto present = v.groupAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.groupAbbreviationDisplay(), out, "group-abbreviation-display");
+        serializeNameDisplay(*present, out, "group-abbreviation-display");
     }
-    if (v.groupSymbol())
+    if (const auto present = v.groupSymbol())
     {
-        serializeGroupSymbol(*v.groupSymbol(), out, "group-symbol");
+        serializeGroupSymbol(*present, out, "group-symbol");
     }
-    if (v.groupBarline())
+    if (const auto present = v.groupBarline())
     {
-        serializeGroupBarline(*v.groupBarline(), out, "group-barline");
+        serializeGroupBarline(*present, out, "group-barline");
     }
-    if (v.groupTime())
+    if (const auto present = v.groupTime())
     {
         out.start("group-time");
         out.end();

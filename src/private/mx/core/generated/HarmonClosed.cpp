@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct HarmonClosedBit
     };
 };
 
-constexpr PackField kHarmonClosedFields[] = {
+constexpr auto kHarmonClosedFields = packFields({
     packValue<HarmonClosedLocation>(),
     packRequiredValue<HarmonClosedValue>(),
-};
-constinit const PackLayout kHarmonClosedLayout = packLayout(kHarmonClosedFields, packHint("HarmonClosed"));
+});
+constinit const PackLayout kHarmonClosedLayout = packLayout(kHarmonClosedFields);
 
 OptRef<HarmonClosedLocation> HarmonClosed::location() const noexcept
 {
@@ -88,9 +87,9 @@ HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeHarmonClosedContent(v, out);
     out.end();

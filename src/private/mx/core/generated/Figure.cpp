@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,14 +29,14 @@ struct FigureBit
     };
 };
 
-constexpr PackField kFigureFields[] = {
+constexpr auto kFigureFields = packFields({
     packValue<StyleText>(),
     packValue<StyleText>(),
     packValue<StyleText>(),
     packValue<Extend>(),
     packRequiredValue<EditorialGroup>(),
-};
-constinit const PackLayout kFigureLayout = packLayout(kFigureFields, packHint("Figure"));
+});
+constinit const PackLayout kFigureLayout = packLayout(kFigureFields);
 
 OptRef<StyleText> Figure::prefix() const noexcept
 {
@@ -149,21 +148,21 @@ void serializeFigure(const Figure &v, Emitter &out, const char *tag)
 
 void serializeFigureContent(const Figure &v, Emitter &out)
 {
-    if (v.prefix())
+    if (const auto present = v.prefix())
     {
-        serializeStyleText(*v.prefix(), out, "prefix");
+        serializeStyleText(*present, out, "prefix");
     }
-    if (v.figureNumber())
+    if (const auto present = v.figureNumber())
     {
-        serializeStyleText(*v.figureNumber(), out, "figure-number");
+        serializeStyleText(*present, out, "figure-number");
     }
-    if (v.suffix())
+    if (const auto present = v.suffix())
     {
-        serializeStyleText(*v.suffix(), out, "suffix");
+        serializeStyleText(*present, out, "suffix");
     }
-    if (v.extend())
+    if (const auto present = v.extend())
     {
-        serializeExtend(*v.extend(), out, "extend");
+        serializeExtend(*present, out, "extend");
     }
     serializeEditorialGroup(v.editorial(), out);
 }

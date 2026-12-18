@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct MetronomeBeamBit
     };
 };
 
-constexpr PackField kMetronomeBeamFields[] = {
+constexpr auto kMetronomeBeamFields = packFields({
     packValue<BeamLevel>(),
     packRequiredValue<BeamValue>(),
-};
-constinit const PackLayout kMetronomeBeamLayout = packLayout(kMetronomeBeamFields, packHint("MetronomeBeam"));
+});
+constinit const PackLayout kMetronomeBeamLayout = packLayout(kMetronomeBeamFields);
 
 OptRef<BeamLevel> MetronomeBeam::number() const noexcept
 {
@@ -86,9 +85,9 @@ MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
     serializeMetronomeBeamContent(v, out);
     out.end();

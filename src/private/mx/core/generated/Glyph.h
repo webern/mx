@@ -29,6 +29,8 @@ extern const PackLayout kGlyphLayout;
 class Glyph final : public Packed<kGlyphLayout>
 {
   public:
+    using Packed::Packed;
+
     const GlyphType &type() const noexcept;
     void setType(GlyphType value);
     const SmuflGlyphName &value() const noexcept;

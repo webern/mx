@@ -29,6 +29,8 @@ extern const PackLayout kSoundGroupLayout;
 class SoundGroup final : public Packed<kSoundGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<InstrumentChange> instrumentChange() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentChange(std::optional<InstrumentChange> value);
     OptRef<MIDIDevice> midiDevice() const noexcept MX_LIFETIMEBOUND;

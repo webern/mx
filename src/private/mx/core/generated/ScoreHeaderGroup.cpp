@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -32,11 +31,16 @@ struct ScoreHeaderGroupBit
     };
 };
 
-constexpr PackField kScoreHeaderGroupFields[] = {
-    packValue<Work>(),     packValue<CompactString>(),    packValue<CompactString>(), packValue<Identification>(),
-    packValue<Defaults>(), packRequiredValue<PartList>(), packList<Credit>(),
-};
-constinit const PackLayout kScoreHeaderGroupLayout = packLayout(kScoreHeaderGroupFields, packHint("ScoreHeaderGroup"));
+constexpr auto kScoreHeaderGroupFields = packFields({
+    packValue<Work>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Identification>(),
+    packValue<Defaults>(),
+    packRequiredValue<PartList>(),
+    packList<Credit>(),
+});
+constinit const PackLayout kScoreHeaderGroupLayout = packLayout(kScoreHeaderGroupFields);
 
 OptRef<Work> ScoreHeaderGroup::work() const noexcept
 {
@@ -162,25 +166,25 @@ ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
 
 void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out)
 {
-    if (v.work())
+    if (const auto present = v.work())
     {
-        serializeWork(*v.work(), out, "work");
+        serializeWork(*present, out, "work");
     }
-    if (v.movementNumber())
+    if (const auto present = v.movementNumber())
     {
-        writeTextElement(out, "movement-number", *v.movementNumber());
+        writeTextElement(out, "movement-number", *present);
     }
-    if (v.movementTitle())
+    if (const auto present = v.movementTitle())
     {
-        writeTextElement(out, "movement-title", *v.movementTitle());
+        writeTextElement(out, "movement-title", *present);
     }
-    if (v.identification())
+    if (const auto present = v.identification())
     {
-        serializeIdentification(*v.identification(), out, "identification");
+        serializeIdentification(*present, out, "identification");
     }
-    if (v.defaults())
+    if (const auto present = v.defaults())
     {
-        serializeDefaults(*v.defaults(), out, "defaults");
+        serializeDefaults(*present, out, "defaults");
     }
     for (const auto &item : v.credit())
     {

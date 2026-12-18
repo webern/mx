@@ -25,6 +25,8 @@ extern const PackLayout kBookmarkLayout;
 class Bookmark final : public Packed<kBookmarkLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;

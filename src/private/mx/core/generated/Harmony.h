@@ -54,6 +54,8 @@ extern const PackLayout kHarmonyLayout;
 class Harmony final : public Packed<kHarmonyLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HarmonyType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<HarmonyType> value);
     OptRef<YesNo> printFrame() const noexcept MX_LIFETIMEBOUND;

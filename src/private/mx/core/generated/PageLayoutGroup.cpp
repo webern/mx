@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PageLayoutGroupBit
     };
 };
 
-constexpr PackField kPageLayoutGroupFields[] = {
+constexpr auto kPageLayoutGroupFields = packFields({
     packRequiredValue<Tenths>(),
     packRequiredValue<Tenths>(),
-};
-constinit const PackLayout kPageLayoutGroupLayout = packLayout(kPageLayoutGroupFields, packHint("PageLayoutGroup"));
+});
+constinit const PackLayout kPageLayoutGroupLayout = packLayout(kPageLayoutGroupFields);
 
 const Tenths &PageLayoutGroup::pageHeight() const noexcept
 {

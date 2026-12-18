@@ -29,6 +29,8 @@ extern const PackLayout kGraceLayout;
 class Grace final : public Packed<kGraceLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Percent> stealTimePrevious() const noexcept MX_LIFETIMEBOUND;
     void setStealTimePrevious(std::optional<Percent> value);
     OptRef<Percent> stealTimeFollowing() const noexcept MX_LIFETIMEBOUND;

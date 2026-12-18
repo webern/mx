@@ -25,6 +25,8 @@ extern const PackLayout kMultipleRestLayout;
 class MultipleRest final : public Packed<kMultipleRestLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
     void setUseSymbols(std::optional<YesNo> value);
     const PositiveInteger &value() const noexcept;

@@ -31,6 +31,8 @@ extern const PackLayout kBackupLayout;
 class Backup final : public Packed<kBackupLayout>
 {
   public:
+    using Packed::Packed;
+
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
     const EditorialGroup &editorial() const noexcept;

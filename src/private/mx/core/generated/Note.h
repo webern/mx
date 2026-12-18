@@ -75,6 +75,8 @@ extern const PackLayout kNoteLayout;
 class Note final : public Packed<kNoteLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printLeger() const noexcept MX_LIFETIMEBOUND;
     void setPrintLeger(std::optional<YesNo> value);
     OptRef<NonNegativeDecimal> dynamics() const noexcept MX_LIFETIMEBOUND;
@@ -145,7 +147,7 @@ class Note final : public Packed<kNoteLayout>
     /// Bounded by the schema: at most 8 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addBeam(Beam value);
-    void clearBeam() noexcept;
+    void clearBeam();
     std::span<const Notations> notations() const noexcept;
     void addNotations(Notations value);
     void setNotations(std::vector<Notations> value);

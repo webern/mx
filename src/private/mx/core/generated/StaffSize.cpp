@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct StaffSizeBit
     };
 };
 
-constexpr PackField kStaffSizeFields[] = {
+constexpr auto kStaffSizeFields = packFields({
     packValue<NonNegativeDecimal>(),
     packRequiredValue<NonNegativeDecimal>(),
-};
-constinit const PackLayout kStaffSizeLayout = packLayout(kStaffSizeFields, packHint("StaffSize"));
+});
+constinit const PackLayout kStaffSizeLayout = packLayout(kStaffSizeFields);
 
 OptRef<NonNegativeDecimal> StaffSize::scaling() const noexcept
 {
@@ -88,9 +87,9 @@ StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.scaling())
+    if (const auto present = v.scaling())
     {
-        setAttribute(out, "scaling", v.scaling()->toString());
+        setAttribute(out, "scaling", present->toString());
     }
     serializeStaffSizeContent(v, out);
     out.end();

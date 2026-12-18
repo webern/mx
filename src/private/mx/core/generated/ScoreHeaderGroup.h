@@ -33,6 +33,8 @@ extern const PackLayout kScoreHeaderGroupLayout;
 class ScoreHeaderGroup final : public Packed<kScoreHeaderGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Work> work() const noexcept MX_LIFETIMEBOUND;
     void setWork(std::optional<Work> value);
     OptRef<CompactString> movementNumber() const noexcept MX_LIFETIMEBOUND;

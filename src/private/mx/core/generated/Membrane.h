@@ -24,6 +24,8 @@ extern const PackLayout kMembraneLayout;
 class Membrane final : public Packed<kMembraneLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const MembraneValue &value() const noexcept;

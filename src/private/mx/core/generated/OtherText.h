@@ -25,6 +25,8 @@ extern const PackLayout kOtherTextLayout;
 class OtherText final : public Packed<kOtherTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
     /// The view is valid until this object is changed, moved or destroyed.

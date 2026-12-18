@@ -28,6 +28,8 @@ extern const PackLayout kEmptyPlacementLayout;
 class EmptyPlacement : public Packed<kEmptyPlacementLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,11 +29,14 @@ struct MetronomeNoteBit
     };
 };
 
-constexpr PackField kMetronomeNoteFields[] = {
-    packRequiredValue<NoteTypeValue>(), packValue<MetronomeTied>(), packValue<MetronomeTuplet>(), packList<Empty>(),
+constexpr auto kMetronomeNoteFields = packFields({
+    packRequiredValue<NoteTypeValue>(),
+    packValue<MetronomeTied>(),
+    packValue<MetronomeTuplet>(),
+    packList<Empty>(),
     packList<MetronomeBeam>(),
-};
-constinit const PackLayout kMetronomeNoteLayout = packLayout(kMetronomeNoteFields, packHint("MetronomeNote"));
+});
+constinit const PackLayout kMetronomeNoteLayout = packLayout(kMetronomeNoteFields);
 
 const NoteTypeValue &MetronomeNote::metronomeType() const noexcept
 {
@@ -171,13 +173,13 @@ void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out)
     {
         serializeMetronomeBeam(item, out, "metronome-beam");
     }
-    if (v.metronomeTied())
+    if (const auto present = v.metronomeTied())
     {
-        serializeMetronomeTied(*v.metronomeTied(), out, "metronome-tied");
+        serializeMetronomeTied(*present, out, "metronome-tied");
     }
-    if (v.metronomeTuplet())
+    if (const auto present = v.metronomeTuplet())
     {
-        serializeMetronomeTuplet(*v.metronomeTuplet(), out, "metronome-tuplet");
+        serializeMetronomeTuplet(*present, out, "metronome-tuplet");
     }
 }
 

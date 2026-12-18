@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct NotationsBit
     };
 };
 
-constexpr PackField kNotationsFields[] = {
+constexpr auto kNotationsFields = packFields({
     packValue<YesNo>(),
     packValue<Token>(),
     packRequiredValue<EditorialGroup>(),
     packList<NotationsChoice>(),
-};
-constinit const PackLayout kNotationsLayout = packLayout(kNotationsFields, packHint("Notations"));
+});
+constinit const PackLayout kNotationsLayout = packLayout(kNotationsFields);
 
 OptRef<YesNo> Notations::printObject() const noexcept
 {
@@ -136,13 +135,13 @@ Notations parseNotations(Cursor &in, const ParseContext &context)
 void serializeNotations(const Notations &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeNotationsContent(v, out);
     out.end();

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct CreditChoiceGroupGroupBit
     };
 };
 
-constexpr PackField kCreditChoiceGroupGroupFields[] = {
+constexpr auto kCreditChoiceGroupGroupFields = packFields({
     packRequiredValue<CreditChoiceGroupGroupChoice>(),
     packList<Link>(),
     packList<Bookmark>(),
-};
-constinit const PackLayout kCreditChoiceGroupGroupLayout =
-    packLayout(kCreditChoiceGroupGroupFields, packHint("CreditChoiceGroupGroup"));
+});
+constinit const PackLayout kCreditChoiceGroupGroupLayout = packLayout(kCreditChoiceGroupGroupFields);
 
 std::span<const Link> CreditChoiceGroupGroup::link() const noexcept
 {

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct NonTraditionalKeyGroupBit
     };
 };
 
-constexpr PackField kNonTraditionalKeyGroupFields[] = {
+constexpr auto kNonTraditionalKeyGroupFields = packFields({
     packRequiredValue<Step>(),
     packRequiredValue<Semitones>(),
     packValue<KeyAccidental>(),
-};
-constinit const PackLayout kNonTraditionalKeyGroupLayout =
-    packLayout(kNonTraditionalKeyGroupFields, packHint("NonTraditionalKeyGroup"));
+});
+constinit const PackLayout kNonTraditionalKeyGroupLayout = packLayout(kNonTraditionalKeyGroupFields);
 
 const Step &NonTraditionalKeyGroup::keyStep() const noexcept
 {
@@ -106,9 +104,9 @@ void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &o
 {
     writeTextElement(out, "key-step", v.keyStep().toString());
     writeTextElement(out, "key-alter", v.keyAlter().toString());
-    if (v.keyAccidental())
+    if (const auto present = v.keyAccidental())
     {
-        serializeKeyAccidental(*v.keyAccidental(), out, "key-accidental");
+        serializeKeyAccidental(*present, out, "key-accidental");
     }
 }
 

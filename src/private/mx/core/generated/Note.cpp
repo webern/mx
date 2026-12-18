@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -62,7 +61,7 @@ struct NoteBit
     };
 };
 
-constexpr PackField kNoteFields[] = {
+constexpr auto kNoteFields = packFields({
     packValue<YesNo>(),
     packValue<NonNegativeDecimal>(),
     packValue<NonNegativeDecimal>(),
@@ -100,8 +99,8 @@ constexpr PackField kNoteFields[] = {
     packList<Beam>(),
     packList<Notations>(),
     packList<Lyric>(),
-};
-constinit const PackLayout kNoteLayout = packLayout(kNoteFields, packHint("Note"));
+});
+constinit const PackLayout kNoteLayout = packLayout(kNoteFields);
 
 OptRef<YesNo> Note::printLeger() const noexcept
 {
@@ -448,7 +447,7 @@ Result<void> Note::addBeam(Beam value)
     return {};
 }
 
-void Note::clearBeam() noexcept
+void Note::clearBeam()
 {
     packErase(handle(), kNoteLayout, NoteBit::beam);
 }
@@ -727,89 +726,89 @@ Note parseNote(Cursor &in, const ParseContext &context)
 void serializeNote(const Note &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printLeger())
+    if (const auto present = v.printLeger())
     {
-        setAttribute(out, "print-leger", v.printLeger()->toString());
+        setAttribute(out, "print-leger", present->toString());
     }
-    if (v.dynamics())
+    if (const auto present = v.dynamics())
     {
-        setAttribute(out, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", present->toString());
     }
-    if (v.endDynamics())
+    if (const auto present = v.endDynamics())
     {
-        setAttribute(out, "end-dynamics", v.endDynamics()->toString());
+        setAttribute(out, "end-dynamics", present->toString());
     }
-    if (v.attack())
+    if (const auto present = v.attack())
     {
-        setAttribute(out, "attack", v.attack()->toString());
+        setAttribute(out, "attack", present->toString());
     }
-    if (v.release())
+    if (const auto present = v.release())
     {
-        setAttribute(out, "release", v.release()->toString());
+        setAttribute(out, "release", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.pizzicato())
+    if (const auto present = v.pizzicato())
     {
-        setAttribute(out, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printDot())
+    if (const auto present = v.printDot())
     {
-        setAttribute(out, "print-dot", v.printDot()->toString());
+        setAttribute(out, "print-dot", present->toString());
     }
-    if (v.printLyric())
+    if (const auto present = v.printLyric())
     {
-        setAttribute(out, "print-lyric", v.printLyric()->toString());
+        setAttribute(out, "print-lyric", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.printSpacing())
+    if (const auto present = v.printSpacing())
     {
-        setAttribute(out, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeNoteContent(v, out);
     out.end();
@@ -823,37 +822,37 @@ void serializeNoteContent(const Note &v, Emitter &out)
         serializeInstrument(item, out, "instrument");
     }
     serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        serializeNoteType(*v.type(), out, "type");
+        serializeNoteType(*present, out, "type");
     }
     for (const auto &item : v.dot())
     {
         serializeEmptyPlacement(item, out, "dot");
     }
-    if (v.accidental())
+    if (const auto present = v.accidental())
     {
-        serializeAccidental(*v.accidental(), out, "accidental");
+        serializeAccidental(*present, out, "accidental");
     }
-    if (v.timeModification())
+    if (const auto present = v.timeModification())
     {
-        serializeTimeModification(*v.timeModification(), out, "time-modification");
+        serializeTimeModification(*present, out, "time-modification");
     }
-    if (v.stem())
+    if (const auto present = v.stem())
     {
-        serializeStem(*v.stem(), out, "stem");
+        serializeStem(*present, out, "stem");
     }
-    if (v.notehead())
+    if (const auto present = v.notehead())
     {
-        serializeNotehead(*v.notehead(), out, "notehead");
+        serializeNotehead(*present, out, "notehead");
     }
-    if (v.noteheadText())
+    if (const auto present = v.noteheadText())
     {
-        serializeNoteheadText(*v.noteheadText(), out, "notehead-text");
+        serializeNoteheadText(*present, out, "notehead-text");
     }
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
     for (const auto &item : v.beam())
     {
@@ -867,13 +866,13 @@ void serializeNoteContent(const Note &v, Emitter &out)
     {
         serializeLyric(item, out, "lyric");
     }
-    if (v.play())
+    if (const auto present = v.play())
     {
-        serializePlay(*v.play(), out, "play");
+        serializePlay(*present, out, "play");
     }
-    if (v.listen())
+    if (const auto present = v.listen())
     {
-        serializeListen(*v.listen(), out, "listen");
+        serializeListen(*present, out, "listen");
     }
 }
 

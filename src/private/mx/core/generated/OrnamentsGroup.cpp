@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct OrnamentsGroupBit
     };
 };
 
-constexpr PackField kOrnamentsGroupFields[] = {
+constexpr auto kOrnamentsGroupFields = packFields({
     packRequiredValue<OrnamentsGroupChoice>(),
     packList<AccidentalMark>(),
-};
-constinit const PackLayout kOrnamentsGroupLayout = packLayout(kOrnamentsGroupFields, packHint("OrnamentsGroup"));
+});
+constinit const PackLayout kOrnamentsGroupLayout = packLayout(kOrnamentsGroupFields);
 
 const OrnamentsGroupChoice &OrnamentsGroup::choice() const noexcept
 {

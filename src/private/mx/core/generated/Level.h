@@ -32,6 +32,8 @@ extern const PackLayout kLevelLayout;
 class Level final : public Packed<kLevelLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> reference() const noexcept MX_LIFETIMEBOUND;
     void setReference(std::optional<YesNo> value);
     OptRef<StartStopSingle> type() const noexcept MX_LIFETIMEBOUND;

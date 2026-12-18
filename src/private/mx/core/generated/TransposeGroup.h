@@ -28,6 +28,8 @@ extern const PackLayout kTransposeGroupLayout;
 class TransposeGroup final : public Packed<kTransposeGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<int> diatonic() const noexcept MX_LIFETIMEBOUND;
     void setDiatonic(std::optional<int> value);
     const Semitones &chromatic() const noexcept;

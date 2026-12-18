@@ -28,6 +28,8 @@ extern const PackLayout kTechnicalLayout;
 class Technical final : public Packed<kTechnicalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const TechnicalChoice> choice() const noexcept;

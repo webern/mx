@@ -32,6 +32,8 @@ extern const PackLayout kMeasureRepeatLayout;
 class MeasureRepeat final : public Packed<kMeasureRepeatLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;

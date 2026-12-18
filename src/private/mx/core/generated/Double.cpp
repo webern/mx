@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct DoubleBit
     };
 };
 
-constexpr PackField kDoubleFields[] = {
+constexpr auto kDoubleFields = packFields({
     packValue<YesNo>(),
-};
-constinit const PackLayout kDoubleLayout = packLayout(kDoubleFields, packHint("Double"));
+});
+constinit const PackLayout kDoubleLayout = packLayout(kDoubleFields);
 
 OptRef<YesNo> Double::above() const noexcept
 {
@@ -73,9 +72,9 @@ Double parseDouble(Cursor &in, const ParseContext &context)
 void serializeDouble(const Double &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.above())
+    if (const auto present = v.above())
     {
-        setAttribute(out, "above", v.above()->toString());
+        setAttribute(out, "above", present->toString());
     }
     serializeDoubleContent(v, out);
     out.end();

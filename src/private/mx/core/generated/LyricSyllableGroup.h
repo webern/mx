@@ -27,6 +27,8 @@ extern const PackLayout kLyricSyllableGroupLayout;
 class LyricSyllableGroup final : public Packed<kLyricSyllableGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<ElisionSyllabicGroup> elisionSyllabicGroup() const noexcept MX_LIFETIMEBOUND;
     void setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value);
     const TextElementData &text() const noexcept;

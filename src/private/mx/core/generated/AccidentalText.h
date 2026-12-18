@@ -39,6 +39,8 @@ extern const PackLayout kAccidentalTextLayout;
 class AccidentalText final : public Packed<kAccidentalTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;

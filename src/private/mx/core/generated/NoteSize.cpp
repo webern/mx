@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct NoteSizeBit
     };
 };
 
-constexpr PackField kNoteSizeFields[] = {
+constexpr auto kNoteSizeFields = packFields({
     packRequiredValue<NoteSizeType>(),
     packRequiredValue<NonNegativeDecimal>(),
-};
-constinit const PackLayout kNoteSizeLayout = packLayout(kNoteSizeFields, packHint("NoteSize"));
+});
+constinit const PackLayout kNoteSizeLayout = packLayout(kNoteSizeFields);
 
 const NoteSizeType &NoteSize::type() const noexcept
 {

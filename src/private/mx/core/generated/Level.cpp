@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct LevelBit
     };
 };
 
-constexpr PackField kLevelFields[] = {
-    packValue<YesNo>(), packValue<StartStopSingle>(), packValue<YesNo>(),
-    packValue<YesNo>(), packValue<SymbolSize>(),      packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kLevelLayout = packLayout(kLevelFields, packHint("Level"));
+constexpr auto kLevelFields = packFields({
+    packValue<YesNo>(),
+    packValue<StartStopSingle>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SymbolSize>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kLevelLayout = packLayout(kLevelFields);
 
 OptRef<YesNo> Level::reference() const noexcept
 {
@@ -146,25 +149,25 @@ Level parseLevel(Cursor &in, const ParseContext &context)
 void serializeLevel(const Level &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.reference())
+    if (const auto present = v.reference())
     {
-        setAttribute(out, "reference", v.reference()->toString());
+        setAttribute(out, "reference", present->toString());
     }
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
     serializeLevelContent(v, out);
     out.end();

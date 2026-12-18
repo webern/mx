@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -36,7 +35,7 @@ struct ImageBit
     };
 };
 
-constexpr PackField kImageFields[] = {
+constexpr auto kImageFields = packFields({
     packRequiredValue<CompactString>(),
     packRequiredValue<CompactString>(),
     packValue<Tenths>(),
@@ -48,8 +47,8 @@ constexpr PackField kImageFields[] = {
     packValue<LeftCenterRight>(),
     packValue<ValignImage>(),
     packValue<Token>(),
-};
-constinit const PackLayout kImageLayout = packLayout(kImageFields, packHint("Image"));
+});
+constinit const PackLayout kImageLayout = packLayout(kImageFields);
 
 std::string_view Image::source() const noexcept
 {
@@ -247,41 +246,41 @@ void serializeImage(const Image &v, Emitter &out, const char *tag)
     out.start(tag);
     setAttribute(out, "source", v.source());
     setAttribute(out, "type", v.type());
-    if (v.height())
+    if (const auto present = v.height())
     {
-        setAttribute(out, "height", v.height()->toString());
+        setAttribute(out, "height", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeImageContent(v, out);
     out.end();

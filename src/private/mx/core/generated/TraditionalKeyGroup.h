@@ -28,6 +28,8 @@ extern const PackLayout kTraditionalKeyGroupLayout;
 class TraditionalKeyGroup final : public Packed<kTraditionalKeyGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Cancel> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<Cancel> value);
     const Fifths &fifths() const noexcept;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct KeyAccidentalBit
     };
 };
 
-constexpr PackField kKeyAccidentalFields[] = {
+constexpr auto kKeyAccidentalFields = packFields({
     packValue<SmuflAccidentalGlyphName>(),
     packRequiredValue<AccidentalValue>(),
-};
-constinit const PackLayout kKeyAccidentalLayout = packLayout(kKeyAccidentalFields, packHint("KeyAccidental"));
+});
+constinit const PackLayout kKeyAccidentalLayout = packLayout(kKeyAccidentalFields);
 
 OptRef<SmuflAccidentalGlyphName> KeyAccidental::smufl() const noexcept
 {
@@ -88,9 +87,9 @@ KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeKeyAccidentalContent(v, out);
     out.end();

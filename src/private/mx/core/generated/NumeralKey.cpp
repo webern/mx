@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct NumeralKeyBit
     };
 };
 
-constexpr PackField kNumeralKeyFields[] = {
+constexpr auto kNumeralKeyFields = packFields({
     packValue<YesNo>(),
     packRequiredValue<Fifths>(),
     packRequiredValue<NumeralMode>(),
-};
-constinit const PackLayout kNumeralKeyLayout = packLayout(kNumeralKeyFields, packHint("NumeralKey"));
+});
+constinit const PackLayout kNumeralKeyLayout = packLayout(kNumeralKeyFields);
 
 OptRef<YesNo> NumeralKey::printObject() const noexcept
 {
@@ -120,9 +119,9 @@ NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeNumeralKeyContent(v, out);
     out.end();

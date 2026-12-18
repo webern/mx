@@ -34,6 +34,8 @@ extern const PackLayout kDegreeAlterLayout;
 class DegreeAlter final : public Packed<kDegreeAlterLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> plusMinus() const noexcept MX_LIFETIMEBOUND;
     void setPlusMinus(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

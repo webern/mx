@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct TupletPortionBit
     };
 };
 
-constexpr PackField kTupletPortionFields[] = {
+constexpr auto kTupletPortionFields = packFields({
     packValue<TupletNumber>(),
     packValue<TupletType>(),
     packList<TupletDot>(),
-};
-constinit const PackLayout kTupletPortionLayout = packLayout(kTupletPortionFields, packHint("TupletPortion"));
+});
+constinit const PackLayout kTupletPortionLayout = packLayout(kTupletPortionFields);
 
 OptRef<TupletNumber> TupletPortion::tupletNumber() const noexcept
 {
@@ -120,13 +119,13 @@ void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *ta
 
 void serializeTupletPortionContent(const TupletPortion &v, Emitter &out)
 {
-    if (v.tupletNumber())
+    if (const auto present = v.tupletNumber())
     {
-        serializeTupletNumber(*v.tupletNumber(), out, "tuplet-number");
+        serializeTupletNumber(*present, out, "tuplet-number");
     }
-    if (v.tupletType())
+    if (const auto present = v.tupletType())
     {
-        serializeTupletType(*v.tupletType(), out, "tuplet-type");
+        serializeTupletType(*present, out, "tuplet-type");
     }
     for (const auto &item : v.tupletDot())
     {

@@ -34,6 +34,8 @@ extern const PackLayout kForPartLayout;
 class ForPart final : public Packed<kForPartLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;

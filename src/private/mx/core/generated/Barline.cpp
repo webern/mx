@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -38,7 +37,7 @@ struct BarlineBit
     };
 };
 
-constexpr PackField kBarlineFields[] = {
+constexpr auto kBarlineFields = packFields({
     packValue<RightLeftMiddle>(),
     packValue<CompactString>(),
     packValue<CompactString>(),
@@ -52,8 +51,8 @@ constexpr PackField kBarlineFields[] = {
     packValue<Ending>(),
     packValue<Repeat>(),
     packList<Fermata>(),
-};
-constinit const PackLayout kBarlineLayout = packLayout(kBarlineFields, packHint("Barline"));
+});
+constinit const PackLayout kBarlineLayout = packLayout(kBarlineFields);
 
 OptRef<RightLeftMiddle> Barline::location() const noexcept
 {
@@ -170,7 +169,7 @@ Result<void> Barline::addFermata(Fermata value)
     return {};
 }
 
-void Barline::clearFermata() noexcept
+void Barline::clearFermata()
 {
     packErase(handle(), kBarlineLayout, BarlineBit::fermata);
 }
@@ -291,25 +290,25 @@ Barline parseBarline(Cursor &in, const ParseContext &context)
 void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
-    if (v.segnoSound())
+    if (const auto present = v.segnoSound())
     {
-        setAttribute(out, "segno", *v.segnoSound());
+        setAttribute(out, "segno", *present);
     }
-    if (v.codaSound())
+    if (const auto present = v.codaSound())
     {
-        setAttribute(out, "coda", *v.codaSound());
+        setAttribute(out, "coda", *present);
     }
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        setAttribute(out, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeBarlineContent(v, out);
     out.end();
@@ -317,34 +316,34 @@ void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 
 void serializeBarlineContent(const Barline &v, Emitter &out)
 {
-    if (v.barStyle())
+    if (const auto present = v.barStyle())
     {
-        serializeBarStyleColor(*v.barStyle(), out, "bar-style");
+        serializeBarStyleColor(*present, out, "bar-style");
     }
     serializeEditorialGroup(v.editorial(), out);
-    if (v.wavyLine())
+    if (const auto present = v.wavyLine())
     {
-        serializeWavyLine(*v.wavyLine(), out, "wavy-line");
+        serializeWavyLine(*present, out, "wavy-line");
     }
-    if (v.segno())
+    if (const auto present = v.segno())
     {
-        serializeSegno(*v.segno(), out, "segno");
+        serializeSegno(*present, out, "segno");
     }
-    if (v.coda())
+    if (const auto present = v.coda())
     {
-        serializeCoda(*v.coda(), out, "coda");
+        serializeCoda(*present, out, "coda");
     }
     for (const auto &item : v.fermata())
     {
         serializeFermata(item, out, "fermata");
     }
-    if (v.ending())
+    if (const auto present = v.ending())
     {
-        serializeEnding(*v.ending(), out, "ending");
+        serializeEnding(*present, out, "ending");
     }
-    if (v.repeat())
+    if (const auto present = v.repeat())
     {
-        serializeRepeat(*v.repeat(), out, "repeat");
+        serializeRepeat(*present, out, "repeat");
     }
 }
 

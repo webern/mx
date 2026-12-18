@@ -42,6 +42,8 @@ extern const PackLayout kPartGroupLayout;
 class PartGroup final : public Packed<kPartGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
@@ -59,7 +61,7 @@ class PartGroup final : public Packed<kPartGroupLayout>
     OptRef<GroupBarline> groupBarline() const noexcept MX_LIFETIMEBOUND;
     void setGroupBarline(std::optional<GroupBarline> value);
     bool groupTime() const noexcept;
-    void setGroupTime(bool value) noexcept;
+    void setGroupTime(bool value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
 };

@@ -27,6 +27,8 @@ extern const PackLayout kTimeSignatureGroupLayout;
 class TimeSignatureGroup final : public Packed<kTimeSignatureGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view beats() const noexcept MX_LIFETIMEBOUND;
     void setBeats(CompactString value);

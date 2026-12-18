@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct MIDIDeviceBit
     };
 };
 
-constexpr PackField kMIDIDeviceFields[] = {
+constexpr auto kMIDIDeviceFields = packFields({
     packValue<MIDI16>(),
     packValue<Token>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kMIDIDeviceLayout = packLayout(kMIDIDeviceFields, packHint("MIDIDevice"));
+});
+constinit const PackLayout kMIDIDeviceLayout = packLayout(kMIDIDeviceFields);
 
 OptRef<MIDI16> MIDIDevice::port() const noexcept
 {
@@ -102,13 +101,13 @@ MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.port())
+    if (const auto present = v.port())
     {
-        setAttribute(out, "port", v.port()->toString());
+        setAttribute(out, "port", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeMIDIDeviceContent(v, out);
     out.end();

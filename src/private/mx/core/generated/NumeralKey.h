@@ -31,6 +31,8 @@ extern const PackLayout kNumeralKeyLayout;
 class NumeralKey final : public Packed<kNumeralKeyLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     const Fifths &numeralFifths() const noexcept;

@@ -36,6 +36,8 @@ extern const PackLayout kArpeggiateLayout;
 class Arpeggiate final : public Packed<kArpeggiateLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
     OptRef<UpDown> direction() const noexcept MX_LIFETIMEBOUND;

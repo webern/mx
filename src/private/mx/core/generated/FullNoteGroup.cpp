@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,18 +26,18 @@ struct FullNoteGroupBit
     };
 };
 
-constexpr PackField kFullNoteGroupFields[] = {
+constexpr auto kFullNoteGroupFields = packFields({
     packFlag(),
     packRequiredValue<FullNoteGroupChoice>(),
-};
-constinit const PackLayout kFullNoteGroupLayout = packLayout(kFullNoteGroupFields, packHint("FullNoteGroup"));
+});
+constinit const PackLayout kFullNoteGroupLayout = packLayout(kFullNoteGroupFields);
 
 bool FullNoteGroup::chord() const noexcept
 {
     return packHas(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord);
 }
 
-void FullNoteGroup::setChord(bool value) noexcept
+void FullNoteGroup::setChord(bool value)
 {
     packSetFlag(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord, value);
 }
@@ -77,7 +76,7 @@ FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
 
 void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out)
 {
-    if (v.chord())
+    if (const auto present = v.chord())
     {
         out.start("chord");
         out.end();

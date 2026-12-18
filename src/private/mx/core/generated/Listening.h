@@ -37,6 +37,8 @@ extern const PackLayout kListeningLayout;
 class Listening final : public Packed<kListeningLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const ListeningChoice> choice() const noexcept;
     void addChoice(ListeningChoice value);
     void setChoice(OneOrMore<ListeningChoice> value);

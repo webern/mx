@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct DegreeBit
     };
 };
 
-constexpr PackField kDegreeFields[] = {
+constexpr auto kDegreeFields = packFields({
     packValue<YesNo>(),
     packRequiredValue<DegreeValue>(),
     packRequiredValue<DegreeAlter>(),
     packRequiredValue<DegreeType>(),
-};
-constinit const PackLayout kDegreeLayout = packLayout(kDegreeFields, packHint("Degree"));
+});
+constinit const PackLayout kDegreeLayout = packLayout(kDegreeFields);
 
 OptRef<YesNo> Degree::printObject() const noexcept
 {
@@ -140,9 +139,9 @@ Degree parseDegree(Cursor &in, const ParseContext &context)
 void serializeDegree(const Degree &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeDegreeContent(v, out);
     out.end();

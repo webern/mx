@@ -30,6 +30,8 @@ extern const PackLayout kNonArpeggiateLayout;
 class NonArpeggiate final : public Packed<kNonArpeggiateLayout>
 {
   public:
+    using Packed::Packed;
+
     const TopBottom &type() const noexcept;
     void setType(TopBottom value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

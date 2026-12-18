@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct ArticulationsBit
     };
 };
 
-constexpr PackField kArticulationsFields[] = {
+constexpr auto kArticulationsFields = packFields({
     packValue<Token>(),
     packList<ArticulationsChoice>(),
-};
-constinit const PackLayout kArticulationsLayout = packLayout(kArticulationsFields, packHint("Articulations"));
+});
+constinit const PackLayout kArticulationsLayout = packLayout(kArticulationsFields);
 
 OptRef<Token> Articulations::id() const noexcept
 {
@@ -104,9 +103,9 @@ Articulations parseArticulations(Cursor &in, const ParseContext &context)
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeArticulationsContent(v, out);
     out.end();

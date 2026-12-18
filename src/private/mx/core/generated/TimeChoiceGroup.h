@@ -28,6 +28,8 @@ extern const PackLayout kTimeChoiceGroupLayout;
 class TimeChoiceGroup final : public Packed<kTimeChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const TimeSignatureGroup> timeSignature() const noexcept;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);

@@ -29,6 +29,8 @@ extern const PackLayout kVirtualInstrumentDataGroupLayout;
 class VirtualInstrumentDataGroup final : public Packed<kVirtualInstrumentDataGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<InstrumentSound> instrumentSound() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentSound(std::optional<InstrumentSound> value);
     OptRef<VirtualInstrumentDataGroupChoice> choice() const noexcept MX_LIFETIMEBOUND;

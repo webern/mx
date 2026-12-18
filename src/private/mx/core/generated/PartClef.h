@@ -27,6 +27,8 @@ extern const PackLayout kPartClefLayout;
 class PartClef final : public Packed<kPartClefLayout>
 {
   public:
+    using Packed::Packed;
+
     const ClefGroup &clef() const noexcept;
     void setClef(ClefGroup value);
 };

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct SoundGroupBit
     };
 };
 
-constexpr PackField kSoundGroupFields[] = {
+constexpr auto kSoundGroupFields = packFields({
     packValue<InstrumentChange>(),
     packValue<MIDIDevice>(),
     packValue<MIDIInstrument>(),
     packValue<Play>(),
-};
-constinit const PackLayout kSoundGroupLayout = packLayout(kSoundGroupFields, packHint("SoundGroup"));
+});
+constinit const PackLayout kSoundGroupLayout = packLayout(kSoundGroupFields);
 
 OptRef<InstrumentChange> SoundGroup::instrumentChange() const noexcept
 {
@@ -107,21 +106,21 @@ SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
 
 void serializeSoundGroup(const SoundGroup &v, Emitter &out)
 {
-    if (v.instrumentChange())
+    if (const auto present = v.instrumentChange())
     {
-        serializeInstrumentChange(*v.instrumentChange(), out, "instrument-change");
+        serializeInstrumentChange(*present, out, "instrument-change");
     }
-    if (v.midiDevice())
+    if (const auto present = v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
+        serializeMIDIDevice(*present, out, "midi-device");
     }
-    if (v.midiInstrument())
+    if (const auto present = v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
+        serializeMIDIInstrument(*present, out, "midi-instrument");
     }
-    if (v.play())
+    if (const auto present = v.play())
     {
-        serializePlay(*v.play(), out, "play");
+        serializePlay(*present, out, "play");
     }
 }
 

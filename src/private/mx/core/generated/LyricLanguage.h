@@ -25,6 +25,8 @@ extern const PackLayout kLyricLanguageLayout;
 class LyricLanguage final : public Packed<kLyricLanguageLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;

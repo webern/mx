@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PageMarginsBit
     };
 };
 
-constexpr PackField kPageMarginsFields[] = {
+constexpr auto kPageMarginsFields = packFields({
     packValue<MarginType>(),
     packRequiredValue<AllMarginsGroup>(),
-};
-constinit const PackLayout kPageMarginsLayout = packLayout(kPageMarginsFields, packHint("PageMargins"));
+});
+constinit const PackLayout kPageMarginsLayout = packLayout(kPageMarginsFields);
 
 OptRef<MarginType> PageMargins::type() const noexcept
 {
@@ -97,9 +96,9 @@ PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
     serializePageMarginsContent(v, out);
     out.end();

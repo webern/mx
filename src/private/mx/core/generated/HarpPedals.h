@@ -40,6 +40,8 @@ extern const PackLayout kHarpPedalsLayout;
 class HarpPedals final : public Packed<kHarpPedalsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;

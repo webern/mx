@@ -36,13 +36,15 @@ extern const PackLayout kPageLayoutLayout;
 class PageLayout final : public Packed<kPageLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<PageLayoutGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<PageLayoutGroup> value);
     std::span<const PageMargins> pageMargins() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addPageMargins(PageMargins value);
-    void clearPageMargins() noexcept;
+    void clearPageMargins();
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

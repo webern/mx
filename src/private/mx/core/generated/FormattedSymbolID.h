@@ -38,6 +38,8 @@ extern const PackLayout kFormattedSymbolIDLayout;
 class FormattedSymbolID final : public Packed<kFormattedSymbolIDLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<LeftCenterRight> justify() const noexcept MX_LIFETIMEBOUND;
     void setJustify(std::optional<LeftCenterRight> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

@@ -27,6 +27,8 @@ extern const PackLayout kPedalTuningLayout;
 class PedalTuning final : public Packed<kPedalTuningLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &pedalStep() const noexcept;
     void setPedalStep(Step value);
     const Semitones &pedalAlter() const noexcept;

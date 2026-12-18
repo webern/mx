@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct NoteTypeBit
     };
 };
 
-constexpr PackField kNoteTypeFields[] = {
+constexpr auto kNoteTypeFields = packFields({
     packValue<SymbolSize>(),
     packRequiredValue<NoteTypeValue>(),
-};
-constinit const PackLayout kNoteTypeLayout = packLayout(kNoteTypeFields, packHint("NoteType"));
+});
+constinit const PackLayout kNoteTypeLayout = packLayout(kNoteTypeFields);
 
 OptRef<SymbolSize> NoteType::size() const noexcept
 {
@@ -86,9 +85,9 @@ NoteType parseNoteType(Cursor &in, const ParseContext &context)
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
     serializeNoteTypeContent(v, out);
     out.end();

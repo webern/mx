@@ -43,6 +43,8 @@ extern const PackLayout kTremoloLayout;
 class Tremolo final : public Packed<kTremoloLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TremoloType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<TremoloType> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

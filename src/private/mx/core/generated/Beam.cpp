@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct BeamBit
     };
 };
 
-constexpr PackField kBeamFields[] = {
-    packValue<BeamLevel>(), packValue<YesNo>(), packValue<Fan>(),
-    packValue<Color>(),     packValue<Token>(), packRequiredValue<BeamValue>(),
-};
-constinit const PackLayout kBeamLayout = packLayout(kBeamFields, packHint("Beam"));
+constexpr auto kBeamFields = packFields({
+    packValue<BeamLevel>(),
+    packValue<YesNo>(),
+    packValue<Fan>(),
+    packValue<Color>(),
+    packValue<Token>(),
+    packRequiredValue<BeamValue>(),
+});
+constinit const PackLayout kBeamLayout = packLayout(kBeamFields);
 
 OptRef<BeamLevel> Beam::number() const noexcept
 {
@@ -146,25 +149,25 @@ Beam parseBeam(Cursor &in, const ParseContext &context)
 void serializeBeam(const Beam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.repeater())
+    if (const auto present = v.repeater())
     {
-        setAttribute(out, "repeater", v.repeater()->toString());
+        setAttribute(out, "repeater", present->toString());
     }
-    if (v.fan())
+    if (const auto present = v.fan())
     {
-        setAttribute(out, "fan", v.fan()->toString());
+        setAttribute(out, "fan", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeBeamContent(v, out);
     out.end();

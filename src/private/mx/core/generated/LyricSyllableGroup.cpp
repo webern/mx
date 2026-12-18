@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct LyricSyllableGroupBit
     };
 };
 
-constexpr PackField kLyricSyllableGroupFields[] = {
+constexpr auto kLyricSyllableGroupFields = packFields({
     packValue<ElisionSyllabicGroup>(),
     packRequiredValue<TextElementData>(),
-};
-constinit const PackLayout kLyricSyllableGroupLayout =
-    packLayout(kLyricSyllableGroupFields, packHint("LyricSyllableGroup"));
+});
+constinit const PackLayout kLyricSyllableGroupLayout = packLayout(kLyricSyllableGroupFields);
 
 OptRef<ElisionSyllabicGroup> LyricSyllableGroup::elisionSyllabicGroup() const noexcept
 {
@@ -80,9 +78,9 @@ LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &conte
 
 void serializeLyricSyllableGroup(const LyricSyllableGroup &v, Emitter &out)
 {
-    if (v.elisionSyllabicGroup())
+    if (const auto present = v.elisionSyllabicGroup())
     {
-        serializeElisionSyllabicGroup(*v.elisionSyllabicGroup(), out);
+        serializeElisionSyllabicGroup(*present, out);
     }
     serializeTextElementData(v.text(), out, "text");
 }

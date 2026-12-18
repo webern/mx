@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,15 +30,15 @@ struct ExtendBit
     };
 };
 
-constexpr PackField kExtendFields[] = {
+constexpr auto kExtendFields = packFields({
     packValue<StartStopContinue>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
     packValue<Color>(),
-};
-constinit const PackLayout kExtendLayout = packLayout(kExtendFields, packHint("Extend"));
+});
+constinit const PackLayout kExtendLayout = packLayout(kExtendFields);
 
 OptRef<StartStopContinue> Extend::type() const noexcept
 {
@@ -153,29 +152,29 @@ Extend parseExtend(Cursor &in, const ParseContext &context)
 void serializeExtend(const Extend &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeExtendContent(v, out);
     out.end();

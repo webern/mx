@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -34,12 +33,18 @@ struct MIDIInstrumentBit
     };
 };
 
-constexpr PackField kMIDIInstrumentFields[] = {
-    packRequiredValue<Token>(), packValue<MIDI16>(),          packValue<CompactString>(),
-    packValue<MIDI16384>(),     packValue<MIDI128>(),         packValue<MIDI128>(),
-    packValue<Percent>(),       packValue<RotationDegrees>(), packValue<RotationDegrees>(),
-};
-constinit const PackLayout kMIDIInstrumentLayout = packLayout(kMIDIInstrumentFields, packHint("MIDIInstrument"));
+constexpr auto kMIDIInstrumentFields = packFields({
+    packRequiredValue<Token>(),
+    packValue<MIDI16>(),
+    packValue<CompactString>(),
+    packValue<MIDI16384>(),
+    packValue<MIDI128>(),
+    packValue<MIDI128>(),
+    packValue<Percent>(),
+    packValue<RotationDegrees>(),
+    packValue<RotationDegrees>(),
+});
+constinit const PackLayout kMIDIInstrumentLayout = packLayout(kMIDIInstrumentFields);
 
 const Token &MIDIInstrument::id() const noexcept
 {
@@ -223,37 +228,37 @@ void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *
 
 void serializeMIDIInstrumentContent(const MIDIInstrument &v, Emitter &out)
 {
-    if (v.midiChannel())
+    if (const auto present = v.midiChannel())
     {
-        writeTextElement(out, "midi-channel", v.midiChannel()->toString());
+        writeTextElement(out, "midi-channel", present->toString());
     }
-    if (v.midiName())
+    if (const auto present = v.midiName())
     {
-        writeTextElement(out, "midi-name", *v.midiName());
+        writeTextElement(out, "midi-name", *present);
     }
-    if (v.midiBank())
+    if (const auto present = v.midiBank())
     {
-        writeTextElement(out, "midi-bank", v.midiBank()->toString());
+        writeTextElement(out, "midi-bank", present->toString());
     }
-    if (v.midiProgram())
+    if (const auto present = v.midiProgram())
     {
-        writeTextElement(out, "midi-program", v.midiProgram()->toString());
+        writeTextElement(out, "midi-program", present->toString());
     }
-    if (v.midiUnpitched())
+    if (const auto present = v.midiUnpitched())
     {
-        writeTextElement(out, "midi-unpitched", v.midiUnpitched()->toString());
+        writeTextElement(out, "midi-unpitched", present->toString());
     }
-    if (v.volume())
+    if (const auto present = v.volume())
     {
-        writeTextElement(out, "volume", v.volume()->toString());
+        writeTextElement(out, "volume", present->toString());
     }
-    if (v.pan())
+    if (const auto present = v.pan())
     {
-        writeTextElement(out, "pan", v.pan()->toString());
+        writeTextElement(out, "pan", present->toString());
     }
-    if (v.elevation())
+    if (const auto present = v.elevation())
     {
-        writeTextElement(out, "elevation", v.elevation()->toString());
+        writeTextElement(out, "elevation", present->toString());
     }
 }
 

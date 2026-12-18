@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct TransposeGroupBit
     };
 };
 
-constexpr PackField kTransposeGroupFields[] = {
+constexpr auto kTransposeGroupFields = packFields({
     packValue<int>(),
     packRequiredValue<Semitones>(),
     packValue<int>(),
     packValue<Double>(),
-};
-constinit const PackLayout kTransposeGroupLayout = packLayout(kTransposeGroupFields, packHint("TransposeGroup"));
+});
+constinit const PackLayout kTransposeGroupLayout = packLayout(kTransposeGroupFields);
 
 OptRef<int> TransposeGroup::diatonic() const noexcept
 {
@@ -112,18 +111,18 @@ TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)
 
 void serializeTransposeGroup(const TransposeGroup &v, Emitter &out)
 {
-    if (v.diatonic())
+    if (const auto present = v.diatonic())
     {
-        writeTextElement(out, "diatonic", formatInt(*v.diatonic()));
+        writeTextElement(out, "diatonic", formatInt(*present));
     }
     writeTextElement(out, "chromatic", v.chromatic().toString());
-    if (v.octaveChange())
+    if (const auto present = v.octaveChange())
     {
-        writeTextElement(out, "octave-change", formatInt(*v.octaveChange()));
+        writeTextElement(out, "octave-change", formatInt(*present));
     }
-    if (v.double_())
+    if (const auto present = v.double_())
     {
-        serializeDouble(*v.double_(), out, "double");
+        serializeDouble(*present, out, "double");
     }
 }
 

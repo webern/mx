@@ -28,12 +28,14 @@ extern const PackLayout kArrowChoiceGroupLayout;
 class ArrowChoiceGroup final : public Packed<kArrowChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const ArrowDirection &arrowDirection() const noexcept;
     void setArrowDirection(ArrowDirection value);
     OptRef<ArrowStyle> arrowStyle() const noexcept MX_LIFETIMEBOUND;
     void setArrowStyle(std::optional<ArrowStyle> value);
     bool arrowhead() const noexcept;
-    void setArrowhead(bool value) noexcept;
+    void setArrowhead(bool value);
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

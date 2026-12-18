@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct BarStyleColorBit
     };
 };
 
-constexpr PackField kBarStyleColorFields[] = {
+constexpr auto kBarStyleColorFields = packFields({
     packValue<Color>(),
     packRequiredValue<BarStyle>(),
-};
-constinit const PackLayout kBarStyleColorLayout = packLayout(kBarStyleColorFields, packHint("BarStyleColor"));
+});
+constinit const PackLayout kBarStyleColorLayout = packLayout(kBarStyleColorFields);
 
 OptRef<Color> BarStyleColor::color() const noexcept
 {
@@ -86,9 +85,9 @@ BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeBarStyleColorContent(v, out);
     out.end();

@@ -27,6 +27,8 @@ extern const PackLayout kElisionSyllabicGroupLayout;
 class ElisionSyllabicGroup final : public Packed<kElisionSyllabicGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Elision &elision() const noexcept;
     void setElision(Elision value);
     OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;

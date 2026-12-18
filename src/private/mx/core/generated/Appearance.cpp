@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,10 +29,14 @@ struct AppearanceBit
     };
 };
 
-constexpr PackField kAppearanceFields[] = {
-    packList<LineWidth>(), packList<NoteSize>(), packList<Distance>(), packList<Glyph>(), packList<OtherAppearance>(),
-};
-constinit const PackLayout kAppearanceLayout = packLayout(kAppearanceFields, packHint("Appearance"));
+constexpr auto kAppearanceFields = packFields({
+    packList<LineWidth>(),
+    packList<NoteSize>(),
+    packList<Distance>(),
+    packList<Glyph>(),
+    packList<OtherAppearance>(),
+});
+constinit const PackLayout kAppearanceLayout = packLayout(kAppearanceFields);
 
 std::span<const LineWidth> Appearance::lineWidth() const noexcept
 {

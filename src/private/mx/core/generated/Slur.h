@@ -33,6 +33,8 @@ extern const PackLayout kSlurLayout;
 class Slur final : public Packed<kSlurLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

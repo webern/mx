@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct EditorialVoiceGroupBit
     };
 };
 
-constexpr PackField kEditorialVoiceGroupFields[] = {
+constexpr auto kEditorialVoiceGroupFields = packFields({
     packValue<FormattedText>(),
     packValue<Level>(),
     packValue<CompactString>(),
-};
-constinit const PackLayout kEditorialVoiceGroupLayout =
-    packLayout(kEditorialVoiceGroupFields, packHint("EditorialVoiceGroup"));
+});
+constinit const PackLayout kEditorialVoiceGroupLayout = packLayout(kEditorialVoiceGroupFields);
 
 OptRef<FormattedText> EditorialVoiceGroup::footnote() const noexcept
 {
@@ -91,17 +89,17 @@ EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &con
 
 void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out)
 {
-    if (v.footnote())
+    if (const auto present = v.footnote())
     {
-        serializeFormattedText(*v.footnote(), out, "footnote");
+        serializeFormattedText(*present, out, "footnote");
     }
-    if (v.level())
+    if (const auto present = v.level())
     {
-        serializeLevel(*v.level(), out, "level");
+        serializeLevel(*present, out, "level");
     }
-    if (v.voice())
+    if (const auto present = v.voice())
     {
-        writeTextElement(out, "voice", *v.voice());
+        writeTextElement(out, "voice", *present);
     }
 }
 

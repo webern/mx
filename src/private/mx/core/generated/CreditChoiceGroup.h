@@ -27,6 +27,8 @@ extern const PackLayout kCreditChoiceGroupLayout;
 class CreditChoiceGroup final : public Packed<kCreditChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const CreditChoiceGroupChoice &choice() const noexcept;
     void setChoice(CreditChoiceGroupChoice value);
     std::span<const CreditChoiceGroupGroup> group() const noexcept;

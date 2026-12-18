@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct TimeChoiceGroupBit
     };
 };
 
-constexpr PackField kTimeChoiceGroupFields[] = {
+constexpr auto kTimeChoiceGroupFields = packFields({
     packValue<Interchangeable>(),
     packRequiredList<TimeSignatureGroup>(),
-};
-constinit const PackLayout kTimeChoiceGroupLayout = packLayout(kTimeChoiceGroupFields, packHint("TimeChoiceGroup"));
+});
+constinit const PackLayout kTimeChoiceGroupLayout = packLayout(kTimeChoiceGroupFields);
 
 std::span<const TimeSignatureGroup> TimeChoiceGroup::timeSignature() const noexcept
 {
@@ -85,9 +84,9 @@ void serializeTimeChoiceGroup(const TimeChoiceGroup &v, Emitter &out)
     {
         serializeTimeSignatureGroup(item, out);
     }
-    if (v.interchangeable())
+    if (const auto present = v.interchangeable())
     {
-        serializeInterchangeable(*v.interchangeable(), out, "interchangeable");
+        serializeInterchangeable(*present, out, "interchangeable");
     }
 }
 

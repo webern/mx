@@ -40,6 +40,8 @@ extern const PackLayout kFrameLayout;
 class Frame final : public Packed<kFrameLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> height() const noexcept MX_LIFETIMEBOUND;
     void setHeight(std::optional<Tenths> value);
     OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;

@@ -29,6 +29,8 @@ extern const PackLayout kNonTraditionalKeyGroupLayout;
 class NonTraditionalKeyGroup final : public Packed<kNonTraditionalKeyGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &keyStep() const noexcept;
     void setKeyStep(Step value);
     const Semitones &keyAlter() const noexcept;

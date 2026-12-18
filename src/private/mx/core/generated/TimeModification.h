@@ -31,6 +31,8 @@ extern const PackLayout kTimeModificationLayout;
 class TimeModification : public Packed<kTimeModificationLayout>
 {
   public:
+    using Packed::Packed;
+
     const NonNegativeInteger &actualNotes() const noexcept;
     void setActualNotes(NonNegativeInteger value);
     const NonNegativeInteger &normalNotes() const noexcept;

@@ -27,11 +27,26 @@ extern const PackLayout kHeelToeLayout;
 class HeelToe : public EmptyPlacement
 {
   public:
+    HeelToe() = default;
+
+    /// See Packed.
+    explicit HeelToe(PackContext &context) : EmptyPlacement{packMakeWith<EmptyPlacement>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    HeelToe(PackPackedCopy, const HeelToe &other)
+        : EmptyPlacement{packPackedCopyOf<EmptyPlacement>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<YesNo> substitution() const noexcept MX_LIFETIMEBOUND;
     void setSubstitution(std::optional<YesNo> value);
     bool operator==(const HeelToe &other) const = default;
 
-    void packTrimForParent();
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+    void packSeal(PackArena *arena);
 
   private:
     // The handle in the base class only has the members of the base class. The
@@ -40,6 +55,7 @@ class HeelToe : public EmptyPlacement
     {
       public:
         using Packed::handle;
+        using Packed::Packed;
     };
 
     // These hide the functions of the base class, which return the first handle.

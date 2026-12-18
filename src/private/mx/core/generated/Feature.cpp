@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct FeatureBit
     };
 };
 
-constexpr PackField kFeatureFields[] = {
+constexpr auto kFeatureFields = packFields({
     packValue<CompactString>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kFeatureLayout = packLayout(kFeatureFields, packHint("Feature"));
+});
+constinit const PackLayout kFeatureLayout = packLayout(kFeatureFields);
 
 OptRef<CompactString> Feature::type() const noexcept
 {
@@ -86,9 +85,9 @@ Feature parseFeature(Cursor &in, const ParseContext &context)
 void serializeFeature(const Feature &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", *v.type());
+        setAttribute(out, "type", *present);
     }
     serializeFeatureContent(v, out);
     out.end();

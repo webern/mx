@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct ArrowChoiceGroupBit
     };
 };
 
-constexpr PackField kArrowChoiceGroupFields[] = {
+constexpr auto kArrowChoiceGroupFields = packFields({
     packRequiredValue<ArrowDirection>(),
     packValue<ArrowStyle>(),
     packFlag(),
-};
-constinit const PackLayout kArrowChoiceGroupLayout = packLayout(kArrowChoiceGroupFields, packHint("ArrowChoiceGroup"));
+});
+constinit const PackLayout kArrowChoiceGroupLayout = packLayout(kArrowChoiceGroupFields);
 
 const ArrowDirection &ArrowChoiceGroup::arrowDirection() const noexcept
 {
@@ -61,7 +60,7 @@ bool ArrowChoiceGroup::arrowhead() const noexcept
     return packHas(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead);
 }
 
-void ArrowChoiceGroup::setArrowhead(bool value) noexcept
+void ArrowChoiceGroup::setArrowhead(bool value)
 {
     packSetFlag(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead, value);
 }
@@ -98,11 +97,11 @@ ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
 void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out)
 {
     writeTextElement(out, "arrow-direction", v.arrowDirection().toString());
-    if (v.arrowStyle())
+    if (const auto present = v.arrowStyle())
     {
-        writeTextElement(out, "arrow-style", v.arrowStyle()->toString());
+        writeTextElement(out, "arrow-style", present->toString());
     }
-    if (v.arrowhead())
+    if (const auto present = v.arrowhead())
     {
         out.start("arrowhead");
         out.end();

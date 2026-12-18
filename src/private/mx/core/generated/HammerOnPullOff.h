@@ -35,6 +35,8 @@ extern const PackLayout kHammerOnPullOffLayout;
 class HammerOnPullOff final : public Packed<kHammerOnPullOffLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

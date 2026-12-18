@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct TechnicalBit
     };
 };
 
-constexpr PackField kTechnicalFields[] = {
+constexpr auto kTechnicalFields = packFields({
     packValue<Token>(),
     packList<TechnicalChoice>(),
-};
-constinit const PackLayout kTechnicalLayout = packLayout(kTechnicalFields, packHint("Technical"));
+});
+constinit const PackLayout kTechnicalLayout = packLayout(kTechnicalFields);
 
 OptRef<Token> Technical::id() const noexcept
 {
@@ -110,9 +109,9 @@ Technical parseTechnical(Cursor &in, const ParseContext &context)
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTechnicalContent(v, out);
     out.end();

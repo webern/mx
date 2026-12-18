@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct DisplayStepOctaveGroupBit
     };
 };
 
-constexpr PackField kDisplayStepOctaveGroupFields[] = {
+constexpr auto kDisplayStepOctaveGroupFields = packFields({
     packRequiredValue<Step>(),
     packRequiredValue<Octave>(),
-};
-constinit const PackLayout kDisplayStepOctaveGroupLayout =
-    packLayout(kDisplayStepOctaveGroupFields, packHint("DisplayStepOctaveGroup"));
+});
+constinit const PackLayout kDisplayStepOctaveGroupLayout = packLayout(kDisplayStepOctaveGroupFields);
 
 const Step &DisplayStepOctaveGroup::displayStep() const noexcept
 {

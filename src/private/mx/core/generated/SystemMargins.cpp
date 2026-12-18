@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct SystemMarginsBit
     };
 };
 
-constexpr PackField kSystemMarginsFields[] = {
+constexpr auto kSystemMarginsFields = packFields({
     packRequiredValue<LeftRightMarginsGroup>(),
-};
-constinit const PackLayout kSystemMarginsLayout = packLayout(kSystemMarginsFields, packHint("SystemMargins"));
+});
+constinit const PackLayout kSystemMarginsLayout = packLayout(kSystemMarginsFields);
 
 const LeftRightMarginsGroup &SystemMargins::leftRightMargins() const noexcept
 {

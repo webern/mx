@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct MeasureLayoutBit
     };
 };
 
-constexpr PackField kMeasureLayoutFields[] = {
+constexpr auto kMeasureLayoutFields = packFields({
     packValue<Tenths>(),
-};
-constinit const PackLayout kMeasureLayoutLayout = packLayout(kMeasureLayoutFields, packHint("MeasureLayout"));
+});
+constinit const PackLayout kMeasureLayoutLayout = packLayout(kMeasureLayoutFields);
 
 OptRef<Tenths> MeasureLayout::measureDistance() const noexcept
 {
@@ -81,9 +80,9 @@ void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *ta
 
 void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out)
 {
-    if (v.measureDistance())
+    if (const auto present = v.measureDistance())
     {
-        writeTextElement(out, "measure-distance", v.measureDistance()->toString());
+        writeTextElement(out, "measure-distance", present->toString());
     }
 }
 

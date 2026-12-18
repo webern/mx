@@ -24,6 +24,8 @@ extern const PackLayout kFeatureLayout;
 class Feature final : public Packed<kFeatureLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.

@@ -24,6 +24,8 @@ extern const PackLayout kMiscellaneousFieldLayout;
 class MiscellaneousField final : public Packed<kMiscellaneousFieldLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view name() const noexcept MX_LIFETIMEBOUND;
     void setName(CompactString value);

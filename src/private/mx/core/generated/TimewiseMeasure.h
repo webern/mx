@@ -32,6 +32,8 @@ extern const PackLayout kTimewiseMeasureLayout;
 class TimewiseMeasure final : public Packed<kTimewiseMeasureLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(CompactString value);

@@ -32,6 +32,8 @@ extern const PackLayout kBassLayout;
 class Bass final : public Packed<kBassLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HarmonyArrangement> arrangement() const noexcept MX_LIFETIMEBOUND;
     void setArrangement(std::optional<HarmonyArrangement> value);
     OptRef<StyleText> bassSeparator() const noexcept MX_LIFETIMEBOUND;

@@ -25,6 +25,8 @@ extern const PackLayout kBarreLayout;
 class Barre final : public Packed<kBarreLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;

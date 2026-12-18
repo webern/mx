@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -36,7 +35,7 @@ struct PrintBit
     };
 };
 
-constexpr PackField kPrintFields[] = {
+constexpr auto kPrintFields = packFields({
     packValue<Tenths>(),
     packValue<YesNo>(),
     packValue<YesNo>(),
@@ -48,8 +47,8 @@ constexpr PackField kPrintFields[] = {
     packValue<MeasureNumbering>(),
     packValue<NameDisplay>(),
     packValue<NameDisplay>(),
-};
-constinit const PackLayout kPrintLayout = packLayout(kPrintFields, packHint("Print"));
+});
+constinit const PackLayout kPrintLayout = packLayout(kPrintFields);
 
 OptRef<Tenths> Print::staffSpacing() const noexcept
 {
@@ -243,29 +242,29 @@ Print parsePrint(Cursor &in, const ParseContext &context)
 void serializePrint(const Print &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.staffSpacing())
+    if (const auto present = v.staffSpacing())
     {
-        setAttribute(out, "staff-spacing", v.staffSpacing()->toString());
+        setAttribute(out, "staff-spacing", present->toString());
     }
-    if (v.newSystem())
+    if (const auto present = v.newSystem())
     {
-        setAttribute(out, "new-system", v.newSystem()->toString());
+        setAttribute(out, "new-system", present->toString());
     }
-    if (v.newPage())
+    if (const auto present = v.newPage())
     {
-        setAttribute(out, "new-page", v.newPage()->toString());
+        setAttribute(out, "new-page", present->toString());
     }
-    if (v.blankPage())
+    if (const auto present = v.blankPage())
     {
-        setAttribute(out, "blank-page", v.blankPage()->toString());
+        setAttribute(out, "blank-page", present->toString());
     }
-    if (v.pageNumber())
+    if (const auto present = v.pageNumber())
     {
-        setAttribute(out, "page-number", *v.pageNumber());
+        setAttribute(out, "page-number", *present);
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePrintContent(v, out);
     out.end();
@@ -274,21 +273,21 @@ void serializePrint(const Print &v, Emitter &out, const char *tag)
 void serializePrintContent(const Print &v, Emitter &out)
 {
     serializeLayoutGroup(v.layout(), out);
-    if (v.measureLayout())
+    if (const auto present = v.measureLayout())
     {
-        serializeMeasureLayout(*v.measureLayout(), out, "measure-layout");
+        serializeMeasureLayout(*present, out, "measure-layout");
     }
-    if (v.measureNumbering())
+    if (const auto present = v.measureNumbering())
     {
-        serializeMeasureNumbering(*v.measureNumbering(), out, "measure-numbering");
+        serializeMeasureNumbering(*present, out, "measure-numbering");
     }
-    if (v.partNameDisplay())
+    if (const auto present = v.partNameDisplay())
     {
-        serializeNameDisplay(*v.partNameDisplay(), out, "part-name-display");
+        serializeNameDisplay(*present, out, "part-name-display");
     }
-    if (v.partAbbreviationDisplay())
+    if (const auto present = v.partAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.partAbbreviationDisplay(), out, "part-abbreviation-display");
+        serializeNameDisplay(*present, out, "part-abbreviation-display");
     }
 }
 

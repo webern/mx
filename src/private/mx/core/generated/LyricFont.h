@@ -28,6 +28,8 @@ extern const PackLayout kLyricFontLayout;
 class LyricFont final : public Packed<kLyricFontLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;

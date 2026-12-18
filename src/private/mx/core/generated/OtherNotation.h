@@ -40,6 +40,8 @@ extern const PackLayout kOtherNotationLayout;
 class OtherNotation final : public Packed<kOtherNotationLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

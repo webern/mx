@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct OffsetBit
     };
 };
 
-constexpr PackField kOffsetFields[] = {
+constexpr auto kOffsetFields = packFields({
     packValue<YesNo>(),
     packRequiredValue<Divisions>(),
-};
-constinit const PackLayout kOffsetLayout = packLayout(kOffsetFields, packHint("Offset"));
+});
+constinit const PackLayout kOffsetLayout = packLayout(kOffsetFields);
 
 OptRef<YesNo> Offset::sound() const noexcept
 {
@@ -86,9 +85,9 @@ Offset parseOffset(Cursor &in, const ParseContext &context)
 void serializeOffset(const Offset &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.sound())
+    if (const auto present = v.sound())
     {
-        setAttribute(out, "sound", v.sound()->toString());
+        setAttribute(out, "sound", present->toString());
     }
     serializeOffsetContent(v, out);
     out.end();

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,11 +29,14 @@ struct StickBit
     };
 };
 
-constexpr PackField kStickFields[] = {
-    packValue<TipDirection>(),          packValue<YesNo>(), packValue<YesNo>(), packRequiredValue<StickType>(),
+constexpr auto kStickFields = packFields({
+    packValue<TipDirection>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packRequiredValue<StickType>(),
     packRequiredValue<StickMaterial>(),
-};
-constinit const PackLayout kStickLayout = packLayout(kStickFields, packHint("Stick"));
+});
+constinit const PackLayout kStickLayout = packLayout(kStickFields);
 
 OptRef<TipDirection> Stick::tip() const noexcept
 {
@@ -149,17 +151,17 @@ Stick parseStick(Cursor &in, const ParseContext &context)
 void serializeStick(const Stick &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.tip())
+    if (const auto present = v.tip())
     {
-        setAttribute(out, "tip", v.tip()->toString());
+        setAttribute(out, "tip", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.dashedCircle())
+    if (const auto present = v.dashedCircle())
     {
-        setAttribute(out, "dashed-circle", v.dashedCircle()->toString());
+        setAttribute(out, "dashed-circle", present->toString());
     }
     serializeStickContent(v, out);
     out.end();

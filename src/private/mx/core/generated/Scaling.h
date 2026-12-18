@@ -31,6 +31,8 @@ extern const PackLayout kScalingLayout;
 class Scaling final : public Packed<kScalingLayout>
 {
   public:
+    using Packed::Packed;
+
     const Millimeters &millimeters() const noexcept;
     void setMillimeters(Millimeters value);
     const Tenths &tenths() const noexcept;

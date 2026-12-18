@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct MembraneBit
     };
 };
 
-constexpr PackField kMembraneFields[] = {
+constexpr auto kMembraneFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<MembraneValue>(),
-};
-constinit const PackLayout kMembraneLayout = packLayout(kMembraneFields, packHint("Membrane"));
+});
+constinit const PackLayout kMembraneLayout = packLayout(kMembraneFields);
 
 OptRef<SmuflPictogramGlyphName> Membrane::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Membrane parseMembrane(Cursor &in, const ParseContext &context)
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeMembraneContent(v, out);
     out.end();

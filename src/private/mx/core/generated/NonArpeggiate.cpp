@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -34,7 +33,7 @@ struct NonArpeggiateBit
     };
 };
 
-constexpr PackField kNonArpeggiateFields[] = {
+constexpr auto kNonArpeggiateFields = packFields({
     packRequiredValue<TopBottom>(),
     packValue<NumberLevel>(),
     packValue<Tenths>(),
@@ -44,8 +43,8 @@ constexpr PackField kNonArpeggiateFields[] = {
     packValue<AboveBelow>(),
     packValue<Color>(),
     packValue<Token>(),
-};
-constinit const PackLayout kNonArpeggiateLayout = packLayout(kNonArpeggiateFields, packHint("NonArpeggiate"));
+});
+constinit const PackLayout kNonArpeggiateLayout = packLayout(kNonArpeggiateFields);
 
 const TopBottom &NonArpeggiate::type() const noexcept
 {
@@ -209,37 +208,37 @@ void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *ta
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeNonArpeggiateContent(v, out);
     out.end();

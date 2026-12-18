@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct NoteheadTextBit
     };
 };
 
-constexpr PackField kNoteheadTextFields[] = {
+constexpr auto kNoteheadTextFields = packFields({
     packRequiredList<NoteheadTextChoice>(),
-};
-constinit const PackLayout kNoteheadTextLayout = packLayout(kNoteheadTextFields, packHint("NoteheadText"));
+});
+constinit const PackLayout kNoteheadTextLayout = packLayout(kNoteheadTextFields);
 
 std::span<const NoteheadTextChoice> NoteheadText::choice() const noexcept
 {

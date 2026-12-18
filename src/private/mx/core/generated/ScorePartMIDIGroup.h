@@ -27,6 +27,8 @@ extern const PackLayout kScorePartMIDIGroupLayout;
 class ScorePartMIDIGroup final : public Packed<kScorePartMIDIGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MIDIDevice> midiDevice() const noexcept MX_LIFETIMEBOUND;
     void setMIDIDevice(std::optional<MIDIDevice> value);
     OptRef<MIDIInstrument> midiInstrument() const noexcept MX_LIFETIMEBOUND;

@@ -24,6 +24,8 @@ extern const PackLayout kMetalLayout;
 class Metal final : public Packed<kMetalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const MetalValue &value() const noexcept;

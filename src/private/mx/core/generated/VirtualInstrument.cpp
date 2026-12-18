@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct VirtualInstrumentBit
     };
 };
 
-constexpr PackField kVirtualInstrumentFields[] = {
+constexpr auto kVirtualInstrumentFields = packFields({
     packValue<CompactString>(),
     packValue<CompactString>(),
-};
-constinit const PackLayout kVirtualInstrumentLayout =
-    packLayout(kVirtualInstrumentFields, packHint("VirtualInstrument"));
+});
+constinit const PackLayout kVirtualInstrumentLayout = packLayout(kVirtualInstrumentFields);
 
 OptRef<CompactString> VirtualInstrument::virtualLibrary() const noexcept
 {
@@ -99,13 +97,13 @@ void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const 
 
 void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out)
 {
-    if (v.virtualLibrary())
+    if (const auto present = v.virtualLibrary())
     {
-        writeTextElement(out, "virtual-library", *v.virtualLibrary());
+        writeTextElement(out, "virtual-library", *present);
     }
-    if (v.virtualName())
+    if (const auto present = v.virtualName())
     {
-        writeTextElement(out, "virtual-name", *v.virtualName());
+        writeTextElement(out, "virtual-name", *present);
     }
 }
 

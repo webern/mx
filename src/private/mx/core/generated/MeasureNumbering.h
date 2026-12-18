@@ -45,6 +45,8 @@ extern const PackLayout kMeasureNumberingLayout;
 class MeasureNumbering final : public Packed<kMeasureNumberingLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SystemRelationNumber> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelationNumber> value);
     OptRef<StaffNumber> staff() const noexcept MX_LIFETIMEBOUND;

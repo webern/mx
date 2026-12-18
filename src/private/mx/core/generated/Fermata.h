@@ -32,6 +32,8 @@ extern const PackLayout kFermataLayout;
 class Fermata final : public Packed<kFermataLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<UprightInverted> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<UprightInverted> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

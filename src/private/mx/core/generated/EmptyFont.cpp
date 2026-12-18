@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct EmptyFontBit
     };
 };
 
-constexpr PackField kEmptyFontFields[] = {
+constexpr auto kEmptyFontFields = packFields({
     packValue<FontFamily>(),
     packValue<FontStyle>(),
     packValue<FontSize>(),
     packValue<FontWeight>(),
-};
-constinit const PackLayout kEmptyFontLayout = packLayout(kEmptyFontFields, packHint("EmptyFont"));
+});
+constinit const PackLayout kEmptyFontLayout = packLayout(kEmptyFontFields);
 
 OptRef<FontFamily> EmptyFont::fontFamily() const noexcept
 {
@@ -123,21 +122,21 @@ EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context)
 void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializeEmptyFontContent(v, out);
     out.end();

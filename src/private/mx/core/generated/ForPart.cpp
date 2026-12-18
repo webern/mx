@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct ForPartBit
     };
 };
 
-constexpr PackField kForPartFields[] = {
+constexpr auto kForPartFields = packFields({
     packValue<StaffNumber>(),
     packValue<Token>(),
     packValue<PartClef>(),
     packRequiredValue<PartTranspose>(),
-};
-constinit const PackLayout kForPartLayout = packLayout(kForPartFields, packHint("ForPart"));
+});
+constinit const PackLayout kForPartLayout = packLayout(kForPartFields);
 
 OptRef<StaffNumber> ForPart::number() const noexcept
 {
@@ -131,13 +130,13 @@ ForPart parseForPart(Cursor &in, const ParseContext &context)
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeForPartContent(v, out);
     out.end();
@@ -145,9 +144,9 @@ void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 
 void serializeForPartContent(const ForPart &v, Emitter &out)
 {
-    if (v.partClef())
+    if (const auto present = v.partClef())
     {
-        serializePartClef(*v.partClef(), out, "part-clef");
+        serializePartClef(*present, out, "part-clef");
     }
     serializePartTranspose(v.partTranspose(), out, "part-transpose");
 }

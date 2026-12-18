@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct TuningGroupBit
     };
 };
 
-constexpr PackField kTuningGroupFields[] = {
+constexpr auto kTuningGroupFields = packFields({
     packRequiredValue<Step>(),
     packValue<Semitones>(),
     packRequiredValue<Octave>(),
-};
-constinit const PackLayout kTuningGroupLayout = packLayout(kTuningGroupFields, packHint("TuningGroup"));
+});
+constinit const PackLayout kTuningGroupLayout = packLayout(kTuningGroupFields);
 
 const Step &TuningGroup::tuningStep() const noexcept
 {
@@ -99,9 +98,9 @@ TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
 void serializeTuningGroup(const TuningGroup &v, Emitter &out)
 {
     writeTextElement(out, "tuning-step", v.tuningStep().toString());
-    if (v.tuningAlter())
+    if (const auto present = v.tuningAlter())
     {
-        writeTextElement(out, "tuning-alter", v.tuningAlter()->toString());
+        writeTextElement(out, "tuning-alter", present->toString());
     }
     writeTextElement(out, "tuning-octave", v.tuningOctave().toString());
 }

@@ -25,6 +25,8 @@ extern const PackLayout kGlassLayout;
 class Glass final : public Packed<kGlassLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const GlassValue &value() const noexcept;

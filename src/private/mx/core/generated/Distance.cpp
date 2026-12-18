@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct DistanceBit
     };
 };
 
-constexpr PackField kDistanceFields[] = {
+constexpr auto kDistanceFields = packFields({
     packRequiredValue<DistanceType>(),
     packRequiredValue<Tenths>(),
-};
-constinit const PackLayout kDistanceLayout = packLayout(kDistanceFields, packHint("Distance"));
+});
+constinit const PackLayout kDistanceLayout = packLayout(kDistanceFields);
 
 const DistanceType &Distance::type() const noexcept
 {

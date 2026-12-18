@@ -31,6 +31,8 @@ extern const PackLayout kSyncLayout;
 class Sync final : public Packed<kSyncLayout>
 {
   public:
+    using Packed::Packed;
+
     const SyncType &type() const noexcept;
     void setType(SyncType value);
     OptRef<Milliseconds> latency() const noexcept MX_LIFETIMEBOUND;

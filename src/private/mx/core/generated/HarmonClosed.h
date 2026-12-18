@@ -25,6 +25,8 @@ extern const PackLayout kHarmonClosedLayout;
 class HarmonClosed final : public Packed<kHarmonClosedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HarmonClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HarmonClosedLocation> value);
     const HarmonClosedValue &value() const noexcept;

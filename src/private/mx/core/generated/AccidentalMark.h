@@ -35,6 +35,8 @@ extern const PackLayout kAccidentalMarkLayout;
 class AccidentalMark final : public Packed<kAccidentalMarkLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;

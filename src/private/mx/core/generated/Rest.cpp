@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct RestBit
     };
 };
 
-constexpr PackField kRestFields[] = {
+constexpr auto kRestFields = packFields({
     packValue<YesNo>(),
     packValue<DisplayStepOctaveGroup>(),
-};
-constinit const PackLayout kRestLayout = packLayout(kRestFields, packHint("Rest"));
+});
+constinit const PackLayout kRestLayout = packLayout(kRestFields);
 
 OptRef<YesNo> Rest::measure() const noexcept
 {
@@ -93,9 +92,9 @@ Rest parseRest(Cursor &in, const ParseContext &context)
 void serializeRest(const Rest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.measure())
+    if (const auto present = v.measure())
     {
-        setAttribute(out, "measure", v.measure()->toString());
+        setAttribute(out, "measure", present->toString());
     }
     serializeRestContent(v, out);
     out.end();
@@ -103,9 +102,9 @@ void serializeRest(const Rest &v, Emitter &out, const char *tag)
 
 void serializeRestContent(const Rest &v, Emitter &out)
 {
-    if (v.displayStepOctave())
+    if (const auto present = v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
+        serializeDisplayStepOctaveGroup(*present, out);
     }
 }
 

@@ -26,6 +26,8 @@ extern const PackLayout kNoteTypeLayout;
 class NoteType final : public Packed<kNoteTypeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SymbolSize> size() const noexcept MX_LIFETIMEBOUND;
     void setSize(std::optional<SymbolSize> value);
     const NoteTypeValue &value() const noexcept;

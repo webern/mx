@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct LyricLanguageBit
     };
 };
 
-constexpr PackField kLyricLanguageFields[] = {
+constexpr auto kLyricLanguageFields = packFields({
     packValue<NameToken>(),
     packValue<CompactString>(),
     packRequiredValue<Language>(),
-};
-constinit const PackLayout kLyricLanguageLayout = packLayout(kLyricLanguageFields, packHint("LyricLanguage"));
+});
+constinit const PackLayout kLyricLanguageLayout = packLayout(kLyricLanguageFields);
 
 OptRef<NameToken> LyricLanguage::number() const noexcept
 {
@@ -114,13 +113,13 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
     setAttribute(out, "xml:lang", v.xmlLang().toString());
     serializeLyricLanguageContent(v, out);

@@ -34,6 +34,8 @@ extern const PackLayout kTapLayout;
 class Tap final : public Packed<kTapLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TapHand> hand() const noexcept MX_LIFETIMEBOUND;
     void setHand(std::optional<TapHand> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

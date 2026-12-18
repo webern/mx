@@ -33,6 +33,8 @@ extern const PackLayout kPartLinkLayout;
 class PartLink final : public Packed<kPartLinkLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view xlinkHref() const noexcept MX_LIFETIMEBOUND;
     void setXlinkHref(CompactString value);

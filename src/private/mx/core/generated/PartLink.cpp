@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -33,12 +32,17 @@ struct PartLinkBit
     };
 };
 
-constexpr PackField kPartLinkFields[] = {
-    packRequiredValue<CompactString>(), packValue<TypeType>(),     packValue<CompactString>(),
-    packValue<CompactString>(),         packValue<ShowType>(),     packValue<ActuateType>(),
-    packList<InstrumentLink>(),         packList<CompactString>(),
-};
-constinit const PackLayout kPartLinkLayout = packLayout(kPartLinkFields, packHint("PartLink"));
+constexpr auto kPartLinkFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<TypeType>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<ShowType>(),
+    packValue<ActuateType>(),
+    packList<InstrumentLink>(),
+    packList<CompactString>(),
+});
+constinit const PackLayout kPartLinkLayout = packLayout(kPartLinkFields);
 
 std::string_view PartLink::xlinkHref() const noexcept
 {
@@ -204,25 +208,25 @@ void serializePartLink(const PartLink &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "xlink:href", v.xlinkHref());
-    if (v.xlinkType())
+    if (const auto present = v.xlinkType())
     {
-        setAttribute(out, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", present->toString());
     }
-    if (v.xlinkRole())
+    if (const auto present = v.xlinkRole())
     {
-        setAttribute(out, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *present);
     }
-    if (v.xlinkTitle())
+    if (const auto present = v.xlinkTitle())
     {
-        setAttribute(out, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *present);
     }
-    if (v.xlinkShow())
+    if (const auto present = v.xlinkShow())
     {
-        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", present->toString());
     }
-    if (v.xlinkActuate())
+    if (const auto present = v.xlinkActuate())
     {
-        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", present->toString());
     }
     serializePartLinkContent(v, out);
     out.end();

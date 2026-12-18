@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct MetronomeChoiceGroupBit
     };
 };
 
-constexpr PackField kMetronomeChoiceGroupFields[] = {
+constexpr auto kMetronomeChoiceGroupFields = packFields({
     packRequiredValue<BeatUnitGroup>(),
     packRequiredValue<MetronomeChoiceGroupChoice>(),
     packList<BeatUnitTied>(),
-};
-constinit const PackLayout kMetronomeChoiceGroupLayout =
-    packLayout(kMetronomeChoiceGroupFields, packHint("MetronomeChoiceGroup"));
+});
+constinit const PackLayout kMetronomeChoiceGroupLayout = packLayout(kMetronomeChoiceGroupFields);
 
 const BeatUnitGroup &MetronomeChoiceGroup::beatUnit() const noexcept
 {

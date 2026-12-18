@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct TimeModificationBit
     };
 };
 
-constexpr PackField kTimeModificationFields[] = {
+constexpr auto kTimeModificationFields = packFields({
     packRequiredValue<NonNegativeInteger>(),
     packRequiredValue<NonNegativeInteger>(),
     packValue<TimeModificationGroup>(),
-};
-constinit const PackLayout kTimeModificationLayout = packLayout(kTimeModificationFields, packHint("TimeModification"));
+});
+constinit const PackLayout kTimeModificationLayout = packLayout(kTimeModificationFields);
 
 const NonNegativeInteger &TimeModification::actualNotes() const noexcept
 {
@@ -135,9 +134,9 @@ void serializeTimeModificationContent(const TimeModification &v, Emitter &out)
 {
     writeTextElement(out, "actual-notes", v.actualNotes().toString());
     writeTextElement(out, "normal-notes", v.normalNotes().toString());
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeTimeModificationGroup(*v.group(), out);
+        serializeTimeModificationGroup(*present, out);
     }
 }
 

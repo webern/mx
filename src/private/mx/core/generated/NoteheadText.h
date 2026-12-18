@@ -30,6 +30,8 @@ extern const PackLayout kNoteheadTextLayout;
 class NoteheadText final : public Packed<kNoteheadTextLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const NoteheadTextChoice> choice() const noexcept;
     void addChoice(NoteheadTextChoice value);
     void setChoice(OneOrMore<NoteheadTextChoice> value);

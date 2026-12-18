@@ -24,6 +24,8 @@ extern const PackLayout kBeaterLayout;
 class Beater final : public Packed<kBeaterLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TipDirection> tip() const noexcept MX_LIFETIMEBOUND;
     void setTip(std::optional<TipDirection> value);
     const BeaterValue &value() const noexcept;

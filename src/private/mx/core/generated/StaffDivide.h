@@ -33,6 +33,8 @@ extern const PackLayout kStaffDivideLayout;
 class StaffDivide final : public Packed<kStaffDivideLayout>
 {
   public:
+    using Packed::Packed;
+
     const StaffDivideSymbol &type() const noexcept;
     void setType(StaffDivideSymbol value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

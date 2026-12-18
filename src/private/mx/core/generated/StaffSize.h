@@ -32,6 +32,8 @@ extern const PackLayout kStaffSizeLayout;
 class StaffSize final : public Packed<kStaffSizeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NonNegativeDecimal> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<NonNegativeDecimal> value);
     const NonNegativeDecimal &value() const noexcept;

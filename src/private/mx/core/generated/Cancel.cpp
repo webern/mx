@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct CancelBit
     };
 };
 
-constexpr PackField kCancelFields[] = {
+constexpr auto kCancelFields = packFields({
     packValue<CancelLocation>(),
     packRequiredValue<Fifths>(),
-};
-constinit const PackLayout kCancelLayout = packLayout(kCancelFields, packHint("Cancel"));
+});
+constinit const PackLayout kCancelLayout = packLayout(kCancelFields);
 
 OptRef<CancelLocation> Cancel::location() const noexcept
 {
@@ -87,9 +86,9 @@ Cancel parseCancel(Cursor &in, const ParseContext &context)
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeCancelContent(v, out);
     out.end();

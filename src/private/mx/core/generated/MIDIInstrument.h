@@ -35,6 +35,8 @@ extern const PackLayout kMIDIInstrumentLayout;
 class MIDIInstrument final : public Packed<kMIDIInstrumentLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     OptRef<MIDI16> midiChannel() const noexcept MX_LIFETIMEBOUND;

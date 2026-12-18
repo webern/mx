@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -32,7 +31,7 @@ struct TimewiseMeasureBit
     };
 };
 
-constexpr PackField kTimewiseMeasureFields[] = {
+constexpr auto kTimewiseMeasureFields = packFields({
     packRequiredValue<CompactString>(),
     packValue<MeasureText>(),
     packValue<YesNo>(),
@@ -40,8 +39,8 @@ constexpr PackField kTimewiseMeasureFields[] = {
     packValue<Tenths>(),
     packValue<Token>(),
     packRequiredList<TimewisePart>(),
-};
-constinit const PackLayout kTimewiseMeasureLayout = packLayout(kTimewiseMeasureFields, packHint("TimewiseMeasure"));
+});
+constinit const PackLayout kTimewiseMeasureLayout = packLayout(kTimewiseMeasureFields);
 
 std::string_view TimewiseMeasure::number() const noexcept
 {
@@ -191,25 +190,25 @@ void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char
 {
     out.start(tag);
     setAttribute(out, "number", v.number());
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", v.text()->toString());
+        setAttribute(out, "text", present->toString());
     }
-    if (v.implicit())
+    if (const auto present = v.implicit())
     {
-        setAttribute(out, "implicit", v.implicit()->toString());
+        setAttribute(out, "implicit", present->toString());
     }
-    if (v.nonControlling())
+    if (const auto present = v.nonControlling())
     {
-        setAttribute(out, "non-controlling", v.nonControlling()->toString());
+        setAttribute(out, "non-controlling", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTimewiseMeasureContent(v, out);
     out.end();

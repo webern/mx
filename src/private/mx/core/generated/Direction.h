@@ -45,6 +45,8 @@ extern const PackLayout kDirectionLayout;
 class Direction final : public Packed<kDirectionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<YesNo> directive() const noexcept MX_LIFETIMEBOUND;

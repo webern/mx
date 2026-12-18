@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct TraditionalKeyGroupBit
     };
 };
 
-constexpr PackField kTraditionalKeyGroupFields[] = {
+constexpr auto kTraditionalKeyGroupFields = packFields({
     packValue<Cancel>(),
     packRequiredValue<Fifths>(),
     packValue<Mode>(),
-};
-constinit const PackLayout kTraditionalKeyGroupLayout =
-    packLayout(kTraditionalKeyGroupFields, packHint("TraditionalKeyGroup"));
+});
+constinit const PackLayout kTraditionalKeyGroupLayout = packLayout(kTraditionalKeyGroupFields);
 
 OptRef<Cancel> TraditionalKeyGroup::cancel() const noexcept
 {
@@ -95,14 +93,14 @@ TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &con
 
 void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out)
 {
-    if (v.cancel())
+    if (const auto present = v.cancel())
     {
-        serializeCancel(*v.cancel(), out, "cancel");
+        serializeCancel(*present, out, "cancel");
     }
     writeTextElement(out, "fifths", v.fifths().toString());
-    if (v.mode())
+    if (const auto present = v.mode())
     {
-        writeTextElement(out, "mode", v.mode()->toString());
+        writeTextElement(out, "mode", present->toString());
     }
 }
 

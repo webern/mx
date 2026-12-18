@@ -33,6 +33,8 @@ extern const PackLayout kSlashLayout;
 class Slash final : public Packed<kSlashLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<YesNo> useDots() const noexcept MX_LIFETIMEBOUND;

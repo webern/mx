@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct AssessBit
     };
 };
 
-constexpr PackField kAssessFields[] = {
+constexpr auto kAssessFields = packFields({
     packRequiredValue<YesNo>(),
     packValue<Token>(),
     packValue<TimeOnly>(),
-};
-constinit const PackLayout kAssessLayout = packLayout(kAssessFields, packHint("Assess"));
+});
+constinit const PackLayout kAssessLayout = packLayout(kAssessFields);
 
 const YesNo &Assess::type() const noexcept
 {
@@ -112,13 +111,13 @@ void serializeAssess(const Assess &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeAssessContent(v, out);
     out.end();

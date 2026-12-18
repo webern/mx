@@ -47,6 +47,8 @@ extern const PackLayout kClefLayout;
 class Clef final : public Packed<kClefLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<YesNo> additional() const noexcept MX_LIFETIMEBOUND;

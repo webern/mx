@@ -27,6 +27,8 @@ extern const PackLayout kCancelLayout;
 class Cancel final : public Packed<kCancelLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CancelLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<CancelLocation> value);
     const Fifths &value() const noexcept;

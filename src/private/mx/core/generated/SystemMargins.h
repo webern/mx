@@ -27,6 +27,8 @@ extern const PackLayout kSystemMarginsLayout;
 class SystemMargins final : public Packed<kSystemMarginsLayout>
 {
   public:
+    using Packed::Packed;
+
     const LeftRightMarginsGroup &leftRightMargins() const noexcept;
     void setLeftRightMargins(LeftRightMarginsGroup value);
 };

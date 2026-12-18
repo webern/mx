@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -40,7 +39,7 @@ struct AccordionRegistrationBit
     };
 };
 
-constexpr PackField kAccordionRegistrationFields[] = {
+constexpr auto kAccordionRegistrationFields = packFields({
     packValue<Tenths>(),
     packValue<Tenths>(),
     packValue<Tenths>(),
@@ -56,9 +55,8 @@ constexpr PackField kAccordionRegistrationFields[] = {
     packFlag(),
     packValue<AccordionMiddle>(),
     packFlag(),
-};
-constinit const PackLayout kAccordionRegistrationLayout =
-    packLayout(kAccordionRegistrationFields, packHint("AccordionRegistration"));
+});
+constinit const PackLayout kAccordionRegistrationLayout = packLayout(kAccordionRegistrationFields);
 
 OptRef<Tenths> AccordionRegistration::defaultX() const noexcept
 {
@@ -185,7 +183,7 @@ bool AccordionRegistration::accordionHigh() const noexcept
     return packHas(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionHigh);
 }
 
-void AccordionRegistration::setAccordionHigh(bool value) noexcept
+void AccordionRegistration::setAccordionHigh(bool value)
 {
     packSetFlag(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionHigh, value);
 }
@@ -207,7 +205,7 @@ bool AccordionRegistration::accordionLow() const noexcept
     return packHas(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionLow);
 }
 
-void AccordionRegistration::setAccordionLow(bool value) noexcept
+void AccordionRegistration::setAccordionLow(bool value)
 {
     packSetFlag(handle(), kAccordionRegistrationLayout, AccordionRegistrationBit::accordionLow, value);
 }
@@ -319,53 +317,53 @@ AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext 
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeAccordionRegistrationContent(v, out);
     out.end();
@@ -373,16 +371,16 @@ void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out
 
 void serializeAccordionRegistrationContent(const AccordionRegistration &v, Emitter &out)
 {
-    if (v.accordionHigh())
+    if (const auto present = v.accordionHigh())
     {
         out.start("accordion-high");
         out.end();
     }
-    if (v.accordionMiddle())
+    if (const auto present = v.accordionMiddle())
     {
-        writeTextElement(out, "accordion-middle", v.accordionMiddle()->toString());
+        writeTextElement(out, "accordion-middle", present->toString());
     }
-    if (v.accordionLow())
+    if (const auto present = v.accordionLow())
     {
         out.start("accordion-low");
         out.end();

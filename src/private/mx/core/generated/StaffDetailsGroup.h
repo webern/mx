@@ -27,6 +27,8 @@ extern const PackLayout kStaffDetailsGroupLayout;
 class StaffDetailsGroup final : public Packed<kStaffDetailsGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NonNegativeInteger &staffLines() const noexcept;
     void setStaffLines(NonNegativeInteger value);
     std::span<const LineDetail> lineDetail() const noexcept;

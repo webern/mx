@@ -23,6 +23,8 @@ extern const PackLayout kGroupBarlineLayout;
 class GroupBarline final : public Packed<kGroupBarlineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const GroupBarlineValue &value() const noexcept;

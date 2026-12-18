@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,20 +27,19 @@ struct MetronomeChoiceGroup2Bit
     };
 };
 
-constexpr PackField kMetronomeChoiceGroup2Fields[] = {
+constexpr auto kMetronomeChoiceGroup2Fields = packFields({
     packFlag(),
     packValue<MetronomeChoiceGroup2Group>(),
     packRequiredList<MetronomeNote>(),
-};
-constinit const PackLayout kMetronomeChoiceGroup2Layout =
-    packLayout(kMetronomeChoiceGroup2Fields, packHint("MetronomeChoiceGroup2"));
+});
+constinit const PackLayout kMetronomeChoiceGroup2Layout = packLayout(kMetronomeChoiceGroup2Fields);
 
 bool MetronomeChoiceGroup2::metronomeArrows() const noexcept
 {
     return packHas(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeArrows);
 }
 
-void MetronomeChoiceGroup2::setMetronomeArrows(bool value) noexcept
+void MetronomeChoiceGroup2::setMetronomeArrows(bool value)
 {
     packSetFlag(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeArrows, value);
 }
@@ -105,7 +103,7 @@ MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(Cursor &in, const ParseContext 
 
 void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out)
 {
-    if (v.metronomeArrows())
+    if (const auto present = v.metronomeArrows())
     {
         out.start("metronome-arrows");
         out.end();
@@ -114,9 +112,9 @@ void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out
     {
         serializeMetronomeNote(item, out, "metronome-note");
     }
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeMetronomeChoiceGroup2Group(*v.group(), out);
+        serializeMetronomeChoiceGroup2Group(*present, out);
     }
 }
 

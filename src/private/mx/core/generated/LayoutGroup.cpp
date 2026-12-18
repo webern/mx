@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct LayoutGroupBit
     };
 };
 
-constexpr PackField kLayoutGroupFields[] = {
+constexpr auto kLayoutGroupFields = packFields({
     packValue<PageLayout>(),
     packValue<SystemLayout>(),
     packList<StaffLayout>(),
-};
-constinit const PackLayout kLayoutGroupLayout = packLayout(kLayoutGroupFields, packHint("LayoutGroup"));
+});
+constinit const PackLayout kLayoutGroupLayout = packLayout(kLayoutGroupFields);
 
 OptRef<PageLayout> LayoutGroup::pageLayout() const noexcept
 {
@@ -95,13 +94,13 @@ LayoutGroup parseLayoutGroup(Cursor &in, const ParseContext &context)
 
 void serializeLayoutGroup(const LayoutGroup &v, Emitter &out)
 {
-    if (v.pageLayout())
+    if (const auto present = v.pageLayout())
     {
-        serializePageLayout(*v.pageLayout(), out, "page-layout");
+        serializePageLayout(*present, out, "page-layout");
     }
-    if (v.systemLayout())
+    if (const auto present = v.systemLayout())
     {
-        serializeSystemLayout(*v.systemLayout(), out, "system-layout");
+        serializeSystemLayout(*present, out, "system-layout");
     }
     for (const auto &item : v.staffLayout())
     {

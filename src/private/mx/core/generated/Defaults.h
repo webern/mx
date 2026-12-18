@@ -35,10 +35,12 @@ extern const PackLayout kDefaultsLayout;
 class Defaults final : public Packed<kDefaultsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Scaling> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<Scaling> value);
     bool concertScore() const noexcept;
-    void setConcertScore(bool value) noexcept;
+    void setConcertScore(bool value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
     OptRef<Appearance> appearance() const noexcept MX_LIFETIMEBOUND;

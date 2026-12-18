@@ -40,6 +40,8 @@ extern const PackLayout kSwingLayout;
 class Swing final : public Packed<kSwingLayout>
 {
   public:
+    using Packed::Packed;
+
     const SwingChoice &choice() const noexcept;
     void setChoice(SwingChoice value);
     OptRef<CompactString> swingStyle() const noexcept MX_LIFETIMEBOUND;

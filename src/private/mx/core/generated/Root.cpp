@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct RootBit
     };
 };
 
-constexpr PackField kRootFields[] = {
+constexpr auto kRootFields = packFields({
     packRequiredValue<RootStep>(),
     packValue<HarmonyAlter>(),
-};
-constinit const PackLayout kRootLayout = packLayout(kRootFields, packHint("Root"));
+});
+constinit const PackLayout kRootLayout = packLayout(kRootFields);
 
 const RootStep &Root::rootStep() const noexcept
 {
@@ -103,9 +102,9 @@ void serializeRoot(const Root &v, Emitter &out, const char *tag)
 void serializeRootContent(const Root &v, Emitter &out)
 {
     serializeRootStep(v.rootStep(), out, "root-step");
-    if (v.rootAlter())
+    if (const auto present = v.rootAlter())
     {
-        serializeHarmonyAlter(*v.rootAlter(), out, "root-alter");
+        serializeHarmonyAlter(*present, out, "root-alter");
     }
 }
 

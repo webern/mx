@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct ListenBit
     };
 };
 
-constexpr PackField kListenFields[] = {
+constexpr auto kListenFields = packFields({
     packRequiredList<ListenChoice>(),
-};
-constinit const PackLayout kListenLayout = packLayout(kListenFields, packHint("Listen"));
+});
+constinit const PackLayout kListenLayout = packLayout(kListenFields);
 
 std::span<const ListenChoice> Listen::choice() const noexcept
 {

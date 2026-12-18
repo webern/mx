@@ -40,6 +40,8 @@ extern const PackLayout kKeyLayout;
 class Key final : public Packed<kKeyLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

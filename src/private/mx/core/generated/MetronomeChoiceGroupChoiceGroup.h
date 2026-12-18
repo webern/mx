@@ -27,6 +27,8 @@ extern const PackLayout kMetronomeChoiceGroupChoiceGroupLayout;
 class MetronomeChoiceGroupChoiceGroup final : public Packed<kMetronomeChoiceGroupChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const BeatUnitGroup &beatUnit() const noexcept;
     void setBeatUnit(BeatUnitGroup value);
     std::span<const BeatUnitTied> beatUnitTied() const noexcept;

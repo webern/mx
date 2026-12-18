@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct MeasureRepeatBit
     };
 };
 
-constexpr PackField kMeasureRepeatFields[] = {
+constexpr auto kMeasureRepeatFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<PositiveInteger>(),
     packRequiredValue<PositiveIntegerOrEmpty>(),
-};
-constinit const PackLayout kMeasureRepeatLayout = packLayout(kMeasureRepeatFields, packHint("MeasureRepeat"));
+});
+constinit const PackLayout kMeasureRepeatLayout = packLayout(kMeasureRepeatFields);
 
 const StartStop &MeasureRepeat::type() const noexcept
 {
@@ -111,9 +110,9 @@ void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *ta
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.slashes())
+    if (const auto present = v.slashes())
     {
-        setAttribute(out, "slashes", v.slashes()->toString());
+        setAttribute(out, "slashes", present->toString());
     }
     serializeMeasureRepeatContent(v, out);
     out.end();

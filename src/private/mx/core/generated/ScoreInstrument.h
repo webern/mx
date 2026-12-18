@@ -36,6 +36,8 @@ extern const PackLayout kScoreInstrumentLayout;
 class ScoreInstrument final : public Packed<kScoreInstrumentLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     /// The view is valid until this object is changed, moved or destroyed.

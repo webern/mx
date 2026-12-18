@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -44,7 +43,7 @@ struct SlurBit
     };
 };
 
-constexpr PackField kSlurFields[] = {
+constexpr auto kSlurFields = packFields({
     packRequiredValue<StartStopContinue>(),
     packValue<NumberLevel>(),
     packValue<LineType>(),
@@ -64,8 +63,8 @@ constexpr PackField kSlurFields[] = {
     packValue<Divisions>(),
     packValue<Color>(),
     packValue<Token>(),
-};
-constinit const PackLayout kSlurLayout = packLayout(kSlurFields, packHint("Slur"));
+});
+constinit const PackLayout kSlurLayout = packLayout(kSlurFields);
 
 const StartStopContinue &Slur::type() const noexcept
 {
@@ -369,77 +368,77 @@ void serializeSlur(const Slur &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.dashLength())
+    if (const auto present = v.dashLength())
     {
-        setAttribute(out, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", present->toString());
     }
-    if (v.spaceLength())
+    if (const auto present = v.spaceLength())
     {
-        setAttribute(out, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.orientation())
+    if (const auto present = v.orientation())
     {
-        setAttribute(out, "orientation", v.orientation()->toString());
+        setAttribute(out, "orientation", present->toString());
     }
-    if (v.bezierX())
+    if (const auto present = v.bezierX())
     {
-        setAttribute(out, "bezier-x", v.bezierX()->toString());
+        setAttribute(out, "bezier-x", present->toString());
     }
-    if (v.bezierY())
+    if (const auto present = v.bezierY())
     {
-        setAttribute(out, "bezier-y", v.bezierY()->toString());
+        setAttribute(out, "bezier-y", present->toString());
     }
-    if (v.bezierX2())
+    if (const auto present = v.bezierX2())
     {
-        setAttribute(out, "bezier-x2", v.bezierX2()->toString());
+        setAttribute(out, "bezier-x2", present->toString());
     }
-    if (v.bezierY2())
+    if (const auto present = v.bezierY2())
     {
-        setAttribute(out, "bezier-y2", v.bezierY2()->toString());
+        setAttribute(out, "bezier-y2", present->toString());
     }
-    if (v.bezierOffset())
+    if (const auto present = v.bezierOffset())
     {
-        setAttribute(out, "bezier-offset", v.bezierOffset()->toString());
+        setAttribute(out, "bezier-offset", present->toString());
     }
-    if (v.bezierOffset2())
+    if (const auto present = v.bezierOffset2())
     {
-        setAttribute(out, "bezier-offset2", v.bezierOffset2()->toString());
+        setAttribute(out, "bezier-offset2", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeSlurContent(v, out);
     out.end();

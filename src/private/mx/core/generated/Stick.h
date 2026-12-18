@@ -31,6 +31,8 @@ extern const PackLayout kStickLayout;
 class Stick final : public Packed<kStickLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TipDirection> tip() const noexcept MX_LIFETIMEBOUND;
     void setTip(std::optional<TipDirection> value);
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;

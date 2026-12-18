@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct DirectionTypeBit
     };
 };
 
-constexpr PackField kDirectionTypeFields[] = {
+constexpr auto kDirectionTypeFields = packFields({
     packValue<Token>(),
     packRequiredValue<DirectionTypeChoice>(),
-};
-constinit const PackLayout kDirectionTypeLayout = packLayout(kDirectionTypeFields, packHint("DirectionType"));
+});
+constinit const PackLayout kDirectionTypeLayout = packLayout(kDirectionTypeFields);
 
 OptRef<Token> DirectionType::id() const noexcept
 {
@@ -106,9 +105,9 @@ DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeDirectionTypeContent(v, out);
     out.end();

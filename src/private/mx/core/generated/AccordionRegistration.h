@@ -41,6 +41,8 @@ extern const PackLayout kAccordionRegistrationLayout;
 class AccordionRegistration final : public Packed<kAccordionRegistrationLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -66,11 +68,11 @@ class AccordionRegistration final : public Packed<kAccordionRegistrationLayout>
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     bool accordionHigh() const noexcept;
-    void setAccordionHigh(bool value) noexcept;
+    void setAccordionHigh(bool value);
     OptRef<AccordionMiddle> accordionMiddle() const noexcept MX_LIFETIMEBOUND;
     void setAccordionMiddle(std::optional<AccordionMiddle> value);
     bool accordionLow() const noexcept;
-    void setAccordionLow(bool value) noexcept;
+    void setAccordionLow(bool value);
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller

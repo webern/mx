@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct OrnamentsBit
     };
 };
 
-constexpr PackField kOrnamentsFields[] = {
+constexpr auto kOrnamentsFields = packFields({
     packValue<Token>(),
     packList<OrnamentsGroup>(),
-};
-constinit const PackLayout kOrnamentsLayout = packLayout(kOrnamentsFields, packHint("Ornaments"));
+});
+constinit const PackLayout kOrnamentsLayout = packLayout(kOrnamentsFields);
 
 OptRef<Token> Ornaments::id() const noexcept
 {
@@ -105,9 +104,9 @@ Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeOrnamentsContent(v, out);
     out.end();

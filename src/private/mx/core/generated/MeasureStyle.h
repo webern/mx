@@ -40,6 +40,8 @@ extern const PackLayout kMeasureStyleLayout;
 class MeasureStyle final : public Packed<kMeasureStyleLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;

@@ -31,6 +31,8 @@ extern const PackLayout kDisplayStepOctaveGroupLayout;
 class DisplayStepOctaveGroup final : public Packed<kDisplayStepOctaveGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &displayStep() const noexcept;
     void setDisplayStep(Step value);
     const Octave &displayOctave() const noexcept;

@@ -28,6 +28,8 @@ extern const PackLayout kMiscellaneousLayout;
 class Miscellaneous final : public Packed<kMiscellaneousLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const MiscellaneousField> miscellaneousField() const noexcept;
     void addMiscellaneousField(MiscellaneousField value);
     void setMiscellaneousField(std::vector<MiscellaneousField> value);

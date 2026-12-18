@@ -46,6 +46,8 @@ extern const PackLayout kLyricLayout;
 class Lyric final : public Packed<kLyricLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
@@ -73,9 +75,9 @@ class Lyric final : public Packed<kLyricLayout>
     const LyricChoice &choice() const noexcept;
     void setChoice(LyricChoice value);
     bool endLine() const noexcept;
-    void setEndLine(bool value) noexcept;
+    void setEndLine(bool value);
     bool endParagraph() const noexcept;
-    void setEndParagraph(bool value) noexcept;
+    void setEndParagraph(bool value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
 };

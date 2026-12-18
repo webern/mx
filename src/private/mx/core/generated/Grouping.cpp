@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,14 +29,14 @@ struct GroupingBit
     };
 };
 
-constexpr PackField kGroupingFields[] = {
+constexpr auto kGroupingFields = packFields({
     packRequiredValue<StartStopSingle>(),
     packValue<CompactString>(),
     packValue<CompactString>(),
     packValue<Token>(),
     packList<Feature>(),
-};
-constinit const PackLayout kGroupingLayout = packLayout(kGroupingFields, packHint("Grouping"));
+});
+constinit const PackLayout kGroupingLayout = packLayout(kGroupingFields);
 
 const StartStopSingle &Grouping::type() const noexcept
 {
@@ -155,17 +154,17 @@ void serializeGrouping(const Grouping &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", *v.number());
+        setAttribute(out, "number", *present);
     }
-    if (v.memberOf())
+    if (const auto present = v.memberOf())
     {
-        setAttribute(out, "member-of", *v.memberOf());
+        setAttribute(out, "member-of", *present);
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeGroupingContent(v, out);
     out.end();

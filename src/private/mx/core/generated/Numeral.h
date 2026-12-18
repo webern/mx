@@ -29,6 +29,8 @@ extern const PackLayout kNumeralLayout;
 class Numeral final : public Packed<kNumeralLayout>
 {
   public:
+    using Packed::Packed;
+
     const NumeralRoot &numeralRoot() const noexcept;
     void setNumeralRoot(NumeralRoot value);
     OptRef<HarmonyAlter> numeralAlter() const noexcept MX_LIFETIMEBOUND;

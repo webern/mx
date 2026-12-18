@@ -27,6 +27,8 @@ extern const PackLayout kStaffTuningLayout;
 class StaffTuning final : public Packed<kStaffTuningLayout>
 {
   public:
+    using Packed::Packed;
+
     const StaffLine &line() const noexcept;
     void setLine(StaffLine value);
     const TuningGroup &tuning() const noexcept;

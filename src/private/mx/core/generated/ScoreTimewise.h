@@ -28,6 +28,8 @@ extern const PackLayout kScoreTimewiseLayout;
 class ScoreTimewise final : public Packed<kScoreTimewiseLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
     const ScoreHeaderGroup &scoreHeader() const noexcept;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,15 +29,14 @@ struct HarmonyChordGroupBit
     };
 };
 
-constexpr PackField kHarmonyChordGroupFields[] = {
+constexpr auto kHarmonyChordGroupFields = packFields({
     packRequiredValue<HarmonyChordGroupChoice>(),
     packRequiredValue<Kind>(),
     packValue<Inversion>(),
     packValue<Bass>(),
     packList<Degree>(),
-};
-constinit const PackLayout kHarmonyChordGroupLayout =
-    packLayout(kHarmonyChordGroupFields, packHint("HarmonyChordGroup"));
+});
+constinit const PackLayout kHarmonyChordGroupLayout = packLayout(kHarmonyChordGroupFields);
 
 const HarmonyChordGroupChoice &HarmonyChordGroup::choice() const noexcept
 {
@@ -141,13 +139,13 @@ void serializeHarmonyChordGroup(const HarmonyChordGroup &v, Emitter &out)
 {
     serializeHarmonyChordGroupChoice(v.choice(), out);
     serializeKind(v.kind(), out, "kind");
-    if (v.inversion())
+    if (const auto present = v.inversion())
     {
-        serializeInversion(*v.inversion(), out, "inversion");
+        serializeInversion(*present, out, "inversion");
     }
-    if (v.bass())
+    if (const auto present = v.bass())
     {
-        serializeBass(*v.bass(), out, "bass");
+        serializeBass(*present, out, "bass");
     }
     for (const auto &item : v.degree())
     {

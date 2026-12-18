@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct PartListBit
     };
 };
 
-constexpr PackField kPartListFields[] = {
+constexpr auto kPartListFields = packFields({
     packRequiredValue<ScorePart>(),
     packList<PartGroup>(),
     packList<PartListChoice>(),
-};
-constinit const PackLayout kPartListLayout = packLayout(kPartListFields, packHint("PartList"));
+});
+constinit const PackLayout kPartListLayout = packLayout(kPartListFields);
 
 std::span<const PartGroup> PartList::partGroup() const noexcept
 {

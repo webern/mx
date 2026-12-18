@@ -25,6 +25,8 @@ extern const PackLayout kHoleClosedLayout;
 class HoleClosed final : public Packed<kHoleClosedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HoleClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HoleClosedLocation> value);
     const HoleClosedValue &value() const noexcept;

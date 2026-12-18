@@ -32,6 +32,8 @@ extern const PackLayout kStringMuteLayout;
 class StringMute final : public Packed<kStringMuteLayout>
 {
   public:
+    using Packed::Packed;
+
     const OnOff &type() const noexcept;
     void setType(OnOff value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

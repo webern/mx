@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,10 +29,14 @@ struct TupletDotBit
     };
 };
 
-constexpr PackField kTupletDotFields[] = {
-    packValue<FontFamily>(), packValue<FontStyle>(), packValue<FontSize>(), packValue<FontWeight>(), packValue<Color>(),
-};
-constinit const PackLayout kTupletDotLayout = packLayout(kTupletDotFields, packHint("TupletDot"));
+constexpr auto kTupletDotFields = packFields({
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+});
+constinit const PackLayout kTupletDotLayout = packLayout(kTupletDotFields);
 
 OptRef<FontFamily> TupletDot::fontFamily() const noexcept
 {
@@ -135,25 +138,25 @@ TupletDot parseTupletDot(Cursor &in, const ParseContext &context)
 void serializeTupletDot(const TupletDot &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeTupletDotContent(v, out);
     out.end();

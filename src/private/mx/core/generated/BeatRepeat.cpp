@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct BeatRepeatBit
     };
 };
 
-constexpr PackField kBeatRepeatFields[] = {
+constexpr auto kBeatRepeatFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<PositiveInteger>(),
     packValue<YesNo>(),
     packValue<SlashGroup>(),
-};
-constinit const PackLayout kBeatRepeatLayout = packLayout(kBeatRepeatFields, packHint("BeatRepeat"));
+});
+constinit const PackLayout kBeatRepeatLayout = packLayout(kBeatRepeatFields);
 
 const StartStop &BeatRepeat::type() const noexcept
 {
@@ -133,13 +132,13 @@ void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.slashes())
+    if (const auto present = v.slashes())
     {
-        setAttribute(out, "slashes", v.slashes()->toString());
+        setAttribute(out, "slashes", present->toString());
     }
-    if (v.useDots())
+    if (const auto present = v.useDots())
     {
-        setAttribute(out, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", present->toString());
     }
     serializeBeatRepeatContent(v, out);
     out.end();
@@ -147,9 +146,9 @@ void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 
 void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out)
 {
-    if (v.slash())
+    if (const auto present = v.slash())
     {
-        serializeSlashGroup(*v.slash(), out);
+        serializeSlashGroup(*present, out);
     }
 }
 

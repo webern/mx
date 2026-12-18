@@ -27,6 +27,8 @@ extern const PackLayout kEditorialGroupLayout;
 class EditorialGroup final : public Packed<kEditorialGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
     void setFootnote(std::optional<FormattedText> value);
     OptRef<Level> level() const noexcept MX_LIFETIMEBOUND;

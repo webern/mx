@@ -27,6 +27,8 @@ extern const PackLayout kImageLayout;
 class Image final : public Packed<kImageLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view source() const noexcept MX_LIFETIMEBOUND;
     void setSource(CompactString value);

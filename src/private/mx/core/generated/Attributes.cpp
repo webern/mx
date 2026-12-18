@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -37,7 +36,7 @@ struct AttributesBit
     };
 };
 
-constexpr PackField kAttributesFields[] = {
+constexpr auto kAttributesFields = packFields({
     packRequiredValue<EditorialGroup>(),
     packValue<PositiveDivisions>(),
     packValue<NonNegativeInteger>(),
@@ -50,8 +49,8 @@ constexpr PackField kAttributesFields[] = {
     packList<StaffDetails>(),
     packList<Directive>(),
     packList<MeasureStyle>(),
-};
-constinit const PackLayout kAttributesLayout = packLayout(kAttributesFields, packHint("Attributes"));
+});
+constinit const PackLayout kAttributesLayout = packLayout(kAttributesFields);
 
 const EditorialGroup &Attributes::editorial() const noexcept
 {
@@ -303,9 +302,9 @@ void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)
 void serializeAttributesContent(const Attributes &v, Emitter &out)
 {
     serializeEditorialGroup(v.editorial(), out);
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        writeTextElement(out, "divisions", v.divisions()->toString());
+        writeTextElement(out, "divisions", present->toString());
     }
     for (const auto &item : v.key())
     {
@@ -315,17 +314,17 @@ void serializeAttributesContent(const Attributes &v, Emitter &out)
     {
         serializeTime(item, out, "time");
     }
-    if (v.staves())
+    if (const auto present = v.staves())
     {
-        writeTextElement(out, "staves", v.staves()->toString());
+        writeTextElement(out, "staves", present->toString());
     }
-    if (v.partSymbol())
+    if (const auto present = v.partSymbol())
     {
-        serializePartSymbol(*v.partSymbol(), out, "part-symbol");
+        serializePartSymbol(*present, out, "part-symbol");
     }
-    if (v.instruments())
+    if (const auto present = v.instruments())
     {
-        writeTextElement(out, "instruments", v.instruments()->toString());
+        writeTextElement(out, "instruments", present->toString());
     }
     for (const auto &item : v.clef())
     {

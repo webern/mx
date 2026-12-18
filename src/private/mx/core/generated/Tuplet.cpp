@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -39,7 +38,7 @@ struct TupletBit
     };
 };
 
-constexpr PackField kTupletFields[] = {
+constexpr auto kTupletFields = packFields({
     packRequiredValue<StartStop>(),
     packValue<NumberLevel>(),
     packValue<YesNo>(),
@@ -54,8 +53,8 @@ constexpr PackField kTupletFields[] = {
     packValue<Token>(),
     packValue<TupletPortion>(),
     packValue<TupletPortion>(),
-};
-constinit const PackLayout kTupletLayout = packLayout(kTupletFields, packHint("Tuplet"));
+});
+constinit const PackLayout kTupletLayout = packLayout(kTupletFields);
 
 const StartStop &Tuplet::type() const noexcept
 {
@@ -294,49 +293,49 @@ void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.showNumber())
+    if (const auto present = v.showNumber())
     {
-        setAttribute(out, "show-number", v.showNumber()->toString());
+        setAttribute(out, "show-number", present->toString());
     }
-    if (v.showType())
+    if (const auto present = v.showType())
     {
-        setAttribute(out, "show-type", v.showType()->toString());
+        setAttribute(out, "show-type", present->toString());
     }
-    if (v.lineShape())
+    if (const auto present = v.lineShape())
     {
-        setAttribute(out, "line-shape", v.lineShape()->toString());
+        setAttribute(out, "line-shape", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTupletContent(v, out);
     out.end();
@@ -344,13 +343,13 @@ void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)
 
 void serializeTupletContent(const Tuplet &v, Emitter &out)
 {
-    if (v.tupletActual())
+    if (const auto present = v.tupletActual())
     {
-        serializeTupletPortion(*v.tupletActual(), out, "tuplet-actual");
+        serializeTupletPortion(*present, out, "tuplet-actual");
     }
-    if (v.tupletNormal())
+    if (const auto present = v.tupletNormal())
     {
-        serializeTupletPortion(*v.tupletNormal(), out, "tuplet-normal");
+        serializeTupletPortion(*present, out, "tuplet-normal");
     }
 }
 

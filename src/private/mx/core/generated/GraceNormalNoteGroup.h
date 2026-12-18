@@ -28,13 +28,15 @@ extern const PackLayout kGraceNormalNoteGroupLayout;
 class GraceNormalNoteGroup final : public Packed<kGraceNormalNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const FullNoteGroup &fullNote() const noexcept;
     void setFullNote(FullNoteGroup value);
     std::span<const Tie> tie() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);
-    void clearTie() noexcept;
+    void clearTie();
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on

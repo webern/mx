@@ -27,11 +27,27 @@ extern const PackLayout kStrongAccentLayout;
 class StrongAccent : public EmptyPlacement
 {
   public:
+    StrongAccent() = default;
+
+    /// See Packed.
+    explicit StrongAccent(PackContext &context)
+        : EmptyPlacement{packMakeWith<EmptyPlacement>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    StrongAccent(PackPackedCopy, const StrongAccent &other)
+        : EmptyPlacement{packPackedCopyOf<EmptyPlacement>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<UpDown> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<UpDown> value);
     bool operator==(const StrongAccent &other) const = default;
 
-    void packTrimForParent();
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+    void packSeal(PackArena *arena);
 
   private:
     // The handle in the base class only has the members of the base class. The
@@ -40,6 +56,7 @@ class StrongAccent : public EmptyPlacement
     {
       public:
         using Packed::handle;
+        using Packed::Packed;
     };
 
     // These hide the functions of the base class, which return the first handle.

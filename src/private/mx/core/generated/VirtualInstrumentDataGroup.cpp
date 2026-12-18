@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,13 +27,12 @@ struct VirtualInstrumentDataGroupBit
     };
 };
 
-constexpr PackField kVirtualInstrumentDataGroupFields[] = {
+constexpr auto kVirtualInstrumentDataGroupFields = packFields({
     packValue<InstrumentSound>(),
     packValue<VirtualInstrumentDataGroupChoice>(),
     packValue<VirtualInstrument>(),
-};
-constinit const PackLayout kVirtualInstrumentDataGroupLayout =
-    packLayout(kVirtualInstrumentDataGroupFields, packHint("VirtualInstrumentDataGroup"));
+});
+constinit const PackLayout kVirtualInstrumentDataGroupLayout = packLayout(kVirtualInstrumentDataGroupFields);
 
 OptRef<InstrumentSound> VirtualInstrumentDataGroup::instrumentSound() const noexcept
 {
@@ -99,17 +97,17 @@ VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const Par
 
 void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out)
 {
-    if (v.instrumentSound())
+    if (const auto present = v.instrumentSound())
     {
-        writeTextElement(out, "instrument-sound", v.instrumentSound()->toString());
+        writeTextElement(out, "instrument-sound", present->toString());
     }
-    if (v.choice())
+    if (const auto present = v.choice())
     {
-        serializeVirtualInstrumentDataGroupChoice(*v.choice(), out);
+        serializeVirtualInstrumentDataGroupChoice(*present, out);
     }
-    if (v.virtualInstrument())
+    if (const auto present = v.virtualInstrument())
     {
-        serializeVirtualInstrument(*v.virtualInstrument(), out, "virtual-instrument");
+        serializeVirtualInstrument(*present, out, "virtual-instrument");
     }
 }
 

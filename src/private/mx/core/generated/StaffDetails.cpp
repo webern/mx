@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -34,7 +33,7 @@ struct StaffDetailsBit
     };
 };
 
-constexpr PackField kStaffDetailsFields[] = {
+constexpr auto kStaffDetailsFields = packFields({
     packValue<StaffNumber>(),
     packValue<ShowFrets>(),
     packValue<YesNo>(),
@@ -44,8 +43,8 @@ constexpr PackField kStaffDetailsFields[] = {
     packValue<NonNegativeInteger>(),
     packValue<StaffSize>(),
     packList<StaffTuning>(),
-};
-constinit const PackLayout kStaffDetailsLayout = packLayout(kStaffDetailsFields, packHint("StaffDetails"));
+});
+constinit const PackLayout kStaffDetailsLayout = packLayout(kStaffDetailsFields);
 
 OptRef<StaffNumber> StaffDetails::number() const noexcept
 {
@@ -216,21 +215,21 @@ StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.showFrets())
+    if (const auto present = v.showFrets())
     {
-        setAttribute(out, "show-frets", v.showFrets()->toString());
+        setAttribute(out, "show-frets", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.printSpacing())
+    if (const auto present = v.printSpacing())
     {
-        setAttribute(out, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", present->toString());
     }
     serializeStaffDetailsContent(v, out);
     out.end();
@@ -238,25 +237,25 @@ void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 
 void serializeStaffDetailsContent(const StaffDetails &v, Emitter &out)
 {
-    if (v.staffType())
+    if (const auto present = v.staffType())
     {
-        writeTextElement(out, "staff-type", v.staffType()->toString());
+        writeTextElement(out, "staff-type", present->toString());
     }
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeStaffDetailsGroup(*v.group(), out);
+        serializeStaffDetailsGroup(*present, out);
     }
     for (const auto &item : v.staffTuning())
     {
         serializeStaffTuning(item, out, "staff-tuning");
     }
-    if (v.capo())
+    if (const auto present = v.capo())
     {
-        writeTextElement(out, "capo", v.capo()->toString());
+        writeTextElement(out, "capo", present->toString());
     }
-    if (v.staffSize())
+    if (const auto present = v.staffSize())
     {
-        serializeStaffSize(*v.staffSize(), out, "staff-size");
+        serializeStaffSize(*present, out, "staff-size");
     }
 }
 

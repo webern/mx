@@ -7,7 +7,6 @@
 #include "mx/core/Lexical.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,12 @@ struct MordentBit
     };
 };
 
-constexpr PackField kMordentFields[] = {
+constexpr auto kMordentFields = packFields({
     packValue<YesNo>(),
     packValue<AboveBelow>(),
     packValue<AboveBelow>(),
-};
-constinit const PackLayout kMordentLayout = packLayout(kMordentFields, packHint("Mordent"));
+});
+constinit const PackLayout kMordentLayout = packLayout(kMordentFields);
 
 OptRef<YesNo> Mordent::long_() const noexcept
 {
@@ -64,10 +63,16 @@ void Mordent::setDeparture(std::optional<AboveBelow> value)
     packSetOptional(handle(), kMordentLayout, MordentBit::departure, std::move(value));
 }
 
-void Mordent::packTrimForParent()
+void Mordent::packSettle(PackArena *arena)
 {
-    packTrimMember(static_cast<EmptyTrillSound &>(*this));
-    m_added.packTrimForParent();
+    packSettleMember(static_cast<EmptyTrillSound &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void Mordent::packSeal(PackArena *arena)
+{
+    packSealMember(static_cast<EmptyTrillSound &>(*this), arena);
+    m_added.packSeal(arena);
 }
 
 Mordent parseMordent(Cursor &in, const ParseContext &context)
@@ -165,93 +170,93 @@ Mordent parseMordent(Cursor &in, const ParseContext &context)
         }
     }
     parseEmptyTrillSoundContent(out, in, context);
-    // The setters can leave room to grow, which a finished element does not need.
-    out.packTrimForParent();
+    // What a parser returns is finished.
+    out.packSeal(in.pack().arena());
     return out;
 }
 
 void serializeMordent(const Mordent &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.startNote())
+    if (const auto present = v.startNote())
     {
-        setAttribute(out, "start-note", v.startNote()->toString());
+        setAttribute(out, "start-note", present->toString());
     }
-    if (v.trillStep())
+    if (const auto present = v.trillStep())
     {
-        setAttribute(out, "trill-step", v.trillStep()->toString());
+        setAttribute(out, "trill-step", present->toString());
     }
-    if (v.twoNoteTurn())
+    if (const auto present = v.twoNoteTurn())
     {
-        setAttribute(out, "two-note-turn", v.twoNoteTurn()->toString());
+        setAttribute(out, "two-note-turn", present->toString());
     }
-    if (v.accelerate())
+    if (const auto present = v.accelerate())
     {
-        setAttribute(out, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", present->toString());
     }
-    if (v.beats())
+    if (const auto present = v.beats())
     {
-        setAttribute(out, "beats", v.beats()->toString());
+        setAttribute(out, "beats", present->toString());
     }
-    if (v.secondBeat())
+    if (const auto present = v.secondBeat())
     {
-        setAttribute(out, "second-beat", v.secondBeat()->toString());
+        setAttribute(out, "second-beat", present->toString());
     }
-    if (v.lastBeat())
+    if (const auto present = v.lastBeat())
     {
-        setAttribute(out, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", present->toString());
     }
-    if (v.long_())
+    if (const auto present = v.long_())
     {
-        setAttribute(out, "long", v.long_()->toString());
+        setAttribute(out, "long", present->toString());
     }
-    if (v.approach())
+    if (const auto present = v.approach())
     {
-        setAttribute(out, "approach", v.approach()->toString());
+        setAttribute(out, "approach", present->toString());
     }
-    if (v.departure())
+    if (const auto present = v.departure())
     {
-        setAttribute(out, "departure", v.departure()->toString());
+        setAttribute(out, "departure", present->toString());
     }
     serializeEmptyTrillSoundContent(v, out);
     out.end();

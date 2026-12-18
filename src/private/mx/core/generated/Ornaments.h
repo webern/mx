@@ -30,6 +30,8 @@ extern const PackLayout kOrnamentsLayout;
 class Ornaments final : public Packed<kOrnamentsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const OrnamentsGroup> group() const noexcept;

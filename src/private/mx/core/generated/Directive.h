@@ -28,6 +28,8 @@ extern const PackLayout kDirectiveLayout;
 class Directive final : public Packed<kDirectiveLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct NameDisplayBit
     };
 };
 
-constexpr PackField kNameDisplayFields[] = {
+constexpr auto kNameDisplayFields = packFields({
     packValue<YesNo>(),
     packList<NameDisplayChoice>(),
-};
-constinit const PackLayout kNameDisplayLayout = packLayout(kNameDisplayFields, packHint("NameDisplay"));
+});
+constinit const PackLayout kNameDisplayLayout = packLayout(kNameDisplayFields);
 
 OptRef<YesNo> NameDisplay::printObject() const noexcept
 {
@@ -98,9 +97,9 @@ NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeNameDisplayContent(v, out);
     out.end();

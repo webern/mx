@@ -31,6 +31,8 @@ extern const PackLayout kInstrumentChangeLayout;
 class InstrumentChange final : public Packed<kInstrumentChangeLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;

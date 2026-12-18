@@ -24,6 +24,8 @@ extern const PackLayout kOtherAppearanceLayout;
 class OtherAppearance final : public Packed<kOtherAppearanceLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view type() const noexcept MX_LIFETIMEBOUND;
     void setType(CompactString value);

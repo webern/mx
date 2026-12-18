@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct InterchangeableBit
     };
 };
 
-constexpr PackField kInterchangeableFields[] = {
+constexpr auto kInterchangeableFields = packFields({
     packValue<TimeSymbol>(),
     packValue<TimeSeparator>(),
     packValue<TimeRelation>(),
     packRequiredList<TimeSignatureGroup>(),
-};
-constinit const PackLayout kInterchangeableLayout = packLayout(kInterchangeableFields, packHint("Interchangeable"));
+});
+constinit const PackLayout kInterchangeableLayout = packLayout(kInterchangeableFields);
 
 OptRef<TimeSymbol> Interchangeable::symbol() const noexcept
 {
@@ -137,13 +136,13 @@ Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.symbol())
+    if (const auto present = v.symbol())
     {
-        setAttribute(out, "symbol", v.symbol()->toString());
+        setAttribute(out, "symbol", present->toString());
     }
-    if (v.separator())
+    if (const auto present = v.separator())
     {
-        setAttribute(out, "separator", v.separator()->toString());
+        setAttribute(out, "separator", present->toString());
     }
     serializeInterchangeableContent(v, out);
     out.end();
@@ -151,9 +150,9 @@ void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char
 
 void serializeInterchangeableContent(const Interchangeable &v, Emitter &out)
 {
-    if (v.timeRelation())
+    if (const auto present = v.timeRelation())
     {
-        writeTextElement(out, "time-relation", v.timeRelation()->toString());
+        writeTextElement(out, "time-relation", present->toString());
     }
     for (const auto &item : v.timeSignature())
     {

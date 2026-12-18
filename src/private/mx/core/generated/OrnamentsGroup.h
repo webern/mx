@@ -27,6 +27,8 @@ extern const PackLayout kOrnamentsGroupLayout;
 class OrnamentsGroup final : public Packed<kOrnamentsGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const OrnamentsGroupChoice &choice() const noexcept;
     void setChoice(OrnamentsGroupChoice value);
     std::span<const AccidentalMark> accidentalMark() const noexcept;

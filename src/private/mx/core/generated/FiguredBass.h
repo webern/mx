@@ -44,6 +44,8 @@ extern const PackLayout kFiguredBassLayout;
 class FiguredBass final : public Packed<kFiguredBassLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
     void setParentheses(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

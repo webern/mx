@@ -30,6 +30,19 @@ extern const PackLayout kMordentLayout;
 class Mordent : public EmptyTrillSound
 {
   public:
+    Mordent() = default;
+
+    /// See Packed.
+    explicit Mordent(PackContext &context) : EmptyTrillSound{packMakeWith<EmptyTrillSound>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    Mordent(PackPackedCopy, const Mordent &other)
+        : EmptyTrillSound{packPackedCopyOf<EmptyTrillSound>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<YesNo> long_() const noexcept MX_LIFETIMEBOUND;
     void setLong(std::optional<YesNo> value);
     OptRef<AboveBelow> approach() const noexcept MX_LIFETIMEBOUND;
@@ -38,7 +51,9 @@ class Mordent : public EmptyTrillSound
     void setDeparture(std::optional<AboveBelow> value);
     bool operator==(const Mordent &other) const = default;
 
-    void packTrimForParent();
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+    void packSeal(PackArena *arena);
 
   private:
     // The handle in the base class only has the members of the base class. The
@@ -47,6 +62,7 @@ class Mordent : public EmptyTrillSound
     {
       public:
         using Packed::handle;
+        using Packed::Packed;
     };
 
     // These hide the functions of the base class, which return the first handle.

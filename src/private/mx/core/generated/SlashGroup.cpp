@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct SlashGroupBit
     };
 };
 
-constexpr PackField kSlashGroupFields[] = {
+constexpr auto kSlashGroupFields = packFields({
     packValue<SlashGroupGroup>(),
     packList<CompactString>(),
-};
-constinit const PackLayout kSlashGroupLayout = packLayout(kSlashGroupFields, packHint("SlashGroup"));
+});
+constinit const PackLayout kSlashGroupLayout = packLayout(kSlashGroupFields);
 
 OptRef<SlashGroupGroup> SlashGroup::group() const noexcept
 {
@@ -77,9 +76,9 @@ SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
 
 void serializeSlashGroup(const SlashGroup &v, Emitter &out)
 {
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeSlashGroupGroup(*v.group(), out);
+        serializeSlashGroupGroup(*present, out);
     }
     for (const auto &item : v.exceptVoice())
     {

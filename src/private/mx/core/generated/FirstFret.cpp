@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct FirstFretBit
     };
 };
 
-constexpr PackField kFirstFretFields[] = {
+constexpr auto kFirstFretFields = packFields({
     packValue<CompactString>(),
     packValue<LeftRight>(),
     packRequiredValue<PositiveInteger>(),
-};
-constinit const PackLayout kFirstFretLayout = packLayout(kFirstFretFields, packHint("FirstFret"));
+});
+constinit const PackLayout kFirstFretLayout = packLayout(kFirstFretFields);
 
 OptRef<CompactString> FirstFret::text() const noexcept
 {
@@ -103,13 +102,13 @@ FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeFirstFretContent(v, out);
     out.end();

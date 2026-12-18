@@ -30,6 +30,8 @@ extern const PackLayout kScordaturaLayout;
 class Scordatura final : public Packed<kScordaturaLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const Accord> accord() const noexcept;

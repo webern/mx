@@ -46,6 +46,8 @@ extern const PackLayout kMetronomeLayout;
 class Metronome final : public Packed<kMetronomeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
     void setParentheses(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

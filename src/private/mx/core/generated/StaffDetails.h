@@ -38,6 +38,8 @@ extern const PackLayout kStaffDetailsLayout;
 class StaffDetails final : public Packed<kStaffDetailsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<ShowFrets> showFrets() const noexcept MX_LIFETIMEBOUND;

@@ -31,6 +31,8 @@ extern const PackLayout kLinkLayout;
 class Link final : public Packed<kLinkLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.

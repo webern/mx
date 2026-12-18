@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,14 +29,14 @@ struct PerMinuteBit
     };
 };
 
-constexpr PackField kPerMinuteFields[] = {
+constexpr auto kPerMinuteFields = packFields({
     packValue<FontFamily>(),
     packValue<FontStyle>(),
     packValue<FontSize>(),
     packValue<FontWeight>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kPerMinuteLayout = packLayout(kPerMinuteFields, packHint("PerMinute"));
+});
+constinit const PackLayout kPerMinuteLayout = packLayout(kPerMinuteFields);
 
 OptRef<FontFamily> PerMinute::fontFamily() const noexcept
 {
@@ -136,21 +135,21 @@ PerMinute parsePerMinute(Cursor &in, const ParseContext &context)
 void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializePerMinuteContent(v, out);
     out.end();

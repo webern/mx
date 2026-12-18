@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct SwingChoiceGroupBit
     };
 };
 
-constexpr PackField kSwingChoiceGroupFields[] = {
+constexpr auto kSwingChoiceGroupFields = packFields({
     packRequiredValue<PositiveInteger>(),
     packRequiredValue<PositiveInteger>(),
     packValue<SwingTypeValue>(),
-};
-constinit const PackLayout kSwingChoiceGroupLayout = packLayout(kSwingChoiceGroupFields, packHint("SwingChoiceGroup"));
+});
+constinit const PackLayout kSwingChoiceGroupLayout = packLayout(kSwingChoiceGroupFields);
 
 const PositiveInteger &SwingChoiceGroup::first() const noexcept
 {
@@ -103,9 +102,9 @@ void serializeSwingChoiceGroup(const SwingChoiceGroup &v, Emitter &out)
 {
     writeTextElement(out, "first", v.first().toString());
     writeTextElement(out, "second", v.second().toString());
-    if (v.swingType())
+    if (const auto present = v.swingType())
     {
-        writeTextElement(out, "swing-type", v.swingType()->toString());
+        writeTextElement(out, "swing-type", present->toString());
     }
 }
 

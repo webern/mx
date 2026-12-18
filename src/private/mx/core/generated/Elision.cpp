@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -32,7 +31,7 @@ struct ElisionBit
     };
 };
 
-constexpr PackField kElisionFields[] = {
+constexpr auto kElisionFields = packFields({
     packValue<SmuflLyricsGlyphName>(),
     packValue<FontFamily>(),
     packValue<FontStyle>(),
@@ -40,8 +39,8 @@ constexpr PackField kElisionFields[] = {
     packValue<FontWeight>(),
     packValue<Color>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kElisionLayout = packLayout(kElisionFields, packHint("Elision"));
+});
+constinit const PackLayout kElisionLayout = packLayout(kElisionFields);
 
 OptRef<SmuflLyricsGlyphName> Elision::smufl() const noexcept
 {
@@ -167,29 +166,29 @@ Elision parseElision(Cursor &in, const ParseContext &context)
 void serializeElision(const Elision &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeElisionContent(v, out);
     out.end();

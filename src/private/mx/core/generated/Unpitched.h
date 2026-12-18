@@ -29,6 +29,8 @@ extern const PackLayout kUnpitchedLayout;
 class Unpitched final : public Packed<kUnpitchedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value);
 };

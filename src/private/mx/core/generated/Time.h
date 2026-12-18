@@ -48,6 +48,8 @@ extern const PackLayout kTimeLayout;
 class Time final : public Packed<kTimeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<TimeSymbol> symbol() const noexcept MX_LIFETIMEBOUND;

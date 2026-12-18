@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct PitchBit
     };
 };
 
-constexpr PackField kPitchFields[] = {
+constexpr auto kPitchFields = packFields({
     packRequiredValue<Step>(),
     packValue<Semitones>(),
     packRequiredValue<Octave>(),
-};
-constinit const PackLayout kPitchLayout = packLayout(kPitchFields, packHint("Pitch"));
+});
+constinit const PackLayout kPitchLayout = packLayout(kPitchFields);
 
 const Step &Pitch::step() const noexcept
 {
@@ -124,9 +123,9 @@ void serializePitch(const Pitch &v, Emitter &out, const char *tag)
 void serializePitchContent(const Pitch &v, Emitter &out)
 {
     writeTextElement(out, "step", v.step().toString());
-    if (v.alter())
+    if (const auto present = v.alter())
     {
-        writeTextElement(out, "alter", v.alter()->toString());
+        writeTextElement(out, "alter", present->toString());
     }
     writeTextElement(out, "octave", v.octave().toString());
 }

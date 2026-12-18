@@ -28,6 +28,8 @@ extern const PackLayout kCreditChoiceGroupGroupLayout;
 class CreditChoiceGroupGroup final : public Packed<kCreditChoiceGroupGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const Link> link() const noexcept;
     void addLink(Link value);
     void setLink(std::vector<Link> value);

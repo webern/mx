@@ -41,6 +41,8 @@ extern const PackLayout kPedalLayout;
 class Pedal final : public Packed<kPedalLayout>
 {
   public:
+    using Packed::Packed;
+
     const PedalType &type() const noexcept;
     void setType(PedalType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

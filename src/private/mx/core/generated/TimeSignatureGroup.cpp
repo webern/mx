@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct TimeSignatureGroupBit
     };
 };
 
-constexpr PackField kTimeSignatureGroupFields[] = {
+constexpr auto kTimeSignatureGroupFields = packFields({
     packRequiredValue<CompactString>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kTimeSignatureGroupLayout =
-    packLayout(kTimeSignatureGroupFields, packHint("TimeSignatureGroup"));
+});
+constinit const PackLayout kTimeSignatureGroupLayout = packLayout(kTimeSignatureGroupFields);
 
 std::string_view TimeSignatureGroup::beats() const noexcept
 {

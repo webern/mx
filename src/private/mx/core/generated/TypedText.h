@@ -22,6 +22,8 @@ extern const PackLayout kTypedTextLayout;
 class TypedText final : public Packed<kTypedTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct KeyOctaveBit
     };
 };
 
-constexpr PackField kKeyOctaveFields[] = {
+constexpr auto kKeyOctaveFields = packFields({
     packRequiredValue<PositiveInteger>(),
     packValue<YesNo>(),
     packRequiredValue<Octave>(),
-};
-constinit const PackLayout kKeyOctaveLayout = packLayout(kKeyOctaveFields, packHint("KeyOctave"));
+});
+constinit const PackLayout kKeyOctaveLayout = packLayout(kKeyOctaveFields);
 
 const PositiveInteger &KeyOctave::number() const noexcept
 {
@@ -110,9 +109,9 @@ void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "number", v.number().toString());
-    if (v.cancel())
+    if (const auto present = v.cancel())
     {
-        setAttribute(out, "cancel", v.cancel()->toString());
+        setAttribute(out, "cancel", present->toString());
     }
     serializeKeyOctaveContent(v, out);
     out.end();

@@ -27,6 +27,8 @@ extern const PackLayout kGraceNoteGroupLayout;
 class GraceNoteGroup final : public Packed<kGraceNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Grace &grace() const noexcept;
     void setGrace(Grace value);
     const GraceNoteChoice &graceNoteChoice() const noexcept;

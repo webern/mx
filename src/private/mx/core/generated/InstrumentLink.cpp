@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct InstrumentLinkBit
     };
 };
 
-constexpr PackField kInstrumentLinkFields[] = {
+constexpr auto kInstrumentLinkFields = packFields({
     packRequiredValue<Token>(),
-};
-constinit const PackLayout kInstrumentLinkLayout = packLayout(kInstrumentLinkFields, packHint("InstrumentLink"));
+});
+constinit const PackLayout kInstrumentLinkLayout = packLayout(kInstrumentLinkFields);
 
 const Token &InstrumentLink::id() const noexcept
 {

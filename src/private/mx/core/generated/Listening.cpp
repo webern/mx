@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct ListeningBit
     };
 };
 
-constexpr PackField kListeningFields[] = {
+constexpr auto kListeningFields = packFields({
     packValue<Offset>(),
     packRequiredList<ListeningChoice>(),
-};
-constinit const PackLayout kListeningLayout = packLayout(kListeningFields, packHint("Listening"));
+});
+constinit const PackLayout kListeningLayout = packLayout(kListeningFields);
 
 std::span<const ListeningChoice> Listening::choice() const noexcept
 {
@@ -110,9 +109,9 @@ void serializeListeningContent(const Listening &v, Emitter &out)
     {
         serializeListeningChoice(item, out);
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
 }
 

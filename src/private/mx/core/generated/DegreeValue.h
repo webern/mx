@@ -33,6 +33,8 @@ extern const PackLayout kDegreeValueLayout;
 class DegreeValue final : public Packed<kDegreeValueLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<DegreeSymbolValue> symbol() const noexcept MX_LIFETIMEBOUND;
     void setSymbol(std::optional<DegreeSymbolValue> value);
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;

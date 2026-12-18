@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -46,7 +45,7 @@ struct HarmonyBit
     };
 };
 
-constexpr PackField kHarmonyFields[] = {
+constexpr auto kHarmonyFields = packFields({
     packValue<HarmonyType>(),
     packValue<YesNo>(),
     packValue<HarmonyArrangement>(),
@@ -68,8 +67,8 @@ constexpr PackField kHarmonyFields[] = {
     packRequiredValue<EditorialGroup>(),
     packValue<PositiveInteger>(),
     packRequiredList<HarmonyChordGroup>(),
-};
-constinit const PackLayout kHarmonyLayout = packLayout(kHarmonyFields, packHint("Harmony"));
+});
+constinit const PackLayout kHarmonyLayout = packLayout(kHarmonyFields);
 
 OptRef<HarmonyType> Harmony::type() const noexcept
 {
@@ -412,69 +411,69 @@ Harmony parseHarmony(Cursor &in, const ParseContext &context)
 void serializeHarmony(const Harmony &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.printFrame())
+    if (const auto present = v.printFrame())
     {
-        setAttribute(out, "print-frame", v.printFrame()->toString());
+        setAttribute(out, "print-frame", present->toString());
     }
-    if (v.arrangement())
+    if (const auto present = v.arrangement())
     {
-        setAttribute(out, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.system())
+    if (const auto present = v.system())
     {
-        setAttribute(out, "system", v.system()->toString());
+        setAttribute(out, "system", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeHarmonyContent(v, out);
     out.end();
@@ -486,18 +485,18 @@ void serializeHarmonyContent(const Harmony &v, Emitter &out)
     {
         serializeHarmonyChordGroup(item, out);
     }
-    if (v.frame())
+    if (const auto present = v.frame())
     {
-        serializeFrame(*v.frame(), out, "frame");
+        serializeFrame(*present, out, "frame");
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
     serializeEditorialGroup(v.editorial(), out);
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
 }
 

@@ -29,6 +29,8 @@ extern const PackLayout kBeatUnitTiedLayout;
 class BeatUnitTied final : public Packed<kBeatUnitTiedLayout>
 {
   public:
+    using Packed::Packed;
+
     const BeatUnitGroup &beatUnit() const noexcept;
     void setBeatUnit(BeatUnitGroup value);
 };

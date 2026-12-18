@@ -35,6 +35,8 @@ extern const PackLayout kWedgeLayout;
 class Wedge final : public Packed<kWedgeLayout>
 {
   public:
+    using Packed::Packed;
+
     const WedgeType &type() const noexcept;
     void setType(WedgeType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

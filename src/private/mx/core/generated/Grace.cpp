@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct GraceBit
     };
 };
 
-constexpr PackField kGraceFields[] = {
+constexpr auto kGraceFields = packFields({
     packValue<Percent>(),
     packValue<Percent>(),
     packValue<Divisions>(),
     packValue<YesNo>(),
-};
-constinit const PackLayout kGraceLayout = packLayout(kGraceFields, packHint("Grace"));
+});
+constinit const PackLayout kGraceLayout = packLayout(kGraceFields);
 
 OptRef<Percent> Grace::stealTimePrevious() const noexcept
 {
@@ -123,21 +122,21 @@ Grace parseGrace(Cursor &in, const ParseContext &context)
 void serializeGrace(const Grace &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.stealTimePrevious())
+    if (const auto present = v.stealTimePrevious())
     {
-        setAttribute(out, "steal-time-previous", v.stealTimePrevious()->toString());
+        setAttribute(out, "steal-time-previous", present->toString());
     }
-    if (v.stealTimeFollowing())
+    if (const auto present = v.stealTimeFollowing())
     {
-        setAttribute(out, "steal-time-following", v.stealTimeFollowing()->toString());
+        setAttribute(out, "steal-time-following", present->toString());
     }
-    if (v.makeTime())
+    if (const auto present = v.makeTime())
     {
-        setAttribute(out, "make-time", v.makeTime()->toString());
+        setAttribute(out, "make-time", present->toString());
     }
-    if (v.slash())
+    if (const auto present = v.slash())
     {
-        setAttribute(out, "slash", v.slash()->toString());
+        setAttribute(out, "slash", present->toString());
     }
     serializeGraceContent(v, out);
     out.end();

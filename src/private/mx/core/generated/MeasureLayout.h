@@ -27,6 +27,8 @@ extern const PackLayout kMeasureLayoutLayout;
 class MeasureLayout final : public Packed<kMeasureLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> measureDistance() const noexcept MX_LIFETIMEBOUND;
     void setMeasureDistance(std::optional<Tenths> value);
 };

@@ -25,6 +25,8 @@ extern const PackLayout kDistanceLayout;
 class Distance final : public Packed<kDistanceLayout>
 {
   public:
+    using Packed::Packed;
+
     const DistanceType &type() const noexcept;
     void setType(DistanceType value);
     const Tenths &value() const noexcept;

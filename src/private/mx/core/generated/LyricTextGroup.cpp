@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct LyricTextGroupBit
     };
 };
 
-constexpr PackField kLyricTextGroupFields[] = {
+constexpr auto kLyricTextGroupFields = packFields({
     packValue<Syllabic>(),
     packRequiredValue<TextElementData>(),
     packValue<Extend>(),
     packList<LyricSyllableGroup>(),
-};
-constinit const PackLayout kLyricTextGroupLayout = packLayout(kLyricTextGroupFields, packHint("LyricTextGroup"));
+});
+constinit const PackLayout kLyricTextGroupLayout = packLayout(kLyricTextGroupFields);
 
 OptRef<Syllabic> LyricTextGroup::syllabic() const noexcept
 {
@@ -116,18 +115,18 @@ LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
 
 void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out)
 {
-    if (v.syllabic())
+    if (const auto present = v.syllabic())
     {
-        writeTextElement(out, "syllabic", v.syllabic()->toString());
+        writeTextElement(out, "syllabic", present->toString());
     }
     serializeTextElementData(v.text(), out, "text");
     for (const auto &item : v.lyricSyllableGroup())
     {
         serializeLyricSyllableGroup(item, out);
     }
-    if (v.extend())
+    if (const auto present = v.extend())
     {
-        serializeExtend(*v.extend(), out, "extend");
+        serializeExtend(*present, out, "extend");
     }
 }
 

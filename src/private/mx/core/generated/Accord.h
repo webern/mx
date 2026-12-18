@@ -28,6 +28,8 @@ extern const PackLayout kAccordLayout;
 class Accord final : public Packed<kAccordLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StringNumber> string() const noexcept MX_LIFETIMEBOUND;
     void setString(std::optional<StringNumber> value);
     const TuningGroup &tuning() const noexcept;

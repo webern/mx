@@ -25,6 +25,8 @@ extern const PackLayout kEmptyFontLayout;
 class EmptyFont final : public Packed<kEmptyFontLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
     OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;

@@ -28,6 +28,8 @@ extern const PackLayout kNoteSizeLayout;
 class NoteSize final : public Packed<kNoteSizeLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteSizeType &type() const noexcept;
     void setType(NoteSizeType value);
     const NonNegativeDecimal &value() const noexcept;

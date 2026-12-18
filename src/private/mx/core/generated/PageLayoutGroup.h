@@ -26,6 +26,8 @@ extern const PackLayout kPageLayoutGroupLayout;
 class PageLayoutGroup final : public Packed<kPageLayoutGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Tenths &pageHeight() const noexcept;
     void setPageHeight(Tenths value);
     const Tenths &pageWidth() const noexcept;

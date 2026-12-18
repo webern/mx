@@ -27,6 +27,8 @@ extern const PackLayout kClefGroupLayout;
 class ClefGroup final : public Packed<kClefGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const ClefSign &sign() const noexcept;
     void setSign(ClefSign value);
     OptRef<StaffLinePosition> line() const noexcept MX_LIFETIMEBOUND;

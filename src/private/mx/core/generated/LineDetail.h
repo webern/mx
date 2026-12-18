@@ -32,6 +32,8 @@ extern const PackLayout kLineDetailLayout;
 class LineDetail final : public Packed<kLineDetailLayout>
 {
   public:
+    using Packed::Packed;
+
     const StaffLine &line() const noexcept;
     void setLine(StaffLine value);
     OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;

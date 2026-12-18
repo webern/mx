@@ -44,6 +44,8 @@ extern const PackLayout kSystemLayoutLayout;
 class SystemLayout final : public Packed<kSystemLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SystemMargins> systemMargins() const noexcept MX_LIFETIMEBOUND;
     void setSystemMargins(std::optional<SystemMargins> value);
     OptRef<Tenths> systemDistance() const noexcept MX_LIFETIMEBOUND;

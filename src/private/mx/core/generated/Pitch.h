@@ -29,6 +29,8 @@ extern const PackLayout kPitchLayout;
 class Pitch final : public Packed<kPitchLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &step() const noexcept;
     void setStep(Step value);
     OptRef<Semitones> alter() const noexcept MX_LIFETIMEBOUND;

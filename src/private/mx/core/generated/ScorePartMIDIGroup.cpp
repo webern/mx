@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct ScorePartMIDIGroupBit
     };
 };
 
-constexpr PackField kScorePartMIDIGroupFields[] = {
+constexpr auto kScorePartMIDIGroupFields = packFields({
     packValue<MIDIDevice>(),
     packValue<MIDIInstrument>(),
-};
-constinit const PackLayout kScorePartMIDIGroupLayout =
-    packLayout(kScorePartMIDIGroupFields, packHint("ScorePartMIDIGroup"));
+});
+constinit const PackLayout kScorePartMIDIGroupLayout = packLayout(kScorePartMIDIGroupFields);
 
 OptRef<MIDIDevice> ScorePartMIDIGroup::midiDevice() const noexcept
 {
@@ -74,13 +72,13 @@ ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &conte
 
 void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out)
 {
-    if (v.midiDevice())
+    if (const auto present = v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
+        serializeMIDIDevice(*present, out, "midi-device");
     }
-    if (v.midiInstrument())
+    if (const auto present = v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
+        serializeMIDIInstrument(*present, out, "midi-instrument");
     }
 }
 

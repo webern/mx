@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct BeatUnitGroupBit
     };
 };
 
-constexpr PackField kBeatUnitGroupFields[] = {
+constexpr auto kBeatUnitGroupFields = packFields({
     packRequiredValue<NoteTypeValue>(),
     packList<Empty>(),
-};
-constinit const PackLayout kBeatUnitGroupLayout = packLayout(kBeatUnitGroupFields, packHint("BeatUnitGroup"));
+});
+constinit const PackLayout kBeatUnitGroupLayout = packLayout(kBeatUnitGroupFields);
 
 const NoteTypeValue &BeatUnitGroup::beatUnit() const noexcept
 {

@@ -29,6 +29,8 @@ extern const PackLayout kLayoutGroupLayout;
 class LayoutGroup final : public Packed<kLayoutGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<PageLayout> pageLayout() const noexcept MX_LIFETIMEBOUND;
     void setPageLayout(std::optional<PageLayout> value);
     OptRef<SystemLayout> systemLayout() const noexcept MX_LIFETIMEBOUND;

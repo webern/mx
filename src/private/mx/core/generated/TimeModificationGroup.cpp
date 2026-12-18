@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,12 +26,11 @@ struct TimeModificationGroupBit
     };
 };
 
-constexpr PackField kTimeModificationGroupFields[] = {
+constexpr auto kTimeModificationGroupFields = packFields({
     packRequiredValue<NoteTypeValue>(),
     packList<Empty>(),
-};
-constinit const PackLayout kTimeModificationGroupLayout =
-    packLayout(kTimeModificationGroupFields, packHint("TimeModificationGroup"));
+});
+constinit const PackLayout kTimeModificationGroupLayout = packLayout(kTimeModificationGroupFields);
 
 const NoteTypeValue &TimeModificationGroup::normalType() const noexcept
 {

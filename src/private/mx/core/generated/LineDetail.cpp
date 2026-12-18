@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -30,10 +29,14 @@ struct LineDetailBit
     };
 };
 
-constexpr PackField kLineDetailFields[] = {
-    packRequiredValue<StaffLine>(), packValue<Tenths>(), packValue<Color>(), packValue<LineType>(), packValue<YesNo>(),
-};
-constinit const PackLayout kLineDetailLayout = packLayout(kLineDetailFields, packHint("LineDetail"));
+constexpr auto kLineDetailFields = packFields({
+    packRequiredValue<StaffLine>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packValue<LineType>(),
+    packValue<YesNo>(),
+});
+constinit const PackLayout kLineDetailLayout = packLayout(kLineDetailFields);
 
 const StaffLine &LineDetail::line() const noexcept
 {
@@ -140,21 +143,21 @@ void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "line", v.line().toString());
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeLineDetailContent(v, out);
     out.end();

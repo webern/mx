@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct BassBit
     };
 };
 
-constexpr PackField kBassFields[] = {
+constexpr auto kBassFields = packFields({
     packValue<HarmonyArrangement>(),
     packValue<StyleText>(),
     packRequiredValue<BassStep>(),
     packValue<HarmonyAlter>(),
-};
-constinit const PackLayout kBassLayout = packLayout(kBassFields, packHint("Bass"));
+});
+constinit const PackLayout kBassLayout = packLayout(kBassFields);
 
 OptRef<HarmonyArrangement> Bass::arrangement() const noexcept
 {
@@ -133,9 +132,9 @@ Bass parseBass(Cursor &in, const ParseContext &context)
 void serializeBass(const Bass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.arrangement())
+    if (const auto present = v.arrangement())
     {
-        setAttribute(out, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", present->toString());
     }
     serializeBassContent(v, out);
     out.end();
@@ -143,14 +142,14 @@ void serializeBass(const Bass &v, Emitter &out, const char *tag)
 
 void serializeBassContent(const Bass &v, Emitter &out)
 {
-    if (v.bassSeparator())
+    if (const auto present = v.bassSeparator())
     {
-        serializeStyleText(*v.bassSeparator(), out, "bass-separator");
+        serializeStyleText(*present, out, "bass-separator");
     }
     serializeBassStep(v.bassStep(), out, "bass-step");
-    if (v.bassAlter())
+    if (const auto present = v.bassAlter())
     {
-        serializeHarmonyAlter(*v.bassAlter(), out, "bass-alter");
+        serializeHarmonyAlter(*present, out, "bass-alter");
     }
 }
 

@@ -29,6 +29,8 @@ extern const PackLayout kRestLayout;
 class Rest final : public Packed<kRestLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> measure() const noexcept MX_LIFETIMEBOUND;
     void setMeasure(std::optional<YesNo> value);
     OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct ScoreTimewiseBit
     };
 };
 
-constexpr PackField kScoreTimewiseFields[] = {
+constexpr auto kScoreTimewiseFields = packFields({
     packValue<CompactString>(),
     packRequiredValue<ScoreHeaderGroup>(),
     packRequiredList<TimewiseMeasure>(),
-};
-constinit const PackLayout kScoreTimewiseLayout = packLayout(kScoreTimewiseFields, packHint("ScoreTimewise"));
+});
+constinit const PackLayout kScoreTimewiseLayout = packLayout(kScoreTimewiseFields);
 
 OptRef<CompactString> ScoreTimewise::version() const noexcept
 {
@@ -125,9 +124,9 @@ ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.version())
+    if (const auto present = v.version())
     {
-        setAttribute(out, "version", *v.version());
+        setAttribute(out, "version", *present);
     }
     serializeScoreTimewiseContent(v, out);
     out.end();

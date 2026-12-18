@@ -28,6 +28,8 @@ extern const PackLayout kArticulationsLayout;
 class Articulations final : public Packed<kArticulationsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const ArticulationsChoice> choice() const noexcept;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct ScoreInstrumentBit
     };
 };
 
-constexpr PackField kScoreInstrumentFields[] = {
+constexpr auto kScoreInstrumentFields = packFields({
     packRequiredValue<Token>(),
     packRequiredValue<CompactString>(),
     packValue<CompactString>(),
     packRequiredValue<VirtualInstrumentDataGroup>(),
-};
-constinit const PackLayout kScoreInstrumentLayout = packLayout(kScoreInstrumentFields, packHint("ScoreInstrument"));
+});
+constinit const PackLayout kScoreInstrumentLayout = packLayout(kScoreInstrumentFields);
 
 const Token &ScoreInstrument::id() const noexcept
 {
@@ -150,9 +149,9 @@ void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char
 void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out)
 {
     writeTextElement(out, "instrument-name", v.instrumentName());
-    if (v.instrumentAbbreviation())
+    if (const auto present = v.instrumentAbbreviation())
     {
-        writeTextElement(out, "instrument-abbreviation", *v.instrumentAbbreviation());
+        writeTextElement(out, "instrument-abbreviation", *present);
     }
     serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
 }

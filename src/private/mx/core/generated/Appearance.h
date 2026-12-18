@@ -33,6 +33,8 @@ extern const PackLayout kAppearanceLayout;
 class Appearance final : public Packed<kAppearanceLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const LineWidth> lineWidth() const noexcept;
     void addLineWidth(LineWidth value);
     void setLineWidth(std::vector<LineWidth> value);

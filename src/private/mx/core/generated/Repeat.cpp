@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct RepeatBit
     };
 };
 
-constexpr PackField kRepeatFields[] = {
+constexpr auto kRepeatFields = packFields({
     packRequiredValue<BackwardForward>(),
     packValue<NonNegativeInteger>(),
     packValue<YesNo>(),
     packValue<Winged>(),
-};
-constinit const PackLayout kRepeatLayout = packLayout(kRepeatFields, packHint("Repeat"));
+});
+constinit const PackLayout kRepeatLayout = packLayout(kRepeatFields);
 
 const BackwardForward &Repeat::direction() const noexcept
 {
@@ -130,17 +129,17 @@ void serializeRepeat(const Repeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "direction", v.direction().toString());
-    if (v.times())
+    if (const auto present = v.times())
     {
-        setAttribute(out, "times", v.times()->toString());
+        setAttribute(out, "times", present->toString());
     }
-    if (v.afterJump())
+    if (const auto present = v.afterJump())
     {
-        setAttribute(out, "after-jump", v.afterJump()->toString());
+        setAttribute(out, "after-jump", present->toString());
     }
-    if (v.winged())
+    if (const auto present = v.winged())
     {
-        setAttribute(out, "winged", v.winged()->toString());
+        setAttribute(out, "winged", present->toString());
     }
     serializeRepeatContent(v, out);
     out.end();

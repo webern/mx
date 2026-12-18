@@ -24,6 +24,8 @@ extern const PackLayout kMetronomeBeamLayout;
 class MetronomeBeam final : public Packed<kMetronomeBeamLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<BeamLevel> value);
     const BeamValue &value() const noexcept;

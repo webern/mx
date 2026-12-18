@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct StaffLayoutBit
     };
 };
 
-constexpr PackField kStaffLayoutFields[] = {
+constexpr auto kStaffLayoutFields = packFields({
     packValue<StaffNumber>(),
     packValue<Tenths>(),
-};
-constinit const PackLayout kStaffLayoutLayout = packLayout(kStaffLayoutFields, packHint("StaffLayout"));
+});
+constinit const PackLayout kStaffLayoutLayout = packLayout(kStaffLayoutFields);
 
 OptRef<StaffNumber> StaffLayout::number() const noexcept
 {
@@ -94,9 +93,9 @@ StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
     serializeStaffLayoutContent(v, out);
     out.end();
@@ -104,9 +103,9 @@ void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 
 void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out)
 {
-    if (v.staffDistance())
+    if (const auto present = v.staffDistance())
     {
-        writeTextElement(out, "staff-distance", v.staffDistance()->toString());
+        writeTextElement(out, "staff-distance", present->toString());
     }
 }
 

@@ -27,6 +27,8 @@ extern const PackLayout kAllMarginsGroupLayout;
 class AllMarginsGroup final : public Packed<kAllMarginsGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const LeftRightMarginsGroup &leftRightMargins() const noexcept;
     void setLeftRightMargins(LeftRightMarginsGroup value);
     const Tenths &topMargin() const noexcept;

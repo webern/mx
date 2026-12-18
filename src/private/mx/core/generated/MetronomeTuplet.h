@@ -29,6 +29,20 @@ extern const PackLayout kMetronomeTupletLayout;
 class MetronomeTuplet : public TimeModification
 {
   public:
+    MetronomeTuplet() = default;
+
+    /// See Packed.
+    explicit MetronomeTuplet(PackContext &context)
+        : TimeModification{packMakeWith<TimeModification>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    MetronomeTuplet(PackPackedCopy, const MetronomeTuplet &other)
+        : TimeModification{packPackedCopyOf<TimeModification>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<YesNo> bracket() const noexcept MX_LIFETIMEBOUND;
@@ -37,7 +51,9 @@ class MetronomeTuplet : public TimeModification
     void setShowNumber(std::optional<ShowTuplet> value);
     bool operator==(const MetronomeTuplet &other) const = default;
 
-    void packTrimForParent();
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+    void packSeal(PackArena *arena);
 
   private:
     // The handle in the base class only has the members of the base class. The
@@ -46,6 +62,7 @@ class MetronomeTuplet : public TimeModification
     {
       public:
         using Packed::handle;
+        using Packed::Packed;
     };
 
     // These hide the functions of the base class, which return the first handle.

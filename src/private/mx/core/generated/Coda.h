@@ -33,6 +33,8 @@ extern const PackLayout kCodaLayout;
 class Coda final : public Packed<kCodaLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflCodaGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflCodaGlyphName> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

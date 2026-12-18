@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -42,15 +41,26 @@ struct BendBit
     };
 };
 
-constexpr PackField kBendFields[] = {
-    packValue<BendShape>(),  packValue<Tenths>(),        packValue<Tenths>(),
-    packValue<Tenths>(),     packValue<Tenths>(),        packValue<FontFamily>(),
-    packValue<FontStyle>(),  packValue<FontSize>(),      packValue<FontWeight>(),
-    packValue<Color>(),      packValue<YesNo>(),         packValue<TrillBeats>(),
-    packValue<Percent>(),    packValue<Percent>(),       packRequiredValue<Semitones>(),
-    packValue<BendChoice>(), packValue<PlacementText>(),
-};
-constinit const PackLayout kBendLayout = packLayout(kBendFields, packHint("Bend"));
+constexpr auto kBendFields = packFields({
+    packValue<BendShape>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<TrillBeats>(),
+    packValue<Percent>(),
+    packValue<Percent>(),
+    packRequiredValue<Semitones>(),
+    packValue<BendChoice>(),
+    packValue<PlacementText>(),
+});
+constinit const PackLayout kBendLayout = packLayout(kBendFields);
 
 OptRef<BendShape> Bend::shape() const noexcept
 {
@@ -328,61 +338,61 @@ Bend parseBend(Cursor &in, const ParseContext &context)
 void serializeBend(const Bend &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.shape())
+    if (const auto present = v.shape())
     {
-        setAttribute(out, "shape", v.shape()->toString());
+        setAttribute(out, "shape", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.accelerate())
+    if (const auto present = v.accelerate())
     {
-        setAttribute(out, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", present->toString());
     }
-    if (v.beats())
+    if (const auto present = v.beats())
     {
-        setAttribute(out, "beats", v.beats()->toString());
+        setAttribute(out, "beats", present->toString());
     }
-    if (v.firstBeat())
+    if (const auto present = v.firstBeat())
     {
-        setAttribute(out, "first-beat", v.firstBeat()->toString());
+        setAttribute(out, "first-beat", present->toString());
     }
-    if (v.lastBeat())
+    if (const auto present = v.lastBeat())
     {
-        setAttribute(out, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", present->toString());
     }
     serializeBendContent(v, out);
     out.end();
@@ -391,13 +401,13 @@ void serializeBend(const Bend &v, Emitter &out, const char *tag)
 void serializeBendContent(const Bend &v, Emitter &out)
 {
     writeTextElement(out, "bend-alter", v.bendAlter().toString());
-    if (v.choice())
+    if (const auto present = v.choice())
     {
-        serializeBendChoice(*v.choice(), out);
+        serializeBendChoice(*present, out);
     }
-    if (v.withBar())
+    if (const auto present = v.withBar())
     {
-        serializePlacementText(*v.withBar(), out, "with-bar");
+        serializePlacementText(*present, out, "with-bar");
     }
 }
 

@@ -33,6 +33,8 @@ extern const PackLayout kFingeringLayout;
 class Fingering final : public Packed<kFingeringLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> substitution() const noexcept MX_LIFETIMEBOUND;
     void setSubstitution(std::optional<YesNo> value);
     OptRef<YesNo> alternate() const noexcept MX_LIFETIMEBOUND;

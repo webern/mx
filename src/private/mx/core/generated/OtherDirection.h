@@ -38,6 +38,8 @@ extern const PackLayout kOtherDirectionLayout;
 class OtherDirection final : public Packed<kOtherDirectionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;

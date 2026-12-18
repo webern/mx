@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct AllMarginsGroupBit
     };
 };
 
-constexpr PackField kAllMarginsGroupFields[] = {
+constexpr auto kAllMarginsGroupFields = packFields({
     packRequiredValue<LeftRightMarginsGroup>(),
     packRequiredValue<Tenths>(),
     packRequiredValue<Tenths>(),
-};
-constinit const PackLayout kAllMarginsGroupLayout = packLayout(kAllMarginsGroupFields, packHint("AllMarginsGroup"));
+});
+constinit const PackLayout kAllMarginsGroupLayout = packLayout(kAllMarginsGroupFields);
 
 const LeftRightMarginsGroup &AllMarginsGroup::leftRightMargins() const noexcept
 {

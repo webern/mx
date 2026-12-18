@@ -31,6 +31,8 @@ extern const PackLayout kPartSymbolLayout;
 class PartSymbol final : public Packed<kPartSymbolLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> topStaff() const noexcept MX_LIFETIMEBOUND;
     void setTopStaff(std::optional<StaffNumber> value);
     OptRef<StaffNumber> bottomStaff() const noexcept MX_LIFETIMEBOUND;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PlayBit
     };
 };
 
-constexpr PackField kPlayFields[] = {
+constexpr auto kPlayFields = packFields({
     packValue<Token>(),
     packList<PlayChoice>(),
-};
-constinit const PackLayout kPlayLayout = packLayout(kPlayFields, packHint("Play"));
+});
+constinit const PackLayout kPlayLayout = packLayout(kPlayFields);
 
 OptRef<Token> Play::id() const noexcept
 {
@@ -98,9 +97,9 @@ Play parsePlay(Cursor &in, const ParseContext &context)
 void serializePlay(const Play &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePlayContent(v, out);
     out.end();

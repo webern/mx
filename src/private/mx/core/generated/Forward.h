@@ -32,6 +32,8 @@ extern const PackLayout kForwardLayout;
 class Forward final : public Packed<kForwardLayout>
 {
   public:
+    using Packed::Packed;
+
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
     const EditorialVoiceGroup &editorialVoice() const noexcept;

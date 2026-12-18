@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct MultipleRestBit
     };
 };
 
-constexpr PackField kMultipleRestFields[] = {
+constexpr auto kMultipleRestFields = packFields({
     packValue<YesNo>(),
     packRequiredValue<PositiveInteger>(),
-};
-constinit const PackLayout kMultipleRestLayout = packLayout(kMultipleRestFields, packHint("MultipleRest"));
+});
+constinit const PackLayout kMultipleRestLayout = packLayout(kMultipleRestFields);
 
 OptRef<YesNo> MultipleRest::useSymbols() const noexcept
 {
@@ -87,9 +86,9 @@ MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
 void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.useSymbols())
+    if (const auto present = v.useSymbols())
     {
-        setAttribute(out, "use-symbols", v.useSymbols()->toString());
+        setAttribute(out, "use-symbols", present->toString());
     }
     serializeMultipleRestContent(v, out);
     out.end();

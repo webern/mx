@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct OtherAppearanceBit
     };
 };
 
-constexpr PackField kOtherAppearanceFields[] = {
+constexpr auto kOtherAppearanceFields = packFields({
     packRequiredValue<CompactString>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kOtherAppearanceLayout = packLayout(kOtherAppearanceFields, packHint("OtherAppearance"));
+});
+constinit const PackLayout kOtherAppearanceLayout = packLayout(kOtherAppearanceFields);
 
 std::string_view OtherAppearance::type() const noexcept
 {

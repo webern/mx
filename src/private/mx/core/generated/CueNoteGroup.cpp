@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct CueNoteGroupBit
     };
 };
 
-constexpr PackField kCueNoteGroupFields[] = {
+constexpr auto kCueNoteGroupFields = packFields({
     packRequiredValue<Empty>(),
     packRequiredValue<FullNoteGroup>(),
     packRequiredValue<PositiveDivisions>(),
-};
-constinit const PackLayout kCueNoteGroupLayout = packLayout(kCueNoteGroupFields, packHint("CueNoteGroup"));
+});
+constinit const PackLayout kCueNoteGroupLayout = packLayout(kCueNoteGroupFields);
 
 const Empty &CueNoteGroup::cue() const noexcept
 {

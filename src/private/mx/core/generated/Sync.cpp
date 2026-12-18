@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct SyncBit
     };
 };
 
-constexpr PackField kSyncFields[] = {
+constexpr auto kSyncFields = packFields({
     packRequiredValue<SyncType>(),
     packValue<Milliseconds>(),
     packValue<Token>(),
     packValue<TimeOnly>(),
-};
-constinit const PackLayout kSyncLayout = packLayout(kSyncFields, packHint("Sync"));
+});
+constinit const PackLayout kSyncLayout = packLayout(kSyncFields);
 
 const SyncType &Sync::type() const noexcept
 {
@@ -128,17 +127,17 @@ void serializeSync(const Sync &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.latency())
+    if (const auto present = v.latency())
     {
-        setAttribute(out, "latency", v.latency()->toString());
+        setAttribute(out, "latency", present->toString());
     }
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeSyncContent(v, out);
     out.end();

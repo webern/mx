@@ -26,6 +26,8 @@ extern const PackLayout kLineWidthLayout;
 class LineWidth final : public Packed<kLineWidthLayout>
 {
   public:
+    using Packed::Packed;
+
     const LineWidthType &type() const noexcept;
     void setType(LineWidthType value);
     const Tenths &value() const noexcept;

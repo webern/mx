@@ -28,6 +28,8 @@ extern const PackLayout kBeatUnitGroupLayout;
 class BeatUnitGroup final : public Packed<kBeatUnitGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &beatUnit() const noexcept;
     void setBeatUnit(NoteTypeValue value);
     std::span<const Empty> beatUnitDot() const noexcept;

@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct GroupSymbolBit
     };
 };
 
-constexpr PackField kGroupSymbolFields[] = {
-    packValue<Tenths>(), packValue<Tenths>(), packValue<Tenths>(),
-    packValue<Tenths>(), packValue<Color>(),  packRequiredValue<GroupSymbolValue>(),
-};
-constinit const PackLayout kGroupSymbolLayout = packLayout(kGroupSymbolFields, packHint("GroupSymbol"));
+constexpr auto kGroupSymbolFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packRequiredValue<GroupSymbolValue>(),
+});
+constinit const PackLayout kGroupSymbolLayout = packLayout(kGroupSymbolFields);
 
 OptRef<Tenths> GroupSymbol::defaultX() const noexcept
 {
@@ -147,25 +150,25 @@ GroupSymbol parseGroupSymbol(Cursor &in, const ParseContext &context)
 void serializeGroupSymbol(const GroupSymbol &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeGroupSymbolContent(v, out);
     out.end();

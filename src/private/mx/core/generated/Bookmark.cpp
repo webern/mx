@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct BookmarkBit
     };
 };
 
-constexpr PackField kBookmarkFields[] = {
+constexpr auto kBookmarkFields = packFields({
     packRequiredValue<Token>(),
     packValue<CompactString>(),
     packValue<NameToken>(),
     packValue<PositiveInteger>(),
-};
-constinit const PackLayout kBookmarkLayout = packLayout(kBookmarkFields, packHint("Bookmark"));
+});
+constinit const PackLayout kBookmarkLayout = packLayout(kBookmarkFields);
 
 const Token &Bookmark::id() const noexcept
 {
@@ -129,17 +128,17 @@ void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "id", v.id().toString());
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.element())
+    if (const auto present = v.element())
     {
-        setAttribute(out, "element", v.element()->toString());
+        setAttribute(out, "element", present->toString());
     }
-    if (v.position())
+    if (const auto present = v.position())
     {
-        setAttribute(out, "position", v.position()->toString());
+        setAttribute(out, "position", present->toString());
     }
     serializeBookmarkContent(v, out);
     out.end();

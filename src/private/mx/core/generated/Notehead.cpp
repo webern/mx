@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -34,12 +33,18 @@ struct NoteheadBit
     };
 };
 
-constexpr PackField kNoteheadFields[] = {
-    packValue<YesNo>(),     packValue<YesNo>(),          packValue<FontFamily>(),
-    packValue<FontStyle>(), packValue<FontSize>(),       packValue<FontWeight>(),
-    packValue<Color>(),     packValue<SmuflGlyphName>(), packRequiredValue<NoteheadValue>(),
-};
-constinit const PackLayout kNoteheadLayout = packLayout(kNoteheadFields, packHint("Notehead"));
+constexpr auto kNoteheadFields = packFields({
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<NoteheadValue>(),
+});
+constinit const PackLayout kNoteheadLayout = packLayout(kNoteheadFields);
 
 OptRef<YesNo> Notehead::filled() const noexcept
 {
@@ -192,37 +197,37 @@ Notehead parseNotehead(Cursor &in, const ParseContext &context)
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.filled())
+    if (const auto present = v.filled())
     {
-        setAttribute(out, "filled", v.filled()->toString());
+        setAttribute(out, "filled", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeNoteheadContent(v, out);
     out.end();

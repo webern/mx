@@ -27,6 +27,8 @@ extern const PackLayout kFirstFretLayout;
 class FirstFret final : public Packed<kFirstFretLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;

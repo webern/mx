@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct TimpaniBit
     };
 };
 
-constexpr PackField kTimpaniFields[] = {
+constexpr auto kTimpaniFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
-};
-constinit const PackLayout kTimpaniLayout = packLayout(kTimpaniFields, packHint("Timpani"));
+});
+constinit const PackLayout kTimpaniLayout = packLayout(kTimpaniFields);
 
 OptRef<SmuflPictogramGlyphName> Timpani::smufl() const noexcept
 {
@@ -74,9 +73,9 @@ Timpani parseTimpani(Cursor &in, const ParseContext &context)
 void serializeTimpani(const Timpani &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeTimpaniContent(v, out);
     out.end();

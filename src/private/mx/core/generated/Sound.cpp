@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -46,7 +45,7 @@ struct SoundBit
     };
 };
 
-constexpr PackField kSoundFields[] = {
+constexpr auto kSoundFields = packFields({
     packValue<NonNegativeDecimal>(),
     packValue<NonNegativeDecimal>(),
     packValue<YesNo>(),
@@ -68,8 +67,8 @@ constexpr PackField kSoundFields[] = {
     packValue<Swing>(),
     packValue<Offset>(),
     packList<SoundGroup>(),
-};
-constinit const PackLayout kSoundLayout = packLayout(kSoundFields, packHint("Sound"));
+});
+constinit const PackLayout kSoundLayout = packLayout(kSoundFields);
 
 OptRef<NonNegativeDecimal> Sound::tempo() const noexcept
 {
@@ -410,77 +409,77 @@ Sound parseSound(Cursor &in, const ParseContext &context)
 void serializeSound(const Sound &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.tempo())
+    if (const auto present = v.tempo())
     {
-        setAttribute(out, "tempo", v.tempo()->toString());
+        setAttribute(out, "tempo", present->toString());
     }
-    if (v.dynamics())
+    if (const auto present = v.dynamics())
     {
-        setAttribute(out, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", present->toString());
     }
-    if (v.dacapo())
+    if (const auto present = v.dacapo())
     {
-        setAttribute(out, "dacapo", v.dacapo()->toString());
+        setAttribute(out, "dacapo", present->toString());
     }
-    if (v.segno())
+    if (const auto present = v.segno())
     {
-        setAttribute(out, "segno", *v.segno());
+        setAttribute(out, "segno", *present);
     }
-    if (v.dalsegno())
+    if (const auto present = v.dalsegno())
     {
-        setAttribute(out, "dalsegno", *v.dalsegno());
+        setAttribute(out, "dalsegno", *present);
     }
-    if (v.coda())
+    if (const auto present = v.coda())
     {
-        setAttribute(out, "coda", *v.coda());
+        setAttribute(out, "coda", *present);
     }
-    if (v.tocoda())
+    if (const auto present = v.tocoda())
     {
-        setAttribute(out, "tocoda", *v.tocoda());
+        setAttribute(out, "tocoda", *present);
     }
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        setAttribute(out, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", present->toString());
     }
-    if (v.forwardRepeat())
+    if (const auto present = v.forwardRepeat())
     {
-        setAttribute(out, "forward-repeat", v.forwardRepeat()->toString());
+        setAttribute(out, "forward-repeat", present->toString());
     }
-    if (v.fine())
+    if (const auto present = v.fine())
     {
-        setAttribute(out, "fine", *v.fine());
+        setAttribute(out, "fine", *present);
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.pizzicato())
+    if (const auto present = v.pizzicato())
     {
-        setAttribute(out, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", present->toString());
     }
-    if (v.pan())
+    if (const auto present = v.pan())
     {
-        setAttribute(out, "pan", v.pan()->toString());
+        setAttribute(out, "pan", present->toString());
     }
-    if (v.elevation())
+    if (const auto present = v.elevation())
     {
-        setAttribute(out, "elevation", v.elevation()->toString());
+        setAttribute(out, "elevation", present->toString());
     }
-    if (v.damperPedal())
+    if (const auto present = v.damperPedal())
     {
-        setAttribute(out, "damper-pedal", v.damperPedal()->toString());
+        setAttribute(out, "damper-pedal", present->toString());
     }
-    if (v.softPedal())
+    if (const auto present = v.softPedal())
     {
-        setAttribute(out, "soft-pedal", v.softPedal()->toString());
+        setAttribute(out, "soft-pedal", present->toString());
     }
-    if (v.sostenutoPedal())
+    if (const auto present = v.sostenutoPedal())
     {
-        setAttribute(out, "sostenuto-pedal", v.sostenutoPedal()->toString());
+        setAttribute(out, "sostenuto-pedal", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeSoundContent(v, out);
     out.end();
@@ -492,13 +491,13 @@ void serializeSoundContent(const Sound &v, Emitter &out)
     {
         serializeSoundGroup(item, out);
     }
-    if (v.swing())
+    if (const auto present = v.swing())
     {
-        serializeSwing(*v.swing(), out, "swing");
+        serializeSwing(*present, out, "swing");
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
 }
 

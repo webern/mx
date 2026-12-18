@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -29,13 +28,13 @@ struct SupportsBit
     };
 };
 
-constexpr PackField kSupportsFields[] = {
+constexpr auto kSupportsFields = packFields({
     packRequiredValue<YesNo>(),
     packRequiredValue<NameToken>(),
     packValue<NameToken>(),
     packValue<CompactString>(),
-};
-constinit const PackLayout kSupportsLayout = packLayout(kSupportsFields, packHint("Supports"));
+});
+constinit const PackLayout kSupportsLayout = packLayout(kSupportsFields);
 
 const YesNo &Supports::type() const noexcept
 {
@@ -135,13 +134,13 @@ void serializeSupports(const Supports &v, Emitter &out, const char *tag)
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
     setAttribute(out, "element", v.element().toString());
-    if (v.attribute())
+    if (const auto present = v.attribute())
     {
-        setAttribute(out, "attribute", v.attribute()->toString());
+        setAttribute(out, "attribute", present->toString());
     }
-    if (v.value())
+    if (const auto present = v.value())
     {
-        setAttribute(out, "value", *v.value());
+        setAttribute(out, "value", *present);
     }
     serializeSupportsContent(v, out);
     out.end();

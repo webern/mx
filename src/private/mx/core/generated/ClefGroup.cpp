@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -28,12 +27,12 @@ struct ClefGroupBit
     };
 };
 
-constexpr PackField kClefGroupFields[] = {
+constexpr auto kClefGroupFields = packFields({
     packRequiredValue<ClefSign>(),
     packValue<StaffLinePosition>(),
     packValue<int>(),
-};
-constinit const PackLayout kClefGroupLayout = packLayout(kClefGroupFields, packHint("ClefGroup"));
+});
+constinit const PackLayout kClefGroupLayout = packLayout(kClefGroupFields);
 
 const ClefSign &ClefGroup::sign() const noexcept
 {
@@ -96,13 +95,13 @@ ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)
 void serializeClefGroup(const ClefGroup &v, Emitter &out)
 {
     writeTextElement(out, "sign", v.sign().toString());
-    if (v.line())
+    if (const auto present = v.line())
     {
-        writeTextElement(out, "line", v.line()->toString());
+        writeTextElement(out, "line", present->toString());
     }
-    if (v.clefOctaveChange())
+    if (const auto present = v.clefOctaveChange())
     {
-        writeTextElement(out, "clef-octave-change", formatInt(*v.clefOctaveChange()));
+        writeTextElement(out, "clef-octave-change", formatInt(*present));
     }
 }
 

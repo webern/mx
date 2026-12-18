@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -40,13 +39,24 @@ struct EmptyLineBit
     };
 };
 
-constexpr PackField kEmptyLineFields[] = {
-    packValue<LineShape>(),  packValue<LineType>(),   packValue<LineLength>(), packValue<Tenths>(),
-    packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),     packValue<Tenths>(),
-    packValue<Tenths>(),     packValue<FontFamily>(), packValue<FontStyle>(),  packValue<FontSize>(),
-    packValue<FontWeight>(), packValue<Color>(),      packValue<AboveBelow>(),
-};
-constinit const PackLayout kEmptyLineLayout = packLayout(kEmptyLineFields, packHint("EmptyLine"));
+constexpr auto kEmptyLineFields = packFields({
+    packValue<LineShape>(),
+    packValue<LineType>(),
+    packValue<LineLength>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+});
+constinit const PackLayout kEmptyLineLayout = packLayout(kEmptyLineFields);
 
 OptRef<LineShape> EmptyLine::lineShape() const noexcept
 {
@@ -289,65 +299,65 @@ EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context)
 void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.lineShape())
+    if (const auto present = v.lineShape())
     {
-        setAttribute(out, "line-shape", v.lineShape()->toString());
+        setAttribute(out, "line-shape", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.lineLength())
+    if (const auto present = v.lineLength())
     {
-        setAttribute(out, "line-length", v.lineLength()->toString());
+        setAttribute(out, "line-length", present->toString());
     }
-    if (v.dashLength())
+    if (const auto present = v.dashLength())
     {
-        setAttribute(out, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", present->toString());
     }
-    if (v.spaceLength())
+    if (const auto present = v.spaceLength())
     {
-        setAttribute(out, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeEmptyLineContent(v, out);
     out.end();

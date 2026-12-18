@@ -34,6 +34,8 @@ extern const PackLayout kAccidentalLayout;
 class Accidental final : public Packed<kAccidentalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> cautionary() const noexcept MX_LIFETIMEBOUND;
     void setCautionary(std::optional<YesNo> value);
     OptRef<YesNo> editorial() const noexcept MX_LIFETIMEBOUND;

@@ -23,6 +23,8 @@ extern const PackLayout kBarStyleColorLayout;
 class BarStyleColor final : public Packed<kBarStyleColorLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const BarStyle &value() const noexcept;

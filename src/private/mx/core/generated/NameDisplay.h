@@ -30,6 +30,8 @@ extern const PackLayout kNameDisplayLayout;
 class NameDisplay final : public Packed<kNameDisplayLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     std::span<const NameDisplayChoice> choice() const noexcept;

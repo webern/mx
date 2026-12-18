@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct CreditBit
     };
 };
 
-constexpr PackField kCreditFields[] = {
-    packValue<PositiveInteger>(), packValue<Token>(), packRequiredValue<CreditChoice>(),
-    packList<CompactString>(),    packList<Link>(),   packList<Bookmark>(),
-};
-constinit const PackLayout kCreditLayout = packLayout(kCreditFields, packHint("Credit"));
+constexpr auto kCreditFields = packFields({
+    packValue<PositiveInteger>(),
+    packValue<Token>(),
+    packRequiredValue<CreditChoice>(),
+    packList<CompactString>(),
+    packList<Link>(),
+    packList<Bookmark>(),
+});
+constinit const PackLayout kCreditLayout = packLayout(kCreditFields);
 
 OptRef<PositiveInteger> Credit::page() const noexcept
 {
@@ -176,13 +179,13 @@ Credit parseCredit(Cursor &in, const ParseContext &context)
 void serializeCredit(const Credit &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.page())
+    if (const auto present = v.page())
     {
-        setAttribute(out, "page", v.page()->toString());
+        setAttribute(out, "page", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeCreditContent(v, out);
     out.end();

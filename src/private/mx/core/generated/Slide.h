@@ -38,6 +38,8 @@ extern const PackLayout kSlideLayout;
 class Slide final : public Packed<kSlideLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;

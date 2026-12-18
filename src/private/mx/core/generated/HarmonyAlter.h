@@ -34,6 +34,8 @@ extern const PackLayout kHarmonyAlterLayout;
 class HarmonyAlter final : public Packed<kHarmonyAlterLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<LeftRight> value);
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;

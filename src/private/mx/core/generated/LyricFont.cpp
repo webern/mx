@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -31,11 +30,15 @@ struct LyricFontBit
     };
 };
 
-constexpr PackField kLyricFontFields[] = {
-    packValue<NameToken>(), packValue<CompactString>(), packValue<FontFamily>(),
-    packValue<FontStyle>(), packValue<FontSize>(),      packValue<FontWeight>(),
-};
-constinit const PackLayout kLyricFontLayout = packLayout(kLyricFontFields, packHint("LyricFont"));
+constexpr auto kLyricFontFields = packFields({
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+});
+constinit const PackLayout kLyricFontLayout = packLayout(kLyricFontFields);
 
 OptRef<NameToken> LyricFont::number() const noexcept
 {
@@ -151,29 +154,29 @@ LyricFont parseLyricFont(Cursor &in, const ParseContext &context)
 void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializeLyricFontContent(v, out);
     out.end();

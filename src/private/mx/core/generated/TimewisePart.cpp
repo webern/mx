@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct TimewisePartBit
     };
 };
 
-constexpr PackField kTimewisePartFields[] = {
+constexpr auto kTimewisePartFields = packFields({
     packRequiredValue<Token>(),
     packList<MusicDataChoice>(),
-};
-constinit const PackLayout kTimewisePartLayout = packLayout(kTimewisePartFields, packHint("TimewisePart"));
+});
+constinit const PackLayout kTimewisePartLayout = packLayout(kTimewisePartFields);
 
 const Token &TimewisePart::id() const noexcept
 {

@@ -46,6 +46,8 @@ extern const PackLayout kCreditLayout;
 class Credit final : public Packed<kCreditLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<PositiveInteger> page() const noexcept MX_LIFETIMEBOUND;
     void setPage(std::optional<PositiveInteger> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;

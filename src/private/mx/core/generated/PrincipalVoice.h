@@ -38,6 +38,8 @@ extern const PackLayout kPrincipalVoiceLayout;
 class PrincipalVoice final : public Packed<kPrincipalVoiceLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     const PrincipalVoiceSymbol &symbol() const noexcept;

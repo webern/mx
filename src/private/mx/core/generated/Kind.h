@@ -50,6 +50,8 @@ extern const PackLayout kKindLayout;
 class Kind final : public Packed<kKindLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> useSymbols() const noexcept MX_LIFETIMEBOUND;
     void setUseSymbols(std::optional<YesNo> value);
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;

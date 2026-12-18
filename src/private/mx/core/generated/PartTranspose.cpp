@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -26,10 +25,10 @@ struct PartTransposeBit
     };
 };
 
-constexpr PackField kPartTransposeFields[] = {
+constexpr auto kPartTransposeFields = packFields({
     packRequiredValue<TransposeGroup>(),
-};
-constinit const PackLayout kPartTransposeLayout = packLayout(kPartTransposeFields, packHint("PartTranspose"));
+});
+constinit const PackLayout kPartTransposeLayout = packLayout(kPartTransposeFields);
 
 const TransposeGroup &PartTranspose::transpose() const noexcept
 {

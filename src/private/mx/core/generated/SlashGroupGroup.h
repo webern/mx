@@ -27,6 +27,8 @@ extern const PackLayout kSlashGroupGroupLayout;
 class SlashGroupGroup final : public Packed<kSlashGroupGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &slashType() const noexcept;
     void setSlashType(NoteTypeValue value);
     std::span<const Empty> slashDot() const noexcept;

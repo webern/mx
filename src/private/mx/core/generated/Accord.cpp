@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct AccordBit
     };
 };
 
-constexpr PackField kAccordFields[] = {
+constexpr auto kAccordFields = packFields({
     packValue<StringNumber>(),
     packRequiredValue<TuningGroup>(),
-};
-constinit const PackLayout kAccordLayout = packLayout(kAccordFields, packHint("Accord"));
+});
+constinit const PackLayout kAccordLayout = packLayout(kAccordFields);
 
 OptRef<StringNumber> Accord::string() const noexcept
 {
@@ -97,9 +96,9 @@ Accord parseAccord(Cursor &in, const ParseContext &context)
 void serializeAccord(const Accord &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.string())
+    if (const auto present = v.string())
     {
-        setAttribute(out, "string", v.string()->toString());
+        setAttribute(out, "string", present->toString());
     }
     serializeAccordContent(v, out);
     out.end();

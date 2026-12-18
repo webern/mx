@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct EffectBit
     };
 };
 
-constexpr PackField kEffectFields[] = {
+constexpr auto kEffectFields = packFields({
     packValue<SmuflPictogramGlyphName>(),
     packRequiredValue<EffectValue>(),
-};
-constinit const PackLayout kEffectLayout = packLayout(kEffectFields, packHint("Effect"));
+});
+constinit const PackLayout kEffectLayout = packLayout(kEffectFields);
 
 OptRef<SmuflPictogramGlyphName> Effect::smufl() const noexcept
 {
@@ -87,9 +86,9 @@ Effect parseEffect(Cursor &in, const ParseContext &context)
 void serializeEffect(const Effect &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeEffectContent(v, out);
     out.end();

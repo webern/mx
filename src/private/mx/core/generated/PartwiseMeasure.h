@@ -31,6 +31,8 @@ extern const PackLayout kPartwiseMeasureLayout;
 class PartwiseMeasure final : public Packed<kPartwiseMeasureLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(CompactString value);

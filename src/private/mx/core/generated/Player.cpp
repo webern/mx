@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -27,11 +26,11 @@ struct PlayerBit
     };
 };
 
-constexpr PackField kPlayerFields[] = {
+constexpr auto kPlayerFields = packFields({
     packRequiredValue<Token>(),
     packRequiredValue<CompactString>(),
-};
-constinit const PackLayout kPlayerLayout = packLayout(kPlayerFields, packHint("Player"));
+});
+constinit const PackLayout kPlayerLayout = packLayout(kPlayerFields);
 
 const Token &Player::id() const noexcept
 {

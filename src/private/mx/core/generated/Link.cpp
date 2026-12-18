@@ -8,7 +8,6 @@
 #include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
-#include "mx/core/generated/PackHints.h"
 
 #include <utility>
 
@@ -38,16 +37,22 @@ struct LinkBit
     };
 };
 
-constexpr PackField kLinkFields[] = {
-    packValue<CompactString>(),   packRequiredValue<CompactString>(),
-    packValue<TypeType>(),        packValue<CompactString>(),
-    packValue<CompactString>(),   packValue<ShowType>(),
-    packValue<ActuateType>(),     packValue<NameToken>(),
-    packValue<PositiveInteger>(), packValue<Tenths>(),
-    packValue<Tenths>(),          packValue<Tenths>(),
+constexpr auto kLinkFields = packFields({
+    packValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+    packValue<TypeType>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<ShowType>(),
+    packValue<ActuateType>(),
+    packValue<NameToken>(),
+    packValue<PositiveInteger>(),
     packValue<Tenths>(),
-};
-constinit const PackLayout kLinkLayout = packLayout(kLinkFields, packHint("Link"));
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+});
+constinit const PackLayout kLinkLayout = packLayout(kLinkFields);
 
 OptRef<CompactString> Link::name() const noexcept
 {
@@ -267,54 +272,54 @@ Link parseLink(Cursor &in, const ParseContext &context)
 void serializeLink(const Link &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
     setAttribute(out, "xlink:href", v.xlinkHref());
-    if (v.xlinkType())
+    if (const auto present = v.xlinkType())
     {
-        setAttribute(out, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", present->toString());
     }
-    if (v.xlinkRole())
+    if (const auto present = v.xlinkRole())
     {
-        setAttribute(out, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *present);
     }
-    if (v.xlinkTitle())
+    if (const auto present = v.xlinkTitle())
     {
-        setAttribute(out, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *present);
     }
-    if (v.xlinkShow())
+    if (const auto present = v.xlinkShow())
     {
-        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", present->toString());
     }
-    if (v.xlinkActuate())
+    if (const auto present = v.xlinkActuate())
     {
-        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", present->toString());
     }
-    if (v.element())
+    if (const auto present = v.element())
     {
-        setAttribute(out, "element", v.element()->toString());
+        setAttribute(out, "element", present->toString());
     }
-    if (v.position())
+    if (const auto present = v.position())
     {
-        setAttribute(out, "position", v.position()->toString());
+        setAttribute(out, "position", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
     serializeLinkContent(v, out);
     out.end();

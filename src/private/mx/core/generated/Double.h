@@ -25,6 +25,8 @@ extern const PackLayout kDoubleLayout;
 class Double final : public Packed<kDoubleLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> above() const noexcept MX_LIFETIMEBOUND;
     void setAbove(std::optional<YesNo> value);
 };

@@ -46,6 +46,8 @@ extern const PackLayout kEndingLayout;
 class Ending final : public Packed<kEndingLayout>
 {
   public:
+    using Packed::Packed;
+
     const EndingNumber &number() const noexcept;
     void setNumber(EndingNumber value);
     const StartStopDiscontinue &type() const noexcept;

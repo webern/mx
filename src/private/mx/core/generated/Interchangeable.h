@@ -33,6 +33,8 @@ extern const PackLayout kInterchangeableLayout;
 class Interchangeable final : public Packed<kInterchangeableLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TimeSymbol> symbol() const noexcept MX_LIFETIMEBOUND;
     void setSymbol(std::optional<TimeSymbol> value);
     OptRef<TimeSeparator> separator() const noexcept MX_LIFETIMEBOUND;

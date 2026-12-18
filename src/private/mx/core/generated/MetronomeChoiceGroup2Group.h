@@ -28,6 +28,8 @@ extern const PackLayout kMetronomeChoiceGroup2GroupLayout;
 class MetronomeChoiceGroup2Group final : public Packed<kMetronomeChoiceGroup2GroupLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view metronomeRelation() const noexcept MX_LIFETIMEBOUND;
     void setMetronomeRelation(CompactString value);
