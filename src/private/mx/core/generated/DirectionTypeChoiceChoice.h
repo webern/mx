@@ -52,7 +52,7 @@ class DirectionTypeChoiceChoice final : public PackedChoice<kDirectionTypeChoice
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FormattedTextID &asWords() const noexcept
+    const FormattedTextID &asWords() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FormattedTextID>(0);
     }
@@ -63,7 +63,7 @@ class DirectionTypeChoiceChoice final : public PackedChoice<kDirectionTypeChoice
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FormattedSymbolID &asSymbol() const noexcept
+    const FormattedSymbolID &asSymbol() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FormattedSymbolID>(1);
     }

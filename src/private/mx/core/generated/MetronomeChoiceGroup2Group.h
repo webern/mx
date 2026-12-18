@@ -6,7 +6,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/MetronomeNote.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +18,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class MetronomeNote;
 
 extern const PackLayout kMetronomeChoiceGroup2GroupLayout;
 
@@ -33,7 +34,7 @@ class MetronomeChoiceGroup2Group final : public Packed<kMetronomeChoiceGroup2Gro
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view metronomeRelation() const noexcept MX_LIFETIMEBOUND;
     void setMetronomeRelation(CompactString value);
-    std::span<const MetronomeNote> metronomeNote() const noexcept;
+    std::span<const MetronomeNote> metronomeNote() const noexcept MX_LIFETIMEBOUND;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
 };

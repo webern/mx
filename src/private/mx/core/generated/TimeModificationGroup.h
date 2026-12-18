@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/NoteTypeValue.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Empty;
+class NoteTypeValue;
+
 extern const PackLayout kTimeModificationGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +30,9 @@ class TimeModificationGroup final : public Packed<kTimeModificationGroupLayout>
   public:
     using Packed::Packed;
 
-    const NoteTypeValue &normalType() const noexcept;
+    const NoteTypeValue &normalType() const noexcept MX_LIFETIMEBOUND;
     void setNormalType(NoteTypeValue value);
-    std::span<const Empty> normalDot() const noexcept;
+    std::span<const Empty> normalDot() const noexcept MX_LIFETIMEBOUND;
     void addNormalDot(Empty value);
     void setNormalDot(std::vector<Empty> value);
 };

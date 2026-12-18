@@ -6,12 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/LineEnd.h"
-#include "mx/core/generated/LineType.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/StartStopContinue.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +16,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class LineEnd;
+class LineType;
+class NumberLevel;
+class StartStopContinue;
+class Tenths;
 
 extern const PackLayout kBracketLayout;
 
@@ -34,11 +35,11 @@ class Bracket final : public Packed<kBracketLayout>
   public:
     using Packed::Packed;
 
-    const StartStopContinue &type() const noexcept;
+    const StartStopContinue &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
-    const LineEnd &lineEnd() const noexcept;
+    const LineEnd &lineEnd() const noexcept MX_LIFETIMEBOUND;
     void setLineEnd(LineEnd value);
     OptRef<Tenths> endLength() const noexcept MX_LIFETIMEBOUND;
     void setEndLength(std::optional<Tenths> value);

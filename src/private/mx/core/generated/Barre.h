@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/StartStop.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Color;
+class StartStop;
+
 extern const PackLayout kBarreLayout;
 
 /// The barre element indicates placing a finger over multiple strings on a single fret. The type is
@@ -27,7 +28,7 @@ class Barre final : public Packed<kBarreLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);

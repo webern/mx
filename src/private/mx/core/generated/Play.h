@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/PlayChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class PlayChoice;
 
 extern const PackLayout kPlayLayout;
 
@@ -36,7 +37,7 @@ class Play final : public Packed<kPlayLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const PlayChoice> choice() const noexcept;
+    std::span<const PlayChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(PlayChoice value);
     void setChoice(std::vector<PlayChoice> value);
 };

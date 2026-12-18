@@ -57,7 +57,7 @@ class LyricChoice final : public PackedChoice<kLyricChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const LyricTextGroup &asLyricTextGroup() const noexcept
+    const LyricTextGroup &asLyricTextGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<LyricTextGroup>(0);
     }
@@ -68,7 +68,7 @@ class LyricChoice final : public PackedChoice<kLyricChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Extend &asExtend() const noexcept
+    const Extend &asExtend() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Extend>(1);
     }
@@ -79,7 +79,7 @@ class LyricChoice final : public PackedChoice<kLyricChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asLaughing() const noexcept
+    const Empty &asLaughing() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(2);
     }
@@ -90,7 +90,7 @@ class LyricChoice final : public PackedChoice<kLyricChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asHumming() const noexcept
+    const Empty &asHumming() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(3);
     }

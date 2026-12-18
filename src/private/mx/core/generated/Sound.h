@@ -7,15 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Divisions.h"
-#include "mx/core/generated/NonNegativeDecimal.h"
-#include "mx/core/generated/Offset.h"
-#include "mx/core/generated/RotationDegrees.h"
-#include "mx/core/generated/SoundGroup.h"
-#include "mx/core/generated/Swing.h"
-#include "mx/core/generated/TimeOnly.h"
-#include "mx/core/generated/YesNo.h"
-#include "mx/core/generated/YesNoNumber.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +19,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Divisions;
+class NonNegativeDecimal;
+class Offset;
+class RotationDegrees;
+class SoundGroup;
+class Swing;
+class TimeOnly;
+class YesNo;
+class YesNoNumber;
 
 extern const PackLayout kSoundLayout;
 
@@ -112,7 +113,7 @@ class Sound final : public Packed<kSoundLayout>
     void setSostenutoPedal(std::optional<YesNoNumber> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const SoundGroup> group() const noexcept;
+    std::span<const SoundGroup> group() const noexcept MX_LIFETIMEBOUND;
     void addGroup(SoundGroup value);
     void setGroup(std::vector<SoundGroup> value);
     OptRef<Swing> swing() const noexcept MX_LIFETIMEBOUND;

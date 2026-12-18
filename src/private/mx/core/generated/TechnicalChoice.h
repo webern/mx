@@ -124,7 +124,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asUpBow() const noexcept
+    const EmptyPlacement &asUpBow() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(0);
     }
@@ -135,7 +135,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asDownBow() const noexcept
+    const EmptyPlacement &asDownBow() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(1);
     }
@@ -146,7 +146,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Harmonic &asHarmonic() const noexcept
+    const Harmonic &asHarmonic() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Harmonic>(2);
     }
@@ -157,7 +157,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asOpenString() const noexcept
+    const EmptyPlacement &asOpenString() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(3);
     }
@@ -168,7 +168,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asThumbPosition() const noexcept
+    const EmptyPlacement &asThumbPosition() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(4);
     }
@@ -179,7 +179,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Fingering &asFingering() const noexcept
+    const Fingering &asFingering() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Fingering>(5);
     }
@@ -190,7 +190,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const PlacementText &asPluck() const noexcept
+    const PlacementText &asPluck() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<PlacementText>(6);
     }
@@ -201,7 +201,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asDoubleTongue() const noexcept
+    const EmptyPlacement &asDoubleTongue() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(7);
     }
@@ -212,7 +212,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asTripleTongue() const noexcept
+    const EmptyPlacement &asTripleTongue() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(8);
     }
@@ -223,7 +223,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacementSmufl &asStopped() const noexcept
+    const EmptyPlacementSmufl &asStopped() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacementSmufl>(9);
     }
@@ -234,7 +234,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asSnapPizzicato() const noexcept
+    const EmptyPlacement &asSnapPizzicato() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(10);
     }
@@ -245,7 +245,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Fret &asFret() const noexcept
+    const Fret &asFret() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Fret>(11);
     }
@@ -256,7 +256,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const String &asString() const noexcept
+    const String &asString() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<String>(12);
     }
@@ -267,7 +267,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HammerOnPullOff &asHammerOn() const noexcept
+    const HammerOnPullOff &asHammerOn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HammerOnPullOff>(13);
     }
@@ -278,7 +278,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HammerOnPullOff &asPullOff() const noexcept
+    const HammerOnPullOff &asPullOff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HammerOnPullOff>(14);
     }
@@ -289,7 +289,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Bend &asBend() const noexcept
+    const Bend &asBend() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Bend>(15);
     }
@@ -300,7 +300,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Tap &asTap() const noexcept
+    const Tap &asTap() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Tap>(16);
     }
@@ -311,7 +311,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HeelToe &asHeel() const noexcept
+    const HeelToe &asHeel() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HeelToe>(17);
     }
@@ -322,7 +322,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HeelToe &asToe() const noexcept
+    const HeelToe &asToe() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HeelToe>(18);
     }
@@ -333,7 +333,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asFingernails() const noexcept
+    const EmptyPlacement &asFingernails() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(19);
     }
@@ -344,7 +344,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Hole &asHole() const noexcept
+    const Hole &asHole() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Hole>(20);
     }
@@ -355,7 +355,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Arrow &asArrow() const noexcept
+    const Arrow &asArrow() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Arrow>(21);
     }
@@ -366,7 +366,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Handbell &asHandbell() const noexcept
+    const Handbell &asHandbell() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Handbell>(22);
     }
@@ -377,7 +377,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asBrassBend() const noexcept
+    const EmptyPlacement &asBrassBend() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(23);
     }
@@ -388,7 +388,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asFlip() const noexcept
+    const EmptyPlacement &asFlip() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(24);
     }
@@ -399,7 +399,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asSmear() const noexcept
+    const EmptyPlacement &asSmear() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(25);
     }
@@ -410,7 +410,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacementSmufl &asOpen() const noexcept
+    const EmptyPlacementSmufl &asOpen() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacementSmufl>(26);
     }
@@ -421,7 +421,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacementSmufl &asHalfMuted() const noexcept
+    const EmptyPlacementSmufl &asHalfMuted() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacementSmufl>(27);
     }
@@ -432,7 +432,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HarmonMute &asHarmonMute() const noexcept
+    const HarmonMute &asHarmonMute() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HarmonMute>(28);
     }
@@ -443,7 +443,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asGolpe() const noexcept
+    const EmptyPlacement &asGolpe() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(29);
     }
@@ -454,7 +454,7 @@ class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherPlacementText &asOtherTechnical() const noexcept
+    const OtherPlacementText &asOtherTechnical() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherPlacementText>(30);
     }

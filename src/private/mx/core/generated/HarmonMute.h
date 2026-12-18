@@ -4,14 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/HarmonClosed.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -24,6 +16,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class HarmonClosed;
+class Tenths;
 
 extern const PackLayout kHarmonMuteLayout;
 
@@ -55,7 +56,7 @@ class HarmonMute final : public Packed<kHarmonMuteLayout>
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const HarmonClosed &harmonClosed() const noexcept;
+    const HarmonClosed &harmonClosed() const noexcept MX_LIFETIMEBOUND;
     void setHarmonClosed(HarmonClosed value);
 };
 

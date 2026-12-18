@@ -5,7 +5,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/generated/EmptyPlacement.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +15,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EmptyPlacement;
+class YesNo;
 
 /// The layout of the attributes that HeelToe adds to its base class.
 extern const PackLayout kHeelToeLayout;

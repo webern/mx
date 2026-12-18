@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Grace.h"
-#include "mx/core/generated/GraceNoteChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +18,10 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+class Grace;
+class GraceNoteChoice;
+class GraceNoteChoiceView;
 class GraceNoteGroupView;
 
 extern const PackLayout kGraceNoteGroupLayout;
@@ -48,7 +50,7 @@ class GraceNoteGroup final : public Packed<kGraceNoteGroupLayout>
 
     operator GraceNoteGroupView() const noexcept MX_LIFETIMEBOUND;
 
-    const Grace &grace() const noexcept;
+    const Grace &grace() const noexcept MX_LIFETIMEBOUND;
     void setGrace(Grace value);
     GraceNoteChoiceView graceNoteChoice() const noexcept MX_LIFETIMEBOUND;
     void setGraceNoteChoice(GraceNoteChoice value);

@@ -52,7 +52,7 @@ class MetronomeChoice final : public PackedChoice<kMetronomeChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const MetronomeChoiceGroup &asGroup() const noexcept
+    const MetronomeChoiceGroup &asGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<MetronomeChoiceGroup>(0);
     }
@@ -63,7 +63,7 @@ class MetronomeChoice final : public PackedChoice<kMetronomeChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const MetronomeChoiceGroup2 &asGroup2() const noexcept
+    const MetronomeChoiceGroup2 &asGroup2() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<MetronomeChoiceGroup2>(1);
     }

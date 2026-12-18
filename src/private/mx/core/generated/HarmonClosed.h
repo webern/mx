@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/HarmonClosedLocation.h"
-#include "mx/core/generated/HarmonClosedValue.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class HarmonClosedLocation;
+class HarmonClosedValue;
 
 extern const PackLayout kHarmonClosedLayout;
 
@@ -29,7 +30,7 @@ class HarmonClosed final : public Packed<kHarmonClosedLayout>
 
     OptRef<HarmonClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HarmonClosedLocation> value);
-    const HarmonClosedValue &value() const noexcept;
+    const HarmonClosedValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(HarmonClosedValue value);
 };
 

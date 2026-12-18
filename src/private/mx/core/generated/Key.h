@@ -6,16 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/KeyChoice.h"
-#include "mx/core/generated/KeyOctave.h"
-#include "mx/core/generated/StaffNumber.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +18,17 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class KeyChoice;
+class KeyOctave;
+class StaffNumber;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kKeyLayout;
 
@@ -66,9 +67,9 @@ class Key final : public Packed<kKeyLayout>
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const KeyChoice &choice() const noexcept;
+    const KeyChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(KeyChoice value);
-    std::span<const KeyOctave> keyOctave() const noexcept;
+    std::span<const KeyOctave> keyOctave() const noexcept MX_LIFETIMEBOUND;
     void addKeyOctave(KeyOctave value);
     void setKeyOctave(std::vector<KeyOctave> value);
 };

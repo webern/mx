@@ -6,14 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/Divisions.h"
-#include "mx/core/generated/LineType.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/OverUnder.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TiedType.h"
 
 #include <optional>
 #include <string>
@@ -24,6 +16,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class Divisions;
+class LineType;
+class NumberLevel;
+class OverUnder;
+class Tenths;
+class TiedType;
 
 extern const PackLayout kTiedLayout;
 
@@ -44,7 +45,7 @@ class Tied final : public Packed<kTiedLayout>
   public:
     using Packed::Packed;
 
-    const TiedType &type() const noexcept;
+    const TiedType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(TiedType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

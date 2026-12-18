@@ -6,15 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/OnOff.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <string>
@@ -26,6 +17,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class OnOff;
+class Tenths;
+class Valign;
+
 extern const PackLayout kStringMuteLayout;
 
 /// The string-mute type represents string mute on and mute off symbols.
@@ -34,7 +35,7 @@ class StringMute final : public Packed<kStringMuteLayout>
   public:
     using Packed::Packed;
 
-    const OnOff &type() const noexcept;
+    const OnOff &type() const noexcept MX_LIFETIMEBOUND;
     void setType(OnOff value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);

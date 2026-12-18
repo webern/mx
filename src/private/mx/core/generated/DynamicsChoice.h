@@ -102,7 +102,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asP() const noexcept
+    const Empty &asP() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -113,7 +113,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPp() const noexcept
+    const Empty &asPp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(1);
     }
@@ -124,7 +124,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPpp() const noexcept
+    const Empty &asPpp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(2);
     }
@@ -135,7 +135,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPppp() const noexcept
+    const Empty &asPppp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(3);
     }
@@ -146,7 +146,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPpppp() const noexcept
+    const Empty &asPpppp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(4);
     }
@@ -157,7 +157,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPppppp() const noexcept
+    const Empty &asPppppp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(5);
     }
@@ -168,7 +168,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asF() const noexcept
+    const Empty &asF() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(6);
     }
@@ -179,7 +179,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFf() const noexcept
+    const Empty &asFf() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(7);
     }
@@ -190,7 +190,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFff() const noexcept
+    const Empty &asFff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(8);
     }
@@ -201,7 +201,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFfff() const noexcept
+    const Empty &asFfff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(9);
     }
@@ -212,7 +212,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFffff() const noexcept
+    const Empty &asFffff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(10);
     }
@@ -223,7 +223,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFfffff() const noexcept
+    const Empty &asFfffff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(11);
     }
@@ -234,7 +234,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asMp() const noexcept
+    const Empty &asMp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(12);
     }
@@ -245,7 +245,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asMf() const noexcept
+    const Empty &asMf() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(13);
     }
@@ -256,7 +256,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSf() const noexcept
+    const Empty &asSf() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(14);
     }
@@ -267,7 +267,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSfp() const noexcept
+    const Empty &asSfp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(15);
     }
@@ -278,7 +278,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSfpp() const noexcept
+    const Empty &asSfpp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(16);
     }
@@ -289,7 +289,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFp() const noexcept
+    const Empty &asFp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(17);
     }
@@ -300,7 +300,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asRf() const noexcept
+    const Empty &asRf() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(18);
     }
@@ -311,7 +311,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asRfz() const noexcept
+    const Empty &asRfz() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(19);
     }
@@ -322,7 +322,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSfz() const noexcept
+    const Empty &asSfz() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(20);
     }
@@ -333,7 +333,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSffz() const noexcept
+    const Empty &asSffz() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(21);
     }
@@ -344,7 +344,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asFz() const noexcept
+    const Empty &asFz() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(22);
     }
@@ -355,7 +355,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asN() const noexcept
+    const Empty &asN() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(23);
     }
@@ -366,7 +366,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPf() const noexcept
+    const Empty &asPf() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(24);
     }
@@ -377,7 +377,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSfzp() const noexcept
+    const Empty &asSfzp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(25);
     }
@@ -388,7 +388,7 @@ class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherText &asOtherDynamics() const noexcept
+    const OtherText &asOtherDynamics() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherText>(26);
     }

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ClefSign.h"
-#include "mx/core/generated/StaffLinePosition.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class ClefSign;
+class StaffLinePosition;
+
 extern const PackLayout kClefGroupLayout;
 
 /// Clefs are represented by a combination of sign, line, and clef-octave-change elements.
@@ -29,7 +30,7 @@ class ClefGroup final : public Packed<kClefGroupLayout>
   public:
     using Packed::Packed;
 
-    const ClefSign &sign() const noexcept;
+    const ClefSign &sign() const noexcept MX_LIFETIMEBOUND;
     void setSign(ClefSign value);
     OptRef<StaffLinePosition> line() const noexcept MX_LIFETIMEBOUND;
     void setLine(std::optional<StaffLinePosition> value);

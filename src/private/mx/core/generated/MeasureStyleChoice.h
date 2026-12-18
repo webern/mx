@@ -58,7 +58,7 @@ class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const MultipleRest &asMultipleRest() const noexcept
+    const MultipleRest &asMultipleRest() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<MultipleRest>(0);
     }
@@ -69,7 +69,7 @@ class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const MeasureRepeat &asMeasureRepeat() const noexcept
+    const MeasureRepeat &asMeasureRepeat() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<MeasureRepeat>(1);
     }
@@ -80,7 +80,7 @@ class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const BeatRepeat &asBeatRepeat() const noexcept
+    const BeatRepeat &asBeatRepeat() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<BeatRepeat>(2);
     }
@@ -91,7 +91,7 @@ class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Slash &asSlash() const noexcept
+    const Slash &asSlash() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Slash>(3);
     }

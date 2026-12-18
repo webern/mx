@@ -7,13 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Identification.h"
-#include "mx/core/generated/NameDisplay.h"
-#include "mx/core/generated/PartLink.h"
-#include "mx/core/generated/PartName.h"
-#include "mx/core/generated/Player.h"
-#include "mx/core/generated/ScoreInstrument.h"
-#include "mx/core/generated/ScorePartMIDIGroup.h"
 
 #include <optional>
 #include <span>
@@ -26,6 +19,14 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Identification;
+class NameDisplay;
+class PartLink;
+class PartName;
+class Player;
+class ScoreInstrument;
+class ScorePartMIDIGroup;
 
 extern const PackLayout kScorePartLayout;
 
@@ -41,14 +42,14 @@ class ScorePart final : public Packed<kScorePartLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
     OptRef<Identification> identification() const noexcept MX_LIFETIMEBOUND;
     void setIdentification(std::optional<Identification> value);
-    std::span<const PartLink> partLink() const noexcept;
+    std::span<const PartLink> partLink() const noexcept MX_LIFETIMEBOUND;
     void addPartLink(PartLink value);
     void setPartLink(std::vector<PartLink> value);
-    const PartName &partName() const noexcept;
+    const PartName &partName() const noexcept MX_LIFETIMEBOUND;
     void setPartName(PartName value);
     OptRef<NameDisplay> partNameDisplay() const noexcept MX_LIFETIMEBOUND;
     void setPartNameDisplay(std::optional<NameDisplay> value);
@@ -56,16 +57,16 @@ class ScorePart final : public Packed<kScorePartLayout>
     void setPartAbbreviation(std::optional<PartName> value);
     OptRef<NameDisplay> partAbbreviationDisplay() const noexcept MX_LIFETIMEBOUND;
     void setPartAbbreviationDisplay(std::optional<NameDisplay> value);
-    std::span<const CompactString> group() const noexcept;
+    std::span<const CompactString> group() const noexcept MX_LIFETIMEBOUND;
     void addGroup(CompactString value);
     void setGroup(std::vector<CompactString> value);
-    std::span<const ScoreInstrument> scoreInstrument() const noexcept;
+    std::span<const ScoreInstrument> scoreInstrument() const noexcept MX_LIFETIMEBOUND;
     void addScoreInstrument(ScoreInstrument value);
     void setScoreInstrument(std::vector<ScoreInstrument> value);
-    std::span<const Player> player() const noexcept;
+    std::span<const Player> player() const noexcept MX_LIFETIMEBOUND;
     void addPlayer(Player value);
     void setPlayer(std::vector<Player> value);
-    std::span<const ScorePartMIDIGroup> midiGroup() const noexcept;
+    std::span<const ScorePartMIDIGroup> midiGroup() const noexcept MX_LIFETIMEBOUND;
     void addMIDIGroup(ScorePartMIDIGroup value);
     void setMIDIGroup(std::vector<ScorePartMIDIGroup> value);
 };

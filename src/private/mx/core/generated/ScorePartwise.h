@@ -6,8 +6,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PartwisePart.h"
-#include "mx/core/generated/ScoreHeaderGroup.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +19,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class PartwisePart;
+class ScoreHeaderGroup;
+
 extern const PackLayout kScorePartwiseLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -32,9 +33,9 @@ class ScorePartwise final : public Packed<kScorePartwiseLayout>
 
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
-    const ScoreHeaderGroup &scoreHeader() const noexcept;
+    const ScoreHeaderGroup &scoreHeader() const noexcept MX_LIFETIMEBOUND;
     void setScoreHeader(ScoreHeaderGroup value);
-    std::span<const PartwisePart> part() const noexcept;
+    std::span<const PartwisePart> part() const noexcept MX_LIFETIMEBOUND;
     void addPart(PartwisePart value);
     void setPart(OneOrMore<PartwisePart> value);
 };

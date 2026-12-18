@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/FullNoteGroup.h"
-#include "mx/core/generated/PositiveDivisions.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +18,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+class Empty;
+class FullNoteGroup;
+class FullNoteGroupView;
+class PositiveDivisions;
 class CueNoteGroupView;
 
 extern const PackLayout kCueNoteGroupLayout;
@@ -49,11 +51,11 @@ class CueNoteGroup final : public Packed<kCueNoteGroupLayout>
 
     operator CueNoteGroupView() const noexcept MX_LIFETIMEBOUND;
 
-    const Empty &cue() const noexcept;
+    const Empty &cue() const noexcept MX_LIFETIMEBOUND;
     void setCue(Empty value);
     FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
-    const PositiveDivisions &duration() const noexcept;
+    const PositiveDivisions &duration() const noexcept MX_LIFETIMEBOUND;
     void setDuration(PositiveDivisions value);
 };
 

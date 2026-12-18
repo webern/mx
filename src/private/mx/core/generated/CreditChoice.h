@@ -52,7 +52,7 @@ class CreditChoice final : public PackedChoice<kCreditChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Image &asCreditImage() const noexcept
+    const Image &asCreditImage() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Image>(0);
     }
@@ -63,7 +63,7 @@ class CreditChoice final : public PackedChoice<kCreditChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const CreditChoiceGroup &asGroup() const noexcept
+    const CreditChoiceGroup &asGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<CreditChoiceGroup>(1);
     }

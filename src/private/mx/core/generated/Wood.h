@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SmuflPictogramGlyphName.h"
-#include "mx/core/generated/WoodValue.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class SmuflPictogramGlyphName;
+class WoodValue;
 
 extern const PackLayout kWoodLayout;
 
@@ -28,7 +29,7 @@ class Wood final : public Packed<kWoodLayout>
 
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
-    const WoodValue &value() const noexcept;
+    const WoodValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(WoodValue value);
 };
 

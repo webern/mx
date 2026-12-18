@@ -83,7 +83,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyTrillSound &asTrillMark() const noexcept
+    const EmptyTrillSound &asTrillMark() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyTrillSound>(0);
     }
@@ -94,7 +94,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HorizontalTurn &asTurn() const noexcept
+    const HorizontalTurn &asTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HorizontalTurn>(1);
     }
@@ -105,7 +105,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HorizontalTurn &asDelayedTurn() const noexcept
+    const HorizontalTurn &asDelayedTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HorizontalTurn>(2);
     }
@@ -116,7 +116,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HorizontalTurn &asInvertedTurn() const noexcept
+    const HorizontalTurn &asInvertedTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HorizontalTurn>(3);
     }
@@ -127,7 +127,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HorizontalTurn &asDelayedInvertedTurn() const noexcept
+    const HorizontalTurn &asDelayedInvertedTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HorizontalTurn>(4);
     }
@@ -138,7 +138,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyTrillSound &asVerticalTurn() const noexcept
+    const EmptyTrillSound &asVerticalTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyTrillSound>(5);
     }
@@ -149,7 +149,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyTrillSound &asInvertedVerticalTurn() const noexcept
+    const EmptyTrillSound &asInvertedVerticalTurn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyTrillSound>(6);
     }
@@ -160,7 +160,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyTrillSound &asShake() const noexcept
+    const EmptyTrillSound &asShake() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyTrillSound>(7);
     }
@@ -171,7 +171,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const WavyLine &asWavyLine() const noexcept
+    const WavyLine &asWavyLine() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<WavyLine>(8);
     }
@@ -182,7 +182,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Mordent &asMordent() const noexcept
+    const Mordent &asMordent() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Mordent>(9);
     }
@@ -193,7 +193,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Mordent &asInvertedMordent() const noexcept
+    const Mordent &asInvertedMordent() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Mordent>(10);
     }
@@ -204,7 +204,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asSchleifer() const noexcept
+    const EmptyPlacement &asSchleifer() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(11);
     }
@@ -215,7 +215,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Tremolo &asTremolo() const noexcept
+    const Tremolo &asTremolo() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Tremolo>(12);
     }
@@ -226,7 +226,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyTrillSound &asHaydn() const noexcept
+    const EmptyTrillSound &asHaydn() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyTrillSound>(13);
     }
@@ -237,7 +237,7 @@ class OrnamentsGroupChoice final : public PackedChoice<kOrnamentsGroupChoiceLayo
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherPlacementText &asOtherOrnament() const noexcept
+    const OtherPlacementText &asOtherOrnament() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherPlacementText>(14);
     }

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EffectValue.h"
-#include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EffectValue;
+class SmuflPictogramGlyphName;
 
 extern const PackLayout kEffectLayout;
 
@@ -28,7 +29,7 @@ class Effect final : public Packed<kEffectLayout>
 
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
-    const EffectValue &value() const noexcept;
+    const EffectValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(EffectValue value);
 };
 

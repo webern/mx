@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/PartwiseMeasure.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +20,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class PartwiseMeasure;
+
 extern const PackLayout kPartwisePartLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -30,9 +31,9 @@ class PartwisePart final : public Packed<kPartwisePartLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
-    std::span<const PartwiseMeasure> measure() const noexcept;
+    std::span<const PartwiseMeasure> measure() const noexcept MX_LIFETIMEBOUND;
     void addMeasure(PartwiseMeasure value);
     void setMeasure(OneOrMore<PartwiseMeasure> value);
 };

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Extend.h"
-#include "mx/core/generated/StyleText.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EditorialGroup;
+class Extend;
+class StyleText;
 
 extern const PackLayout kFigureLayout;
 
@@ -38,7 +39,7 @@ class Figure final : public Packed<kFigureLayout>
     void setSuffix(std::optional<StyleText> value);
     OptRef<Extend> extend() const noexcept MX_LIFETIMEBOUND;
     void setExtend(std::optional<Extend> value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
 };
 

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/MetalValue.h"
-#include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class MetalValue;
+class SmuflPictogramGlyphName;
 
 extern const PackLayout kMetalLayout;
 
@@ -28,7 +29,7 @@ class Metal final : public Packed<kMetalLayout>
 
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
-    const MetalValue &value() const noexcept;
+    const MetalValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(MetalValue value);
 };
 

@@ -88,7 +88,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Tied &asTied() const noexcept
+    const Tied &asTied() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Tied>(0);
     }
@@ -99,7 +99,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Slur &asSlur() const noexcept
+    const Slur &asSlur() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Slur>(1);
     }
@@ -110,7 +110,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Tuplet &asTuplet() const noexcept
+    const Tuplet &asTuplet() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Tuplet>(2);
     }
@@ -121,7 +121,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Glissando &asGlissando() const noexcept
+    const Glissando &asGlissando() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Glissando>(3);
     }
@@ -132,7 +132,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Slide &asSlide() const noexcept
+    const Slide &asSlide() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Slide>(4);
     }
@@ -143,7 +143,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Ornaments &asOrnaments() const noexcept
+    const Ornaments &asOrnaments() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Ornaments>(5);
     }
@@ -154,7 +154,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Technical &asTechnical() const noexcept
+    const Technical &asTechnical() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Technical>(6);
     }
@@ -165,7 +165,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Articulations &asArticulations() const noexcept
+    const Articulations &asArticulations() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Articulations>(7);
     }
@@ -176,7 +176,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Dynamics &asDynamics() const noexcept
+    const Dynamics &asDynamics() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Dynamics>(8);
     }
@@ -187,7 +187,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Fermata &asFermata() const noexcept
+    const Fermata &asFermata() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Fermata>(9);
     }
@@ -198,7 +198,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Arpeggiate &asArpeggiate() const noexcept
+    const Arpeggiate &asArpeggiate() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Arpeggiate>(10);
     }
@@ -209,7 +209,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const NonArpeggiate &asNonArpeggiate() const noexcept
+    const NonArpeggiate &asNonArpeggiate() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<NonArpeggiate>(11);
     }
@@ -220,7 +220,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const AccidentalMark &asAccidentalMark() const noexcept
+    const AccidentalMark &asAccidentalMark() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<AccidentalMark>(12);
     }
@@ -231,7 +231,7 @@ class NotationsChoice final : public PackedChoice<kNotationsChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherNotation &asOtherNotation() const noexcept
+    const OtherNotation &asOtherNotation() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherNotation>(13);
     }

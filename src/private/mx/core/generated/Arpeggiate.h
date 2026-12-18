@@ -6,12 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/UpDown.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +16,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class NumberLevel;
+class Tenths;
+class UpDown;
+class YesNo;
 
 extern const PackLayout kArpeggiateLayout;
 

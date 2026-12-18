@@ -86,7 +86,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asAccent() const noexcept
+    const EmptyPlacement &asAccent() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(0);
     }
@@ -97,7 +97,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const StrongAccent &asStrongAccent() const noexcept
+    const StrongAccent &asStrongAccent() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<StrongAccent>(1);
     }
@@ -108,7 +108,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asStaccato() const noexcept
+    const EmptyPlacement &asStaccato() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(2);
     }
@@ -119,7 +119,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asTenuto() const noexcept
+    const EmptyPlacement &asTenuto() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(3);
     }
@@ -130,7 +130,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asDetachedLegato() const noexcept
+    const EmptyPlacement &asDetachedLegato() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(4);
     }
@@ -141,7 +141,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asStaccatissimo() const noexcept
+    const EmptyPlacement &asStaccatissimo() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(5);
     }
@@ -152,7 +152,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asSpiccato() const noexcept
+    const EmptyPlacement &asSpiccato() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(6);
     }
@@ -163,7 +163,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyLine &asScoop() const noexcept
+    const EmptyLine &asScoop() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyLine>(7);
     }
@@ -174,7 +174,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyLine &asPlop() const noexcept
+    const EmptyLine &asPlop() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyLine>(8);
     }
@@ -185,7 +185,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyLine &asDoit() const noexcept
+    const EmptyLine &asDoit() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyLine>(9);
     }
@@ -196,7 +196,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyLine &asFalloff() const noexcept
+    const EmptyLine &asFalloff() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyLine>(10);
     }
@@ -207,7 +207,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const BreathMark &asBreathMark() const noexcept
+    const BreathMark &asBreathMark() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<BreathMark>(11);
     }
@@ -218,7 +218,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Caesura &asCaesura() const noexcept
+    const Caesura &asCaesura() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Caesura>(12);
     }
@@ -229,7 +229,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asStress() const noexcept
+    const EmptyPlacement &asStress() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(13);
     }
@@ -240,7 +240,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asUnstress() const noexcept
+    const EmptyPlacement &asUnstress() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(14);
     }
@@ -251,7 +251,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPlacement &asSoftAccent() const noexcept
+    const EmptyPlacement &asSoftAccent() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPlacement>(15);
     }
@@ -262,7 +262,7 @@ class ArticulationsChoice final : public PackedChoice<kArticulationsChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherPlacementText &asOtherArticulation() const noexcept
+    const OtherPlacementText &asOtherArticulation() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherPlacementText>(16);
     }

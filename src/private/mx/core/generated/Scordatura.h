@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Accord.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Accord;
 
 extern const PackLayout kScordaturaLayout;
 
@@ -34,7 +35,7 @@ class Scordatura final : public Packed<kScordaturaLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const Accord> accord() const noexcept;
+    std::span<const Accord> accord() const noexcept MX_LIFETIMEBOUND;
     void addAccord(Accord value);
     void setAccord(OneOrMore<Accord> value);
 };

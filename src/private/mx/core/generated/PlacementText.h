@@ -5,13 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +15,14 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class Tenths;
 
 extern const PackLayout kPlacementTextLayout;
 

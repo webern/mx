@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/HarmonyAlter.h"
-#include "mx/core/generated/RootStep.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class HarmonyAlter;
+class RootStep;
 
 extern const PackLayout kRootLayout;
 
@@ -32,7 +33,7 @@ class Root final : public Packed<kRootLayout>
   public:
     using Packed::Packed;
 
-    const RootStep &rootStep() const noexcept;
+    const RootStep &rootStep() const noexcept MX_LIFETIMEBOUND;
     void setRootStep(RootStep value);
     OptRef<HarmonyAlter> rootAlter() const noexcept MX_LIFETIMEBOUND;
     void setRootAlter(std::optional<HarmonyAlter> value);

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Fifths.h"
-#include "mx/core/generated/NumeralMode.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Fifths;
+class NumeralMode;
+class YesNo;
 
 extern const PackLayout kNumeralKeyLayout;
 
@@ -35,9 +36,9 @@ class NumeralKey final : public Packed<kNumeralKeyLayout>
 
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const Fifths &numeralFifths() const noexcept;
+    const Fifths &numeralFifths() const noexcept MX_LIFETIMEBOUND;
     void setNumeralFifths(Fifths value);
-    const NumeralMode &numeralMode() const noexcept;
+    const NumeralMode &numeralMode() const noexcept MX_LIFETIMEBOUND;
     void setNumeralMode(NumeralMode value);
 };
 

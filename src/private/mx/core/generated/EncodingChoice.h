@@ -60,7 +60,7 @@ class EncodingChoice final : public PackedChoice<kEncodingChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const YyyyMmDd &asEncodingDate() const noexcept
+    const YyyyMmDd &asEncodingDate() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<YyyyMmDd>(0);
     }
@@ -71,7 +71,7 @@ class EncodingChoice final : public PackedChoice<kEncodingChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const TypedText &asEncoder() const noexcept
+    const TypedText &asEncoder() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<TypedText>(1);
     }
@@ -106,7 +106,7 @@ class EncodingChoice final : public PackedChoice<kEncodingChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Supports &asSupports() const noexcept
+    const Supports &asSupports() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Supports>(4);
     }

@@ -6,20 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EnclosureShape.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/NumberOfLines.h"
-#include "mx/core/generated/NumberOrNormal.h"
-#include "mx/core/generated/RotationDegrees.h"
-#include "mx/core/generated/SmuflGlyphName.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TextDirection.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <string>
@@ -30,6 +16,21 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class EnclosureShape;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class NumberOfLines;
+class NumberOrNormal;
+class RotationDegrees;
+class SmuflGlyphName;
+class Tenths;
+class TextDirection;
+class Valign;
 
 extern const PackLayout kFormattedSymbolIDLayout;
 
@@ -82,7 +83,7 @@ class FormattedSymbolID final : public Packed<kFormattedSymbolIDLayout>
     void setEnclosure(std::optional<EnclosureShape> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const SmuflGlyphName &value() const noexcept;
+    const SmuflGlyphName &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(SmuflGlyphName value);
 };
 

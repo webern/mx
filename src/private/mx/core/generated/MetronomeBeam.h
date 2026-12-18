@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BeamLevel.h"
-#include "mx/core/generated/BeamValue.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class BeamLevel;
+class BeamValue;
 
 extern const PackLayout kMetronomeBeamLayout;
 
@@ -28,7 +29,7 @@ class MetronomeBeam final : public Packed<kMetronomeBeamLayout>
 
     OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<BeamLevel> value);
-    const BeamValue &value() const noexcept;
+    const BeamValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(BeamValue value);
 };
 

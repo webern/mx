@@ -6,15 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/StaffDivideSymbol.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <string>
@@ -26,6 +17,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class StaffDivideSymbol;
+class Tenths;
+class Valign;
+
 extern const PackLayout kStaffDivideLayout;
 
 /// The staff-divide element represents the staff division arrow symbols found at SMuFL code points
@@ -35,7 +36,7 @@ class StaffDivide final : public Packed<kStaffDivideLayout>
   public:
     using Packed::Packed;
 
-    const StaffDivideSymbol &type() const noexcept;
+    const StaffDivideSymbol &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StaffDivideSymbol value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);

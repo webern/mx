@@ -6,11 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TopBottom.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +17,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class AboveBelow;
+class Color;
+class NumberLevel;
+class Tenths;
+class TopBottom;
+
 extern const PackLayout kNonArpeggiateLayout;
 
 /// The non-arpeggiate type indicates that this note is at the top or bottom of a bracket indicating
@@ -32,7 +33,7 @@ class NonArpeggiate final : public Packed<kNonArpeggiateLayout>
   public:
     using Packed::Packed;
 
-    const TopBottom &type() const noexcept;
+    const TopBottom &type() const noexcept MX_LIFETIMEBOUND;
     void setType(TopBottom value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

@@ -5,22 +5,6 @@
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AccidentalValue.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EnclosureShape.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/NumberOfLines.h"
-#include "mx/core/generated/NumberOrNormal.h"
-#include "mx/core/generated/RotationDegrees.h"
-#include "mx/core/generated/SmuflAccidentalGlyphName.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TextDirection.h"
-#include "mx/core/generated/Valign.h"
-#include "mx/core/generated/XMLSpace.h"
 
 #include <optional>
 #include <string>
@@ -31,6 +15,23 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AccidentalValue;
+class Color;
+class EnclosureShape;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class NumberOfLines;
+class NumberOrNormal;
+class RotationDegrees;
+class SmuflAccidentalGlyphName;
+class Tenths;
+class TextDirection;
+class Valign;
+class XMLSpace;
 
 extern const PackLayout kAccidentalTextLayout;
 
@@ -87,7 +88,7 @@ class AccidentalText final : public Packed<kAccidentalTextLayout>
     void setDir(std::optional<TextDirection> value);
     OptRef<EnclosureShape> enclosure() const noexcept MX_LIFETIMEBOUND;
     void setEnclosure(std::optional<EnclosureShape> value);
-    const AccidentalValue &value() const noexcept;
+    const AccidentalValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(AccidentalValue value);
 };
 

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Bookmark.h"
-#include "mx/core/generated/CreditChoiceGroupGroupChoice.h"
-#include "mx/core/generated/Link.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Bookmark;
+class CreditChoiceGroupGroupChoice;
+class Link;
+
 extern const PackLayout kCreditChoiceGroupGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -30,13 +31,13 @@ class CreditChoiceGroupGroup final : public Packed<kCreditChoiceGroupGroupLayout
   public:
     using Packed::Packed;
 
-    std::span<const Link> link() const noexcept;
+    std::span<const Link> link() const noexcept MX_LIFETIMEBOUND;
     void addLink(Link value);
     void setLink(std::vector<Link> value);
-    std::span<const Bookmark> bookmark() const noexcept;
+    std::span<const Bookmark> bookmark() const noexcept MX_LIFETIMEBOUND;
     void addBookmark(Bookmark value);
     void setBookmark(std::vector<Bookmark> value);
-    const CreditChoiceGroupGroupChoice &choice() const noexcept;
+    const CreditChoiceGroupGroupChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(CreditChoiceGroupGroupChoice value);
 };
 

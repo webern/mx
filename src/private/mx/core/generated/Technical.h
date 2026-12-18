@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/TechnicalChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class TechnicalChoice;
+
 extern const PackLayout kTechnicalLayout;
 
 /// Technical indications give performance information for individual instruments.
@@ -32,7 +33,7 @@ class Technical final : public Packed<kTechnicalLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const TechnicalChoice> choice() const noexcept;
+    std::span<const TechnicalChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(TechnicalChoice value);
     void setChoice(std::vector<TechnicalChoice> value);
 };

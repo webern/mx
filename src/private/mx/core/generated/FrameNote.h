@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Barre.h"
-#include "mx/core/generated/Fingering.h"
-#include "mx/core/generated/Fret.h"
-#include "mx/core/generated/String.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Barre;
+class Fingering;
+class Fret;
+class String;
+
 extern const PackLayout kFrameNoteLayout;
 
 /// The frame-note type represents each note included in the frame. An open string will have a fret
@@ -32,9 +33,9 @@ class FrameNote final : public Packed<kFrameNoteLayout>
   public:
     using Packed::Packed;
 
-    const String &string() const noexcept;
+    const String &string() const noexcept MX_LIFETIMEBOUND;
     void setString(String value);
-    const Fret &fret() const noexcept;
+    const Fret &fret() const noexcept MX_LIFETIMEBOUND;
     void setFret(Fret value);
     OptRef<Fingering> fingering() const noexcept MX_LIFETIMEBOUND;
     void setFingering(std::optional<Fingering> value);

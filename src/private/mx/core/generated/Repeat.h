@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BackwardForward.h"
-#include "mx/core/generated/NonNegativeInteger.h"
-#include "mx/core/generated/Winged.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -18,6 +14,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class BackwardForward;
+class NonNegativeInteger;
+class Winged;
+class YesNo;
 
 extern const PackLayout kRepeatLayout;
 
@@ -31,7 +32,7 @@ class Repeat final : public Packed<kRepeatLayout>
   public:
     using Packed::Packed;
 
-    const BackwardForward &direction() const noexcept;
+    const BackwardForward &direction() const noexcept MX_LIFETIMEBOUND;
     void setDirection(BackwardForward value);
     OptRef<NonNegativeInteger> times() const noexcept MX_LIFETIMEBOUND;
     void setTimes(std::optional<NonNegativeInteger> value);

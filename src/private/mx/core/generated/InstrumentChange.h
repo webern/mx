@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +18,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class VirtualInstrumentDataGroup;
 
 extern const PackLayout kInstrumentChangeLayout;
 
@@ -33,9 +34,9 @@ class InstrumentChange final : public Packed<kInstrumentChangeLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
-    const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
+    const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept MX_LIFETIMEBOUND;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);
 };
 

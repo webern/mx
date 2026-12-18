@@ -7,15 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/PedalTuning.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +19,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class PedalTuning;
+class Tenths;
+class Valign;
 
 extern const PackLayout kHarpPedalsLayout;
 
@@ -66,7 +67,7 @@ class HarpPedals final : public Packed<kHarpPedalsLayout>
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const PedalTuning> pedalTuning() const noexcept;
+    std::span<const PedalTuning> pedalTuning() const noexcept MX_LIFETIMEBOUND;
     void addPedalTuning(PedalTuning value);
     void setPedalTuning(OneOrMore<PedalTuning> value);
 };

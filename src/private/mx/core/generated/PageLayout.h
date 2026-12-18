@@ -5,8 +5,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Result.h"
-#include "mx/core/generated/PageLayoutGroup.h"
-#include "mx/core/generated/PageMargins.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class PageLayoutGroup;
+class PageMargins;
 
 extern const PackLayout kPageLayoutLayout;
 
@@ -40,7 +41,7 @@ class PageLayout final : public Packed<kPageLayoutLayout>
 
     OptRef<PageLayoutGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<PageLayoutGroup> value);
-    std::span<const PageMargins> pageMargins() const noexcept;
+    std::span<const PageMargins> pageMargins() const noexcept MX_LIFETIMEBOUND;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addPageMargins(PageMargins value);

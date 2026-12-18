@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -18,6 +17,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class YesNo;
 
 extern const PackLayout kSupportsLayout;
 
@@ -32,9 +33,9 @@ class Supports final : public Packed<kSupportsLayout>
   public:
     using Packed::Packed;
 
-    const YesNo &type() const noexcept;
+    const YesNo &type() const noexcept MX_LIFETIMEBOUND;
     void setType(YesNo value);
-    const NameToken &element() const noexcept;
+    const NameToken &element() const noexcept MX_LIFETIMEBOUND;
     void setElement(NameToken value);
     OptRef<NameToken> attribute() const noexcept MX_LIFETIMEBOUND;
     void setAttribute(std::optional<NameToken> value);

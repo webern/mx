@@ -7,11 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/MIDI128.h"
-#include "mx/core/generated/MIDI16.h"
-#include "mx/core/generated/MIDI16384.h"
-#include "mx/core/generated/Percent.h"
-#include "mx/core/generated/RotationDegrees.h"
 
 #include <optional>
 #include <span>
@@ -25,6 +20,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class MIDI128;
+class MIDI16;
+class MIDI16384;
+class Percent;
+class RotationDegrees;
+
 extern const PackLayout kMIDIInstrumentLayout;
 
 /// The midi-instrument type defines MIDI 1.0 instrument playback. The midi-instrument element can be
@@ -37,7 +38,7 @@ class MIDIInstrument final : public Packed<kMIDIInstrumentLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
     OptRef<MIDI16> midiChannel() const noexcept MX_LIFETIMEBOUND;
     void setMIDIChannel(std::optional<MIDI16> value);

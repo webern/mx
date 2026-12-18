@@ -6,15 +6,6 @@
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/NumberOfLines.h"
-#include "mx/core/generated/NumberOrNormal.h"
-#include "mx/core/generated/RotationDegrees.h"
-#include "mx/core/generated/TextDirection.h"
 
 #include <optional>
 #include <string>
@@ -25,6 +16,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class NumberOfLines;
+class NumberOrNormal;
+class RotationDegrees;
+class TextDirection;
 
 extern const PackLayout kTextElementDataLayout;
 

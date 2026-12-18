@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -15,6 +14,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class SmuflPictogramGlyphName;
 
 extern const PackLayout kTimpaniLayout;
 

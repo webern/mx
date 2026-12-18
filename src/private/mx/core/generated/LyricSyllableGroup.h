@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ElisionSyllabicGroup.h"
-#include "mx/core/generated/TextElementData.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class ElisionSyllabicGroup;
+class TextElementData;
+
 extern const PackLayout kLyricSyllableGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -31,7 +32,7 @@ class LyricSyllableGroup final : public Packed<kLyricSyllableGroupLayout>
 
     OptRef<ElisionSyllabicGroup> elisionSyllabicGroup() const noexcept MX_LIFETIMEBOUND;
     void setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value);
-    const TextElementData &text() const noexcept;
+    const TextElementData &text() const noexcept MX_LIFETIMEBOUND;
     void setText(TextElementData value);
 };
 

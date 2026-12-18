@@ -7,17 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/SmuflGlyphName.h"
-#include "mx/core/generated/StartStopSingle.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -28,6 +17,18 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class NumberLevel;
+class SmuflGlyphName;
+class StartStopSingle;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kOtherNotationLayout;
 
@@ -42,7 +43,7 @@ class OtherNotation final : public Packed<kOtherNotationLayout>
   public:
     using Packed::Packed;
 
-    const StartStopSingle &type() const noexcept;
+    const StartStopSingle &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStopSingle value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/NoteTypeValue.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Empty;
+class NoteTypeValue;
+
 extern const PackLayout kBeatUnitGroupLayout;
 
 /// The beat-unit group combines elements used repeatedly in the metronome element to specify a note
@@ -30,9 +31,9 @@ class BeatUnitGroup final : public Packed<kBeatUnitGroupLayout>
   public:
     using Packed::Packed;
 
-    const NoteTypeValue &beatUnit() const noexcept;
+    const NoteTypeValue &beatUnit() const noexcept MX_LIFETIMEBOUND;
     void setBeatUnit(NoteTypeValue value);
-    std::span<const Empty> beatUnitDot() const noexcept;
+    std::span<const Empty> beatUnitDot() const noexcept MX_LIFETIMEBOUND;
     void addBeatUnitDot(Empty value);
     void setBeatUnitDot(std::vector<Empty> value);
 };

@@ -4,19 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BendChoice.h"
-#include "mx/core/generated/BendShape.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/Percent.h"
-#include "mx/core/generated/PlacementText.h"
-#include "mx/core/generated/Semitones.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TrillBeats.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -29,6 +16,20 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class BendChoice;
+class BendShape;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class Percent;
+class PlacementText;
+class Semitones;
+class Tenths;
+class TrillBeats;
+class YesNo;
 
 extern const PackLayout kBendLayout;
 
@@ -72,7 +73,7 @@ class Bend final : public Packed<kBendLayout>
     void setFirstBeat(std::optional<Percent> value);
     OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
-    const Semitones &bendAlter() const noexcept;
+    const Semitones &bendAlter() const noexcept MX_LIFETIMEBOUND;
     void setBendAlter(Semitones value);
     OptRef<BendChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(std::optional<BendChoice> value);

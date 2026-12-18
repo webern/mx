@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/StartStopContinue.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +14,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class StartStopContinue;
+class Tenths;
 
 extern const PackLayout kExtendLayout;
 

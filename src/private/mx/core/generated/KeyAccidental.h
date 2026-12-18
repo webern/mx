@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AccidentalValue.h"
-#include "mx/core/generated/SmuflAccidentalGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AccidentalValue;
+class SmuflAccidentalGlyphName;
 
 extern const PackLayout kKeyAccidentalLayout;
 
@@ -29,7 +30,7 @@ class KeyAccidental final : public Packed<kKeyAccidentalLayout>
 
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
-    const AccidentalValue &value() const noexcept;
+    const AccidentalValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(AccidentalValue value);
 };
 

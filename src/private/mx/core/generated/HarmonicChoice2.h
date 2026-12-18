@@ -53,7 +53,7 @@ class HarmonicChoice2 final : public PackedChoice<kHarmonicChoice2Layout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asBasePitch() const noexcept
+    const Empty &asBasePitch() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -64,7 +64,7 @@ class HarmonicChoice2 final : public PackedChoice<kHarmonicChoice2Layout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asTouchingPitch() const noexcept
+    const Empty &asTouchingPitch() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(1);
     }
@@ -75,7 +75,7 @@ class HarmonicChoice2 final : public PackedChoice<kHarmonicChoice2Layout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSoundingPitch() const noexcept
+    const Empty &asSoundingPitch() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(2);
     }

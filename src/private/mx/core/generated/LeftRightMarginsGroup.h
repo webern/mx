@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Tenths;
+
 extern const PackLayout kLeftRightMarginsGroupLayout;
 
 /// The left-right-margins group specifies horizontal margins in tenths.
@@ -28,9 +29,9 @@ class LeftRightMarginsGroup final : public Packed<kLeftRightMarginsGroupLayout>
   public:
     using Packed::Packed;
 
-    const Tenths &leftMargin() const noexcept;
+    const Tenths &leftMargin() const noexcept MX_LIFETIMEBOUND;
     void setLeftMargin(Tenths value);
-    const Tenths &rightMargin() const noexcept;
+    const Tenths &rightMargin() const noexcept MX_LIFETIMEBOUND;
     void setRightMargin(Tenths value);
 };
 

@@ -55,7 +55,7 @@ class HarmonyChordGroupChoice final : public PackedChoice<kHarmonyChordGroupChoi
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Root &asRoot() const noexcept
+    const Root &asRoot() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Root>(0);
     }
@@ -66,7 +66,7 @@ class HarmonyChordGroupChoice final : public PackedChoice<kHarmonyChordGroupChoi
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Numeral &asNumeral() const noexcept
+    const Numeral &asNumeral() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Numeral>(1);
     }
@@ -77,7 +77,7 @@ class HarmonyChordGroupChoice final : public PackedChoice<kHarmonyChordGroupChoi
     }
 
     /// The default value of its type when the choice has another alternative.
-    const StyleText &asFunction() const noexcept
+    const StyleText &asFunction() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<StyleText>(2);
     }

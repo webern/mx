@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NoteTypeValue.h"
-#include "mx/core/generated/SymbolSize.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class NoteTypeValue;
+class SymbolSize;
 
 extern const PackLayout kNoteTypeLayout;
 
@@ -30,7 +31,7 @@ class NoteType final : public Packed<kNoteTypeLayout>
 
     OptRef<SymbolSize> size() const noexcept MX_LIFETIMEBOUND;
     void setSize(std::optional<SymbolSize> value);
-    const NoteTypeValue &value() const noexcept;
+    const NoteTypeValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(NoteTypeValue value);
 };
 

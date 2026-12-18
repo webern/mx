@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/GlyphType.h"
-#include "mx/core/generated/SmuflGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class GlyphType;
+class SmuflGlyphName;
 
 extern const PackLayout kGlyphLayout;
 
@@ -31,9 +32,9 @@ class Glyph final : public Packed<kGlyphLayout>
   public:
     using Packed::Packed;
 
-    const GlyphType &type() const noexcept;
+    const GlyphType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(GlyphType value);
-    const SmuflGlyphName &value() const noexcept;
+    const SmuflGlyphName &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(SmuflGlyphName value);
 };
 

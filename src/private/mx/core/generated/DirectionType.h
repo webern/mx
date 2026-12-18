@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/DirectionTypeChoice.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +18,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class DirectionTypeChoice;
 
 extern const PackLayout kDirectionTypeLayout;
 
@@ -34,7 +35,7 @@ class DirectionType final : public Packed<kDirectionTypeLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const DirectionTypeChoice &choice() const noexcept;
+    const DirectionTypeChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(DirectionTypeChoice value);
 };
 

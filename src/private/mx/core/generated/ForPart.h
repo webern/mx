@@ -6,9 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/PartClef.h"
-#include "mx/core/generated/PartTranspose.h"
-#include "mx/core/generated/StaffNumber.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +18,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class PartClef;
+class PartTranspose;
+class StaffNumber;
 
 extern const PackLayout kForPartLayout;
 
@@ -42,7 +43,7 @@ class ForPart final : public Packed<kForPartLayout>
     void setID(std::optional<Token> value);
     OptRef<PartClef> partClef() const noexcept MX_LIFETIMEBOUND;
     void setPartClef(std::optional<PartClef> value);
-    const PartTranspose &partTranspose() const noexcept;
+    const PartTranspose &partTranspose() const noexcept MX_LIFETIMEBOUND;
     void setPartTranspose(PartTranspose value);
 };
 

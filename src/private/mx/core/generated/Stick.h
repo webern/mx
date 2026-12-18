@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/StickMaterial.h"
-#include "mx/core/generated/StickType.h"
-#include "mx/core/generated/TipDirection.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class StickMaterial;
+class StickType;
+class TipDirection;
+class YesNo;
 
 extern const PackLayout kStickLayout;
 
@@ -39,9 +40,9 @@ class Stick final : public Packed<kStickLayout>
     void setParentheses(std::optional<YesNo> value);
     OptRef<YesNo> dashedCircle() const noexcept MX_LIFETIMEBOUND;
     void setDashedCircle(std::optional<YesNo> value);
-    const StickType &stickType() const noexcept;
+    const StickType &stickType() const noexcept MX_LIFETIMEBOUND;
     void setStickType(StickType value);
-    const StickMaterial &stickMaterial() const noexcept;
+    const StickMaterial &stickMaterial() const noexcept MX_LIFETIMEBOUND;
     void setStickMaterial(StickMaterial value);
 };
 

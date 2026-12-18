@@ -6,14 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/LineShape.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/ShowTuplet.h"
-#include "mx/core/generated/StartStop.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TupletPortion.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -26,6 +18,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class LineShape;
+class NumberLevel;
+class ShowTuplet;
+class StartStop;
+class Tenths;
+class TupletPortion;
+class YesNo;
 
 extern const PackLayout kTupletLayout;
 
@@ -49,7 +50,7 @@ class Tuplet final : public Packed<kTupletLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

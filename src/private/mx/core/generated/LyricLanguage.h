@@ -31,7 +31,7 @@ class LyricLanguage final : public Packed<kLyricLanguageLayout>
     void setNumber(std::optional<NameToken> value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<CompactString> value);
-    const Language &xmlLang() const noexcept;
+    const Language &xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(Language value);
 };
 

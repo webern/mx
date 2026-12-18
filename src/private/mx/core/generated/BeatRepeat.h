@@ -5,10 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/SlashGroup.h"
-#include "mx/core/generated/StartStop.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +17,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class PositiveInteger;
+class SlashGroup;
+class StartStop;
+class YesNo;
 
 extern const PackLayout kBeatRepeatLayout;
 
@@ -40,7 +41,7 @@ class BeatRepeat final : public Packed<kBeatRepeatLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
     void setSlashes(std::optional<PositiveInteger> value);

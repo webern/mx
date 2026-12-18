@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/GraceCueNoteGroup.h"
-#include "mx/core/generated/GraceNormalNoteGroup.h"
 
 #include <span>
 #include <string_view>
@@ -19,6 +17,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+class GraceNormalNoteGroup;
+class GraceNormalNoteGroupView;
+class GraceCueNoteGroup;
+class GraceCueNoteGroupView;
 class GraceNoteChoiceView;
 
 extern const PackLayout kGraceNoteChoiceLayout;

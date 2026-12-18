@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/MIDIDevice.h"
-#include "mx/core/generated/MIDIInstrument.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class MIDIDevice;
+class MIDIInstrument;
 
 extern const PackLayout kScorePartMIDIGroupLayout;
 

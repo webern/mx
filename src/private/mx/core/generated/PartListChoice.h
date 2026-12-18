@@ -52,7 +52,7 @@ class PartListChoice final : public PackedChoice<kPartListChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const PartGroup &asPartGroup() const noexcept
+    const PartGroup &asPartGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<PartGroup>(0);
     }
@@ -63,7 +63,7 @@ class PartListChoice final : public PackedChoice<kPartListChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const ScorePart &asScorePart() const noexcept
+    const ScorePart &asScorePart() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<ScorePart>(1);
     }

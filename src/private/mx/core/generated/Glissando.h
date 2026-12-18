@@ -7,15 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LineType.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/StartStop.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -27,6 +18,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LineType;
+class NumberLevel;
+class StartStop;
+class Tenths;
+
 extern const PackLayout kGlissandoLayout;
 
 /// Glissando and slide types both indicate rapidly moving from one pitch to the other so that
@@ -37,7 +38,7 @@ class Glissando final : public Packed<kGlissandoLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

@@ -5,7 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SlashGroupGroup.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class SlashGroupGroup;
 
 extern const PackLayout kSlashGroupLayout;
 
@@ -34,7 +35,7 @@ class SlashGroup final : public Packed<kSlashGroupLayout>
 
     OptRef<SlashGroupGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<SlashGroupGroup> value);
-    std::span<const CompactString> exceptVoice() const noexcept;
+    std::span<const CompactString> exceptVoice() const noexcept MX_LIFETIMEBOUND;
     void addExceptVoice(CompactString value);
     void setExceptVoice(std::vector<CompactString> value);
 };

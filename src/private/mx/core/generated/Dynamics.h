@@ -6,18 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/DynamicsChoice.h"
-#include "mx/core/generated/EnclosureShape.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/NumberOfLines.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <span>
@@ -30,6 +18,19 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class DynamicsChoice;
+class EnclosureShape;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class NumberOfLines;
+class Tenths;
+class Valign;
 
 extern const PackLayout kDynamicsLayout;
 
@@ -86,7 +87,7 @@ class Dynamics final : public Packed<kDynamicsLayout>
     void setEnclosure(std::optional<EnclosureShape> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const DynamicsChoice> choice() const noexcept;
+    std::span<const DynamicsChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(DynamicsChoice value);
     void setChoice(std::vector<DynamicsChoice> value);
 };

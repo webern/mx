@@ -79,7 +79,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Glass &asGlass() const noexcept
+    const Glass &asGlass() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Glass>(0);
     }
@@ -90,7 +90,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Metal &asMetal() const noexcept
+    const Metal &asMetal() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Metal>(1);
     }
@@ -101,7 +101,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Wood &asWood() const noexcept
+    const Wood &asWood() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Wood>(2);
     }
@@ -112,7 +112,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Pitched &asPitched() const noexcept
+    const Pitched &asPitched() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Pitched>(3);
     }
@@ -123,7 +123,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Membrane &asMembrane() const noexcept
+    const Membrane &asMembrane() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Membrane>(4);
     }
@@ -134,7 +134,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Effect &asEffect() const noexcept
+    const Effect &asEffect() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Effect>(5);
     }
@@ -145,7 +145,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Timpani &asTimpani() const noexcept
+    const Timpani &asTimpani() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Timpani>(6);
     }
@@ -156,7 +156,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Beater &asBeater() const noexcept
+    const Beater &asBeater() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Beater>(7);
     }
@@ -167,7 +167,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Stick &asStick() const noexcept
+    const Stick &asStick() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Stick>(8);
     }
@@ -178,7 +178,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const StickLocation &asStickLocation() const noexcept
+    const StickLocation &asStickLocation() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<StickLocation>(9);
     }
@@ -189,7 +189,7 @@ class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherText &asOtherPercussion() const noexcept
+    const OtherText &asOtherPercussion() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherText>(10);
     }

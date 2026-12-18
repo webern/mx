@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BarStyle.h"
-#include "mx/core/generated/Color.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class BarStyle;
+class Color;
+
 extern const PackLayout kBarStyleColorLayout;
 
 /// The bar-style-color type contains barline style and color information.
@@ -27,7 +28,7 @@ class BarStyleColor final : public Packed<kBarStyleColorLayout>
 
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const BarStyle &value() const noexcept;
+    const BarStyle &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(BarStyle value);
 };
 

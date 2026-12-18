@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/DisplayStepOctaveGroup.h"
 
 #include <optional>
 #include <span>
@@ -17,6 +16,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class DisplayStepOctaveGroup;
 
 extern const PackLayout kUnpitchedLayout;
 

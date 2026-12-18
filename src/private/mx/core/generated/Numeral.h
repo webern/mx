@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/HarmonyAlter.h"
-#include "mx/core/generated/NumeralKey.h"
-#include "mx/core/generated/NumeralRoot.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class HarmonyAlter;
+class NumeralKey;
+class NumeralRoot;
+
 extern const PackLayout kNumeralLayout;
 
 /// The numeral type represents the Roman numeral or Nashville number part of a harmony. It requires
@@ -31,7 +32,7 @@ class Numeral final : public Packed<kNumeralLayout>
   public:
     using Packed::Packed;
 
-    const NumeralRoot &numeralRoot() const noexcept;
+    const NumeralRoot &numeralRoot() const noexcept MX_LIFETIMEBOUND;
     void setNumeralRoot(NumeralRoot value);
     OptRef<HarmonyAlter> numeralAlter() const noexcept MX_LIFETIMEBOUND;
     void setNumeralAlter(std::optional<HarmonyAlter> value);

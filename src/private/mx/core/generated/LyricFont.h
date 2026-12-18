@@ -7,10 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
 
 #include <optional>
 #include <string>
@@ -21,6 +17,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
 
 extern const PackLayout kLyricFontLayout;
 

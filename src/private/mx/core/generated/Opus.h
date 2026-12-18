@@ -5,9 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ActuateType.h"
-#include "mx/core/generated/ShowType.h"
-#include "mx/core/generated/TypeType.h"
 
 #include <optional>
 #include <string>
@@ -18,6 +15,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class ActuateType;
+class ShowType;
+class TypeType;
 
 extern const PackLayout kOpusLayout;
 

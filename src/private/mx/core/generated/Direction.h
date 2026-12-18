@@ -8,15 +8,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/DirectionType.h"
-#include "mx/core/generated/EditorialVoiceDirectionGroup.h"
-#include "mx/core/generated/Listening.h"
-#include "mx/core/generated/Offset.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/Sound.h"
-#include "mx/core/generated/SystemRelation.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -29,6 +20,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class DirectionType;
+class EditorialVoiceDirectionGroup;
+class Listening;
+class Offset;
+class PositiveInteger;
+class Sound;
+class SystemRelation;
+class YesNo;
 
 extern const PackLayout kDirectionLayout;
 
@@ -55,12 +56,12 @@ class Direction final : public Packed<kDirectionLayout>
     void setSystem(std::optional<SystemRelation> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const DirectionType> directionType() const noexcept;
+    std::span<const DirectionType> directionType() const noexcept MX_LIFETIMEBOUND;
     void addDirectionType(DirectionType value);
     void setDirectionType(OneOrMore<DirectionType> value);
     OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
-    const EditorialVoiceDirectionGroup &editorialVoiceDirection() const noexcept;
+    const EditorialVoiceDirectionGroup &editorialVoiceDirection() const noexcept MX_LIFETIMEBOUND;
     void setEditorialVoiceDirection(EditorialVoiceDirectionGroup value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);

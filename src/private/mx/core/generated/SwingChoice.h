@@ -52,7 +52,7 @@ class SwingChoice final : public PackedChoice<kSwingChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asStraight() const noexcept
+    const Empty &asStraight() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -63,7 +63,7 @@ class SwingChoice final : public PackedChoice<kSwingChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const SwingChoiceGroup &asGroup() const noexcept
+    const SwingChoiceGroup &asGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<SwingChoiceGroup>(1);
     }

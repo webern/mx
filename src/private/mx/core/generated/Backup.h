@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/PositiveDivisions.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EditorialGroup;
+class PositiveDivisions;
 
 extern const PackLayout kBackupLayout;
 
@@ -33,9 +34,9 @@ class Backup final : public Packed<kBackupLayout>
   public:
     using Packed::Packed;
 
-    const PositiveDivisions &duration() const noexcept;
+    const PositiveDivisions &duration() const noexcept MX_LIFETIMEBOUND;
     void setDuration(PositiveDivisions value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
 };
 

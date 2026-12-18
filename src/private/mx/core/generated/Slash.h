@@ -5,9 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SlashGroup.h"
-#include "mx/core/generated/StartStop.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class SlashGroup;
+class StartStop;
+class YesNo;
 
 extern const PackLayout kSlashLayout;
 
@@ -35,7 +36,7 @@ class Slash final : public Packed<kSlashLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<YesNo> useDots() const noexcept MX_LIFETIMEBOUND;
     void setUseDots(std::optional<YesNo> value);

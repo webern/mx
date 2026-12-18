@@ -4,16 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/SmuflGlyphName.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TremoloMarks.h"
-#include "mx/core/generated/TremoloType.h"
 
 #include <optional>
 #include <string>
@@ -24,6 +14,17 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class SmuflGlyphName;
+class Tenths;
+class TremoloMarks;
+class TremoloType;
 
 extern const PackLayout kTremoloLayout;
 
@@ -69,7 +70,7 @@ class Tremolo final : public Packed<kTremoloLayout>
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const TremoloMarks &value() const noexcept;
+    const TremoloMarks &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(TremoloMarks value);
 };
 

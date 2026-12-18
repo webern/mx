@@ -8,10 +8,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/MeasureText.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TimewisePart.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -24,6 +20,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class MeasureText;
+class Tenths;
+class TimewisePart;
+class YesNo;
 
 extern const PackLayout kTimewiseMeasureLayout;
 
@@ -47,7 +48,7 @@ class TimewiseMeasure final : public Packed<kTimewiseMeasureLayout>
     void setWidth(std::optional<Tenths> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const TimewisePart> part() const noexcept;
+    std::span<const TimewisePart> part() const noexcept MX_LIFETIMEBOUND;
     void addPart(TimewisePart value);
     void setPart(OneOrMore<TimewisePart> value);
 };

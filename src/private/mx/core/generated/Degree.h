@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/DegreeAlter.h"
-#include "mx/core/generated/DegreeType.h"
-#include "mx/core/generated/DegreeValue.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class DegreeAlter;
+class DegreeType;
+class DegreeValue;
+class YesNo;
 
 extern const PackLayout kDegreeLayout;
 
@@ -38,11 +39,11 @@ class Degree final : public Packed<kDegreeLayout>
 
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    const DegreeValue &degreeValue() const noexcept;
+    const DegreeValue &degreeValue() const noexcept MX_LIFETIMEBOUND;
     void setDegreeValue(DegreeValue value);
-    const DegreeAlter &degreeAlter() const noexcept;
+    const DegreeAlter &degreeAlter() const noexcept MX_LIFETIMEBOUND;
     void setDegreeAlter(DegreeAlter value);
-    const DegreeType &degreeType() const noexcept;
+    const DegreeType &degreeType() const noexcept MX_LIFETIMEBOUND;
     void setDegreeType(DegreeType value);
 };
 

@@ -55,7 +55,7 @@ class ListenChoice final : public PackedChoice<kListenChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Assess &asAssess() const noexcept
+    const Assess &asAssess() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Assess>(0);
     }
@@ -66,7 +66,7 @@ class ListenChoice final : public PackedChoice<kListenChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Wait &asWait() const noexcept
+    const Wait &asWait() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Wait>(1);
     }
@@ -77,7 +77,7 @@ class ListenChoice final : public PackedChoice<kListenChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherListening &asOtherListen() const noexcept
+    const OtherListening &asOtherListen() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherListening>(2);
     }

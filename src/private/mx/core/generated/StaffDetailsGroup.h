@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/LineDetail.h"
-#include "mx/core/generated/NonNegativeInteger.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class LineDetail;
+class NonNegativeInteger;
+
 extern const PackLayout kStaffDetailsGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +30,9 @@ class StaffDetailsGroup final : public Packed<kStaffDetailsGroupLayout>
   public:
     using Packed::Packed;
 
-    const NonNegativeInteger &staffLines() const noexcept;
+    const NonNegativeInteger &staffLines() const noexcept MX_LIFETIMEBOUND;
     void setStaffLines(NonNegativeInteger value);
-    std::span<const LineDetail> lineDetail() const noexcept;
+    std::span<const LineDetail> lineDetail() const noexcept MX_LIFETIMEBOUND;
     void addLineDetail(LineDetail value);
     void setLineDetail(std::vector<LineDetail> value);
 };

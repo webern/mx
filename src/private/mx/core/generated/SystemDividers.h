@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EmptyPrintObjectStyleAlign.h"
 
 #include <optional>
 #include <span>
@@ -17,6 +16,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EmptyPrintObjectStyleAlign;
 
 extern const PackLayout kSystemDividersLayout;
 
@@ -34,9 +35,9 @@ class SystemDividers final : public Packed<kSystemDividersLayout>
   public:
     using Packed::Packed;
 
-    const EmptyPrintObjectStyleAlign &leftDivider() const noexcept;
+    const EmptyPrintObjectStyleAlign &leftDivider() const noexcept MX_LIFETIMEBOUND;
     void setLeftDivider(EmptyPrintObjectStyleAlign value);
-    const EmptyPrintObjectStyleAlign &rightDivider() const noexcept;
+    const EmptyPrintObjectStyleAlign &rightDivider() const noexcept MX_LIFETIMEBOUND;
     void setRightDivider(EmptyPrintObjectStyleAlign value);
 };
 

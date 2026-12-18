@@ -52,7 +52,7 @@ class NameDisplayChoice final : public PackedChoice<kNameDisplayChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FormattedText &asDisplayText() const noexcept
+    const FormattedText &asDisplayText() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FormattedText>(0);
     }
@@ -63,7 +63,7 @@ class NameDisplayChoice final : public PackedChoice<kNameDisplayChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const AccidentalText &asAccidentalText() const noexcept
+    const AccidentalText &asAccidentalText() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<AccidentalText>(1);
     }

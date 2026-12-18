@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Pitch.h"
-#include "mx/core/generated/Rest.h"
-#include "mx/core/generated/Unpitched.h"
 
 #include <span>
 #include <string_view>
@@ -20,6 +17,10 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+class Pitch;
+class Rest;
+class Unpitched;
 class FullNoteGroupChoiceView;
 
 extern const PackLayout kFullNoteGroupChoiceLayout;
@@ -66,17 +67,17 @@ class FullNoteGroupChoice final : public Packed<kFullNoteGroupChoiceLayout>
     bool isPitch() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Pitch &asPitch() const noexcept;
+    const Pitch &asPitch() const noexcept MX_LIFETIMEBOUND;
 
     bool isUnpitched() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Unpitched &asUnpitched() const noexcept;
+    const Unpitched &asUnpitched() const noexcept MX_LIFETIMEBOUND;
 
     bool isRest() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Rest &asRest() const noexcept;
+    const Rest &asRest() const noexcept MX_LIFETIMEBOUND;
 };
 
 /// Reads the members of FullNoteGroupChoice in the block of the element that holds

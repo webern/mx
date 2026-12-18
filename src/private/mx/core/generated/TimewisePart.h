@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/MusicDataChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class MusicDataChoice;
+
 extern const PackLayout kTimewisePartLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -29,9 +30,9 @@ class TimewisePart final : public Packed<kTimewisePartLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
-    std::span<const MusicDataChoice> musicData() const noexcept;
+    std::span<const MusicDataChoice> musicData() const noexcept MX_LIFETIMEBOUND;
     void addMusicData(MusicDataChoice value);
     void setMusicData(std::vector<MusicDataChoice> value);
 };

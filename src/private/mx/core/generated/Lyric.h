@@ -7,15 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/LyricChoice.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TimeOnly.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +19,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class AboveBelow;
+class Color;
+class EditorialGroup;
+class Empty;
+class LeftCenterRight;
+class LyricChoice;
+class Tenths;
+class TimeOnly;
+class YesNo;
 
 extern const PackLayout kLyricLayout;
 
@@ -72,13 +73,13 @@ class Lyric final : public Packed<kLyricLayout>
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const LyricChoice &choice() const noexcept;
+    const LyricChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(LyricChoice value);
     bool endLine() const noexcept;
     void setEndLine(bool value);
     bool endParagraph() const noexcept;
     void setEndParagraph(bool value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
 };
 

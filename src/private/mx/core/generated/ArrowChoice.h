@@ -52,7 +52,7 @@ class ArrowChoice final : public PackedChoice<kArrowChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const ArrowChoiceGroup &asGroup() const noexcept
+    const ArrowChoiceGroup &asGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<ArrowChoiceGroup>(0);
     }
@@ -63,7 +63,7 @@ class ArrowChoice final : public PackedChoice<kArrowChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const CircularArrow &asCircularArrow() const noexcept
+    const CircularArrow &asCircularArrow() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<CircularArrow>(1);
     }

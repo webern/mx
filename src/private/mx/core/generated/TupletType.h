@@ -4,12 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/NoteTypeValue.h"
 
 #include <optional>
 #include <string>
@@ -20,6 +14,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class NoteTypeValue;
 
 extern const PackLayout kTupletTypeLayout;
 
@@ -40,7 +41,7 @@ class TupletType final : public Packed<kTupletTypeLayout>
     void setFontWeight(std::optional<FontWeight> value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const NoteTypeValue &value() const noexcept;
+    const NoteTypeValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(NoteTypeValue value);
 };
 

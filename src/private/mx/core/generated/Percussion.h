@@ -6,16 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EnclosureShape.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/PercussionChoice.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +18,17 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class EnclosureShape;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class PercussionChoice;
+class Tenths;
+class Valign;
 
 extern const PackLayout kPercussionLayout;
 
@@ -68,7 +69,7 @@ class Percussion final : public Packed<kPercussionLayout>
     void setEnclosure(std::optional<EnclosureShape> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const PercussionChoice &choice() const noexcept;
+    const PercussionChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(PercussionChoice value);
 };
 

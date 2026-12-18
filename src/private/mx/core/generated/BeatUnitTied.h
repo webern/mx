@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BeatUnitGroup.h"
 
 #include <optional>
 #include <span>
@@ -17,6 +16,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class BeatUnitGroup;
 
 extern const PackLayout kBeatUnitTiedLayout;
 
@@ -31,7 +32,7 @@ class BeatUnitTied final : public Packed<kBeatUnitTiedLayout>
   public:
     using Packed::Packed;
 
-    const BeatUnitGroup &beatUnit() const noexcept;
+    const BeatUnitGroup &beatUnit() const noexcept MX_LIFETIMEBOUND;
     void setBeatUnit(BeatUnitGroup value);
 };
 

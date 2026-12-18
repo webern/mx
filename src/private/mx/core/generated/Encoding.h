@@ -5,7 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EncodingChoice.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EncodingChoice;
 
 extern const PackLayout kEncodingLayout;
 
@@ -32,7 +33,7 @@ class Encoding final : public Packed<kEncodingLayout>
   public:
     using Packed::Packed;
 
-    std::span<const EncodingChoice> choice() const noexcept;
+    std::span<const EncodingChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(EncodingChoice value);
     void setChoice(std::vector<EncodingChoice> value);
 };

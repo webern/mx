@@ -4,11 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/LineType.h"
-#include "mx/core/generated/StaffLine.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -19,6 +14,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Color;
+class LineType;
+class StaffLine;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kLineDetailLayout;
 
@@ -34,7 +35,7 @@ class LineDetail final : public Packed<kLineDetailLayout>
   public:
     using Packed::Packed;
 
-    const StaffLine &line() const noexcept;
+    const StaffLine &line() const noexcept MX_LIFETIMEBOUND;
     void setLine(StaffLine value);
     OptRef<Tenths> width() const noexcept MX_LIFETIMEBOUND;
     void setWidth(std::optional<Tenths> value);

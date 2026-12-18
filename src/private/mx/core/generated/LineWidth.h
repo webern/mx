@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/LineWidthType.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class LineWidthType;
+class Tenths;
 
 extern const PackLayout kLineWidthLayout;
 
@@ -28,9 +29,9 @@ class LineWidth final : public Packed<kLineWidthLayout>
   public:
     using Packed::Packed;
 
-    const LineWidthType &type() const noexcept;
+    const LineWidthType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(LineWidthType value);
-    const Tenths &value() const noexcept;
+    const Tenths &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(Tenths value);
 };
 

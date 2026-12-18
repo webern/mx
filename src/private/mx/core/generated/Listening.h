@@ -5,8 +5,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ListeningChoice.h"
-#include "mx/core/generated/Offset.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class ListeningChoice;
+class Offset;
 
 extern const PackLayout kListeningLayout;
 
@@ -39,7 +40,7 @@ class Listening final : public Packed<kListeningLayout>
   public:
     using Packed::Packed;
 
-    std::span<const ListeningChoice> choice() const noexcept;
+    std::span<const ListeningChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(ListeningChoice value);
     void setChoice(OneOrMore<ListeningChoice> value);
     OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;

@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Empty.h"
 
 #include <optional>
@@ -16,6 +15,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class Divisions;
+class Empty;
 
 /// The layout of the attributes that Release adds to its base class.
 extern const PackLayout kReleaseLayout;

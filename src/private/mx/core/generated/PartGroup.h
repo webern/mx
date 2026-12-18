@@ -5,13 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/GroupBarline.h"
-#include "mx/core/generated/GroupName.h"
-#include "mx/core/generated/GroupSymbol.h"
-#include "mx/core/generated/NameDisplay.h"
-#include "mx/core/generated/StartStop.h"
 
 #include <optional>
 #include <span>
@@ -24,6 +17,14 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class EditorialGroup;
+class Empty;
+class GroupBarline;
+class GroupName;
+class GroupSymbol;
+class NameDisplay;
+class StartStop;
 
 extern const PackLayout kPartGroupLayout;
 
@@ -44,7 +45,7 @@ class PartGroup final : public Packed<kPartGroupLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<CompactString> value);
@@ -62,7 +63,7 @@ class PartGroup final : public Packed<kPartGroupLayout>
     void setGroupBarline(std::optional<GroupBarline> value);
     bool groupTime() const noexcept;
     void setGroupTime(bool value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
 };
 

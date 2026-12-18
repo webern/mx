@@ -5,8 +5,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Interchangeable.h"
-#include "mx/core/generated/TimeSignatureGroup.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +18,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class Interchangeable;
+class TimeSignatureGroup;
+
 extern const PackLayout kTimeChoiceGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -30,7 +31,7 @@ class TimeChoiceGroup final : public Packed<kTimeChoiceGroupLayout>
   public:
     using Packed::Packed;
 
-    std::span<const TimeSignatureGroup> timeSignature() const noexcept;
+    std::span<const TimeSignatureGroup> timeSignature() const noexcept MX_LIFETIMEBOUND;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
     OptRef<Interchangeable> interchangeable() const noexcept MX_LIFETIMEBOUND;

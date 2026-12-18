@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/StartStop.h"
-#include "mx/core/generated/TimeOnly.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+class StartStop;
+class TimeOnly;
+
 extern const PackLayout kTieLayout;
 
 /// The tie element indicates that a tie begins or ends with this note. If the tie element applies
@@ -27,7 +28,7 @@ class Tie final : public Packed<kTieLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<TimeOnly> timeOnly() const noexcept MX_LIFETIMEBOUND;
     void setTimeOnly(std::optional<TimeOnly> value);

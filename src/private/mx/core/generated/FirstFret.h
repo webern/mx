@@ -5,8 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/LeftRight.h"
-#include "mx/core/generated/PositiveInteger.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class LeftRight;
+class PositiveInteger;
 
 extern const PackLayout kFirstFretLayout;
 
@@ -33,7 +34,7 @@ class FirstFret final : public Packed<kFirstFretLayout>
     void setText(std::optional<CompactString> value);
     OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<LeftRight> value);
-    const PositiveInteger &value() const noexcept;
+    const PositiveInteger &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(PositiveInteger value);
 };
 

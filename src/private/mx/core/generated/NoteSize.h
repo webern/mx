@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NonNegativeDecimal.h"
-#include "mx/core/generated/NoteSizeType.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class NonNegativeDecimal;
+class NoteSizeType;
 
 extern const PackLayout kNoteSizeLayout;
 
@@ -30,9 +31,9 @@ class NoteSize final : public Packed<kNoteSizeLayout>
   public:
     using Packed::Packed;
 
-    const NoteSizeType &type() const noexcept;
+    const NoteSizeType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(NoteSizeType value);
-    const NonNegativeDecimal &value() const noexcept;
+    const NonNegativeDecimal &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(NonNegativeDecimal value);
 };
 

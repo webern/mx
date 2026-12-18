@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SystemDividers.h"
-#include "mx/core/generated/SystemMargins.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+class SystemDividers;
+class SystemMargins;
+class Tenths;
 
 extern const PackLayout kSystemLayoutLayout;
 
