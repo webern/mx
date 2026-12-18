@@ -19,12 +19,12 @@ namespace {{vars.namespace}}
 {{>places}}
 {{ident}}::{{ident}}({{ident}}View view)
 {
-    packCopyOut(handle(), k{{ident}}Layout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), k{{ident}}Layout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 {{ident}}::operator {{ident}}View() const noexcept
 {
-    return {{ident}}View{handle(), k{{ident}}Place};
+    return PackFlattening::view<{{ident}}View>(handle(), k{{ident}}Place);
 }
 
 {{#alternatives}}
@@ -32,17 +32,17 @@ namespace {{vars.namespace}}
 {
     {{type.ident}} out;
 {{#type_ref.is_flattened}}
-    packMoveInto(out.handle(), k{{type.ident}}Place{{name.pascal}}, value.packHandle(), k{{type_ref.ident}}Layout);
+    packMoveInto(out.handle(), k{{type.ident}}Place{{name.pascal}}, PackFlattening::handle(value), k{{type_ref.ident}}Layout);
 {{/type_ref.is_flattened}}
 {{^type_ref.is_flattened}}
 {{#is_required}}
 {{#type_ref.is_complex}}
 {{^presence}}
-    packOpenLike(out.handle(), k{{type.ident}}Layout, value.packHandle());
+    packOpenLike(out.handle(), k{{type.ident}}Layout, PackFlattening::handle(value));
 {{/presence}}
 {{/type_ref.is_complex}}
 {{#type_ref.is_group}}
-    packOpenLike(out.handle(), k{{type.ident}}Layout, value.packHandle());
+    packOpenLike(out.handle(), k{{type.ident}}Layout, PackFlattening::handle(value));
 {{/type_ref.is_group}}
     packSetRequired<{{type_ref.ident}}>(out.handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 {{/is_required}}
@@ -74,7 +74,8 @@ bool {{type.ident}}::is{{name.pascal}}() const noexcept
 {{#type_ref.is_flattened}}
 {{type_ref.ident}}View {{type.ident}}::as{{name.pascal}}() const noexcept
 {
-    return {{type_ref.ident}}View{kind() == Kind::{{ident}} ? handle() : packEmptyHandle(), k{{type.ident}}Place{{name.pascal}}};
+    return PackFlattening::view<{{type_ref.ident}}View>(kind() == Kind::{{ident}} ? handle() : kPackEmptyHandle,
+                                                    k{{type.ident}}Place{{name.pascal}});
 }
 
 {{/type_ref.is_flattened}}
@@ -114,7 +115,8 @@ bool {{type.ident}}View::is{{name.pascal}}() const noexcept
 {{#type_ref.is_flattened}}
 {{type_ref.ident}}View {{type.ident}}View::as{{name.pascal}}() const noexcept
 {
-    return {{type_ref.ident}}View{kind() == Kind::{{ident}} ? packHandle() : packEmptyHandle(), inner({{type.ident}}Inner::{{ident}})};
+    return PackFlattening::view<{{type_ref.ident}}View>(kind() == Kind::{{ident}} ? packHandle() : kPackEmptyHandle,
+                                                    inner({{type.ident}}Inner::{{ident}}));
 }
 
 {{/type_ref.is_flattened}}

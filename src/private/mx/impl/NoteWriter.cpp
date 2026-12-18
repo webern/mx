@@ -114,7 +114,8 @@ NoteWriter::NoteWriter(const api::NoteData &inNoteData, const MeasureCursor &inC
     : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter},
       myPackContext{inScoreWriter.getPackContext()}, myConverter{},
       myIsPreviousNoteAChordMember{isPreviousNoteAChordMember}, mySiblingNotes{inSiblingNotes},
-      myNumVoices{inNumVoices}, myVoiceLabel{inVoiceLabel}, myOutNote{}, myOutFullNoteGroup{}, myOutTies{}
+      myNumVoices{inNumVoices}, myVoiceLabel{inVoiceLabel}, myOutNote{}, myOutFullNoteGroup{}, myOutEditorialVoice{},
+      myOutTies{}
 {
 }
 
@@ -122,6 +123,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
 {
     myOutNote = core::Note{myPackContext};
     myOutFullNoteGroup = core::FullNoteGroup{myPackContext};
+    myOutEditorialVoice = core::EditorialVoiceGroup{myPackContext};
     myOutTies.clear();
 
     setNoteChoiceAndFullNoteGroup(isStartOfChord);
@@ -509,9 +511,7 @@ void NoteWriter::setStaffAndVoice() const
 
     if (myCursor.voiceIndex >= 0 && (sourceHadVoice || isNonDefaultVoice || isMultiVoiceStaff || labelAsksForVoice))
     {
-        auto editorialVoice = core::EditorialVoiceGroup{myOutNote.editorialVoice()};
-        editorialVoice.setVoice(hasVoiceLabel ? myVoiceLabel : std::to_string(myCursor.voiceIndex + 1));
-        myOutNote.setEditorialVoice(std::move(editorialVoice));
+        myOutEditorialVoice.setVoice(hasVoiceLabel ? myVoiceLabel : std::to_string(myCursor.voiceIndex + 1));
     }
 }
 
@@ -744,9 +744,8 @@ void NoteWriter::setInstruments() const
 
 void NoteWriter::setEditorial() const
 {
-    auto editorialVoice = core::EditorialVoiceGroup{myOutNote.editorialVoice()};
-    impl::setEditorial(myNoteData.level, myNoteData.footnote, editorialVoice);
-    myOutNote.setEditorialVoice(std::move(editorialVoice));
+    impl::setEditorial(myNoteData.level, myNoteData.footnote, myOutEditorialVoice);
+    myOutNote.setEditorialVoice(std::move(myOutEditorialVoice));
 }
 } // namespace impl
 } // namespace mx

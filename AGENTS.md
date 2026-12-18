@@ -144,6 +144,10 @@ change a writer:
 - A setter on a packed element opens it, which moves all of its members. A reference, an `OptRef`
   or a span taken from it before the setter is not valid after it. A new element and a copy are not
   packed, so this only happens to an element that was moved out of another one and then changed.
+- `Note::choice()` and `Note::editorialVoice()` return read-only views of groups that the note
+  keeps in its own block (`flatten-types` in `gen/cpp/config.toml`). Build such a group with the
+  context and set it once. To change one that is set, copy it out with
+  `core::EditorialVoiceGroup{note.editorialVoice()}`, change the copy and set it back.
 
 ## mx::api conventions (presence/absence)
 

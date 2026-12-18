@@ -729,19 +729,21 @@ void packMoveInto(PackHandle &to, const PackPlace &place, PackHandle &from, cons
 {
     const PackLayout &layout = *place.layout;
     const PackMask moved = packMask(from, own);
-    if (moved == 0)
+
+    // The members that `to` has at the place, as bits of `own`.
+    const PackMask before = packMask(to, layout);
+    PackMask held = 0;
+    for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
     {
-        // `to` only has to lose what it has at the place. If that is nothing it
-        // is left as it is, and an empty element stays empty.
-        PackMask held = 0;
-        for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
+        if ((before & packBit(place.bits[bit])) != 0)
         {
-            held |= packBit(place.bits[bit]);
+            held |= packBit(bit);
         }
-        if ((packMask(to, layout) & held) == 0)
-        {
-            return;
-        }
+    }
+    if ((moved | held) == 0)
+    {
+        // An empty element stays empty.
+        return;
     }
 
     // What can throw comes first: opening the two, and taking the members that
@@ -780,9 +782,11 @@ void packMoveInto(PackHandle &to, const PackPlace &place, PackHandle &from, cons
         }
     }
 
-    // Nothing throws from here on.
-    for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
+    // Nothing throws from here on. A member that neither has is left alone: its
+    // bit is clear, and a list without the bit has no items.
+    for (PackMask rest = moved | held; rest != 0;)
     {
+        const unsigned bit = packTakeLowest(rest);
         const unsigned at = place.bits[bit];
         const PackField &field = layout.field(at);
         assert(packIsSameMember(field, own.field(bit)));
@@ -823,12 +827,11 @@ void packMoveInto(PackHandle &to, const PackPlace &place, PackHandle &from, cons
 void packCopyOut(PackHandle &to, const PackLayout &own, const PackHandle &from, const PackPlace &place)
 {
     assert(to.isEmpty());
-    const PackLayout &layout = *place.layout;
-    const PackBlock source = packBlock(from, layout);
+    const PackMask mask = packMask(from, *place.layout);
     PackMask copied = 0;
     for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
     {
-        if ((source.mask & packBit(place.bits[bit])) != 0)
+        if ((mask & packBit(place.bits[bit])) != 0)
         {
             copied |= packBit(bit);
         }
@@ -837,8 +840,6 @@ void packCopyOut(PackHandle &to, const PackLayout &own, const PackHandle &from, 
     {
         return;
     }
-    PackPlaces places;
-    packLocate(source, layout, places);
 
     PackOpenHeader *const open = packNewOpen(own, nullptr);
     try
@@ -846,19 +847,19 @@ void packCopyOut(PackHandle &to, const PackLayout &own, const PackHandle &from, 
         for (PackMask rest = copied; rest != 0;)
         {
             const unsigned bit = packTakeLowest(rest);
-            const unsigned at = place.bits[bit];
             const PackField &field = own.field(bit);
-            assert(packIsSameMember(field, layout.field(at)));
+            assert(packIsSameMember(field, place.layout->field(place.bits[bit])));
             if (field.kind == PackKind::list)
             {
+                const PackItems items = place.finders[bit](from);
                 PackOpenList *const list = packOpenList(open, field);
-                list->items = packTakeItems(places.count[at], field, list->capacity);
-                packCopyItems(list->items, places.items[at], places.count[at], field);
-                list->count = places.count[at];
+                list->items = packTakeItems(items.count, field, list->capacity);
+                packCopyItems(list->items, items.first, items.count, field);
+                list->count = items.count;
             }
             else if (field.kind == PackKind::value)
             {
-                packCopyItems(packOpenValue(open, field), places.items[at], 1, field);
+                packCopyItems(packOpenValue(open, field), place.finders[bit](from).first, 1, field);
             }
             // With its bit set, the member is destroyed with the block if a later
             // one throws.

@@ -20,6 +20,7 @@ from gen.config import Config, ConfigError
 from gen.ir import model as ir
 from gen.ir.build import build_ir
 from gen.plates import PlatesError, build_plates
+from gen.plates.slots import add_slots
 from gen.press.context import plate_context
 from gen.tests.test_plates import C_CONFIG, CPP_CONFIG, GO_CONFIG, REPO, build_for, tiny_ir
 from gen.xsd import parse
@@ -152,6 +153,17 @@ class FlattenedChoices(unittest.TestCase):
         for count, bits in ((2, 1), (3, 2), (4, 2), (5, 3)):
             m = note_ir([ir.Choice([element(f"mark{i}") for i in range(count)])])
             self.assertEqual(note_plate(m, "note-choice").slots[0].bits, bits, count)
+
+    def test_one_alternative_still_has_a_bit(self):
+        """The IR never makes a choice with one alternative, but if it did,
+        its slot would still have a bit for a target to name."""
+        m = note_ir([ir.Choice([element("pitch"), element("rest")])])
+        plates = build_plates(m, Config())
+        choice = plates.plate("note-choice")
+        choice.alternatives = choice.alternatives[:1]
+        self.assertEqual(add_slots(plates, ("note-choice",), lambda name: name.wire), [])
+        recorded = choice.alternative_slot
+        self.assertEqual((recorded.alternatives, recorded.bits, recorded.bit_numbers), (1, 1, [0]))
 
     def test_name_in_exclusive_branches_is_stored_once(self):
         """Both groups map the shared element to the same slot."""

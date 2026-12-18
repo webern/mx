@@ -3530,7 +3530,12 @@ const PackLayout kPackTestPartLayout = packLayout(kPackTestPartFields);
 class PackTestPartView final : public PackView
 {
   public:
-    using PackView::PackView;
+    // The generated views keep this constructor private. The tests make views
+    // with places that the elements here have.
+    PackTestPartView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
+    {
+    }
 
     const std::int32_t &number() const noexcept
     {
@@ -3721,8 +3726,8 @@ TEST(ViewReadsAPartWhereverItsMembersAre, Pack)
     const PackTestPart packed = packTestSealed(packTestFullPart());
     CHECK(packed.handle().isPacked());
     CHECK(packTestIsFullPart(PackTestPartView{packed.handle(), kPackTestPartOwnPlace}));
-    CHECK(packTestIsEmptyPart(PackTestPartView{packEmptyHandle(), kPackTestPartOwnPlace}));
-    CHECK(packTestIsEmptyPart(PackTestPartView{packEmptyHandle(), kPackTestHostPartPlace}));
+    CHECK(packTestIsEmptyPart(PackTestPartView{kPackEmptyHandle, kPackTestPartOwnPlace}));
+    CHECK(packTestIsEmptyPart(PackTestPartView{kPackEmptyHandle, kPackTestHostPartPlace}));
     static_assert(sizeof(PackTestPartView) == 2 * sizeof(void *));
 }
 
@@ -3829,7 +3834,7 @@ TEST(PlaceFindsWhatTheLayoutSays, Pack)
     CHECK(packTestPlaceAgrees(open.handle(), kPackTestPartOwnPlace, kPackTestPartLayout));
     const PackTestPart packed = packTestSealed(packTestFullPart());
     CHECK(packTestPlaceAgrees(packed.handle(), kPackTestPartOwnPlace, kPackTestPartLayout));
-    CHECK(packTestPlaceAgrees(packEmptyHandle(), kPackTestPartOwnPlace, kPackTestPartLayout));
+    CHECK(packTestPlaceAgrees(kPackEmptyHandle, kPackTestPartOwnPlace, kPackTestPartLayout));
 }
 
 TEST(MovingAPartLeavesItEmpty, Pack)

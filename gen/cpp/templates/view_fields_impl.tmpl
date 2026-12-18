@@ -3,7 +3,7 @@
 {{#type_ref.is_flattened}}
 {{type_ref.ident}}View {{type.ident}}View::{{ident}}() const noexcept
 {
-    return {{type_ref.ident}}View{packHandle(), inner({{type.ident}}Inner::{{ident}})};
+    return PackFlattening::view<{{type_ref.ident}}View>(packHandle(), inner({{type.ident}}Inner::{{ident}}));
 }
 
 {{/type_ref.is_flattened}}

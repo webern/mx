@@ -3,12 +3,12 @@
 {{#type_ref.is_flattened}}
 {{type_ref.ident}}View {{type.ident}}::{{ident}}() const noexcept
 {
-    return {{type_ref.ident}}View{handle(), k{{type.ident}}Place{{name.pascal}}};
+    return PackFlattening::view<{{type_ref.ident}}View>(handle(), k{{type.ident}}Place{{name.pascal}});
 }
 
 void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {
-    packMoveInto(handle(), k{{type.ident}}Place{{name.pascal}}, value.packHandle(), k{{type_ref.ident}}Layout);
+    packMoveInto(handle(), k{{type.ident}}Place{{name.pascal}}, PackFlattening::handle(value), k{{type_ref.ident}}Layout);
 }
 
 {{/type_ref.is_flattened}}

@@ -69,6 +69,30 @@
 // it is open, or it is empty until its first setter opens it. Only an element
 // that was moved out of another one is packed.
 //
+// A class whose members are kept in another one
+// ---------------------------------------------
+// Some groups and choices are flattened: [target] flatten-types in
+// gen/cpp/config.toml lists them. Inside an element, a flattened class has no
+// block and no handle. Its members are kept in the block of the element, among
+// the element's own, each with a bit of the element's mask. A flattened choice
+// also keeps the number of its alternative there, in a few bits that are flags.
+//
+// A flattened class still exists as a class of its own, with a layout of its
+// own, which holds its members while it is built. Its setter on the element
+// moves them into the element's block, and they are not in a class of that type
+// any more. A PackPlace says which bit of the element each of them has. This is
+// the place of FullNoteGroupChoice in a normal note, where the first two bits
+// hold the number of the alternative:
+//
+//   FullNoteGroupChoice bit    1     2     3       4           5
+//                              alternative pitch   unpitched   rest
+//   Note bit                   6     7     8       9           10
+//
+// A getter of the element returns a view, such as FullNoteGroupChoiceView,
+// which reads the members through the place. A view points at the handle of the
+// element. To change the members, copy them out of the view into the class,
+// change the class and set it back on the element. See PackView.
+//
 // Telling the states apart
 // ------------------------
 // A pointer and an inline block both start in the first byte of the handle. In an
@@ -117,7 +141,11 @@
 // - Reading does not write, so two threads can read the same element.
 // - A reference, OptRef or span that came from an open element is valid until
 //   that member is set again, or the element is packed, moved or destroyed. For
-//   a list, adding an item also ends it.
+//   a list, adding an item also ends it. One that was read through a view is
+//   the same: it points into the element's block.
+// - A view is valid as long as the element object exists, and it reads what the
+//   element has when it is read. A setter does not end it, because it points at
+//   the handle and not at the block.
 
 #pragma once
 
@@ -1183,14 +1211,9 @@ consteval PackPlace packPlace(const PackLayout &layout, const PackPlace *const *
     return PackPlace{&layout, Bits, inner, kPackFinders<Fields, Bits>.data()};
 }
 
-inline constinit const PackHandle kPackEmptyHandle{};
-
 /// A handle without members that is never destroyed. A view of it reads the
 /// default of every member.
-MX_PACK_INLINE const PackHandle &packEmptyHandle() noexcept
-{
-    return kPackEmptyHandle;
-}
+inline constinit const PackHandle kPackEmptyHandle{};
 
 /// `count` bits of the mask that are next to each other, as a number. `first` is
 /// the lowest of them. A flattened choice keeps the number of its alternative so.
@@ -1242,26 +1265,24 @@ template <typename T> bool packIsMember(const PackLayout &layout, unsigned bit, 
 ///
 /// The functions that read a member take its bit in the flattened class's own
 /// layout.
+///
+/// Only the generated code makes a view, through PackFlattening, because a view
+/// with a place that does not belong to the element reads the wrong bytes. A
+/// generated view class declares its constructor private and makes
+/// PackFlattening a friend.
 class PackView
 {
-  public:
+  protected:
     MX_PACK_INLINE PackView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
         : m_handle{&handle}, m_place{&place}
     {
     }
 
-    /// For the generated code that copies the members out.
     MX_PACK_INLINE const PackHandle &packHandle() const noexcept
     {
         return *m_handle;
     }
 
-    MX_PACK_INLINE const PackPlace &packPlace() const noexcept
-    {
-        return *m_place;
-    }
-
-  protected:
     MX_PACK_INLINE const PackPlace &inner(unsigned index) const noexcept
     {
         return *m_place->inner[index];
@@ -1315,6 +1336,8 @@ class PackView
     }
 
   private:
+    friend struct PackFlattening;
+
     const PackHandle *m_handle;
     const PackPlace *m_place;
 };
@@ -1405,18 +1428,6 @@ template <const PackLayout &Layout> class Packed
         }
     }
 
-    /// The handle, for the generated code of another class that moves the
-    /// members of this one into its own block, or reads them through a view.
-    PackHandle &packHandle() noexcept MX_LIFETIMEBOUND
-    {
-        return m_handle;
-    }
-
-    const PackHandle &packHandle() const noexcept MX_LIFETIMEBOUND
-    {
-        return m_handle;
-    }
-
   protected:
     const PackHandle &handle() const noexcept MX_LIFETIMEBOUND
     {
@@ -1432,6 +1443,7 @@ template <const PackLayout &Layout> class Packed
     // The two functions below are for a parser, which calls them through
     // PackParsing. They are not for the code that uses an element.
     friend struct PackParsing;
+    friend struct PackFlattening;
 
     /// See the function of the same name above.
     void packSeal(PackArena *arena)
@@ -1480,6 +1492,39 @@ struct PackParsing
             // Only a class without data, such as Empty, has nothing to pack.
             static_assert(std::is_empty_v<T>);
         }
+    }
+};
+
+/// What the generated code of a flattened class, and of the elements that keep
+/// its members, does with the handle of another element, and other code must
+/// not do. Code that holds an element and its handle could clear or replace the
+/// block, and code that makes a view could give it a place of another layout.
+/// See PackView.
+struct PackFlattening
+{
+    /// The handle of an element, to move its members into another block.
+    template <const PackLayout &Layout>
+    MX_PACK_INLINE static PackHandle &handle(Packed<Layout> &element MX_LIFETIMEBOUND) noexcept
+    {
+        return element.m_handle;
+    }
+
+    /// The handle that a view reads, to copy the members out of it.
+    MX_PACK_INLINE static const PackHandle &handle(const PackView &view) noexcept
+    {
+        return *view.m_handle;
+    }
+
+    MX_PACK_INLINE static const PackPlace &place(const PackView &view) noexcept
+    {
+        return *view.m_place;
+    }
+
+    /// A view of the members that `place` says where to find in `handle`.
+    template <typename View>
+    MX_PACK_INLINE static View view(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+    {
+        return View{handle, place};
     }
 };
 

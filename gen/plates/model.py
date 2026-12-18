@@ -507,8 +507,8 @@ class Slot:
 
     A slot for an alternative has the name and the type of the choice. The
     `alternatives` are numbered from 0 in schema order, and `bits` is how many
-    bits the largest number needs. `bit_numbers` counts them, 0 to bits - 1,
-    for a template that writes something for each bit."""
+    bits the largest number needs, and at least 1. `bit_numbers` counts them,
+    0 to bits - 1, for a template that writes something for each bit."""
 
     name: Name
     kind: str  # "element" | "group" | "choice"

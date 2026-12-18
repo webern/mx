@@ -19,12 +19,12 @@ namespace {{vars.namespace}}
 {{>places}}
 {{ident}}::{{ident}}({{ident}}View view)
 {
-    packCopyOut(handle(), k{{ident}}Layout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), k{{ident}}Layout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 {{ident}}::operator {{ident}}View() const noexcept
 {
-    return {{ident}}View{handle(), k{{ident}}Place};
+    return PackFlattening::view<{{ident}}View>(handle(), k{{ident}}Place);
 }
 
 {{>fields_impl}}

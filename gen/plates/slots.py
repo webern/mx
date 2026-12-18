@@ -194,8 +194,11 @@ def _alternative_slot(choice: ChoicePlate, ref: PlateRef, ident: str) -> Slot:
     """The slot that records which alternative of `choice` is active."""
     count = len(choice.alternatives)
     # The alternatives are numbered from 0, so the largest number to hold is
-    # one less than the count.
-    bits = (count - 1).bit_length()
+    # one less than the count. The IR replaces a choice that has one
+    # alternative with the alternative (gen/ir/resolve.py), so a choice plate
+    # has two or more. The slot gets one bit at least anyway: a target names
+    # its bits, and a slot without any would give it nothing to name.
+    bits = max(1, (count - 1).bit_length())
     return Slot(
         name=choice.name,
         kind=choice.kind,
