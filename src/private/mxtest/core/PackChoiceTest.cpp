@@ -1079,7 +1079,9 @@ TEST(FailedFactoryLeavesNothingBehind, Pack)
         [](PackTestChoice &choice, std::vector<PackTestNote> &argument) {
             choice = PackTestChoice::make(PackTestKind::notes, std::move(argument));
         });
-    CHECK(ofNotes == 5);
+    // With 4-byte pointers the sizes are different, and one allocation less is
+    // needed.
+    CHECK(ofNotes == (sizeof(void *) == 8 ? 5 : 4));
 }
 
 TEST(FailedChangeOfAnElementWithChoices, Pack)

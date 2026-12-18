@@ -3249,14 +3249,16 @@ TEST(FailedAppendDoesNotChangeTheElement, Pack)
     expected.addLeaf(packTestWideLeaf(9.5));
     CHECK(packTestFailEach(start, expected, [] { return packTestWideLeaf(9.5); }, addLeaf) == 1);
 
-    // The texts of the copy fill their memory, so the list has to grow.
+    // The texts of the copy fill their memory, so the list has to grow. A text
+    // is smaller with 4-byte pointers, and then there is room for one more.
     expected = start;
     expected.addText(PackTestCounted{8});
     const auto addText = [](PackTestElement &element, PackTestCounted &argument) {
         packAdd<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textsBit,
                                  std::move(argument));
     };
-    CHECK(packTestFailEach(start, expected, [] { return PackTestCounted{8}; }, addText) == 1);
+    CHECK(
+        packTestFailEach(start, expected, [] { return PackTestCounted{8}; }, addText) == (sizeof(void *) == 8 ? 1 : 0));
 
     // A packed element is opened first, which takes the open block and the
     // memory of the two lists.
