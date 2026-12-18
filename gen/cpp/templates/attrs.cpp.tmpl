@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -43,8 +44,8 @@ void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &conte
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-{{>attributes_serialize}}
-    serialize{{ident}}Content(v, out);
+    const PackLocated located{v};
+{{>write_attributes}}
     out.end();
 }
 

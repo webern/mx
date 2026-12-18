@@ -5,6 +5,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -43,9 +44,15 @@ void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stag
     return out;
 }
 
+void write{{ident}}At(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+{{>write_fields}}
+}
+
 void serialize{{ident}}({{ident}}View v, Emitter &out)
 {
-{{>fields_serialize}}
+    const PackLocated located{v};
+    write{{ident}}At(located, PackFlattening::place(v), out);
 }
 
 } // namespace {{vars.namespace}}

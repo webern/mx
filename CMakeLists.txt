@@ -183,6 +183,8 @@ set(MX_CORE_RUNTIME_SOURCES
     ${PRIVATE_DIR}/mx/core/Pack.h
     ${PRIVATE_DIR}/mx/core/PackChoice.h
     ${PRIVATE_DIR}/mx/core/PackStage.h
+    ${PRIVATE_DIR}/mx/core/PackWrite.cpp
+    ${PRIVATE_DIR}/mx/core/PackWrite.h
     ${PRIVATE_DIR}/mx/core/ParseContext.cpp
     ${PRIVATE_DIR}/mx/core/ParseContext.h
     ${PRIVATE_DIR}/mx/core/Relocatable.h

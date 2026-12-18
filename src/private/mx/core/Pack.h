@@ -1035,6 +1035,20 @@ MX_PACK_INLINE const std::byte *packFindBytes(const PackHandle &handle, const Pa
     return block.at + offset;
 }
 
+/// Where the members of one element are, open or packed. The entry of a bit only
+/// has a meaning when its member is present. For a value, `count` is 1.
+struct PackPlaces
+{
+    std::byte *items[64];
+    std::uint32_t count[64];
+};
+
+/// Finds every member of an element in one pass over its mask. This is cheaper
+/// than a getter for each member, which adds up the sizes before its own each
+/// time. `block` is what packBlock returned for the element, and it must not be
+/// empty.
+void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &places) noexcept;
+
 /// Opens an element that is not open, so that its members can be set. A packed
 /// block is given back, and the members move to the open one. The new open block
 /// does not use an arena. Throws std::bad_alloc, and then nothing has changed.
@@ -1444,6 +1458,9 @@ template <const PackLayout &Layout> class Packed
     // PackParsing. They are not for the code that uses an element.
     friend struct PackParsing;
     friend struct PackFlattening;
+
+    // A serializer reads the members through PackLocated (PackWrite.h).
+    friend struct PackLocated;
 
     /// See the function of the same name above.
     void packSeal(PackArena *arena)

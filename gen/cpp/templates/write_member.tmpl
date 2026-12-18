@@ -1,0 +1,32 @@
+{{#type_ref.is_flattened}}
+    write{{type_ref.ident}}At(located, {{#type.is_flattened}}*place.inner[{{type.ident}}Inner::{{ident}}]{{/type.is_flattened}}{{^type.is_flattened}}k{{type.ident}}Place{{name.pascal}}{{/type.is_flattened}}, out);
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_element}}
+{{#is_required}}
+    packWriteRequired<{{type_ref.ident}}, {{>write_item}}>(located, {{>field_bit}}, out, {{tag_q}});
+{{/is_required}}
+{{#is_optional}}
+{{#presence}}
+    packWriteFlag(located, {{>field_bit}}, out, {{tag_q}});
+{{/presence}}
+{{^presence}}
+    packWriteOptional<{{type_ref.ident}}, {{>write_item}}>(located, {{>field_bit}}, out, {{tag_q}});
+{{/presence}}
+{{/is_optional}}
+{{#is_vector}}
+    packWrite{{#min1}}Required{{/min1}}List<{{type_ref.ident}}, {{>write_item}}>(located, {{>field_bit}}, out, {{tag_q}});
+{{/is_vector}}
+{{/is_element}}
+{{^is_element}}
+{{#is_required}}
+    packWriteRequired<{{type_ref.ident}}, &packWriteGroupOf<{{type_ref.ident}}, &serialize{{type_ref.ident}}>>(located, {{>field_bit}}, out, nullptr);
+{{/is_required}}
+{{#is_optional}}
+    packWriteOptional<{{type_ref.ident}}, &packWriteGroupOf<{{type_ref.ident}}, &serialize{{type_ref.ident}}>>(located, {{>field_bit}}, out, nullptr);
+{{/is_optional}}
+{{#is_vector}}
+    packWrite{{#min1}}Required{{/min1}}List<{{type_ref.ident}}, &packWriteGroupOf<{{type_ref.ident}}, &serialize{{type_ref.ident}}>>(located, {{>field_bit}}, out, nullptr);
+{{/is_vector}}
+{{/is_element}}
+{{/type_ref.is_flattened}}
