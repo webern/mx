@@ -1,4 +1,7 @@
-{{#fields}}
+{{#bit_numbers}}
+    packFlag(),
+{{/bit_numbers}}
+{{^records_alternative}}
 {{#is_required}}
     packRequiredValue<{{type_ref.ident}}>(),
 {{/is_required}}
@@ -10,8 +13,6 @@
     packValue<{{type_ref.ident}}>(),
 {{/presence}}
 {{/is_optional}}
-{{/fields}}
-{{#fields}}
 {{#is_vector}}
 {{#min1}}
     packRequiredList<{{type_ref.ident}}>(),
@@ -20,4 +21,4 @@
     packList<{{type_ref.ident}}>(),
 {{/min1}}
 {{/is_vector}}
-{{/fields}}
+{{/records_alternative}}

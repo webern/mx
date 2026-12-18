@@ -5,12 +5,29 @@ struct {{ident}}Bit
     enum : unsigned
     {
         packTagBit,
-{{>fields_bits}}
+{{#slots}}
+{{^is_vector}}
+{{>slot_bits}}
+{{/is_vector}}
+{{/slots}}
+{{#slots}}
+{{#is_vector}}
+{{>slot_bits}}
+{{/is_vector}}
+{{/slots}}
     };
 };
 
 constexpr auto k{{ident}}Fields = packFields({
-{{>fields_table}}
+{{#slots}}
+{{^is_vector}}
+{{>slot_table}}
+{{/is_vector}}
+{{/slots}}
+{{#slots}}
+{{#is_vector}}
+{{>slot_table}}
+{{/is_vector}}
+{{/slots}}
 });
 constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields);
-

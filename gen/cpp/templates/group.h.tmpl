@@ -1,4 +1,8 @@
 // {{generated_banner}}
+{{#is_flattened}}
+{{>flat_group_h}}
+{{/is_flattened}}
+{{^is_flattened}}
 
 #pragma once
 
@@ -56,3 +60,4 @@ public:
 void serialize{{ident}}(const {{ident}} &v, Emitter &out);
 
 } // namespace {{vars.namespace}}
+{{/is_flattened}}

@@ -801,9 +801,8 @@ MX_PACK_INLINE constexpr std::size_t packValueEnd(PackMask mask, const PackLayou
 class PackHandle final
 {
   public:
-    PackHandle() noexcept
+    constexpr PackHandle() noexcept : m_word{}
     {
-        clear();
     }
 
     PackHandle(const PackHandle &) = delete;
@@ -995,6 +994,19 @@ MX_PACK_INLINE PackItems packItems(const PackHandle &handle, const PackLayout &l
     return {block.at + header + kPackListHeaderBytes, packLoad<std::uint32_t>(block.at + header)};
 }
 
+/// The address of the value `bit`, or nullptr when it is absent.
+MX_PACK_INLINE const std::byte *packFindBytes(const PackHandle &handle, const PackLayout &layout, unsigned bit) noexcept
+{
+    const PackBlock block = packBlock(handle, layout);
+    if ((block.mask & packBit(bit)) == 0)
+    {
+        return nullptr;
+    }
+    const std::size_t offset =
+        block.isOpen ? std::size_t{layout.field(bit).open} : packValueOffset(block.mask, layout, bit);
+    return block.at + offset;
+}
+
 /// Opens an element that is not open, so that its members can be set. A packed
 /// block is given back, and the members move to the open one. The new open block
 /// does not use an arena. Throws std::bad_alloc, and then nothing has changed.
@@ -1078,6 +1090,234 @@ void packSeal(PackHandle &handle, const PackLayout &layout, PackArena *arena);
 /// allocator. The library does not need to call this. Tests call it before they
 /// count allocations, so that the counts do not depend on what was freed before.
 void packReleaseFreeBlocks() noexcept;
+
+// --- Members that are kept in the block of another class ----------------------
+
+/// Finds one member of a flattened class in the block of the element that has
+/// it. For a value, `first` is its address and `count` is 1, or they are null
+/// and 0 when it is absent. For a list they are its items.
+using PackFinder = PackItems (*)(const PackHandle &handle) noexcept;
+
+/// Says where the members of a flattened class are. A flattened class does not
+/// get a block of its own inside the element that has it. Its members are kept in
+/// the block of that element, between the element's own.
+///
+/// The flattened class also exists as a class of its own, with a layout of its
+/// own, and `bits` is indexed by the bits of that layout. packPlace makes one.
+struct PackPlace
+{
+    /// The layout of the class whose block has the members.
+    const PackLayout *layout;
+
+    /// For each bit of the flattened class's own layout, the bit of the same
+    /// member in `layout`. bits[0] is not used.
+    const std::uint8_t *bits;
+
+    /// The places of the members of the flattened class that are flattened
+    /// classes themselves, in an order that the generated code knows. Null when
+    /// there are none.
+    const PackPlace *const *inner;
+
+    /// The functions that find the members, indexed as `bits` is. Null for a
+    /// flag and for entry 0.
+    ///
+    /// A view does not know `layout` while it is compiled, and a getter that
+    /// worked from it would have to work out the place of its member from the
+    /// layout's tables each time. These functions are compiled with the layout
+    /// known, so they are as quick as the getters of the element itself.
+    const PackFinder *finders;
+};
+
+/// The layout that is made from these fields, as a constant.
+template <const auto &Fields> inline constexpr PackLayout kPackLayoutOf = packLayout(Fields);
+
+/// The PackFinder of the member `Bit` of a layout that is a constant.
+template <const PackLayout &Layout, unsigned Bit> PackItems packFindIn(const PackHandle &handle) noexcept
+{
+    if constexpr (Layout.field(Bit).kind == PackKind::list)
+    {
+        return packItems(handle, Layout, Bit);
+    }
+    else
+    {
+        const std::byte *const at = packFindBytes(handle, Layout, Bit);
+        return {at, at != nullptr ? 1u : 0u};
+    }
+}
+
+/// The entry of PackPlace::finders for the member `Bit` of the layout.
+template <const PackLayout &Layout, unsigned Bit> consteval PackFinder packFinderFor()
+{
+    if constexpr (Bit == 0)
+    {
+        return nullptr;
+    }
+    else if constexpr (Layout.field(Bit).kind == PackKind::flag)
+    {
+        return nullptr;
+    }
+    else
+    {
+        return &packFindIn<Layout, Bit>;
+    }
+}
+
+template <const auto &Fields, const auto &Bits, std::size_t... I>
+consteval std::array<PackFinder, sizeof...(I)> packFindersOf(std::index_sequence<I...>)
+{
+    return {packFinderFor<kPackLayoutOf<Fields>, Bits[I]>()...};
+}
+
+/// PackPlace::finders for the place whose bits are `Bits` in the class with the
+/// fields `Fields`.
+template <const auto &Fields, const auto &Bits>
+inline constexpr std::array<PackFinder, std::size(Bits)> kPackFinders =
+    packFindersOf<Fields, Bits>(std::make_index_sequence<std::size(Bits)>{});
+
+/// Makes the place of a flattened class in the class that has the fields
+/// `Fields` and the layout `layout`, which is made from them. `Bits` is as
+/// PackPlace::bits, and `inner` as PackPlace::inner.
+template <const auto &Fields, const auto &Bits>
+consteval PackPlace packPlace(const PackLayout &layout, const PackPlace *const *inner)
+{
+    return PackPlace{&layout, Bits, inner, kPackFinders<Fields, Bits>.data()};
+}
+
+inline constinit const PackHandle kPackEmptyHandle{};
+
+/// A handle without members that is never destroyed. A view of it reads the
+/// default of every member.
+MX_PACK_INLINE const PackHandle &packEmptyHandle() noexcept
+{
+    return kPackEmptyHandle;
+}
+
+/// `count` bits of the mask that are next to each other, as a number. `first` is
+/// the lowest of them. A flattened choice keeps the number of its alternative so.
+MX_PACK_INLINE unsigned packBits(const PackHandle &handle, const PackLayout &layout, unsigned first,
+                                 unsigned count) noexcept
+{
+    return static_cast<unsigned>((packMask(handle, layout) >> first) & packBitsBelow(count));
+}
+
+/// Sets the bits that packBits reads. They have to be flags.
+void packSetBits(PackHandle &handle, const PackLayout &layout, unsigned first, unsigned count, unsigned value);
+
+/// Opens `to`, which is laid out by `layout`, with the arena of `from`. It does
+/// nothing unless `to` is empty and `from` is open and has an arena. An object
+/// that is made to hold `from` and nothing else uses this, so that `from` does
+/// not have to leave its arena.
+void packOpenLike(PackHandle &to, const PackLayout &layout, const PackHandle &from);
+
+/// Moves the members of `from`, which is laid out by `own`, to the place in `to`.
+/// What `to` had at the place before is destroyed, and `from` is left without
+/// members. `to` is opened if it is not open. If it is empty it is opened with
+/// the arena of `from`, when `from` has one.
+///
+/// If this throws, both objects are still valid and `to` has what it had.
+void packMoveInto(PackHandle &to, const PackPlace &place, PackHandle &from, const PackLayout &own);
+
+/// Copies the members that `from` has at the place into `to`, which has to be
+/// empty and is laid out by `own`. `to` is open afterwards and does not use an
+/// arena, or it is still empty when there was nothing to copy.
+void packCopyOut(PackHandle &to, const PackLayout &own, const PackHandle &from, const PackPlace &place);
+
+/// Makes the views that getters return. OptRef lets only its friends do that.
+struct PackAccess
+{
+    /// `value` is nullptr for an absent member.
+    template <typename T> MX_PACK_INLINE static OptRef<T> optRef(const T *value) noexcept
+    {
+        return value ? OptRef<T>{value} : OptRef<T>{};
+    }
+};
+
+template <typename T> bool packIsMember(const PackLayout &layout, unsigned bit, PackKind kind) noexcept;
+
+/// What a generated view class derives from. A view reads the members of a
+/// flattened class where they are, in the block of the element that has them. It
+/// points at the handle of that element, so it reads an open element and a packed
+/// one alike, and it must not outlive the element. It is two pointers and is
+/// passed by value.
+///
+/// The functions that read a member take its bit in the flattened class's own
+/// layout.
+class PackView
+{
+  public:
+    MX_PACK_INLINE PackView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : m_handle{&handle}, m_place{&place}
+    {
+    }
+
+    /// For the generated code that copies the members out.
+    MX_PACK_INLINE const PackHandle &packHandle() const noexcept
+    {
+        return *m_handle;
+    }
+
+    MX_PACK_INLINE const PackPlace &packPlace() const noexcept
+    {
+        return *m_place;
+    }
+
+  protected:
+    MX_PACK_INLINE const PackPlace &inner(unsigned index) const noexcept
+    {
+        return *m_place->inner[index];
+    }
+
+    /// Reads an optional value.
+    template <typename T> MX_PACK_INLINE OptRef<T> viewOptional(unsigned own) const noexcept
+    {
+        assert(packIsMember<T>(*m_place->layout, m_place->bits[own], PackKind::value));
+        const std::byte *const at = m_place->finders[own](*m_handle).first;
+        return PackAccess::optRef(at != nullptr ? packObject<T>(static_cast<const void *>(at)) : nullptr);
+    }
+
+    /// Reads a required value. One that is absent has the default value of its
+    /// type.
+    template <typename T> MX_PACK_INLINE const T &viewRequired(unsigned own) const noexcept
+    {
+        return viewOptional<T>(own).value();
+    }
+
+    /// Reads a flag.
+    MX_PACK_INLINE bool viewHas(unsigned own) const noexcept
+    {
+        return (packMask(*m_handle, *m_place->layout) & packBit(m_place->bits[own])) != 0;
+    }
+
+    /// `count` flags whose bits are next to each other, as a number, as packBits
+    /// reads them. `own` is the lowest of them.
+    MX_PACK_INLINE unsigned viewBits(unsigned own, unsigned count) const noexcept
+    {
+        return packBits(*m_handle, *m_place->layout, m_place->bits[own], count);
+    }
+
+    /// Reads a list.
+    template <typename T> MX_PACK_INLINE std::span<const T> viewSpan(unsigned own) const noexcept
+    {
+        assert(packIsMember<T>(*m_place->layout, m_place->bits[own], PackKind::list));
+        const PackItems items = m_place->finders[own](*m_handle);
+        if (items.count == 0)
+        {
+            return {};
+        }
+        return {packObject<T>(static_cast<const void *>(items.first)), items.count};
+    }
+
+    /// Reads a required list, which is never empty.
+    template <typename T> MX_PACK_INLINE std::span<const T> viewRequiredSpan(unsigned own) const noexcept
+    {
+        const std::span<const T> items = viewSpan<T>(own);
+        return items.empty() ? std::span<const T>{&OptRef<T>{}.value(), 1} : items;
+    }
+
+  private:
+    const PackHandle *m_handle;
+    const PackPlace *m_place;
+};
 
 class PackStage;
 
@@ -1163,6 +1403,18 @@ template <const PackLayout &Layout> class Packed
         {
             core::packSettle(m_handle, Layout, arena);
         }
+    }
+
+    /// The handle, for the generated code of another class that moves the
+    /// members of this one into its own block, or reads them through a view.
+    PackHandle &packHandle() noexcept MX_LIFETIMEBOUND
+    {
+        return m_handle;
+    }
+
+    const PackHandle &packHandle() const noexcept MX_LIFETIMEBOUND
+    {
+        return m_handle;
     }
 
   protected:
@@ -1254,16 +1506,6 @@ inline constexpr bool kRelocatable<T> = true;
 // If a setter throws, the element has the members that it had before the call.
 // The new value is lost or not, as with other functions that take a T &&.
 
-/// Makes the views that getters return. OptRef lets only its friends do that.
-struct PackAccess
-{
-    /// `value` is nullptr for an absent member.
-    template <typename T> MX_PACK_INLINE static OptRef<T> optRef(const T *value) noexcept
-    {
-        return value ? OptRef<T>{value} : OptRef<T>{};
-    }
-};
-
 /// True when the member `bit` is of this kind and was declared with the type T.
 template <typename T> bool packIsMember(const PackLayout &layout, unsigned bit, PackKind kind) noexcept
 {
@@ -1277,14 +1519,8 @@ MX_PACK_INLINE const T *packFind(const PackHandle &handle MX_LIFETIMEBOUND, cons
                                  unsigned bit) noexcept
 {
     assert(packIsMember<T>(layout, bit, PackKind::value));
-    const PackBlock block = packBlock(handle, layout);
-    if ((block.mask & packBit(bit)) == 0)
-    {
-        return nullptr;
-    }
-    const std::size_t offset =
-        block.isOpen ? std::size_t{layout.field(bit).open} : packValueOffset(block.mask, layout, bit);
-    return packObject<T>(static_cast<const void *>(block.at + offset));
+    const std::byte *const at = packFindBytes(handle, layout, bit);
+    return at != nullptr ? packObject<T>(static_cast<const void *>(at)) : nullptr;
 }
 
 /// Reads an optional value.

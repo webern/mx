@@ -170,6 +170,16 @@ class PackStage final
         m_mask |= packBit(bit);
     }
 
+    /// Stores a number in `count` flags that are next to each other, `first`
+    /// being the lowest. A flattened choice keeps the number of its alternative
+    /// so. The flags must not have been set before.
+    void setBits(unsigned first, [[maybe_unused]] unsigned count, unsigned value) noexcept
+    {
+        assert(value <= packBitsBelow(count));
+        assert((m_mask & (packBitsBelow(count) << first)) == 0);
+        m_mask |= PackMask{value} << first;
+    }
+
     /// Adds an item to the end of a list.
     template <typename T> void add(unsigned bit, std::type_identity_t<T> &&item)
     {

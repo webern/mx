@@ -1,0 +1,137 @@
+
+#pragma once
+
+{{#deps}}
+#include "mx/core/generated/{{ident}}.h"
+{{/deps}}
+{{#any_string}}
+#include "mx/core/CompactString.h"
+{{/any_string}}
+{{#any_decimal}}
+#include "mx/core/Decimal.h"
+{{/any_decimal}}
+{{#any_min1}}
+#include "mx/core/OneOrMore.h"
+{{/any_min1}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
+
+#include <span>
+#include <string_view>
+#include <vector>
+
+namespace {{vars.namespace}}
+{
+
+class Cursor;
+class Emitter;
+class PackStage;
+class ParseContext;
+class {{ident}}View;
+
+extern const PackLayout k{{ident}}Layout;
+
+/// Where the members of {{ident}} are in its own block: each one is at
+/// the bit that it has in k{{ident}}Layout.
+extern const PackPlace k{{ident}}Place;
+
+{{#doc_lines}}
+/// {{value}}
+{{/doc_lines}}
+/// A schema choice{{#synthesized}} (synthesized from an anonymous particle
+/// of the schema){{/synthesized}}: exactly one alternative by construction.
+/// Alternatives are positional; dispatch is by Kind/index, never by type
+/// (alternative types may repeat).
+///
+/// An element that contains this choice keeps the members of its alternative,
+/// and the number of the alternative, in its own block, and its getter returns
+/// a view of them. This class holds them while the choice is built
+/// on its own, before it is set on the element.
+class {{ident}} final : public Packed<k{{ident}}Layout>
+{
+public:
+    enum class Kind
+    {
+{{#alternatives}}
+        {{ident}},
+{{/alternatives}}
+    };
+
+    using Packed::Packed;
+
+    /// The natural zero: the first alternative.
+    {{ident}}() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit {{ident}}({{ident}}View view);
+
+    operator {{ident}}View() const noexcept MX_LIFETIMEBOUND;
+
+{{#alternatives}}
+    static {{type.ident}} {{ident}}({{>alt_payload_type}} value);
+{{/alternatives}}
+
+    Kind kind() const noexcept;
+
+{{#alternatives}}
+    bool is{{name.pascal}}() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+{{#type_ref.is_flattened}}
+    {{type_ref.ident}}View as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND;
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_required}}
+    {{>required_getter_type}}as{{name.pascal}}() const noexcept;
+{{/is_required}}
+{{#is_vector}}
+    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept;
+{{/is_vector}}
+{{/type_ref.is_flattened}}
+
+{{/alternatives}}
+};
+
+/// Reads the members of {{ident}} in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the choice, make a new {{ident}} and set it on the
+/// element.
+class {{ident}}View final : public PackView
+{
+public:
+    using Kind = {{ident}}::Kind;
+
+    using PackView::PackView;
+
+    Kind kind() const noexcept;
+
+{{#alternatives}}
+    bool is{{name.pascal}}() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+{{#type_ref.is_flattened}}
+    {{type_ref.ident}}View as{{name.pascal}}() const noexcept;
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_required}}
+    {{>required_getter_type}}as{{name.pascal}}() const noexcept;
+{{/is_required}}
+{{#is_vector}}
+    std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept;
+{{/is_vector}}
+{{/type_ref.is_flattened}}
+
+{{/alternatives}}
+};
+
+/// Consumes one alternative and stages its members, and its number, in
+/// `stage`, at the bits that `place` gives for them. `in` starts on its first
+/// element, and ends on the first sibling after it, or at the end.
+void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a choice on its own.
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
+
+void serialize{{ident}}({{ident}}View v, Emitter &out);
+
+} // namespace {{vars.namespace}}

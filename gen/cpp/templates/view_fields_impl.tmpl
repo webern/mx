@@ -1,0 +1,46 @@
+{{#fields}}
+{{#is_required}}
+{{#type_ref.is_flattened}}
+{{type_ref.ident}}View {{type.ident}}View::{{ident}}() const noexcept
+{
+    return {{type_ref.ident}}View{packHandle(), inner({{type.ident}}Inner::{{ident}})};
+}
+
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{>required_getter_type}}{{type.ident}}View::{{ident}}() const noexcept
+{
+    return viewRequired<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+}
+
+{{/type_ref.is_flattened}}
+{{/is_required}}
+{{#is_optional}}
+{{#presence}}
+bool {{type.ident}}View::{{ident}}() const noexcept
+{
+    return viewHas({{type.ident}}Bit::{{ident}});
+}
+
+{{/presence}}
+{{^presence}}
+OptRef<{{type_ref.ident}}> {{type.ident}}View::{{ident}}() const noexcept
+{
+    return viewOptional<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+}
+
+{{/presence}}
+{{/is_optional}}
+{{#is_vector}}
+std::span<const {{type_ref.ident}}> {{type.ident}}View::{{ident}}() const noexcept
+{
+{{#min1}}
+    return viewRequiredSpan<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+{{/min1}}
+{{^min1}}
+    return viewSpan<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+{{/min1}}
+}
+
+{{/is_vector}}
+{{/fields}}

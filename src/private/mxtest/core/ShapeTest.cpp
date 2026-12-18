@@ -389,6 +389,13 @@ TEST(InheritedAttributesAreComparedToo, Shapes)
     CHECK(choice.asMordent() == second);
 }
 
+TEST(NoteHasTheWidestMask, Shapes)
+{
+    // A note keeps the members of the groups and choices at its head in its own
+    // block, which takes its mask to 8 bytes.
+    CHECK_EQUAL(8, int{kNoteLayout.maskBytes});
+}
+
 TEST(PresenceFlag, Shapes)
 {
     FullNoteGroup fn;

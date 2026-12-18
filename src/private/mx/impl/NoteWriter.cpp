@@ -509,7 +509,7 @@ void NoteWriter::setStaffAndVoice() const
 
     if (myCursor.voiceIndex >= 0 && (sourceHadVoice || isNonDefaultVoice || isMultiVoiceStaff || labelAsksForVoice))
     {
-        auto editorialVoice = myOutNote.editorialVoice();
+        auto editorialVoice = core::EditorialVoiceGroup{myOutNote.editorialVoice()};
         editorialVoice.setVoice(hasVoiceLabel ? myVoiceLabel : std::to_string(myCursor.voiceIndex + 1));
         myOutNote.setEditorialVoice(std::move(editorialVoice));
     }
@@ -744,7 +744,7 @@ void NoteWriter::setInstruments() const
 
 void NoteWriter::setEditorial() const
 {
-    auto editorialVoice = myOutNote.editorialVoice();
+    auto editorialVoice = core::EditorialVoiceGroup{myOutNote.editorialVoice()};
     impl::setEditorial(myNoteData.level, myNoteData.footnote, editorialVoice);
     myOutNote.setEditorialVoice(std::move(editorialVoice));
 }

@@ -1,0 +1,51 @@
+
+#include "mx/core/generated/{{name.pascal}}.h"
+
+#include "mx/core/Cursor.h"
+#include "mx/core/Emitter.h"
+#include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
+#include "mx/core/ParseContext.h"
+#include "mx/core/Xml.h"
+
+#include <utility>
+
+namespace {{vars.namespace}}
+{
+
+{{>group_layout}}
+
+{{>group_inner_enum}}
+{{>places}}
+{{ident}}::{{ident}}({{ident}}View view)
+{
+    packCopyOut(handle(), k{{ident}}Layout, view.packHandle(), view.packPlace());
+}
+
+{{ident}}::operator {{ident}}View() const noexcept
+{
+    return {{ident}}View{handle(), k{{ident}}Place};
+}
+
+{{>fields_impl}}
+{{>view_fields_impl}}
+void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
+{{>fields_parse}}
+}
+
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), k{{ident}}Layout};
+    parse{{ident}}Into(in, context, stage, k{{ident}}Place);
+    {{ident}} out;
+    PackParsing::build(out, stage);
+    return out;
+}
+
+void serialize{{ident}}({{ident}}View v, Emitter &out)
+{
+{{>fields_serialize}}
+}
+
+} // namespace {{vars.namespace}}

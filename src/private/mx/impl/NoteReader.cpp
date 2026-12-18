@@ -195,7 +195,7 @@ NoteReader::NoteReader(const core::Note &mxNote)
     setLyric();
 }
 
-const core::FullNoteGroup &NoteReader::findFullNoteGroup(const core::NoteChoice &noteChoice) const
+core::FullNoteGroupView NoteReader::findFullNoteGroup(core::NoteChoiceView noteChoice) const
 {
     switch (noteChoice.kind())
     {
@@ -203,7 +203,7 @@ const core::FullNoteGroup &NoteReader::findFullNoteGroup(const core::NoteChoice 
         return noteChoice.asNormalNoteGroup().fullNote();
     }
     case core::NoteChoice::Kind::graceNoteGroup: {
-        const auto &graceChoice = noteChoice.asGraceNoteGroup().graceNoteChoice();
+        const auto graceChoice = noteChoice.asGraceNoteGroup().graceNoteChoice();
         if (graceChoice.isGraceCueNoteGroup())
         {
             return graceChoice.asGraceCueNoteGroup().fullNote();

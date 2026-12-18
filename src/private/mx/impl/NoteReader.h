@@ -42,12 +42,12 @@ class NoteReader
         return myNote;
     }
 
-    inline const core::NoteChoice &getMxNoteChoice() const
+    inline core::NoteChoiceView getMxNoteChoice() const
     {
         return myNoteChoice;
     }
 
-    inline const core::FullNoteGroup &getMxFullNoteGroup() const
+    inline core::FullNoteGroupView getMxFullNoteGroup() const
     {
         return myFullNoteGroup;
     }
@@ -306,8 +306,9 @@ class NoteReader
 
   private:
     const core::Note &myNote;
-    const core::NoteChoice &myNoteChoice;
-    const core::FullNoteGroup &myFullNoteGroup;
+    // Views of the note's own block, so they are held by value.
+    const core::NoteChoiceView myNoteChoice;
+    const core::FullNoteGroupView myFullNoteGroup;
     bool myIsNormal;
     bool myIsGrace;
     bool myIsCue;
@@ -360,7 +361,7 @@ class NoteReader
     std::vector<api::LyricData> myLyrics;
 
   private:
-    const core::FullNoteGroup &findFullNoteGroup(const core::NoteChoice &noteChoice) const;
+    core::FullNoteGroupView findFullNoteGroup(core::NoteChoiceView noteChoice) const;
     void setNormalGraceCueItems();
     void setRestPitchUnpitchedItems();
     void setChord();

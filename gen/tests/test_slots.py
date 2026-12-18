@@ -111,6 +111,18 @@ class FlattenedGroups(unittest.TestCase):
         plate = note_plate(m, "editorial-group")
         self.assertEqual([f.name.wire for f in plate.fields], ["pitch", "editorial"])
 
+    def test_listed_group_has_its_own_slots(self):
+        """It stores its fields as if it were a complex type, and every one
+        of its slots is from a listed type."""
+        m = note_ir([element("pitch"), ir.GroupRef("editorial")], self.GROUPS)
+        config = Config()
+        config.target.flatten_types = ("editorial-group",)
+        group = build_plates(m, config).plate("editorial-group")
+        self.assertTrue(group.is_flattened)
+        self.assertEqual(slot_names(group), ["level", "voice"])
+        self.assertTrue(all(s.from_flattened for s in group.slots))
+        self.assertEqual([p.path for p in group.flattened], [[]])
+
     def test_unlisted_group_is_one_slot(self):
         """A group that is not listed is stored as it was."""
         m = note_ir([element("pitch"), ir.GroupRef("editorial")], self.GROUPS)
@@ -320,6 +332,42 @@ class Validation(unittest.TestCase):
                 f"both named '{spelling}'",
             )
 
+    def test_name_that_is_required_and_optional(self):
+        """A required member is stored in a different way from an optional
+        one."""
+        group = ir.Sequence([element("pitch", "optional"), element("dot")])
+        m = note_ir([ir.Choice([element("pitch"), group])])
+        self.assert_error(
+            m,
+            ("note-choice", "note-choice-group"),
+            "note-choice-group: in 'note', element 'pitch' is required in one place and "
+            "optional in another",
+        )
+
+    def test_name_with_two_bounds(self):
+        """A list that has a maximum in one place and not in the other."""
+        ref = ir.Ref("pitch", "complex")
+        capped = ir.Element("tie", ref, "vector", 0, 2)
+        cue = ir.Sequence([element("cue"), capped])
+        normal = ir.Sequence([element("dot"), element("tie", "vector")])
+        self.assert_error(
+            note_ir([ir.Choice([cue, normal])]),
+            ("note-choice", "note-choice-group", "note-choice-group-2"),
+            "note-choice-group-2: in 'note', element 'tie' has different bounds in two "
+            "places",
+        )
+
+    def test_choice_that_defaults_to_another_alternative(self):
+        """An empty record is alternative 0, which has to be the default."""
+        empty = ir.Sequence([element("dot", "optional"), element("cue", "optional")])
+        m = note_ir([ir.Choice([element("pitch"), empty])])
+        self.assert_error(
+            m,
+            ("note-choice",),
+            "note-choice: its default value is alternative 'group', and a listed choice "
+            "has to default to its first alternative",
+        )
+
     def test_config_key_is_an_array_of_strings(self):
         """The loader reads the key and rejects any other type."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -401,27 +449,123 @@ class MusicXml(unittest.TestCase):
 
     def test_templates_can_read_the_slots(self):
         """Every slot and map entry has the same keys, which a template needs."""
+        def keys(item: dict) -> frozenset:
+            # A quoted companion is there only when the value is a string.
+            return frozenset(k for k in item if not k.endswith("_q"))
+
         context = plate_context(self.plates, self.note)
-        self.assertEqual(len({frozenset(s) for s in context["slots"]}), 1)
+        self.assertEqual(len({keys(s) for s in context["slots"]}), 1)
         entries = [e for p in context["flattened"] for e in p["slot_map"]]
-        self.assertEqual(len({frozenset(e) for e in entries}), 1)
+        self.assertEqual(len({keys(e) for e in entries}), 1)
         self.assertEqual(context["slots"][0]["name"]["pascal"], "NoteChoice")
+        self.assertEqual(context["slots"][0]["ident"], "noteChoice")
+        self.assertEqual(
+            [b["value"] for b in context["slots"][0]["bit_numbers"]], [0, 1]
+        )
+
+    def test_listed_types_are_marked(self):
+        """The plates of the listed types, and every reference to them."""
+        listed = [p for p in self.plates.groups if p.is_flattened]
+        self.assertEqual(sorted(p.name.wire for p in listed), sorted(NOTE_CHAIN))
+        refs = {f.name.wire: f.type_ref.is_flattened for f in self.note.fields}
+        self.assertTrue(refs["choice"] and refs["editorial-voice"])
+        self.assertFalse(refs["instrument"] or refs["type"])
+
+    def test_note_slots_from_the_chain(self):
+        """The slots that came from a listed type, which a target may want
+        to put first."""
+        self.assertEqual(
+            [s.name.wire for s in self.note.slots if s.from_flattened],
+            [
+                "note-choice", "grace", "note-choice-group-choice", "chord",
+                "full-note-group-choice", "pitch", "unpitched", "rest", "tie", "cue",
+                "duration", "footnote", "level", "voice",
+            ],
+        )
+
+    def test_own_slots_of_a_listed_choice(self):
+        """A listed choice stores its own alternative and the members of its
+        alternatives, all of which are from a listed type."""
+        choice = self.plates.plate("note-choice")
+        self.assertEqual(
+            slot_names(choice),
+            [
+                "note-choice", "grace", "note-choice-group-choice", "chord",
+                "full-note-group-choice", "pitch", "unpitched", "rest", "tie", "cue",
+                "duration",
+            ],
+        )
+        self.assertTrue(all(s.from_flattened for s in choice.slots))
+        self.assertIs(choice.alternative_slot, choice.slots[0])
+        self.assertEqual(choice.flattened[-1].path, [])
+        self.assertEqual(len(choice.flattened), 15)
+
+    def test_own_place_maps_each_slot_to_itself(self):
+        """The place with the empty path is the type in its own storage."""
+        for plate in self.plates.groups:
+            if plate.is_flattened:
+                own = plate.flattened[-1]
+                self.assertEqual(own.path, [], plate.name.wire)
+                self.assertEqual(own.slots, plate.slots, plate.name.wire)
+
+    def test_place_slots_follow_the_type_order(self):
+        """Entry i of a place is the note's slot for slot i of the type."""
+        place = next(p for p in self.note.flattened if wires(p.path) == "choice")
+        own = self.plates.plate("note-choice").slots
+        self.assertEqual([s.name.wire for s in place.slots], [s.name.wire for s in own])
+        self.assertTrue(all(s in self.note.slots for s in place.slots))
+
+    def test_place_inner(self):
+        """The places of the members that are of a listed type, in the order
+        of the members."""
+        place = next(p for p in self.note.flattened if wires(p.path) == "choice")
+        self.assertEqual(
+            [wires(i.path) for i in place.inner],
+            ["choice/grace-note-group", "choice/cue-note-group", "choice/normal-note-group"],
+        )
+        leaf = next(p for p in self.note.flattened if wires(p.path) == "editorial-voice")
+        self.assertEqual(leaf.inner, [])
 
 
 class Targets(unittest.TestCase):
-    """The targets in the repository do not flatten anything."""
+    """The C++ target flattens the note chain. The other targets in the
+    repository do not flatten anything."""
 
     def test_slots_mirror_the_fields(self):
-        """Each field is its own slot."""
+        """Each field is its own slot, except in the two types that have a
+        member of the note chain."""
         for path in (CPP_CONFIG, GO_CONFIG, C_CONFIG, SCHEMA_CONFIG):
-            plates, _ = build_for(path)
+            plates, config = build_for(path)
             for plate in plates.complex_types:
+                if config.target.flatten_types and plate.name.wire in ("note", "forward"):
+                    continue
                 with self.subTest(config=path.parent.name, type=plate.name.wire):
                     self.assertEqual(
                         [(s.name, s.kind, s.type_ref, s.cardinality) for s in plate.slots],
                         [(f.name, f.kind, f.type_ref, f.cardinality) for f in plate.fields],
                     )
                     self.assertEqual(plate.flattened, [])
+
+    def test_cpp_flattens_the_note_chain(self):
+        """The list in the C++ config is the one these tests are about."""
+        self.assertEqual(cfg.load(CPP_CONFIG).target.flatten_types, NOTE_CHAIN)
+        for path in (GO_CONFIG, C_CONFIG, SCHEMA_CONFIG):
+            self.assertEqual(cfg.load(path).target.flatten_types, (), path.parent.name)
+
+    def test_unlisted_groups_mirror_their_members(self):
+        """Each field or alternative of a group or choice is its own slot."""
+        config = cfg.load(CPP_CONFIG)
+        config.target.flatten_types = ()
+        plates = build_plates(build_ir(parse(config.xsd), source=config.xsd.stem), config)
+        for plate in plates.groups:
+            members = getattr(plate, "fields", None) or plate.alternatives
+            with self.subTest(type=plate.name.wire):
+                self.assertFalse(plate.is_flattened)
+                self.assertEqual(
+                    [(s.name, s.ident, s.cardinality) for s in plate.slots],
+                    [(m.name, m.ident, m.cardinality) for m in members],
+                )
+                self.assertFalse(any(s.from_flattened for s in plate.slots))
 
 
 if __name__ == "__main__":
