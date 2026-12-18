@@ -76,7 +76,7 @@ TEST(partInstrumentId, ScoreWriter)
     // <midi-instrument> names an instrument defined in <part-list>, so the two elements have to
     // carry the same id even when the caller named no instrument id to start with.
     ScoreWriter scoreWriter{makeTwoMidiParts()};
-    const auto scorePartwise = scoreWriter.getScorePartwise();
+    const auto scorePartwise = scoreWriter.buildScore().score;
 
     const auto &first = firstScorePart(scorePartwise);
     const auto &second = secondScorePart(scorePartwise);
@@ -89,14 +89,14 @@ TEST(partInstrumentId, ScoreWriter)
 TEST(partInstrumentIdIsTheSameOnEveryWrite, ScoreWriter)
 {
     ScoreWriter scoreWriter{makeTwoMidiParts()};
-    const auto firstWrite = scoreWriter.getScorePartwise();
+    const auto firstWrite = scoreWriter.buildScore().score;
 
     // Writing an unrelated score in between used to shift the ids, because the counter that fed
     // them outlived the call.
     ScoreWriter otherWriter{makeTwoMidiParts()};
-    static_cast<void>(otherWriter.getScorePartwise());
+    static_cast<void>(otherWriter.buildScore().score);
 
-    const auto secondWrite = scoreWriter.getScorePartwise();
+    const auto secondWrite = scoreWriter.buildScore().score;
     CHECK_EQUAL(scoreInstrumentId(firstScorePart(firstWrite)), scoreInstrumentId(firstScorePart(secondWrite)));
 }
 
@@ -106,7 +106,7 @@ TEST(aCallersInstrumentIdIsKept, ScoreWriter)
     scoreData.parts.at(0).instrumentData.uniqueId = "P1-I1";
 
     ScoreWriter scoreWriter{scoreData};
-    const auto scorePartwise = scoreWriter.getScorePartwise();
+    const auto scorePartwise = scoreWriter.buildScore().score;
     const auto &first = firstScorePart(scorePartwise);
 
     CHECK_EQUAL(std::string{"P1-I1"}, scoreInstrumentId(first));

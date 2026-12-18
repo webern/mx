@@ -64,9 +64,10 @@
 // looks up one number for each byte of the mask and does not loop over members.
 //
 // A setter that is called on a packed element opens it first. That moves its
-// members, so a reference that was taken before is not valid after it. The
-// elements that code can call a setter on are open already: a new element, and a
-// copy of another one.
+// members, so a reference that was taken before is not valid after it. Code
+// rarely meets this. An element that it has just made or copied is not packed:
+// it is open, or it is empty until its first setter opens it. Only an element
+// that was moved out of another one is packed.
 //
 // Telling the states apart
 // ------------------------
@@ -326,6 +327,10 @@ struct PackOps
     /// Copying the bytes moves the value, if the original is then forgotten. See
     /// kRelocatable.
     bool isRelocatable;
+
+    /// True when `settle` is not null. A layout is made while compiling, and
+    /// there it reads this, for the reason that PackField::isRequired gives.
+    bool settles;
 };
 
 // std::launder returns a pointer to the object that exists at an address now. A
@@ -399,10 +404,11 @@ template <typename T> consteval PackOps packOpsOf()
     PackOps ops{&packOpCopy<T>,    &packOpRelocate<T>,
                 &packOpDestroy<T>, &packOpEqual<T>,
                 nullptr,           std::is_trivially_copyable_v<T>,
-                kRelocatable<T>};
+                kRelocatable<T>,   false};
     if constexpr (PackSettles<T>)
     {
         ops.settle = &packOpSettle<T>;
+        ops.settles = true;
     }
     return ops;
 }
@@ -619,6 +625,14 @@ struct PackLayout
     /// that are trivial.
     PackMask inlineBits;
 
+    /// The values and lists whose type is not trivial, so they have to be
+    /// destroyed. An element that has none of them is destroyed without looking
+    /// for its members.
+    PackMask destroyBits;
+
+    /// The values and lists whose type holds elements. See PackOps::settle.
+    PackMask settleBits;
+
     /// The values that have to start at a multiple of 1, 2, 4 and 8. A packed
     /// block has them in this order.
     PackMask alignBits[4];
@@ -662,6 +676,11 @@ template <std::size_t N> consteval PackLayout packLayout(const PackFields<N> &ma
         if (field.isRequired)
         {
             layout.requiredBits |= packBit(bit);
+        }
+        if (field.kind != PackKind::flag)
+        {
+            layout.destroyBits |= field.ops->isTrivial ? 0 : packBit(bit);
+            layout.settleBits |= field.ops->settles ? packBit(bit) : 0;
         }
         switch (field.kind)
         {
@@ -1050,7 +1069,9 @@ bool packEqual(const PackHandle &a, const PackHandle &b, const PackLayout &layou
 void packSettle(PackHandle &handle, const PackLayout &layout, PackArena *arena);
 
 /// Packs an element if it is open, into `arena`, and does nothing else. This is
-/// for a parser, whose elements are all in the arena of its document.
+/// for a parser, whose elements are all in the arena of its document. It does
+/// not look at the members, so it is only correct when their blocks are in
+/// `arena` already, or come from the allocator.
 void packSeal(PackHandle &handle, const PackLayout &layout, PackArena *arena);
 
 /// Gives the free blocks that this thread keeps for open elements back to the
@@ -1061,12 +1082,14 @@ void packReleaseFreeBlocks() noexcept;
 class PackStage;
 
 /// Moves the members that `stage` has gathered into one block, which is in the
-/// arena of the stage. `to` must be empty. The stage is empty afterwards and can
+/// arena of the stage. `to` must be empty, which only a debug build checks. The stage is empty afterwards and can
 /// be used again. Throws std::bad_alloc, and then nothing has changed. `layout`
 /// is the one that the stage was made with.
 void packBuild(PackHandle &to, const PackLayout &layout, PackStage &stage);
 
 // --- The base of an element class -------------------------------------------
+
+struct PackParsing;
 
 /// Copies, moves, compares and destroys an element. An element class derives
 /// from this and adds getters and setters, which call the functions at the end
@@ -1132,29 +1155,14 @@ template <const PackLayout &Layout> class Packed
     }
 
     /// Called when this element is about to become a member of another one. See
-    /// the function of the same name above.
+    /// the function of the same name above. It is correct for an element in any
+    /// state, and with any arena.
     void packSettle(PackArena *arena)
     {
         if (m_handle.hasMemory())
         {
             core::packSettle(m_handle, Layout, arena);
         }
-    }
-
-    /// See the function of the same name above.
-    void packSeal(PackArena *arena)
-    {
-        if (m_handle.isOpen())
-        {
-            core::packSeal(m_handle, Layout, arena);
-        }
-    }
-
-    /// Gives this element, which must be empty, the members that its parser has
-    /// gathered.
-    void packBuild(PackStage &stage)
-    {
-        core::packBuild(m_handle, Layout, stage);
     }
 
   protected:
@@ -1169,8 +1177,69 @@ template <const PackLayout &Layout> class Packed
     }
 
   private:
+    // The two functions below are for a parser, which calls them through
+    // PackParsing. They are not for the code that uses an element.
+    friend struct PackParsing;
+
+    /// See the function of the same name above.
+    void packSeal(PackArena *arena)
+    {
+        if (m_handle.isOpen())
+        {
+            core::packSeal(m_handle, Layout, arena);
+        }
+    }
+
+    /// Replaces the members of this element with those that its parser has
+    /// gathered. If it throws, the element has not changed.
+    void packBuild(PackStage &stage)
+    {
+        Packed built;
+        core::packBuild(built.m_handle, Layout, stage);
+        m_handle.swap(built.m_handle);
+    }
+
     PackHandle m_handle;
 };
+
+/// What a parser does to an element and other code must not do. A class with
+/// more than one handle has functions of its own for these, which are private,
+/// and it makes this struct a friend.
+struct PackParsing
+{
+    /// Gives `element` the members that `stage` has gathered, in place of the
+    /// ones that it has. See packBuild.
+    template <const PackLayout &Layout> static void build(Packed<Layout> &element, PackStage &stage)
+    {
+        element.packBuild(stage);
+    }
+
+    /// Packs `value` into `arena` if it is an element that is still open. The
+    /// blocks of its members have to be in `arena` already, or come from the
+    /// allocator, and nothing checks that. See packSeal.
+    template <typename T> static void seal(T &value, PackArena *arena)
+    {
+        if constexpr (requires { value.packSeal(arena); })
+        {
+            value.packSeal(arena);
+        }
+        else
+        {
+            // Only a class without data, such as Empty, has nothing to pack.
+            static_assert(std::is_empty_v<T>);
+        }
+    }
+};
+
+// Only declared, for a `requires` that asks whether a class derives from Packed.
+template <const PackLayout &Layout> void packDerivesFromPacked(const Packed<Layout> &);
+
+/// An element is only its handle, which can be moved by copying its bytes. See
+/// PackHandle. A class that adds data members to an element is larger than a
+/// handle, and has to say for itself that it is relocatable.
+template <typename T>
+    requires(sizeof(T) == kPackHandleBytes && requires(const T &value) { packDerivesFromPacked(value); })
+inline constexpr bool kRelocatable<T> = true;
 
 // --- Typed access to the members --------------------------------------------
 //
@@ -1270,15 +1339,6 @@ template <typename T> MX_PACK_INLINE void packSettleMember(T &value, PackArena *
     }
 }
 
-/// Packs a value if it is an element that is still open. See packSeal.
-template <typename T> MX_PACK_INLINE void packSealMember(T &value, PackArena *arena)
-{
-    if constexpr (requires { value.packSeal(arena); })
-    {
-        value.packSeal(arena);
-    }
-}
-
 /// A T that was constructed with `context`, if the type can be.
 template <typename T> T packMakeWith(PackContext &context)
 {
@@ -1346,9 +1406,6 @@ void packSetOptional(PackHandle &handle, const PackLayout &layout, unsigned bit,
         packErase(handle, layout, bit);
     }
 }
-
-// Only declared, for a `requires` that asks whether a class derives from Packed.
-template <const PackLayout &Layout> void packDerivesFromPacked(const Packed<Layout> &);
 
 /// True when the bytes of a finished T show whether it is the same as T{}.
 ///

@@ -23,26 +23,25 @@ namespace mx
 {
 namespace impl
 {
+// A core score and the context whose arena its blocks are in.
+struct BuiltScore
+{
+    core::ScorePartwise score;
+    core::PackContext context;
+};
+
 class ScoreWriter
 {
   public:
     ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnostics = {});
 
-    // Builds the core score. The result is moved out to the caller rather than copied, so each call
-    // builds the score again from the start, with a context of its own. The score keeps its arena
-    // alive, but to keep its blocks in that arena when it goes into a core::Document, give the
-    // document the context too (see takePackContext).
-    core::ScorePartwise getScorePartwise() const;
-
-    // The context of the score that getScorePartwise built last. The writer is left with an empty
-    // context.
-    core::PackContext takePackContext();
-
-    // The context that the writers build core elements with.
-    inline core::PackContext &getPackContext() const
-    {
-        return myPackContext;
-    }
+    // Builds the core score. Each call builds it again from the start, with a context of its own.
+    // The score keeps its arena alive by itself. To keep its blocks in that arena when it goes into
+    // a core::Document, give the document the context too:
+    //
+    //     BuiltScore built = writer.buildScore();
+    //     core::Document document{std::move(built.score), std::move(built.context)};
+    BuiltScore buildScore() const;
 
     inline const api::ScoreData &getScoreData() const
     {
@@ -70,6 +69,20 @@ class ScoreWriter
     }
 
   private:
+    // The writers that build core elements for the score. See getPackContext.
+    friend class MeasureWriter;
+    friend class NotationsWriter;
+    friend class NoteWriter;
+    friend class PartWriter;
+
+    // The context that the writers build core elements with. Every core element that a writer makes
+    // has to be constructed with it, as in `core::Note note{context};`. See "Building core
+    // elements" in AGENTS.md.
+    inline core::PackContext &getPackContext() const
+    {
+        return myPackContext;
+    }
+
     api::ScoreData myScoreData;
     DiagnosticsContext myDiagnostics;
     SpannerResolver mySpannerResolver;

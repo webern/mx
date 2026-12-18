@@ -21,7 +21,7 @@ namespace {{vars.namespace}}
     PackStage stage{in.scratch(), k{{ident}}Layout};
 {{>fields_parse}}
     {{ident}} out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -371,16 +371,16 @@ Result<MusicXml> fromScore(ScoreData score, Diagnostics &diagnostics)
         const bool writeMxVersion = score.encoding.writeMxVersion;
         const impl::DiagnosticsContext context{diagnostics};
         impl::ScoreWriter writer{std::move(score), context};
-        core::ScorePartwise scorePartwise = writer.getScorePartwise();
+        impl::BuiltScore built = writer.buildScore();
 
         if (isTimewise)
         {
             core::PackContext timewiseContext;
-            core::ScoreTimewise scoreTimewise = impl::partwiseTimewise(scorePartwise, context, timewiseContext);
+            core::ScoreTimewise scoreTimewise = impl::partwiseTimewise(built.score, context, timewiseContext);
             return MusicXml{core::Document{std::move(scoreTimewise), std::move(timewiseContext)}, writeMxVersion};
         }
 
-        return MusicXml{core::Document{std::move(scorePartwise), writer.takePackContext()}, writeMxVersion};
+        return MusicXml{core::Document{std::move(built.score), std::move(built.context)}, writeMxVersion};
     }
     catch (const impl::WriteRefusal &refusal)
     {

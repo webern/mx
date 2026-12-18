@@ -24,7 +24,7 @@ namespace {{vars.namespace}}
 {{>no_children_parse}}
 {{/is_base}}
     {{ident}} out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
 {{#is_base}}
     parse{{ident}}Content(out, in, context);
 {{/is_base}}

@@ -114,7 +114,7 @@ class PackScratch final
     Place m_top;
 };
 
-/// Gathers the members of one element, which Packed::packBuild then builds in one
+/// Gathers the members of one element, which PackParsing::build then builds in one
 /// step. See the top of this file.
 ///
 /// The stages of one scratch have to be used like a stack: a stage that was made
@@ -210,6 +210,11 @@ class PackStage final
 
     // The run that was added last. Null when there is none.
     PackRun *m_latest = nullptr;
+
+    // How many objects the member of the latest run has in all of its runs. A
+    // list has more than one run when another member came between its items, or
+    // when a chunk was full.
+    std::size_t m_latestCount = 0;
 
     // The members so far, without the tag.
     PackMask m_mask = 0;

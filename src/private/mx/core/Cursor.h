@@ -174,6 +174,11 @@ class Cursor
 
     /// The context of the elements that are parsed. Their blocks are in its
     /// arena. The document takes it over when the root is parsed.
+    ///
+    /// What a parser returns does not keep this arena alive. A packed element
+    /// does not know which arena its blocks are in. So an element that a parser
+    /// returned must not be used after the cursor is gone, unless the context
+    /// went with it, as it does to the document in parse(Cursor &).
     PackContext &pack() noexcept
     {
         return m_pack;

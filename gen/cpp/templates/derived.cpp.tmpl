@@ -23,8 +23,8 @@ void {{ident}}::packSettle(PackArena *arena)
 
 void {{ident}}::packSeal(PackArena *arena)
 {
-    packSealMember(static_cast<{{base.ident}} &>(*this), arena);
-    m_added.packSeal(arena);
+    PackParsing::seal(static_cast<{{base.ident}} &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
@@ -33,7 +33,7 @@ void {{ident}}::packSeal(PackArena *arena)
 {{>attributes_parse}}
     parse{{base.ident}}Content(out, in, context);
     // What a parser returns is finished.
-    out.packSeal(in.pack().arena());
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

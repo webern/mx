@@ -794,20 +794,19 @@ void packSeal(PackHandle &handle, const PackLayout &layout, PackArena *arena)
 /// the allocator.
 static void packSettleMembers(const PackBlock &block, const PackLayout &layout)
 {
-    if (block.mask == 0)
+    // Most elements only have members that do not hold elements, and then there
+    // is nothing to look for.
+    const PackMask settling = block.mask & layout.settleBits;
+    if (settling == 0)
     {
         return;
     }
     PackPlaces places;
     packLocate(block, layout, places);
-    for (PackMask rest = block.mask & (layout.valueBits | layout.listBits); rest != 0;)
+    for (PackMask rest = settling; rest != 0;)
     {
         const unsigned bit = packTakeLowest(rest);
         const PackField &field = layout.field(bit);
-        if (field.ops->settle == nullptr)
-        {
-            continue;
-        }
         for (std::uint32_t i = 0; i < places.count[bit]; ++i)
         {
             field.ops->settle(places.items[bit] + std::size_t{i} * field.size, nullptr);
@@ -868,11 +867,14 @@ void packDestroy(PackHandle &handle, const PackLayout &layout) noexcept
     if (handle.hasMemory())
     {
         const PackBlock block = packBlock(handle, layout);
-        if (block.mask != 0)
+        // Finding the members means going through the block. That is left out
+        // when all of them are trivial, as in most of the blocks of a document.
+        const PackMask destroyed = block.mask & layout.destroyBits;
+        if (destroyed != 0)
         {
             PackPlaces places;
             packLocate(block, layout, places);
-            for (PackMask rest = block.mask & (layout.valueBits | layout.listBits); rest != 0;)
+            for (PackMask rest = destroyed; rest != 0;)
             {
                 const unsigned bit = packTakeLowest(rest);
                 packDestroyItems(places.items[bit], places.count[bit], layout.field(bit));
@@ -1209,6 +1211,7 @@ void *PackStage::placeForItem(unsigned bit)
         std::byte *const end = m_latest->items() + std::size_t{m_latest->count} * field.size;
         if (static_cast<std::size_t>(top.chunk->end - end) >= field.size)
         {
+            ++m_latestCount;
             ++m_latest->count;
             top.at = m_latest->items() + packRunBytes(m_latest->count, field);
             return end;
@@ -1220,6 +1223,9 @@ void *PackStage::placeForItem(unsigned bit)
     {
         m_scratch.goToNextChunk(bytes);
     }
+    // A member that the stage does not have yet has nothing to count. Counted
+    // before the new run exists, which would be counted too.
+    m_latestCount = (m_mask & packBit(bit)) == 0 ? 1 : count(bit) + 1;
     m_latest = ::new (static_cast<void *>(top.at)) PackRun{1, bit};
     top.at += bytes;
     m_mask |= packBit(bit);
@@ -1228,6 +1234,16 @@ void *PackStage::placeForItem(unsigned bit)
 
 std::size_t PackStage::count(unsigned bit) noexcept
 {
+    if ((m_mask & packBit(bit)) == 0)
+    {
+        return 0;
+    }
+    // The items of a list nearly always follow each other, so the list that is
+    // asked about is the one that got the latest item.
+    if (m_latest->bit == bit)
+    {
+        return m_latestCount;
+    }
     std::size_t count = 0;
     forEachRun([&count, bit](const PackRun &run) { count += run.bit == bit ? run.count : 0; });
     return count;

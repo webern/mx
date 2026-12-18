@@ -26,6 +26,13 @@
 // The boxes are elements with a single member, so they also are a handle of 8
 // bytes. Copying and freeing their memory is done by Pack.cpp.
 //
+// A box that a factory function makes does not use an arena: its block, and the
+// blocks of the elements in it, come from the allocator. Only a box that a
+// parser builds is in the arena of the document. This costs some time when
+// mx::impl writes a choice whose alternative is a list or a large value, such as
+// the dynamics or the words of a direction. The alternatives of the music data
+// of a measure fit in the slot, so most choices are not boxes.
+//
 // The type of the object depends on the index. Each class has a table with one
 // entry for each alternative, the PackChoiceLayout, and everything that depends on
 // a type goes through it. The index is what tells alternatives apart, and not the

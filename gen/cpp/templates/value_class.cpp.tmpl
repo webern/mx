@@ -30,6 +30,10 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {{/value}}
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
+{{#is_base}}
+    static_assert(false, "{{ident}}: the templates cannot parse a class that derives from a value class. "
+                         "They do not write a parser for the content of {{ident}}.");
+{{/is_base}}
     PackStage stage{in.scratch(), k{{ident}}Layout};
 {{>attributes_parse}}
 {{#value}}
@@ -37,7 +41,7 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {{/value}}
 {{>no_children_parse}}
     {{ident}} out;
-    out.packBuild(stage);
+    PackParsing::build(out, stage);
     return out;
 }
 

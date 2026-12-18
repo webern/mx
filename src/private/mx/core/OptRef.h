@@ -36,7 +36,7 @@
 //   const auto x = makeStem().defaultX(); // the Stem is gone after this line
 //
 // This is a warning about simple cases and not a proof. Clang does not see
-// that calling a setter ends a view, or that a reference taken from value()
+// that a setter can end a view, or that a reference taken from value()
 // has outlived its element.
 //
 // GCC and MSVC do not know this attribute and could warn about it, so for them
@@ -57,10 +57,12 @@ namespace mx::core
 /// std::optional, and every access is defined: an absent value reads as T's
 /// default-constructed value, so nothing here throws.
 ///
-/// The view borrows from the element it came from. Calling any setter on that
-/// element, or destroying it, ends the view, because setting one member can
-/// move the others. To keep a value longer, copy it or assign the view to a
-/// std::optional. Only the code that stores the values can make a view of one.
+/// The view borrows from the element it came from. Setting the member that it
+/// shows ends the view, and so do destroying, moving or packing the element. On
+/// an element that is packed, any setter ends it, because the setter opens the
+/// element and that moves every member. Pack.h has the exact rules. To keep a
+/// value longer, copy it or assign the view to a std::optional. Only the code
+/// that stores the values can make a view of one.
 template <typename T> class OptRef final
 {
   public:

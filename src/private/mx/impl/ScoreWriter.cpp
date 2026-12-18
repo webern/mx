@@ -59,7 +59,7 @@ ScoreWriter::ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnost
     }
 }
 
-core::ScorePartwise ScoreWriter::getScorePartwise() const
+BuiltScore ScoreWriter::buildScore() const
 {
     std::lock_guard<std::mutex> lock{myMutex};
     // A score from an earlier call keeps the arena that it was built in.
@@ -299,13 +299,9 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         ++partIndex;
     }
 
-    return std::move(myOutScorePartwise);
-}
-
-core::PackContext ScoreWriter::takePackContext()
-{
-    std::lock_guard<std::mutex> lock{myMutex};
-    return std::move(myPackContext);
+    // The members of a braced list are made in their order, so the score is moved out before the
+    // context that it was built with.
+    return BuiltScore{std::move(myOutScorePartwise), std::move(myPackContext)};
 }
 
 const api::PartData &ScoreWriter::getPart(int inPartIndex) const

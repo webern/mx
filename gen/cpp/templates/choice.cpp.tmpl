@@ -56,7 +56,7 @@ constinit const PackChoiceLayout k{{type.ident}}Layout = packChoiceLayout(k{{typ
             in.next();
         } while ({{>field_first_match}});
         Pack{{#min1}}Required{{/min1}}ListBox<{{type_ref.ident}}> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return {{type.ident}}{ {{type.ident}}::Kind::{{ident}}, std::move(list)};
 {{/is_vector}}
 {{/is_element}}
@@ -71,7 +71,7 @@ constinit const PackChoiceLayout k{{type.ident}}Layout = packChoiceLayout(k{{typ
             items.add<{{type_ref.ident}}>(kPackBoxBit, parse{{type_ref.ident}}(in, context));
         } while ({{>field_first_match}});
         Pack{{#min1}}Required{{/min1}}ListBox<{{type_ref.ident}}> list;
-        list.packBuild(items);
+        PackParsing::build(list, items);
         return {{type.ident}}{ {{type.ident}}::Kind::{{ident}}, std::move(list)};
 {{/is_vector}}
 {{/is_element}}
