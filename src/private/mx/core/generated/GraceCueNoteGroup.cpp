@@ -22,15 +22,97 @@ struct GraceCueNoteGroupBit
     {
         packTagBit,
         cue,
-        fullNote,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
     };
 };
 
 constexpr auto kGraceCueNoteGroupFields = packFields({
     packRequiredValue<Empty>(),
-    packRequiredValue<FullNoteGroup>(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
 });
 constinit const PackLayout kGraceCueNoteGroupLayout = packLayout(kGraceCueNoteGroupFields);
+
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct GraceCueNoteGroupInner
+{
+    enum : unsigned
+    {
+        fullNote,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (full-note/choice)
+// are in the mask of GraceCueNoteGroup: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceCueNoteGroupPlaceFullNoteChoiceBits[] = {
+    0,
+    GraceCueNoteGroupBit::fullNoteGroupChoice0,
+    GraceCueNoteGroupBit::fullNoteGroupChoice1,
+    GraceCueNoteGroupBit::pitch,
+    GraceCueNoteGroupBit::unpitched,
+    GraceCueNoteGroupBit::rest,
+};
+constinit const PackPlace kGraceCueNoteGroupPlaceFullNoteChoice =
+    packPlace<kGraceCueNoteGroupFields, kGraceCueNoteGroupPlaceFullNoteChoiceBits>(kGraceCueNoteGroupLayout, nullptr);
+
+// Where the members of FullNoteGroup (full-note)
+// are in the mask of GraceCueNoteGroup: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceCueNoteGroupPlaceFullNoteBits[] = {
+    0,
+    GraceCueNoteGroupBit::chord,
+    GraceCueNoteGroupBit::fullNoteGroupChoice0,
+    GraceCueNoteGroupBit::fullNoteGroupChoice1,
+    GraceCueNoteGroupBit::pitch,
+    GraceCueNoteGroupBit::unpitched,
+    GraceCueNoteGroupBit::rest,
+};
+constexpr const PackPlace *kGraceCueNoteGroupPlaceFullNoteInner[] = {
+    &kGraceCueNoteGroupPlaceFullNoteChoice,
+};
+constinit const PackPlace kGraceCueNoteGroupPlaceFullNote =
+    packPlace<kGraceCueNoteGroupFields, kGraceCueNoteGroupPlaceFullNoteBits>(kGraceCueNoteGroupLayout,
+                                                                             kGraceCueNoteGroupPlaceFullNoteInner);
+
+// Where the members of GraceCueNoteGroup
+// are in the mask of GraceCueNoteGroup: entry b is the bit of what GraceCueNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceCueNoteGroupPlaceBits[] = {
+    0,
+    GraceCueNoteGroupBit::cue,
+    GraceCueNoteGroupBit::chord,
+    GraceCueNoteGroupBit::fullNoteGroupChoice0,
+    GraceCueNoteGroupBit::fullNoteGroupChoice1,
+    GraceCueNoteGroupBit::pitch,
+    GraceCueNoteGroupBit::unpitched,
+    GraceCueNoteGroupBit::rest,
+};
+constexpr const PackPlace *kGraceCueNoteGroupPlaceInner[] = {
+    &kGraceCueNoteGroupPlaceFullNote,
+};
+constinit const PackPlace kGraceCueNoteGroupPlace = packPlace<kGraceCueNoteGroupFields, kGraceCueNoteGroupPlaceBits>(
+    kGraceCueNoteGroupLayout, kGraceCueNoteGroupPlaceInner);
+
+GraceCueNoteGroup::GraceCueNoteGroup(GraceCueNoteGroupView view)
+{
+    packCopyOut(handle(), kGraceCueNoteGroupLayout, view.packHandle(), view.packPlace());
+}
+
+GraceCueNoteGroup::operator GraceCueNoteGroupView() const noexcept
+{
+    return GraceCueNoteGroupView{handle(), kGraceCueNoteGroupPlace};
+}
 
 const Empty &GraceCueNoteGroup::cue() const noexcept
 {
@@ -42,23 +124,31 @@ void GraceCueNoteGroup::setCue(Empty value)
     packSetRequired<Empty>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::cue, std::move(value));
 }
 
-const FullNoteGroup &GraceCueNoteGroup::fullNote() const noexcept
+FullNoteGroupView GraceCueNoteGroup::fullNote() const noexcept
 {
-    return packRequired<FullNoteGroup>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::fullNote);
+    return FullNoteGroupView{handle(), kGraceCueNoteGroupPlaceFullNote};
 }
 
 void GraceCueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packSetRequired<FullNoteGroup>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::fullNote,
-                                   std::move(value));
+    packMoveInto(handle(), kGraceCueNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
 }
 
-GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context)
+const Empty &GraceCueNoteGroupView::cue() const noexcept
 {
-    PackStage stage{in.scratch(), kGraceCueNoteGroupLayout};
+    return viewRequired<Empty>(GraceCueNoteGroupBit::cue);
+}
+
+FullNoteGroupView GraceCueNoteGroupView::fullNote() const noexcept
+{
+    return FullNoteGroupView{packHandle(), inner(GraceCueNoteGroupInner::fullNote)};
+}
+
+void parseGraceCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if (in.is("cue"))
     {
-        stage.setRequired<Empty>(GraceCueNoteGroupBit::cue, parseEmpty(in, context));
+        stage.setRequired<Empty>(place.bits[GraceCueNoteGroupBit::cue], parseEmpty(in, context));
         in.next();
     }
     else
@@ -67,18 +157,24 @@ GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        stage.setRequired<FullNoteGroup>(GraceCueNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
+        parseFullNoteGroupInto(in, context, stage, *place.inner[GraceCueNoteGroupInner::fullNote]);
     }
     else
     {
         throwMissingElement(in, "chord");
     }
+}
+
+GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kGraceCueNoteGroupLayout};
+    parseGraceCueNoteGroupInto(in, context, stage, kGraceCueNoteGroupPlace);
     GraceCueNoteGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeGraceCueNoteGroup(const GraceCueNoteGroup &v, Emitter &out)
+void serializeGraceCueNoteGroup(GraceCueNoteGroupView v, Emitter &out)
 {
     serializeEmpty(v.cue(), out, "cue");
     serializeFullNoteGroup(v.fullNote(), out);

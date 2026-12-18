@@ -17,29 +17,64 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class GraceNoteGroupView;
 
 extern const PackLayout kGraceNoteGroupLayout;
+
+/// Where the members of GraceNoteGroup are in its own block: each one is at
+/// the bit that it has in kGraceNoteGroupLayout.
+extern const PackPlace kGraceNoteGroupPlace;
 
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class GraceNoteGroup final : public Packed<kGraceNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
+    GraceNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit GraceNoteGroup(GraceNoteGroupView view);
+
+    operator GraceNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
     const Grace &grace() const noexcept;
     void setGrace(Grace value);
-    const GraceNoteChoice &graceNoteChoice() const noexcept;
+    GraceNoteChoiceView graceNoteChoice() const noexcept MX_LIFETIMEBOUND;
     void setGraceNoteChoice(GraceNoteChoice value);
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of GraceNoteGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with GraceNoteGroup{view},
+/// change the copy and set it back on the element.
+class GraceNoteGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    const Grace &grace() const noexcept;
+    GraceNoteChoiceView graceNoteChoice() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseGraceNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeGraceNoteGroup(const GraceNoteGroup &v, Emitter &out);
+void serializeGraceNoteGroup(GraceNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

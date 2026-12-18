@@ -17,9 +17,15 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class FullNoteGroupView;
 
 extern const PackLayout kFullNoteGroupLayout;
+
+/// Where the members of FullNoteGroup are in its own block: each one is at
+/// the bit that it has in kFullNoteGroupLayout.
+extern const PackPlace kFullNoteGroupPlace;
 
 /// The full-note group is a sequence of the common note elements between cue/grace notes and regular
 /// (full) notes: pitch, chord, and rest information, but not duration (cue and grace notes do not
@@ -27,22 +33,51 @@ extern const PackLayout kFullNoteGroupLayout;
 /// other musical elements lacking determinate pitch.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class FullNoteGroup final : public Packed<kFullNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
+    FullNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit FullNoteGroup(FullNoteGroupView view);
+
+    operator FullNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
     bool chord() const noexcept;
     void setChord(bool value);
-    const FullNoteGroupChoice &choice() const noexcept;
+    FullNoteGroupChoiceView choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(FullNoteGroupChoice value);
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of FullNoteGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with FullNoteGroup{view},
+/// change the copy and set it back on the element.
+class FullNoteGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    bool chord() const noexcept;
+    FullNoteGroupChoiceView choice() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseFullNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out);
+void serializeFullNoteGroup(FullNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

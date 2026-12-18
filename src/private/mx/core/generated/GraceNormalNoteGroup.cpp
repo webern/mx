@@ -21,26 +21,109 @@ struct GraceNormalNoteGroupBit
     enum : unsigned
     {
         packTagBit,
-        fullNote,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
         tie,
     };
 };
 
 constexpr auto kGraceNormalNoteGroupFields = packFields({
-    packRequiredValue<FullNoteGroup>(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
     packList<Tie>(),
 });
 constinit const PackLayout kGraceNormalNoteGroupLayout = packLayout(kGraceNormalNoteGroupFields);
 
-const FullNoteGroup &GraceNormalNoteGroup::fullNote() const noexcept
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct GraceNormalNoteGroupInner
 {
-    return packRequired<FullNoteGroup>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::fullNote);
+    enum : unsigned
+    {
+        fullNote,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (full-note/choice)
+// are in the mask of GraceNormalNoteGroup: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNormalNoteGroupPlaceFullNoteChoiceBits[] = {
+    0,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice0,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice1,
+    GraceNormalNoteGroupBit::pitch,
+    GraceNormalNoteGroupBit::unpitched,
+    GraceNormalNoteGroupBit::rest,
+};
+constinit const PackPlace kGraceNormalNoteGroupPlaceFullNoteChoice =
+    packPlace<kGraceNormalNoteGroupFields, kGraceNormalNoteGroupPlaceFullNoteChoiceBits>(kGraceNormalNoteGroupLayout,
+                                                                                         nullptr);
+
+// Where the members of FullNoteGroup (full-note)
+// are in the mask of GraceNormalNoteGroup: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNormalNoteGroupPlaceFullNoteBits[] = {
+    0,
+    GraceNormalNoteGroupBit::chord,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice0,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice1,
+    GraceNormalNoteGroupBit::pitch,
+    GraceNormalNoteGroupBit::unpitched,
+    GraceNormalNoteGroupBit::rest,
+};
+constexpr const PackPlace *kGraceNormalNoteGroupPlaceFullNoteInner[] = {
+    &kGraceNormalNoteGroupPlaceFullNoteChoice,
+};
+constinit const PackPlace kGraceNormalNoteGroupPlaceFullNote =
+    packPlace<kGraceNormalNoteGroupFields, kGraceNormalNoteGroupPlaceFullNoteBits>(
+        kGraceNormalNoteGroupLayout, kGraceNormalNoteGroupPlaceFullNoteInner);
+
+// Where the members of GraceNormalNoteGroup
+// are in the mask of GraceNormalNoteGroup: entry b is the bit of what GraceNormalNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNormalNoteGroupPlaceBits[] = {
+    0,
+    GraceNormalNoteGroupBit::chord,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice0,
+    GraceNormalNoteGroupBit::fullNoteGroupChoice1,
+    GraceNormalNoteGroupBit::pitch,
+    GraceNormalNoteGroupBit::unpitched,
+    GraceNormalNoteGroupBit::rest,
+    GraceNormalNoteGroupBit::tie,
+};
+constexpr const PackPlace *kGraceNormalNoteGroupPlaceInner[] = {
+    &kGraceNormalNoteGroupPlaceFullNote,
+};
+constinit const PackPlace kGraceNormalNoteGroupPlace =
+    packPlace<kGraceNormalNoteGroupFields, kGraceNormalNoteGroupPlaceBits>(kGraceNormalNoteGroupLayout,
+                                                                           kGraceNormalNoteGroupPlaceInner);
+
+GraceNormalNoteGroup::GraceNormalNoteGroup(GraceNormalNoteGroupView view)
+{
+    packCopyOut(handle(), kGraceNormalNoteGroupLayout, view.packHandle(), view.packPlace());
+}
+
+GraceNormalNoteGroup::operator GraceNormalNoteGroupView() const noexcept
+{
+    return GraceNormalNoteGroupView{handle(), kGraceNormalNoteGroupPlace};
+}
+
+FullNoteGroupView GraceNormalNoteGroup::fullNote() const noexcept
+{
+    return FullNoteGroupView{handle(), kGraceNormalNoteGroupPlaceFullNote};
 }
 
 void GraceNormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packSetRequired<FullNoteGroup>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::fullNote,
-                                   std::move(value));
+    packMoveInto(handle(), kGraceNormalNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
 }
 
 std::span<const Tie> GraceNormalNoteGroup::tie() const noexcept
@@ -63,12 +146,21 @@ void GraceNormalNoteGroup::clearTie()
     packErase(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::tie);
 }
 
-GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context)
+FullNoteGroupView GraceNormalNoteGroupView::fullNote() const noexcept
 {
-    PackStage stage{in.scratch(), kGraceNormalNoteGroupLayout};
+    return FullNoteGroupView{packHandle(), inner(GraceNormalNoteGroupInner::fullNote)};
+}
+
+std::span<const Tie> GraceNormalNoteGroupView::tie() const noexcept
+{
+    return viewSpan<Tie>(GraceNormalNoteGroupBit::tie);
+}
+
+void parseGraceNormalNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        stage.setRequired<FullNoteGroup>(GraceNormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
+        parseFullNoteGroupInto(in, context, stage, *place.inner[GraceNormalNoteGroupInner::fullNote]);
     }
     else
     {
@@ -76,18 +168,24 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &c
     }
     while (in.is("tie"))
     {
-        if (!stage.addUpTo<Tie>(2, GraceNormalNoteGroupBit::tie, parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, place.bits[GraceNormalNoteGroupBit::tie], parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+}
+
+GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kGraceNormalNoteGroupLayout};
+    parseGraceNormalNoteGroupInto(in, context, stage, kGraceNormalNoteGroupPlace);
     GraceNormalNoteGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, Emitter &out)
+void serializeGraceNormalNoteGroup(GraceNormalNoteGroupView v, Emitter &out)
 {
     serializeFullNoteGroup(v.fullNote(), out);
     for (const auto &item : v.tie())

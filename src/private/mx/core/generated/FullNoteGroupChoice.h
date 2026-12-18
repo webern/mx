@@ -3,15 +3,13 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
-#include "mx/core/PackChoice.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Pitch.h"
 #include "mx/core/generated/Rest.h"
 #include "mx/core/generated/Unpitched.h"
 
 #include <span>
 #include <string_view>
-#include <type_traits>
-#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,15 +17,26 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class FullNoteGroupChoiceView;
 
-extern const PackChoiceLayout kFullNoteGroupChoiceLayout;
+extern const PackLayout kFullNoteGroupChoiceLayout;
+
+/// Where the members of FullNoteGroupChoice are in its own block: each one is at
+/// the bit that it has in kFullNoteGroupChoiceLayout.
+extern const PackPlace kFullNoteGroupChoicePlace;
 
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class FullNoteGroupChoice final : public PackedChoice<kFullNoteGroupChoiceLayout>
+///
+/// An element that contains this choice keeps the members of its alternative,
+/// and the number of the alternative, in its own block, and its getter returns
+/// a view of them. This class holds them while the choice is built
+/// on its own, before it is set on the element.
+class FullNoteGroupChoice final : public Packed<kFullNoteGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -37,64 +46,75 @@ class FullNoteGroupChoice final : public PackedChoice<kFullNoteGroupChoiceLayout
         rest,
     };
 
+    using Packed::Packed;
+
     /// The natural zero: the first alternative.
-    FullNoteGroupChoice();
+    FullNoteGroupChoice() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit FullNoteGroupChoice(FullNoteGroupChoiceView view);
+
+    operator FullNoteGroupChoiceView() const noexcept MX_LIFETIMEBOUND;
 
     static FullNoteGroupChoice pitch(Pitch value);
     static FullNoteGroupChoice unpitched(Unpitched value);
     static FullNoteGroupChoice rest(Rest value);
 
-    Kind kind() const noexcept
-    {
-        return static_cast<Kind>(packIndex());
-    }
+    Kind kind() const noexcept;
 
-    bool isPitch() const noexcept
-    {
-        return kind() == Kind::pitch;
-    }
+    bool isPitch() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Pitch &asPitch() const noexcept
-    {
-        return packGet<Pitch>(0);
-    }
+    const Pitch &asPitch() const noexcept;
 
-    bool isUnpitched() const noexcept
-    {
-        return kind() == Kind::unpitched;
-    }
+    bool isUnpitched() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Unpitched &asUnpitched() const noexcept
-    {
-        return packGet<Unpitched>(1);
-    }
+    const Unpitched &asUnpitched() const noexcept;
 
-    bool isRest() const noexcept
-    {
-        return kind() == Kind::rest;
-    }
+    bool isRest() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Rest &asRest() const noexcept
-    {
-        return packGet<Rest>(2);
-    }
-
-  private:
-    template <typename T>
-        requires(!std::is_reference_v<T>)
-    FullNoteGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
-    {
-    }
+    const Rest &asRest() const noexcept;
 };
 
-/// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end. The result is in the arena of `in`. See
-/// Cursor::pack.
+/// Reads the members of FullNoteGroupChoice in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the choice, make a new FullNoteGroupChoice and set it on the
+/// element.
+class FullNoteGroupChoiceView final : public PackView
+{
+  public:
+    using Kind = FullNoteGroupChoice::Kind;
+
+    using PackView::PackView;
+
+    Kind kind() const noexcept;
+
+    bool isPitch() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+    const Pitch &asPitch() const noexcept;
+
+    bool isUnpitched() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+    const Unpitched &asUnpitched() const noexcept;
+
+    bool isRest() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+    const Rest &asRest() const noexcept;
+};
+
+/// Consumes one alternative and stages its members, and its number, in
+/// `stage`, at the bits that `place` gives for them. `in` starts on its first
+/// element, and ends on the first sibling after it, or at the end.
+void parseFullNoteGroupChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a choice on its own.
 FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context);
 
-void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out);
+void serializeFullNoteGroupChoice(FullNoteGroupChoiceView v, Emitter &out);
 
 } // namespace mx::core

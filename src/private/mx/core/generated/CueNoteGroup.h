@@ -18,31 +18,67 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class CueNoteGroupView;
 
 extern const PackLayout kCueNoteGroupLayout;
+
+/// Where the members of CueNoteGroup are in its own block: each one is at
+/// the bit that it has in kCueNoteGroupLayout.
+extern const PackPlace kCueNoteGroupPlace;
 
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class CueNoteGroup final : public Packed<kCueNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
+    CueNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit CueNoteGroup(CueNoteGroupView view);
+
+    operator CueNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
     const Empty &cue() const noexcept;
     void setCue(Empty value);
-    const FullNoteGroup &fullNote() const noexcept;
+    FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of CueNoteGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with CueNoteGroup{view},
+/// change the copy and set it back on the element.
+class CueNoteGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    const Empty &cue() const noexcept;
+    FullNoteGroupView fullNote() const noexcept;
+    const PositiveDivisions &duration() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeCueNoteGroup(const CueNoteGroup &v, Emitter &out);
+void serializeCueNoteGroup(CueNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

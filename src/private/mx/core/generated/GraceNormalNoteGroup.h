@@ -18,19 +18,37 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class GraceNormalNoteGroupView;
 
 extern const PackLayout kGraceNormalNoteGroupLayout;
+
+/// Where the members of GraceNormalNoteGroup are in its own block: each one is at
+/// the bit that it has in kGraceNormalNoteGroupLayout.
+extern const PackPlace kGraceNormalNoteGroupPlace;
 
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class GraceNormalNoteGroup final : public Packed<kGraceNormalNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
-    const FullNoteGroup &fullNote() const noexcept;
+    GraceNormalNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit GraceNormalNoteGroup(GraceNormalNoteGroupView view);
+
+    operator GraceNormalNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
+    FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
     std::span<const Tie> tie() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
@@ -39,11 +57,28 @@ class GraceNormalNoteGroup final : public Packed<kGraceNormalNoteGroupLayout>
     void clearTie();
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of GraceNormalNoteGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with GraceNormalNoteGroup{view},
+/// change the copy and set it back on the element.
+class GraceNormalNoteGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    FullNoteGroupView fullNote() const noexcept;
+    std::span<const Tie> tie() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseGraceNormalNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, Emitter &out);
+void serializeGraceNormalNoteGroup(GraceNormalNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

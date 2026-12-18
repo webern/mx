@@ -19,19 +19,37 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class NormalNoteGroupView;
 
 extern const PackLayout kNormalNoteGroupLayout;
+
+/// Where the members of NormalNoteGroup are in its own block: each one is at
+/// the bit that it has in kNormalNoteGroupLayout.
+extern const PackPlace kNormalNoteGroupPlace;
 
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
-    const FullNoteGroup &fullNote() const noexcept;
+    NormalNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit NormalNoteGroup(NormalNoteGroupView view);
+
+    operator NormalNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
+    FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
@@ -42,11 +60,29 @@ class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
     void clearTie();
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of NormalNoteGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with NormalNoteGroup{view},
+/// change the copy and set it back on the element.
+class NormalNoteGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    FullNoteGroupView fullNote() const noexcept;
+    const PositiveDivisions &duration() const noexcept;
+    std::span<const Tie> tie() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseNormalNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeNormalNoteGroup(const NormalNoteGroup &v, Emitter &out);
+void serializeNormalNoteGroup(NormalNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

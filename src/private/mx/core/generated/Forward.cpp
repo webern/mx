@@ -21,18 +21,34 @@ struct ForwardBit
     enum : unsigned
     {
         packTagBit,
+        footnote,
+        level,
+        voice,
         duration,
-        editorialVoice,
         staff,
     };
 };
 
 constexpr auto kForwardFields = packFields({
+    packValue<FormattedText>(),
+    packValue<Level>(),
+    packValue<CompactString>(),
     packRequiredValue<PositiveDivisions>(),
-    packRequiredValue<EditorialVoiceGroup>(),
     packValue<PositiveInteger>(),
 });
 constinit const PackLayout kForwardLayout = packLayout(kForwardFields);
+
+// Where the members of EditorialVoiceGroup (editorial-voice)
+// are in the mask of Forward: entry b is the bit of what EditorialVoiceGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kForwardPlaceEditorialVoiceBits[] = {
+    0,
+    ForwardBit::footnote,
+    ForwardBit::level,
+    ForwardBit::voice,
+};
+constinit const PackPlace kForwardPlaceEditorialVoice =
+    packPlace<kForwardFields, kForwardPlaceEditorialVoiceBits>(kForwardLayout, nullptr);
 
 const PositiveDivisions &Forward::duration() const noexcept
 {
@@ -44,14 +60,14 @@ void Forward::setDuration(PositiveDivisions value)
     packSetRequired<PositiveDivisions>(handle(), kForwardLayout, ForwardBit::duration, std::move(value));
 }
 
-const EditorialVoiceGroup &Forward::editorialVoice() const noexcept
+EditorialVoiceGroupView Forward::editorialVoice() const noexcept
 {
-    return packRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice);
+    return EditorialVoiceGroupView{handle(), kForwardPlaceEditorialVoice};
 }
 
 void Forward::setEditorialVoice(EditorialVoiceGroup value)
 {
-    packSetRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice, std::move(value));
+    packMoveInto(handle(), kForwardPlaceEditorialVoice, value.packHandle(), kEditorialVoiceGroupLayout);
 }
 
 OptRef<PositiveInteger> Forward::staff() const noexcept
@@ -88,7 +104,7 @@ Forward parseForward(Cursor &in, const ParseContext &context)
     }
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        stage.setRequired<EditorialVoiceGroup>(ForwardBit::editorialVoice, parseEditorialVoiceGroup(in, context));
+        parseEditorialVoiceGroupInto(in, context, stage, kForwardPlaceEditorialVoice);
     }
     if (in.is("staff"))
     {

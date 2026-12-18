@@ -18,18 +18,36 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class EditorialVoiceGroupView;
 
 extern const PackLayout kEditorialVoiceGroupLayout;
+
+/// Where the members of EditorialVoiceGroup are in its own block: each one is at
+/// the bit that it has in kEditorialVoiceGroupLayout.
+extern const PackPlace kEditorialVoiceGroupPlace;
 
 /// The editorial-voice group supports the common combination of editorial and voice information for
 /// a musical element.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class EditorialVoiceGroup final : public Packed<kEditorialVoiceGroupLayout>
 {
   public:
     using Packed::Packed;
+
+    EditorialVoiceGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit EditorialVoiceGroup(EditorialVoiceGroupView view);
+
+    operator EditorialVoiceGroupView() const noexcept MX_LIFETIMEBOUND;
 
     OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
     void setFootnote(std::optional<FormattedText> value);
@@ -39,11 +57,29 @@ class EditorialVoiceGroup final : public Packed<kEditorialVoiceGroupLayout>
     void setVoice(std::optional<CompactString> value);
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of EditorialVoiceGroup in the block of the element that holds
+/// them. It is valid as long as a reference that the element's getters return
+/// would be. To change the members, copy them out with EditorialVoiceGroup{view},
+/// change the copy and set it back on the element.
+class EditorialVoiceGroupView final : public PackView
+{
+  public:
+    using PackView::PackView;
+
+    OptRef<FormattedText> footnote() const noexcept;
+    OptRef<Level> level() const noexcept;
+    OptRef<CompactString> voice() const noexcept;
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseEditorialVoiceGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context);
 
-void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out);
+void serializeEditorialVoiceGroup(EditorialVoiceGroupView v, Emitter &out);
 
 } // namespace mx::core

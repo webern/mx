@@ -119,12 +119,12 @@ class Note final : public Packed<kNoteLayout>
     void setPrintSpacing(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const NoteChoice &choice() const noexcept;
+    NoteChoiceView choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(NoteChoice value);
     std::span<const Instrument> instrument() const noexcept;
     void addInstrument(Instrument value);
     void setInstrument(std::vector<Instrument> value);
-    const EditorialVoiceGroup &editorialVoice() const noexcept;
+    EditorialVoiceGroupView editorialVoice() const noexcept MX_LIFETIMEBOUND;
     void setEditorialVoice(EditorialVoiceGroup value);
     OptRef<NoteType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<NoteType> value);

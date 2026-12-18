@@ -341,8 +341,10 @@ void roundTripDefaults()
         open(in, [serialize](Emitter &out) { serialize(T{}, out, "probe"); });
         parse(in, in.context());
     };
-    const auto group = [&open]<typename T>(void (*serialize)(const T &, Emitter &),
-                                           T (*parse)(Cursor &, const ParseContext &)) {
+    // A group whose members are stored by the element that contains it is
+    // written from a view of them, to which T converts.
+    const auto group = [&open]<typename T, typename V>(void (*serialize)(V, Emitter &),
+                                                       T (*parse)(Cursor &, const ParseContext &)) {
         Cursor in{ParseContext{}};
         open(in, [serialize](Emitter &out) {
             out.start("probe");

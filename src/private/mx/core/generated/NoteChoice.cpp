@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,44 +14,474 @@
 namespace mx::core
 {
 
-// In the order of NoteChoice::Kind.
-constexpr PackAlternative kNoteChoiceAlternatives[] = {
-    packAlternative<GraceNoteGroup>(),
-    packAlternative<CueNoteGroup>(),
-    packAlternative<NormalNoteGroup>(),
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteChoiceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        noteChoice0,
+        noteChoice1,
+        grace,
+        graceNoteChoice0,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
+        cue,
+        duration,
+        tie,
+    };
 };
-constinit const PackChoiceLayout kNoteChoiceLayout = packChoiceLayout(kNoteChoiceAlternatives, 0);
 
-NoteChoice::NoteChoice() = default;
+constexpr auto kNoteChoiceFields = packFields({
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Grace>(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
+    packRequiredValue<Empty>(),
+    packRequiredValue<PositiveDivisions>(),
+    packList<Tie>(),
+});
+constinit const PackLayout kNoteChoiceLayout = packLayout(kNoteChoiceFields);
+
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct NoteChoiceInner
+{
+    enum : unsigned
+    {
+        graceNoteGroup,
+        cueNoteGroup,
+        normalNoteGroup,
+    };
+};
+
+// Where the members of FullNoteGroupChoice
+// (grace-note-group/grace-note-choice/grace-normal-note-group/full-note/choice) are in the mask of NoteChoice: entry b
+// is the bit of what FullNoteGroupChoice keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteChoiceBits[] = {
+    0,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteChoice =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteChoiceBits>(
+        kNoteChoiceLayout, nullptr);
+
+// Where the members of FullNoteGroup (grace-note-group/grace-note-choice/grace-normal-note-group/full-note)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNote =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNoteInner);
+
+// Where the members of GraceNormalNoteGroup (grace-note-group/grace-note-choice/grace-normal-note-group)
+// are in the mask of NoteChoice: entry b is the bit of what GraceNormalNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::tie,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupFullNote,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroup =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroupInner);
+
+// Where the members of FullNoteGroupChoice (grace-note-group/grace-note-choice/grace-cue-note-group/full-note/choice)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteChoiceBits[] = {
+    0,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteChoice =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteChoiceBits>(
+        kNoteChoiceLayout, nullptr);
+
+// Where the members of FullNoteGroup (grace-note-group/grace-note-choice/grace-cue-note-group/full-note)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNote =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNoteInner);
+
+// Where the members of GraceCueNoteGroup (grace-note-group/grace-note-choice/grace-cue-note-group)
+// are in the mask of NoteChoice: entry b is the bit of what GraceCueNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupBits[] = {
+    0,
+    NoteChoiceBit::cue,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupFullNote,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroup =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroupInner);
+
+// Where the members of GraceNoteChoice (grace-note-group/grace-note-choice)
+// are in the mask of NoteChoice: entry b is the bit of what GraceNoteChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceBits[] = {
+    0,
+    NoteChoiceBit::graceNoteChoice0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::cue,
+    NoteChoiceBit::tie,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceNormalNoteGroup,
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceGraceCueNoteGroup,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroupGraceNoteChoice =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceGraceNoteGroupGraceNoteChoiceInner);
+
+// Where the members of GraceNoteGroup (grace-note-group)
+// are in the mask of NoteChoice: entry b is the bit of what GraceNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceGraceNoteGroupBits[] = {
+    0,
+    NoteChoiceBit::grace,
+    NoteChoiceBit::graceNoteChoice0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::cue,
+    NoteChoiceBit::tie,
+};
+constexpr const PackPlace *kNoteChoicePlaceGraceNoteGroupInner[] = {
+    &kNoteChoicePlaceGraceNoteGroupGraceNoteChoice,
+};
+constinit const PackPlace kNoteChoicePlaceGraceNoteGroup =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceGraceNoteGroupBits>(kNoteChoiceLayout,
+                                                                     kNoteChoicePlaceGraceNoteGroupInner);
+
+// Where the members of FullNoteGroupChoice (cue-note-group/full-note/choice)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceCueNoteGroupFullNoteChoiceBits[] = {
+    0,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constinit const PackPlace kNoteChoicePlaceCueNoteGroupFullNoteChoice =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceCueNoteGroupFullNoteChoiceBits>(kNoteChoiceLayout, nullptr);
+
+// Where the members of FullNoteGroup (cue-note-group/full-note)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceCueNoteGroupFullNoteBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constexpr const PackPlace *kNoteChoicePlaceCueNoteGroupFullNoteInner[] = {
+    &kNoteChoicePlaceCueNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kNoteChoicePlaceCueNoteGroupFullNote =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceCueNoteGroupFullNoteBits>(kNoteChoiceLayout,
+                                                                           kNoteChoicePlaceCueNoteGroupFullNoteInner);
+
+// Where the members of CueNoteGroup (cue-note-group)
+// are in the mask of NoteChoice: entry b is the bit of what CueNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceCueNoteGroupBits[] = {
+    0,
+    NoteChoiceBit::cue,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::duration,
+};
+constexpr const PackPlace *kNoteChoicePlaceCueNoteGroupInner[] = {
+    &kNoteChoicePlaceCueNoteGroupFullNote,
+};
+constinit const PackPlace kNoteChoicePlaceCueNoteGroup = packPlace<kNoteChoiceFields, kNoteChoicePlaceCueNoteGroupBits>(
+    kNoteChoiceLayout, kNoteChoicePlaceCueNoteGroupInner);
+
+// Where the members of FullNoteGroupChoice (normal-note-group/full-note/choice)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceNormalNoteGroupFullNoteChoiceBits[] = {
+    0,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constinit const PackPlace kNoteChoicePlaceNormalNoteGroupFullNoteChoice =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceNormalNoteGroupFullNoteChoiceBits>(kNoteChoiceLayout, nullptr);
+
+// Where the members of FullNoteGroup (normal-note-group/full-note)
+// are in the mask of NoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceNormalNoteGroupFullNoteBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+};
+constexpr const PackPlace *kNoteChoicePlaceNormalNoteGroupFullNoteInner[] = {
+    &kNoteChoicePlaceNormalNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kNoteChoicePlaceNormalNoteGroupFullNote =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceNormalNoteGroupFullNoteBits>(
+        kNoteChoiceLayout, kNoteChoicePlaceNormalNoteGroupFullNoteInner);
+
+// Where the members of NormalNoteGroup (normal-note-group)
+// are in the mask of NoteChoice: entry b is the bit of what NormalNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceNormalNoteGroupBits[] = {
+    0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::duration,
+    NoteChoiceBit::tie,
+};
+constexpr const PackPlace *kNoteChoicePlaceNormalNoteGroupInner[] = {
+    &kNoteChoicePlaceNormalNoteGroupFullNote,
+};
+constinit const PackPlace kNoteChoicePlaceNormalNoteGroup =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceNormalNoteGroupBits>(kNoteChoiceLayout,
+                                                                      kNoteChoicePlaceNormalNoteGroupInner);
+
+// Where the members of NoteChoice
+// are in the mask of NoteChoice: entry b is the bit of what NoteChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNoteChoicePlaceBits[] = {
+    0,
+    NoteChoiceBit::noteChoice0,
+    NoteChoiceBit::noteChoice1,
+    NoteChoiceBit::grace,
+    NoteChoiceBit::graceNoteChoice0,
+    NoteChoiceBit::chord,
+    NoteChoiceBit::fullNoteGroupChoice0,
+    NoteChoiceBit::fullNoteGroupChoice1,
+    NoteChoiceBit::pitch,
+    NoteChoiceBit::unpitched,
+    NoteChoiceBit::rest,
+    NoteChoiceBit::cue,
+    NoteChoiceBit::duration,
+    NoteChoiceBit::tie,
+};
+constexpr const PackPlace *kNoteChoicePlaceInner[] = {
+    &kNoteChoicePlaceGraceNoteGroup,
+    &kNoteChoicePlaceCueNoteGroup,
+    &kNoteChoicePlaceNormalNoteGroup,
+};
+constinit const PackPlace kNoteChoicePlace =
+    packPlace<kNoteChoiceFields, kNoteChoicePlaceBits>(kNoteChoiceLayout, kNoteChoicePlaceInner);
+
+NoteChoice::NoteChoice(NoteChoiceView view)
+{
+    packCopyOut(handle(), kNoteChoiceLayout, view.packHandle(), view.packPlace());
+}
+
+NoteChoice::operator NoteChoiceView() const noexcept
+{
+    return NoteChoiceView{handle(), kNoteChoicePlace};
+}
 
 NoteChoice NoteChoice::graceNoteGroup(GraceNoteGroup value)
 {
-    return NoteChoice{Kind::graceNoteGroup, std::move(value)};
+    NoteChoice out;
+    packMoveInto(out.handle(), kNoteChoicePlaceGraceNoteGroup, value.packHandle(), kGraceNoteGroupLayout);
+    packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 0);
+    return out;
 }
 
 NoteChoice NoteChoice::cueNoteGroup(CueNoteGroup value)
 {
-    return NoteChoice{Kind::cueNoteGroup, std::move(value)};
+    NoteChoice out;
+    packMoveInto(out.handle(), kNoteChoicePlaceCueNoteGroup, value.packHandle(), kCueNoteGroupLayout);
+    packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 1);
+    return out;
 }
 
 NoteChoice NoteChoice::normalNoteGroup(NormalNoteGroup value)
 {
-    return NoteChoice{Kind::normalNoteGroup, std::move(value)};
+    NoteChoice out;
+    packMoveInto(out.handle(), kNoteChoicePlaceNormalNoteGroup, value.packHandle(), kNormalNoteGroupLayout);
+    packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 2);
+    return out;
 }
 
-NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)
+NoteChoice::Kind NoteChoice::kind() const noexcept
+{
+    return static_cast<Kind>(packBits(handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2));
+}
+
+bool NoteChoice::isGraceNoteGroup() const noexcept
+{
+    return kind() == Kind::graceNoteGroup;
+}
+
+GraceNoteGroupView NoteChoice::asGraceNoteGroup() const noexcept
+{
+    return GraceNoteGroupView{kind() == Kind::graceNoteGroup ? handle() : packEmptyHandle(),
+                              kNoteChoicePlaceGraceNoteGroup};
+}
+
+bool NoteChoice::isCueNoteGroup() const noexcept
+{
+    return kind() == Kind::cueNoteGroup;
+}
+
+CueNoteGroupView NoteChoice::asCueNoteGroup() const noexcept
+{
+    return CueNoteGroupView{kind() == Kind::cueNoteGroup ? handle() : packEmptyHandle(), kNoteChoicePlaceCueNoteGroup};
+}
+
+bool NoteChoice::isNormalNoteGroup() const noexcept
+{
+    return kind() == Kind::normalNoteGroup;
+}
+
+NormalNoteGroupView NoteChoice::asNormalNoteGroup() const noexcept
+{
+    return NormalNoteGroupView{kind() == Kind::normalNoteGroup ? handle() : packEmptyHandle(),
+                               kNoteChoicePlaceNormalNoteGroup};
+}
+
+NoteChoiceView::Kind NoteChoiceView::kind() const noexcept
+{
+    return static_cast<Kind>(viewBits(NoteChoiceBit::noteChoice0, 2));
+}
+
+bool NoteChoiceView::isGraceNoteGroup() const noexcept
+{
+    return kind() == Kind::graceNoteGroup;
+}
+
+GraceNoteGroupView NoteChoiceView::asGraceNoteGroup() const noexcept
+{
+    return GraceNoteGroupView{kind() == Kind::graceNoteGroup ? packHandle() : packEmptyHandle(),
+                              inner(NoteChoiceInner::graceNoteGroup)};
+}
+
+bool NoteChoiceView::isCueNoteGroup() const noexcept
+{
+    return kind() == Kind::cueNoteGroup;
+}
+
+CueNoteGroupView NoteChoiceView::asCueNoteGroup() const noexcept
+{
+    return CueNoteGroupView{kind() == Kind::cueNoteGroup ? packHandle() : packEmptyHandle(),
+                            inner(NoteChoiceInner::cueNoteGroup)};
+}
+
+bool NoteChoiceView::isNormalNoteGroup() const noexcept
+{
+    return kind() == Kind::normalNoteGroup;
+}
+
+NormalNoteGroupView NoteChoiceView::asNormalNoteGroup() const noexcept
+{
+    return NormalNoteGroupView{kind() == Kind::normalNoteGroup ? packHandle() : packEmptyHandle(),
+                               inner(NoteChoiceInner::normalNoteGroup)};
+}
+
+void parseNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
 {
     if ((in.is("grace")))
     {
-        return NoteChoice::graceNoteGroup(parseGraceNoteGroup(in, context));
+        parseGraceNoteGroupInto(in, context, stage, *place.inner[NoteChoiceInner::graceNoteGroup]);
+        stage.setBits(place.bits[NoteChoiceBit::noteChoice0], 2, 0);
+        return;
     }
     if ((in.is("cue")))
     {
-        return NoteChoice::cueNoteGroup(parseCueNoteGroup(in, context));
+        parseCueNoteGroupInto(in, context, stage, *place.inner[NoteChoiceInner::cueNoteGroup]);
+        stage.setBits(place.bits[NoteChoiceBit::noteChoice0], 2, 1);
+        return;
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        return NoteChoice::normalNoteGroup(parseNormalNoteGroup(in, context));
+        parseNormalNoteGroupInto(in, context, stage, *place.inner[NoteChoiceInner::normalNoteGroup]);
+        stage.setBits(place.bits[NoteChoiceBit::noteChoice0], 2, 2);
+        return;
     }
     if (in.atElement())
     {
@@ -59,7 +490,16 @@ NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)
     throwMissingElement(in, "grace");
 }
 
-void serializeNoteChoice(const NoteChoice &v, Emitter &out)
+NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kNoteChoiceLayout};
+    parseNoteChoiceInto(in, context, stage, kNoteChoicePlace);
+    NoteChoice out;
+    PackParsing::build(out, stage);
+    return out;
+}
+
+void serializeNoteChoice(NoteChoiceView v, Emitter &out)
 {
     switch (v.kind())
     {

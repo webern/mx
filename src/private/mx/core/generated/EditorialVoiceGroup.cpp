@@ -34,6 +34,28 @@ constexpr auto kEditorialVoiceGroupFields = packFields({
 });
 constinit const PackLayout kEditorialVoiceGroupLayout = packLayout(kEditorialVoiceGroupFields);
 
+// Where the members of EditorialVoiceGroup
+// are in the mask of EditorialVoiceGroup: entry b is the bit of what EditorialVoiceGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kEditorialVoiceGroupPlaceBits[] = {
+    0,
+    EditorialVoiceGroupBit::footnote,
+    EditorialVoiceGroupBit::level,
+    EditorialVoiceGroupBit::voice,
+};
+constinit const PackPlace kEditorialVoiceGroupPlace =
+    packPlace<kEditorialVoiceGroupFields, kEditorialVoiceGroupPlaceBits>(kEditorialVoiceGroupLayout, nullptr);
+
+EditorialVoiceGroup::EditorialVoiceGroup(EditorialVoiceGroupView view)
+{
+    packCopyOut(handle(), kEditorialVoiceGroupLayout, view.packHandle(), view.packPlace());
+}
+
+EditorialVoiceGroup::operator EditorialVoiceGroupView() const noexcept
+{
+    return EditorialVoiceGroupView{handle(), kEditorialVoiceGroupPlace};
+}
+
 OptRef<FormattedText> EditorialVoiceGroup::footnote() const noexcept
 {
     return packOptional<FormattedText>(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::footnote);
@@ -64,30 +86,50 @@ void EditorialVoiceGroup::setVoice(std::optional<CompactString> value)
     packSetOptional(handle(), kEditorialVoiceGroupLayout, EditorialVoiceGroupBit::voice, std::move(value));
 }
 
-EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context)
+OptRef<FormattedText> EditorialVoiceGroupView::footnote() const noexcept
 {
-    PackStage stage{in.scratch(), kEditorialVoiceGroupLayout};
+    return viewOptional<FormattedText>(EditorialVoiceGroupBit::footnote);
+}
+
+OptRef<Level> EditorialVoiceGroupView::level() const noexcept
+{
+    return viewOptional<Level>(EditorialVoiceGroupBit::level);
+}
+
+OptRef<CompactString> EditorialVoiceGroupView::voice() const noexcept
+{
+    return viewOptional<CompactString>(EditorialVoiceGroupBit::voice);
+}
+
+void parseEditorialVoiceGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if (in.is("footnote"))
     {
-        stage.set<FormattedText>(EditorialVoiceGroupBit::footnote, parseFormattedText(in, context));
+        stage.set<FormattedText>(place.bits[EditorialVoiceGroupBit::footnote], parseFormattedText(in, context));
         in.next();
     }
     if (in.is("level"))
     {
-        stage.set<Level>(EditorialVoiceGroupBit::level, parseLevel(in, context));
+        stage.set<Level>(place.bits[EditorialVoiceGroupBit::level], parseLevel(in, context));
         in.next();
     }
     if (in.is("voice"))
     {
-        stage.set<CompactString>(EditorialVoiceGroupBit::voice, in.text());
+        stage.set<CompactString>(place.bits[EditorialVoiceGroupBit::voice], in.text());
         in.next();
     }
+}
+
+EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kEditorialVoiceGroupLayout};
+    parseEditorialVoiceGroupInto(in, context, stage, kEditorialVoiceGroupPlace);
     EditorialVoiceGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out)
+void serializeEditorialVoiceGroup(EditorialVoiceGroupView v, Emitter &out)
 {
     if (const auto present = v.footnote())
     {
