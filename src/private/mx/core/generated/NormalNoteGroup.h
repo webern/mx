@@ -61,17 +61,32 @@ class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
 };
 
 /// Reads the members of NormalNoteGroup in the block of the element that holds
-/// them. It is valid as long as a reference that the element's getters return
-/// would be. To change the members, copy them out with NormalNoteGroup{view},
-/// change the copy and set it back on the element.
+/// them.
+///
+/// A getter of the element returns a view and not a copy, so
+/// `auto group = element.getter();` is a view too. The view points at the
+/// element's handle and reads what the element has at the time. A setter of
+/// the element does not end it, but the view must not outlive the element. A
+/// reference, OptRef or span that is read through the view ends as one that
+/// the element's own getters return does.
+///
+/// To change the members, copy them out with NormalNoteGroup{view}, change the
+/// copy and set it back on the element. The copy does not use the arena of the
+/// element.
 class NormalNoteGroupView final : public PackView
 {
   public:
-    using PackView::PackView;
-
     FullNoteGroupView fullNote() const noexcept;
     const PositiveDivisions &duration() const noexcept;
     std::span<const Tie> tie() const noexcept;
+
+  private:
+    friend struct PackFlattening;
+
+    NormalNoteGroupView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
+    {
+    }
 };
 
 /// Consumes matching siblings and stages the group's members in `stage`, at

@@ -620,12 +620,12 @@ void Note::setID(std::optional<Token> value)
 
 NoteChoiceView Note::choice() const noexcept
 {
-    return NoteChoiceView{handle(), kNotePlaceChoice};
+    return PackFlattening::view<NoteChoiceView>(handle(), kNotePlaceChoice);
 }
 
 void Note::setChoice(NoteChoice value)
 {
-    packMoveInto(handle(), kNotePlaceChoice, value.packHandle(), kNoteChoiceLayout);
+    packMoveInto(handle(), kNotePlaceChoice, PackFlattening::handle(value), kNoteChoiceLayout);
 }
 
 std::span<const Instrument> Note::instrument() const noexcept
@@ -645,12 +645,12 @@ void Note::setInstrument(std::vector<Instrument> value)
 
 EditorialVoiceGroupView Note::editorialVoice() const noexcept
 {
-    return EditorialVoiceGroupView{handle(), kNotePlaceEditorialVoice};
+    return PackFlattening::view<EditorialVoiceGroupView>(handle(), kNotePlaceEditorialVoice);
 }
 
 void Note::setEditorialVoice(EditorialVoiceGroup value)
 {
-    packMoveInto(handle(), kNotePlaceEditorialVoice, value.packHandle(), kEditorialVoiceGroupLayout);
+    packMoveInto(handle(), kNotePlaceEditorialVoice, PackFlattening::handle(value), kEditorialVoiceGroupLayout);
 }
 
 OptRef<NoteType> Note::type() const noexcept

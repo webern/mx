@@ -54,18 +54,18 @@ constinit const PackPlace kFullNoteGroupChoicePlace =
 
 FullNoteGroupChoice::FullNoteGroupChoice(FullNoteGroupChoiceView view)
 {
-    packCopyOut(handle(), kFullNoteGroupChoiceLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 FullNoteGroupChoice::operator FullNoteGroupChoiceView() const noexcept
 {
-    return FullNoteGroupChoiceView{handle(), kFullNoteGroupChoicePlace};
+    return PackFlattening::view<FullNoteGroupChoiceView>(handle(), kFullNoteGroupChoicePlace);
 }
 
 FullNoteGroupChoice FullNoteGroupChoice::pitch(Pitch value)
 {
     FullNoteGroupChoice out;
-    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, value.packHandle());
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
     packSetRequired<Pitch>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::pitch, std::move(value));
     packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 0);
     return out;
@@ -74,7 +74,7 @@ FullNoteGroupChoice FullNoteGroupChoice::pitch(Pitch value)
 FullNoteGroupChoice FullNoteGroupChoice::unpitched(Unpitched value)
 {
     FullNoteGroupChoice out;
-    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, value.packHandle());
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
     packSetRequired<Unpitched>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::unpitched,
                                std::move(value));
     packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 1);
@@ -84,7 +84,7 @@ FullNoteGroupChoice FullNoteGroupChoice::unpitched(Unpitched value)
 FullNoteGroupChoice FullNoteGroupChoice::rest(Rest value)
 {
     FullNoteGroupChoice out;
-    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, value.packHandle());
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
     packSetRequired<Rest>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::rest, std::move(value));
     packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 2);
     return out;

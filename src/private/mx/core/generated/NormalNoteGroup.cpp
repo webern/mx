@@ -109,22 +109,22 @@ constinit const PackPlace kNormalNoteGroupPlace =
 
 NormalNoteGroup::NormalNoteGroup(NormalNoteGroupView view)
 {
-    packCopyOut(handle(), kNormalNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kNormalNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 NormalNoteGroup::operator NormalNoteGroupView() const noexcept
 {
-    return NormalNoteGroupView{handle(), kNormalNoteGroupPlace};
+    return PackFlattening::view<NormalNoteGroupView>(handle(), kNormalNoteGroupPlace);
 }
 
 FullNoteGroupView NormalNoteGroup::fullNote() const noexcept
 {
-    return FullNoteGroupView{handle(), kNormalNoteGroupPlaceFullNote};
+    return PackFlattening::view<FullNoteGroupView>(handle(), kNormalNoteGroupPlaceFullNote);
 }
 
 void NormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packMoveInto(handle(), kNormalNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
+    packMoveInto(handle(), kNormalNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 const PositiveDivisions &NormalNoteGroup::duration() const noexcept
@@ -160,7 +160,7 @@ void NormalNoteGroup::clearTie()
 
 FullNoteGroupView NormalNoteGroupView::fullNote() const noexcept
 {
-    return FullNoteGroupView{packHandle(), inner(NormalNoteGroupInner::fullNote)};
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(NormalNoteGroupInner::fullNote));
 }
 
 const PositiveDivisions &NormalNoteGroupView::duration() const noexcept

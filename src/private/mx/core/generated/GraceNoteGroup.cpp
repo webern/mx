@@ -213,12 +213,12 @@ constinit const PackPlace kGraceNoteGroupPlace =
 
 GraceNoteGroup::GraceNoteGroup(GraceNoteGroupView view)
 {
-    packCopyOut(handle(), kGraceNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kGraceNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 GraceNoteGroup::operator GraceNoteGroupView() const noexcept
 {
-    return GraceNoteGroupView{handle(), kGraceNoteGroupPlace};
+    return PackFlattening::view<GraceNoteGroupView>(handle(), kGraceNoteGroupPlace);
 }
 
 const Grace &GraceNoteGroup::grace() const noexcept
@@ -233,12 +233,12 @@ void GraceNoteGroup::setGrace(Grace value)
 
 GraceNoteChoiceView GraceNoteGroup::graceNoteChoice() const noexcept
 {
-    return GraceNoteChoiceView{handle(), kGraceNoteGroupPlaceGraceNoteChoice};
+    return PackFlattening::view<GraceNoteChoiceView>(handle(), kGraceNoteGroupPlaceGraceNoteChoice);
 }
 
 void GraceNoteGroup::setGraceNoteChoice(GraceNoteChoice value)
 {
-    packMoveInto(handle(), kGraceNoteGroupPlaceGraceNoteChoice, value.packHandle(), kGraceNoteChoiceLayout);
+    packMoveInto(handle(), kGraceNoteGroupPlaceGraceNoteChoice, PackFlattening::handle(value), kGraceNoteChoiceLayout);
 }
 
 const Grace &GraceNoteGroupView::grace() const noexcept
@@ -248,7 +248,7 @@ const Grace &GraceNoteGroupView::grace() const noexcept
 
 GraceNoteChoiceView GraceNoteGroupView::graceNoteChoice() const noexcept
 {
-    return GraceNoteChoiceView{packHandle(), inner(GraceNoteGroupInner::graceNoteChoice)};
+    return PackFlattening::view<GraceNoteChoiceView>(packHandle(), inner(GraceNoteGroupInner::graceNoteChoice));
 }
 
 void parseGraceNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)

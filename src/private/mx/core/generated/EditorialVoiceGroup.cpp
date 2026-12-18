@@ -48,12 +48,12 @@ constinit const PackPlace kEditorialVoiceGroupPlace =
 
 EditorialVoiceGroup::EditorialVoiceGroup(EditorialVoiceGroupView view)
 {
-    packCopyOut(handle(), kEditorialVoiceGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kEditorialVoiceGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 EditorialVoiceGroup::operator EditorialVoiceGroupView() const noexcept
 {
-    return EditorialVoiceGroupView{handle(), kEditorialVoiceGroupPlace};
+    return PackFlattening::view<EditorialVoiceGroupView>(handle(), kEditorialVoiceGroupPlace);
 }
 
 OptRef<FormattedText> EditorialVoiceGroup::footnote() const noexcept

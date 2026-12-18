@@ -108,12 +108,12 @@ constinit const PackPlace kCueNoteGroupPlace =
 
 CueNoteGroup::CueNoteGroup(CueNoteGroupView view)
 {
-    packCopyOut(handle(), kCueNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kCueNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 CueNoteGroup::operator CueNoteGroupView() const noexcept
 {
-    return CueNoteGroupView{handle(), kCueNoteGroupPlace};
+    return PackFlattening::view<CueNoteGroupView>(handle(), kCueNoteGroupPlace);
 }
 
 const Empty &CueNoteGroup::cue() const noexcept
@@ -128,12 +128,12 @@ void CueNoteGroup::setCue(Empty value)
 
 FullNoteGroupView CueNoteGroup::fullNote() const noexcept
 {
-    return FullNoteGroupView{handle(), kCueNoteGroupPlaceFullNote};
+    return PackFlattening::view<FullNoteGroupView>(handle(), kCueNoteGroupPlaceFullNote);
 }
 
 void CueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packMoveInto(handle(), kCueNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
+    packMoveInto(handle(), kCueNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 const PositiveDivisions &CueNoteGroup::duration() const noexcept
@@ -153,7 +153,7 @@ const Empty &CueNoteGroupView::cue() const noexcept
 
 FullNoteGroupView CueNoteGroupView::fullNote() const noexcept
 {
-    return FullNoteGroupView{packHandle(), inner(CueNoteGroupInner::fullNote)};
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(CueNoteGroupInner::fullNote));
 }
 
 const PositiveDivisions &CueNoteGroupView::duration() const noexcept

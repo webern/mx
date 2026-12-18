@@ -106,12 +106,12 @@ constinit const PackPlace kGraceCueNoteGroupPlace = packPlace<kGraceCueNoteGroup
 
 GraceCueNoteGroup::GraceCueNoteGroup(GraceCueNoteGroupView view)
 {
-    packCopyOut(handle(), kGraceCueNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kGraceCueNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 GraceCueNoteGroup::operator GraceCueNoteGroupView() const noexcept
 {
-    return GraceCueNoteGroupView{handle(), kGraceCueNoteGroupPlace};
+    return PackFlattening::view<GraceCueNoteGroupView>(handle(), kGraceCueNoteGroupPlace);
 }
 
 const Empty &GraceCueNoteGroup::cue() const noexcept
@@ -126,12 +126,12 @@ void GraceCueNoteGroup::setCue(Empty value)
 
 FullNoteGroupView GraceCueNoteGroup::fullNote() const noexcept
 {
-    return FullNoteGroupView{handle(), kGraceCueNoteGroupPlaceFullNote};
+    return PackFlattening::view<FullNoteGroupView>(handle(), kGraceCueNoteGroupPlaceFullNote);
 }
 
 void GraceCueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packMoveInto(handle(), kGraceCueNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
+    packMoveInto(handle(), kGraceCueNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 const Empty &GraceCueNoteGroupView::cue() const noexcept
@@ -141,7 +141,7 @@ const Empty &GraceCueNoteGroupView::cue() const noexcept
 
 FullNoteGroupView GraceCueNoteGroupView::fullNote() const noexcept
 {
-    return FullNoteGroupView{packHandle(), inner(GraceCueNoteGroupInner::fullNote)};
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(GraceCueNoteGroupInner::fullNote));
 }
 
 void parseGraceCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)

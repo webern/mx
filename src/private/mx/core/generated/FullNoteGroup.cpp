@@ -84,12 +84,12 @@ constinit const PackPlace kFullNoteGroupPlace =
 
 FullNoteGroup::FullNoteGroup(FullNoteGroupView view)
 {
-    packCopyOut(handle(), kFullNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kFullNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 FullNoteGroup::operator FullNoteGroupView() const noexcept
 {
-    return FullNoteGroupView{handle(), kFullNoteGroupPlace};
+    return PackFlattening::view<FullNoteGroupView>(handle(), kFullNoteGroupPlace);
 }
 
 bool FullNoteGroup::chord() const noexcept
@@ -104,12 +104,12 @@ void FullNoteGroup::setChord(bool value)
 
 FullNoteGroupChoiceView FullNoteGroup::choice() const noexcept
 {
-    return FullNoteGroupChoiceView{handle(), kFullNoteGroupPlaceChoice};
+    return PackFlattening::view<FullNoteGroupChoiceView>(handle(), kFullNoteGroupPlaceChoice);
 }
 
 void FullNoteGroup::setChoice(FullNoteGroupChoice value)
 {
-    packMoveInto(handle(), kFullNoteGroupPlaceChoice, value.packHandle(), kFullNoteGroupChoiceLayout);
+    packMoveInto(handle(), kFullNoteGroupPlaceChoice, PackFlattening::handle(value), kFullNoteGroupChoiceLayout);
 }
 
 bool FullNoteGroupView::chord() const noexcept
@@ -119,7 +119,7 @@ bool FullNoteGroupView::chord() const noexcept
 
 FullNoteGroupChoiceView FullNoteGroupView::choice() const noexcept
 {
-    return FullNoteGroupChoiceView{packHandle(), inner(FullNoteGroupInner::choice)};
+    return PackFlattening::view<FullNoteGroupChoiceView>(packHandle(), inner(FullNoteGroupInner::choice));
 }
 
 void parseFullNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)

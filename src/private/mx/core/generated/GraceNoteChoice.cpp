@@ -189,18 +189,18 @@ constinit const PackPlace kGraceNoteChoicePlace =
 
 GraceNoteChoice::GraceNoteChoice(GraceNoteChoiceView view)
 {
-    packCopyOut(handle(), kGraceNoteChoiceLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kGraceNoteChoiceLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 GraceNoteChoice::operator GraceNoteChoiceView() const noexcept
 {
-    return GraceNoteChoiceView{handle(), kGraceNoteChoicePlace};
+    return PackFlattening::view<GraceNoteChoiceView>(handle(), kGraceNoteChoicePlace);
 }
 
 GraceNoteChoice GraceNoteChoice::graceNormalNoteGroup(GraceNormalNoteGroup value)
 {
     GraceNoteChoice out;
-    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceNormalNoteGroup, value.packHandle(),
+    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceNormalNoteGroup, PackFlattening::handle(value),
                  kGraceNormalNoteGroupLayout);
     packSetBits(out.handle(), kGraceNoteChoiceLayout, GraceNoteChoiceBit::graceNoteChoice0, 1, 0);
     return out;
@@ -209,7 +209,8 @@ GraceNoteChoice GraceNoteChoice::graceNormalNoteGroup(GraceNormalNoteGroup value
 GraceNoteChoice GraceNoteChoice::graceCueNoteGroup(GraceCueNoteGroup value)
 {
     GraceNoteChoice out;
-    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceCueNoteGroup, value.packHandle(), kGraceCueNoteGroupLayout);
+    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceCueNoteGroup, PackFlattening::handle(value),
+                 kGraceCueNoteGroupLayout);
     packSetBits(out.handle(), kGraceNoteChoiceLayout, GraceNoteChoiceBit::graceNoteChoice0, 1, 1);
     return out;
 }
@@ -226,8 +227,8 @@ bool GraceNoteChoice::isGraceNormalNoteGroup() const noexcept
 
 GraceNormalNoteGroupView GraceNoteChoice::asGraceNormalNoteGroup() const noexcept
 {
-    return GraceNormalNoteGroupView{kind() == Kind::graceNormalNoteGroup ? handle() : packEmptyHandle(),
-                                    kGraceNoteChoicePlaceGraceNormalNoteGroup};
+    return PackFlattening::view<GraceNormalNoteGroupView>(
+        kind() == Kind::graceNormalNoteGroup ? handle() : kPackEmptyHandle, kGraceNoteChoicePlaceGraceNormalNoteGroup);
 }
 
 bool GraceNoteChoice::isGraceCueNoteGroup() const noexcept
@@ -237,8 +238,8 @@ bool GraceNoteChoice::isGraceCueNoteGroup() const noexcept
 
 GraceCueNoteGroupView GraceNoteChoice::asGraceCueNoteGroup() const noexcept
 {
-    return GraceCueNoteGroupView{kind() == Kind::graceCueNoteGroup ? handle() : packEmptyHandle(),
-                                 kGraceNoteChoicePlaceGraceCueNoteGroup};
+    return PackFlattening::view<GraceCueNoteGroupView>(kind() == Kind::graceCueNoteGroup ? handle() : kPackEmptyHandle,
+                                                       kGraceNoteChoicePlaceGraceCueNoteGroup);
 }
 
 GraceNoteChoiceView::Kind GraceNoteChoiceView::kind() const noexcept
@@ -253,8 +254,9 @@ bool GraceNoteChoiceView::isGraceNormalNoteGroup() const noexcept
 
 GraceNormalNoteGroupView GraceNoteChoiceView::asGraceNormalNoteGroup() const noexcept
 {
-    return GraceNormalNoteGroupView{kind() == Kind::graceNormalNoteGroup ? packHandle() : packEmptyHandle(),
-                                    inner(GraceNoteChoiceInner::graceNormalNoteGroup)};
+    return PackFlattening::view<GraceNormalNoteGroupView>(kind() == Kind::graceNormalNoteGroup ? packHandle()
+                                                                                               : kPackEmptyHandle,
+                                                          inner(GraceNoteChoiceInner::graceNormalNoteGroup));
 }
 
 bool GraceNoteChoiceView::isGraceCueNoteGroup() const noexcept
@@ -264,8 +266,9 @@ bool GraceNoteChoiceView::isGraceCueNoteGroup() const noexcept
 
 GraceCueNoteGroupView GraceNoteChoiceView::asGraceCueNoteGroup() const noexcept
 {
-    return GraceCueNoteGroupView{kind() == Kind::graceCueNoteGroup ? packHandle() : packEmptyHandle(),
-                                 inner(GraceNoteChoiceInner::graceCueNoteGroup)};
+    return PackFlattening::view<GraceCueNoteGroupView>(kind() == Kind::graceCueNoteGroup ? packHandle()
+                                                                                         : kPackEmptyHandle,
+                                                       inner(GraceNoteChoiceInner::graceCueNoteGroup));
 }
 
 void parseGraceNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)

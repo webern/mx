@@ -79,15 +79,22 @@ class NoteChoice final : public Packed<kNoteChoiceLayout>
 };
 
 /// Reads the members of NoteChoice in the block of the element that holds
-/// them. It is valid as long as a reference that the element's getters return
-/// would be. To change the choice, make a new NoteChoice and set it on the
-/// element.
+/// them.
+///
+/// A getter of the element returns a view and not a copy, so
+/// `auto group = element.getter();` is a view too. The view points at the
+/// element's handle and reads what the element has at the time. A setter of
+/// the element does not end it, but the view must not outlive the element. A
+/// reference, OptRef or span that is read through the view ends as one that
+/// the element's own getters return does.
+///
+/// To change the choice, make a new NoteChoice, or copy it out with
+/// NoteChoice{view} and change the copy, and set it on the element. The copy
+/// does not use the arena of the element.
 class NoteChoiceView final : public PackView
 {
   public:
     using Kind = NoteChoice::Kind;
-
-    using PackView::PackView;
 
     Kind kind() const noexcept;
 
@@ -105,6 +112,13 @@ class NoteChoiceView final : public PackView
 
     /// The default value of its type when the choice has another alternative.
     NormalNoteGroupView asNormalNoteGroup() const noexcept;
+
+  private:
+    friend struct PackFlattening;
+
+    NoteChoiceView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept : PackView{handle, place}
+    {
+    }
 };
 
 /// Consumes one alternative and stages its members, and its number, in

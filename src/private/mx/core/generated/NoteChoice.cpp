@@ -356,18 +356,18 @@ constinit const PackPlace kNoteChoicePlace =
 
 NoteChoice::NoteChoice(NoteChoiceView view)
 {
-    packCopyOut(handle(), kNoteChoiceLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kNoteChoiceLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 NoteChoice::operator NoteChoiceView() const noexcept
 {
-    return NoteChoiceView{handle(), kNoteChoicePlace};
+    return PackFlattening::view<NoteChoiceView>(handle(), kNoteChoicePlace);
 }
 
 NoteChoice NoteChoice::graceNoteGroup(GraceNoteGroup value)
 {
     NoteChoice out;
-    packMoveInto(out.handle(), kNoteChoicePlaceGraceNoteGroup, value.packHandle(), kGraceNoteGroupLayout);
+    packMoveInto(out.handle(), kNoteChoicePlaceGraceNoteGroup, PackFlattening::handle(value), kGraceNoteGroupLayout);
     packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 0);
     return out;
 }
@@ -375,7 +375,7 @@ NoteChoice NoteChoice::graceNoteGroup(GraceNoteGroup value)
 NoteChoice NoteChoice::cueNoteGroup(CueNoteGroup value)
 {
     NoteChoice out;
-    packMoveInto(out.handle(), kNoteChoicePlaceCueNoteGroup, value.packHandle(), kCueNoteGroupLayout);
+    packMoveInto(out.handle(), kNoteChoicePlaceCueNoteGroup, PackFlattening::handle(value), kCueNoteGroupLayout);
     packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 1);
     return out;
 }
@@ -383,7 +383,7 @@ NoteChoice NoteChoice::cueNoteGroup(CueNoteGroup value)
 NoteChoice NoteChoice::normalNoteGroup(NormalNoteGroup value)
 {
     NoteChoice out;
-    packMoveInto(out.handle(), kNoteChoicePlaceNormalNoteGroup, value.packHandle(), kNormalNoteGroupLayout);
+    packMoveInto(out.handle(), kNoteChoicePlaceNormalNoteGroup, PackFlattening::handle(value), kNormalNoteGroupLayout);
     packSetBits(out.handle(), kNoteChoiceLayout, NoteChoiceBit::noteChoice0, 2, 2);
     return out;
 }
@@ -400,8 +400,8 @@ bool NoteChoice::isGraceNoteGroup() const noexcept
 
 GraceNoteGroupView NoteChoice::asGraceNoteGroup() const noexcept
 {
-    return GraceNoteGroupView{kind() == Kind::graceNoteGroup ? handle() : packEmptyHandle(),
-                              kNoteChoicePlaceGraceNoteGroup};
+    return PackFlattening::view<GraceNoteGroupView>(kind() == Kind::graceNoteGroup ? handle() : kPackEmptyHandle,
+                                                    kNoteChoicePlaceGraceNoteGroup);
 }
 
 bool NoteChoice::isCueNoteGroup() const noexcept
@@ -411,7 +411,8 @@ bool NoteChoice::isCueNoteGroup() const noexcept
 
 CueNoteGroupView NoteChoice::asCueNoteGroup() const noexcept
 {
-    return CueNoteGroupView{kind() == Kind::cueNoteGroup ? handle() : packEmptyHandle(), kNoteChoicePlaceCueNoteGroup};
+    return PackFlattening::view<CueNoteGroupView>(kind() == Kind::cueNoteGroup ? handle() : kPackEmptyHandle,
+                                                  kNoteChoicePlaceCueNoteGroup);
 }
 
 bool NoteChoice::isNormalNoteGroup() const noexcept
@@ -421,8 +422,8 @@ bool NoteChoice::isNormalNoteGroup() const noexcept
 
 NormalNoteGroupView NoteChoice::asNormalNoteGroup() const noexcept
 {
-    return NormalNoteGroupView{kind() == Kind::normalNoteGroup ? handle() : packEmptyHandle(),
-                               kNoteChoicePlaceNormalNoteGroup};
+    return PackFlattening::view<NormalNoteGroupView>(kind() == Kind::normalNoteGroup ? handle() : kPackEmptyHandle,
+                                                     kNoteChoicePlaceNormalNoteGroup);
 }
 
 NoteChoiceView::Kind NoteChoiceView::kind() const noexcept
@@ -437,8 +438,8 @@ bool NoteChoiceView::isGraceNoteGroup() const noexcept
 
 GraceNoteGroupView NoteChoiceView::asGraceNoteGroup() const noexcept
 {
-    return GraceNoteGroupView{kind() == Kind::graceNoteGroup ? packHandle() : packEmptyHandle(),
-                              inner(NoteChoiceInner::graceNoteGroup)};
+    return PackFlattening::view<GraceNoteGroupView>(kind() == Kind::graceNoteGroup ? packHandle() : kPackEmptyHandle,
+                                                    inner(NoteChoiceInner::graceNoteGroup));
 }
 
 bool NoteChoiceView::isCueNoteGroup() const noexcept
@@ -448,8 +449,8 @@ bool NoteChoiceView::isCueNoteGroup() const noexcept
 
 CueNoteGroupView NoteChoiceView::asCueNoteGroup() const noexcept
 {
-    return CueNoteGroupView{kind() == Kind::cueNoteGroup ? packHandle() : packEmptyHandle(),
-                            inner(NoteChoiceInner::cueNoteGroup)};
+    return PackFlattening::view<CueNoteGroupView>(kind() == Kind::cueNoteGroup ? packHandle() : kPackEmptyHandle,
+                                                  inner(NoteChoiceInner::cueNoteGroup));
 }
 
 bool NoteChoiceView::isNormalNoteGroup() const noexcept
@@ -459,8 +460,8 @@ bool NoteChoiceView::isNormalNoteGroup() const noexcept
 
 NormalNoteGroupView NoteChoiceView::asNormalNoteGroup() const noexcept
 {
-    return NormalNoteGroupView{kind() == Kind::normalNoteGroup ? packHandle() : packEmptyHandle(),
-                               inner(NoteChoiceInner::normalNoteGroup)};
+    return PackFlattening::view<NormalNoteGroupView>(kind() == Kind::normalNoteGroup ? packHandle() : kPackEmptyHandle,
+                                                     inner(NoteChoiceInner::normalNoteGroup));
 }
 
 void parseNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)

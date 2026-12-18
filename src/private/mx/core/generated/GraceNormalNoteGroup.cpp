@@ -108,22 +108,22 @@ constinit const PackPlace kGraceNormalNoteGroupPlace =
 
 GraceNormalNoteGroup::GraceNormalNoteGroup(GraceNormalNoteGroupView view)
 {
-    packCopyOut(handle(), kGraceNormalNoteGroupLayout, view.packHandle(), view.packPlace());
+    packCopyOut(handle(), kGraceNormalNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
 }
 
 GraceNormalNoteGroup::operator GraceNormalNoteGroupView() const noexcept
 {
-    return GraceNormalNoteGroupView{handle(), kGraceNormalNoteGroupPlace};
+    return PackFlattening::view<GraceNormalNoteGroupView>(handle(), kGraceNormalNoteGroupPlace);
 }
 
 FullNoteGroupView GraceNormalNoteGroup::fullNote() const noexcept
 {
-    return FullNoteGroupView{handle(), kGraceNormalNoteGroupPlaceFullNote};
+    return PackFlattening::view<FullNoteGroupView>(handle(), kGraceNormalNoteGroupPlaceFullNote);
 }
 
 void GraceNormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packMoveInto(handle(), kGraceNormalNoteGroupPlaceFullNote, value.packHandle(), kFullNoteGroupLayout);
+    packMoveInto(handle(), kGraceNormalNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 std::span<const Tie> GraceNormalNoteGroup::tie() const noexcept
@@ -148,7 +148,7 @@ void GraceNormalNoteGroup::clearTie()
 
 FullNoteGroupView GraceNormalNoteGroupView::fullNote() const noexcept
 {
-    return FullNoteGroupView{packHandle(), inner(GraceNormalNoteGroupInner::fullNote)};
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(GraceNormalNoteGroupInner::fullNote));
 }
 
 std::span<const Tie> GraceNormalNoteGroupView::tie() const noexcept

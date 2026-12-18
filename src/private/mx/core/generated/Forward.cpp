@@ -62,12 +62,12 @@ void Forward::setDuration(PositiveDivisions value)
 
 EditorialVoiceGroupView Forward::editorialVoice() const noexcept
 {
-    return EditorialVoiceGroupView{handle(), kForwardPlaceEditorialVoice};
+    return PackFlattening::view<EditorialVoiceGroupView>(handle(), kForwardPlaceEditorialVoice);
 }
 
 void Forward::setEditorialVoice(EditorialVoiceGroup value)
 {
-    packMoveInto(handle(), kForwardPlaceEditorialVoice, value.packHandle(), kEditorialVoiceGroupLayout);
+    packMoveInto(handle(), kForwardPlaceEditorialVoice, PackFlattening::handle(value), kEditorialVoiceGroupLayout);
 }
 
 OptRef<PositiveInteger> Forward::staff() const noexcept
