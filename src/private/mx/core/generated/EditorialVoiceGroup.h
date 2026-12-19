@@ -20,6 +20,7 @@ class PackStage;
 class PackLocated;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class FormattedText;
 class Level;
 class EditorialVoiceGroupView;

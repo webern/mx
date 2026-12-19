@@ -15,6 +15,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class MembraneValue;
 class SmuflPictogramGlyphName;
 

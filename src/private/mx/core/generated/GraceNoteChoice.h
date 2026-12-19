@@ -18,6 +18,7 @@ class PackStage;
 class PackLocated;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class GraceNormalNoteGroup;
 class GraceNormalNoteGroupView;
 class GraceCueNoteGroup;
@@ -66,11 +67,15 @@ class GraceNoteChoice final : public Packed<kGraceNoteChoiceLayout>
     bool isGraceNormalNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// GraceNoteChoiceView.
     GraceNormalNoteGroupView asGraceNormalNoteGroup() const noexcept MX_LIFETIMEBOUND;
 
     bool isGraceCueNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// GraceNoteChoiceView.
     GraceCueNoteGroupView asGraceCueNoteGroup() const noexcept MX_LIFETIMEBOUND;
 };
 
@@ -83,6 +88,10 @@ class GraceNoteChoice final : public Packed<kGraceNoteChoiceLayout>
 /// the element does not end it, but the view must not outlive the element. A
 /// reference, OptRef or span that is read through the view ends as one that
 /// the element's own getters return does.
+///
+/// A view that an asX() function returns is not like that. It is made for the
+/// alternative that the choice has when asX() is called, and it does not look
+/// again. After a setter that can change the alternative, call asX() again.
 ///
 /// To change the choice, make a new GraceNoteChoice, or copy it out with
 /// GraceNoteChoice{view} and change the copy, and set it on the element. The copy
@@ -97,11 +106,15 @@ class GraceNoteChoiceView final : public PackView
     bool isGraceNormalNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// GraceNoteChoiceView.
     GraceNormalNoteGroupView asGraceNormalNoteGroup() const noexcept;
 
     bool isGraceCueNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// GraceNoteChoiceView.
     GraceCueNoteGroupView asGraceCueNoteGroup() const noexcept;
 
   private:

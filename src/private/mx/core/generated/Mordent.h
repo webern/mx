@@ -16,8 +16,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class AboveBelow;
-class EmptyTrillSound;
 class YesNo;
 
 /// The layout of the attributes that Mordent adds to its base class.

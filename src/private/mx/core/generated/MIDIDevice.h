@@ -18,6 +18,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class MIDI16;
 
 extern const PackLayout kMIDIDeviceLayout;

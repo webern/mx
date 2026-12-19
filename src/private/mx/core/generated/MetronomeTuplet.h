@@ -16,9 +16,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
 class ShowTuplet;
 class StartStop;
-class TimeModification;
 class YesNo;
 
 /// The layout of the attributes that MetronomeTuplet adds to its base class.

@@ -16,7 +16,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-class EmptyPlacement;
+// Declared but not included: to use a member, include the header of its class.
 class YesNo;
 
 /// The layout of the attributes that HeelToe adds to its base class.
