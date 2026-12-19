@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Pitch.h"
-#include "mx/core/generated/Rest.h"
-#include "mx/core/generated/Unpitched.h"
 
 #include <span>
 #include <string_view>
@@ -20,6 +17,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Pitch;
+class Rest;
+class Unpitched;
 class FullNoteGroupChoiceView;
 
 extern const PackLayout kFullNoteGroupChoiceLayout;
@@ -66,17 +68,17 @@ class FullNoteGroupChoice final : public Packed<kFullNoteGroupChoiceLayout>
     bool isPitch() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Pitch &asPitch() const noexcept;
+    const Pitch &asPitch() const noexcept MX_LIFETIMEBOUND;
 
     bool isUnpitched() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Unpitched &asUnpitched() const noexcept;
+    const Unpitched &asUnpitched() const noexcept MX_LIFETIMEBOUND;
 
     bool isRest() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const Rest &asRest() const noexcept;
+    const Rest &asRest() const noexcept MX_LIFETIMEBOUND;
 };
 
 /// Reads the members of FullNoteGroupChoice in the block of the element that holds
@@ -88,6 +90,10 @@ class FullNoteGroupChoice final : public Packed<kFullNoteGroupChoiceLayout>
 /// the element does not end it, but the view must not outlive the element. A
 /// reference, OptRef or span that is read through the view ends as one that
 /// the element's own getters return does.
+///
+/// A view that an asX() function returns is not like that. It is made for the
+/// alternative that the choice has when asX() is called, and it does not look
+/// again. After a setter that can change the alternative, call asX() again.
 ///
 /// To change the choice, make a new FullNoteGroupChoice, or copy it out with
 /// FullNoteGroupChoice{view} and change the copy, and set it on the element. The copy

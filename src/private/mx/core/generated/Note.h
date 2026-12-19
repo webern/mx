@@ -8,32 +8,6 @@
 #include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Accidental.h"
-#include "mx/core/generated/Beam.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/Divisions.h"
-#include "mx/core/generated/EditorialVoiceGroup.h"
-#include "mx/core/generated/EmptyPlacement.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/Instrument.h"
-#include "mx/core/generated/Listen.h"
-#include "mx/core/generated/Lyric.h"
-#include "mx/core/generated/NonNegativeDecimal.h"
-#include "mx/core/generated/Notations.h"
-#include "mx/core/generated/NoteChoice.h"
-#include "mx/core/generated/NoteType.h"
-#include "mx/core/generated/Notehead.h"
-#include "mx/core/generated/NoteheadText.h"
-#include "mx/core/generated/Play.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/Stem.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TimeModification.h"
-#include "mx/core/generated/TimeOnly.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -46,6 +20,36 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Accidental;
+class Beam;
+class Color;
+class Divisions;
+class EditorialVoiceGroup;
+class EditorialVoiceGroupView;
+class EmptyPlacement;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class Instrument;
+class Listen;
+class Lyric;
+class NonNegativeDecimal;
+class Notations;
+class NoteChoice;
+class NoteChoiceView;
+class NoteType;
+class Notehead;
+class NoteheadText;
+class Play;
+class PositiveInteger;
+class Stem;
+class Tenths;
+class TimeModification;
+class TimeOnly;
+class YesNo;
 
 extern const PackLayout kNoteLayout;
 
@@ -121,14 +125,14 @@ class Note final : public Packed<kNoteLayout>
     void setID(std::optional<Token> value);
     NoteChoiceView choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(NoteChoice value);
-    std::span<const Instrument> instrument() const noexcept;
+    std::span<const Instrument> instrument() const noexcept MX_LIFETIMEBOUND;
     void addInstrument(Instrument value);
     void setInstrument(std::vector<Instrument> value);
     EditorialVoiceGroupView editorialVoice() const noexcept MX_LIFETIMEBOUND;
     void setEditorialVoice(EditorialVoiceGroup value);
     OptRef<NoteType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<NoteType> value);
-    std::span<const EmptyPlacement> dot() const noexcept;
+    std::span<const EmptyPlacement> dot() const noexcept MX_LIFETIMEBOUND;
     void addDot(EmptyPlacement value);
     void setDot(std::vector<EmptyPlacement> value);
     OptRef<Accidental> accidental() const noexcept MX_LIFETIMEBOUND;
@@ -143,15 +147,15 @@ class Note final : public Packed<kNoteLayout>
     void setNoteheadText(std::optional<NoteheadText> value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);
-    std::span<const Beam> beam() const noexcept;
+    std::span<const Beam> beam() const noexcept MX_LIFETIMEBOUND;
     /// Bounded by the schema: at most 8 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addBeam(Beam value);
     void clearBeam();
-    std::span<const Notations> notations() const noexcept;
+    std::span<const Notations> notations() const noexcept MX_LIFETIMEBOUND;
     void addNotations(Notations value);
     void setNotations(std::vector<Notations> value);
-    std::span<const Lyric> lyric() const noexcept;
+    std::span<const Lyric> lyric() const noexcept MX_LIFETIMEBOUND;
     void addLyric(Lyric value);
     void setLyric(std::vector<Lyric> value);
     OptRef<Play> play() const noexcept MX_LIFETIMEBOUND;

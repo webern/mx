@@ -32,7 +32,7 @@ class Player final : public Packed<kPlayerLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view playerName() const noexcept MX_LIFETIMEBOUND;

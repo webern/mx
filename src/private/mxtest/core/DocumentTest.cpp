@@ -19,6 +19,9 @@
 #include "mx/core/Token.h"
 #include "mx/core/generated/DefaultsProbe.h"
 #include "mx/core/generated/Document.h"
+#include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PartwisePart.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/Version.h"
 
 #include "mxpugi/mxpugi.hpp"

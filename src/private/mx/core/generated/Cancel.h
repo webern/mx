@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/CancelLocation.h"
-#include "mx/core/generated/Fifths.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class CancelLocation;
+class Fifths;
 
 extern const PackLayout kCancelLayout;
 
@@ -31,7 +33,7 @@ class Cancel final : public Packed<kCancelLayout>
 
     OptRef<CancelLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<CancelLocation> value);
-    const Fifths &value() const noexcept;
+    const Fifths &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(Fifths value);
 };
 

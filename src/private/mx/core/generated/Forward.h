@@ -5,9 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/EditorialVoiceGroup.h"
-#include "mx/core/generated/PositiveDivisions.h"
-#include "mx/core/generated/PositiveInteger.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class EditorialVoiceGroup;
+class EditorialVoiceGroupView;
+class PositiveDivisions;
+class PositiveInteger;
 
 extern const PackLayout kForwardLayout;
 
@@ -34,7 +37,7 @@ class Forward final : public Packed<kForwardLayout>
   public:
     using Packed::Packed;
 
-    const PositiveDivisions &duration() const noexcept;
+    const PositiveDivisions &duration() const noexcept MX_LIFETIMEBOUND;
     void setDuration(PositiveDivisions value);
     EditorialVoiceGroupView editorialVoice() const noexcept MX_LIFETIMEBOUND;
     void setEditorialVoice(EditorialVoiceGroup value);

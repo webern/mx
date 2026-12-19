@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/FullNoteGroup.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +18,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Empty;
+class FullNoteGroup;
+class FullNoteGroupView;
 class GraceCueNoteGroupView;
 
 extern const PackLayout kGraceCueNoteGroupLayout;
@@ -48,7 +51,7 @@ class GraceCueNoteGroup final : public Packed<kGraceCueNoteGroupLayout>
 
     operator GraceCueNoteGroupView() const noexcept MX_LIFETIMEBOUND;
 
-    const Empty &cue() const noexcept;
+    const Empty &cue() const noexcept MX_LIFETIMEBOUND;
     void setCue(Empty value);
     FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);

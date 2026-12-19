@@ -4,14 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/HandbellValue.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +14,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class HandbellValue;
+class Tenths;
 
 extern const PackLayout kHandbellLayout;
 
@@ -52,7 +54,7 @@ class Handbell final : public Packed<kHandbellLayout>
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    const HandbellValue &value() const noexcept;
+    const HandbellValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(HandbellValue value);
 };
 

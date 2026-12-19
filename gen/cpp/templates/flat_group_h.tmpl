@@ -1,9 +1,6 @@
 
 #pragma once
 
-{{#deps}}
-#include "mx/core/generated/{{ident}}.h"
-{{/deps}}
 {{#any_string}}
 #include "mx/core/CompactString.h"
 {{/any_string}}
@@ -32,6 +29,13 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+{{#has_deps}}
+
+// Declared but not included: to use a member, include the header of its class.
+{{/has_deps}}
+{{#deps}}
+{{>forward_decl}}
+{{/deps}}
 class {{ident}}View;
 
 extern const PackLayout k{{ident}}Layout;

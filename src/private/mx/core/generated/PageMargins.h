@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AllMarginsGroup.h"
-#include "mx/core/generated/MarginType.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AllMarginsGroup;
+class MarginType;
 
 extern const PackLayout kPageMarginsLayout;
 
@@ -33,7 +35,7 @@ class PageMargins final : public Packed<kPageMarginsLayout>
 
     OptRef<MarginType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<MarginType> value);
-    const AllMarginsGroup &allMargins() const noexcept;
+    const AllMarginsGroup &allMargins() const noexcept MX_LIFETIMEBOUND;
     void setAllMargins(AllMarginsGroup value);
 };
 

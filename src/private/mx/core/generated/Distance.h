@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/DistanceType.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class DistanceType;
+class Tenths;
+
 extern const PackLayout kDistanceLayout;
 
 /// The distance element represents standard distances between notation elements in tenths. The type
@@ -27,9 +29,9 @@ class Distance final : public Packed<kDistanceLayout>
   public:
     using Packed::Packed;
 
-    const DistanceType &type() const noexcept;
+    const DistanceType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(DistanceType value);
-    const Tenths &value() const noexcept;
+    const Tenths &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(Tenths value);
 };
 

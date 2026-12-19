@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Extend.h"
-#include "mx/core/generated/LyricSyllableGroup.h"
-#include "mx/core/generated/Syllabic.h"
-#include "mx/core/generated/TextElementData.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +17,12 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Extend;
+class LyricSyllableGroup;
+class Syllabic;
+class TextElementData;
+
 extern const PackLayout kLyricTextGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -33,9 +35,9 @@ class LyricTextGroup final : public Packed<kLyricTextGroupLayout>
 
     OptRef<Syllabic> syllabic() const noexcept MX_LIFETIMEBOUND;
     void setSyllabic(std::optional<Syllabic> value);
-    const TextElementData &text() const noexcept;
+    const TextElementData &text() const noexcept MX_LIFETIMEBOUND;
     void setText(TextElementData value);
-    std::span<const LyricSyllableGroup> lyricSyllableGroup() const noexcept;
+    std::span<const LyricSyllableGroup> lyricSyllableGroup() const noexcept MX_LIFETIMEBOUND;
     void addLyricSyllableGroup(LyricSyllableGroup value);
     void setLyricSyllableGroup(std::vector<LyricSyllableGroup> value);
     OptRef<Extend> extend() const noexcept MX_LIFETIMEBOUND;

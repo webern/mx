@@ -7,22 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/Frame.h"
-#include "mx/core/generated/HarmonyArrangement.h"
-#include "mx/core/generated/HarmonyChordGroup.h"
-#include "mx/core/generated/HarmonyType.h"
-#include "mx/core/generated/Offset.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/SystemRelation.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -35,6 +19,24 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class Color;
+class EditorialGroup;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class Frame;
+class HarmonyArrangement;
+class HarmonyChordGroup;
+class HarmonyType;
+class Offset;
+class PositiveInteger;
+class SystemRelation;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kHarmonyLayout;
 
@@ -88,14 +90,14 @@ class Harmony final : public Packed<kHarmonyLayout>
     void setSystem(std::optional<SystemRelation> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const HarmonyChordGroup> harmonyChord() const noexcept;
+    std::span<const HarmonyChordGroup> harmonyChord() const noexcept MX_LIFETIMEBOUND;
     void addHarmonyChord(HarmonyChordGroup value);
     void setHarmonyChord(OneOrMore<HarmonyChordGroup> value);
     OptRef<Frame> frame() const noexcept MX_LIFETIMEBOUND;
     void setFrame(std::optional<Frame> value);
     OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);

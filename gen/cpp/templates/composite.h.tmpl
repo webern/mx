@@ -2,9 +2,6 @@
 
 #pragma once
 
-{{#structural_deps}}
-#include "mx/core/generated/{{ident}}.h"
-{{/structural_deps}}
 {{#any_string}}
 #include "mx/core/CompactString.h"
 {{/any_string}}
@@ -38,6 +35,13 @@ namespace {{vars.namespace}}
 class Cursor;
 class Emitter;
 class ParseContext;
+{{#has_structural_deps}}
+
+// Declared but not included: to use a member, include the header of its class.
+{{/has_structural_deps}}
+{{#structural_deps}}
+{{>forward_decl}}
+{{/structural_deps}}
 
 extern const PackLayout k{{ident}}Layout;
 

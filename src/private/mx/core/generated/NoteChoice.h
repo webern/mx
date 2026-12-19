@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/CueNoteGroup.h"
-#include "mx/core/generated/GraceNoteGroup.h"
-#include "mx/core/generated/NormalNoteGroup.h"
 
 #include <span>
 #include <string_view>
@@ -20,6 +17,14 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class GraceNoteGroup;
+class GraceNoteGroupView;
+class CueNoteGroup;
+class CueNoteGroupView;
+class NormalNoteGroup;
+class NormalNoteGroupView;
 class NoteChoiceView;
 
 extern const PackLayout kNoteChoiceLayout;
@@ -66,16 +71,22 @@ class NoteChoice final : public Packed<kNoteChoiceLayout>
     bool isGraceNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     GraceNoteGroupView asGraceNoteGroup() const noexcept MX_LIFETIMEBOUND;
 
     bool isCueNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     CueNoteGroupView asCueNoteGroup() const noexcept MX_LIFETIMEBOUND;
 
     bool isNormalNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     NormalNoteGroupView asNormalNoteGroup() const noexcept MX_LIFETIMEBOUND;
 };
 
@@ -88,6 +99,10 @@ class NoteChoice final : public Packed<kNoteChoiceLayout>
 /// the element does not end it, but the view must not outlive the element. A
 /// reference, OptRef or span that is read through the view ends as one that
 /// the element's own getters return does.
+///
+/// A view that an asX() function returns is not like that. It is made for the
+/// alternative that the choice has when asX() is called, and it does not look
+/// again. After a setter that can change the alternative, call asX() again.
 ///
 /// To change the choice, make a new NoteChoice, or copy it out with
 /// NoteChoice{view} and change the copy, and set it on the element. The copy
@@ -102,16 +117,22 @@ class NoteChoiceView final : public PackView
     bool isGraceNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     GraceNoteGroupView asGraceNoteGroup() const noexcept;
 
     bool isCueNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     CueNoteGroupView asCueNoteGroup() const noexcept;
 
     bool isNormalNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
+    /// The view is made for the alternative that the choice has now. See
+    /// NoteChoiceView.
     NormalNoteGroupView asNormalNoteGroup() const noexcept;
 
   private:

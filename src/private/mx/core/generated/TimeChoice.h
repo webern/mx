@@ -52,7 +52,7 @@ class TimeChoice final : public PackedChoice<kTimeChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const TimeChoiceGroup &asGroup() const noexcept
+    const TimeChoiceGroup &asGroup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<TimeChoiceGroup>(0);
     }

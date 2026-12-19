@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Tenths;
+
 extern const PackLayout kPageLayoutGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -28,9 +30,9 @@ class PageLayoutGroup final : public Packed<kPageLayoutGroupLayout>
   public:
     using Packed::Packed;
 
-    const Tenths &pageHeight() const noexcept;
+    const Tenths &pageHeight() const noexcept MX_LIFETIMEBOUND;
     void setPageHeight(Tenths value);
-    const Tenths &pageWidth() const noexcept;
+    const Tenths &pageWidth() const noexcept MX_LIFETIMEBOUND;
     void setPageWidth(Tenths value);
 };
 

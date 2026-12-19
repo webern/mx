@@ -7,19 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Figure.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/PositiveDivisions.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/Valign.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -32,6 +19,21 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class Color;
+class EditorialGroup;
+class Figure;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class LeftCenterRight;
+class PositiveDivisions;
+class Tenths;
+class Valign;
+class YesNo;
 
 extern const PackLayout kFiguredBassLayout;
 
@@ -82,12 +84,12 @@ class FiguredBass final : public Packed<kFiguredBassLayout>
     void setPrintSpacing(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const Figure> figure() const noexcept;
+    std::span<const Figure> figure() const noexcept MX_LIFETIMEBOUND;
     void addFigure(Figure value);
     void setFigure(OneOrMore<Figure> value);
     OptRef<PositiveDivisions> duration() const noexcept MX_LIFETIMEBOUND;
     void setDuration(std::optional<PositiveDivisions> value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
 };
 

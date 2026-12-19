@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/StartStop.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +15,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class StartStop;
+
 extern const PackLayout kMetronomeTiedLayout;
 
 /// The metronome-tied indicates the presence of a tie within a metric relationship mark. As with the
@@ -26,7 +28,7 @@ class MetronomeTied final : public Packed<kMetronomeTiedLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
 };
 

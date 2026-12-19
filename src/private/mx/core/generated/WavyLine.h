@@ -4,18 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/Percent.h"
-#include "mx/core/generated/SmuflWavyLineGlyphName.h"
-#include "mx/core/generated/StartNote.h"
-#include "mx/core/generated/StartStopContinue.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/TrillBeats.h"
-#include "mx/core/generated/TrillStep.h"
-#include "mx/core/generated/TwoNoteTurn.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -27,6 +15,20 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class Color;
+class NumberLevel;
+class Percent;
+class SmuflWavyLineGlyphName;
+class StartNote;
+class StartStopContinue;
+class Tenths;
+class TrillBeats;
+class TrillStep;
+class TwoNoteTurn;
+class YesNo;
+
 extern const PackLayout kWavyLineLayout;
 
 /// Wavy lines are one way to indicate trills and vibrato. When used with a barline element, they
@@ -37,7 +39,7 @@ class WavyLine final : public Packed<kWavyLineLayout>
   public:
     using Packed::Packed;
 
-    const StartStopContinue &type() const noexcept;
+    const StartStopContinue &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

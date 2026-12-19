@@ -53,7 +53,7 @@ class KeyChoice final : public PackedChoice<kKeyChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const TraditionalKeyGroup &asTraditionalKey() const noexcept
+    const TraditionalKeyGroup &asTraditionalKey() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<TraditionalKeyGroup>(0);
     }
@@ -64,7 +64,7 @@ class KeyChoice final : public PackedChoice<kKeyChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const NonTraditionalKeyGroup> asNonTraditionalKey() const noexcept
+    std::span<const NonTraditionalKeyGroup> asNonTraditionalKey() const noexcept MX_LIFETIMEBOUND
     {
         return packGetList<NonTraditionalKeyGroup>(1);
     }

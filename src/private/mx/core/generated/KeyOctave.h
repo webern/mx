@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Octave.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +14,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Octave;
+class PositiveInteger;
+class YesNo;
 
 extern const PackLayout kKeyOctaveLayout;
 
@@ -32,11 +34,11 @@ class KeyOctave final : public Packed<kKeyOctaveLayout>
   public:
     using Packed::Packed;
 
-    const PositiveInteger &number() const noexcept;
+    const PositiveInteger &number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(PositiveInteger value);
     OptRef<YesNo> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<YesNo> value);
-    const Octave &value() const noexcept;
+    const Octave &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(Octave value);
 };
 

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ArrowDirection.h"
-#include "mx/core/generated/ArrowStyle.h"
-#include "mx/core/generated/Empty.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class ArrowDirection;
+class ArrowStyle;
+class Empty;
+
 extern const PackLayout kArrowChoiceGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -30,7 +32,7 @@ class ArrowChoiceGroup final : public Packed<kArrowChoiceGroupLayout>
   public:
     using Packed::Packed;
 
-    const ArrowDirection &arrowDirection() const noexcept;
+    const ArrowDirection &arrowDirection() const noexcept MX_LIFETIMEBOUND;
     void setArrowDirection(ArrowDirection value);
     OptRef<ArrowStyle> arrowStyle() const noexcept MX_LIFETIMEBOUND;
     void setArrowStyle(std::optional<ArrowStyle> value);

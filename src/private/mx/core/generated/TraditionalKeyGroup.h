@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Cancel.h"
-#include "mx/core/generated/Fifths.h"
-#include "mx/core/generated/Mode.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Cancel;
+class Fifths;
+class Mode;
+
 extern const PackLayout kTraditionalKeyGroupLayout;
 
 /// The traditional-key group represents a traditional key signature using the cycle of fifths.
@@ -32,7 +34,7 @@ class TraditionalKeyGroup final : public Packed<kTraditionalKeyGroupLayout>
 
     OptRef<Cancel> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<Cancel> value);
-    const Fifths &fifths() const noexcept;
+    const Fifths &fifths() const noexcept MX_LIFETIMEBOUND;
     void setFifths(Fifths value);
     OptRef<Mode> mode() const noexcept MX_LIFETIMEBOUND;
     void setMode(std::optional<Mode> value);

@@ -5,9 +5,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/MetronomeChoiceGroup2Group.h"
-#include "mx/core/generated/MetronomeNote.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +18,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Empty;
+class MetronomeChoiceGroup2Group;
+class MetronomeNote;
+
 extern const PackLayout kMetronomeChoiceGroup2Layout;
 
 /// A shared content group (synthesized from an anonymous
@@ -33,7 +35,7 @@ class MetronomeChoiceGroup2 final : public Packed<kMetronomeChoiceGroup2Layout>
 
     bool metronomeArrows() const noexcept;
     void setMetronomeArrows(bool value);
-    std::span<const MetronomeNote> metronomeNote() const noexcept;
+    std::span<const MetronomeNote> metronomeNote() const noexcept MX_LIFETIMEBOUND;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
     OptRef<MetronomeChoiceGroup2Group> group() const noexcept MX_LIFETIMEBOUND;

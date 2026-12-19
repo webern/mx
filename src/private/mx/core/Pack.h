@@ -64,10 +64,10 @@
 // looks up one number for each byte of the mask and does not loop over members.
 //
 // A setter that is called on a packed element opens it first. That moves its
-// members, so a reference that was taken before is not valid after it. Code
-// rarely meets this. An element that it has just made or copied is not packed:
-// it is open, or it is empty until its first setter opens it. Only an element
-// that was moved out of another one is packed.
+// members, so a reference that was taken before is not valid after it. An
+// element that code has just made or copied is not packed: it is open, or it
+// is empty until its first setter opens it. What a parser returns is packed,
+// and so is an element that was moved out of another one.
 //
 // A class whose members are kept in another one
 // ---------------------------------------------
@@ -147,7 +147,10 @@
 //   the same: it points into the element's block.
 // - A view is valid as long as the element object exists, and it reads what the
 //   element has when it is read. A setter does not end it, because it points at
-//   the handle and not at the block.
+//   the handle and not at the block. A view of an alternative, which asX() of a
+//   choice returns, is the exception: it is made for the alternative that the
+//   choice has at that time, and it reads the wrong members after a setter
+//   changes the alternative.
 
 #pragma once
 

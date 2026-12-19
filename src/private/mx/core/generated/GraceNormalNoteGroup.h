@@ -5,8 +5,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Result.h"
-#include "mx/core/generated/FullNoteGroup.h"
-#include "mx/core/generated/Tie.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +19,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class FullNoteGroup;
+class FullNoteGroupView;
+class Tie;
 class GraceNormalNoteGroupView;
 
 extern const PackLayout kGraceNormalNoteGroupLayout;
@@ -51,7 +54,7 @@ class GraceNormalNoteGroup final : public Packed<kGraceNormalNoteGroupLayout>
 
     FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
-    std::span<const Tie> tie() const noexcept;
+    std::span<const Tie> tie() const noexcept MX_LIFETIMEBOUND;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);

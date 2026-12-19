@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/NoteTypeValue.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Empty;
+class NoteTypeValue;
+
 extern const PackLayout kSlashGroupGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +31,9 @@ class SlashGroupGroup final : public Packed<kSlashGroupGroupLayout>
   public:
     using Packed::Packed;
 
-    const NoteTypeValue &slashType() const noexcept;
+    const NoteTypeValue &slashType() const noexcept MX_LIFETIMEBOUND;
     void setSlashType(NoteTypeValue value);
-    std::span<const Empty> slashDot() const noexcept;
+    std::span<const Empty> slashDot() const noexcept MX_LIFETIMEBOUND;
     void addSlashDot(Empty value);
     void setSlashDot(std::vector<Empty> value);
 };

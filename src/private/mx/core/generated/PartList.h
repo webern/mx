@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PartGroup.h"
-#include "mx/core/generated/PartListChoice.h"
-#include "mx/core/generated/ScorePart.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class PartGroup;
+class PartListChoice;
+class ScorePart;
 
 extern const PackLayout kPartListLayout;
 
@@ -35,12 +37,12 @@ class PartList final : public Packed<kPartListLayout>
   public:
     using Packed::Packed;
 
-    std::span<const PartGroup> partGroup() const noexcept;
+    std::span<const PartGroup> partGroup() const noexcept MX_LIFETIMEBOUND;
     void addPartGroup(PartGroup value);
     void setPartGroup(std::vector<PartGroup> value);
-    const ScorePart &scorePart() const noexcept;
+    const ScorePart &scorePart() const noexcept MX_LIFETIMEBOUND;
     void setScorePart(ScorePart value);
-    std::span<const PartListChoice> choice() const noexcept;
+    std::span<const PartListChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(PartListChoice value);
     void setChoice(std::vector<PartListChoice> value);
 };

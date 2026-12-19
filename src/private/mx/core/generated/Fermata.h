@@ -6,14 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FermataShape.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/UprightInverted.h"
 
 #include <optional>
 #include <string>
@@ -24,6 +16,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class FermataShape;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class Tenths;
+class UprightInverted;
 
 extern const PackLayout kFermataLayout;
 
@@ -56,7 +58,7 @@ class Fermata final : public Packed<kFermataLayout>
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const FermataShape &value() const noexcept;
+    const FermataShape &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(FermataShape value);
 };
 

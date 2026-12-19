@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Millimeters.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Millimeters;
+class Tenths;
 
 extern const PackLayout kScalingLayout;
 
@@ -33,9 +35,9 @@ class Scaling final : public Packed<kScalingLayout>
   public:
     using Packed::Packed;
 
-    const Millimeters &millimeters() const noexcept;
+    const Millimeters &millimeters() const noexcept MX_LIFETIMEBOUND;
     void setMillimeters(Millimeters value);
-    const Tenths &tenths() const noexcept;
+    const Tenths &tenths() const noexcept MX_LIFETIMEBOUND;
     void setTenths(Tenths value);
 };
 

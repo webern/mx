@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/PositiveIntegerOrEmpty.h"
-#include "mx/core/generated/StartStop.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +14,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class PositiveInteger;
+class PositiveIntegerOrEmpty;
+class StartStop;
 
 extern const PackLayout kMeasureRepeatLayout;
 
@@ -34,11 +36,11 @@ class MeasureRepeat final : public Packed<kMeasureRepeatLayout>
   public:
     using Packed::Packed;
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
     void setSlashes(std::optional<PositiveInteger> value);
-    const PositiveIntegerOrEmpty &value() const noexcept;
+    const PositiveIntegerOrEmpty &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(PositiveIntegerOrEmpty value);
 };
 

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/CreditChoiceGroupChoice.h"
-#include "mx/core/generated/CreditChoiceGroupGroup.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class CreditChoiceGroupChoice;
+class CreditChoiceGroupGroup;
+
 extern const PackLayout kCreditChoiceGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +31,9 @@ class CreditChoiceGroup final : public Packed<kCreditChoiceGroupLayout>
   public:
     using Packed::Packed;
 
-    const CreditChoiceGroupChoice &choice() const noexcept;
+    const CreditChoiceGroupChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(CreditChoiceGroupChoice value);
-    std::span<const CreditChoiceGroupGroup> group() const noexcept;
+    std::span<const CreditChoiceGroupGroup> group() const noexcept MX_LIFETIMEBOUND;
     void addGroup(CreditChoiceGroupGroup value);
     void setGroup(std::vector<CreditChoiceGroupGroup> value);
 };

@@ -7,8 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Feature.h"
-#include "mx/core/generated/StartStopSingle.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +19,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Feature;
+class StartStopSingle;
 
 extern const PackLayout kGroupingLayout;
 
@@ -38,7 +40,7 @@ class Grouping final : public Packed<kGroupingLayout>
   public:
     using Packed::Packed;
 
-    const StartStopSingle &type() const noexcept;
+    const StartStopSingle &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStopSingle value);
     OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<CompactString> value);
@@ -46,7 +48,7 @@ class Grouping final : public Packed<kGroupingLayout>
     void setMemberOf(std::optional<CompactString> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const Feature> feature() const noexcept;
+    std::span<const Feature> feature() const noexcept MX_LIFETIMEBOUND;
     void addFeature(Feature value);
     void setFeature(std::vector<Feature> value);
 };

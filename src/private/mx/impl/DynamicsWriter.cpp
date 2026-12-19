@@ -8,6 +8,7 @@
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/OtherText.h"
 #include "mx/core/generated/SmuflGlyphName.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/impl/MarkDataFunctions.h"
 #include "mx/utility/Throw.h"
 

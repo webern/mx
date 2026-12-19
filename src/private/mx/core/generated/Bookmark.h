@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/PositiveInteger.h"
 
 #include <optional>
 #include <string>
@@ -19,6 +18,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class PositiveInteger;
+
 extern const PackLayout kBookmarkLayout;
 
 /// The bookmark type serves as a well-defined target for an incoming simple XLink.
@@ -27,7 +29,7 @@ class Bookmark final : public Packed<kBookmarkLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<CompactString> value);

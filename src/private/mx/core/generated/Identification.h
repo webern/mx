@@ -5,9 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Encoding.h"
-#include "mx/core/generated/Miscellaneous.h"
-#include "mx/core/generated/TypedText.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +18,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Encoding;
+class Miscellaneous;
+class TypedText;
+
 extern const PackLayout kIdentificationLayout;
 
 /// Identification contains basic metadata about the score. It includes information that may apply at
@@ -33,17 +35,17 @@ class Identification final : public Packed<kIdentificationLayout>
   public:
     using Packed::Packed;
 
-    std::span<const TypedText> creator() const noexcept;
+    std::span<const TypedText> creator() const noexcept MX_LIFETIMEBOUND;
     void addCreator(TypedText value);
     void setCreator(std::vector<TypedText> value);
-    std::span<const TypedText> rights() const noexcept;
+    std::span<const TypedText> rights() const noexcept MX_LIFETIMEBOUND;
     void addRights(TypedText value);
     void setRights(std::vector<TypedText> value);
     OptRef<Encoding> encoding() const noexcept MX_LIFETIMEBOUND;
     void setEncoding(std::optional<Encoding> value);
     OptRef<CompactString> source() const noexcept MX_LIFETIMEBOUND;
     void setSource(std::optional<CompactString> value);
-    std::span<const TypedText> relation() const noexcept;
+    std::span<const TypedText> relation() const noexcept MX_LIFETIMEBOUND;
     void addRelation(TypedText value);
     void setRelation(std::vector<TypedText> value);
     OptRef<Miscellaneous> miscellaneous() const noexcept MX_LIFETIMEBOUND;

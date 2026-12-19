@@ -16,6 +16,7 @@
 #include "mx/core/generated/SwingChoice.h"
 #include "mx/core/generated/SwingChoiceGroup.h"
 #include "mx/core/generated/SwingTypeValue.h"
+#include "mx/core/generated/VirtualInstrumentDataGroup.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/IdFunctions.h"
 #include "mx/impl/VirtualInstrumentFunctions.h"

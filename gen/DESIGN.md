@@ -162,9 +162,11 @@ total order for a single-file emit.
 
 Run `python3 -m gen analyze` to verify. Both hold for MusicXML 3.0, 3.1, 4.0, and 4.1:
 
-1. **The complex-type graph is a DAG.** Zero cycles. Generated code can use plain by-value
-   members, emit types in topological order, and skip forward declarations and heap indirection
-   entirely -- removing the hardest problem in typed-XML codegen.
+1. **The complex-type graph is a DAG.** Zero cycles. Generated code can emit types in
+   topological order, and a target that holds its members by value needs no forward declarations
+   and no heap indirection, which removes the hardest problem in typed-XML codegen. The C++ target
+   keeps its members in one block of memory and declares the classes of its members instead of
+   including their headers. It does that to build faster, not because of a cycle.
 
 2. **No element-name collisions.** Every element name maps to exactly one type. Parse/serialize
    dispatch is a flat name -> type table with no context-sensitive resolution.

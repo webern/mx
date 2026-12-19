@@ -5,10 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ActuateType.h"
-#include "mx/core/generated/InstrumentLink.h"
-#include "mx/core/generated/ShowType.h"
-#include "mx/core/generated/TypeType.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +17,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class ActuateType;
+class InstrumentLink;
+class ShowType;
+class TypeType;
 
 extern const PackLayout kPartLinkLayout;
 
@@ -48,10 +50,10 @@ class PartLink final : public Packed<kPartLinkLayout>
     void setXlinkShow(std::optional<ShowType> value);
     OptRef<ActuateType> xlinkActuate() const noexcept MX_LIFETIMEBOUND;
     void setXlinkActuate(std::optional<ActuateType> value);
-    std::span<const InstrumentLink> instrumentLink() const noexcept;
+    std::span<const InstrumentLink> instrumentLink() const noexcept MX_LIFETIMEBOUND;
     void addInstrumentLink(InstrumentLink value);
     void setInstrumentLink(std::vector<InstrumentLink> value);
-    std::span<const CompactString> groupLink() const noexcept;
+    std::span<const CompactString> groupLink() const noexcept MX_LIFETIMEBOUND;
     void addGroupLink(CompactString value);
     void setGroupLink(std::vector<CompactString> value);
 };

@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BassStep.h"
-#include "mx/core/generated/HarmonyAlter.h"
-#include "mx/core/generated/HarmonyArrangement.h"
-#include "mx/core/generated/StyleText.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +16,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class BassStep;
+class HarmonyAlter;
+class HarmonyArrangement;
+class StyleText;
 
 extern const PackLayout kBassLayout;
 
@@ -38,7 +40,7 @@ class Bass final : public Packed<kBassLayout>
     void setArrangement(std::optional<HarmonyArrangement> value);
     OptRef<StyleText> bassSeparator() const noexcept MX_LIFETIMEBOUND;
     void setBassSeparator(std::optional<StyleText> value);
-    const BassStep &bassStep() const noexcept;
+    const BassStep &bassStep() const noexcept MX_LIFETIMEBOUND;
     void setBassStep(BassStep value);
     OptRef<HarmonyAlter> bassAlter() const noexcept MX_LIFETIMEBOUND;
     void setBassAlter(std::optional<HarmonyAlter> value);

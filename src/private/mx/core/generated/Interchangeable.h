@@ -6,10 +6,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/TimeRelation.h"
-#include "mx/core/generated/TimeSeparator.h"
-#include "mx/core/generated/TimeSignatureGroup.h"
-#include "mx/core/generated/TimeSymbol.h"
 
 #include <optional>
 #include <span>
@@ -22,6 +18,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class TimeRelation;
+class TimeSeparator;
+class TimeSignatureGroup;
+class TimeSymbol;
 
 extern const PackLayout kInterchangeableLayout;
 
@@ -41,7 +43,7 @@ class Interchangeable final : public Packed<kInterchangeableLayout>
     void setSeparator(std::optional<TimeSeparator> value);
     OptRef<TimeRelation> timeRelation() const noexcept MX_LIFETIMEBOUND;
     void setTimeRelation(std::optional<TimeRelation> value);
-    std::span<const TimeSignatureGroup> timeSignature() const noexcept;
+    std::span<const TimeSignatureGroup> timeSignature() const noexcept MX_LIFETIMEBOUND;
     void addTimeSignature(TimeSignatureGroup value);
     void setTimeSignature(OneOrMore<TimeSignatureGroup> value);
 };

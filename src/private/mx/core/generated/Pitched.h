@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PitchedValue.h"
-#include "mx/core/generated/SmuflPictogramGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class PitchedValue;
+class SmuflPictogramGlyphName;
 
 extern const PackLayout kPitchedLayout;
 
@@ -29,7 +31,7 @@ class Pitched final : public Packed<kPitchedLayout>
 
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
-    const PitchedValue &value() const noexcept;
+    const PitchedValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(PitchedValue value);
 };
 

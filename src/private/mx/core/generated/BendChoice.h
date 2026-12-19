@@ -52,7 +52,7 @@ class BendChoice final : public PackedChoice<kBendChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asPreBend() const noexcept
+    const Empty &asPreBend() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -63,7 +63,7 @@ class BendChoice final : public PackedChoice<kBendChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Release &asRelease() const noexcept
+    const Release &asRelease() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Release>(1);
     }

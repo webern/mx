@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NonNegativeInteger.h"
-#include "mx/core/generated/TimeModificationGroup.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class NonNegativeInteger;
+class TimeModificationGroup;
 
 extern const PackLayout kTimeModificationLayout;
 
@@ -33,9 +35,9 @@ class TimeModification : public Packed<kTimeModificationLayout>
   public:
     using Packed::Packed;
 
-    const NonNegativeInteger &actualNotes() const noexcept;
+    const NonNegativeInteger &actualNotes() const noexcept MX_LIFETIMEBOUND;
     void setActualNotes(NonNegativeInteger value);
-    const NonNegativeInteger &normalNotes() const noexcept;
+    const NonNegativeInteger &normalNotes() const noexcept MX_LIFETIMEBOUND;
     void setNormalNotes(NonNegativeInteger value);
     OptRef<TimeModificationGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<TimeModificationGroup> value);

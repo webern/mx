@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Semitones.h"
-#include "mx/core/generated/Step.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Semitones;
+class Step;
+
 extern const PackLayout kPedalTuningLayout;
 
 /// The pedal-tuning type specifies the tuning of a single harp pedal.
@@ -29,9 +31,9 @@ class PedalTuning final : public Packed<kPedalTuningLayout>
   public:
     using Packed::Packed;
 
-    const Step &pedalStep() const noexcept;
+    const Step &pedalStep() const noexcept MX_LIFETIMEBOUND;
     void setPedalStep(Step value);
-    const Semitones &pedalAlter() const noexcept;
+    const Semitones &pedalAlter() const noexcept MX_LIFETIMEBOUND;
     void setPedalAlter(Semitones value);
 };
 

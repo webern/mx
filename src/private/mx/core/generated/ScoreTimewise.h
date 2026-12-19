@@ -6,8 +6,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ScoreHeaderGroup.h"
-#include "mx/core/generated/TimewiseMeasure.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +19,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class ScoreHeaderGroup;
+class TimewiseMeasure;
+
 extern const PackLayout kScoreTimewiseLayout;
 
 /// Content fields mirror the schema grammar in declaration order; the
@@ -32,9 +34,9 @@ class ScoreTimewise final : public Packed<kScoreTimewiseLayout>
 
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
-    const ScoreHeaderGroup &scoreHeader() const noexcept;
+    const ScoreHeaderGroup &scoreHeader() const noexcept MX_LIFETIMEBOUND;
     void setScoreHeader(ScoreHeaderGroup value);
-    std::span<const TimewiseMeasure> measure() const noexcept;
+    std::span<const TimewiseMeasure> measure() const noexcept MX_LIFETIMEBOUND;
     void addMeasure(TimewiseMeasure value);
     void setMeasure(OneOrMore<TimewiseMeasure> value);
 };

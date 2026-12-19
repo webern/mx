@@ -4,10 +4,7 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ShowTuplet.h"
-#include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeModification.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -18,6 +15,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class ShowTuplet;
+class StartStop;
+class YesNo;
 
 /// The layout of the attributes that MetronomeTuplet adds to its base class.
 extern const PackLayout kMetronomeTupletLayout;
@@ -43,7 +45,7 @@ class MetronomeTuplet : public TimeModification
     {
     }
 
-    const StartStop &type() const noexcept;
+    const StartStop &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStop value);
     OptRef<YesNo> bracket() const noexcept MX_LIFETIMEBOUND;
     void setBracket(std::optional<YesNo> value);

@@ -6,6 +6,8 @@
 
 #include "mx/api/FootnoteData.h"
 #include "mx/api/LevelData.h"
+#include "mx/core/generated/EditorialGroup.h"
+#include "mx/core/generated/EditorialVoiceGroup.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 

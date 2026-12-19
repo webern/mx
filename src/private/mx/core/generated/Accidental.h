@@ -4,16 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AccidentalValue.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/SmuflAccidentalGlyphName.h"
-#include "mx/core/generated/SymbolSize.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -24,6 +14,18 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AccidentalValue;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class SmuflAccidentalGlyphName;
+class SymbolSize;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kAccidentalLayout;
 
@@ -66,7 +68,7 @@ class Accidental final : public Packed<kAccidentalLayout>
     void setFontWeight(std::optional<FontWeight> value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const AccidentalValue &value() const noexcept;
+    const AccidentalValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(AccidentalValue value);
 };
 

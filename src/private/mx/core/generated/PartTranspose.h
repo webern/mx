@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/TransposeGroup.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class TransposeGroup;
+
 extern const PackLayout kPartTransposeLayout;
 
 /// The child elements of the part-transpose type have the same meaning as for the transpose type.
@@ -29,7 +31,7 @@ class PartTranspose final : public Packed<kPartTransposeLayout>
   public:
     using Packed::Packed;
 
-    const TransposeGroup &transpose() const noexcept;
+    const TransposeGroup &transpose() const noexcept MX_LIFETIMEBOUND;
     void setTranspose(TransposeGroup value);
 };
 

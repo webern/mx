@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/GroupBarlineValue.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +15,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class GroupBarlineValue;
+
 extern const PackLayout kGroupBarlineLayout;
 
 /// The group-barline type indicates if the group should have common barlines.
@@ -27,7 +29,7 @@ class GroupBarline final : public Packed<kGroupBarlineLayout>
 
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    const GroupBarlineValue &value() const noexcept;
+    const GroupBarlineValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(GroupBarlineValue value);
 };
 

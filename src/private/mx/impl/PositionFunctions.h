@@ -7,6 +7,7 @@
 #include "mx/api/PositionData.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/LeftCenterRight.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/ValignImage.h"
 #include "mx/impl/Converter.h"

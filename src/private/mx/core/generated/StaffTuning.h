@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/StaffLine.h"
-#include "mx/core/generated/TuningGroup.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class StaffLine;
+class TuningGroup;
+
 extern const PackLayout kStaffTuningLayout;
 
 /// The staff-tuning type specifies the open, non-capo tuning of the lines on a tablature staff.
@@ -29,9 +31,9 @@ class StaffTuning final : public Packed<kStaffTuningLayout>
   public:
     using Packed::Packed;
 
-    const StaffLine &line() const noexcept;
+    const StaffLine &line() const noexcept MX_LIFETIMEBOUND;
     void setLine(StaffLine value);
-    const TuningGroup &tuning() const noexcept;
+    const TuningGroup &tuning() const noexcept MX_LIFETIMEBOUND;
     void setTuning(TuningGroup value);
 };
 

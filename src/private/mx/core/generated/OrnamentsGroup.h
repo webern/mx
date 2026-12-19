@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AccidentalMark.h"
-#include "mx/core/generated/OrnamentsGroupChoice.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class AccidentalMark;
+class OrnamentsGroupChoice;
+
 extern const PackLayout kOrnamentsGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +31,9 @@ class OrnamentsGroup final : public Packed<kOrnamentsGroupLayout>
   public:
     using Packed::Packed;
 
-    const OrnamentsGroupChoice &choice() const noexcept;
+    const OrnamentsGroupChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(OrnamentsGroupChoice value);
-    std::span<const AccidentalMark> accidentalMark() const noexcept;
+    std::span<const AccidentalMark> accidentalMark() const noexcept MX_LIFETIMEBOUND;
     void addAccidentalMark(AccidentalMark value);
     void setAccidentalMark(std::vector<AccidentalMark> value);
 };

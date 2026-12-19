@@ -5,7 +5,6 @@
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NoteheadTextChoice.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class NoteheadTextChoice;
 
 extern const PackLayout kNoteheadTextLayout;
 
@@ -32,7 +34,7 @@ class NoteheadText final : public Packed<kNoteheadTextLayout>
   public:
     using Packed::Packed;
 
-    std::span<const NoteheadTextChoice> choice() const noexcept;
+    std::span<const NoteheadTextChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(NoteheadTextChoice value);
     void setChoice(OneOrMore<NoteheadTextChoice> value);
 };

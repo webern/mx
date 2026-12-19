@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/LeftRightMarginsGroup.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class LeftRightMarginsGroup;
+
 extern const PackLayout kSystemMarginsLayout;
 
 /// System margins are relative to the page margins. Positive values indent and negative values
@@ -29,7 +31,7 @@ class SystemMargins final : public Packed<kSystemMarginsLayout>
   public:
     using Packed::Packed;
 
-    const LeftRightMarginsGroup &leftRightMargins() const noexcept;
+    const LeftRightMarginsGroup &leftRightMargins() const noexcept MX_LIFETIMEBOUND;
     void setLeftRightMargins(LeftRightMarginsGroup value);
 };
 

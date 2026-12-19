@@ -4,10 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
 
 #include <optional>
 #include <string>
@@ -18,6 +14,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
 
 extern const PackLayout kEmptyFontLayout;
 

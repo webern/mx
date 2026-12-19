@@ -11,6 +11,8 @@
 #include "mx/core/generated/AttributesChoice.h"
 #include "mx/core/generated/Document.h"
 #include "mx/core/generated/MusicDataChoice.h"
+#include "mx/core/generated/PartwiseMeasure.h"
+#include "mx/core/generated/PartwisePart.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Transpose.h"
 #include "mx/core/generated/TransposeGroup.h"

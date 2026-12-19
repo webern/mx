@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/OrnamentsGroup.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +18,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class OrnamentsGroup;
 
 extern const PackLayout kOrnamentsLayout;
 
@@ -34,7 +36,7 @@ class Ornaments final : public Packed<kOrnamentsLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const OrnamentsGroup> group() const noexcept;
+    std::span<const OrnamentsGroup> group() const noexcept MX_LIFETIMEBOUND;
     void addGroup(OrnamentsGroup value);
     void setGroup(std::vector<OrnamentsGroup> value);
 };

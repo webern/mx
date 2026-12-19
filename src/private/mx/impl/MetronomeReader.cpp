@@ -17,6 +17,7 @@
 #include "mx/core/generated/MetronomeNote.h"
 #include "mx/core/generated/MetronomeTied.h"
 #include "mx/core/generated/MetronomeTuplet.h"
+#include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/PerMinute.h"
 #include "mx/core/generated/ShowTuplet.h"
 #include "mx/core/generated/StartStop.h"

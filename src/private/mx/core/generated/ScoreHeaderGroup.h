@@ -5,11 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Credit.h"
-#include "mx/core/generated/Defaults.h"
-#include "mx/core/generated/Identification.h"
-#include "mx/core/generated/PartList.h"
-#include "mx/core/generated/Work.h"
 
 #include <optional>
 #include <span>
@@ -22,6 +17,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Credit;
+class Defaults;
+class Identification;
+class PartList;
+class Work;
 
 extern const PackLayout kScoreHeaderGroupLayout;
 
@@ -45,10 +47,10 @@ class ScoreHeaderGroup final : public Packed<kScoreHeaderGroupLayout>
     void setIdentification(std::optional<Identification> value);
     OptRef<Defaults> defaults() const noexcept MX_LIFETIMEBOUND;
     void setDefaults(std::optional<Defaults> value);
-    std::span<const Credit> credit() const noexcept;
+    std::span<const Credit> credit() const noexcept MX_LIFETIMEBOUND;
     void addCredit(Credit value);
     void setCredit(std::vector<Credit> value);
-    const PartList &partList() const noexcept;
+    const PartList &partList() const noexcept MX_LIFETIMEBOUND;
     void setPartList(PartList value);
 };
 

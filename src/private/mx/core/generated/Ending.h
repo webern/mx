@@ -5,16 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/EndingNumber.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/StartStopDiscontinue.h"
-#include "mx/core/generated/SystemRelation.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -25,6 +15,18 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class EndingNumber;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class StartStopDiscontinue;
+class SystemRelation;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kEndingLayout;
 
@@ -48,9 +50,9 @@ class Ending final : public Packed<kEndingLayout>
   public:
     using Packed::Packed;
 
-    const EndingNumber &number() const noexcept;
+    const EndingNumber &number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(EndingNumber value);
-    const StartStopDiscontinue &type() const noexcept;
+    const StartStopDiscontinue &type() const noexcept MX_LIFETIMEBOUND;
     void setType(StartStopDiscontinue value);
     OptRef<Tenths> endLength() const noexcept MX_LIFETIMEBOUND;
     void setEndLength(std::optional<Tenths> value);

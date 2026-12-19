@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Octave.h"
-#include "mx/core/generated/Step.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Octave;
+class Step;
 
 extern const PackLayout kDisplayStepOctaveGroupLayout;
 
@@ -33,9 +35,9 @@ class DisplayStepOctaveGroup final : public Packed<kDisplayStepOctaveGroupLayout
   public:
     using Packed::Packed;
 
-    const Step &displayStep() const noexcept;
+    const Step &displayStep() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStep(Step value);
-    const Octave &displayOctave() const noexcept;
+    const Octave &displayOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayOctave(Octave value);
 };
 

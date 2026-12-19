@@ -7,10 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/MeasureText.h"
-#include "mx/core/generated/MusicDataChoice.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -23,6 +19,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class MeasureText;
+class MusicDataChoice;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kPartwiseMeasureLayout;
 
@@ -46,7 +48,7 @@ class PartwiseMeasure final : public Packed<kPartwiseMeasureLayout>
     void setWidth(std::optional<Tenths> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const MusicDataChoice> musicData() const noexcept;
+    std::span<const MusicDataChoice> musicData() const noexcept MX_LIFETIMEBOUND;
     void addMusicData(MusicDataChoice value);
     void setMusicData(std::vector<MusicDataChoice> value);
 };

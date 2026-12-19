@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/FormattedText.h"
-#include "mx/core/generated/Level.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class FormattedText;
+class Level;
 
 extern const PackLayout kEditorialGroupLayout;
 

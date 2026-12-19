@@ -5,6 +5,7 @@
 #pragma once
 
 #include "mx/api/NoteData.h"
+#include "mx/core/generated/EditorialVoiceGroup.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/Grace.h"
 #include "mx/core/generated/Notations.h"
@@ -22,6 +23,11 @@
 
 namespace mx
 {
+namespace core
+{
+class PackContext;
+} // namespace core
+
 namespace impl
 {
 class ScoreWriter;

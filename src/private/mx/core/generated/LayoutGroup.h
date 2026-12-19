@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PageLayout.h"
-#include "mx/core/generated/StaffLayout.h"
-#include "mx/core/generated/SystemLayout.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class PageLayout;
+class StaffLayout;
+class SystemLayout;
 
 extern const PackLayout kLayoutGroupLayout;
 
@@ -35,7 +37,7 @@ class LayoutGroup final : public Packed<kLayoutGroupLayout>
     void setPageLayout(std::optional<PageLayout> value);
     OptRef<SystemLayout> systemLayout() const noexcept MX_LIFETIMEBOUND;
     void setSystemLayout(std::optional<SystemLayout> value);
-    std::span<const StaffLayout> staffLayout() const noexcept;
+    std::span<const StaffLayout> staffLayout() const noexcept MX_LIFETIMEBOUND;
     void addStaffLayout(StaffLayout value);
     void setStaffLayout(std::vector<StaffLayout> value);
 };

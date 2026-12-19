@@ -6,9 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Milliseconds.h"
-#include "mx/core/generated/SyncType.h"
-#include "mx/core/generated/TimeOnly.h"
 
 #include <optional>
 #include <string>
@@ -19,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Milliseconds;
+class SyncType;
+class TimeOnly;
 
 extern const PackLayout kSyncLayout;
 
@@ -33,7 +35,7 @@ class Sync final : public Packed<kSyncLayout>
   public:
     using Packed::Packed;
 
-    const SyncType &type() const noexcept;
+    const SyncType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(SyncType value);
     OptRef<Milliseconds> latency() const noexcept MX_LIFETIMEBOUND;
     void setLatency(std::optional<Milliseconds> value);

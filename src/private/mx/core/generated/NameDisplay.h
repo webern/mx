@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NameDisplayChoice.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class NameDisplayChoice;
+class YesNo;
 
 extern const PackLayout kNameDisplayLayout;
 
@@ -34,7 +36,7 @@ class NameDisplay final : public Packed<kNameDisplayLayout>
 
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
-    std::span<const NameDisplayChoice> choice() const noexcept;
+    std::span<const NameDisplayChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(NameDisplayChoice value);
     void setChoice(std::vector<NameDisplayChoice> value);
 };

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/BeatUnitGroup.h"
-#include "mx/core/generated/BeatUnitTied.h"
-#include "mx/core/generated/MetronomeChoiceGroupChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class BeatUnitGroup;
+class BeatUnitTied;
+class MetronomeChoiceGroupChoice;
+
 extern const PackLayout kMetronomeChoiceGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -30,12 +32,12 @@ class MetronomeChoiceGroup final : public Packed<kMetronomeChoiceGroupLayout>
   public:
     using Packed::Packed;
 
-    const BeatUnitGroup &beatUnit() const noexcept;
+    const BeatUnitGroup &beatUnit() const noexcept MX_LIFETIMEBOUND;
     void setBeatUnit(BeatUnitGroup value);
-    std::span<const BeatUnitTied> beatUnitTied() const noexcept;
+    std::span<const BeatUnitTied> beatUnitTied() const noexcept MX_LIFETIMEBOUND;
     void addBeatUnitTied(BeatUnitTied value);
     void setBeatUnitTied(std::vector<BeatUnitTied> value);
-    const MetronomeChoiceGroupChoice &choice() const noexcept;
+    const MetronomeChoiceGroupChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(MetronomeChoiceGroupChoice value);
 };
 

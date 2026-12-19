@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/SwingTypeValue.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +17,10 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class PositiveInteger;
+class SwingTypeValue;
+
 extern const PackLayout kSwingChoiceGroupLayout;
 
 /// A shared content group (synthesized from an anonymous
@@ -29,9 +31,9 @@ class SwingChoiceGroup final : public Packed<kSwingChoiceGroupLayout>
   public:
     using Packed::Packed;
 
-    const PositiveInteger &first() const noexcept;
+    const PositiveInteger &first() const noexcept MX_LIFETIMEBOUND;
     void setFirst(PositiveInteger value);
-    const PositiveInteger &second() const noexcept;
+    const PositiveInteger &second() const noexcept MX_LIFETIMEBOUND;
     void setSecond(PositiveInteger value);
     OptRef<SwingTypeValue> swingType() const noexcept MX_LIFETIMEBOUND;
     void setSwingType(std::optional<SwingTypeValue> value);

@@ -4,11 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/MetronomeBeam.h"
-#include "mx/core/generated/MetronomeTied.h"
-#include "mx/core/generated/MetronomeTuplet.h"
-#include "mx/core/generated/NoteTypeValue.h"
 
 #include <optional>
 #include <span>
@@ -22,6 +17,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Empty;
+class MetronomeBeam;
+class MetronomeTied;
+class MetronomeTuplet;
+class NoteTypeValue;
+
 extern const PackLayout kMetronomeNoteLayout;
 
 /// The metronome-note type defines the appearance of a note within a metric relationship mark.
@@ -32,12 +34,12 @@ class MetronomeNote final : public Packed<kMetronomeNoteLayout>
   public:
     using Packed::Packed;
 
-    const NoteTypeValue &metronomeType() const noexcept;
+    const NoteTypeValue &metronomeType() const noexcept MX_LIFETIMEBOUND;
     void setMetronomeType(NoteTypeValue value);
-    std::span<const Empty> metronomeDot() const noexcept;
+    std::span<const Empty> metronomeDot() const noexcept MX_LIFETIMEBOUND;
     void addMetronomeDot(Empty value);
     void setMetronomeDot(std::vector<Empty> value);
-    std::span<const MetronomeBeam> metronomeBeam() const noexcept;
+    std::span<const MetronomeBeam> metronomeBeam() const noexcept MX_LIFETIMEBOUND;
     void addMetronomeBeam(MetronomeBeam value);
     void setMetronomeBeam(std::vector<MetronomeBeam> value);
     OptRef<MetronomeTied> metronomeTied() const noexcept MX_LIFETIMEBOUND;

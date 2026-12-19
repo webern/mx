@@ -3,5 +3,5 @@
     std::string_view as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND
 {{/type_ref.is_primitive_string}}
 {{^type_ref.is_primitive_string}}
-    const {{type_ref.ident}} &as{{name.pascal}}() const noexcept
+    const {{type_ref.ident}} &as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND
 {{/type_ref.is_primitive_string}}

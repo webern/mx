@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/KeyAccidental.h"
-#include "mx/core/generated/Semitones.h"
-#include "mx/core/generated/Step.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class KeyAccidental;
+class Semitones;
+class Step;
+
 extern const PackLayout kNonTraditionalKeyGroupLayout;
 
 /// The non-traditional-key group represents a single alteration within a non-traditional key
@@ -31,9 +33,9 @@ class NonTraditionalKeyGroup final : public Packed<kNonTraditionalKeyGroupLayout
   public:
     using Packed::Packed;
 
-    const Step &keyStep() const noexcept;
+    const Step &keyStep() const noexcept MX_LIFETIMEBOUND;
     void setKeyStep(Step value);
-    const Semitones &keyAlter() const noexcept;
+    const Semitones &keyAlter() const noexcept MX_LIFETIMEBOUND;
     void setKeyAlter(Semitones value);
     OptRef<KeyAccidental> keyAccidental() const noexcept MX_LIFETIMEBOUND;
     void setKeyAccidental(std::optional<KeyAccidental> value);

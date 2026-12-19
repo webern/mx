@@ -9,6 +9,7 @@
 #include "mx/core/generated/SmuflWavyLineGlyphName.h"
 #include "mx/core/generated/StartNote.h"
 #include "mx/core/generated/StartStopContinue.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TrillBeats.h"
 #include "mx/core/generated/TrillStep.h"
 #include "mx/core/generated/TwoNoteTurn.h"

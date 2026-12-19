@@ -7,13 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/LayoutGroup.h"
-#include "mx/core/generated/MeasureLayout.h"
-#include "mx/core/generated/MeasureNumbering.h"
-#include "mx/core/generated/NameDisplay.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -26,6 +19,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class LayoutGroup;
+class MeasureLayout;
+class MeasureNumbering;
+class NameDisplay;
+class PositiveInteger;
+class Tenths;
+class YesNo;
 
 extern const PackLayout kPrintLayout;
 
@@ -54,7 +56,7 @@ class Print final : public Packed<kPrintLayout>
     void setPageNumber(std::optional<CompactString> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const LayoutGroup &layout() const noexcept;
+    const LayoutGroup &layout() const noexcept MX_LIFETIMEBOUND;
     void setLayout(LayoutGroup value);
     OptRef<MeasureLayout> measureLayout() const noexcept MX_LIFETIMEBOUND;
     void setMeasureLayout(std::optional<MeasureLayout> value);

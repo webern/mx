@@ -10,6 +10,11 @@
 
 namespace mx
 {
+namespace core
+{
+class PackContext;
+} // namespace core
+
 namespace impl
 {
 

@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NonNegativeDecimal.h"
 
 #include <optional>
 #include <string>
@@ -15,6 +14,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class NonNegativeDecimal;
 
 extern const PackLayout kStaffSizeLayout;
 
@@ -36,7 +38,7 @@ class StaffSize final : public Packed<kStaffSizeLayout>
 
     OptRef<NonNegativeDecimal> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<NonNegativeDecimal> value);
-    const NonNegativeDecimal &value() const noexcept;
+    const NonNegativeDecimal &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(NonNegativeDecimal value);
 };
 

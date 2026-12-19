@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Octave.h"
-#include "mx/core/generated/Semitones.h"
-#include "mx/core/generated/Step.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Octave;
+class Semitones;
+class Step;
+
 extern const PackLayout kTuningGroupLayout;
 
 /// The tuning group contains the sequence of elements common to the staff-tuning and accord
@@ -31,11 +33,11 @@ class TuningGroup final : public Packed<kTuningGroupLayout>
   public:
     using Packed::Packed;
 
-    const Step &tuningStep() const noexcept;
+    const Step &tuningStep() const noexcept MX_LIFETIMEBOUND;
     void setTuningStep(Step value);
     OptRef<Semitones> tuningAlter() const noexcept MX_LIFETIMEBOUND;
     void setTuningAlter(std::optional<Semitones> value);
-    const Octave &tuningOctave() const noexcept;
+    const Octave &tuningOctave() const noexcept MX_LIFETIMEBOUND;
     void setTuningOctave(Octave value);
 };
 

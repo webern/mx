@@ -9,6 +9,8 @@
 #include "mx/core/generated/MIDIInstrument.h"
 #include "mx/core/generated/PartList.h"
 #include "mx/core/generated/PartListChoice.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
+#include "mx/core/generated/ScoreInstrument.h"
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartMIDIGroup.h"
 #include "mx/core/generated/ScorePartwise.h"

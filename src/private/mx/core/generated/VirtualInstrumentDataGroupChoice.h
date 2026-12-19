@@ -52,7 +52,7 @@ class VirtualInstrumentDataGroupChoice final : public PackedChoice<kVirtualInstr
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asSolo() const noexcept
+    const Empty &asSolo() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -63,7 +63,7 @@ class VirtualInstrumentDataGroupChoice final : public PackedChoice<kVirtualInstr
     }
 
     /// The default value of its type when the choice has another alternative.
-    const PositiveIntegerOrEmpty &asEnsemble() const noexcept
+    const PositiveIntegerOrEmpty &asEnsemble() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<PositiveIntegerOrEmpty>(1);
     }

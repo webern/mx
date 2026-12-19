@@ -7,7 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/VirtualInstrumentDataGroup.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class VirtualInstrumentDataGroup;
 
 extern const PackLayout kScoreInstrumentLayout;
 
@@ -38,14 +40,14 @@ class ScoreInstrument final : public Packed<kScoreInstrumentLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view instrumentName() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentName(CompactString value);
     OptRef<CompactString> instrumentAbbreviation() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentAbbreviation(std::optional<CompactString> value);
-    const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept;
+    const VirtualInstrumentDataGroup &virtualInstrumentData() const noexcept MX_LIFETIMEBOUND;
     void setVirtualInstrumentData(VirtualInstrumentDataGroup value);
 };
 

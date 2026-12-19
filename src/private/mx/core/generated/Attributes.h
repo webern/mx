@@ -4,17 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AttributesChoice.h"
-#include "mx/core/generated/Clef.h"
-#include "mx/core/generated/Directive.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Key.h"
-#include "mx/core/generated/MeasureStyle.h"
-#include "mx/core/generated/NonNegativeInteger.h"
-#include "mx/core/generated/PartSymbol.h"
-#include "mx/core/generated/PositiveDivisions.h"
-#include "mx/core/generated/StaffDetails.h"
-#include "mx/core/generated/Time.h"
 
 #include <optional>
 #include <span>
@@ -28,6 +17,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class AttributesChoice;
+class Clef;
+class Directive;
+class EditorialGroup;
+class Key;
+class MeasureStyle;
+class NonNegativeInteger;
+class PartSymbol;
+class PositiveDivisions;
+class StaffDetails;
+class Time;
+
 extern const PackLayout kAttributesLayout;
 
 /// The attributes element contains musical information that typically changes on measure boundaries.
@@ -40,14 +42,14 @@ class Attributes final : public Packed<kAttributesLayout>
   public:
     using Packed::Packed;
 
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
     OptRef<PositiveDivisions> divisions() const noexcept MX_LIFETIMEBOUND;
     void setDivisions(std::optional<PositiveDivisions> value);
-    std::span<const Key> key() const noexcept;
+    std::span<const Key> key() const noexcept MX_LIFETIMEBOUND;
     void addKey(Key value);
     void setKey(std::vector<Key> value);
-    std::span<const Time> time() const noexcept;
+    std::span<const Time> time() const noexcept MX_LIFETIMEBOUND;
     void addTime(Time value);
     void setTime(std::vector<Time> value);
     OptRef<NonNegativeInteger> staves() const noexcept MX_LIFETIMEBOUND;
@@ -56,18 +58,18 @@ class Attributes final : public Packed<kAttributesLayout>
     void setPartSymbol(std::optional<PartSymbol> value);
     OptRef<NonNegativeInteger> instruments() const noexcept MX_LIFETIMEBOUND;
     void setInstruments(std::optional<NonNegativeInteger> value);
-    std::span<const Clef> clef() const noexcept;
+    std::span<const Clef> clef() const noexcept MX_LIFETIMEBOUND;
     void addClef(Clef value);
     void setClef(std::vector<Clef> value);
-    std::span<const StaffDetails> staffDetails() const noexcept;
+    std::span<const StaffDetails> staffDetails() const noexcept MX_LIFETIMEBOUND;
     void addStaffDetails(StaffDetails value);
     void setStaffDetails(std::vector<StaffDetails> value);
-    const AttributesChoice &choice() const noexcept;
+    const AttributesChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(AttributesChoice value);
-    std::span<const Directive> directive() const noexcept;
+    std::span<const Directive> directive() const noexcept MX_LIFETIMEBOUND;
     void addDirective(Directive value);
     void setDirective(std::vector<Directive> value);
-    std::span<const MeasureStyle> measureStyle() const noexcept;
+    std::span<const MeasureStyle> measureStyle() const noexcept MX_LIFETIMEBOUND;
     void addMeasureStyle(MeasureStyle value);
     void setMeasureStyle(std::vector<MeasureStyle> value);
 };

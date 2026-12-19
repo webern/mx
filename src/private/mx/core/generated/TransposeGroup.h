@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Double.h"
-#include "mx/core/generated/Semitones.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +16,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Double;
+class Semitones;
 
 extern const PackLayout kTransposeGroupLayout;
 
@@ -32,7 +34,7 @@ class TransposeGroup final : public Packed<kTransposeGroupLayout>
 
     OptRef<int> diatonic() const noexcept MX_LIFETIMEBOUND;
     void setDiatonic(std::optional<int> value);
-    const Semitones &chromatic() const noexcept;
+    const Semitones &chromatic() const noexcept MX_LIFETIMEBOUND;
     void setChromatic(Semitones value);
     OptRef<int> octaveChange() const noexcept MX_LIFETIMEBOUND;
     void setOctaveChange(std::optional<int> value);

@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/HoleClosedLocation.h"
-#include "mx/core/generated/HoleClosedValue.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class HoleClosedLocation;
+class HoleClosedValue;
 
 extern const PackLayout kHoleClosedLayout;
 
@@ -29,7 +31,7 @@ class HoleClosed final : public Packed<kHoleClosedLayout>
 
     OptRef<HoleClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HoleClosedLocation> value);
-    const HoleClosedValue &value() const noexcept;
+    const HoleClosedValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(HoleClosedValue value);
 };
 

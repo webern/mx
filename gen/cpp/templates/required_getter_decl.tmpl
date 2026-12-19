@@ -4,9 +4,9 @@
     std::string_view {{ident}}() const noexcept MX_LIFETIMEBOUND;
 {{/type_ref.wrapper}}
 {{#type_ref.wrapper}}
-    const {{type_ref.ident}} &{{ident}}() const noexcept;
+    const {{type_ref.ident}} &{{ident}}() const noexcept MX_LIFETIMEBOUND;
 {{/type_ref.wrapper}}
 {{/type_ref.is_primitive_string}}
 {{^type_ref.is_primitive_string}}
-    const {{type_ref.ident}} &{{ident}}() const noexcept;
+    const {{type_ref.ident}} &{{ident}}() const noexcept MX_LIFETIMEBOUND;
 {{/type_ref.is_primitive_string}}

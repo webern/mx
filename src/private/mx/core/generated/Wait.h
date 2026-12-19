@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/TimeOnly.h"
 
 #include <optional>
 #include <string>
@@ -17,6 +16,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class TimeOnly;
 
 extern const PackLayout kWaitLayout;
 

@@ -9,9 +9,13 @@
 #include "mx/api/DefaultsData.h"
 #include "mx/api/MusicXml.h"
 #include "mx/core/Attribution.h"
+#include "mx/core/generated/Defaults.h"
 #include "mx/core/generated/Document.h"
+#include "mx/core/generated/LayoutGroup.h"
 #include "mx/core/generated/MarginType.h"
 #include "mx/core/generated/PageLayout.h"
+#include "mx/core/generated/PageMargins.h"
+#include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mxtest/api/TestHelpers.h"
 #include "mxtest/file/Path.h"
 

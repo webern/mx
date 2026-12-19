@@ -4,14 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/NoteheadValue.h"
-#include "mx/core/generated/SmuflGlyphName.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +14,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class NoteheadValue;
+class SmuflGlyphName;
+class YesNo;
 
 extern const PackLayout kNoteheadLayout;
 
@@ -56,7 +58,7 @@ class Notehead final : public Packed<kNoteheadLayout>
     void setColor(std::optional<Color> value);
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const NoteheadValue &value() const noexcept;
+    const NoteheadValue &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(NoteheadValue value);
 };
 

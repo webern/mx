@@ -8,16 +8,6 @@
 #include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/BarStyleColor.h"
-#include "mx/core/generated/Coda.h"
-#include "mx/core/generated/Divisions.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/Ending.h"
-#include "mx/core/generated/Fermata.h"
-#include "mx/core/generated/Repeat.h"
-#include "mx/core/generated/RightLeftMiddle.h"
-#include "mx/core/generated/Segno.h"
-#include "mx/core/generated/WavyLine.h"
 
 #include <optional>
 #include <span>
@@ -30,6 +20,18 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class BarStyleColor;
+class Coda;
+class Divisions;
+class EditorialGroup;
+class Ending;
+class Fermata;
+class Repeat;
+class RightLeftMiddle;
+class Segno;
+class WavyLine;
 
 extern const PackLayout kBarlineLayout;
 
@@ -67,7 +69,7 @@ class Barline final : public Packed<kBarlineLayout>
     void setID(std::optional<Token> value);
     OptRef<BarStyleColor> barStyle() const noexcept MX_LIFETIMEBOUND;
     void setBarStyle(std::optional<BarStyleColor> value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
     OptRef<WavyLine> wavyLine() const noexcept MX_LIFETIMEBOUND;
     void setWavyLine(std::optional<WavyLine> value);
@@ -75,7 +77,7 @@ class Barline final : public Packed<kBarlineLayout>
     void setSegno(std::optional<Segno> value);
     OptRef<Coda> coda() const noexcept MX_LIFETIMEBOUND;
     void setCoda(std::optional<Coda> value);
-    std::span<const Fermata> fermata() const noexcept;
+    std::span<const Fermata> fermata() const noexcept MX_LIFETIMEBOUND;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addFermata(Fermata value);

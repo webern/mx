@@ -52,7 +52,7 @@ class ListeningChoice final : public PackedChoice<kListeningChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Sync &asSync() const noexcept
+    const Sync &asSync() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Sync>(0);
     }
@@ -63,7 +63,7 @@ class ListeningChoice final : public PackedChoice<kListeningChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherListening &asOtherListening() const noexcept
+    const OtherListening &asOtherListening() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherListening>(1);
     }

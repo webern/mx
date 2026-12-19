@@ -5,7 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/SmuflGlyphName.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +15,9 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class SmuflGlyphName;
 
 extern const PackLayout kOtherTextLayout;
 

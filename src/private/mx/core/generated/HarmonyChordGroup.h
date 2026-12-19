@@ -4,11 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Bass.h"
-#include "mx/core/generated/Degree.h"
-#include "mx/core/generated/HarmonyChordGroupChoice.h"
-#include "mx/core/generated/Inversion.h"
-#include "mx/core/generated/Kind.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +16,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Bass;
+class Degree;
+class HarmonyChordGroupChoice;
+class Inversion;
+class Kind;
 
 extern const PackLayout kHarmonyChordGroupLayout;
 
@@ -39,15 +41,15 @@ class HarmonyChordGroup final : public Packed<kHarmonyChordGroupLayout>
   public:
     using Packed::Packed;
 
-    const HarmonyChordGroupChoice &choice() const noexcept;
+    const HarmonyChordGroupChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(HarmonyChordGroupChoice value);
-    const Kind &kind() const noexcept;
+    const Kind &kind() const noexcept MX_LIFETIMEBOUND;
     void setKind(Kind value);
     OptRef<Inversion> inversion() const noexcept MX_LIFETIMEBOUND;
     void setInversion(std::optional<Inversion> value);
     OptRef<Bass> bass() const noexcept MX_LIFETIMEBOUND;
     void setBass(std::optional<Bass> value);
-    std::span<const Degree> degree() const noexcept;
+    std::span<const Degree> degree() const noexcept MX_LIFETIMEBOUND;
     void addDegree(Degree value);
     void setDegree(std::vector<Degree> value);
 };

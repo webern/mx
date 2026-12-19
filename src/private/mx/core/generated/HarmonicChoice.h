@@ -51,7 +51,7 @@ class HarmonicChoice final : public PackedChoice<kHarmonicChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asNatural() const noexcept
+    const Empty &asNatural() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(0);
     }
@@ -62,7 +62,7 @@ class HarmonicChoice final : public PackedChoice<kHarmonicChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Empty &asArtificial() const noexcept
+    const Empty &asArtificial() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Empty>(1);
     }

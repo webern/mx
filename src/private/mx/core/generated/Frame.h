@@ -8,13 +8,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FirstFret.h"
-#include "mx/core/generated/FrameNote.h"
-#include "mx/core/generated/LeftCenterRight.h"
-#include "mx/core/generated/PositiveInteger.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/ValignImage.h"
 
 #include <optional>
 #include <span>
@@ -27,6 +20,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class FirstFret;
+class FrameNote;
+class LeftCenterRight;
+class PositiveInteger;
+class Tenths;
+class ValignImage;
 
 extern const PackLayout kFrameLayout;
 
@@ -64,13 +66,13 @@ class Frame final : public Packed<kFrameLayout>
     void setValign(std::optional<ValignImage> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const PositiveInteger &frameStrings() const noexcept;
+    const PositiveInteger &frameStrings() const noexcept MX_LIFETIMEBOUND;
     void setFrameStrings(PositiveInteger value);
-    const PositiveInteger &frameFrets() const noexcept;
+    const PositiveInteger &frameFrets() const noexcept MX_LIFETIMEBOUND;
     void setFrameFrets(PositiveInteger value);
     OptRef<FirstFret> firstFret() const noexcept MX_LIFETIMEBOUND;
     void setFirstFret(std::optional<FirstFret> value);
-    std::span<const FrameNote> frameNote() const noexcept;
+    std::span<const FrameNote> frameNote() const noexcept MX_LIFETIMEBOUND;
     void addFrameNote(FrameNote value);
     void setFrameNote(OneOrMore<FrameNote> value);
 };

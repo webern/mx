@@ -6,9 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/EditorialGroup.h"
-#include "mx/core/generated/NotationsChoice.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +18,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class EditorialGroup;
+class NotationsChoice;
+class YesNo;
 
 extern const PackLayout kNotationsLayout;
 
@@ -39,9 +41,9 @@ class Notations final : public Packed<kNotationsLayout>
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const EditorialGroup &editorial() const noexcept;
+    const EditorialGroup &editorial() const noexcept MX_LIFETIMEBOUND;
     void setEditorial(EditorialGroup value);
-    std::span<const NotationsChoice> choice() const noexcept;
+    std::span<const NotationsChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(NotationsChoice value);
     void setChoice(std::vector<NotationsChoice> value);
 };

@@ -70,7 +70,7 @@ class PlayChoice final : public PackedChoice<kPlayChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Mute &asMute() const noexcept
+    const Mute &asMute() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Mute>(1);
     }
@@ -81,7 +81,7 @@ class PlayChoice final : public PackedChoice<kPlayChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const SemiPitched &asSemiPitched() const noexcept
+    const SemiPitched &asSemiPitched() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<SemiPitched>(2);
     }
@@ -92,7 +92,7 @@ class PlayChoice final : public PackedChoice<kPlayChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherPlay &asOtherPlay() const noexcept
+    const OtherPlay &asOtherPlay() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherPlay>(3);
     }

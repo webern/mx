@@ -6,6 +6,7 @@
 #include "mx/core/generated/HammerOnPullOff.h"
 #include "mx/core/generated/NumberLevel.h"
 #include "mx/core/generated/StartStop.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/impl/PositionFunctions.h"
 #include "mx/impl/PrintFunctions.h"
 #include "mx/impl/SpannerFunctions.h"

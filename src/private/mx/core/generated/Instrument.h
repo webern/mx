@@ -28,7 +28,7 @@ class Instrument final : public Packed<kInstrumentLayout>
   public:
     using Packed::Packed;
 
-    const Token &id() const noexcept;
+    const Token &id() const noexcept MX_LIFETIMEBOUND;
     void setID(Token value);
 };
 

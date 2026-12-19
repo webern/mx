@@ -4,15 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/ArrowChoice.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/SmuflGlyphName.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -25,6 +16,17 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class ArrowChoice;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class SmuflGlyphName;
+class Tenths;
 
 extern const PackLayout kArrowLayout;
 
@@ -62,7 +64,7 @@ class Arrow final : public Packed<kArrowLayout>
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<SmuflGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflGlyphName> value);
-    const ArrowChoice &choice() const noexcept;
+    const ArrowChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(ArrowChoice value);
 };
 

@@ -119,9 +119,12 @@ struct IdAttributeSlot
     const IdAttribute *entry;
 };
 
-// Any numbers here give the right answers. These were chosen so that each of the
-// names that the corpus has most often, such as note, pitch and duration, is
-// found, or found to be absent, at its first place.
+// Any numbers here give the right answers. These were chosen so that most of
+// the names that the corpus has most often, such as note, pitch and duration,
+// are found, or found to be absent, at their first place. Some cannot be. The
+// place depends only on the length and the first and last letters, and type
+// shares those with time, which is in the table. So type always lands on the
+// place of time, and is found to be absent after it.
 constexpr std::size_t idAttributeSlotOf(std::string_view name) noexcept
 {
     if (name.empty())

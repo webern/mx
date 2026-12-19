@@ -19,7 +19,7 @@
 {{/presence}}
 {{/is_optional}}
 {{#is_vector}}
-    std::span<const {{type_ref.ident}}> {{ident}}() const noexcept;
+    std::span<const {{type_ref.ident}}> {{ident}}() const noexcept MX_LIFETIMEBOUND;
 {{#max}}
     /// Bounded by the schema: at most {{max}} occurrences. An over-cap
     /// append is rejected.

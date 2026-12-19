@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/ClefGroup.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class ClefGroup;
+
 extern const PackLayout kPartClefLayout;
 
 /// The child elements of the part-clef type have the same meaning as for the clef type. However that
@@ -29,7 +31,7 @@ class PartClef final : public Packed<kPartClefLayout>
   public:
     using Packed::Packed;
 
-    const ClefGroup &clef() const noexcept;
+    const ClefGroup &clef() const noexcept MX_LIFETIMEBOUND;
     void setClef(ClefGroup value);
 };
 

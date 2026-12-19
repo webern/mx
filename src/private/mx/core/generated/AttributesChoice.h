@@ -53,7 +53,7 @@ class AttributesChoice final : public PackedChoice<kAttributesChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const Transpose> asTranspose() const noexcept
+    std::span<const Transpose> asTranspose() const noexcept MX_LIFETIMEBOUND
     {
         return packGetList<Transpose>(0);
     }
@@ -64,7 +64,7 @@ class AttributesChoice final : public PackedChoice<kAttributesChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const ForPart> asForPart() const noexcept
+    std::span<const ForPart> asForPart() const noexcept MX_LIFETIMEBOUND
     {
         return packGetList<ForPart>(1);
     }

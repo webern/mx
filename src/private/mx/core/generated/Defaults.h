@@ -4,13 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Appearance.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/EmptyFont.h"
-#include "mx/core/generated/LayoutGroup.h"
-#include "mx/core/generated/LyricFont.h"
-#include "mx/core/generated/LyricLanguage.h"
-#include "mx/core/generated/Scaling.h"
 
 #include <optional>
 #include <span>
@@ -23,6 +16,15 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Appearance;
+class Empty;
+class EmptyFont;
+class LayoutGroup;
+class LyricFont;
+class LyricLanguage;
+class Scaling;
 
 extern const PackLayout kDefaultsLayout;
 
@@ -41,7 +43,7 @@ class Defaults final : public Packed<kDefaultsLayout>
     void setScaling(std::optional<Scaling> value);
     bool concertScore() const noexcept;
     void setConcertScore(bool value);
-    const LayoutGroup &layout() const noexcept;
+    const LayoutGroup &layout() const noexcept MX_LIFETIMEBOUND;
     void setLayout(LayoutGroup value);
     OptRef<Appearance> appearance() const noexcept MX_LIFETIMEBOUND;
     void setAppearance(std::optional<Appearance> value);
@@ -49,10 +51,10 @@ class Defaults final : public Packed<kDefaultsLayout>
     void setMusicFont(std::optional<EmptyFont> value);
     OptRef<EmptyFont> wordFont() const noexcept MX_LIFETIMEBOUND;
     void setWordFont(std::optional<EmptyFont> value);
-    std::span<const LyricFont> lyricFont() const noexcept;
+    std::span<const LyricFont> lyricFont() const noexcept MX_LIFETIMEBOUND;
     void addLyricFont(LyricFont value);
     void setLyricFont(std::vector<LyricFont> value);
-    std::span<const LyricLanguage> lyricLanguage() const noexcept;
+    std::span<const LyricLanguage> lyricLanguage() const noexcept MX_LIFETIMEBOUND;
     void addLyricLanguage(LyricLanguage value);
     void setLyricLanguage(std::vector<LyricLanguage> value);
 };

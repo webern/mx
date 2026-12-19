@@ -6,8 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/StaffNumber.h"
-#include "mx/core/generated/TransposeGroup.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +18,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class StaffNumber;
+class TransposeGroup;
 
 extern const PackLayout kTransposeLayout;
 
@@ -38,7 +40,7 @@ class Transpose final : public Packed<kTransposeLayout>
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    const TransposeGroup &transpose() const noexcept;
+    const TransposeGroup &transpose() const noexcept MX_LIFETIMEBOUND;
     void setTranspose(TransposeGroup value);
 };
 

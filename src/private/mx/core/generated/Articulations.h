@@ -6,7 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/ArticulationsChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +19,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class ArticulationsChoice;
+
 extern const PackLayout kArticulationsLayout;
 
 /// Articulations and accents are grouped together here.
@@ -32,7 +34,7 @@ class Articulations final : public Packed<kArticulationsLayout>
 
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const ArticulationsChoice> choice() const noexcept;
+    std::span<const ArticulationsChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void addChoice(ArticulationsChoice value);
     void setChoice(std::vector<ArticulationsChoice> value);
 };

@@ -4,14 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/NonNegativeInteger.h"
-#include "mx/core/generated/ShowFrets.h"
-#include "mx/core/generated/StaffDetailsGroup.h"
-#include "mx/core/generated/StaffNumber.h"
-#include "mx/core/generated/StaffSize.h"
-#include "mx/core/generated/StaffTuning.h"
-#include "mx/core/generated/StaffType.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <span>
@@ -24,6 +16,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class NonNegativeInteger;
+class ShowFrets;
+class StaffDetailsGroup;
+class StaffNumber;
+class StaffSize;
+class StaffTuning;
+class StaffType;
+class YesNo;
 
 extern const PackLayout kStaffDetailsLayout;
 
@@ -52,7 +54,7 @@ class StaffDetails final : public Packed<kStaffDetailsLayout>
     void setStaffType(std::optional<StaffType> value);
     OptRef<StaffDetailsGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<StaffDetailsGroup> value);
-    std::span<const StaffTuning> staffTuning() const noexcept;
+    std::span<const StaffTuning> staffTuning() const noexcept MX_LIFETIMEBOUND;
     void addStaffTuning(StaffTuning value);
     void setStaffTuning(std::vector<StaffTuning> value);
     OptRef<NonNegativeInteger> capo() const noexcept MX_LIFETIMEBOUND;

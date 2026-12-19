@@ -5,6 +5,8 @@
 #include "mx/impl/ScoreConversions.h"
 
 #include "mx/core/OneOrMore.h"
+#include "mx/core/generated/MeasureText.h"
+#include "mx/core/generated/MusicDataChoice.h"
 #include "mx/core/generated/PartList.h"
 #include "mx/core/generated/PartListChoice.h"
 #include "mx/core/generated/PartwiseMeasure.h"
@@ -13,8 +15,10 @@
 #include "mx/core/generated/ScorePart.h"
 #include "mx/core/generated/ScorePartwise.h"
 #include "mx/core/generated/ScoreTimewise.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TimewiseMeasure.h"
 #include "mx/core/generated/TimewisePart.h"
+#include "mx/core/generated/YesNo.h"
 
 #include <algorithm>
 #include <set>

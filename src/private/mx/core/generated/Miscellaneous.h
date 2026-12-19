@@ -4,7 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/MiscellaneousField.h"
 
 #include <optional>
 #include <span>
@@ -18,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class MiscellaneousField;
+
 extern const PackLayout kMiscellaneousLayout;
 
 /// If a program has other metadata not yet supported in the MusicXML format, it can go in the
@@ -30,7 +32,7 @@ class Miscellaneous final : public Packed<kMiscellaneousLayout>
   public:
     using Packed::Packed;
 
-    std::span<const MiscellaneousField> miscellaneousField() const noexcept;
+    std::span<const MiscellaneousField> miscellaneousField() const noexcept MX_LIFETIMEBOUND;
     void addMiscellaneousField(MiscellaneousField value);
     void setMiscellaneousField(std::vector<MiscellaneousField> value);
 };

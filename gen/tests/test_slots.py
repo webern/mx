@@ -580,5 +580,75 @@ class Targets(unittest.TestCase):
                 self.assertFalse(any(s.from_flattened for s in plate.slots))
 
 
+class ReachedDeps(unittest.TestCase):
+    """The types that the code of a plate reaches. The C++ target includes
+    their headers in the source of the plate. A type that is missing breaks
+    that build, but one that is there for no reason only makes it slower, so
+    these lists are exact."""
+
+    GROUPS = FlattenedGroups.GROUPS
+
+    @staticmethod
+    def reached(plates, wire: str) -> list[str]:
+        context = plate_context(plates, plates.plate(wire))
+        return [r["wire"] for r in context["reached_deps"]]
+
+    def test_flattened_group_and_its_members(self):
+        """A plate reaches the group that it stores flattened, and the types
+        of the group's members, which only its slots name."""
+        m = note_ir([ir.GroupRef("editorial")], self.GROUPS)
+        config = Config()
+        config.target.flatten_types = ("editorial-group",)
+        plates = build_plates(m, config)
+        note = plates.plate("note")
+        self.assertEqual([r.wire for r in note.structural_deps], ["editorial-group", "up-down"])
+        self.assertEqual(self.reached(plates, "note"), ["editorial-group", "pitch", "up-down"])
+
+    def test_flattened_group_inside_another(self):
+        """A flattened group that is inside another one is reached, though
+        no field of the plate names it."""
+        groups = {
+            "outer": ir.Sequence([element("dot"), ir.GroupRef("editorial")]),
+            **self.GROUPS,
+        }
+        m = note_ir([ir.GroupRef("outer")], groups)
+        config = Config()
+        config.target.flatten_types = ("outer-group", "editorial-group")
+        plates = build_plates(m, config)
+        note = plates.plate("note")
+        self.assertEqual([r.wire for r in note.structural_deps], ["outer-group", "up-down"])
+        self.assertEqual(
+            self.reached(plates, "note"), ["editorial-group", "outer-group", "pitch", "up-down"]
+        )
+
+    def test_group_that_is_not_flattened(self):
+        """A group that is stored as itself is reached, and not its members."""
+        m = note_ir([ir.GroupRef("editorial")], self.GROUPS)
+        plates = build_plates(m, Config())
+        self.assertEqual(self.reached(plates, "note"), ["editorial-group", "up-down"])
+
+    def test_members_of_the_base(self):
+        """A derived plate reaches its base, and the types of the members
+        that it gets from the base."""
+        base = ir.ComplexType(
+            "base-type", "empty",
+            attributes=[ir.Attr("direction", ir.Ref("up-down", "value"))],
+        )
+        derived = ir.ComplexType(
+            "derived-type", "derived", base="base-type",
+            attributes=[ir.Attr("size", ir.Ref("token", "primitive"))],
+            deps=["base-type"],
+        )
+        m = tiny_ir()
+        m.complex_types += [base, derived]
+        plates = build_plates(m, Config())
+        self.assertEqual(
+            [r.wire for r in plates.plate("derived-type").structural_deps], ["base-type"]
+        )
+        self.assertEqual(self.reached(plates, "derived-type"), ["base-type", "up-down"])
+        context = plate_context(plates, plates.plate("derived-type"))
+        self.assertEqual(context["deps_besides_base"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

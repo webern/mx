@@ -6,12 +6,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/LineType.h"
-#include "mx/core/generated/NumberLevel.h"
-#include "mx/core/generated/Tenths.h"
-#include "mx/core/generated/WedgeType.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -22,6 +16,14 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Color;
+class LineType;
+class NumberLevel;
+class Tenths;
+class WedgeType;
+class YesNo;
 
 extern const PackLayout kWedgeLayout;
 
@@ -37,7 +39,7 @@ class Wedge final : public Packed<kWedgeLayout>
   public:
     using Packed::Packed;
 
-    const WedgeType &type() const noexcept;
+    const WedgeType &type() const noexcept MX_LIFETIMEBOUND;
     void setType(WedgeType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);

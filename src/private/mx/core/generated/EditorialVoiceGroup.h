@@ -5,8 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/FormattedText.h"
-#include "mx/core/generated/Level.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +19,10 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class FormattedText;
+class Level;
 class EditorialVoiceGroupView;
 
 extern const PackLayout kEditorialVoiceGroupLayout;

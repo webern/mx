@@ -5,14 +5,6 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/AboveBelow.h"
-#include "mx/core/generated/Color.h"
-#include "mx/core/generated/FontFamily.h"
-#include "mx/core/generated/FontSize.h"
-#include "mx/core/generated/FontStyle.h"
-#include "mx/core/generated/FontWeight.h"
-#include "mx/core/generated/HoleClosed.h"
-#include "mx/core/generated/Tenths.h"
 
 #include <optional>
 #include <span>
@@ -25,6 +17,16 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class AboveBelow;
+class Color;
+class FontFamily;
+class FontSize;
+class FontStyle;
+class FontWeight;
+class HoleClosed;
+class Tenths;
 
 extern const PackLayout kHoleLayout;
 
@@ -59,7 +61,7 @@ class Hole final : public Packed<kHoleLayout>
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<CompactString> holeType() const noexcept MX_LIFETIMEBOUND;
     void setHoleType(std::optional<CompactString> value);
-    const HoleClosed &holeClosed() const noexcept;
+    const HoleClosed &holeClosed() const noexcept MX_LIFETIMEBOUND;
     void setHoleClosed(HoleClosed value);
     OptRef<CompactString> holeShape() const noexcept MX_LIFETIMEBOUND;
     void setHoleShape(std::optional<CompactString> value);

@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Octave.h"
-#include "mx/core/generated/Semitones.h"
-#include "mx/core/generated/Step.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +17,11 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+// Declared but not included: to use a member, include the header of its class.
+class Octave;
+class Semitones;
+class Step;
+
 extern const PackLayout kPitchLayout;
 
 /// Pitch is represented as a combination of the step of the diatonic scale, the chromatic
@@ -31,11 +33,11 @@ class Pitch final : public Packed<kPitchLayout>
   public:
     using Packed::Packed;
 
-    const Step &step() const noexcept;
+    const Step &step() const noexcept MX_LIFETIMEBOUND;
     void setStep(Step value);
     OptRef<Semitones> alter() const noexcept MX_LIFETIMEBOUND;
     void setAlter(std::optional<Semitones> value);
-    const Octave &octave() const noexcept;
+    const Octave &octave() const noexcept MX_LIFETIMEBOUND;
     void setOctave(Octave value);
 };
 

@@ -52,7 +52,7 @@ class CreditChoiceGroupChoice final : public PackedChoice<kCreditChoiceGroupChoi
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FormattedTextID &asCreditWords() const noexcept
+    const FormattedTextID &asCreditWords() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FormattedTextID>(0);
     }
@@ -63,7 +63,7 @@ class CreditChoiceGroupChoice final : public PackedChoice<kCreditChoiceGroupChoi
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FormattedSymbolID &asCreditSymbol() const noexcept
+    const FormattedSymbolID &asCreditSymbol() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FormattedSymbolID>(1);
     }

@@ -4,11 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Distance.h"
-#include "mx/core/generated/Glyph.h"
-#include "mx/core/generated/LineWidth.h"
-#include "mx/core/generated/NoteSize.h"
-#include "mx/core/generated/OtherAppearance.h"
 
 #include <optional>
 #include <span>
@@ -21,6 +16,13 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Distance;
+class Glyph;
+class LineWidth;
+class NoteSize;
+class OtherAppearance;
 
 extern const PackLayout kAppearanceLayout;
 
@@ -35,19 +37,19 @@ class Appearance final : public Packed<kAppearanceLayout>
   public:
     using Packed::Packed;
 
-    std::span<const LineWidth> lineWidth() const noexcept;
+    std::span<const LineWidth> lineWidth() const noexcept MX_LIFETIMEBOUND;
     void addLineWidth(LineWidth value);
     void setLineWidth(std::vector<LineWidth> value);
-    std::span<const NoteSize> noteSize() const noexcept;
+    std::span<const NoteSize> noteSize() const noexcept MX_LIFETIMEBOUND;
     void addNoteSize(NoteSize value);
     void setNoteSize(std::vector<NoteSize> value);
-    std::span<const Distance> distance() const noexcept;
+    std::span<const Distance> distance() const noexcept MX_LIFETIMEBOUND;
     void addDistance(Distance value);
     void setDistance(std::vector<Distance> value);
-    std::span<const Glyph> glyph() const noexcept;
+    std::span<const Glyph> glyph() const noexcept MX_LIFETIMEBOUND;
     void addGlyph(Glyph value);
     void setGlyph(std::vector<Glyph> value);
-    std::span<const OtherAppearance> otherAppearance() const noexcept;
+    std::span<const OtherAppearance> otherAppearance() const noexcept MX_LIFETIMEBOUND;
     void addOtherAppearance(OtherAppearance value);
     void setOtherAppearance(std::vector<OtherAppearance> value);
 };

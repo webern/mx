@@ -11,6 +11,7 @@
 #include "mx/core/generated/NameDisplayChoice.h"
 #include "mx/core/generated/PartName.h"
 #include "mx/core/generated/SmuflAccidentalGlyphName.h"
+#include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 #include "mx/impl/Converter.h"
 #include "mx/impl/FontFunctions.h"

@@ -89,7 +89,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Note &asNote() const noexcept
+    const Note &asNote() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Note>(0);
     }
@@ -100,7 +100,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Backup &asBackup() const noexcept
+    const Backup &asBackup() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Backup>(1);
     }
@@ -111,7 +111,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Forward &asForward() const noexcept
+    const Forward &asForward() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Forward>(2);
     }
@@ -122,7 +122,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Direction &asDirection() const noexcept
+    const Direction &asDirection() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Direction>(3);
     }
@@ -133,7 +133,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Attributes &asAttributes() const noexcept
+    const Attributes &asAttributes() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Attributes>(4);
     }
@@ -144,7 +144,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Harmony &asHarmony() const noexcept
+    const Harmony &asHarmony() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Harmony>(5);
     }
@@ -155,7 +155,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const FiguredBass &asFiguredBass() const noexcept
+    const FiguredBass &asFiguredBass() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<FiguredBass>(6);
     }
@@ -166,7 +166,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Print &asPrint() const noexcept
+    const Print &asPrint() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Print>(7);
     }
@@ -177,7 +177,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Sound &asSound() const noexcept
+    const Sound &asSound() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Sound>(8);
     }
@@ -188,7 +188,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Listening &asListening() const noexcept
+    const Listening &asListening() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Listening>(9);
     }
@@ -199,7 +199,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Barline &asBarline() const noexcept
+    const Barline &asBarline() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Barline>(10);
     }
@@ -210,7 +210,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Grouping &asGrouping() const noexcept
+    const Grouping &asGrouping() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Grouping>(11);
     }
@@ -221,7 +221,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Link &asLink() const noexcept
+    const Link &asLink() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Link>(12);
     }
@@ -232,7 +232,7 @@ class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Bookmark &asBookmark() const noexcept
+    const Bookmark &asBookmark() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Bookmark>(13);
     }

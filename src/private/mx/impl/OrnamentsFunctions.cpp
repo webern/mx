@@ -3,11 +3,14 @@
 // Distributed under the MIT License
 
 #include "mx/impl/OrnamentsFunctions.h"
+#include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/Mordent.h"
 #include "mx/core/generated/Ornaments.h"
 #include "mx/core/generated/OrnamentsGroup.h"
 #include "mx/core/generated/OrnamentsGroupChoice.h"
+#include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/Tremolo.h"
+#include "mx/core/generated/TremoloMarks.h"
 #include "mx/core/generated/TremoloType.h"
 #include "mx/impl/AccidentalMarkFunctions.h"
 #include "mx/impl/MarkDataFunctions.h"

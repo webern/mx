@@ -133,6 +133,32 @@ def _listify(items: list) -> list:
     return out
 
 
+def _unique_refs(refs: list) -> list:
+    """The non-primitive references among `refs`, once each, sorted by wire
+    name, as the plates' own dependency lists are."""
+    unique = {}
+    for ref in refs:
+        if ref.category != "primitive":
+            unique.setdefault(ref.wire, ref)
+    return [unique[wire] for wire in sorted(unique)]
+
+
+def _reached_deps(plate) -> list:
+    """Every type that the plate's code reaches: what its declarations name,
+    the members of its base classes, the types of what it stores once the
+    flattened types are replaced by their members, and those flattened types.
+    A target whose declarations need less than its definitions can use this
+    for the definitions."""
+    if isinstance(plate, ComplexPlate):
+        reached = list(plate.structural_deps)
+        reached += [m.type_ref for m in (plate.all_members or [])]
+    else:
+        reached = list(plate.deps)
+    reached += [s.type_ref for s in plate.slots]
+    reached += [p.type_ref for p in plate.flattened]
+    return _unique_refs(reached)
+
+
 def _common(plates: Plates) -> dict:
     return {
         "target": _convert(plates.target),
@@ -210,6 +236,14 @@ def plate_context(plates: Plates, plate) -> dict:
         ctx["merged_value"] = _convert(merged_value) if merged_value is not None else None
         for key in ("attributes", "elements", "merged_attributes", "merged_elements"):
             ctx["has_" + key] = bool(ctx[key])
+        # What the plate names, without its base type. A header that includes
+        # the header of its base can declare the rest.
+        besides_base = [
+            r for r in plate.structural_deps
+            if plate.base is None or r.wire != plate.base.wire
+        ]
+        ctx["deps_besides_base"] = _convert(besides_base)
+        ctx["has_deps_besides_base"] = bool(besides_base)
     if isinstance(plate, (ComplexPlate, GroupPlate, ChoicePlate)):
         # Mechanical aggregations over the plate's references and content
         # items (no decisions): which kinds of payloads appear anywhere, so
@@ -240,6 +274,7 @@ def plate_context(plates: Plates, plate) -> dict:
             m.cardinality == "optional"
             for m in (plate.members if isinstance(plate, ComplexPlate) else [])
         )
+        ctx["reached_deps"] = _convert(_reached_deps(plate))
     ctx.update(_common(plates))
     ctx["type"] = ctx
     return ctx

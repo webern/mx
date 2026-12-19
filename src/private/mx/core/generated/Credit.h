@@ -7,10 +7,6 @@
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/Token.h"
-#include "mx/core/generated/Bookmark.h"
-#include "mx/core/generated/CreditChoice.h"
-#include "mx/core/generated/Link.h"
-#include "mx/core/generated/PositiveInteger.h"
 
 #include <optional>
 #include <span>
@@ -23,6 +19,12 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Bookmark;
+class CreditChoice;
+class Link;
+class PositiveInteger;
 
 extern const PackLayout kCreditLayout;
 
@@ -52,16 +54,16 @@ class Credit final : public Packed<kCreditLayout>
     void setPage(std::optional<PositiveInteger> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    std::span<const CompactString> creditType() const noexcept;
+    std::span<const CompactString> creditType() const noexcept MX_LIFETIMEBOUND;
     void addCreditType(CompactString value);
     void setCreditType(std::vector<CompactString> value);
-    std::span<const Link> link() const noexcept;
+    std::span<const Link> link() const noexcept MX_LIFETIMEBOUND;
     void addLink(Link value);
     void setLink(std::vector<Link> value);
-    std::span<const Bookmark> bookmark() const noexcept;
+    std::span<const Bookmark> bookmark() const noexcept MX_LIFETIMEBOUND;
     void addBookmark(Bookmark value);
     void setBookmark(std::vector<Bookmark> value);
-    const CreditChoice &choice() const noexcept;
+    const CreditChoice &choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(CreditChoice value);
 };
 

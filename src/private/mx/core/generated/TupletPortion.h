@@ -4,9 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/TupletDot.h"
-#include "mx/core/generated/TupletNumber.h"
-#include "mx/core/generated/TupletType.h"
 
 #include <optional>
 #include <span>
@@ -19,6 +16,11 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class TupletDot;
+class TupletNumber;
+class TupletType;
 
 extern const PackLayout kTupletPortionLayout;
 
@@ -37,7 +39,7 @@ class TupletPortion final : public Packed<kTupletPortionLayout>
     void setTupletNumber(std::optional<TupletNumber> value);
     OptRef<TupletType> tupletType() const noexcept MX_LIFETIMEBOUND;
     void setTupletType(std::optional<TupletType> value);
-    std::span<const TupletDot> tupletDot() const noexcept;
+    std::span<const TupletDot> tupletDot() const noexcept MX_LIFETIMEBOUND;
     void addTupletDot(TupletDot value);
     void setTupletDot(std::vector<TupletDot> value);
 };

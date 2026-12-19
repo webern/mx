@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Empty.h"
-#include "mx/core/generated/FullNoteGroupChoice.h"
 
 #include <optional>
 #include <span>
@@ -20,6 +18,11 @@ class Emitter;
 class PackStage;
 class PackLocated;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Empty;
+class FullNoteGroupChoice;
+class FullNoteGroupChoiceView;
 class FullNoteGroupView;
 
 extern const PackLayout kFullNoteGroupLayout;

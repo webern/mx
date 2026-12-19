@@ -4,8 +4,6 @@
 
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
-#include "mx/core/generated/Divisions.h"
-#include "mx/core/generated/YesNo.h"
 
 #include <optional>
 #include <string>
@@ -16,6 +14,10 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+// Declared but not included: to use a member, include the header of its class.
+class Divisions;
+class YesNo;
 
 extern const PackLayout kOffsetLayout;
 
@@ -34,7 +36,7 @@ class Offset final : public Packed<kOffsetLayout>
 
     OptRef<YesNo> sound() const noexcept MX_LIFETIMEBOUND;
     void setSound(std::optional<YesNo> value);
-    const Divisions &value() const noexcept;
+    const Divisions &value() const noexcept MX_LIFETIMEBOUND;
     void setValue(Divisions value);
 };
 

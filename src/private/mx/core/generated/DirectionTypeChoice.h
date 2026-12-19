@@ -114,7 +114,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const FormattedTextID> asRehearsal() const noexcept
+    std::span<const FormattedTextID> asRehearsal() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<FormattedTextID>(0);
     }
@@ -125,7 +125,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const Segno> asSegno() const noexcept
+    std::span<const Segno> asSegno() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<Segno>(1);
     }
@@ -136,7 +136,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const Coda> asCoda() const noexcept
+    std::span<const Coda> asCoda() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<Coda>(2);
     }
@@ -147,7 +147,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const DirectionTypeChoiceChoice> asChoice() const noexcept
+    std::span<const DirectionTypeChoiceChoice> asChoice() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<DirectionTypeChoiceChoice>(3);
     }
@@ -158,7 +158,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Wedge &asWedge() const noexcept
+    const Wedge &asWedge() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Wedge>(4);
     }
@@ -169,7 +169,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const Dynamics> asDynamics() const noexcept
+    std::span<const Dynamics> asDynamics() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<Dynamics>(5);
     }
@@ -180,7 +180,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Dashes &asDashes() const noexcept
+    const Dashes &asDashes() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Dashes>(6);
     }
@@ -191,7 +191,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Bracket &asBracket() const noexcept
+    const Bracket &asBracket() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Bracket>(7);
     }
@@ -202,7 +202,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Pedal &asPedal() const noexcept
+    const Pedal &asPedal() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Pedal>(8);
     }
@@ -213,7 +213,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Metronome &asMetronome() const noexcept
+    const Metronome &asMetronome() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Metronome>(9);
     }
@@ -224,7 +224,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OctaveShift &asOctaveShift() const noexcept
+    const OctaveShift &asOctaveShift() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OctaveShift>(10);
     }
@@ -235,7 +235,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const HarpPedals &asHarpPedals() const noexcept
+    const HarpPedals &asHarpPedals() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<HarpPedals>(11);
     }
@@ -246,7 +246,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPrintStyleAlignID &asDamp() const noexcept
+    const EmptyPrintStyleAlignID &asDamp() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPrintStyleAlignID>(12);
     }
@@ -257,7 +257,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPrintStyleAlignID &asDampAll() const noexcept
+    const EmptyPrintStyleAlignID &asDampAll() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPrintStyleAlignID>(13);
     }
@@ -268,7 +268,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const EmptyPrintStyleAlignID &asEyeglasses() const noexcept
+    const EmptyPrintStyleAlignID &asEyeglasses() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<EmptyPrintStyleAlignID>(14);
     }
@@ -279,7 +279,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const StringMute &asStringMute() const noexcept
+    const StringMute &asStringMute() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<StringMute>(15);
     }
@@ -290,7 +290,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Scordatura &asScordatura() const noexcept
+    const Scordatura &asScordatura() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Scordatura>(16);
     }
@@ -301,7 +301,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const Image &asImage() const noexcept
+    const Image &asImage() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<Image>(17);
     }
@@ -312,7 +312,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const PrincipalVoice &asPrincipalVoice() const noexcept
+    const PrincipalVoice &asPrincipalVoice() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<PrincipalVoice>(18);
     }
@@ -323,7 +323,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    std::span<const Percussion> asPercussion() const noexcept
+    std::span<const Percussion> asPercussion() const noexcept MX_LIFETIMEBOUND
     {
         return packGetRequiredList<Percussion>(19);
     }
@@ -334,7 +334,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const AccordionRegistration &asAccordionRegistration() const noexcept
+    const AccordionRegistration &asAccordionRegistration() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<AccordionRegistration>(20);
     }
@@ -345,7 +345,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const StaffDivide &asStaffDivide() const noexcept
+    const StaffDivide &asStaffDivide() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<StaffDivide>(21);
     }
@@ -356,7 +356,7 @@ class DirectionTypeChoice final : public PackedChoice<kDirectionTypeChoiceLayout
     }
 
     /// The default value of its type when the choice has another alternative.
-    const OtherDirection &asOtherDirection() const noexcept
+    const OtherDirection &asOtherDirection() const noexcept MX_LIFETIMEBOUND
     {
         return packGet<OtherDirection>(22);
     }
