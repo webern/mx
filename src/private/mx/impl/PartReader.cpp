@@ -87,9 +87,7 @@ api::PartData PartReader::getPartData()
         MeasureReader reader{mxMeasure, myCurrentCursor, myPreviousCursor, myDiagnostics};
         // the reader returns the measure data and any data that needs to be written at
         // the part-level (e.g. transposition). currently this is done as a pair.
-        auto measureDataPair = reader.getMeasureData();
-        auto measureData = std::move(measureDataPair.first);
-        auto &transpositionData = measureDataPair.second;
+        auto [measureData, transpositionData] = reader.getMeasureData();
         // if it's the first measure, and if we received transposition data, then we
         // should write it to the part.
         if (myCurrentCursor.isFirstMeasureInPart && transpositionData.has_value())
