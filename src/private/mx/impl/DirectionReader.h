@@ -26,7 +26,8 @@ namespace impl
 class DirectionReader
 {
   public:
-    // The cursor is held by reference and must outlive this object, so a temporary cursor is refused.
+    // The cursor is held by reference: it must outlive this object, so a temporary cursor is refused,
+    // and this object sees any change made to the cursor after it was built.
     DirectionReader(const core::Direction &inDirection, const MeasureCursor &inCursor,
                     DiagnosticsContext diagnostics = {});
     DirectionReader(const core::Harmony &inHarmony, const MeasureCursor &inCursor, DiagnosticsContext diagnostics = {});

@@ -23,9 +23,10 @@ class NoteReader;
 class NoteFunctions
 {
   public:
-    // The cursor is held by reference and must outlive this object, so a temporary cursor is refused.
+    // The cursor is held by reference: it must outlive this object, so a temporary cursor is refused,
+    // and this object sees any change made to the cursor after it was built.
     NoteFunctions(const core::Note &inMxNote, const MeasureCursor &cursor, DiagnosticsContext diagnostics = {});
-    NoteFunctions(const core::Note &inMxNote, MeasureCursor &&cursor, DiagnosticsContext diagnostics = {}) = delete;
+    NoteFunctions(const core::Note &, MeasureCursor &&, DiagnosticsContext = {}) = delete;
     ~NoteFunctions() = default;
     api::NoteData parseNote() const;
 

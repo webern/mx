@@ -47,8 +47,13 @@ class NoteReader;
 class MeasureReader
 {
   public:
+    // The reader keeps its own copy of the cursor, which it advances while it reads. It holds the
+    // previous measure's cursor by reference: that cursor must outlive this object, so a temporary
+    // one is refused, and this object sees any change made to it after it was built.
     MeasureReader(const core::PartwiseMeasure &inPartwiseMeasureRef, const MeasureCursor &cursor,
                   const MeasureCursor &previousMeasureCursor, DiagnosticsContext diagnostics = {});
+    MeasureReader(const core::PartwiseMeasure &, const MeasureCursor &, MeasureCursor &&,
+                  DiagnosticsContext = {}) = delete;
 
     std::pair<api::MeasureData, std::optional<api::TransposeData>> getMeasureData() const;
     const impl::MeasureCursor &getCursor() const;
@@ -61,7 +66,7 @@ class MeasureReader
 
     mutable api::MeasureData myOutMeasureData;
     mutable MeasureCursor myCurrentCursor;
-    mutable MeasureCursor myPreviousMeasureCursor;
+    const MeasureCursor &myPreviousMeasureCursor;
 
     // cross-staff bookkeeping (issue #289): for each note that belongs to a level-1 beam
     // group spanning more than one <staff> value, the staff bucket that should contain it,

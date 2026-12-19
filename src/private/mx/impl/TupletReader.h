@@ -24,7 +24,8 @@ namespace impl
 class TupletReader
 {
   public:
-    // The cursor is held by reference and must outlive this object, so a temporary cursor is refused.
+    // The cursor is held by reference: it must outlive this object, so a temporary cursor is refused,
+    // and this object sees any change made to the cursor after it was built.
     TupletReader(const core::Tuplet &inMxTuplet, const MeasureCursor &inCursor, const core::Note &inNote,
                  DiagnosticsContext diagnostics = {});
     TupletReader(const core::Tuplet &, MeasureCursor &&, const core::Note &, DiagnosticsContext = {}) = delete;
