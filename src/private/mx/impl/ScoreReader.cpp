@@ -327,6 +327,7 @@ api::ScoreData ScoreReader::getScoreData() const
     auto partMap = reconcileParts(myScorePartwise);
     int divisionsValue = -1;
     std::vector<const core::PartwisePart *> partwiseParts;
+    myOutScoreData.parts.reserve(partMap.size());
     for (const auto &reconciledPart : partMap)
     {
         const auto &scorePart = *reconciledPart.first;

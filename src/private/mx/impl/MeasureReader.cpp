@@ -94,6 +94,7 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <utility>
 
 namespace mx
 {
@@ -345,10 +346,19 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
                             myDiagnostics, measureOnlyLocation(myCurrentCursor));
     myMeasureStyleEvents.clear();
 
-    // move the data to a temp then return the temp
-    auto temp = api::MeasureData{std::move(myOutMeasureData)};
-    myOutMeasureData = api::MeasureData{};
-    return std::make_pair(temp, transpose);
+    // A list that grew one item at a time has room to spare at its end, and the score would keep
+    // that room for as long as it lives. The lists of notes and directions are where this adds up,
+    // so they are cut to their size here. Keep this after every step that adds a note or a direction.
+    for (auto &staff : myOutMeasureData.staves)
+    {
+        staff.directions.shrink_to_fit();
+        for (auto &voicePair : staff.voices)
+        {
+            voicePair.second.notes.shrink_to_fit();
+        }
+    }
+
+    return {std::exchange(myOutMeasureData, api::MeasureData{}), std::move(transpose)};
 }
 
 const impl::MeasureCursor &MeasureReader::getCursor() const
@@ -1859,7 +1869,7 @@ void MeasureReader::takeUserRequestedVoiceNumbers(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
     std::map<int, int> newVoiceKeys;
-    for (const auto &voicePair : staff.voices)
+    for (auto &voicePair : staff.voices)
     {
         const int userRequestedVoiceNumber = getUserRequestedVoiceNumber(voicePair.second);
         MX_ASSERT(userRequestedVoiceNumber >= 1);
