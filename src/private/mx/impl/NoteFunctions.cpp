@@ -44,7 +44,7 @@ namespace mx
 {
 namespace impl
 {
-NoteFunctions::NoteFunctions(const core::Note &inMxNote, MeasureCursor inCursor, DiagnosticsContext diagnostics)
+NoteFunctions::NoteFunctions(const core::Note &inMxNote, const MeasureCursor &inCursor, DiagnosticsContext diagnostics)
     : myNote{inMxNote}, myCursor{inCursor}, myDiagnostics{diagnostics}, myOutNoteData{}
 {
 }

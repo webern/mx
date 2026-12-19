@@ -29,7 +29,11 @@ bool ornamentsFunctionsCanOwnAccidentals(core::OrnamentsGroupChoice::Kind kind);
 class OrnamentsFunctions
 {
   public:
-    OrnamentsFunctions(const core::Ornaments &inOrnaments, MeasureCursor inCursor, DiagnosticsContext diagnostics = {});
+    // The cursor is held by reference: it must outlive this object, so a temporary cursor is refused,
+    // and this object sees any change made to the cursor after it was built.
+    OrnamentsFunctions(const core::Ornaments &inOrnaments, const MeasureCursor &inCursor,
+                       DiagnosticsContext diagnostics = {});
+    OrnamentsFunctions(const core::Ornaments &, MeasureCursor &&, DiagnosticsContext = {}) = delete;
     ~OrnamentsFunctions() = default;
     OrnamentsFunctions(const OrnamentsFunctions &) = default;
     OrnamentsFunctions(OrnamentsFunctions &&) = default;
@@ -37,7 +41,7 @@ class OrnamentsFunctions
 
   private:
     const core::Ornaments &myOrnaments;
-    const MeasureCursor myCursor;
+    const MeasureCursor &myCursor;
     DiagnosticsContext myDiagnostics;
 
   private:

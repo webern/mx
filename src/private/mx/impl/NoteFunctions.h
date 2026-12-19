@@ -23,13 +23,16 @@ class NoteReader;
 class NoteFunctions
 {
   public:
-    NoteFunctions(const core::Note &inMxNote, MeasureCursor cursor, DiagnosticsContext diagnostics = {});
+    // The cursor is held by reference: it must outlive this object, so a temporary cursor is refused,
+    // and this object sees any change made to the cursor after it was built.
+    NoteFunctions(const core::Note &inMxNote, const MeasureCursor &cursor, DiagnosticsContext diagnostics = {});
+    NoteFunctions(const core::Note &, MeasureCursor &&, DiagnosticsContext = {}) = delete;
     ~NoteFunctions() = default;
     api::NoteData parseNote() const;
 
   private:
     const core::Note &myNote;
-    const MeasureCursor myCursor;
+    const MeasureCursor &myCursor;
     DiagnosticsContext myDiagnostics;
     mutable api::NoteData myOutNoteData;
     mutable std::mutex myMutex;
