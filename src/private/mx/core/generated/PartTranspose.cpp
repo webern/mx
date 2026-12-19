@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -74,16 +75,25 @@ PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartTransposeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<TransposeGroup, &packWriteGroupOf<TransposeGroup, &serializeTransposeGroup>>(
+        located, PartTransposeBit::transpose, out, nullptr);
+}
+
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePartTransposeContent(v, out);
+    const PackLocated located{v};
+    writePartTransposeContent(located, out);
     out.end();
 }
 
 void serializePartTransposeContent(const PartTranspose &v, Emitter &out)
 {
-    serializeTransposeGroup(v.transpose(), out);
+    const PackLocated located{v};
+    writePartTransposeContent(located, out);
 }
 
 } // namespace mx::core

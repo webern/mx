@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -212,51 +213,39 @@ StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeStaffDetailsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<StaffType, &packWriteTextElementOf<StaffType>>(located, StaffDetailsBit::staffType, out,
+                                                                     "staff-type");
+    packWriteOptional<StaffDetailsGroup, &packWriteGroupOf<StaffDetailsGroup, &serializeStaffDetailsGroup>>(
+        located, StaffDetailsBit::group, out, nullptr);
+    packWriteList<StaffTuning, &packWriteElementOf<StaffTuning, &serializeStaffTuning>>(
+        located, StaffDetailsBit::staffTuning, out, "staff-tuning");
+    packWriteOptional<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(located, StaffDetailsBit::capo,
+                                                                                       out, "capo");
+    packWriteOptional<StaffSize, &packWriteElementOf<StaffSize, &serializeStaffSize>>(
+        located, StaffDetailsBit::staffSize, out, "staff-size");
+}
+
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.showFrets())
-    {
-        setAttribute(out, "show-frets", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.printSpacing())
-    {
-        setAttribute(out, "print-spacing", present->toString());
-    }
-    serializeStaffDetailsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, StaffDetailsBit::number, out, "number");
+    packWriteOptional<ShowFrets, &packWriteAttributeOf<ShowFrets>>(located, StaffDetailsBit::showFrets, out,
+                                                                   "show-frets");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, StaffDetailsBit::printObject, out, "print-object");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, StaffDetailsBit::printSpacing, out,
+                                                           "print-spacing");
+    writeStaffDetailsContent(located, out);
     out.end();
 }
 
 void serializeStaffDetailsContent(const StaffDetails &v, Emitter &out)
 {
-    if (const auto present = v.staffType())
-    {
-        writeTextElement(out, "staff-type", present->toString());
-    }
-    if (const auto present = v.group())
-    {
-        serializeStaffDetailsGroup(*present, out);
-    }
-    for (const auto &item : v.staffTuning())
-    {
-        serializeStaffTuning(item, out, "staff-tuning");
-    }
-    if (const auto present = v.capo())
-    {
-        writeTextElement(out, "capo", present->toString());
-    }
-    if (const auto present = v.staffSize())
-    {
-        serializeStaffSize(*present, out, "staff-size");
-    }
+    const PackLocated located{v};
+    writeStaffDetailsContent(located, out);
 }
 
 } // namespace mx::core

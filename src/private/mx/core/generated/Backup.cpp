@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -92,17 +93,27 @@ Backup parseBackup(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBackupContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(located, BackupBit::duration, out,
+                                                                                     "duration");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, BackupBit::editorial, out, nullptr);
+}
+
 void serializeBackup(const Backup &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeBackupContent(v, out);
+    const PackLocated located{v};
+    writeBackupContent(located, out);
     out.end();
 }
 
 void serializeBackupContent(const Backup &v, Emitter &out)
 {
-    writeTextElement(out, "duration", v.duration().toString());
-    serializeEditorialGroup(v.editorial(), out);
+    const PackLocated located{v};
+    writeBackupContent(located, out);
 }
 
 } // namespace mx::core

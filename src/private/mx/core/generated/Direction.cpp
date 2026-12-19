@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -235,52 +236,41 @@ Direction parseDirection(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeDirectionContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<DirectionType, &packWriteElementOf<DirectionType, &serializeDirectionType>>(
+        located, DirectionBit::directionType, out, "direction-type");
+    packWriteOptional<Offset, &packWriteElementOf<Offset, &serializeOffset>>(located, DirectionBit::offset, out,
+                                                                             "offset");
+    packWriteRequired<EditorialVoiceDirectionGroup,
+                      &packWriteGroupOf<EditorialVoiceDirectionGroup, &serializeEditorialVoiceDirectionGroup>>(
+        located, DirectionBit::editorialVoiceDirection, out, nullptr);
+    packWriteOptional<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, DirectionBit::staff, out,
+                                                                                 "staff");
+    packWriteOptional<Sound, &packWriteElementOf<Sound, &serializeSound>>(located, DirectionBit::sound, out, "sound");
+    packWriteOptional<Listening, &packWriteElementOf<Listening, &serializeListening>>(located, DirectionBit::listening,
+                                                                                      out, "listening");
+}
+
 void serializeDirection(const Direction &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.directive())
-    {
-        setAttribute(out, "directive", present->toString());
-    }
-    if (const auto present = v.system())
-    {
-        setAttribute(out, "system", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeDirectionContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, DirectionBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, DirectionBit::directive, out, "directive");
+    packWriteOptional<SystemRelation, &packWriteAttributeOf<SystemRelation>>(located, DirectionBit::system, out,
+                                                                             "system");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, DirectionBit::id, out, "id");
+    writeDirectionContent(located, out);
     out.end();
 }
 
 void serializeDirectionContent(const Direction &v, Emitter &out)
 {
-    for (const auto &item : v.directionType())
-    {
-        serializeDirectionType(item, out, "direction-type");
-    }
-    if (const auto present = v.offset())
-    {
-        serializeOffset(*present, out, "offset");
-    }
-    serializeEditorialVoiceDirectionGroup(v.editorialVoiceDirection(), out);
-    if (const auto present = v.staff())
-    {
-        writeTextElement(out, "staff", present->toString());
-    }
-    if (const auto present = v.sound())
-    {
-        serializeSound(*present, out, "sound");
-    }
-    if (const auto present = v.listening())
-    {
-        serializeListening(*present, out, "listening");
-    }
+    const PackLocated located{v};
+    writeDirectionContent(located, out);
 }
 
 } // namespace mx::core

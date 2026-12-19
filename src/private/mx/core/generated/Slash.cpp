@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -127,28 +128,28 @@ Slash parseSlash(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSlashContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<SlashGroup, &packWriteGroupOf<SlashGroup, &serializeSlashGroup>>(located, SlashBit::slash, out,
+                                                                                       nullptr);
+}
+
 void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.useDots())
-    {
-        setAttribute(out, "use-dots", present->toString());
-    }
-    if (const auto present = v.useStems())
-    {
-        setAttribute(out, "use-stems", present->toString());
-    }
-    serializeSlashContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, SlashBit::type, out, "type");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, SlashBit::useDots, out, "use-dots");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, SlashBit::useStems, out, "use-stems");
+    writeSlashContent(located, out);
     out.end();
 }
 
 void serializeSlashContent(const Slash &v, Emitter &out)
 {
-    if (const auto present = v.slash())
-    {
-        serializeSlashGroup(*present, out);
-    }
+    const PackLocated located{v};
+    writeSlashContent(located, out);
 }
 
 } // namespace mx::core

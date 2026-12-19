@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -71,19 +72,25 @@ MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMeasureLayoutContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<Tenths, &packWriteTextElementOf<Tenths>>(located, MeasureLayoutBit::measureDistance, out,
+                                                               "measure-distance");
+}
+
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeMeasureLayoutContent(v, out);
+    const PackLocated located{v};
+    writeMeasureLayoutContent(located, out);
     out.end();
 }
 
 void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out)
 {
-    if (const auto present = v.measureDistance())
-    {
-        writeTextElement(out, "measure-distance", present->toString());
-    }
+    const PackLocated located{v};
+    writeMeasureLayoutContent(located, out);
 }
 
 } // namespace mx::core

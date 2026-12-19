@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -322,76 +323,44 @@ Metronome parseMetronome(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMetronomeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<MetronomeChoice, &packWriteGroupOf<MetronomeChoice, &serializeMetronomeChoice>>(
+        located, MetronomeBit::choice, out, nullptr);
+}
+
 void serializeMetronome(const Metronome &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.justify())
-    {
-        setAttribute(out, "justify", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeMetronomeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, MetronomeBit::parentheses, out, "parentheses");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MetronomeBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MetronomeBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MetronomeBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MetronomeBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, MetronomeBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, MetronomeBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, MetronomeBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, MetronomeBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, MetronomeBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, MetronomeBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, MetronomeBit::valign, out, "valign");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, MetronomeBit::printObject, out, "print-object");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, MetronomeBit::justify, out,
+                                                                               "justify");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, MetronomeBit::id, out, "id");
+    writeMetronomeContent(located, out);
     out.end();
 }
 
 void serializeMetronomeContent(const Metronome &v, Emitter &out)
 {
-    serializeMetronomeChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeMetronomeContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -201,11 +202,19 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     return out;
 }
 
+void writeCueNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    packWriteRequired<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(located, place.bits[CueNoteGroupBit::cue],
+                                                                          out, "cue");
+    writeFullNoteGroupAt(located, *place.inner[CueNoteGroupInner::fullNote], out);
+    packWriteRequired<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(
+        located, place.bits[CueNoteGroupBit::duration], out, "duration");
+}
+
 void serializeCueNoteGroup(CueNoteGroupView v, Emitter &out)
 {
-    serializeEmpty(v.cue(), out, "cue");
-    serializeFullNoteGroup(v.fullNote(), out);
-    writeTextElement(out, "duration", v.duration().toString());
+    const PackLocated located{v};
+    writeCueNoteGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

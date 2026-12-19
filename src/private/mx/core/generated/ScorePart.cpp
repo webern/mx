@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -279,53 +280,42 @@ ScorePart parseScorePart(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScorePartContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<Identification, &packWriteElementOf<Identification, &serializeIdentification>>(
+        located, ScorePartBit::identification, out, "identification");
+    packWriteList<PartLink, &packWriteElementOf<PartLink, &serializePartLink>>(located, ScorePartBit::partLink, out,
+                                                                               "part-link");
+    packWriteRequired<PartName, &packWriteElementOf<PartName, &serializePartName>>(located, ScorePartBit::partName, out,
+                                                                                   "part-name");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, ScorePartBit::partNameDisplay, out, "part-name-display");
+    packWriteOptional<PartName, &packWriteElementOf<PartName, &serializePartName>>(
+        located, ScorePartBit::partAbbreviation, out, "part-abbreviation");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, ScorePartBit::partAbbreviationDisplay, out, "part-abbreviation-display");
+    packWriteList<CompactString, &packWriteTextElementOf<CompactString>>(located, ScorePartBit::group, out, "group");
+    packWriteList<ScoreInstrument, &packWriteElementOf<ScoreInstrument, &serializeScoreInstrument>>(
+        located, ScorePartBit::scoreInstrument, out, "score-instrument");
+    packWriteList<Player, &packWriteElementOf<Player, &serializePlayer>>(located, ScorePartBit::player, out, "player");
+    packWriteList<ScorePartMIDIGroup, &packWriteGroupOf<ScorePartMIDIGroup, &serializeScorePartMIDIGroup>>(
+        located, ScorePartBit::midiGroup, out, nullptr);
+}
+
 void serializeScorePart(const ScorePart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializeScorePartContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, ScorePartBit::id, out, "id");
+    writeScorePartContent(located, out);
     out.end();
 }
 
 void serializeScorePartContent(const ScorePart &v, Emitter &out)
 {
-    if (const auto present = v.identification())
-    {
-        serializeIdentification(*present, out, "identification");
-    }
-    for (const auto &item : v.partLink())
-    {
-        serializePartLink(item, out, "part-link");
-    }
-    serializePartName(v.partName(), out, "part-name");
-    if (const auto present = v.partNameDisplay())
-    {
-        serializeNameDisplay(*present, out, "part-name-display");
-    }
-    if (const auto present = v.partAbbreviation())
-    {
-        serializePartName(*present, out, "part-abbreviation");
-    }
-    if (const auto present = v.partAbbreviationDisplay())
-    {
-        serializeNameDisplay(*present, out, "part-abbreviation-display");
-    }
-    for (const auto &item : v.group())
-    {
-        writeTextElement(out, "group", item);
-    }
-    for (const auto &item : v.scoreInstrument())
-    {
-        serializeScoreInstrument(item, out, "score-instrument");
-    }
-    for (const auto &item : v.player())
-    {
-        serializePlayer(item, out, "player");
-    }
-    for (const auto &item : v.midiGroup())
-    {
-        serializeScorePartMIDIGroup(item, out);
-    }
+    const PackLocated located{v};
+    writeScorePartContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -118,24 +119,29 @@ PartList parsePartList(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartListContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<PartGroup, &packWriteElementOf<PartGroup, &serializePartGroup>>(located, PartListBit::partGroup, out,
+                                                                                  "part-group");
+    packWriteRequired<ScorePart, &packWriteElementOf<ScorePart, &serializeScorePart>>(located, PartListBit::scorePart,
+                                                                                      out, "score-part");
+    packWriteList<PartListChoice, &packWriteGroupOf<PartListChoice, &serializePartListChoice>>(
+        located, PartListBit::choice, out, nullptr);
+}
+
 void serializePartList(const PartList &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePartListContent(v, out);
+    const PackLocated located{v};
+    writePartListContent(located, out);
     out.end();
 }
 
 void serializePartListContent(const PartList &v, Emitter &out)
 {
-    for (const auto &item : v.partGroup())
-    {
-        serializePartGroup(item, out, "part-group");
-    }
-    serializeScorePart(v.scorePart(), out, "score-part");
-    for (const auto &item : v.choice())
-    {
-        serializePartListChoice(item, out);
-    }
+    const PackLocated located{v};
+    writePartListContent(located, out);
 }
 
 } // namespace mx::core

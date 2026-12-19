@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -301,17 +302,23 @@ GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
     return out;
 }
 
-void serializeGraceNoteChoice(GraceNoteChoiceView v, Emitter &out)
+void writeGraceNoteChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
-    switch (v.kind())
+    switch (static_cast<GraceNoteChoice::Kind>(located.bits(place.bits[GraceNoteChoiceBit::graceNoteChoice0], 1)))
     {
     case GraceNoteChoice::Kind::graceNormalNoteGroup:
-        serializeGraceNormalNoteGroup(v.asGraceNormalNoteGroup(), out);
+        writeGraceNormalNoteGroupAt(located, *place.inner[GraceNoteChoiceInner::graceNormalNoteGroup], out);
         break;
     case GraceNoteChoice::Kind::graceCueNoteGroup:
-        serializeGraceCueNoteGroup(v.asGraceCueNoteGroup(), out);
+        writeGraceCueNoteGroupAt(located, *place.inner[GraceNoteChoiceInner::graceCueNoteGroup], out);
         break;
     }
+}
+
+void serializeGraceNoteChoice(GraceNoteChoiceView v, Emitter &out)
+{
+    const PackLocated located{v};
+    writeGraceNoteChoiceAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

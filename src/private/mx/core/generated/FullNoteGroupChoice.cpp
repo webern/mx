@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -200,20 +201,30 @@ FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &con
     return out;
 }
 
-void serializeFullNoteGroupChoice(FullNoteGroupChoiceView v, Emitter &out)
+void writeFullNoteGroupChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
-    switch (v.kind())
+    switch (static_cast<FullNoteGroupChoice::Kind>(
+        located.bits(place.bits[FullNoteGroupChoiceBit::fullNoteGroupChoice0], 2)))
     {
     case FullNoteGroupChoice::Kind::pitch:
-        serializePitch(v.asPitch(), out, "pitch");
+        packWriteRequired<Pitch, &packWriteElementOf<Pitch, &serializePitch>>(
+            located, place.bits[FullNoteGroupChoiceBit::pitch], out, "pitch");
         break;
     case FullNoteGroupChoice::Kind::unpitched:
-        serializeUnpitched(v.asUnpitched(), out, "unpitched");
+        packWriteRequired<Unpitched, &packWriteElementOf<Unpitched, &serializeUnpitched>>(
+            located, place.bits[FullNoteGroupChoiceBit::unpitched], out, "unpitched");
         break;
     case FullNoteGroupChoice::Kind::rest:
-        serializeRest(v.asRest(), out, "rest");
+        packWriteRequired<Rest, &packWriteElementOf<Rest, &serializeRest>>(
+            located, place.bits[FullNoteGroupChoiceBit::rest], out, "rest");
         break;
     }
+}
+
+void serializeFullNoteGroupChoice(FullNoteGroupChoiceView v, Emitter &out)
+{
+    const PackLocated located{v};
+    writeFullNoteGroupChoiceAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

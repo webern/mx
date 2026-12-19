@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -149,27 +150,13 @@ Beam parseBeam(Cursor &in, const ParseContext &context)
 void serializeBeam(const Beam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.repeater())
-    {
-        setAttribute(out, "repeater", present->toString());
-    }
-    if (const auto present = v.fan())
-    {
-        setAttribute(out, "fan", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeBeamContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<BeamLevel, &packWriteAttributeOf<BeamLevel>>(located, BeamBit::number, out, "number");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, BeamBit::repeater, out, "repeater");
+    packWriteOptional<Fan, &packWriteAttributeOf<Fan>>(located, BeamBit::fan, out, "fan");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, BeamBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, BeamBit::id, out, "id");
+    packWriteRequired<BeamValue, &packWriteTextOf<BeamValue>>(located, BeamBit::value, out, nullptr);
     out.end();
 }
 

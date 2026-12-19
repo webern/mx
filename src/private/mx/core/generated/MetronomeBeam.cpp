@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,9 @@ MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    serializeMetronomeBeamContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<BeamLevel, &packWriteAttributeOf<BeamLevel>>(located, MetronomeBeamBit::number, out, "number");
+    packWriteRequired<BeamValue, &packWriteTextOf<BeamValue>>(located, MetronomeBeamBit::value, out, nullptr);
     out.end();
 }
 

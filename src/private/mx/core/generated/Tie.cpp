@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,12 +95,9 @@ Tie parseTie(Cursor &in, const ParseContext &context)
 void serializeTie(const Tie &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    serializeTieContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, TieBit::type, out, "type");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, TieBit::timeOnly, out, "time-only");
     out.end();
 }
 

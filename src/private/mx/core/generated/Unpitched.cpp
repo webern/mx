@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -70,19 +71,26 @@ Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeUnpitchedContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<DisplayStepOctaveGroup,
+                      &packWriteGroupOf<DisplayStepOctaveGroup, &serializeDisplayStepOctaveGroup>>(
+        located, UnpitchedBit::displayStepOctave, out, nullptr);
+}
+
 void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeUnpitchedContent(v, out);
+    const PackLocated located{v};
+    writeUnpitchedContent(located, out);
     out.end();
 }
 
 void serializeUnpitchedContent(const Unpitched &v, Emitter &out)
 {
-    if (const auto present = v.displayStepOctave())
-    {
-        serializeDisplayStepOctaveGroup(*present, out);
-    }
+    const PackLocated located{v};
+    writeUnpitchedContent(located, out);
 }
 
 } // namespace mx::core

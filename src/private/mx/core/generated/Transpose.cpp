@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -109,24 +110,27 @@ Transpose parseTranspose(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTransposeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<TransposeGroup, &packWriteGroupOf<TransposeGroup, &serializeTransposeGroup>>(
+        located, TransposeBit::transpose, out, nullptr);
+}
+
 void serializeTranspose(const Transpose &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTransposeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, TransposeBit::number, out, "number");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TransposeBit::id, out, "id");
+    writeTransposeContent(located, out);
     out.end();
 }
 
 void serializeTransposeContent(const Transpose &v, Emitter &out)
 {
-    serializeTransposeGroup(v.transpose(), out);
+    const PackLocated located{v};
+    writeTransposeContent(located, out);
 }
 
 } // namespace mx::core

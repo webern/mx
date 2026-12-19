@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -249,51 +250,23 @@ DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context)
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.symbol())
-    {
-        setAttribute(out, "symbol", present->toString());
-    }
-    if (const auto present = v.text())
-    {
-        setAttribute(out, "text", *present);
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeDegreeValueContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<DegreeSymbolValue, &packWriteAttributeOf<DegreeSymbolValue>>(located, DegreeValueBit::symbol, out,
+                                                                                   "symbol");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, DegreeValueBit::text, out, "text");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DegreeValueBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DegreeValueBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DegreeValueBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DegreeValueBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, DegreeValueBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, DegreeValueBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, DegreeValueBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, DegreeValueBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, DegreeValueBit::color, out, "color");
+    packWriteRequired<PositiveInteger, &packWriteTextOf<PositiveInteger>>(located, DegreeValueBit::value, out, nullptr);
     out.end();
 }
 

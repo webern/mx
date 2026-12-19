@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -135,23 +136,14 @@ PerMinute parsePerMinute(Cursor &in, const ParseContext &context)
 void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    serializePerMinuteContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, PerMinuteBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, PerMinuteBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, PerMinuteBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, PerMinuteBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, PerMinuteBit::value, out, nullptr);
     out.end();
 }
 

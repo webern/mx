@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -333,80 +334,42 @@ Time parseTime(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTimeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<TimeChoice, &packWriteGroupOf<TimeChoice, &serializeTimeChoice>>(located, TimeBit::choice, out,
+                                                                                       nullptr);
+}
+
 void serializeTime(const Time &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.symbol())
-    {
-        setAttribute(out, "symbol", present->toString());
-    }
-    if (const auto present = v.separator())
-    {
-        setAttribute(out, "separator", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTimeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, TimeBit::number, out, "number");
+    packWriteOptional<TimeSymbol, &packWriteAttributeOf<TimeSymbol>>(located, TimeBit::symbol, out, "symbol");
+    packWriteOptional<TimeSeparator, &packWriteAttributeOf<TimeSeparator>>(located, TimeBit::separator, out,
+                                                                           "separator");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TimeBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TimeBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TimeBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TimeBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, TimeBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, TimeBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, TimeBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, TimeBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, TimeBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, TimeBit::halign, out, "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, TimeBit::valign, out, "valign");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, TimeBit::printObject, out, "print-object");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TimeBit::id, out, "id");
+    writeTimeContent(located, out);
     out.end();
 }
 
 void serializeTimeContent(const Time &v, Emitter &out)
 {
-    serializeTimeChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeTimeContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -86,11 +87,10 @@ GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeGroupBarlineContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, GroupBarlineBit::color, out, "color");
+    packWriteRequired<GroupBarlineValue, &packWriteTextOf<GroupBarlineValue>>(located, GroupBarlineBit::value, out,
+                                                                              nullptr);
     out.end();
 }
 

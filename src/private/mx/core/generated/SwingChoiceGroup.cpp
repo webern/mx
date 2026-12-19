@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -100,12 +101,13 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
 
 void serializeSwingChoiceGroup(const SwingChoiceGroup &v, Emitter &out)
 {
-    writeTextElement(out, "first", v.first().toString());
-    writeTextElement(out, "second", v.second().toString());
-    if (const auto present = v.swingType())
-    {
-        writeTextElement(out, "swing-type", present->toString());
-    }
+    const PackLocated located{v};
+    packWriteRequired<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, SwingChoiceGroupBit::first,
+                                                                                 out, "first");
+    packWriteRequired<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, SwingChoiceGroupBit::second,
+                                                                                 out, "second");
+    packWriteOptional<SwingTypeValue, &packWriteTextElementOf<SwingTypeValue>>(located, SwingChoiceGroupBit::swingType,
+                                                                               out, "swing-type");
 }
 
 } // namespace mx::core

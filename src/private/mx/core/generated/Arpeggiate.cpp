@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -216,47 +217,18 @@ Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.direction())
-    {
-        setAttribute(out, "direction", present->toString());
-    }
-    if (const auto present = v.unbroken())
-    {
-        setAttribute(out, "unbroken", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeArpeggiateContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, ArpeggiateBit::number, out, "number");
+    packWriteOptional<UpDown, &packWriteAttributeOf<UpDown>>(located, ArpeggiateBit::direction, out, "direction");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, ArpeggiateBit::unbroken, out, "unbroken");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ArpeggiateBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ArpeggiateBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ArpeggiateBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ArpeggiateBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, ArpeggiateBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, ArpeggiateBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ArpeggiateBit::id, out, "id");
     out.end();
 }
 

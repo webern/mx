@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -318,67 +319,35 @@ MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context)
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.system())
-    {
-        setAttribute(out, "system", present->toString());
-    }
-    if (const auto present = v.staff())
-    {
-        setAttribute(out, "staff", present->toString());
-    }
-    if (const auto present = v.multipleRestAlways())
-    {
-        setAttribute(out, "multiple-rest-always", present->toString());
-    }
-    if (const auto present = v.multipleRestRange())
-    {
-        setAttribute(out, "multiple-rest-range", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    serializeMeasureNumberingContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<SystemRelationNumber, &packWriteAttributeOf<SystemRelationNumber>>(
+        located, MeasureNumberingBit::system, out, "system");
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, MeasureNumberingBit::staff, out,
+                                                                       "staff");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, MeasureNumberingBit::multipleRestAlways, out,
+                                                           "multiple-rest-always");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, MeasureNumberingBit::multipleRestRange, out,
+                                                           "multiple-rest-range");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MeasureNumberingBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MeasureNumberingBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MeasureNumberingBit::relativeX, out,
+                                                             "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, MeasureNumberingBit::relativeY, out,
+                                                             "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, MeasureNumberingBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, MeasureNumberingBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, MeasureNumberingBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, MeasureNumberingBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, MeasureNumberingBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, MeasureNumberingBit::halign,
+                                                                               out, "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, MeasureNumberingBit::valign, out, "valign");
+    packWriteRequired<MeasureNumberingValue, &packWriteTextOf<MeasureNumberingValue>>(
+        located, MeasureNumberingBit::value, out, nullptr);
     out.end();
 }
 

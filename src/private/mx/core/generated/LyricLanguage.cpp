@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -113,16 +114,11 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.name())
-    {
-        setAttribute(out, "name", *present);
-    }
-    setAttribute(out, "xml:lang", v.xmlLang().toString());
-    serializeLyricLanguageContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, LyricLanguageBit::number, out, "number");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LyricLanguageBit::name, out,
+                                                                           "name");
+    packWriteRequired<Language, &packWriteAttributeOf<Language>>(located, LyricLanguageBit::xmlLang, out, "xml:lang");
     out.end();
 }
 

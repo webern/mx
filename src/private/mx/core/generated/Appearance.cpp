@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -165,35 +166,32 @@ Appearance parseAppearance(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeAppearanceContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<LineWidth, &packWriteElementOf<LineWidth, &serializeLineWidth>>(located, AppearanceBit::lineWidth,
+                                                                                  out, "line-width");
+    packWriteList<NoteSize, &packWriteElementOf<NoteSize, &serializeNoteSize>>(located, AppearanceBit::noteSize, out,
+                                                                               "note-size");
+    packWriteList<Distance, &packWriteElementOf<Distance, &serializeDistance>>(located, AppearanceBit::distance, out,
+                                                                               "distance");
+    packWriteList<Glyph, &packWriteElementOf<Glyph, &serializeGlyph>>(located, AppearanceBit::glyph, out, "glyph");
+    packWriteList<OtherAppearance, &packWriteElementOf<OtherAppearance, &serializeOtherAppearance>>(
+        located, AppearanceBit::otherAppearance, out, "other-appearance");
+}
+
 void serializeAppearance(const Appearance &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeAppearanceContent(v, out);
+    const PackLocated located{v};
+    writeAppearanceContent(located, out);
     out.end();
 }
 
 void serializeAppearanceContent(const Appearance &v, Emitter &out)
 {
-    for (const auto &item : v.lineWidth())
-    {
-        serializeLineWidth(item, out, "line-width");
-    }
-    for (const auto &item : v.noteSize())
-    {
-        serializeNoteSize(item, out, "note-size");
-    }
-    for (const auto &item : v.distance())
-    {
-        serializeDistance(item, out, "distance");
-    }
-    for (const auto &item : v.glyph())
-    {
-        serializeGlyph(item, out, "glyph");
-    }
-    for (const auto &item : v.otherAppearance())
-    {
-        serializeOtherAppearance(item, out, "other-appearance");
-    }
+    const PackLocated located{v};
+    writeAppearanceContent(located, out);
 }
 
 } // namespace mx::core

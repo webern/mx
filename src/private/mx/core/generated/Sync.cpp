@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -126,20 +127,11 @@ Sync parseSync(Cursor &in, const ParseContext &context)
 void serializeSync(const Sync &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.latency())
-    {
-        setAttribute(out, "latency", present->toString());
-    }
-    if (const auto present = v.player())
-    {
-        setAttribute(out, "player", present->toString());
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    serializeSyncContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<SyncType, &packWriteAttributeOf<SyncType>>(located, SyncBit::type, out, "type");
+    packWriteOptional<Milliseconds, &packWriteAttributeOf<Milliseconds>>(located, SyncBit::latency, out, "latency");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, SyncBit::player, out, "player");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, SyncBit::timeOnly, out, "time-only");
     out.end();
 }
 

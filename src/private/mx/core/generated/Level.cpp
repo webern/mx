@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -149,27 +150,13 @@ Level parseLevel(Cursor &in, const ParseContext &context)
 void serializeLevel(const Level &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.reference())
-    {
-        setAttribute(out, "reference", present->toString());
-    }
-    if (const auto present = v.type())
-    {
-        setAttribute(out, "type", present->toString());
-    }
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.bracket())
-    {
-        setAttribute(out, "bracket", present->toString());
-    }
-    if (const auto present = v.size())
-    {
-        setAttribute(out, "size", present->toString());
-    }
-    serializeLevelContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, LevelBit::reference, out, "reference");
+    packWriteOptional<StartStopSingle, &packWriteAttributeOf<StartStopSingle>>(located, LevelBit::type, out, "type");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, LevelBit::parentheses, out, "parentheses");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, LevelBit::bracket, out, "bracket");
+    packWriteOptional<SymbolSize, &packWriteAttributeOf<SymbolSize>>(located, LevelBit::size, out, "size");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, LevelBit::value, out, nullptr);
     out.end();
 }
 

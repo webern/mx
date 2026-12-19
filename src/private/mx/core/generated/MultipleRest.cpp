@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -86,11 +87,10 @@ MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
 void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.useSymbols())
-    {
-        setAttribute(out, "use-symbols", present->toString());
-    }
-    serializeMultipleRestContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, MultipleRestBit::useSymbols, out, "use-symbols");
+    packWriteRequired<PositiveInteger, &packWriteTextOf<PositiveInteger>>(located, MultipleRestBit::value, out,
+                                                                          nullptr);
     out.end();
 }
 

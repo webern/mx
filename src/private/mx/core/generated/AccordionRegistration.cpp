@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -314,77 +315,49 @@ AccordionRegistration parseAccordionRegistration(Cursor &in, const ParseContext 
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeAccordionRegistrationContent([[maybe_unused]] const PackLocated &located,
+                                              [[maybe_unused]] Emitter &out)
+{
+    packWriteFlag(located, AccordionRegistrationBit::accordionHigh, out, "accordion-high");
+    packWriteOptional<AccordionMiddle, &packWriteTextElementOf<AccordionMiddle>>(
+        located, AccordionRegistrationBit::accordionMiddle, out, "accordion-middle");
+    packWriteFlag(located, AccordionRegistrationBit::accordionLow, out, "accordion-low");
+}
+
 void serializeAccordionRegistration(const AccordionRegistration &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeAccordionRegistrationContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccordionRegistrationBit::defaultX, out,
+                                                             "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccordionRegistrationBit::defaultY, out,
+                                                             "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccordionRegistrationBit::relativeX, out,
+                                                             "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccordionRegistrationBit::relativeY, out,
+                                                             "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, AccordionRegistrationBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, AccordionRegistrationBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, AccordionRegistrationBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, AccordionRegistrationBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, AccordionRegistrationBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(
+        located, AccordionRegistrationBit::halign, out, "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, AccordionRegistrationBit::valign, out, "valign");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, AccordionRegistrationBit::id, out, "id");
+    writeAccordionRegistrationContent(located, out);
     out.end();
 }
 
 void serializeAccordionRegistrationContent(const AccordionRegistration &v, Emitter &out)
 {
-    if (const auto present = v.accordionHigh())
-    {
-        out.start("accordion-high");
-        out.end();
-    }
-    if (const auto present = v.accordionMiddle())
-    {
-        writeTextElement(out, "accordion-middle", present->toString());
-    }
-    if (const auto present = v.accordionLow())
-    {
-        out.start("accordion-low");
-        out.end();
-    }
+    const PackLocated located{v};
+    writeAccordionRegistrationContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -102,12 +103,13 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
 
 void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &out)
 {
-    writeTextElement(out, "key-step", v.keyStep().toString());
-    writeTextElement(out, "key-alter", v.keyAlter().toString());
-    if (const auto present = v.keyAccidental())
-    {
-        serializeKeyAccidental(*present, out, "key-accidental");
-    }
+    const PackLocated located{v};
+    packWriteRequired<Step, &packWriteTextElementOf<Step>>(located, NonTraditionalKeyGroupBit::keyStep, out,
+                                                           "key-step");
+    packWriteRequired<Semitones, &packWriteTextElementOf<Semitones>>(located, NonTraditionalKeyGroupBit::keyAlter, out,
+                                                                     "key-alter");
+    packWriteOptional<KeyAccidental, &packWriteElementOf<KeyAccidental, &serializeKeyAccidental>>(
+        located, NonTraditionalKeyGroupBit::keyAccidental, out, "key-accidental");
 }
 
 } // namespace mx::core

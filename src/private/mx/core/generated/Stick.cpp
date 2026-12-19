@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -148,29 +149,29 @@ Stick parseStick(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeStickContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<StickType, &packWriteTextElementOf<StickType>>(located, StickBit::stickType, out, "stick-type");
+    packWriteRequired<StickMaterial, &packWriteTextElementOf<StickMaterial>>(located, StickBit::stickMaterial, out,
+                                                                             "stick-material");
+}
+
 void serializeStick(const Stick &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.tip())
-    {
-        setAttribute(out, "tip", present->toString());
-    }
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.dashedCircle())
-    {
-        setAttribute(out, "dashed-circle", present->toString());
-    }
-    serializeStickContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<TipDirection, &packWriteAttributeOf<TipDirection>>(located, StickBit::tip, out, "tip");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, StickBit::parentheses, out, "parentheses");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, StickBit::dashedCircle, out, "dashed-circle");
+    writeStickContent(located, out);
     out.end();
 }
 
 void serializeStickContent(const Stick &v, Emitter &out)
 {
-    writeTextElement(out, "stick-type", v.stickType().toString());
-    writeTextElement(out, "stick-material", v.stickMaterial().toString());
+    const PackLocated located{v};
+    writeStickContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -335,80 +336,42 @@ Bend parseBend(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBendContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<Semitones, &packWriteTextElementOf<Semitones>>(located, BendBit::bendAlter, out, "bend-alter");
+    packWriteOptional<BendChoice, &packWriteGroupOf<BendChoice, &serializeBendChoice>>(located, BendBit::choice, out,
+                                                                                       nullptr);
+    packWriteOptional<PlacementText, &packWriteElementOf<PlacementText, &serializePlacementText>>(
+        located, BendBit::withBar, out, "with-bar");
+}
+
 void serializeBend(const Bend &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.shape())
-    {
-        setAttribute(out, "shape", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.accelerate())
-    {
-        setAttribute(out, "accelerate", present->toString());
-    }
-    if (const auto present = v.beats())
-    {
-        setAttribute(out, "beats", present->toString());
-    }
-    if (const auto present = v.firstBeat())
-    {
-        setAttribute(out, "first-beat", present->toString());
-    }
-    if (const auto present = v.lastBeat())
-    {
-        setAttribute(out, "last-beat", present->toString());
-    }
-    serializeBendContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<BendShape, &packWriteAttributeOf<BendShape>>(located, BendBit::shape, out, "shape");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, BendBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, BendBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, BendBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, BendBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, BendBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, BendBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, BendBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, BendBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, BendBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, BendBit::accelerate, out, "accelerate");
+    packWriteOptional<TrillBeats, &packWriteAttributeOf<TrillBeats>>(located, BendBit::beats, out, "beats");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, BendBit::firstBeat, out, "first-beat");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, BendBit::lastBeat, out, "last-beat");
+    writeBendContent(located, out);
     out.end();
 }
 
 void serializeBendContent(const Bend &v, Emitter &out)
 {
-    writeTextElement(out, "bend-alter", v.bendAlter().toString());
-    if (const auto present = v.choice())
-    {
-        serializeBendChoice(*present, out);
-    }
-    if (const auto present = v.withBar())
-    {
-        serializePlacementText(*present, out, "with-bar");
-    }
+    const PackLocated located{v};
+    writeBendContent(located, out);
 }
 
 } // namespace mx::core

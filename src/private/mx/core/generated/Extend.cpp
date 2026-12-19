@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -152,31 +153,14 @@ Extend parseExtend(Cursor &in, const ParseContext &context)
 void serializeExtend(const Extend &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.type())
-    {
-        setAttribute(out, "type", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeExtendContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StartStopContinue, &packWriteAttributeOf<StartStopContinue>>(located, ExtendBit::type, out,
+                                                                                   "type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ExtendBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ExtendBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ExtendBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ExtendBit::relativeY, out, "relative-y");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, ExtendBit::color, out, "color");
     out.end();
 }
 

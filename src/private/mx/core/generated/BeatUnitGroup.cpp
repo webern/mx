@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -82,11 +83,11 @@ BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
 
 void serializeBeatUnitGroup(const BeatUnitGroup &v, Emitter &out)
 {
-    writeTextElement(out, "beat-unit", v.beatUnit().toString());
-    for (const auto &item : v.beatUnitDot())
-    {
-        serializeEmpty(item, out, "beat-unit-dot");
-    }
+    const PackLocated located{v};
+    packWriteRequired<NoteTypeValue, &packWriteTextElementOf<NoteTypeValue>>(located, BeatUnitGroupBit::beatUnit, out,
+                                                                             "beat-unit");
+    packWriteList<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(located, BeatUnitGroupBit::beatUnitDot, out,
+                                                                      "beat-unit-dot");
 }
 
 } // namespace mx::core

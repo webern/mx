@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -87,11 +88,10 @@ HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    serializeHoleClosedContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<HoleClosedLocation, &packWriteAttributeOf<HoleClosedLocation>>(located, HoleClosedBit::location,
+                                                                                     out, "location");
+    packWriteRequired<HoleClosedValue, &packWriteTextOf<HoleClosedValue>>(located, HoleClosedBit::value, out, nullptr);
     out.end();
 }
 

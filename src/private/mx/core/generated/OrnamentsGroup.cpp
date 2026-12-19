@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -83,11 +84,11 @@ OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context)
 
 void serializeOrnamentsGroup(const OrnamentsGroup &v, Emitter &out)
 {
-    serializeOrnamentsGroupChoice(v.choice(), out);
-    for (const auto &item : v.accidentalMark())
-    {
-        serializeAccidentalMark(item, out, "accidental-mark");
-    }
+    const PackLocated located{v};
+    packWriteRequired<OrnamentsGroupChoice, &packWriteGroupOf<OrnamentsGroupChoice, &serializeOrnamentsGroupChoice>>(
+        located, OrnamentsGroupBit::choice, out, nullptr);
+    packWriteList<AccidentalMark, &packWriteElementOf<AccidentalMark, &serializeAccidentalMark>>(
+        located, OrnamentsGroupBit::accidentalMark, out, "accidental-mark");
 }
 
 } // namespace mx::core

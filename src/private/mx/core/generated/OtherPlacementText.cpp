@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -251,51 +252,30 @@ OtherPlacementText parseOtherPlacementText(Cursor &in, const ParseContext &conte
 void serializeOtherPlacementText(const OtherPlacementText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeOtherPlacementTextContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherPlacementTextBit::defaultX, out,
+                                                             "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherPlacementTextBit::defaultY, out,
+                                                             "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherPlacementTextBit::relativeX, out,
+                                                             "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherPlacementTextBit::relativeY, out,
+                                                             "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, OtherPlacementTextBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, OtherPlacementTextBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, OtherPlacementTextBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, OtherPlacementTextBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, OtherPlacementTextBit::color, out, "color");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, OtherPlacementTextBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<SmuflGlyphName, &packWriteAttributeOf<SmuflGlyphName>>(located, OtherPlacementTextBit::smufl, out,
+                                                                             "smufl");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherPlacementTextBit::value, out,
+                                                                      nullptr);
     out.end();
 }
 

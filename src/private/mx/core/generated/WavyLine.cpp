@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -321,68 +322,26 @@ WavyLine parseWavyLine(Cursor &in, const ParseContext &context)
 void serializeWavyLine(const WavyLine &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.startNote())
-    {
-        setAttribute(out, "start-note", present->toString());
-    }
-    if (const auto present = v.trillStep())
-    {
-        setAttribute(out, "trill-step", present->toString());
-    }
-    if (const auto present = v.twoNoteTurn())
-    {
-        setAttribute(out, "two-note-turn", present->toString());
-    }
-    if (const auto present = v.accelerate())
-    {
-        setAttribute(out, "accelerate", present->toString());
-    }
-    if (const auto present = v.beats())
-    {
-        setAttribute(out, "beats", present->toString());
-    }
-    if (const auto present = v.secondBeat())
-    {
-        setAttribute(out, "second-beat", present->toString());
-    }
-    if (const auto present = v.lastBeat())
-    {
-        setAttribute(out, "last-beat", present->toString());
-    }
-    serializeWavyLineContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStopContinue, &packWriteAttributeOf<StartStopContinue>>(located, WavyLineBit::type, out,
+                                                                                   "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, WavyLineBit::number, out, "number");
+    packWriteOptional<SmuflWavyLineGlyphName, &packWriteAttributeOf<SmuflWavyLineGlyphName>>(
+        located, WavyLineBit::smufl, out, "smufl");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WavyLineBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WavyLineBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WavyLineBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WavyLineBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, WavyLineBit::placement, out, "placement");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, WavyLineBit::color, out, "color");
+    packWriteOptional<StartNote, &packWriteAttributeOf<StartNote>>(located, WavyLineBit::startNote, out, "start-note");
+    packWriteOptional<TrillStep, &packWriteAttributeOf<TrillStep>>(located, WavyLineBit::trillStep, out, "trill-step");
+    packWriteOptional<TwoNoteTurn, &packWriteAttributeOf<TwoNoteTurn>>(located, WavyLineBit::twoNoteTurn, out,
+                                                                       "two-note-turn");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, WavyLineBit::accelerate, out, "accelerate");
+    packWriteOptional<TrillBeats, &packWriteAttributeOf<TrillBeats>>(located, WavyLineBit::beats, out, "beats");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, WavyLineBit::secondBeat, out, "second-beat");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, WavyLineBit::lastBeat, out, "last-beat");
     out.end();
 }
 

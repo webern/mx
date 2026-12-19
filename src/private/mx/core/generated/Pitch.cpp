@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -113,21 +114,26 @@ Pitch parsePitch(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePitchContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<Step, &packWriteTextElementOf<Step>>(located, PitchBit::step, out, "step");
+    packWriteOptional<Semitones, &packWriteTextElementOf<Semitones>>(located, PitchBit::alter, out, "alter");
+    packWriteRequired<Octave, &packWriteTextElementOf<Octave>>(located, PitchBit::octave, out, "octave");
+}
+
 void serializePitch(const Pitch &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePitchContent(v, out);
+    const PackLocated located{v};
+    writePitchContent(located, out);
     out.end();
 }
 
 void serializePitchContent(const Pitch &v, Emitter &out)
 {
-    writeTextElement(out, "step", v.step().toString());
-    if (const auto present = v.alter())
-    {
-        writeTextElement(out, "alter", present->toString());
-    }
-    writeTextElement(out, "octave", v.octave().toString());
+    const PackLocated located{v};
+    writePitchContent(located, out);
 }
 
 } // namespace mx::core

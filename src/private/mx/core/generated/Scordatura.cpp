@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -99,23 +100,26 @@ Scordatura parseScordatura(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScordaturaContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<Accord, &packWriteElementOf<Accord, &serializeAccord>>(located, ScordaturaBit::accord, out,
+                                                                                 "accord");
+}
+
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeScordaturaContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ScordaturaBit::id, out, "id");
+    writeScordaturaContent(located, out);
     out.end();
 }
 
 void serializeScordaturaContent(const Scordatura &v, Emitter &out)
 {
-    for (const auto &item : v.accord())
-    {
-        serializeAccord(item, out, "accord");
-    }
+    const PackLocated located{v};
+    writeScordaturaContent(located, out);
 }
 
 } // namespace mx::core

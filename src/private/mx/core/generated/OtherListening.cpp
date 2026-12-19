@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -123,16 +124,13 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type());
-    if (const auto present = v.player())
-    {
-        setAttribute(out, "player", present->toString());
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    serializeOtherListeningContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, OtherListeningBit::type, out,
+                                                                           "type");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, OtherListeningBit::player, out, "player");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, OtherListeningBit::timeOnly, out,
+                                                                 "time-only");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherListeningBit::value, out, nullptr);
     out.end();
 }
 

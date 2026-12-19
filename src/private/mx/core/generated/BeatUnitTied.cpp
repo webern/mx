@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -74,16 +75,25 @@ BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBeatUnitTiedContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<BeatUnitGroup, &packWriteGroupOf<BeatUnitGroup, &serializeBeatUnitGroup>>(
+        located, BeatUnitTiedBit::beatUnit, out, nullptr);
+}
+
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeBeatUnitTiedContent(v, out);
+    const PackLocated located{v};
+    writeBeatUnitTiedContent(located, out);
     out.end();
 }
 
 void serializeBeatUnitTiedContent(const BeatUnitTied &v, Emitter &out)
 {
-    serializeBeatUnitGroup(v.beatUnit(), out);
+    const PackLocated located{v};
+    writeBeatUnitTiedContent(located, out);
 }
 
 } // namespace mx::core

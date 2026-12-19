@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -92,8 +93,10 @@ NoteSize parseNoteSize(Cursor &in, const ParseContext &context)
 void serializeNoteSize(const NoteSize &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    serializeNoteSizeContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<NoteSizeType, &packWriteAttributeOf<NoteSizeType>>(located, NoteSizeBit::type, out, "type");
+    packWriteRequired<NonNegativeDecimal, &packWriteTextOf<NonNegativeDecimal>>(located, NoteSizeBit::value, out,
+                                                                                nullptr);
     out.end();
 }
 

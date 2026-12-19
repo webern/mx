@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -77,19 +78,25 @@ Encoding parseEncoding(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeEncodingContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<EncodingChoice, &packWriteGroupOf<EncodingChoice, &serializeEncodingChoice>>(
+        located, EncodingBit::choice, out, nullptr);
+}
+
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeEncodingContent(v, out);
+    const PackLocated located{v};
+    writeEncodingContent(located, out);
     out.end();
 }
 
 void serializeEncodingContent(const Encoding &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeEncodingChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeEncodingContent(located, out);
 }
 
 } // namespace mx::core

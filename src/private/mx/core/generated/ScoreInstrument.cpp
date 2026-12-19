@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -138,22 +139,31 @@ ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScoreInstrumentContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, ScoreInstrumentBit::instrumentName, out, "instrument-name");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, ScoreInstrumentBit::instrumentAbbreviation, out, "instrument-abbreviation");
+    packWriteRequired<VirtualInstrumentDataGroup,
+                      &packWriteGroupOf<VirtualInstrumentDataGroup, &serializeVirtualInstrumentDataGroup>>(
+        located, ScoreInstrumentBit::virtualInstrumentData, out, nullptr);
+}
+
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializeScoreInstrumentContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, ScoreInstrumentBit::id, out, "id");
+    writeScoreInstrumentContent(located, out);
     out.end();
 }
 
 void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out)
 {
-    writeTextElement(out, "instrument-name", v.instrumentName());
-    if (const auto present = v.instrumentAbbreviation())
-    {
-        writeTextElement(out, "instrument-abbreviation", *present);
-    }
-    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
+    const PackLocated located{v};
+    writeScoreInstrumentContent(located, out);
 }
 
 } // namespace mx::core

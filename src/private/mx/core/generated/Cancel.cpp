@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -86,11 +87,10 @@ Cancel parseCancel(Cursor &in, const ParseContext &context)
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    serializeCancelContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CancelLocation, &packWriteAttributeOf<CancelLocation>>(located, CancelBit::location, out,
+                                                                             "location");
+    packWriteRequired<Fifths, &packWriteTextOf<Fifths>>(located, CancelBit::value, out, nullptr);
     out.end();
 }
 

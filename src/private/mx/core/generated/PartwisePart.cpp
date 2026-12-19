@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -105,20 +106,26 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartwisePartContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<PartwiseMeasure, &packWriteElementOf<PartwiseMeasure, &serializePartwiseMeasure>>(
+        located, PartwisePartBit::measure, out, "measure");
+}
+
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializePartwisePartContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, PartwisePartBit::id, out, "id");
+    writePartwisePartContent(located, out);
     out.end();
 }
 
 void serializePartwisePartContent(const PartwisePart &v, Emitter &out)
 {
-    for (const auto &item : v.measure())
-    {
-        serializePartwiseMeasure(item, out, "measure");
-    }
+    const PackLocated located{v};
+    writePartwisePartContent(located, out);
 }
 
 } // namespace mx::core

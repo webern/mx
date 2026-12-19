@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -133,31 +134,31 @@ Interchangeable parseInterchangeable(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeInterchangeableContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<TimeRelation, &packWriteTextElementOf<TimeRelation>>(located, InterchangeableBit::timeRelation,
+                                                                           out, "time-relation");
+    packWriteRequiredList<TimeSignatureGroup, &packWriteGroupOf<TimeSignatureGroup, &serializeTimeSignatureGroup>>(
+        located, InterchangeableBit::timeSignature, out, nullptr);
+}
+
 void serializeInterchangeable(const Interchangeable &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.symbol())
-    {
-        setAttribute(out, "symbol", present->toString());
-    }
-    if (const auto present = v.separator())
-    {
-        setAttribute(out, "separator", present->toString());
-    }
-    serializeInterchangeableContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<TimeSymbol, &packWriteAttributeOf<TimeSymbol>>(located, InterchangeableBit::symbol, out,
+                                                                     "symbol");
+    packWriteOptional<TimeSeparator, &packWriteAttributeOf<TimeSeparator>>(located, InterchangeableBit::separator, out,
+                                                                           "separator");
+    writeInterchangeableContent(located, out);
     out.end();
 }
 
 void serializeInterchangeableContent(const Interchangeable &v, Emitter &out)
 {
-    if (const auto present = v.timeRelation())
-    {
-        writeTextElement(out, "time-relation", present->toString());
-    }
-    for (const auto &item : v.timeSignature())
-    {
-        serializeTimeSignatureGroup(item, out);
-    }
+    const PackLocated located{v};
+    writeInterchangeableContent(located, out);
 }
 
 } // namespace mx::core

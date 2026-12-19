@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -116,21 +117,28 @@ NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNumeralKeyContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<Fifths, &packWriteTextElementOf<Fifths>>(located, NumeralKeyBit::numeralFifths, out,
+                                                               "numeral-fifths");
+    packWriteRequired<NumeralMode, &packWriteTextElementOf<NumeralMode>>(located, NumeralKeyBit::numeralMode, out,
+                                                                         "numeral-mode");
+}
+
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    serializeNumeralKeyContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NumeralKeyBit::printObject, out, "print-object");
+    writeNumeralKeyContent(located, out);
     out.end();
 }
 
 void serializeNumeralKeyContent(const NumeralKey &v, Emitter &out)
 {
-    writeTextElement(out, "numeral-fifths", v.numeralFifths().toString());
-    writeTextElement(out, "numeral-mode", v.numeralMode().toString());
+    const PackLocated located{v};
+    writeNumeralKeyContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,8 +92,10 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
 void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type());
-    serializeOtherAppearanceContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, OtherAppearanceBit::type, out,
+                                                                           "type");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherAppearanceBit::value, out, nullptr);
     out.end();
 }
 

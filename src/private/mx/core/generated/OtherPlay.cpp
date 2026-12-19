@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,8 +92,9 @@ OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type());
-    serializeOtherPlayContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, OtherPlayBit::type, out, "type");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherPlayBit::value, out, nullptr);
     out.end();
 }
 

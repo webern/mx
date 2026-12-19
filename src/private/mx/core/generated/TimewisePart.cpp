@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -104,20 +105,26 @@ TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTimewisePartContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<MusicDataChoice, &packWriteGroupOf<MusicDataChoice, &serializeMusicDataChoice>>(
+        located, TimewisePartBit::musicData, out, nullptr);
+}
+
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializeTimewisePartContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, TimewisePartBit::id, out, "id");
+    writeTimewisePartContent(located, out);
     out.end();
 }
 
 void serializeTimewisePartContent(const TimewisePart &v, Emitter &out)
 {
-    for (const auto &item : v.musicData())
-    {
-        serializeMusicDataChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeTimewisePartContent(located, out);
 }
 
 } // namespace mx::core

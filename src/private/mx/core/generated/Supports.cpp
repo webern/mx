@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -132,17 +133,11 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
 void serializeSupports(const Supports &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    setAttribute(out, "element", v.element().toString());
-    if (const auto present = v.attribute())
-    {
-        setAttribute(out, "attribute", present->toString());
-    }
-    if (const auto present = v.value())
-    {
-        setAttribute(out, "value", *present);
-    }
-    serializeSupportsContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<YesNo, &packWriteAttributeOf<YesNo>>(located, SupportsBit::type, out, "type");
+    packWriteRequired<NameToken, &packWriteAttributeOf<NameToken>>(located, SupportsBit::element, out, "element");
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, SupportsBit::attribute, out, "attribute");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SupportsBit::value, out, "value");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -154,31 +155,15 @@ LyricFont parseLyricFont(Cursor &in, const ParseContext &context)
 void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.name())
-    {
-        setAttribute(out, "name", *present);
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    serializeLyricFontContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, LyricFontBit::number, out, "number");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LyricFontBit::name, out, "name");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, LyricFontBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, LyricFontBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, LyricFontBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, LyricFontBit::fontWeight, out,
+                                                                     "font-weight");
     out.end();
 }
 

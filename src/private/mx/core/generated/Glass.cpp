@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -86,11 +87,10 @@ Glass parseGlass(Cursor &in, const ParseContext &context)
 void serializeGlass(const Glass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeGlassContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<SmuflPictogramGlyphName, &packWriteAttributeOf<SmuflPictogramGlyphName>>(located, GlassBit::smufl,
+                                                                                               out, "smufl");
+    packWriteRequired<GlassValue, &packWriteTextOf<GlassValue>>(located, GlassBit::value, out, nullptr);
     out.end();
 }
 

@@ -18,6 +18,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+struct PackLocated;
 class ParseContext;
 class FullNoteGroupView;
 
@@ -94,5 +95,9 @@ void parseFullNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeFullNoteGroup(FullNoteGroupView v, Emitter &out);
+
+/// Writes the members of FullNoteGroup from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeFullNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

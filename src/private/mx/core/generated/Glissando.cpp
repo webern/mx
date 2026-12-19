@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -317,64 +318,25 @@ Glissando parseGlissando(Cursor &in, const ParseContext &context)
 void serializeGlissando(const Glissando &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.lineType())
-    {
-        setAttribute(out, "line-type", present->toString());
-    }
-    if (const auto present = v.dashLength())
-    {
-        setAttribute(out, "dash-length", present->toString());
-    }
-    if (const auto present = v.spaceLength())
-    {
-        setAttribute(out, "space-length", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeGlissandoContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, GlissandoBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, GlissandoBit::number, out, "number");
+    packWriteOptional<LineType, &packWriteAttributeOf<LineType>>(located, GlissandoBit::lineType, out, "line-type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::dashLength, out, "dash-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::spaceLength, out, "space-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, GlissandoBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, GlissandoBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, GlissandoBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, GlissandoBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, GlissandoBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, GlissandoBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, GlissandoBit::id, out, "id");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, GlissandoBit::value, out, nullptr);
     out.end();
 }
 

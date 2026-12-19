@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -100,17 +101,26 @@ Player parsePlayer(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePlayerContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<CompactString, &packWriteTextElementOf<CompactString>>(located, PlayerBit::playerName, out,
+                                                                             "player-name");
+}
+
 void serializePlayer(const Player &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializePlayerContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, PlayerBit::id, out, "id");
+    writePlayerContent(located, out);
     out.end();
 }
 
 void serializePlayerContent(const Player &v, Emitter &out)
 {
-    writeTextElement(out, "player-name", v.playerName());
+    const PackLocated located{v};
+    writePlayerContent(located, out);
 }
 
 } // namespace mx::core

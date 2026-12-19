@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -121,24 +122,29 @@ ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScorePartwiseContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<ScoreHeaderGroup, &packWriteGroupOf<ScoreHeaderGroup, &serializeScoreHeaderGroup>>(
+        located, ScorePartwiseBit::scoreHeader, out, nullptr);
+    packWriteRequiredList<PartwisePart, &packWriteElementOf<PartwisePart, &serializePartwisePart>>(
+        located, ScorePartwiseBit::part, out, "part");
+}
+
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.version())
-    {
-        setAttribute(out, "version", *present);
-    }
-    serializeScorePartwiseContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, ScorePartwiseBit::version, out,
+                                                                           "version");
+    writeScorePartwiseContent(located, out);
     out.end();
 }
 
 void serializeScorePartwiseContent(const ScorePartwise &v, Emitter &out)
 {
-    serializeScoreHeaderGroup(v.scoreHeader(), out);
-    for (const auto &item : v.part())
-    {
-        serializePartwisePart(item, out, "part");
-    }
+    const PackLocated located{v};
+    writeScorePartwiseContent(located, out);
 }
 
 } // namespace mx::core

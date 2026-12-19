@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -79,19 +80,25 @@ NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNoteheadTextContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<NoteheadTextChoice, &packWriteGroupOf<NoteheadTextChoice, &serializeNoteheadTextChoice>>(
+        located, NoteheadTextBit::choice, out, nullptr);
+}
+
 void serializeNoteheadText(const NoteheadText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeNoteheadTextContent(v, out);
+    const PackLocated located{v};
+    writeNoteheadTextContent(located, out);
     out.end();
 }
 
 void serializeNoteheadTextContent(const NoteheadText &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeNoteheadTextChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeNoteheadTextContent(located, out);
 }
 
 } // namespace mx::core

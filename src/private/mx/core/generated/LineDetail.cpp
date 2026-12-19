@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -142,24 +143,12 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "line", v.line().toString());
-    if (const auto present = v.width())
-    {
-        setAttribute(out, "width", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.lineType())
-    {
-        setAttribute(out, "line-type", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    serializeLineDetailContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StaffLine, &packWriteAttributeOf<StaffLine>>(located, LineDetailBit::line, out, "line");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LineDetailBit::width, out, "width");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, LineDetailBit::color, out, "color");
+    packWriteOptional<LineType, &packWriteAttributeOf<LineType>>(located, LineDetailBit::lineType, out, "line-type");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, LineDetailBit::printObject, out, "print-object");
     out.end();
 }
 

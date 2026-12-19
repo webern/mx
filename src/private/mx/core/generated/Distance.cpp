@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,8 +92,9 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
 void serializeDistance(const Distance &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    serializeDistanceContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<DistanceType, &packWriteAttributeOf<DistanceType>>(located, DistanceBit::type, out, "type");
+    packWriteRequired<Tenths, &packWriteTextOf<Tenths>>(located, DistanceBit::value, out, nullptr);
     out.end();
 }
 

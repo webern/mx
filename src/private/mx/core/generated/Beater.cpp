@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,9 @@ Beater parseBeater(Cursor &in, const ParseContext &context)
 void serializeBeater(const Beater &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.tip())
-    {
-        setAttribute(out, "tip", present->toString());
-    }
-    serializeBeaterContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<TipDirection, &packWriteAttributeOf<TipDirection>>(located, BeaterBit::tip, out, "tip");
+    packWriteRequired<BeaterValue, &packWriteTextOf<BeaterValue>>(located, BeaterBit::value, out, nullptr);
     out.end();
 }
 

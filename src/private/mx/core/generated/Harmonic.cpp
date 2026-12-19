@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -266,67 +267,40 @@ Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeHarmonicContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<HarmonicChoice, &packWriteGroupOf<HarmonicChoice, &serializeHarmonicChoice>>(
+        located, HarmonicBit::choice, out, nullptr);
+    packWriteOptional<HarmonicChoice2, &packWriteGroupOf<HarmonicChoice2, &serializeHarmonicChoice2>>(
+        located, HarmonicBit::choice2, out, nullptr);
+}
+
 void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    serializeHarmonicContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, HarmonicBit::printObject, out, "print-object");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonicBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonicBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonicBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonicBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, HarmonicBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, HarmonicBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, HarmonicBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, HarmonicBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, HarmonicBit::color, out, "color");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, HarmonicBit::placement, out, "placement");
+    writeHarmonicContent(located, out);
     out.end();
 }
 
 void serializeHarmonicContent(const Harmonic &v, Emitter &out)
 {
-    if (const auto present = v.choice())
-    {
-        serializeHarmonicChoice(*present, out);
-    }
-    if (const auto present = v.choice2())
-    {
-        serializeHarmonicChoice2(*present, out);
-    }
+    const PackLocated located{v};
+    writeHarmonicContent(located, out);
 }
 
 } // namespace mx::core

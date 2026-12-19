@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -137,20 +138,18 @@ HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context
 
 void serializeHarmonyChordGroup(const HarmonyChordGroup &v, Emitter &out)
 {
-    serializeHarmonyChordGroupChoice(v.choice(), out);
-    serializeKind(v.kind(), out, "kind");
-    if (const auto present = v.inversion())
-    {
-        serializeInversion(*present, out, "inversion");
-    }
-    if (const auto present = v.bass())
-    {
-        serializeBass(*present, out, "bass");
-    }
-    for (const auto &item : v.degree())
-    {
-        serializeDegree(item, out, "degree");
-    }
+    const PackLocated located{v};
+    packWriteRequired<HarmonyChordGroupChoice,
+                      &packWriteGroupOf<HarmonyChordGroupChoice, &serializeHarmonyChordGroupChoice>>(
+        located, HarmonyChordGroupBit::choice, out, nullptr);
+    packWriteRequired<Kind, &packWriteElementOf<Kind, &serializeKind>>(located, HarmonyChordGroupBit::kind, out,
+                                                                       "kind");
+    packWriteOptional<Inversion, &packWriteElementOf<Inversion, &serializeInversion>>(
+        located, HarmonyChordGroupBit::inversion, out, "inversion");
+    packWriteOptional<Bass, &packWriteElementOf<Bass, &serializeBass>>(located, HarmonyChordGroupBit::bass, out,
+                                                                       "bass");
+    packWriteList<Degree, &packWriteElementOf<Degree, &serializeDegree>>(located, HarmonyChordGroupBit::degree, out,
+                                                                         "degree");
 }
 
 } // namespace mx::core

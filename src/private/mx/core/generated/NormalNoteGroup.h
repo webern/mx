@@ -20,6 +20,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+struct PackLocated;
 class ParseContext;
 class NormalNoteGroupView;
 
@@ -99,5 +100,9 @@ void parseNormalNoteGroupInto(Cursor &in, const ParseContext &context, PackStage
 NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeNormalNoteGroup(NormalNoteGroupView v, Emitter &out);
+
+/// Writes the members of NormalNoteGroup from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

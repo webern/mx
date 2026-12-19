@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -100,17 +101,29 @@ SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSystemDividersContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<EmptyPrintObjectStyleAlign,
+                      &packWriteElementOf<EmptyPrintObjectStyleAlign, &serializeEmptyPrintObjectStyleAlign>>(
+        located, SystemDividersBit::leftDivider, out, "left-divider");
+    packWriteRequired<EmptyPrintObjectStyleAlign,
+                      &packWriteElementOf<EmptyPrintObjectStyleAlign, &serializeEmptyPrintObjectStyleAlign>>(
+        located, SystemDividersBit::rightDivider, out, "right-divider");
+}
+
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeSystemDividersContent(v, out);
+    const PackLocated located{v};
+    writeSystemDividersContent(located, out);
     out.end();
 }
 
 void serializeSystemDividersContent(const SystemDividers &v, Emitter &out)
 {
-    serializeEmptyPrintObjectStyleAlign(v.leftDivider(), out, "left-divider");
-    serializeEmptyPrintObjectStyleAlign(v.rightDivider(), out, "right-divider");
+    const PackLocated located{v};
+    writeSystemDividersContent(located, out);
 }
 
 } // namespace mx::core

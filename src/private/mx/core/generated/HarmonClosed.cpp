@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -87,11 +88,11 @@ HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    serializeHarmonClosedContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<HarmonClosedLocation, &packWriteAttributeOf<HarmonClosedLocation>>(
+        located, HarmonClosedBit::location, out, "location");
+    packWriteRequired<HarmonClosedValue, &packWriteTextOf<HarmonClosedValue>>(located, HarmonClosedBit::value, out,
+                                                                              nullptr);
     out.end();
 }
 

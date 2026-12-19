@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -247,51 +248,22 @@ HarmonyAlter parseHarmonyAlter(Cursor &in, const ParseContext &context)
 void serializeHarmonyAlter(const HarmonyAlter &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeHarmonyAlterContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<LeftRight, &packWriteAttributeOf<LeftRight>>(located, HarmonyAlterBit::location, out, "location");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, HarmonyAlterBit::printObject, out, "print-object");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonyAlterBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonyAlterBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonyAlterBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarmonyAlterBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, HarmonyAlterBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, HarmonyAlterBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, HarmonyAlterBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, HarmonyAlterBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, HarmonyAlterBit::color, out, "color");
+    packWriteRequired<Semitones, &packWriteTextOf<Semitones>>(located, HarmonyAlterBit::value, out, nullptr);
     out.end();
 }
 

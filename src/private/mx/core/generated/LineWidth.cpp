@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -92,8 +93,9 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    serializeLineWidthContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<LineWidthType, &packWriteAttributeOf<LineWidthType>>(located, LineWidthBit::type, out, "type");
+    packWriteRequired<Tenths, &packWriteTextOf<Tenths>>(located, LineWidthBit::value, out, nullptr);
     out.end();
 }
 

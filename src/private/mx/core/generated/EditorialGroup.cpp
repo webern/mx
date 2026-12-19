@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -72,14 +73,11 @@ EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context)
 
 void serializeEditorialGroup(const EditorialGroup &v, Emitter &out)
 {
-    if (const auto present = v.footnote())
-    {
-        serializeFormattedText(*present, out, "footnote");
-    }
-    if (const auto present = v.level())
-    {
-        serializeLevel(*present, out, "level");
-    }
+    const PackLocated located{v};
+    packWriteOptional<FormattedText, &packWriteElementOf<FormattedText, &serializeFormattedText>>(
+        located, EditorialGroupBit::footnote, out, "footnote");
+    packWriteOptional<Level, &packWriteElementOf<Level, &serializeLevel>>(located, EditorialGroupBit::level, out,
+                                                                          "level");
 }
 
 } // namespace mx::core

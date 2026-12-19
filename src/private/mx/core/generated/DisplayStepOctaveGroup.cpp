@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -84,8 +85,11 @@ DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContex
 
 void serializeDisplayStepOctaveGroup(const DisplayStepOctaveGroup &v, Emitter &out)
 {
-    writeTextElement(out, "display-step", v.displayStep().toString());
-    writeTextElement(out, "display-octave", v.displayOctave().toString());
+    const PackLocated located{v};
+    packWriteRequired<Step, &packWriteTextElementOf<Step>>(located, DisplayStepOctaveGroupBit::displayStep, out,
+                                                           "display-step");
+    packWriteRequired<Octave, &packWriteTextElementOf<Octave>>(located, DisplayStepOctaveGroupBit::displayOctave, out,
+                                                               "display-octave");
 }
 
 } // namespace mx::core

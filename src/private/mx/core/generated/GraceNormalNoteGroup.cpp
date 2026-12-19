@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -185,13 +186,17 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &c
     return out;
 }
 
+void writeGraceNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    writeFullNoteGroupAt(located, *place.inner[GraceNormalNoteGroupInner::fullNote], out);
+    packWriteList<Tie, &packWriteElementOf<Tie, &serializeTie>>(located, place.bits[GraceNormalNoteGroupBit::tie], out,
+                                                                "tie");
+}
+
 void serializeGraceNormalNoteGroup(GraceNormalNoteGroupView v, Emitter &out)
 {
-    serializeFullNoteGroup(v.fullNote(), out);
-    for (const auto &item : v.tie())
-    {
-        serializeTie(item, out, "tie");
-    }
+    const PackLocated located{v};
+    writeGraceNormalNoteGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

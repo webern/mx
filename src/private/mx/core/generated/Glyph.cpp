@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,8 +92,9 @@ Glyph parseGlyph(Cursor &in, const ParseContext &context)
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    serializeGlyphContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<GlyphType, &packWriteAttributeOf<GlyphType>>(located, GlyphBit::type, out, "type");
+    packWriteRequired<SmuflGlyphName, &packWriteTextOf<SmuflGlyphName>>(located, GlyphBit::value, out, nullptr);
     out.end();
 }
 

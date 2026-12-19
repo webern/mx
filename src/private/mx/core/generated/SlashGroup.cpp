@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -76,14 +77,11 @@ SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context)
 
 void serializeSlashGroup(const SlashGroup &v, Emitter &out)
 {
-    if (const auto present = v.group())
-    {
-        serializeSlashGroupGroup(*present, out);
-    }
-    for (const auto &item : v.exceptVoice())
-    {
-        writeTextElement(out, "except-voice", item);
-    }
+    const PackLocated located{v};
+    packWriteOptional<SlashGroupGroup, &packWriteGroupOf<SlashGroupGroup, &serializeSlashGroupGroup>>(
+        located, SlashGroupBit::group, out, nullptr);
+    packWriteList<CompactString, &packWriteTextElementOf<CompactString>>(located, SlashGroupBit::exceptVoice, out,
+                                                                         "except-voice");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -110,27 +111,29 @@ TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTupletPortionContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<TupletNumber, &packWriteElementOf<TupletNumber, &serializeTupletNumber>>(
+        located, TupletPortionBit::tupletNumber, out, "tuplet-number");
+    packWriteOptional<TupletType, &packWriteElementOf<TupletType, &serializeTupletType>>(
+        located, TupletPortionBit::tupletType, out, "tuplet-type");
+    packWriteList<TupletDot, &packWriteElementOf<TupletDot, &serializeTupletDot>>(located, TupletPortionBit::tupletDot,
+                                                                                  out, "tuplet-dot");
+}
+
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeTupletPortionContent(v, out);
+    const PackLocated located{v};
+    writeTupletPortionContent(located, out);
     out.end();
 }
 
 void serializeTupletPortionContent(const TupletPortion &v, Emitter &out)
 {
-    if (const auto present = v.tupletNumber())
-    {
-        serializeTupletNumber(*present, out, "tuplet-number");
-    }
-    if (const auto present = v.tupletType())
-    {
-        serializeTupletType(*present, out, "tuplet-type");
-    }
-    for (const auto &item : v.tupletDot())
-    {
-        serializeTupletDot(item, out, "tuplet-dot");
-    }
+    const PackLocated located{v};
+    writeTupletPortionContent(located, out);
 }
 
 } // namespace mx::core

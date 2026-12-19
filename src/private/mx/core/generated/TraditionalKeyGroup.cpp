@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -93,15 +94,11 @@ TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &con
 
 void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out)
 {
-    if (const auto present = v.cancel())
-    {
-        serializeCancel(*present, out, "cancel");
-    }
-    writeTextElement(out, "fifths", v.fifths().toString());
-    if (const auto present = v.mode())
-    {
-        writeTextElement(out, "mode", present->toString());
-    }
+    const PackLocated located{v};
+    packWriteOptional<Cancel, &packWriteElementOf<Cancel, &serializeCancel>>(located, TraditionalKeyGroupBit::cancel,
+                                                                             out, "cancel");
+    packWriteRequired<Fifths, &packWriteTextElementOf<Fifths>>(located, TraditionalKeyGroupBit::fifths, out, "fifths");
+    packWriteOptional<Mode, &packWriteTextElementOf<Mode>>(located, TraditionalKeyGroupBit::mode, out, "mode");
 }
 
 } // namespace mx::core

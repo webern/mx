@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -129,28 +130,31 @@ Bass parseBass(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBassContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<StyleText, &packWriteElementOf<StyleText, &serializeStyleText>>(located, BassBit::bassSeparator,
+                                                                                      out, "bass-separator");
+    packWriteRequired<BassStep, &packWriteElementOf<BassStep, &serializeBassStep>>(located, BassBit::bassStep, out,
+                                                                                   "bass-step");
+    packWriteOptional<HarmonyAlter, &packWriteElementOf<HarmonyAlter, &serializeHarmonyAlter>>(
+        located, BassBit::bassAlter, out, "bass-alter");
+}
+
 void serializeBass(const Bass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.arrangement())
-    {
-        setAttribute(out, "arrangement", present->toString());
-    }
-    serializeBassContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<HarmonyArrangement, &packWriteAttributeOf<HarmonyArrangement>>(located, BassBit::arrangement, out,
+                                                                                     "arrangement");
+    writeBassContent(located, out);
     out.end();
 }
 
 void serializeBassContent(const Bass &v, Emitter &out)
 {
-    if (const auto present = v.bassSeparator())
-    {
-        serializeStyleText(*present, out, "bass-separator");
-    }
-    serializeBassStep(v.bassStep(), out, "bass-step");
-    if (const auto present = v.bassAlter())
-    {
-        serializeHarmonyAlter(*present, out, "bass-alter");
-    }
+    const PackLocated located{v};
+    writeBassContent(located, out);
 }
 
 } // namespace mx::core

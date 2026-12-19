@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -287,64 +288,44 @@ Barline parseBarline(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBarlineContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<BarStyleColor, &packWriteElementOf<BarStyleColor, &serializeBarStyleColor>>(
+        located, BarlineBit::barStyle, out, "bar-style");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, BarlineBit::editorial, out, nullptr);
+    packWriteOptional<WavyLine, &packWriteElementOf<WavyLine, &serializeWavyLine>>(located, BarlineBit::wavyLine, out,
+                                                                                   "wavy-line");
+    packWriteOptional<Segno, &packWriteElementOf<Segno, &serializeSegno>>(located, BarlineBit::segno, out, "segno");
+    packWriteOptional<Coda, &packWriteElementOf<Coda, &serializeCoda>>(located, BarlineBit::coda, out, "coda");
+    packWriteList<Fermata, &packWriteElementOf<Fermata, &serializeFermata>>(located, BarlineBit::fermata, out,
+                                                                            "fermata");
+    packWriteOptional<Ending, &packWriteElementOf<Ending, &serializeEnding>>(located, BarlineBit::ending, out,
+                                                                             "ending");
+    packWriteOptional<Repeat, &packWriteElementOf<Repeat, &serializeRepeat>>(located, BarlineBit::repeat, out,
+                                                                             "repeat");
+}
+
 void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    if (const auto present = v.segnoSound())
-    {
-        setAttribute(out, "segno", *present);
-    }
-    if (const auto present = v.codaSound())
-    {
-        setAttribute(out, "coda", *present);
-    }
-    if (const auto present = v.divisions())
-    {
-        setAttribute(out, "divisions", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeBarlineContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<RightLeftMiddle, &packWriteAttributeOf<RightLeftMiddle>>(located, BarlineBit::location, out,
+                                                                               "location");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, BarlineBit::segnoSound, out,
+                                                                           "segno");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, BarlineBit::codaSound, out, "coda");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, BarlineBit::divisions, out, "divisions");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, BarlineBit::id, out, "id");
+    writeBarlineContent(located, out);
     out.end();
 }
 
 void serializeBarlineContent(const Barline &v, Emitter &out)
 {
-    if (const auto present = v.barStyle())
-    {
-        serializeBarStyleColor(*present, out, "bar-style");
-    }
-    serializeEditorialGroup(v.editorial(), out);
-    if (const auto present = v.wavyLine())
-    {
-        serializeWavyLine(*present, out, "wavy-line");
-    }
-    if (const auto present = v.segno())
-    {
-        serializeSegno(*present, out, "segno");
-    }
-    if (const auto present = v.coda())
-    {
-        serializeCoda(*present, out, "coda");
-    }
-    for (const auto &item : v.fermata())
-    {
-        serializeFermata(item, out, "fermata");
-    }
-    if (const auto present = v.ending())
-    {
-        serializeEnding(*present, out, "ending");
-    }
-    if (const auto present = v.repeat())
-    {
-        serializeRepeat(*present, out, "repeat");
-    }
+    const PackLocated located{v};
+    writeBarlineContent(located, out);
 }
 
 } // namespace mx::core

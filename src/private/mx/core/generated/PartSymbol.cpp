@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -183,35 +184,18 @@ PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.topStaff())
-    {
-        setAttribute(out, "top-staff", present->toString());
-    }
-    if (const auto present = v.bottomStaff())
-    {
-        setAttribute(out, "bottom-staff", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializePartSymbolContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, PartSymbolBit::topStaff, out,
+                                                                       "top-staff");
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, PartSymbolBit::bottomStaff, out,
+                                                                       "bottom-staff");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartSymbolBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartSymbolBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartSymbolBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartSymbolBit::relativeY, out, "relative-y");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, PartSymbolBit::color, out, "color");
+    packWriteRequired<GroupSymbolValue, &packWriteTextOf<GroupSymbolValue>>(located, PartSymbolBit::value, out,
+                                                                            nullptr);
     out.end();
 }
 

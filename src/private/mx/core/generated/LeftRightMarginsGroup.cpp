@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -84,8 +85,11 @@ LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext 
 
 void serializeLeftRightMarginsGroup(const LeftRightMarginsGroup &v, Emitter &out)
 {
-    writeTextElement(out, "left-margin", v.leftMargin().toString());
-    writeTextElement(out, "right-margin", v.rightMargin().toString());
+    const PackLocated located{v};
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, LeftRightMarginsGroupBit::leftMargin, out,
+                                                               "left-margin");
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, LeftRightMarginsGroupBit::rightMargin, out,
+                                                               "right-margin");
 }
 
 } // namespace mx::core

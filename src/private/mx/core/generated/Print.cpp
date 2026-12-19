@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -239,56 +240,41 @@ Print parsePrint(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePrintContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<LayoutGroup, &packWriteGroupOf<LayoutGroup, &serializeLayoutGroup>>(located, PrintBit::layout,
+                                                                                          out, nullptr);
+    packWriteOptional<MeasureLayout, &packWriteElementOf<MeasureLayout, &serializeMeasureLayout>>(
+        located, PrintBit::measureLayout, out, "measure-layout");
+    packWriteOptional<MeasureNumbering, &packWriteElementOf<MeasureNumbering, &serializeMeasureNumbering>>(
+        located, PrintBit::measureNumbering, out, "measure-numbering");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, PrintBit::partNameDisplay, out, "part-name-display");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, PrintBit::partAbbreviationDisplay, out, "part-abbreviation-display");
+}
+
 void serializePrint(const Print &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.staffSpacing())
-    {
-        setAttribute(out, "staff-spacing", present->toString());
-    }
-    if (const auto present = v.newSystem())
-    {
-        setAttribute(out, "new-system", present->toString());
-    }
-    if (const auto present = v.newPage())
-    {
-        setAttribute(out, "new-page", present->toString());
-    }
-    if (const auto present = v.blankPage())
-    {
-        setAttribute(out, "blank-page", present->toString());
-    }
-    if (const auto present = v.pageNumber())
-    {
-        setAttribute(out, "page-number", *present);
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializePrintContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PrintBit::staffSpacing, out, "staff-spacing");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, PrintBit::newSystem, out, "new-system");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, PrintBit::newPage, out, "new-page");
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, PrintBit::blankPage, out,
+                                                                               "blank-page");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, PrintBit::pageNumber, out,
+                                                                           "page-number");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, PrintBit::id, out, "id");
+    writePrintContent(located, out);
     out.end();
 }
 
 void serializePrintContent(const Print &v, Emitter &out)
 {
-    serializeLayoutGroup(v.layout(), out);
-    if (const auto present = v.measureLayout())
-    {
-        serializeMeasureLayout(*present, out, "measure-layout");
-    }
-    if (const auto present = v.measureNumbering())
-    {
-        serializeMeasureNumbering(*present, out, "measure-numbering");
-    }
-    if (const auto present = v.partNameDisplay())
-    {
-        serializeNameDisplay(*present, out, "part-name-display");
-    }
-    if (const auto present = v.partAbbreviationDisplay())
-    {
-        serializeNameDisplay(*present, out, "part-abbreviation-display");
-    }
+    const PackLocated located{v};
+    writePrintContent(located, out);
 }
 
 } // namespace mx::core

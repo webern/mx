@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -166,31 +167,20 @@ ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
 
 void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out)
 {
-    if (const auto present = v.work())
-    {
-        serializeWork(*present, out, "work");
-    }
-    if (const auto present = v.movementNumber())
-    {
-        writeTextElement(out, "movement-number", *present);
-    }
-    if (const auto present = v.movementTitle())
-    {
-        writeTextElement(out, "movement-title", *present);
-    }
-    if (const auto present = v.identification())
-    {
-        serializeIdentification(*present, out, "identification");
-    }
-    if (const auto present = v.defaults())
-    {
-        serializeDefaults(*present, out, "defaults");
-    }
-    for (const auto &item : v.credit())
-    {
-        serializeCredit(item, out, "credit");
-    }
-    serializePartList(v.partList(), out, "part-list");
+    const PackLocated located{v};
+    packWriteOptional<Work, &packWriteElementOf<Work, &serializeWork>>(located, ScoreHeaderGroupBit::work, out, "work");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, ScoreHeaderGroupBit::movementNumber, out, "movement-number");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, ScoreHeaderGroupBit::movementTitle, out, "movement-title");
+    packWriteOptional<Identification, &packWriteElementOf<Identification, &serializeIdentification>>(
+        located, ScoreHeaderGroupBit::identification, out, "identification");
+    packWriteOptional<Defaults, &packWriteElementOf<Defaults, &serializeDefaults>>(
+        located, ScoreHeaderGroupBit::defaults, out, "defaults");
+    packWriteList<Credit, &packWriteElementOf<Credit, &serializeCredit>>(located, ScoreHeaderGroupBit::credit, out,
+                                                                         "credit");
+    packWriteRequired<PartList, &packWriteElementOf<PartList, &serializePartList>>(
+        located, ScoreHeaderGroupBit::partList, out, "part-list");
 }
 
 } // namespace mx::core

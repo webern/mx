@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -150,27 +151,13 @@ Fret parseFret(Cursor &in, const ParseContext &context)
 void serializeFret(const Fret &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeFretContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, FretBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, FretBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, FretBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, FretBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, FretBit::color, out, "color");
+    packWriteRequired<NonNegativeInteger, &packWriteTextOf<NonNegativeInteger>>(located, FretBit::value, out, nullptr);
     out.end();
 }
 

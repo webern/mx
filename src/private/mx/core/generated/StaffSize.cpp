@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -87,11 +88,11 @@ StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.scaling())
-    {
-        setAttribute(out, "scaling", present->toString());
-    }
-    serializeStaffSizeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NonNegativeDecimal, &packWriteAttributeOf<NonNegativeDecimal>>(located, StaffSizeBit::scaling,
+                                                                                     out, "scaling");
+    packWriteRequired<NonNegativeDecimal, &packWriteTextOf<NonNegativeDecimal>>(located, StaffSizeBit::value, out,
+                                                                                nullptr);
     out.end();
 }
 

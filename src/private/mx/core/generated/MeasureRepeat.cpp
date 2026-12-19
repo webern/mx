@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -109,12 +110,12 @@ MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.slashes())
-    {
-        setAttribute(out, "slashes", present->toString());
-    }
-    serializeMeasureRepeatContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, MeasureRepeatBit::type, out, "type");
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, MeasureRepeatBit::slashes, out,
+                                                                               "slashes");
+    packWriteRequired<PositiveIntegerOrEmpty, &packWriteTextOf<PositiveIntegerOrEmpty>>(
+        located, MeasureRepeatBit::value, out, nullptr);
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -128,20 +129,13 @@ Repeat parseRepeat(Cursor &in, const ParseContext &context)
 void serializeRepeat(const Repeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "direction", v.direction().toString());
-    if (const auto present = v.times())
-    {
-        setAttribute(out, "times", present->toString());
-    }
-    if (const auto present = v.afterJump())
-    {
-        setAttribute(out, "after-jump", present->toString());
-    }
-    if (const auto present = v.winged())
-    {
-        setAttribute(out, "winged", present->toString());
-    }
-    serializeRepeatContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<BackwardForward, &packWriteAttributeOf<BackwardForward>>(located, RepeatBit::direction, out,
+                                                                               "direction");
+    packWriteOptional<NonNegativeInteger, &packWriteAttributeOf<NonNegativeInteger>>(located, RepeatBit::times, out,
+                                                                                     "times");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, RepeatBit::afterJump, out, "after-jump");
+    packWriteOptional<Winged, &packWriteAttributeOf<Winged>>(located, RepeatBit::winged, out, "winged");
     out.end();
 }
 

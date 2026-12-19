@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -272,56 +273,25 @@ Link parseLink(Cursor &in, const ParseContext &context)
 void serializeLink(const Link &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.name())
-    {
-        setAttribute(out, "name", *present);
-    }
-    setAttribute(out, "xlink:href", v.xlinkHref());
-    if (const auto present = v.xlinkType())
-    {
-        setAttribute(out, "xlink:type", present->toString());
-    }
-    if (const auto present = v.xlinkRole())
-    {
-        setAttribute(out, "xlink:role", *present);
-    }
-    if (const auto present = v.xlinkTitle())
-    {
-        setAttribute(out, "xlink:title", *present);
-    }
-    if (const auto present = v.xlinkShow())
-    {
-        setAttribute(out, "xlink:show", present->toString());
-    }
-    if (const auto present = v.xlinkActuate())
-    {
-        setAttribute(out, "xlink:actuate", present->toString());
-    }
-    if (const auto present = v.element())
-    {
-        setAttribute(out, "element", present->toString());
-    }
-    if (const auto present = v.position())
-    {
-        setAttribute(out, "position", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    serializeLinkContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LinkBit::name, out, "name");
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, LinkBit::xlinkHref, out,
+                                                                           "xlink:href");
+    packWriteOptional<TypeType, &packWriteAttributeOf<TypeType>>(located, LinkBit::xlinkType, out, "xlink:type");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LinkBit::xlinkRole, out,
+                                                                           "xlink:role");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LinkBit::xlinkTitle, out,
+                                                                           "xlink:title");
+    packWriteOptional<ShowType, &packWriteAttributeOf<ShowType>>(located, LinkBit::xlinkShow, out, "xlink:show");
+    packWriteOptional<ActuateType, &packWriteAttributeOf<ActuateType>>(located, LinkBit::xlinkActuate, out,
+                                                                       "xlink:actuate");
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, LinkBit::element, out, "element");
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, LinkBit::position, out,
+                                                                               "position");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LinkBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LinkBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LinkBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LinkBit::relativeY, out, "relative-y");
     out.end();
 }
 

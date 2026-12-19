@@ -19,6 +19,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+struct PackLocated;
 class ParseContext;
 class CueNoteGroupView;
 
@@ -95,5 +96,9 @@ void parseCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &s
 CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeCueNoteGroup(CueNoteGroupView v, Emitter &out);
+
+/// Writes the members of CueNoteGroup from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeCueNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -172,39 +173,35 @@ Identification parseIdentification(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeIdentificationContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<TypedText, &packWriteElementOf<TypedText, &serializeTypedText>>(located, IdentificationBit::creator,
+                                                                                  out, "creator");
+    packWriteList<TypedText, &packWriteElementOf<TypedText, &serializeTypedText>>(located, IdentificationBit::rights,
+                                                                                  out, "rights");
+    packWriteOptional<Encoding, &packWriteElementOf<Encoding, &serializeEncoding>>(located, IdentificationBit::encoding,
+                                                                                   out, "encoding");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, IdentificationBit::source, out,
+                                                                             "source");
+    packWriteList<TypedText, &packWriteElementOf<TypedText, &serializeTypedText>>(located, IdentificationBit::relation,
+                                                                                  out, "relation");
+    packWriteOptional<Miscellaneous, &packWriteElementOf<Miscellaneous, &serializeMiscellaneous>>(
+        located, IdentificationBit::miscellaneous, out, "miscellaneous");
+}
+
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeIdentificationContent(v, out);
+    const PackLocated located{v};
+    writeIdentificationContent(located, out);
     out.end();
 }
 
 void serializeIdentificationContent(const Identification &v, Emitter &out)
 {
-    for (const auto &item : v.creator())
-    {
-        serializeTypedText(item, out, "creator");
-    }
-    for (const auto &item : v.rights())
-    {
-        serializeTypedText(item, out, "rights");
-    }
-    if (const auto present = v.encoding())
-    {
-        serializeEncoding(*present, out, "encoding");
-    }
-    if (const auto present = v.source())
-    {
-        writeTextElement(out, "source", *present);
-    }
-    for (const auto &item : v.relation())
-    {
-        serializeTypedText(item, out, "relation");
-    }
-    if (const auto present = v.miscellaneous())
-    {
-        serializeMiscellaneous(*present, out, "miscellaneous");
-    }
+    const PackLocated located{v};
+    writeIdentificationContent(located, out);
 }
 
 } // namespace mx::core

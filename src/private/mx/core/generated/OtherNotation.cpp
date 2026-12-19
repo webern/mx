@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -321,64 +322,30 @@ OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context)
 void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeOtherNotationContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStopSingle, &packWriteAttributeOf<StartStopSingle>>(located, OtherNotationBit::type, out,
+                                                                               "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, OtherNotationBit::number, out,
+                                                                       "number");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, OtherNotationBit::printObject, out, "print-object");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherNotationBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherNotationBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherNotationBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, OtherNotationBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, OtherNotationBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, OtherNotationBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, OtherNotationBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, OtherNotationBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, OtherNotationBit::color, out, "color");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, OtherNotationBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<SmuflGlyphName, &packWriteAttributeOf<SmuflGlyphName>>(located, OtherNotationBit::smufl, out,
+                                                                             "smufl");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, OtherNotationBit::id, out, "id");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherNotationBit::value, out, nullptr);
     out.end();
 }
 

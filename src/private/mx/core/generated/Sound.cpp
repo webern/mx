@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -406,99 +407,51 @@ Sound parseSound(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSoundContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<SoundGroup, &packWriteGroupOf<SoundGroup, &serializeSoundGroup>>(located, SoundBit::group, out,
+                                                                                   nullptr);
+    packWriteOptional<Swing, &packWriteElementOf<Swing, &serializeSwing>>(located, SoundBit::swing, out, "swing");
+    packWriteOptional<Offset, &packWriteElementOf<Offset, &serializeOffset>>(located, SoundBit::offset, out, "offset");
+}
+
 void serializeSound(const Sound &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.tempo())
-    {
-        setAttribute(out, "tempo", present->toString());
-    }
-    if (const auto present = v.dynamics())
-    {
-        setAttribute(out, "dynamics", present->toString());
-    }
-    if (const auto present = v.dacapo())
-    {
-        setAttribute(out, "dacapo", present->toString());
-    }
-    if (const auto present = v.segno())
-    {
-        setAttribute(out, "segno", *present);
-    }
-    if (const auto present = v.dalsegno())
-    {
-        setAttribute(out, "dalsegno", *present);
-    }
-    if (const auto present = v.coda())
-    {
-        setAttribute(out, "coda", *present);
-    }
-    if (const auto present = v.tocoda())
-    {
-        setAttribute(out, "tocoda", *present);
-    }
-    if (const auto present = v.divisions())
-    {
-        setAttribute(out, "divisions", present->toString());
-    }
-    if (const auto present = v.forwardRepeat())
-    {
-        setAttribute(out, "forward-repeat", present->toString());
-    }
-    if (const auto present = v.fine())
-    {
-        setAttribute(out, "fine", *present);
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    if (const auto present = v.pizzicato())
-    {
-        setAttribute(out, "pizzicato", present->toString());
-    }
-    if (const auto present = v.pan())
-    {
-        setAttribute(out, "pan", present->toString());
-    }
-    if (const auto present = v.elevation())
-    {
-        setAttribute(out, "elevation", present->toString());
-    }
-    if (const auto present = v.damperPedal())
-    {
-        setAttribute(out, "damper-pedal", present->toString());
-    }
-    if (const auto present = v.softPedal())
-    {
-        setAttribute(out, "soft-pedal", present->toString());
-    }
-    if (const auto present = v.sostenutoPedal())
-    {
-        setAttribute(out, "sostenuto-pedal", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeSoundContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NonNegativeDecimal, &packWriteAttributeOf<NonNegativeDecimal>>(located, SoundBit::tempo, out,
+                                                                                     "tempo");
+    packWriteOptional<NonNegativeDecimal, &packWriteAttributeOf<NonNegativeDecimal>>(located, SoundBit::dynamics, out,
+                                                                                     "dynamics");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, SoundBit::dacapo, out, "dacapo");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SoundBit::segno, out, "segno");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SoundBit::dalsegno, out,
+                                                                           "dalsegno");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SoundBit::coda, out, "coda");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SoundBit::tocoda, out, "tocoda");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, SoundBit::divisions, out, "divisions");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, SoundBit::forwardRepeat, out, "forward-repeat");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, SoundBit::fine, out, "fine");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, SoundBit::timeOnly, out, "time-only");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, SoundBit::pizzicato, out, "pizzicato");
+    packWriteOptional<RotationDegrees, &packWriteAttributeOf<RotationDegrees>>(located, SoundBit::pan, out, "pan");
+    packWriteOptional<RotationDegrees, &packWriteAttributeOf<RotationDegrees>>(located, SoundBit::elevation, out,
+                                                                               "elevation");
+    packWriteOptional<YesNoNumber, &packWriteAttributeOf<YesNoNumber>>(located, SoundBit::damperPedal, out,
+                                                                       "damper-pedal");
+    packWriteOptional<YesNoNumber, &packWriteAttributeOf<YesNoNumber>>(located, SoundBit::softPedal, out, "soft-pedal");
+    packWriteOptional<YesNoNumber, &packWriteAttributeOf<YesNoNumber>>(located, SoundBit::sostenutoPedal, out,
+                                                                       "sostenuto-pedal");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, SoundBit::id, out, "id");
+    writeSoundContent(located, out);
     out.end();
 }
 
 void serializeSoundContent(const Sound &v, Emitter &out)
 {
-    for (const auto &item : v.group())
-    {
-        serializeSoundGroup(item, out);
-    }
-    if (const auto present = v.swing())
-    {
-        serializeSwing(*present, out, "swing");
-    }
-    if (const auto present = v.offset())
-    {
-        serializeOffset(*present, out, "offset");
-    }
+    const PackLocated located{v};
+    writeSoundContent(located, out);
 }
 
 } // namespace mx::core

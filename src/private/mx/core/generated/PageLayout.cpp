@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -100,23 +101,27 @@ PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePageLayoutContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<PageLayoutGroup, &packWriteGroupOf<PageLayoutGroup, &serializePageLayoutGroup>>(
+        located, PageLayoutBit::group, out, nullptr);
+    packWriteList<PageMargins, &packWriteElementOf<PageMargins, &serializePageMargins>>(
+        located, PageLayoutBit::pageMargins, out, "page-margins");
+}
+
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePageLayoutContent(v, out);
+    const PackLocated located{v};
+    writePageLayoutContent(located, out);
     out.end();
 }
 
 void serializePageLayoutContent(const PageLayout &v, Emitter &out)
 {
-    if (const auto present = v.group())
-    {
-        serializePageLayoutGroup(*present, out);
-    }
-    for (const auto &item : v.pageMargins())
-    {
-        serializePageMargins(item, out, "page-margins");
-    }
+    const PackLocated located{v};
+    writePageLayoutContent(located, out);
 }
 
 } // namespace mx::core

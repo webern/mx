@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -317,76 +318,40 @@ Clef parseClef(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeClefContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<ClefGroup, &packWriteGroupOf<ClefGroup, &serializeClefGroup>>(located, ClefBit::clef, out,
+                                                                                    nullptr);
+}
+
 void serializeClef(const Clef &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.additional())
-    {
-        setAttribute(out, "additional", present->toString());
-    }
-    if (const auto present = v.size())
-    {
-        setAttribute(out, "size", present->toString());
-    }
-    if (const auto present = v.afterBarline())
-    {
-        setAttribute(out, "after-barline", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeClefContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, ClefBit::number, out, "number");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, ClefBit::additional, out, "additional");
+    packWriteOptional<SymbolSize, &packWriteAttributeOf<SymbolSize>>(located, ClefBit::size, out, "size");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, ClefBit::afterBarline, out, "after-barline");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ClefBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ClefBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ClefBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ClefBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, ClefBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, ClefBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, ClefBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, ClefBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, ClefBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, ClefBit::printObject, out, "print-object");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ClefBit::id, out, "id");
+    writeClefContent(located, out);
     out.end();
 }
 
 void serializeClefContent(const Clef &v, Emitter &out)
 {
-    serializeClefGroup(v.clef(), out);
+    const PackLocated located{v};
+    writeClefContent(located, out);
 }
 
 } // namespace mx::core

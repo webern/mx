@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -89,23 +90,27 @@ Rest parseRest(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeRestContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<DisplayStepOctaveGroup,
+                      &packWriteGroupOf<DisplayStepOctaveGroup, &serializeDisplayStepOctaveGroup>>(
+        located, RestBit::displayStepOctave, out, nullptr);
+}
+
 void serializeRest(const Rest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.measure())
-    {
-        setAttribute(out, "measure", present->toString());
-    }
-    serializeRestContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, RestBit::measure, out, "measure");
+    writeRestContent(located, out);
     out.end();
 }
 
 void serializeRestContent(const Rest &v, Emitter &out)
 {
-    if (const auto present = v.displayStepOctave())
-    {
-        serializeDisplayStepOctaveGroup(*present, out);
-    }
+    const PackLocated located{v};
+    writeRestContent(located, out);
 }
 
 } // namespace mx::core

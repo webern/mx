@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -149,14 +150,16 @@ FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
     return out;
 }
 
+void writeFullNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    packWriteFlag(located, place.bits[FullNoteGroupBit::chord], out, "chord");
+    writeFullNoteGroupChoiceAt(located, *place.inner[FullNoteGroupInner::choice], out);
+}
+
 void serializeFullNoteGroup(FullNoteGroupView v, Emitter &out)
 {
-    if (const auto present = v.chord())
-    {
-        out.start("chord");
-        out.end();
-    }
-    serializeFullNoteGroupChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeFullNoteGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

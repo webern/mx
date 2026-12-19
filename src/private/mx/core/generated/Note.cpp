@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -1029,157 +1030,69 @@ Note parseNote(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNoteContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    writeNoteChoiceAt(located, kNotePlaceChoice, out);
+    packWriteList<Instrument, &packWriteElementOf<Instrument, &serializeInstrument>>(located, NoteBit::instrument, out,
+                                                                                     "instrument");
+    writeEditorialVoiceGroupAt(located, kNotePlaceEditorialVoice, out);
+    packWriteOptional<NoteType, &packWriteElementOf<NoteType, &serializeNoteType>>(located, NoteBit::type, out, "type");
+    packWriteList<EmptyPlacement, &packWriteElementOf<EmptyPlacement, &serializeEmptyPlacement>>(located, NoteBit::dot,
+                                                                                                 out, "dot");
+    packWriteOptional<Accidental, &packWriteElementOf<Accidental, &serializeAccidental>>(located, NoteBit::accidental,
+                                                                                         out, "accidental");
+    packWriteOptional<TimeModification, &packWriteElementOf<TimeModification, &serializeTimeModification>>(
+        located, NoteBit::timeModification, out, "time-modification");
+    packWriteOptional<Stem, &packWriteElementOf<Stem, &serializeStem>>(located, NoteBit::stem, out, "stem");
+    packWriteOptional<Notehead, &packWriteElementOf<Notehead, &serializeNotehead>>(located, NoteBit::notehead, out,
+                                                                                   "notehead");
+    packWriteOptional<NoteheadText, &packWriteElementOf<NoteheadText, &serializeNoteheadText>>(
+        located, NoteBit::noteheadText, out, "notehead-text");
+    packWriteOptional<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, NoteBit::staff, out, "staff");
+    packWriteList<Beam, &packWriteElementOf<Beam, &serializeBeam>>(located, NoteBit::beam, out, "beam");
+    packWriteList<Notations, &packWriteElementOf<Notations, &serializeNotations>>(located, NoteBit::notations, out,
+                                                                                  "notations");
+    packWriteList<Lyric, &packWriteElementOf<Lyric, &serializeLyric>>(located, NoteBit::lyric, out, "lyric");
+    packWriteOptional<Play, &packWriteElementOf<Play, &serializePlay>>(located, NoteBit::play, out, "play");
+    packWriteOptional<Listen, &packWriteElementOf<Listen, &serializeListen>>(located, NoteBit::listen, out, "listen");
+}
+
 void serializeNote(const Note &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printLeger())
-    {
-        setAttribute(out, "print-leger", present->toString());
-    }
-    if (const auto present = v.dynamics())
-    {
-        setAttribute(out, "dynamics", present->toString());
-    }
-    if (const auto present = v.endDynamics())
-    {
-        setAttribute(out, "end-dynamics", present->toString());
-    }
-    if (const auto present = v.attack())
-    {
-        setAttribute(out, "attack", present->toString());
-    }
-    if (const auto present = v.release())
-    {
-        setAttribute(out, "release", present->toString());
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    if (const auto present = v.pizzicato())
-    {
-        setAttribute(out, "pizzicato", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.printDot())
-    {
-        setAttribute(out, "print-dot", present->toString());
-    }
-    if (const auto present = v.printLyric())
-    {
-        setAttribute(out, "print-lyric", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.printSpacing())
-    {
-        setAttribute(out, "print-spacing", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeNoteContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::printLeger, out, "print-leger");
+    packWriteOptional<NonNegativeDecimal, &packWriteAttributeOf<NonNegativeDecimal>>(located, NoteBit::dynamics, out,
+                                                                                     "dynamics");
+    packWriteOptional<NonNegativeDecimal, &packWriteAttributeOf<NonNegativeDecimal>>(located, NoteBit::endDynamics, out,
+                                                                                     "end-dynamics");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, NoteBit::attack, out, "attack");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, NoteBit::release, out, "release");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, NoteBit::timeOnly, out, "time-only");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::pizzicato, out, "pizzicato");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NoteBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NoteBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NoteBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NoteBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, NoteBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, NoteBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, NoteBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, NoteBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, NoteBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::printDot, out, "print-dot");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::printLyric, out, "print-lyric");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::printObject, out, "print-object");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteBit::printSpacing, out, "print-spacing");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, NoteBit::id, out, "id");
+    writeNoteContent(located, out);
     out.end();
 }
 
 void serializeNoteContent(const Note &v, Emitter &out)
 {
-    serializeNoteChoice(v.choice(), out);
-    for (const auto &item : v.instrument())
-    {
-        serializeInstrument(item, out, "instrument");
-    }
-    serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (const auto present = v.type())
-    {
-        serializeNoteType(*present, out, "type");
-    }
-    for (const auto &item : v.dot())
-    {
-        serializeEmptyPlacement(item, out, "dot");
-    }
-    if (const auto present = v.accidental())
-    {
-        serializeAccidental(*present, out, "accidental");
-    }
-    if (const auto present = v.timeModification())
-    {
-        serializeTimeModification(*present, out, "time-modification");
-    }
-    if (const auto present = v.stem())
-    {
-        serializeStem(*present, out, "stem");
-    }
-    if (const auto present = v.notehead())
-    {
-        serializeNotehead(*present, out, "notehead");
-    }
-    if (const auto present = v.noteheadText())
-    {
-        serializeNoteheadText(*present, out, "notehead-text");
-    }
-    if (const auto present = v.staff())
-    {
-        writeTextElement(out, "staff", present->toString());
-    }
-    for (const auto &item : v.beam())
-    {
-        serializeBeam(item, out, "beam");
-    }
-    for (const auto &item : v.notations())
-    {
-        serializeNotations(item, out, "notations");
-    }
-    for (const auto &item : v.lyric())
-    {
-        serializeLyric(item, out, "lyric");
-    }
-    if (const auto present = v.play())
-    {
-        serializePlay(*present, out, "play");
-    }
-    if (const auto present = v.listen())
-    {
-        serializeListen(*present, out, "listen");
-    }
+    const PackLocated located{v};
+    writeNoteContent(located, out);
 }
 
 } // namespace mx::core

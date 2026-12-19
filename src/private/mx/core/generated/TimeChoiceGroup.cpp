@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -80,14 +81,11 @@ TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)
 
 void serializeTimeChoiceGroup(const TimeChoiceGroup &v, Emitter &out)
 {
-    for (const auto &item : v.timeSignature())
-    {
-        serializeTimeSignatureGroup(item, out);
-    }
-    if (const auto present = v.interchangeable())
-    {
-        serializeInterchangeable(*present, out, "interchangeable");
-    }
+    const PackLocated located{v};
+    packWriteRequiredList<TimeSignatureGroup, &packWriteGroupOf<TimeSignatureGroup, &serializeTimeSignatureGroup>>(
+        located, TimeChoiceGroupBit::timeSignature, out, nullptr);
+    packWriteOptional<Interchangeable, &packWriteElementOf<Interchangeable, &serializeInterchangeable>>(
+        located, TimeChoiceGroupBit::interchangeable, out, "interchangeable");
 }
 
 } // namespace mx::core

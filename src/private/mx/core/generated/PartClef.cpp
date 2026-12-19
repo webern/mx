@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -74,16 +75,25 @@ PartClef parsePartClef(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartClefContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<ClefGroup, &packWriteGroupOf<ClefGroup, &serializeClefGroup>>(located, PartClefBit::clef, out,
+                                                                                    nullptr);
+}
+
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePartClefContent(v, out);
+    const PackLocated located{v};
+    writePartClefContent(located, out);
     out.end();
 }
 
 void serializePartClefContent(const PartClef &v, Emitter &out)
 {
-    serializeClefGroup(v.clef(), out);
+    const PackLocated located{v};
+    writePartClefContent(located, out);
 }
 
 } // namespace mx::core

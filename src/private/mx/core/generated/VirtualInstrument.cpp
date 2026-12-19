@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -88,23 +89,27 @@ VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeVirtualInstrumentContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, VirtualInstrumentBit::virtualLibrary, out, "virtual-library");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, VirtualInstrumentBit::virtualName,
+                                                                             out, "virtual-name");
+}
+
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeVirtualInstrumentContent(v, out);
+    const PackLocated located{v};
+    writeVirtualInstrumentContent(located, out);
     out.end();
 }
 
 void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out)
 {
-    if (const auto present = v.virtualLibrary())
-    {
-        writeTextElement(out, "virtual-library", *present);
-    }
-    if (const auto present = v.virtualName())
-    {
-        writeTextElement(out, "virtual-name", *present);
-    }
+    const PackLocated located{v};
+    writeVirtualInstrumentContent(located, out);
 }
 
 } // namespace mx::core
