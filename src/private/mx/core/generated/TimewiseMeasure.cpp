@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -186,40 +187,33 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTimewiseMeasureContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<TimewisePart, &packWriteElementOf<TimewisePart, &serializeTimewisePart>>(
+        located, TimewiseMeasureBit::part, out, "part");
+}
+
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "number", v.number());
-    if (const auto present = v.text())
-    {
-        setAttribute(out, "text", present->toString());
-    }
-    if (const auto present = v.implicit())
-    {
-        setAttribute(out, "implicit", present->toString());
-    }
-    if (const auto present = v.nonControlling())
-    {
-        setAttribute(out, "non-controlling", present->toString());
-    }
-    if (const auto present = v.width())
-    {
-        setAttribute(out, "width", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTimewiseMeasureContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, TimewiseMeasureBit::number, out,
+                                                                           "number");
+    packWriteOptional<MeasureText, &packWriteAttributeOf<MeasureText>>(located, TimewiseMeasureBit::text, out, "text");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, TimewiseMeasureBit::implicit, out, "implicit");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, TimewiseMeasureBit::nonControlling, out,
+                                                           "non-controlling");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TimewiseMeasureBit::width, out, "width");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TimewiseMeasureBit::id, out, "id");
+    writeTimewiseMeasureContent(located, out);
     out.end();
 }
 
 void serializeTimewiseMeasureContent(const TimewiseMeasure &v, Emitter &out)
 {
-    for (const auto &item : v.part())
-    {
-        serializeTimewisePart(item, out, "part");
-    }
+    const PackLocated located{v};
+    writeTimewiseMeasureContent(located, out);
 }
 
 } // namespace mx::core

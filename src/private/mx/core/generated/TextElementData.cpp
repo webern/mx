@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -269,55 +270,30 @@ TextElementData parseTextElementData(Cursor &in, const ParseContext &context)
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.xmlLang())
-    {
-        setAttribute(out, "xml:lang", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.underline())
-    {
-        setAttribute(out, "underline", present->toString());
-    }
-    if (const auto present = v.overline())
-    {
-        setAttribute(out, "overline", present->toString());
-    }
-    if (const auto present = v.lineThrough())
-    {
-        setAttribute(out, "line-through", present->toString());
-    }
-    if (const auto present = v.rotation())
-    {
-        setAttribute(out, "rotation", present->toString());
-    }
-    if (const auto present = v.letterSpacing())
-    {
-        setAttribute(out, "letter-spacing", present->toString());
-    }
-    if (const auto present = v.dir())
-    {
-        setAttribute(out, "dir", present->toString());
-    }
-    serializeTextElementDataContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Language, &packWriteAttributeOf<Language>>(located, TextElementDataBit::xmlLang, out, "xml:lang");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, TextElementDataBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, TextElementDataBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, TextElementDataBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, TextElementDataBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, TextElementDataBit::color, out, "color");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, TextElementDataBit::underline, out,
+                                                                           "underline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, TextElementDataBit::overline, out,
+                                                                           "overline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, TextElementDataBit::lineThrough,
+                                                                           out, "line-through");
+    packWriteOptional<RotationDegrees, &packWriteAttributeOf<RotationDegrees>>(located, TextElementDataBit::rotation,
+                                                                               out, "rotation");
+    packWriteOptional<NumberOrNormal, &packWriteAttributeOf<NumberOrNormal>>(located, TextElementDataBit::letterSpacing,
+                                                                             out, "letter-spacing");
+    packWriteOptional<TextDirection, &packWriteAttributeOf<TextDirection>>(located, TextElementDataBit::dir, out,
+                                                                           "dir");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, TextElementDataBit::value, out, nullptr);
     out.end();
 }
 

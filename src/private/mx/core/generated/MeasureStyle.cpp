@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -191,44 +192,35 @@ MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMeasureStyleContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<MeasureStyleChoice, &packWriteGroupOf<MeasureStyleChoice, &serializeMeasureStyleChoice>>(
+        located, MeasureStyleBit::choice, out, nullptr);
+}
+
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeMeasureStyleContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, MeasureStyleBit::number, out, "number");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, MeasureStyleBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, MeasureStyleBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, MeasureStyleBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, MeasureStyleBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, MeasureStyleBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, MeasureStyleBit::id, out, "id");
+    writeMeasureStyleContent(located, out);
     out.end();
 }
 
 void serializeMeasureStyleContent(const MeasureStyle &v, Emitter &out)
 {
-    serializeMeasureStyleChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeMeasureStyleContent(located, out);
 }
 
 } // namespace mx::core

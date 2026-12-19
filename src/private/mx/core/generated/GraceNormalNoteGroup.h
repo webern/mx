@@ -19,6 +19,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+class PackLocated;
 class ParseContext;
 class GraceNormalNoteGroupView;
 
@@ -95,5 +96,9 @@ void parseGraceNormalNoteGroupInto(Cursor &in, const ParseContext &context, Pack
 GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeGraceNormalNoteGroup(GraceNormalNoteGroupView v, Emitter &out);
+
+/// Writes the members of GraceNormalNoteGroup from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeGraceNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,9 @@ TypedText parseTypedText(Cursor &in, const ParseContext &context)
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.type())
-    {
-        setAttribute(out, "type", *present);
-    }
-    serializeTypedTextContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, TypedTextBit::type, out, "type");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, TypedTextBit::value, out, nullptr);
     out.end();
 }
 

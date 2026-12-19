@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -271,52 +272,26 @@ HammerOnPullOff parseHammerOnPullOff(Cursor &in, const ParseContext &context)
 void serializeHammerOnPullOff(const HammerOnPullOff &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    serializeHammerOnPullOffContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, HammerOnPullOffBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, HammerOnPullOffBit::number, out,
+                                                                       "number");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HammerOnPullOffBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HammerOnPullOffBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HammerOnPullOffBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HammerOnPullOffBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, HammerOnPullOffBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, HammerOnPullOffBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, HammerOnPullOffBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, HammerOnPullOffBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, HammerOnPullOffBit::color, out, "color");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, HammerOnPullOffBit::placement, out,
+                                                                     "placement");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, HammerOnPullOffBit::value, out, nullptr);
     out.end();
 }
 

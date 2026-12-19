@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -108,12 +109,11 @@ KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "number", v.number().toString());
-    if (const auto present = v.cancel())
-    {
-        setAttribute(out, "cancel", present->toString());
-    }
-    serializeKeyOctaveContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, KeyOctaveBit::number, out,
+                                                                               "number");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KeyOctaveBit::cancel, out, "cancel");
+    packWriteRequired<Octave, &packWriteTextOf<Octave>>(located, KeyOctaveBit::value, out, nullptr);
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -125,21 +126,28 @@ Forward parseForward(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeForwardContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(located, ForwardBit::duration, out,
+                                                                                     "duration");
+    writeEditorialVoiceGroupAt(located, kForwardPlaceEditorialVoice, out);
+    packWriteOptional<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, ForwardBit::staff, out,
+                                                                                 "staff");
+}
+
 void serializeForward(const Forward &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeForwardContent(v, out);
+    const PackLocated located{v};
+    writeForwardContent(located, out);
     out.end();
 }
 
 void serializeForwardContent(const Forward &v, Emitter &out)
 {
-    writeTextElement(out, "duration", v.duration().toString());
-    serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (const auto present = v.staff())
-    {
-        writeTextElement(out, "staff", present->toString());
-    }
+    const PackLocated located{v};
+    writeForwardContent(located, out);
 }
 
 } // namespace mx::core

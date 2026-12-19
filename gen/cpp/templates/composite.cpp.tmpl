@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -46,17 +47,25 @@ void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &conte
 }
 
 {{/is_base}}
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void write{{ident}}Content([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+{{>write_fields}}
+}
+
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-{{>attributes_serialize}}
-    serialize{{ident}}Content(v, out);
+    const PackLocated located{v};
+{{>write_attributes}}
+    write{{ident}}Content(located, out);
     out.end();
 }
 
 void serialize{{ident}}Content(const {{ident}} &v, Emitter &out)
 {
-{{>fields_serialize}}
+    const PackLocated located{v};
+    write{{ident}}Content(located, out);
 }
 
 } // namespace {{vars.namespace}}

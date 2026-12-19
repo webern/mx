@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -105,27 +106,28 @@ Work parseWork(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeWorkContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, WorkBit::workNumber, out,
+                                                                             "work-number");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, WorkBit::workTitle, out,
+                                                                             "work-title");
+    packWriteOptional<Opus, &packWriteElementOf<Opus, &serializeOpus>>(located, WorkBit::opus, out, "opus");
+}
+
 void serializeWork(const Work &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeWorkContent(v, out);
+    const PackLocated located{v};
+    writeWorkContent(located, out);
     out.end();
 }
 
 void serializeWorkContent(const Work &v, Emitter &out)
 {
-    if (const auto present = v.workNumber())
-    {
-        writeTextElement(out, "work-number", *present);
-    }
-    if (const auto present = v.workTitle())
-    {
-        writeTextElement(out, "work-title", *present);
-    }
-    if (const auto present = v.opus())
-    {
-        serializeOpus(*present, out, "opus");
-    }
+    const PackLocated located{v};
+    writeWorkContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,15 +95,12 @@ ClefGroup parseClefGroup(Cursor &in, const ParseContext &context)
 
 void serializeClefGroup(const ClefGroup &v, Emitter &out)
 {
-    writeTextElement(out, "sign", v.sign().toString());
-    if (const auto present = v.line())
-    {
-        writeTextElement(out, "line", present->toString());
-    }
-    if (const auto present = v.clefOctaveChange())
-    {
-        writeTextElement(out, "clef-octave-change", formatInt(*present));
-    }
+    const PackLocated located{v};
+    packWriteRequired<ClefSign, &packWriteTextElementOf<ClefSign>>(located, ClefGroupBit::sign, out, "sign");
+    packWriteOptional<StaffLinePosition, &packWriteTextElementOf<StaffLinePosition>>(located, ClefGroupBit::line, out,
+                                                                                     "line");
+    packWriteOptional<int, &packWriteTextElementOf<int>>(located, ClefGroupBit::clefOctaveChange, out,
+                                                         "clef-octave-change");
 }
 
 } // namespace mx::core

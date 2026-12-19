@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -292,57 +293,44 @@ Attributes parseAttributes(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeAttributesContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, AttributesBit::editorial, out, nullptr);
+    packWriteOptional<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(located, AttributesBit::divisions,
+                                                                                     out, "divisions");
+    packWriteList<Key, &packWriteElementOf<Key, &serializeKey>>(located, AttributesBit::key, out, "key");
+    packWriteList<Time, &packWriteElementOf<Time, &serializeTime>>(located, AttributesBit::time, out, "time");
+    packWriteOptional<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(located, AttributesBit::staves,
+                                                                                       out, "staves");
+    packWriteOptional<PartSymbol, &packWriteElementOf<PartSymbol, &serializePartSymbol>>(
+        located, AttributesBit::partSymbol, out, "part-symbol");
+    packWriteOptional<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(
+        located, AttributesBit::instruments, out, "instruments");
+    packWriteList<Clef, &packWriteElementOf<Clef, &serializeClef>>(located, AttributesBit::clef, out, "clef");
+    packWriteList<StaffDetails, &packWriteElementOf<StaffDetails, &serializeStaffDetails>>(
+        located, AttributesBit::staffDetails, out, "staff-details");
+    packWriteRequired<AttributesChoice, &packWriteGroupOf<AttributesChoice, &serializeAttributesChoice>>(
+        located, AttributesBit::choice, out, nullptr);
+    packWriteList<Directive, &packWriteElementOf<Directive, &serializeDirective>>(located, AttributesBit::directive,
+                                                                                  out, "directive");
+    packWriteList<MeasureStyle, &packWriteElementOf<MeasureStyle, &serializeMeasureStyle>>(
+        located, AttributesBit::measureStyle, out, "measure-style");
+}
+
 void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeAttributesContent(v, out);
+    const PackLocated located{v};
+    writeAttributesContent(located, out);
     out.end();
 }
 
 void serializeAttributesContent(const Attributes &v, Emitter &out)
 {
-    serializeEditorialGroup(v.editorial(), out);
-    if (const auto present = v.divisions())
-    {
-        writeTextElement(out, "divisions", present->toString());
-    }
-    for (const auto &item : v.key())
-    {
-        serializeKey(item, out, "key");
-    }
-    for (const auto &item : v.time())
-    {
-        serializeTime(item, out, "time");
-    }
-    if (const auto present = v.staves())
-    {
-        writeTextElement(out, "staves", present->toString());
-    }
-    if (const auto present = v.partSymbol())
-    {
-        serializePartSymbol(*present, out, "part-symbol");
-    }
-    if (const auto present = v.instruments())
-    {
-        writeTextElement(out, "instruments", present->toString());
-    }
-    for (const auto &item : v.clef())
-    {
-        serializeClef(item, out, "clef");
-    }
-    for (const auto &item : v.staffDetails())
-    {
-        serializeStaffDetails(item, out, "staff-details");
-    }
-    serializeAttributesChoice(v.choice(), out);
-    for (const auto &item : v.directive())
-    {
-        serializeDirective(item, out, "directive");
-    }
-    for (const auto &item : v.measureStyle())
-    {
-        serializeMeasureStyle(item, out, "measure-style");
-    }
+    const PackLocated located{v};
+    writeAttributesContent(located, out);
 }
 
 } // namespace mx::core

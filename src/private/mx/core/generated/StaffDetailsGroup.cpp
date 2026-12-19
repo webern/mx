@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -83,11 +84,11 @@ StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context
 
 void serializeStaffDetailsGroup(const StaffDetailsGroup &v, Emitter &out)
 {
-    writeTextElement(out, "staff-lines", v.staffLines().toString());
-    for (const auto &item : v.lineDetail())
-    {
-        serializeLineDetail(item, out, "line-detail");
-    }
+    const PackLocated located{v};
+    packWriteRequired<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(
+        located, StaffDetailsGroupBit::staffLines, out, "staff-lines");
+    packWriteList<LineDetail, &packWriteElementOf<LineDetail, &serializeLineDetail>>(
+        located, StaffDetailsGroupBit::lineDetail, out, "line-detail");
 }
 
 } // namespace mx::core

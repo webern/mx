@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -115,19 +116,15 @@ LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
 
 void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out)
 {
-    if (const auto present = v.syllabic())
-    {
-        writeTextElement(out, "syllabic", present->toString());
-    }
-    serializeTextElementData(v.text(), out, "text");
-    for (const auto &item : v.lyricSyllableGroup())
-    {
-        serializeLyricSyllableGroup(item, out);
-    }
-    if (const auto present = v.extend())
-    {
-        serializeExtend(*present, out, "extend");
-    }
+    const PackLocated located{v};
+    packWriteOptional<Syllabic, &packWriteTextElementOf<Syllabic>>(located, LyricTextGroupBit::syllabic, out,
+                                                                   "syllabic");
+    packWriteRequired<TextElementData, &packWriteElementOf<TextElementData, &serializeTextElementData>>(
+        located, LyricTextGroupBit::text, out, "text");
+    packWriteList<LyricSyllableGroup, &packWriteGroupOf<LyricSyllableGroup, &serializeLyricSyllableGroup>>(
+        located, LyricTextGroupBit::lyricSyllableGroup, out, nullptr);
+    packWriteOptional<Extend, &packWriteElementOf<Extend, &serializeExtend>>(located, LyricTextGroupBit::extend, out,
+                                                                             "extend");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -270,56 +271,20 @@ Wedge parseWedge(Cursor &in, const ParseContext &context)
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.spread())
-    {
-        setAttribute(out, "spread", present->toString());
-    }
-    if (const auto present = v.niente())
-    {
-        setAttribute(out, "niente", present->toString());
-    }
-    if (const auto present = v.lineType())
-    {
-        setAttribute(out, "line-type", present->toString());
-    }
-    if (const auto present = v.dashLength())
-    {
-        setAttribute(out, "dash-length", present->toString());
-    }
-    if (const auto present = v.spaceLength())
-    {
-        setAttribute(out, "space-length", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeWedgeContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<WedgeType, &packWriteAttributeOf<WedgeType>>(located, WedgeBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, WedgeBit::number, out, "number");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::spread, out, "spread");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, WedgeBit::niente, out, "niente");
+    packWriteOptional<LineType, &packWriteAttributeOf<LineType>>(located, WedgeBit::lineType, out, "line-type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::dashLength, out, "dash-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::spaceLength, out, "space-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, WedgeBit::relativeY, out, "relative-y");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, WedgeBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, WedgeBit::id, out, "id");
     out.end();
 }
 

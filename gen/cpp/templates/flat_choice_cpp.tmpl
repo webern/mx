@@ -5,9 +5,11 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace {{vars.namespace}}
@@ -204,12 +206,23 @@ void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stag
     return out;
 }
 
+void write{{ident}}At(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    switch (static_cast<{{ident}}::Kind>(located.bits(place.bits[{{ident}}Bit::{{alternative_slot.ident}}0], {{alternative_slot.bits}})))
+    {
+{{#alternatives}}
+    case {{type.ident}}::Kind::{{ident}}:
+{{>write_member}}
+        break;
+{{/alternatives}}
+    }
+}
+
 void serialize{{ident}}({{ident}}View v, Emitter &out)
 {
-    switch (v.kind())
-    {
-{{>choice_serialize_cases}}
-    }
+    const PackLocated located{v};
+    write{{ident}}At(located, PackFlattening::place(v), out);
 }
 
 } // namespace {{vars.namespace}}

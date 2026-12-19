@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -102,15 +103,10 @@ FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.text())
-    {
-        setAttribute(out, "text", *present);
-    }
-    if (const auto present = v.location())
-    {
-        setAttribute(out, "location", present->toString());
-    }
-    serializeFirstFretContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, FirstFretBit::text, out, "text");
+    packWriteOptional<LeftRight, &packWriteAttributeOf<LeftRight>>(located, FirstFretBit::location, out, "location");
+    packWriteRequired<PositiveInteger, &packWriteTextOf<PositiveInteger>>(located, FirstFretBit::value, out, nullptr);
     out.end();
 }
 

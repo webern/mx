@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -110,16 +111,10 @@ Assess parseAssess(Cursor &in, const ParseContext &context)
 void serializeAssess(const Assess &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.player())
-    {
-        setAttribute(out, "player", present->toString());
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    serializeAssessContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<YesNo, &packWriteAttributeOf<YesNo>>(located, AssessBit::type, out, "type");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, AssessBit::player, out, "player");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, AssessBit::timeOnly, out, "time-only");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -93,20 +94,26 @@ Accord parseAccord(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeAccordContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<TuningGroup, &packWriteGroupOf<TuningGroup, &serializeTuningGroup>>(located, AccordBit::tuning,
+                                                                                          out, nullptr);
+}
+
 void serializeAccord(const Accord &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.string())
-    {
-        setAttribute(out, "string", present->toString());
-    }
-    serializeAccordContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StringNumber, &packWriteAttributeOf<StringNumber>>(located, AccordBit::string, out, "string");
+    writeAccordContent(located, out);
     out.end();
 }
 
 void serializeAccordContent(const Accord &v, Emitter &out)
 {
-    serializeTuningGroup(v.tuning(), out);
+    const PackLocated located{v};
+    writeAccordContent(located, out);
 }
 
 } // namespace mx::core

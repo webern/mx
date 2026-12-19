@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -202,45 +203,38 @@ Defaults parseDefaults(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeDefaultsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<Scaling, &packWriteElementOf<Scaling, &serializeScaling>>(located, DefaultsBit::scaling, out,
+                                                                                "scaling");
+    packWriteFlag(located, DefaultsBit::concertScore, out, "concert-score");
+    packWriteRequired<LayoutGroup, &packWriteGroupOf<LayoutGroup, &serializeLayoutGroup>>(located, DefaultsBit::layout,
+                                                                                          out, nullptr);
+    packWriteOptional<Appearance, &packWriteElementOf<Appearance, &serializeAppearance>>(
+        located, DefaultsBit::appearance, out, "appearance");
+    packWriteOptional<EmptyFont, &packWriteElementOf<EmptyFont, &serializeEmptyFont>>(located, DefaultsBit::musicFont,
+                                                                                      out, "music-font");
+    packWriteOptional<EmptyFont, &packWriteElementOf<EmptyFont, &serializeEmptyFont>>(located, DefaultsBit::wordFont,
+                                                                                      out, "word-font");
+    packWriteList<LyricFont, &packWriteElementOf<LyricFont, &serializeLyricFont>>(located, DefaultsBit::lyricFont, out,
+                                                                                  "lyric-font");
+    packWriteList<LyricLanguage, &packWriteElementOf<LyricLanguage, &serializeLyricLanguage>>(
+        located, DefaultsBit::lyricLanguage, out, "lyric-language");
+}
+
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeDefaultsContent(v, out);
+    const PackLocated located{v};
+    writeDefaultsContent(located, out);
     out.end();
 }
 
 void serializeDefaultsContent(const Defaults &v, Emitter &out)
 {
-    if (const auto present = v.scaling())
-    {
-        serializeScaling(*present, out, "scaling");
-    }
-    if (const auto present = v.concertScore())
-    {
-        out.start("concert-score");
-        out.end();
-    }
-    serializeLayoutGroup(v.layout(), out);
-    if (const auto present = v.appearance())
-    {
-        serializeAppearance(*present, out, "appearance");
-    }
-    if (const auto present = v.musicFont())
-    {
-        serializeEmptyFont(*present, out, "music-font");
-    }
-    if (const auto present = v.wordFont())
-    {
-        serializeEmptyFont(*present, out, "word-font");
-    }
-    for (const auto &item : v.lyricFont())
-    {
-        serializeLyricFont(item, out, "lyric-font");
-    }
-    for (const auto &item : v.lyricLanguage())
-    {
-        serializeLyricLanguage(item, out, "lyric-language");
-    }
+    const PackLocated located{v};
+    writeDefaultsContent(located, out);
 }
 
 } // namespace mx::core

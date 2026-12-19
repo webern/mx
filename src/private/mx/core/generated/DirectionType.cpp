@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -102,20 +103,26 @@ DirectionType parseDirectionType(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeDirectionTypeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<DirectionTypeChoice, &packWriteGroupOf<DirectionTypeChoice, &serializeDirectionTypeChoice>>(
+        located, DirectionTypeBit::choice, out, nullptr);
+}
+
 void serializeDirectionType(const DirectionType &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeDirectionTypeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, DirectionTypeBit::id, out, "id");
+    writeDirectionTypeContent(located, out);
     out.end();
 }
 
 void serializeDirectionTypeContent(const DirectionType &v, Emitter &out)
 {
-    serializeDirectionTypeChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeDirectionTypeContent(located, out);
 }
 
 } // namespace mx::core

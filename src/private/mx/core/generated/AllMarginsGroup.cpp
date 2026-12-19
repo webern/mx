@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -103,9 +104,13 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
 
 void serializeAllMarginsGroup(const AllMarginsGroup &v, Emitter &out)
 {
-    serializeLeftRightMarginsGroup(v.leftRightMargins(), out);
-    writeTextElement(out, "top-margin", v.topMargin().toString());
-    writeTextElement(out, "bottom-margin", v.bottomMargin().toString());
+    const PackLocated located{v};
+    packWriteRequired<LeftRightMarginsGroup, &packWriteGroupOf<LeftRightMarginsGroup, &serializeLeftRightMarginsGroup>>(
+        located, AllMarginsGroupBit::leftRightMargins, out, nullptr);
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, AllMarginsGroupBit::topMargin, out,
+                                                               "top-margin");
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, AllMarginsGroupBit::bottomMargin, out,
+                                                               "bottom-margin");
 }
 
 } // namespace mx::core

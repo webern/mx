@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -87,11 +88,11 @@ KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeKeyAccidentalContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<SmuflAccidentalGlyphName, &packWriteAttributeOf<SmuflAccidentalGlyphName>>(
+        located, KeyAccidentalBit::smufl, out, "smufl");
+    packWriteRequired<AccidentalValue, &packWriteTextOf<AccidentalValue>>(located, KeyAccidentalBit::value, out,
+                                                                          nullptr);
     out.end();
 }
 

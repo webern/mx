@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -101,15 +102,10 @@ MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.port())
-    {
-        setAttribute(out, "port", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeMIDIDeviceContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<MIDI16, &packWriteAttributeOf<MIDI16>>(located, MIDIDeviceBit::port, out, "port");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, MIDIDeviceBit::id, out, "id");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, MIDIDeviceBit::value, out, nullptr);
     out.end();
 }
 

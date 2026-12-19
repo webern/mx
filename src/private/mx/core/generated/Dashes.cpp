@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -223,44 +224,18 @@ Dashes parseDashes(Cursor &in, const ParseContext &context)
 void serializeDashes(const Dashes &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.dashLength())
-    {
-        setAttribute(out, "dash-length", present->toString());
-    }
-    if (const auto present = v.spaceLength())
-    {
-        setAttribute(out, "space-length", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeDashesContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStopContinue, &packWriteAttributeOf<StartStopContinue>>(located, DashesBit::type, out,
+                                                                                   "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, DashesBit::number, out, "number");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::dashLength, out, "dash-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::spaceLength, out, "space-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DashesBit::relativeY, out, "relative-y");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, DashesBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, DashesBit::id, out, "id");
     out.end();
 }
 

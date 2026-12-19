@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -93,20 +94,26 @@ PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePageMarginsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<AllMarginsGroup, &packWriteGroupOf<AllMarginsGroup, &serializeAllMarginsGroup>>(
+        located, PageMarginsBit::allMargins, out, nullptr);
+}
+
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.type())
-    {
-        setAttribute(out, "type", present->toString());
-    }
-    serializePageMarginsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<MarginType, &packWriteAttributeOf<MarginType>>(located, PageMarginsBit::type, out, "type");
+    writePageMarginsContent(located, out);
     out.end();
 }
 
 void serializePageMarginsContent(const PageMargins &v, Emitter &out)
 {
-    serializeAllMarginsGroup(v.allMargins(), out);
+    const PackLocated located{v};
+    writePageMarginsContent(located, out);
 }
 
 } // namespace mx::core

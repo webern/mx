@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -83,11 +84,11 @@ TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext 
 
 void serializeTimeModificationGroup(const TimeModificationGroup &v, Emitter &out)
 {
-    writeTextElement(out, "normal-type", v.normalType().toString());
-    for (const auto &item : v.normalDot())
-    {
-        serializeEmpty(item, out, "normal-dot");
-    }
+    const PackLocated located{v};
+    packWriteRequired<NoteTypeValue, &packWriteTextElementOf<NoteTypeValue>>(
+        located, TimeModificationGroupBit::normalType, out, "normal-type");
+    packWriteList<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(located, TimeModificationGroupBit::normalDot, out,
+                                                                      "normal-dot");
 }
 
 } // namespace mx::core

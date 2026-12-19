@@ -6,9 +6,11 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -212,14 +214,20 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     return out;
 }
 
+void writeNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    writeFullNoteGroupAt(located, *place.inner[NormalNoteGroupInner::fullNote], out);
+    packWriteRequired<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(
+        located, place.bits[NormalNoteGroupBit::duration], out, "duration");
+    packWriteList<Tie, &packWriteElementOf<Tie, &serializeTie>>(located, place.bits[NormalNoteGroupBit::tie], out,
+                                                                "tie");
+}
+
 void serializeNormalNoteGroup(NormalNoteGroupView v, Emitter &out)
 {
-    serializeFullNoteGroup(v.fullNote(), out);
-    writeTextElement(out, "duration", v.duration().toString());
-    for (const auto &item : v.tie())
-    {
-        serializeTie(item, out, "tie");
-    }
+    const PackLocated located{v};
+    writeNormalNoteGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

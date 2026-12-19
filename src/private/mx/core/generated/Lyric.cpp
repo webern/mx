@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -322,75 +323,42 @@ Lyric parseLyric(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeLyricContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<LyricChoice, &packWriteGroupOf<LyricChoice, &serializeLyricChoice>>(located, LyricBit::choice,
+                                                                                          out, nullptr);
+    packWriteFlag(located, LyricBit::endLine, out, "end-line");
+    packWriteFlag(located, LyricBit::endParagraph, out, "end-paragraph");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, LyricBit::editorial, out, nullptr);
+}
+
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.name())
-    {
-        setAttribute(out, "name", *present);
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    if (const auto present = v.justify())
-    {
-        setAttribute(out, "justify", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeLyricContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, LyricBit::number, out, "number");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, LyricBit::name, out, "name");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, LyricBit::timeOnly, out, "time-only");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, LyricBit::justify, out,
+                                                                               "justify");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LyricBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LyricBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LyricBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, LyricBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, LyricBit::placement, out, "placement");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, LyricBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, LyricBit::printObject, out, "print-object");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, LyricBit::id, out, "id");
+    writeLyricContent(located, out);
     out.end();
 }
 
 void serializeLyricContent(const Lyric &v, Emitter &out)
 {
-    serializeLyricChoice(v.choice(), out);
-    if (const auto present = v.endLine())
-    {
-        out.start("end-line");
-        out.end();
-    }
-    if (const auto present = v.endParagraph())
-    {
-        out.start("end-paragraph");
-        out.end();
-    }
-    serializeEditorialGroup(v.editorial(), out);
+    const PackLocated located{v};
+    writeLyricContent(located, out);
 }
 
 } // namespace mx::core

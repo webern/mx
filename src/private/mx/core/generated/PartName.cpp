@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -246,51 +247,22 @@ PartName parsePartName(Cursor &in, const ParseContext &context)
 void serializePartName(const PartName &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.justify())
-    {
-        setAttribute(out, "justify", present->toString());
-    }
-    serializePartNameContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartNameBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartNameBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartNameBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartNameBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, PartNameBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, PartNameBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, PartNameBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, PartNameBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, PartNameBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, PartNameBit::printObject, out, "print-object");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, PartNameBit::justify, out,
+                                                                               "justify");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, PartNameBit::value, out, nullptr);
     out.end();
 }
 

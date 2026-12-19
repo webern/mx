@@ -1,0 +1,8 @@
+{{#merged_attributes}}
+{{#is_required}}
+    packWriteRequired<{{type_ref.ident}}, &packWriteAttributeOf<{{type_ref.ident}}>>(located, {{type.ident}}Bit::{{ident}}, out, {{name.wire_q}});
+{{/is_required}}
+{{#is_optional}}
+    packWriteOptional<{{type_ref.ident}}, &packWriteAttributeOf<{{type_ref.ident}}>>(located, {{type.ident}}Bit::{{ident}}, out, {{name.wire_q}});
+{{/is_optional}}
+{{/merged_attributes}}

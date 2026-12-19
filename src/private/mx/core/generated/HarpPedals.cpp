@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -278,67 +279,41 @@ HarpPedals parseHarpPedals(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeHarpPedalsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<PedalTuning, &packWriteElementOf<PedalTuning, &serializePedalTuning>>(
+        located, HarpPedalsBit::pedalTuning, out, "pedal-tuning");
+}
+
 void serializeHarpPedals(const HarpPedals &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeHarpPedalsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarpPedalsBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarpPedalsBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarpPedalsBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HarpPedalsBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, HarpPedalsBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, HarpPedalsBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, HarpPedalsBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, HarpPedalsBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, HarpPedalsBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, HarpPedalsBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, HarpPedalsBit::valign, out, "valign");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, HarpPedalsBit::id, out, "id");
+    writeHarpPedalsContent(located, out);
     out.end();
 }
 
 void serializeHarpPedalsContent(const HarpPedals &v, Emitter &out)
 {
-    for (const auto &item : v.pedalTuning())
-    {
-        serializePedalTuning(item, out, "pedal-tuning");
-    }
+    const PackLocated located{v};
+    writeHarpPedalsContent(located, out);
 }
 
 } // namespace mx::core

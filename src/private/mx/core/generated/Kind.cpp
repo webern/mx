@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -326,71 +327,25 @@ Kind parseKind(Cursor &in, const ParseContext &context)
 void serializeKind(const Kind &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.useSymbols())
-    {
-        setAttribute(out, "use-symbols", present->toString());
-    }
-    if (const auto present = v.text())
-    {
-        setAttribute(out, "text", *present);
-    }
-    if (const auto present = v.stackDegrees())
-    {
-        setAttribute(out, "stack-degrees", present->toString());
-    }
-    if (const auto present = v.parenthesesDegrees())
-    {
-        setAttribute(out, "parentheses-degrees", present->toString());
-    }
-    if (const auto present = v.bracketDegrees())
-    {
-        setAttribute(out, "bracket-degrees", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    serializeKindContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KindBit::useSymbols, out, "use-symbols");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, KindBit::text, out, "text");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KindBit::stackDegrees, out, "stack-degrees");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KindBit::parenthesesDegrees, out,
+                                                           "parentheses-degrees");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KindBit::bracketDegrees, out, "bracket-degrees");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KindBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KindBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KindBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KindBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, KindBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, KindBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, KindBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, KindBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, KindBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, KindBit::halign, out, "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, KindBit::valign, out, "valign");
+    packWriteRequired<KindValue, &packWriteTextOf<KindValue>>(located, KindBit::value, out, nullptr);
     out.end();
 }
 

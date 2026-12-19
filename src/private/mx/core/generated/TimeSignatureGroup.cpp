@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -81,8 +82,11 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
 
 void serializeTimeSignatureGroup(const TimeSignatureGroup &v, Emitter &out)
 {
-    writeTextElement(out, "beats", v.beats());
-    writeTextElement(out, "beat-type", v.beatType());
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteTextElementOf<CompactString>>(located, TimeSignatureGroupBit::beats, out,
+                                                                             "beats");
+    packWriteRequired<CompactString, &packWriteTextElementOf<CompactString>>(located, TimeSignatureGroupBit::beatType,
+                                                                             out, "beat-type");
 }
 
 } // namespace mx::core

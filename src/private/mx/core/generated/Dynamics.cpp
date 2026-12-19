@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -363,87 +364,49 @@ Dynamics parseDynamics(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeDynamicsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<DynamicsChoice, &packWriteGroupOf<DynamicsChoice, &serializeDynamicsChoice>>(
+        located, DynamicsBit::choice, out, nullptr);
+}
+
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.underline())
-    {
-        setAttribute(out, "underline", present->toString());
-    }
-    if (const auto present = v.overline())
-    {
-        setAttribute(out, "overline", present->toString());
-    }
-    if (const auto present = v.lineThrough())
-    {
-        setAttribute(out, "line-through", present->toString());
-    }
-    if (const auto present = v.enclosure())
-    {
-        setAttribute(out, "enclosure", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeDynamicsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DynamicsBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DynamicsBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DynamicsBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, DynamicsBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, DynamicsBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, DynamicsBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, DynamicsBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, DynamicsBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, DynamicsBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, DynamicsBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, DynamicsBit::valign, out, "valign");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, DynamicsBit::placement, out, "placement");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, DynamicsBit::underline, out,
+                                                                           "underline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, DynamicsBit::overline, out,
+                                                                           "overline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, DynamicsBit::lineThrough, out,
+                                                                           "line-through");
+    packWriteOptional<EnclosureShape, &packWriteAttributeOf<EnclosureShape>>(located, DynamicsBit::enclosure, out,
+                                                                             "enclosure");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, DynamicsBit::id, out, "id");
+    writeDynamicsContent(located, out);
     out.end();
 }
 
 void serializeDynamicsContent(const Dynamics &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeDynamicsChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeDynamicsContent(located, out);
 }
 
 } // namespace mx::core

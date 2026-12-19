@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -105,12 +106,14 @@ MetronomeChoiceGroup parseMetronomeChoiceGroup(Cursor &in, const ParseContext &c
 
 void serializeMetronomeChoiceGroup(const MetronomeChoiceGroup &v, Emitter &out)
 {
-    serializeBeatUnitGroup(v.beatUnit(), out);
-    for (const auto &item : v.beatUnitTied())
-    {
-        serializeBeatUnitTied(item, out, "beat-unit-tied");
-    }
-    serializeMetronomeChoiceGroupChoice(v.choice(), out);
+    const PackLocated located{v};
+    packWriteRequired<BeatUnitGroup, &packWriteGroupOf<BeatUnitGroup, &serializeBeatUnitGroup>>(
+        located, MetronomeChoiceGroupBit::beatUnit, out, nullptr);
+    packWriteList<BeatUnitTied, &packWriteElementOf<BeatUnitTied, &serializeBeatUnitTied>>(
+        located, MetronomeChoiceGroupBit::beatUnitTied, out, "beat-unit-tied");
+    packWriteRequired<MetronomeChoiceGroupChoice,
+                      &packWriteGroupOf<MetronomeChoiceGroupChoice, &serializeMetronomeChoiceGroupChoice>>(
+        located, MetronomeChoiceGroupBit::choice, out, nullptr);
 }
 
 } // namespace mx::core

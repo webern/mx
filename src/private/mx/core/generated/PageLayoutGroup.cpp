@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -80,8 +81,11 @@ PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
 
 void serializePageLayoutGroup(const PageLayoutGroup &v, Emitter &out)
 {
-    writeTextElement(out, "page-height", v.pageHeight().toString());
-    writeTextElement(out, "page-width", v.pageWidth().toString());
+    const PackLocated located{v};
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, PageLayoutGroupBit::pageHeight, out,
+                                                               "page-height");
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, PageLayoutGroupBit::pageWidth, out,
+                                                               "page-width");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -123,31 +124,31 @@ SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSystemLayoutContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<SystemMargins, &packWriteElementOf<SystemMargins, &serializeSystemMargins>>(
+        located, SystemLayoutBit::systemMargins, out, "system-margins");
+    packWriteOptional<Tenths, &packWriteTextElementOf<Tenths>>(located, SystemLayoutBit::systemDistance, out,
+                                                               "system-distance");
+    packWriteOptional<Tenths, &packWriteTextElementOf<Tenths>>(located, SystemLayoutBit::topSystemDistance, out,
+                                                               "top-system-distance");
+    packWriteOptional<SystemDividers, &packWriteElementOf<SystemDividers, &serializeSystemDividers>>(
+        located, SystemLayoutBit::systemDividers, out, "system-dividers");
+}
+
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeSystemLayoutContent(v, out);
+    const PackLocated located{v};
+    writeSystemLayoutContent(located, out);
     out.end();
 }
 
 void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out)
 {
-    if (const auto present = v.systemMargins())
-    {
-        serializeSystemMargins(*present, out, "system-margins");
-    }
-    if (const auto present = v.systemDistance())
-    {
-        writeTextElement(out, "system-distance", present->toString());
-    }
-    if (const auto present = v.topSystemDistance())
-    {
-        writeTextElement(out, "top-system-distance", present->toString());
-    }
-    if (const auto present = v.systemDividers())
-    {
-        serializeSystemDividers(*present, out, "system-dividers");
-    }
+    const PackLocated located{v};
+    writeSystemLayoutContent(located, out);
 }
 
 } // namespace mx::core

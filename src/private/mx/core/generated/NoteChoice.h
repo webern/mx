@@ -18,6 +18,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+class PackLocated;
 class ParseContext;
 class NoteChoiceView;
 
@@ -130,5 +131,9 @@ void parseNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &sta
 NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context);
 
 void serializeNoteChoice(NoteChoiceView v, Emitter &out);
+
+/// Writes the members of NoteChoice from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeNoteChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

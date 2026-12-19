@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -128,28 +129,29 @@ BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeBeatRepeatContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<SlashGroup, &packWriteGroupOf<SlashGroup, &serializeSlashGroup>>(located, BeatRepeatBit::slash,
+                                                                                       out, nullptr);
+}
+
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.slashes())
-    {
-        setAttribute(out, "slashes", present->toString());
-    }
-    if (const auto present = v.useDots())
-    {
-        setAttribute(out, "use-dots", present->toString());
-    }
-    serializeBeatRepeatContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, BeatRepeatBit::type, out, "type");
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, BeatRepeatBit::slashes, out,
+                                                                               "slashes");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, BeatRepeatBit::useDots, out, "use-dots");
+    writeBeatRepeatContent(located, out);
     out.end();
 }
 
 void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out)
 {
-    if (const auto present = v.slash())
-    {
-        serializeSlashGroup(*present, out);
-    }
+    const PackLocated located{v};
+    writeBeatRepeatContent(located, out);
 }
 
 } // namespace mx::core

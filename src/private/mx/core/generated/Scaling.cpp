@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -97,17 +98,26 @@ Scaling parseScaling(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScalingContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<Millimeters, &packWriteTextElementOf<Millimeters>>(located, ScalingBit::millimeters, out,
+                                                                         "millimeters");
+    packWriteRequired<Tenths, &packWriteTextElementOf<Tenths>>(located, ScalingBit::tenths, out, "tenths");
+}
+
 void serializeScaling(const Scaling &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeScalingContent(v, out);
+    const PackLocated located{v};
+    writeScalingContent(located, out);
     out.end();
 }
 
 void serializeScalingContent(const Scaling &v, Emitter &out)
 {
-    writeTextElement(out, "millimeters", v.millimeters().toString());
-    writeTextElement(out, "tenths", v.tenths().toString());
+    const PackLocated located{v};
+    writeScalingContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -218,48 +219,39 @@ MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMIDIInstrumentContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<MIDI16, &packWriteTextElementOf<MIDI16>>(located, MIDIInstrumentBit::midiChannel, out,
+                                                               "midi-channel");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, MIDIInstrumentBit::midiName, out,
+                                                                             "midi-name");
+    packWriteOptional<MIDI16384, &packWriteTextElementOf<MIDI16384>>(located, MIDIInstrumentBit::midiBank, out,
+                                                                     "midi-bank");
+    packWriteOptional<MIDI128, &packWriteTextElementOf<MIDI128>>(located, MIDIInstrumentBit::midiProgram, out,
+                                                                 "midi-program");
+    packWriteOptional<MIDI128, &packWriteTextElementOf<MIDI128>>(located, MIDIInstrumentBit::midiUnpitched, out,
+                                                                 "midi-unpitched");
+    packWriteOptional<Percent, &packWriteTextElementOf<Percent>>(located, MIDIInstrumentBit::volume, out, "volume");
+    packWriteOptional<RotationDegrees, &packWriteTextElementOf<RotationDegrees>>(located, MIDIInstrumentBit::pan, out,
+                                                                                 "pan");
+    packWriteOptional<RotationDegrees, &packWriteTextElementOf<RotationDegrees>>(located, MIDIInstrumentBit::elevation,
+                                                                                 out, "elevation");
+}
+
 void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializeMIDIInstrumentContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, MIDIInstrumentBit::id, out, "id");
+    writeMIDIInstrumentContent(located, out);
     out.end();
 }
 
 void serializeMIDIInstrumentContent(const MIDIInstrument &v, Emitter &out)
 {
-    if (const auto present = v.midiChannel())
-    {
-        writeTextElement(out, "midi-channel", present->toString());
-    }
-    if (const auto present = v.midiName())
-    {
-        writeTextElement(out, "midi-name", *present);
-    }
-    if (const auto present = v.midiBank())
-    {
-        writeTextElement(out, "midi-bank", present->toString());
-    }
-    if (const auto present = v.midiProgram())
-    {
-        writeTextElement(out, "midi-program", present->toString());
-    }
-    if (const auto present = v.midiUnpitched())
-    {
-        writeTextElement(out, "midi-unpitched", present->toString());
-    }
-    if (const auto present = v.volume())
-    {
-        writeTextElement(out, "volume", present->toString());
-    }
-    if (const auto present = v.pan())
-    {
-        writeTextElement(out, "pan", present->toString());
-    }
-    if (const auto present = v.elevation())
-    {
-        writeTextElement(out, "elevation", present->toString());
-    }
+    const PackLocated located{v};
+    writeMIDIInstrumentContent(located, out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,9 @@ Offset parseOffset(Cursor &in, const ParseContext &context)
 void serializeOffset(const Offset &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.sound())
-    {
-        setAttribute(out, "sound", present->toString());
-    }
-    serializeOffsetContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, OffsetBit::sound, out, "sound");
+    packWriteRequired<Divisions, &packWriteTextOf<Divisions>>(located, OffsetBit::value, out, nullptr);
     out.end();
 }
 

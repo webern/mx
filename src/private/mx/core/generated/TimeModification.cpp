@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -123,21 +124,29 @@ void parseTimeModificationContent(TimeModification &out, Cursor &in, const Parse
     PackParsing::build(out, stage);
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTimeModificationContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(
+        located, TimeModificationBit::actualNotes, out, "actual-notes");
+    packWriteRequired<NonNegativeInteger, &packWriteTextElementOf<NonNegativeInteger>>(
+        located, TimeModificationBit::normalNotes, out, "normal-notes");
+    packWriteOptional<TimeModificationGroup, &packWriteGroupOf<TimeModificationGroup, &serializeTimeModificationGroup>>(
+        located, TimeModificationBit::group, out, nullptr);
+}
+
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeTimeModificationContent(v, out);
+    const PackLocated located{v};
+    writeTimeModificationContent(located, out);
     out.end();
 }
 
 void serializeTimeModificationContent(const TimeModification &v, Emitter &out)
 {
-    writeTextElement(out, "actual-notes", v.actualNotes().toString());
-    writeTextElement(out, "normal-notes", v.normalNotes().toString());
-    if (const auto present = v.group())
-    {
-        serializeTimeModificationGroup(*present, out);
-    }
+    const PackLocated located{v};
+    writeTimeModificationContent(located, out);
 }
 
 } // namespace mx::core

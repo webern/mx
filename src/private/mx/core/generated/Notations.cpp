@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -132,28 +133,29 @@ Notations parseNotations(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNotationsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, NotationsBit::editorial, out, nullptr);
+    packWriteList<NotationsChoice, &packWriteGroupOf<NotationsChoice, &serializeNotationsChoice>>(
+        located, NotationsBit::choice, out, nullptr);
+}
+
 void serializeNotations(const Notations &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeNotationsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NotationsBit::printObject, out, "print-object");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, NotationsBit::id, out, "id");
+    writeNotationsContent(located, out);
     out.end();
 }
 
 void serializeNotationsContent(const Notations &v, Emitter &out)
 {
-    serializeEditorialGroup(v.editorial(), out);
-    for (const auto &item : v.choice())
-    {
-        serializeNotationsChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeNotationsContent(located, out);
 }
 
 } // namespace mx::core

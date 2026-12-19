@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -320,69 +321,44 @@ Frame parseFrame(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeFrameContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, FrameBit::frameStrings, out,
+                                                                                 "frame-strings");
+    packWriteRequired<PositiveInteger, &packWriteTextElementOf<PositiveInteger>>(located, FrameBit::frameFrets, out,
+                                                                                 "frame-frets");
+    packWriteOptional<FirstFret, &packWriteElementOf<FirstFret, &serializeFirstFret>>(located, FrameBit::firstFret, out,
+                                                                                      "first-fret");
+    packWriteRequiredList<FrameNote, &packWriteElementOf<FrameNote, &serializeFrameNote>>(located, FrameBit::frameNote,
+                                                                                          out, "frame-note");
+}
+
 void serializeFrame(const Frame &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.height())
-    {
-        setAttribute(out, "height", present->toString());
-    }
-    if (const auto present = v.width())
-    {
-        setAttribute(out, "width", present->toString());
-    }
-    if (const auto present = v.unplayed())
-    {
-        setAttribute(out, "unplayed", *present);
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeFrameContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::height, out, "height");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::width, out, "width");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, FrameBit::unplayed, out,
+                                                                           "unplayed");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FrameBit::relativeY, out, "relative-y");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, FrameBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, FrameBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<ValignImage, &packWriteAttributeOf<ValignImage>>(located, FrameBit::valign, out, "valign");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, FrameBit::id, out, "id");
+    writeFrameContent(located, out);
     out.end();
 }
 
 void serializeFrameContent(const Frame &v, Emitter &out)
 {
-    writeTextElement(out, "frame-strings", v.frameStrings().toString());
-    writeTextElement(out, "frame-frets", v.frameFrets().toString());
-    if (const auto present = v.firstFret())
-    {
-        serializeFirstFret(*present, out, "first-fret");
-    }
-    for (const auto &item : v.frameNote())
-    {
-        serializeFrameNote(item, out, "frame-note");
-    }
+    const PackLocated located{v};
+    writeFrameContent(located, out);
 }
 
 } // namespace mx::core

@@ -19,6 +19,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+class PackLocated;
 class ParseContext;
 class EditorialVoiceGroupView;
 
@@ -96,5 +97,9 @@ void parseEditorialVoiceGroupInto(Cursor &in, const ParseContext &context, PackS
 EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialVoiceGroup(EditorialVoiceGroupView v, Emitter &out);
+
+/// Writes the members of EditorialVoiceGroup from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeEditorialVoiceGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

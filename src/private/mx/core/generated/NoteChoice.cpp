@@ -6,9 +6,11 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -500,20 +502,27 @@ NoteChoice parseNoteChoice(Cursor &in, const ParseContext &context)
     return out;
 }
 
-void serializeNoteChoice(NoteChoiceView v, Emitter &out)
+void writeNoteChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
-    switch (v.kind())
+    assert(place.layout == &located.layout());
+    switch (static_cast<NoteChoice::Kind>(located.bits(place.bits[NoteChoiceBit::noteChoice0], 2)))
     {
     case NoteChoice::Kind::graceNoteGroup:
-        serializeGraceNoteGroup(v.asGraceNoteGroup(), out);
+        writeGraceNoteGroupAt(located, *place.inner[NoteChoiceInner::graceNoteGroup], out);
         break;
     case NoteChoice::Kind::cueNoteGroup:
-        serializeCueNoteGroup(v.asCueNoteGroup(), out);
+        writeCueNoteGroupAt(located, *place.inner[NoteChoiceInner::cueNoteGroup], out);
         break;
     case NoteChoice::Kind::normalNoteGroup:
-        serializeNormalNoteGroup(v.asNormalNoteGroup(), out);
+        writeNormalNoteGroupAt(located, *place.inner[NoteChoiceInner::normalNoteGroup], out);
         break;
     }
+}
+
+void serializeNoteChoice(NoteChoiceView v, Emitter &out)
+{
+    const PackLocated located{v};
+    writeNoteChoiceAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -207,40 +208,18 @@ NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context)
 void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeNonArpeggiateContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<TopBottom, &packWriteAttributeOf<TopBottom>>(located, NonArpeggiateBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, NonArpeggiateBit::number, out,
+                                                                       "number");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NonArpeggiateBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NonArpeggiateBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NonArpeggiateBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, NonArpeggiateBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, NonArpeggiateBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, NonArpeggiateBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, NonArpeggiateBit::id, out, "id");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -127,20 +128,12 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
 void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    if (const auto present = v.name())
-    {
-        setAttribute(out, "name", *present);
-    }
-    if (const auto present = v.element())
-    {
-        setAttribute(out, "element", present->toString());
-    }
-    if (const auto present = v.position())
-    {
-        setAttribute(out, "position", present->toString());
-    }
-    serializeBookmarkContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, BookmarkBit::id, out, "id");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, BookmarkBit::name, out, "name");
+    packWriteOptional<NameToken, &packWriteAttributeOf<NameToken>>(located, BookmarkBit::element, out, "element");
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, BookmarkBit::position, out,
+                                                                               "position");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -105,15 +106,14 @@ CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContex
 
 void serializeCreditChoiceGroupGroup(const CreditChoiceGroupGroup &v, Emitter &out)
 {
-    for (const auto &item : v.link())
-    {
-        serializeLink(item, out, "link");
-    }
-    for (const auto &item : v.bookmark())
-    {
-        serializeBookmark(item, out, "bookmark");
-    }
-    serializeCreditChoiceGroupGroupChoice(v.choice(), out);
+    const PackLocated located{v};
+    packWriteList<Link, &packWriteElementOf<Link, &serializeLink>>(located, CreditChoiceGroupGroupBit::link, out,
+                                                                   "link");
+    packWriteList<Bookmark, &packWriteElementOf<Bookmark, &serializeBookmark>>(
+        located, CreditChoiceGroupGroupBit::bookmark, out, "bookmark");
+    packWriteRequired<CreditChoiceGroupGroupChoice,
+                      &packWriteGroupOf<CreditChoiceGroupGroupChoice, &serializeCreditChoiceGroupGroupChoice>>(
+        located, CreditChoiceGroupGroupBit::choice, out, nullptr);
 }
 
 } // namespace mx::core

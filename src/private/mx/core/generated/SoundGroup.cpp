@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -106,22 +107,14 @@ SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
 
 void serializeSoundGroup(const SoundGroup &v, Emitter &out)
 {
-    if (const auto present = v.instrumentChange())
-    {
-        serializeInstrumentChange(*present, out, "instrument-change");
-    }
-    if (const auto present = v.midiDevice())
-    {
-        serializeMIDIDevice(*present, out, "midi-device");
-    }
-    if (const auto present = v.midiInstrument())
-    {
-        serializeMIDIInstrument(*present, out, "midi-instrument");
-    }
-    if (const auto present = v.play())
-    {
-        serializePlay(*present, out, "play");
-    }
+    const PackLocated located{v};
+    packWriteOptional<InstrumentChange, &packWriteElementOf<InstrumentChange, &serializeInstrumentChange>>(
+        located, SoundGroupBit::instrumentChange, out, "instrument-change");
+    packWriteOptional<MIDIDevice, &packWriteElementOf<MIDIDevice, &serializeMIDIDevice>>(
+        located, SoundGroupBit::midiDevice, out, "midi-device");
+    packWriteOptional<MIDIInstrument, &packWriteElementOf<MIDIInstrument, &serializeMIDIInstrument>>(
+        located, SoundGroupBit::midiInstrument, out, "midi-instrument");
+    packWriteOptional<Play, &packWriteElementOf<Play, &serializePlay>>(located, SoundGroupBit::play, out, "play");
 }
 
 } // namespace mx::core

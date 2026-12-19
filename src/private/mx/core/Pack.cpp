@@ -395,17 +395,7 @@ static std::byte *packOpenValue(PackOpenHeader *open, const PackField &field) no
     return reinterpret_cast<std::byte *>(open) + field.open;
 }
 
-/// Where the members of one element are, open or packed. Only the entries of
-/// members that are present have a meaning.
-struct PackPlaces
-{
-    std::byte *items[64];
-    std::uint32_t count[64];
-};
-
-/// Finds the members of an element. `block` is what packBlock returned for it,
-/// and it must not be empty.
-static void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &places) noexcept
+void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &places) noexcept
 {
     // The element that the block belongs to is not const where the members are
     // changed through this, and they are not const themselves.
@@ -429,6 +419,7 @@ static void packLocate(const PackBlock &block, const PackLayout &layout, PackPla
     {
         const unsigned bit = packTakeLowest(rest);
         const PackOpenList *const list = packOpenList(open, layout.field(bit));
+        assert(list->count != 0);
         places.items[bit] = list->items;
         places.count[bit] = list->count;
     }

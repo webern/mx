@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -96,16 +97,12 @@ ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
 
 void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out)
 {
-    writeTextElement(out, "arrow-direction", v.arrowDirection().toString());
-    if (const auto present = v.arrowStyle())
-    {
-        writeTextElement(out, "arrow-style", present->toString());
-    }
-    if (const auto present = v.arrowhead())
-    {
-        out.start("arrowhead");
-        out.end();
-    }
+    const PackLocated located{v};
+    packWriteRequired<ArrowDirection, &packWriteTextElementOf<ArrowDirection>>(
+        located, ArrowChoiceGroupBit::arrowDirection, out, "arrow-direction");
+    packWriteOptional<ArrowStyle, &packWriteTextElementOf<ArrowStyle>>(located, ArrowChoiceGroupBit::arrowStyle, out,
+                                                                       "arrow-style");
+    packWriteFlag(located, ArrowChoiceGroupBit::arrowhead, out, "arrowhead");
 }
 
 } // namespace mx::core

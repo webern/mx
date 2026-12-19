@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -139,32 +140,32 @@ Figure parseFigure(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeFigureContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<StyleText, &packWriteElementOf<StyleText, &serializeStyleText>>(located, FigureBit::prefix, out,
+                                                                                      "prefix");
+    packWriteOptional<StyleText, &packWriteElementOf<StyleText, &serializeStyleText>>(located, FigureBit::figureNumber,
+                                                                                      out, "figure-number");
+    packWriteOptional<StyleText, &packWriteElementOf<StyleText, &serializeStyleText>>(located, FigureBit::suffix, out,
+                                                                                      "suffix");
+    packWriteOptional<Extend, &packWriteElementOf<Extend, &serializeExtend>>(located, FigureBit::extend, out, "extend");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, FigureBit::editorial, out, nullptr);
+}
+
 void serializeFigure(const Figure &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeFigureContent(v, out);
+    const PackLocated located{v};
+    writeFigureContent(located, out);
     out.end();
 }
 
 void serializeFigureContent(const Figure &v, Emitter &out)
 {
-    if (const auto present = v.prefix())
-    {
-        serializeStyleText(*present, out, "prefix");
-    }
-    if (const auto present = v.figureNumber())
-    {
-        serializeStyleText(*present, out, "figure-number");
-    }
-    if (const auto present = v.suffix())
-    {
-        serializeStyleText(*present, out, "suffix");
-    }
-    if (const auto present = v.extend())
-    {
-        serializeExtend(*present, out, "extend");
-    }
-    serializeEditorialGroup(v.editorial(), out);
+    const PackLocated located{v};
+    writeFigureContent(located, out);
 }
 
 } // namespace mx::core

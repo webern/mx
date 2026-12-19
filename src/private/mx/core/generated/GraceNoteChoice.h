@@ -17,6 +17,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
+class PackLocated;
 class ParseContext;
 class GraceNoteChoiceView;
 
@@ -118,5 +119,9 @@ void parseGraceNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage
 GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context);
 
 void serializeGraceNoteChoice(GraceNoteChoiceView v, Emitter &out);
+
+/// Writes the members of GraceNoteChoice from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void writeGraceNoteChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace mx::core

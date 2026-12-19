@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -76,19 +77,25 @@ Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMiscellaneousContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<MiscellaneousField, &packWriteElementOf<MiscellaneousField, &serializeMiscellaneousField>>(
+        located, MiscellaneousBit::miscellaneousField, out, "miscellaneous-field");
+}
+
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeMiscellaneousContent(v, out);
+    const PackLocated located{v};
+    writeMiscellaneousContent(located, out);
     out.end();
 }
 
 void serializeMiscellaneousContent(const Miscellaneous &v, Emitter &out)
 {
-    for (const auto &item : v.miscellaneousField())
-    {
-        serializeMiscellaneousField(item, out, "miscellaneous-field");
-    }
+    const PackLocated located{v};
+    writeMiscellaneousContent(located, out);
 }
 
 } // namespace mx::core

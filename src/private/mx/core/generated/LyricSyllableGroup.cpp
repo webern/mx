@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -78,11 +79,11 @@ LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &conte
 
 void serializeLyricSyllableGroup(const LyricSyllableGroup &v, Emitter &out)
 {
-    if (const auto present = v.elisionSyllabicGroup())
-    {
-        serializeElisionSyllabicGroup(*present, out);
-    }
-    serializeTextElementData(v.text(), out, "text");
+    const PackLocated located{v};
+    packWriteOptional<ElisionSyllabicGroup, &packWriteGroupOf<ElisionSyllabicGroup, &serializeElisionSyllabicGroup>>(
+        located, LyricSyllableGroupBit::elisionSyllabicGroup, out, nullptr);
+    packWriteRequired<TextElementData, &packWriteElementOf<TextElementData, &serializeTextElementData>>(
+        located, LyricSyllableGroupBit::text, out, "text");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -275,55 +276,30 @@ EmptyPrintObjectStyleAlign parseEmptyPrintObjectStyleAlign(Cursor &in, const Par
 void serializeEmptyPrintObjectStyleAlign(const EmptyPrintObjectStyleAlign &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    serializeEmptyPrintObjectStyleAlignContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, EmptyPrintObjectStyleAlignBit::printObject, out,
+                                                           "print-object");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, EmptyPrintObjectStyleAlignBit::defaultX, out,
+                                                             "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, EmptyPrintObjectStyleAlignBit::defaultY, out,
+                                                             "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, EmptyPrintObjectStyleAlignBit::relativeX, out,
+                                                             "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, EmptyPrintObjectStyleAlignBit::relativeY, out,
+                                                             "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, EmptyPrintObjectStyleAlignBit::fontFamily,
+                                                                     out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, EmptyPrintObjectStyleAlignBit::fontStyle,
+                                                                   out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, EmptyPrintObjectStyleAlignBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, EmptyPrintObjectStyleAlignBit::fontWeight,
+                                                                     out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, EmptyPrintObjectStyleAlignBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(
+        located, EmptyPrintObjectStyleAlignBit::halign, out, "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, EmptyPrintObjectStyleAlignBit::valign, out,
+                                                             "valign");
     out.end();
 }
 

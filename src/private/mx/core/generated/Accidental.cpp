@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -313,67 +314,27 @@ Accidental parseAccidental(Cursor &in, const ParseContext &context)
 void serializeAccidental(const Accidental &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.cautionary())
-    {
-        setAttribute(out, "cautionary", present->toString());
-    }
-    if (const auto present = v.editorial())
-    {
-        setAttribute(out, "editorial", present->toString());
-    }
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.bracket())
-    {
-        setAttribute(out, "bracket", present->toString());
-    }
-    if (const auto present = v.size())
-    {
-        setAttribute(out, "size", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeAccidentalContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, AccidentalBit::cautionary, out, "cautionary");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, AccidentalBit::editorial, out, "editorial");
+    packWriteOptional<SmuflAccidentalGlyphName, &packWriteAttributeOf<SmuflAccidentalGlyphName>>(
+        located, AccidentalBit::smufl, out, "smufl");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, AccidentalBit::parentheses, out, "parentheses");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, AccidentalBit::bracket, out, "bracket");
+    packWriteOptional<SymbolSize, &packWriteAttributeOf<SymbolSize>>(located, AccidentalBit::size, out, "size");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccidentalBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccidentalBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccidentalBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, AccidentalBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, AccidentalBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, AccidentalBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, AccidentalBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, AccidentalBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, AccidentalBit::color, out, "color");
+    packWriteRequired<AccidentalValue, &packWriteTextOf<AccidentalValue>>(located, AccidentalBit::value, out, nullptr);
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -72,14 +73,11 @@ ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &conte
 
 void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out)
 {
-    if (const auto present = v.midiDevice())
-    {
-        serializeMIDIDevice(*present, out, "midi-device");
-    }
-    if (const auto present = v.midiInstrument())
-    {
-        serializeMIDIInstrument(*present, out, "midi-instrument");
-    }
+    const PackLocated located{v};
+    packWriteOptional<MIDIDevice, &packWriteElementOf<MIDIDevice, &serializeMIDIDevice>>(
+        located, ScorePartMIDIGroupBit::midiDevice, out, "midi-device");
+    packWriteOptional<MIDIInstrument, &packWriteElementOf<MIDIInstrument, &serializeMIDIInstrument>>(
+        located, ScorePartMIDIGroupBit::midiInstrument, out, "midi-instrument");
 }
 
 } // namespace mx::core

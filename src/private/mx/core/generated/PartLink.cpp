@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -204,44 +205,37 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartLinkContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<InstrumentLink, &packWriteElementOf<InstrumentLink, &serializeInstrumentLink>>(
+        located, PartLinkBit::instrumentLink, out, "instrument-link");
+    packWriteList<CompactString, &packWriteTextElementOf<CompactString>>(located, PartLinkBit::groupLink, out,
+                                                                         "group-link");
+}
+
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "xlink:href", v.xlinkHref());
-    if (const auto present = v.xlinkType())
-    {
-        setAttribute(out, "xlink:type", present->toString());
-    }
-    if (const auto present = v.xlinkRole())
-    {
-        setAttribute(out, "xlink:role", *present);
-    }
-    if (const auto present = v.xlinkTitle())
-    {
-        setAttribute(out, "xlink:title", *present);
-    }
-    if (const auto present = v.xlinkShow())
-    {
-        setAttribute(out, "xlink:show", present->toString());
-    }
-    if (const auto present = v.xlinkActuate())
-    {
-        setAttribute(out, "xlink:actuate", present->toString());
-    }
-    serializePartLinkContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, PartLinkBit::xlinkHref, out,
+                                                                           "xlink:href");
+    packWriteOptional<TypeType, &packWriteAttributeOf<TypeType>>(located, PartLinkBit::xlinkType, out, "xlink:type");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, PartLinkBit::xlinkRole, out,
+                                                                           "xlink:role");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, PartLinkBit::xlinkTitle, out,
+                                                                           "xlink:title");
+    packWriteOptional<ShowType, &packWriteAttributeOf<ShowType>>(located, PartLinkBit::xlinkShow, out, "xlink:show");
+    packWriteOptional<ActuateType, &packWriteAttributeOf<ActuateType>>(located, PartLinkBit::xlinkActuate, out,
+                                                                       "xlink:actuate");
+    writePartLinkContent(located, out);
     out.end();
 }
 
 void serializePartLinkContent(const PartLink &v, Emitter &out)
 {
-    for (const auto &item : v.instrumentLink())
-    {
-        serializeInstrumentLink(item, out, "instrument-link");
-    }
-    for (const auto &item : v.groupLink())
-    {
-        writeTextElement(out, "group-link", item);
-    }
+    const PackLocated located{v};
+    writePartLinkContent(located, out);
 }
 
 } // namespace mx::core

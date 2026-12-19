@@ -130,7 +130,9 @@
 // -----------------------------
 // - A bit of the mask is set when its member exists in the block. A member is
 //   never constructed on top of another one, and never destroyed twice.
-// - A packed block has at least one member, and a list has at least one item.
+// - A packed block has at least one member. A list that is present has at
+//   least one item, in an open block too: the bit of a list is cleared when its
+//   last item goes.
 // - Every member of an element is finished: an element that is a member of
 //   another one is not open.
 // - A function that can throw does so before it changes what the element holds.
@@ -1035,6 +1037,20 @@ MX_PACK_INLINE const std::byte *packFindBytes(const PackHandle &handle, const Pa
     return block.at + offset;
 }
 
+/// Where the members of one element are, open or packed. The entry of a bit only
+/// has a meaning when its member is present. For a value, `count` is 1.
+struct PackPlaces
+{
+    std::byte *items[64];
+    std::uint32_t count[64];
+};
+
+/// Finds every member of an element in one pass over its mask. This is cheaper
+/// than a getter for each member, which adds up the sizes before its own each
+/// time. `block` is what packBlock returned for the element, and it must not be
+/// empty.
+void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &places) noexcept;
+
 /// Opens an element that is not open, so that its members can be set. A packed
 /// block is given back, and the members move to the open one. The new open block
 /// does not use an arena. Throws std::bad_alloc, and then nothing has changed.
@@ -1444,6 +1460,9 @@ template <const PackLayout &Layout> class Packed
     // PackParsing. They are not for the code that uses an element.
     friend struct PackParsing;
     friend struct PackFlattening;
+
+    // A serializer reads the members through PackLocated (PackWrite.h).
+    friend class PackLocated;
 
     /// See the function of the same name above.
     void packSeal(PackArena *arena)

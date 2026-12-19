@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -351,79 +352,34 @@ HorizontalTurn parseHorizontalTurn(Cursor &in, const ParseContext &context)
 void serializeHorizontalTurn(const HorizontalTurn &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.slash())
-    {
-        setAttribute(out, "slash", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.startNote())
-    {
-        setAttribute(out, "start-note", present->toString());
-    }
-    if (const auto present = v.trillStep())
-    {
-        setAttribute(out, "trill-step", present->toString());
-    }
-    if (const auto present = v.twoNoteTurn())
-    {
-        setAttribute(out, "two-note-turn", present->toString());
-    }
-    if (const auto present = v.accelerate())
-    {
-        setAttribute(out, "accelerate", present->toString());
-    }
-    if (const auto present = v.beats())
-    {
-        setAttribute(out, "beats", present->toString());
-    }
-    if (const auto present = v.secondBeat())
-    {
-        setAttribute(out, "second-beat", present->toString());
-    }
-    if (const auto present = v.lastBeat())
-    {
-        setAttribute(out, "last-beat", present->toString());
-    }
-    serializeHorizontalTurnContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, HorizontalTurnBit::slash, out, "slash");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HorizontalTurnBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HorizontalTurnBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HorizontalTurnBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, HorizontalTurnBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, HorizontalTurnBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, HorizontalTurnBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, HorizontalTurnBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, HorizontalTurnBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, HorizontalTurnBit::color, out, "color");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, HorizontalTurnBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<StartNote, &packWriteAttributeOf<StartNote>>(located, HorizontalTurnBit::startNote, out,
+                                                                   "start-note");
+    packWriteOptional<TrillStep, &packWriteAttributeOf<TrillStep>>(located, HorizontalTurnBit::trillStep, out,
+                                                                   "trill-step");
+    packWriteOptional<TwoNoteTurn, &packWriteAttributeOf<TwoNoteTurn>>(located, HorizontalTurnBit::twoNoteTurn, out,
+                                                                       "two-note-turn");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, HorizontalTurnBit::accelerate, out, "accelerate");
+    packWriteOptional<TrillBeats, &packWriteAttributeOf<TrillBeats>>(located, HorizontalTurnBit::beats, out, "beats");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, HorizontalTurnBit::secondBeat, out,
+                                                               "second-beat");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, HorizontalTurnBit::lastBeat, out, "last-beat");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -352,80 +353,28 @@ Tied parseTied(Cursor &in, const ParseContext &context)
 void serializeTied(const Tied &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.lineType())
-    {
-        setAttribute(out, "line-type", present->toString());
-    }
-    if (const auto present = v.dashLength())
-    {
-        setAttribute(out, "dash-length", present->toString());
-    }
-    if (const auto present = v.spaceLength())
-    {
-        setAttribute(out, "space-length", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.orientation())
-    {
-        setAttribute(out, "orientation", present->toString());
-    }
-    if (const auto present = v.bezierX())
-    {
-        setAttribute(out, "bezier-x", present->toString());
-    }
-    if (const auto present = v.bezierY())
-    {
-        setAttribute(out, "bezier-y", present->toString());
-    }
-    if (const auto present = v.bezierX2())
-    {
-        setAttribute(out, "bezier-x2", present->toString());
-    }
-    if (const auto present = v.bezierY2())
-    {
-        setAttribute(out, "bezier-y2", present->toString());
-    }
-    if (const auto present = v.bezierOffset())
-    {
-        setAttribute(out, "bezier-offset", present->toString());
-    }
-    if (const auto present = v.bezierOffset2())
-    {
-        setAttribute(out, "bezier-offset2", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTiedContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<TiedType, &packWriteAttributeOf<TiedType>>(located, TiedBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, TiedBit::number, out, "number");
+    packWriteOptional<LineType, &packWriteAttributeOf<LineType>>(located, TiedBit::lineType, out, "line-type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::dashLength, out, "dash-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::spaceLength, out, "space-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, TiedBit::placement, out, "placement");
+    packWriteOptional<OverUnder, &packWriteAttributeOf<OverUnder>>(located, TiedBit::orientation, out, "orientation");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::bezierX, out, "bezier-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::bezierY, out, "bezier-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::bezierX2, out, "bezier-x2");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TiedBit::bezierY2, out, "bezier-y2");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, TiedBit::bezierOffset, out,
+                                                                   "bezier-offset");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, TiedBit::bezierOffset2, out,
+                                                                   "bezier-offset2");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, TiedBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TiedBit::id, out, "id");
     out.end();
 }
 

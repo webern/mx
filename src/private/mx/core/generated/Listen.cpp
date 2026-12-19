@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -79,19 +80,25 @@ Listen parseListen(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeListenContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<ListenChoice, &packWriteGroupOf<ListenChoice, &serializeListenChoice>>(
+        located, ListenBit::choice, out, nullptr);
+}
+
 void serializeListen(const Listen &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeListenContent(v, out);
+    const PackLocated located{v};
+    writeListenContent(located, out);
     out.end();
 }
 
 void serializeListenContent(const Listen &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeListenChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeListenContent(located, out);
 }
 
 } // namespace mx::core

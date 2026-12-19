@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -367,80 +368,28 @@ Slur parseSlur(Cursor &in, const ParseContext &context)
 void serializeSlur(const Slur &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.lineType())
-    {
-        setAttribute(out, "line-type", present->toString());
-    }
-    if (const auto present = v.dashLength())
-    {
-        setAttribute(out, "dash-length", present->toString());
-    }
-    if (const auto present = v.spaceLength())
-    {
-        setAttribute(out, "space-length", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.orientation())
-    {
-        setAttribute(out, "orientation", present->toString());
-    }
-    if (const auto present = v.bezierX())
-    {
-        setAttribute(out, "bezier-x", present->toString());
-    }
-    if (const auto present = v.bezierY())
-    {
-        setAttribute(out, "bezier-y", present->toString());
-    }
-    if (const auto present = v.bezierX2())
-    {
-        setAttribute(out, "bezier-x2", present->toString());
-    }
-    if (const auto present = v.bezierY2())
-    {
-        setAttribute(out, "bezier-y2", present->toString());
-    }
-    if (const auto present = v.bezierOffset())
-    {
-        setAttribute(out, "bezier-offset", present->toString());
-    }
-    if (const auto present = v.bezierOffset2())
-    {
-        setAttribute(out, "bezier-offset2", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeSlurContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStopContinue, &packWriteAttributeOf<StartStopContinue>>(located, SlurBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, SlurBit::number, out, "number");
+    packWriteOptional<LineType, &packWriteAttributeOf<LineType>>(located, SlurBit::lineType, out, "line-type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::dashLength, out, "dash-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::spaceLength, out, "space-length");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, SlurBit::placement, out, "placement");
+    packWriteOptional<OverUnder, &packWriteAttributeOf<OverUnder>>(located, SlurBit::orientation, out, "orientation");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::bezierX, out, "bezier-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::bezierY, out, "bezier-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::bezierX2, out, "bezier-x2");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, SlurBit::bezierY2, out, "bezier-y2");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, SlurBit::bezierOffset, out,
+                                                                   "bezier-offset");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, SlurBit::bezierOffset2, out,
+                                                                   "bezier-offset2");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, SlurBit::color, out, "color");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, SlurBit::id, out, "id");
     out.end();
 }
 

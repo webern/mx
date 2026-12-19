@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -244,45 +245,19 @@ Image parseImage(Cursor &in, const ParseContext &context)
 void serializeImage(const Image &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "source", v.source());
-    setAttribute(out, "type", v.type());
-    if (const auto present = v.height())
-    {
-        setAttribute(out, "height", present->toString());
-    }
-    if (const auto present = v.width())
-    {
-        setAttribute(out, "width", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeImageContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, ImageBit::source, out, "source");
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, ImageBit::type, out, "type");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::height, out, "height");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::width, out, "width");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, ImageBit::relativeY, out, "relative-y");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, ImageBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<ValignImage, &packWriteAttributeOf<ValignImage>>(located, ImageBit::valign, out, "valign");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ImageBit::id, out, "id");
     out.end();
 }
 

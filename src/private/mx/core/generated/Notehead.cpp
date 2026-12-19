@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -197,39 +198,18 @@ Notehead parseNotehead(Cursor &in, const ParseContext &context)
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.filled())
-    {
-        setAttribute(out, "filled", present->toString());
-    }
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeNoteheadContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteheadBit::filled, out, "filled");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NoteheadBit::parentheses, out, "parentheses");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, NoteheadBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, NoteheadBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, NoteheadBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, NoteheadBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, NoteheadBit::color, out, "color");
+    packWriteOptional<SmuflGlyphName, &packWriteAttributeOf<SmuflGlyphName>>(located, NoteheadBit::smufl, out, "smufl");
+    packWriteRequired<NoteheadValue, &packWriteTextOf<NoteheadValue>>(located, NoteheadBit::value, out, nullptr);
     out.end();
 }
 

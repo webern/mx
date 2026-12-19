@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -408,96 +409,52 @@ FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeFiguredBassContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequiredList<Figure, &packWriteElementOf<Figure, &serializeFigure>>(located, FiguredBassBit::figure, out,
+                                                                                 "figure");
+    packWriteOptional<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(located, FiguredBassBit::duration,
+                                                                                     out, "duration");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, FiguredBassBit::editorial, out, nullptr);
+}
+
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.parentheses())
-    {
-        setAttribute(out, "parentheses", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.printDot())
-    {
-        setAttribute(out, "print-dot", present->toString());
-    }
-    if (const auto present = v.printLyric())
-    {
-        setAttribute(out, "print-lyric", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.printSpacing())
-    {
-        setAttribute(out, "print-spacing", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeFiguredBassContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, FiguredBassBit::parentheses, out, "parentheses");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FiguredBassBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FiguredBassBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FiguredBassBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FiguredBassBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, FiguredBassBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, FiguredBassBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, FiguredBassBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, FiguredBassBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, FiguredBassBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, FiguredBassBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, FiguredBassBit::valign, out, "valign");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, FiguredBassBit::placement, out,
+                                                                     "placement");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, FiguredBassBit::printDot, out, "print-dot");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, FiguredBassBit::printLyric, out, "print-lyric");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, FiguredBassBit::printObject, out, "print-object");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, FiguredBassBit::printSpacing, out, "print-spacing");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, FiguredBassBit::id, out, "id");
+    writeFiguredBassContent(located, out);
     out.end();
 }
 
 void serializeFiguredBassContent(const FiguredBass &v, Emitter &out)
 {
-    for (const auto &item : v.figure())
-    {
-        serializeFigure(item, out, "figure");
-    }
-    if (const auto present = v.duration())
-    {
-        writeTextElement(out, "duration", present->toString());
-    }
-    serializeEditorialGroup(v.editorial(), out);
+    const PackLocated located{v};
+    writeFiguredBassContent(located, out);
 }
 
 } // namespace mx::core

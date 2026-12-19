@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -92,20 +93,27 @@ Root parseRoot(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeRootContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<RootStep, &packWriteElementOf<RootStep, &serializeRootStep>>(located, RootBit::rootStep, out,
+                                                                                   "root-step");
+    packWriteOptional<HarmonyAlter, &packWriteElementOf<HarmonyAlter, &serializeHarmonyAlter>>(
+        located, RootBit::rootAlter, out, "root-alter");
+}
+
 void serializeRoot(const Root &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeRootContent(v, out);
+    const PackLocated located{v};
+    writeRootContent(located, out);
     out.end();
 }
 
 void serializeRootContent(const Root &v, Emitter &out)
 {
-    serializeRootStep(v.rootStep(), out, "root-step");
-    if (const auto present = v.rootAlter())
-    {
-        serializeHarmonyAlter(*present, out, "root-alter");
-    }
+    const PackLocated located{v};
+    writeRootContent(located, out);
 }
 
 } // namespace mx::core

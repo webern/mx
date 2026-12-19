@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -111,19 +112,14 @@ TransposeGroup parseTransposeGroup(Cursor &in, const ParseContext &context)
 
 void serializeTransposeGroup(const TransposeGroup &v, Emitter &out)
 {
-    if (const auto present = v.diatonic())
-    {
-        writeTextElement(out, "diatonic", formatInt(*present));
-    }
-    writeTextElement(out, "chromatic", v.chromatic().toString());
-    if (const auto present = v.octaveChange())
-    {
-        writeTextElement(out, "octave-change", formatInt(*present));
-    }
-    if (const auto present = v.double_())
-    {
-        serializeDouble(*present, out, "double");
-    }
+    const PackLocated located{v};
+    packWriteOptional<int, &packWriteTextElementOf<int>>(located, TransposeGroupBit::diatonic, out, "diatonic");
+    packWriteRequired<Semitones, &packWriteTextElementOf<Semitones>>(located, TransposeGroupBit::chromatic, out,
+                                                                     "chromatic");
+    packWriteOptional<int, &packWriteTextElementOf<int>>(located, TransposeGroupBit::octaveChange, out,
+                                                         "octave-change");
+    packWriteOptional<Double, &packWriteElementOf<Double, &serializeDouble>>(located, TransposeGroupBit::double_, out,
+                                                                             "double");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -76,11 +77,11 @@ ElisionSyllabicGroup parseElisionSyllabicGroup(Cursor &in, const ParseContext &c
 
 void serializeElisionSyllabicGroup(const ElisionSyllabicGroup &v, Emitter &out)
 {
-    serializeElision(v.elision(), out, "elision");
-    if (const auto present = v.syllabic())
-    {
-        writeTextElement(out, "syllabic", present->toString());
-    }
+    const PackLocated located{v};
+    packWriteRequired<Elision, &packWriteElementOf<Elision, &serializeElision>>(
+        located, ElisionSyllabicGroupBit::elision, out, "elision");
+    packWriteOptional<Syllabic, &packWriteTextElementOf<Syllabic>>(located, ElisionSyllabicGroupBit::syllabic, out,
+                                                                   "syllabic");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -136,22 +137,30 @@ Degree parseDegree(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeDegreeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<DegreeValue, &packWriteElementOf<DegreeValue, &serializeDegreeValue>>(
+        located, DegreeBit::degreeValue, out, "degree-value");
+    packWriteRequired<DegreeAlter, &packWriteElementOf<DegreeAlter, &serializeDegreeAlter>>(
+        located, DegreeBit::degreeAlter, out, "degree-alter");
+    packWriteRequired<DegreeType, &packWriteElementOf<DegreeType, &serializeDegreeType>>(located, DegreeBit::degreeType,
+                                                                                         out, "degree-type");
+}
+
 void serializeDegree(const Degree &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    serializeDegreeContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, DegreeBit::printObject, out, "print-object");
+    writeDegreeContent(located, out);
     out.end();
 }
 
 void serializeDegreeContent(const Degree &v, Emitter &out)
 {
-    serializeDegreeValue(v.degreeValue(), out, "degree-value");
-    serializeDegreeAlter(v.degreeAlter(), out, "degree-alter");
-    serializeDegreeType(v.degreeType(), out, "degree-type");
+    const PackLocated located{v};
+    writeDegreeContent(located, out);
 }
 
 } // namespace mx::core

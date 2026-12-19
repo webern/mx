@@ -6,9 +6,11 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -174,10 +176,18 @@ GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context
     return out;
 }
 
+void writeGraceCueNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    packWriteRequired<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(
+        located, place.bits[GraceCueNoteGroupBit::cue], out, "cue");
+    writeFullNoteGroupAt(located, *place.inner[GraceCueNoteGroupInner::fullNote], out);
+}
+
 void serializeGraceCueNoteGroup(GraceCueNoteGroupView v, Emitter &out)
 {
-    serializeEmpty(v.cue(), out, "cue");
-    serializeFullNoteGroup(v.fullNote(), out);
+    const PackLocated located{v};
+    writeGraceCueNoteGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

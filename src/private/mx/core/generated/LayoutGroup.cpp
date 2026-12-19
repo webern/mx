@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,18 +95,13 @@ LayoutGroup parseLayoutGroup(Cursor &in, const ParseContext &context)
 
 void serializeLayoutGroup(const LayoutGroup &v, Emitter &out)
 {
-    if (const auto present = v.pageLayout())
-    {
-        serializePageLayout(*present, out, "page-layout");
-    }
-    if (const auto present = v.systemLayout())
-    {
-        serializeSystemLayout(*present, out, "system-layout");
-    }
-    for (const auto &item : v.staffLayout())
-    {
-        serializeStaffLayout(item, out, "staff-layout");
-    }
+    const PackLocated located{v};
+    packWriteOptional<PageLayout, &packWriteElementOf<PageLayout, &serializePageLayout>>(
+        located, LayoutGroupBit::pageLayout, out, "page-layout");
+    packWriteOptional<SystemLayout, &packWriteElementOf<SystemLayout, &serializeSystemLayout>>(
+        located, LayoutGroupBit::systemLayout, out, "system-layout");
+    packWriteList<StaffLayout, &packWriteElementOf<StaffLayout, &serializeStaffLayout>>(
+        located, LayoutGroupBit::staffLayout, out, "staff-layout");
 }
 
 } // namespace mx::core

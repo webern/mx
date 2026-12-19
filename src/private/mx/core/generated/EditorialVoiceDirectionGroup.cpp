@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,18 +95,13 @@ EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const
 
 void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out)
 {
-    if (const auto present = v.footnote())
-    {
-        serializeFormattedText(*present, out, "footnote");
-    }
-    if (const auto present = v.level())
-    {
-        serializeLevel(*present, out, "level");
-    }
-    if (const auto present = v.voice())
-    {
-        writeTextElement(out, "voice", *present);
-    }
+    const PackLocated located{v};
+    packWriteOptional<FormattedText, &packWriteElementOf<FormattedText, &serializeFormattedText>>(
+        located, EditorialVoiceDirectionGroupBit::footnote, out, "footnote");
+    packWriteOptional<Level, &packWriteElementOf<Level, &serializeLevel>>(
+        located, EditorialVoiceDirectionGroupBit::level, out, "level");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, EditorialVoiceDirectionGroupBit::voice, out, "voice");
 }
 
 } // namespace mx::core

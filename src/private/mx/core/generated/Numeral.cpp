@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -109,24 +110,29 @@ Numeral parseNumeral(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNumeralContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<NumeralRoot, &packWriteElementOf<NumeralRoot, &serializeNumeralRoot>>(
+        located, NumeralBit::numeralRoot, out, "numeral-root");
+    packWriteOptional<HarmonyAlter, &packWriteElementOf<HarmonyAlter, &serializeHarmonyAlter>>(
+        located, NumeralBit::numeralAlter, out, "numeral-alter");
+    packWriteOptional<NumeralKey, &packWriteElementOf<NumeralKey, &serializeNumeralKey>>(
+        located, NumeralBit::numeralKey, out, "numeral-key");
+}
+
 void serializeNumeral(const Numeral &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeNumeralContent(v, out);
+    const PackLocated located{v};
+    writeNumeralContent(located, out);
     out.end();
 }
 
 void serializeNumeralContent(const Numeral &v, Emitter &out)
 {
-    serializeNumeralRoot(v.numeralRoot(), out, "numeral-root");
-    if (const auto present = v.numeralAlter())
-    {
-        serializeHarmonyAlter(*present, out, "numeral-alter");
-    }
-    if (const auto present = v.numeralKey())
-    {
-        serializeNumeralKey(*present, out, "numeral-key");
-    }
+    const PackLocated located{v};
+    writeNumeralContent(located, out);
 }
 
 } // namespace mx::core

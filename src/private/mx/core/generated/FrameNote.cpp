@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -130,25 +131,29 @@ FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeFrameNoteContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<String, &packWriteElementOf<String, &serializeString>>(located, FrameNoteBit::string, out,
+                                                                             "string");
+    packWriteRequired<Fret, &packWriteElementOf<Fret, &serializeFret>>(located, FrameNoteBit::fret, out, "fret");
+    packWriteOptional<Fingering, &packWriteElementOf<Fingering, &serializeFingering>>(located, FrameNoteBit::fingering,
+                                                                                      out, "fingering");
+    packWriteOptional<Barre, &packWriteElementOf<Barre, &serializeBarre>>(located, FrameNoteBit::barre, out, "barre");
+}
+
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeFrameNoteContent(v, out);
+    const PackLocated located{v};
+    writeFrameNoteContent(located, out);
     out.end();
 }
 
 void serializeFrameNoteContent(const FrameNote &v, Emitter &out)
 {
-    serializeString(v.string(), out, "string");
-    serializeFret(v.fret(), out, "fret");
-    if (const auto present = v.fingering())
-    {
-        serializeFingering(*present, out, "fingering");
-    }
-    if (const auto present = v.barre())
-    {
-        serializeBarre(*present, out, "barre");
-    }
+    const PackLocated located{v};
+    writeFrameNoteContent(located, out);
 }
 
 } // namespace mx::core

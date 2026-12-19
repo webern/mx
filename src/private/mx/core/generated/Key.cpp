@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -288,68 +289,39 @@ Key parseKey(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeKeyContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<KeyChoice, &packWriteGroupOf<KeyChoice, &serializeKeyChoice>>(located, KeyBit::choice, out,
+                                                                                    nullptr);
+    packWriteList<KeyOctave, &packWriteElementOf<KeyOctave, &serializeKeyOctave>>(located, KeyBit::keyOctave, out,
+                                                                                  "key-octave");
+}
+
 void serializeKey(const Key &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeKeyContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, KeyBit::number, out, "number");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KeyBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KeyBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KeyBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, KeyBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, KeyBit::fontFamily, out, "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, KeyBit::fontStyle, out, "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, KeyBit::fontSize, out, "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, KeyBit::fontWeight, out, "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, KeyBit::color, out, "color");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, KeyBit::printObject, out, "print-object");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, KeyBit::id, out, "id");
+    writeKeyContent(located, out);
     out.end();
 }
 
 void serializeKeyContent(const Key &v, Emitter &out)
 {
-    serializeKeyChoice(v.choice(), out);
-    for (const auto &item : v.keyOctave())
-    {
-        serializeKeyOctave(item, out, "key-octave");
-    }
+    const PackLocated located{v};
+    writeKeyContent(located, out);
 }
 
 } // namespace mx::core

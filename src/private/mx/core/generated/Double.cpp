@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -72,11 +73,8 @@ Double parseDouble(Cursor &in, const ParseContext &context)
 void serializeDouble(const Double &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.above())
-    {
-        setAttribute(out, "above", present->toString());
-    }
-    serializeDoubleContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, DoubleBit::above, out, "above");
     out.end();
 }
 

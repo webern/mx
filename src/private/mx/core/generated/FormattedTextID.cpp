@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -433,99 +434,46 @@ FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context)
 void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.xmlLang())
-    {
-        setAttribute(out, "xml:lang", present->toString());
-    }
-    if (const auto present = v.xmlSpace())
-    {
-        setAttribute(out, "xml:space", present->toString());
-    }
-    if (const auto present = v.justify())
-    {
-        setAttribute(out, "justify", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.fontFamily())
-    {
-        setAttribute(out, "font-family", present->toString());
-    }
-    if (const auto present = v.fontStyle())
-    {
-        setAttribute(out, "font-style", present->toString());
-    }
-    if (const auto present = v.fontSize())
-    {
-        setAttribute(out, "font-size", present->toString());
-    }
-    if (const auto present = v.fontWeight())
-    {
-        setAttribute(out, "font-weight", present->toString());
-    }
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    if (const auto present = v.halign())
-    {
-        setAttribute(out, "halign", present->toString());
-    }
-    if (const auto present = v.valign())
-    {
-        setAttribute(out, "valign", present->toString());
-    }
-    if (const auto present = v.underline())
-    {
-        setAttribute(out, "underline", present->toString());
-    }
-    if (const auto present = v.overline())
-    {
-        setAttribute(out, "overline", present->toString());
-    }
-    if (const auto present = v.lineThrough())
-    {
-        setAttribute(out, "line-through", present->toString());
-    }
-    if (const auto present = v.rotation())
-    {
-        setAttribute(out, "rotation", present->toString());
-    }
-    if (const auto present = v.letterSpacing())
-    {
-        setAttribute(out, "letter-spacing", present->toString());
-    }
-    if (const auto present = v.lineHeight())
-    {
-        setAttribute(out, "line-height", present->toString());
-    }
-    if (const auto present = v.dir())
-    {
-        setAttribute(out, "dir", present->toString());
-    }
-    if (const auto present = v.enclosure())
-    {
-        setAttribute(out, "enclosure", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeFormattedTextIDContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Language, &packWriteAttributeOf<Language>>(located, FormattedTextIDBit::xmlLang, out, "xml:lang");
+    packWriteOptional<XMLSpace, &packWriteAttributeOf<XMLSpace>>(located, FormattedTextIDBit::xmlSpace, out,
+                                                                 "xml:space");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, FormattedTextIDBit::justify,
+                                                                               out, "justify");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FormattedTextIDBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FormattedTextIDBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FormattedTextIDBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, FormattedTextIDBit::relativeY, out, "relative-y");
+    packWriteOptional<FontFamily, &packWriteAttributeOf<FontFamily>>(located, FormattedTextIDBit::fontFamily, out,
+                                                                     "font-family");
+    packWriteOptional<FontStyle, &packWriteAttributeOf<FontStyle>>(located, FormattedTextIDBit::fontStyle, out,
+                                                                   "font-style");
+    packWriteOptional<FontSize, &packWriteAttributeOf<FontSize>>(located, FormattedTextIDBit::fontSize, out,
+                                                                 "font-size");
+    packWriteOptional<FontWeight, &packWriteAttributeOf<FontWeight>>(located, FormattedTextIDBit::fontWeight, out,
+                                                                     "font-weight");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, FormattedTextIDBit::color, out, "color");
+    packWriteOptional<LeftCenterRight, &packWriteAttributeOf<LeftCenterRight>>(located, FormattedTextIDBit::halign, out,
+                                                                               "halign");
+    packWriteOptional<Valign, &packWriteAttributeOf<Valign>>(located, FormattedTextIDBit::valign, out, "valign");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, FormattedTextIDBit::underline, out,
+                                                                           "underline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, FormattedTextIDBit::overline, out,
+                                                                           "overline");
+    packWriteOptional<NumberOfLines, &packWriteAttributeOf<NumberOfLines>>(located, FormattedTextIDBit::lineThrough,
+                                                                           out, "line-through");
+    packWriteOptional<RotationDegrees, &packWriteAttributeOf<RotationDegrees>>(located, FormattedTextIDBit::rotation,
+                                                                               out, "rotation");
+    packWriteOptional<NumberOrNormal, &packWriteAttributeOf<NumberOrNormal>>(located, FormattedTextIDBit::letterSpacing,
+                                                                             out, "letter-spacing");
+    packWriteOptional<NumberOrNormal, &packWriteAttributeOf<NumberOrNormal>>(located, FormattedTextIDBit::lineHeight,
+                                                                             out, "line-height");
+    packWriteOptional<TextDirection, &packWriteAttributeOf<TextDirection>>(located, FormattedTextIDBit::dir, out,
+                                                                           "dir");
+    packWriteOptional<EnclosureShape, &packWriteAttributeOf<EnclosureShape>>(located, FormattedTextIDBit::enclosure,
+                                                                             out, "enclosure");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, FormattedTextIDBit::id, out, "id");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, FormattedTextIDBit::value, out, nullptr);
     out.end();
 }
 

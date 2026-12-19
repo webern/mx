@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -88,15 +89,9 @@ Wait parseWait(Cursor &in, const ParseContext &context)
 void serializeWait(const Wait &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.player())
-    {
-        setAttribute(out, "player", present->toString());
-    }
-    if (const auto present = v.timeOnly())
-    {
-        setAttribute(out, "time-only", present->toString());
-    }
-    serializeWaitContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, WaitBit::player, out, "player");
+    packWriteOptional<TimeOnly, &packWriteAttributeOf<TimeOnly>>(located, WaitBit::timeOnly, out, "time-only");
     out.end();
 }
 

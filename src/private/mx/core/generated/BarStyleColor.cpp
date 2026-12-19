@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,9 @@ BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeBarStyleColorContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, BarStyleColorBit::color, out, "color");
+    packWriteRequired<BarStyle, &packWriteTextOf<BarStyle>>(located, BarStyleColorBit::value, out, nullptr);
     out.end();
 }
 

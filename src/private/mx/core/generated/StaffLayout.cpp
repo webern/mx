@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -90,23 +91,26 @@ StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeStaffLayoutContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<Tenths, &packWriteTextElementOf<Tenths>>(located, StaffLayoutBit::staffDistance, out,
+                                                               "staff-distance");
+}
+
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    serializeStaffLayoutContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, StaffLayoutBit::number, out, "number");
+    writeStaffLayoutContent(located, out);
     out.end();
 }
 
 void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out)
 {
-    if (const auto present = v.staffDistance())
-    {
-        writeTextElement(out, "staff-distance", present->toString());
-    }
+    const PackLocated located{v};
+    writeStaffLayoutContent(located, out);
 }
 
 } // namespace mx::core

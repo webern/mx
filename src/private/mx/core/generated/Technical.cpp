@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -106,23 +107,26 @@ Technical parseTechnical(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTechnicalContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<TechnicalChoice, &packWriteGroupOf<TechnicalChoice, &serializeTechnicalChoice>>(
+        located, TechnicalBit::choice, out, nullptr);
+}
+
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTechnicalContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TechnicalBit::id, out, "id");
+    writeTechnicalContent(located, out);
     out.end();
 }
 
 void serializeTechnicalContent(const Technical &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeTechnicalChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeTechnicalContent(located, out);
 }
 
 } // namespace mx::core

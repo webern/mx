@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -85,11 +86,10 @@ OtherText parseOtherText(Cursor &in, const ParseContext &context)
 void serializeOtherText(const OtherText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeOtherTextContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<SmuflGlyphName, &packWriteAttributeOf<SmuflGlyphName>>(located, OtherTextBit::smufl, out,
+                                                                             "smufl");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, OtherTextBit::value, out, nullptr);
     out.end();
 }
 

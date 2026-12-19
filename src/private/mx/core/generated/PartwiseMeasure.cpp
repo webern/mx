@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -185,40 +186,33 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartwiseMeasureContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<MusicDataChoice, &packWriteGroupOf<MusicDataChoice, &serializeMusicDataChoice>>(
+        located, PartwiseMeasureBit::musicData, out, nullptr);
+}
+
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "number", v.number());
-    if (const auto present = v.text())
-    {
-        setAttribute(out, "text", present->toString());
-    }
-    if (const auto present = v.implicit())
-    {
-        setAttribute(out, "implicit", present->toString());
-    }
-    if (const auto present = v.nonControlling())
-    {
-        setAttribute(out, "non-controlling", present->toString());
-    }
-    if (const auto present = v.width())
-    {
-        setAttribute(out, "width", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializePartwiseMeasureContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, PartwiseMeasureBit::number, out,
+                                                                           "number");
+    packWriteOptional<MeasureText, &packWriteAttributeOf<MeasureText>>(located, PartwiseMeasureBit::text, out, "text");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, PartwiseMeasureBit::implicit, out, "implicit");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, PartwiseMeasureBit::nonControlling, out,
+                                                           "non-controlling");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, PartwiseMeasureBit::width, out, "width");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, PartwiseMeasureBit::id, out, "id");
+    writePartwiseMeasureContent(located, out);
     out.end();
 }
 
 void serializePartwiseMeasureContent(const PartwiseMeasure &v, Emitter &out)
 {
-    for (const auto &item : v.musicData())
-    {
-        serializeMusicDataChoice(item, out);
-    }
+    const PackLocated located{v};
+    writePartwiseMeasureContent(located, out);
 }
 
 } // namespace mx::core

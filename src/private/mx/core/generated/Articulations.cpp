@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -100,23 +101,26 @@ Articulations parseArticulations(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeArticulationsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<ArticulationsChoice, &packWriteGroupOf<ArticulationsChoice, &serializeArticulationsChoice>>(
+        located, ArticulationsBit::choice, out, nullptr);
+}
+
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeArticulationsContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ArticulationsBit::id, out, "id");
+    writeArticulationsContent(located, out);
     out.end();
 }
 
 void serializeArticulationsContent(const Articulations &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeArticulationsChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeArticulationsContent(located, out);
 }
 
 } // namespace mx::core

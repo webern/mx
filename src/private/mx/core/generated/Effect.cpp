@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -86,11 +87,10 @@ Effect parseEffect(Cursor &in, const ParseContext &context)
 void serializeEffect(const Effect &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.smufl())
-    {
-        setAttribute(out, "smufl", present->toString());
-    }
-    serializeEffectContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<SmuflPictogramGlyphName, &packWriteAttributeOf<SmuflPictogramGlyphName>>(
+        located, EffectBit::smufl, out, "smufl");
+    packWriteRequired<EffectValue, &packWriteTextOf<EffectValue>>(located, EffectBit::value, out, nullptr);
     out.end();
 }
 

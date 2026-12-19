@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -99,17 +100,26 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeStaffTuningContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<TuningGroup, &packWriteGroupOf<TuningGroup, &serializeTuningGroup>>(
+        located, StaffTuningBit::tuning, out, nullptr);
+}
+
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "line", v.line().toString());
-    serializeStaffTuningContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StaffLine, &packWriteAttributeOf<StaffLine>>(located, StaffTuningBit::line, out, "line");
+    writeStaffTuningContent(located, out);
     out.end();
 }
 
 void serializeStaffTuningContent(const StaffTuning &v, Emitter &out)
 {
-    serializeTuningGroup(v.tuning(), out);
+    const PackLocated located{v};
+    writeStaffTuningContent(located, out);
 }
 
 } // namespace mx::core

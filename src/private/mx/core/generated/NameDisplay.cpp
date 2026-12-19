@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,23 +95,26 @@ NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeNameDisplayContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<NameDisplayChoice, &packWriteGroupOf<NameDisplayChoice, &serializeNameDisplayChoice>>(
+        located, NameDisplayBit::choice, out, nullptr);
+}
+
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.printObject())
-    {
-        setAttribute(out, "print-object", present->toString());
-    }
-    serializeNameDisplayContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, NameDisplayBit::printObject, out, "print-object");
+    writeNameDisplayContent(located, out);
     out.end();
 }
 
 void serializeNameDisplayContent(const NameDisplay &v, Emitter &out)
 {
-    for (const auto &item : v.choice())
-    {
-        serializeNameDisplayChoice(item, out);
-    }
+    const PackLocated located{v};
+    writeNameDisplayContent(located, out);
 }
 
 } // namespace mx::core

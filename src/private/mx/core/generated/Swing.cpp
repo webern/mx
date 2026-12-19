@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,20 +92,27 @@ Swing parseSwing(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSwingContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<SwingChoice, &packWriteGroupOf<SwingChoice, &serializeSwingChoice>>(located, SwingBit::choice,
+                                                                                          out, nullptr);
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(located, SwingBit::swingStyle, out,
+                                                                             "swing-style");
+}
+
 void serializeSwing(const Swing &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeSwingContent(v, out);
+    const PackLocated located{v};
+    writeSwingContent(located, out);
     out.end();
 }
 
 void serializeSwingContent(const Swing &v, Emitter &out)
 {
-    serializeSwingChoice(v.choice(), out);
-    if (const auto present = v.swingStyle())
-    {
-        writeTextElement(out, "swing-style", *present);
-    }
+    const PackLocated located{v};
+    writeSwingContent(located, out);
 }
 
 } // namespace mx::core

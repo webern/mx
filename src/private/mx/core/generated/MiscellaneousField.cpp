@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -91,8 +92,11 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "name", v.name());
-    serializeMiscellaneousFieldContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, MiscellaneousFieldBit::name, out,
+                                                                           "name");
+    packWriteRequired<CompactString, &packWriteTextOf<CompactString>>(located, MiscellaneousFieldBit::value, out,
+                                                                      nullptr);
     out.end();
 }
 

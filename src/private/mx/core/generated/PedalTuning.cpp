@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -97,17 +98,26 @@ PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePedalTuningContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<Step, &packWriteTextElementOf<Step>>(located, PedalTuningBit::pedalStep, out, "pedal-step");
+    packWriteRequired<Semitones, &packWriteTextElementOf<Semitones>>(located, PedalTuningBit::pedalAlter, out,
+                                                                     "pedal-alter");
+}
+
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializePedalTuningContent(v, out);
+    const PackLocated located{v};
+    writePedalTuningContent(located, out);
     out.end();
 }
 
 void serializePedalTuningContent(const PedalTuning &v, Emitter &out)
 {
-    writeTextElement(out, "pedal-step", v.pedalStep().toString());
-    writeTextElement(out, "pedal-alter", v.pedalAlter().toString());
+    const PackLocated located{v};
+    writePedalTuningContent(located, out);
 }
 
 } // namespace mx::core

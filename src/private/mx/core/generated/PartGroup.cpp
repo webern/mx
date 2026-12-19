@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -233,50 +234,41 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writePartGroupContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<GroupName, &packWriteElementOf<GroupName, &serializeGroupName>>(located, PartGroupBit::groupName,
+                                                                                      out, "group-name");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, PartGroupBit::groupNameDisplay, out, "group-name-display");
+    packWriteOptional<GroupName, &packWriteElementOf<GroupName, &serializeGroupName>>(
+        located, PartGroupBit::groupAbbreviation, out, "group-abbreviation");
+    packWriteOptional<NameDisplay, &packWriteElementOf<NameDisplay, &serializeNameDisplay>>(
+        located, PartGroupBit::groupAbbreviationDisplay, out, "group-abbreviation-display");
+    packWriteOptional<GroupSymbol, &packWriteElementOf<GroupSymbol, &serializeGroupSymbol>>(
+        located, PartGroupBit::groupSymbol, out, "group-symbol");
+    packWriteOptional<GroupBarline, &packWriteElementOf<GroupBarline, &serializeGroupBarline>>(
+        located, PartGroupBit::groupBarline, out, "group-barline");
+    packWriteFlag(located, PartGroupBit::groupTime, out, "group-time");
+    packWriteRequired<EditorialGroup, &packWriteGroupOf<EditorialGroup, &serializeEditorialGroup>>(
+        located, PartGroupBit::editorial, out, nullptr);
+}
+
 void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", *present);
-    }
-    serializePartGroupContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, PartGroupBit::type, out, "type");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, PartGroupBit::number, out,
+                                                                           "number");
+    writePartGroupContent(located, out);
     out.end();
 }
 
 void serializePartGroupContent(const PartGroup &v, Emitter &out)
 {
-    if (const auto present = v.groupName())
-    {
-        serializeGroupName(*present, out, "group-name");
-    }
-    if (const auto present = v.groupNameDisplay())
-    {
-        serializeNameDisplay(*present, out, "group-name-display");
-    }
-    if (const auto present = v.groupAbbreviation())
-    {
-        serializeGroupName(*present, out, "group-abbreviation");
-    }
-    if (const auto present = v.groupAbbreviationDisplay())
-    {
-        serializeNameDisplay(*present, out, "group-abbreviation-display");
-    }
-    if (const auto present = v.groupSymbol())
-    {
-        serializeGroupSymbol(*present, out, "group-symbol");
-    }
-    if (const auto present = v.groupBarline())
-    {
-        serializeGroupBarline(*present, out, "group-barline");
-    }
-    if (const auto present = v.groupTime())
-    {
-        out.start("group-time");
-        out.end();
-    }
-    serializeEditorialGroup(v.editorial(), out);
+    const PackLocated located{v};
+    writePartGroupContent(located, out);
 }
 
 } // namespace mx::core

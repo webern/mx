@@ -6,9 +6,11 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -129,20 +131,21 @@ EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &con
     return out;
 }
 
+void writeEditorialVoiceGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    packWriteOptional<FormattedText, &packWriteElementOf<FormattedText, &serializeFormattedText>>(
+        located, place.bits[EditorialVoiceGroupBit::footnote], out, "footnote");
+    packWriteOptional<Level, &packWriteElementOf<Level, &serializeLevel>>(
+        located, place.bits[EditorialVoiceGroupBit::level], out, "level");
+    packWriteOptional<CompactString, &packWriteTextElementOf<CompactString>>(
+        located, place.bits[EditorialVoiceGroupBit::voice], out, "voice");
+}
+
 void serializeEditorialVoiceGroup(EditorialVoiceGroupView v, Emitter &out)
 {
-    if (const auto present = v.footnote())
-    {
-        serializeFormattedText(*present, out, "footnote");
-    }
-    if (const auto present = v.level())
-    {
-        serializeLevel(*present, out, "level");
-    }
-    if (const auto present = v.voice())
-    {
-        writeTextElement(out, "voice", *present);
-    }
+    const PackLocated located{v};
+    writeEditorialVoiceGroupAt(located, PackFlattening::place(v), out);
 }
 
 } // namespace mx::core

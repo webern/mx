@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -122,23 +123,13 @@ Grace parseGrace(Cursor &in, const ParseContext &context)
 void serializeGrace(const Grace &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.stealTimePrevious())
-    {
-        setAttribute(out, "steal-time-previous", present->toString());
-    }
-    if (const auto present = v.stealTimeFollowing())
-    {
-        setAttribute(out, "steal-time-following", present->toString());
-    }
-    if (const auto present = v.makeTime())
-    {
-        setAttribute(out, "make-time", present->toString());
-    }
-    if (const auto present = v.slash())
-    {
-        setAttribute(out, "slash", present->toString());
-    }
-    serializeGraceContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, GraceBit::stealTimePrevious, out,
+                                                               "steal-time-previous");
+    packWriteOptional<Percent, &packWriteAttributeOf<Percent>>(located, GraceBit::stealTimeFollowing, out,
+                                                               "steal-time-following");
+    packWriteOptional<Divisions, &packWriteAttributeOf<Divisions>>(located, GraceBit::makeTime, out, "make-time");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, GraceBit::slash, out, "slash");
     out.end();
 }
 

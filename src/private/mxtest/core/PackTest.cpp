@@ -2,9 +2,9 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Tests for the storage of elements (mx/core/Pack.h and mx/core/PackStage.h). The
-// element classes here are written by hand, in the way that the code generator
-// would write them.
+// Tests for the storage of elements (mx/core/Pack.h, mx/core/PackStage.h and
+// mx/core/PackWrite.h). The element classes here are written by hand, in the way
+// that the code generator would write them.
 //
 // The memory of a block is managed by hand, so many mistakes would not show up
 // in what a getter returns. Three things help to find them. The test types count
@@ -18,19 +18,27 @@
 #include "cpul/cpulTestHarness.h"
 
 #include "mx/core/Decimal.h"
+#include "mx/core/Emitter.h"
+#include "mx/core/Lexical.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
+#include "mx/core/SerializeOptions.h"
+#include "mx/core/Xml.h"
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <limits>
 #include <new>
 #include <optional>
 #include <random>
 #include <span>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -4015,4 +4023,427 @@ TEST(FailedCopyOfAPartLeavesNothingBehind, Pack)
             packCopyOut(part.handle(), kPackTestPartLayout, from.handle(), kPackTestHostPartPlace);
         });
     CHECK(made == 8);
+}
+
+// --- Writing a block from the members that were found once -----------------
+
+// The functions that write the members of the test classes. A Counted is written
+// as an element with its number, and a letter as an attribute of one character.
+
+void packTestWriteCounted(const void *item, Emitter &out, const char *name)
+{
+    writeTextElement(out, name, formatInt(packObject<PackTestCounted>(item)->value()));
+}
+
+void packTestWriteLetter(const void *item, Emitter &out, const char *name)
+{
+    setAttribute(out, name, std::string_view{packObject<char>(item), 1});
+}
+
+std::string packTestWideText(double wide)
+{
+    std::ostringstream text;
+    text << wide;
+    return text.str();
+}
+
+void packTestWriteWide(const void *item, Emitter &out, const char *name)
+{
+    setAttribute(out, name, packTestWideText(*packObject<double>(item)));
+}
+
+// The serializers, as the generator writes them.
+
+void packTestWriteLeaf(const PackTestLeaf &leaf, Emitter &out, const char *tag)
+{
+    out.start(tag);
+    const PackLocated located{leaf.handle(), kPackTestLeafLayout};
+    packWriteOptional<char, &packTestWriteLetter>(located, PackTestLeaf::letterBit, out, "letter");
+    packWriteOptional<std::int32_t, &packWriteAttributeOf<std::int32_t>>(located, PackTestLeaf::numberBit, out,
+                                                                         "number");
+    packWriteOptional<double, &packTestWriteWide>(located, PackTestLeaf::wideBit, out, "wide");
+    packWriteFlag(located, PackTestLeaf::markBit, out, "mark");
+    packWriteRequired<Decimal, &packWriteTextElementOf<Decimal>>(located, PackTestLeaf::marginBit, out, "margin");
+    out.end();
+}
+
+// A part, which `place` says where to find, in the order number, text, leaf,
+// mark, texts, leaves.
+void packTestWritePartAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    packWriteRequired<std::int32_t, &packWriteTextElementOf<std::int32_t>>(located, place.bits[PackTestPart::numberBit],
+                                                                           out, "number");
+    packWriteOptional<PackTestCounted, &packTestWriteCounted>(located, place.bits[PackTestPart::textBit], out, "text");
+    packWriteOptional<PackTestLeaf, &packWriteElementOf<PackTestLeaf, &packTestWriteLeaf>>(
+        located, place.bits[PackTestPart::leafBit], out, "leaf");
+    packWriteFlag(located, place.bits[PackTestPart::markBit], out, "mark");
+    packWriteList<PackTestCounted, &packTestWriteCounted>(located, place.bits[PackTestPart::textsBit], out, "texts");
+    packWriteList<PackTestLeaf, &packWriteElementOf<PackTestLeaf, &packTestWriteLeaf>>(
+        located, place.bits[PackTestPart::leavesBit], out, "leaves");
+}
+
+// A part read as a choice: its kind says which one of text, leaf and texts is
+// written, and a kind of 3 writes nothing.
+void packTestWritePartChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
+{
+    assert(place.layout == &located.layout());
+    switch (located.bits(place.bits[PackTestPart::kindBit], 2))
+    {
+    case 0:
+        packWriteOptional<PackTestCounted, &packTestWriteCounted>(located, place.bits[PackTestPart::textBit], out,
+                                                                  "text");
+        break;
+    case 1:
+        packWriteOptional<PackTestLeaf, &packWriteElementOf<PackTestLeaf, &packTestWriteLeaf>>(
+            located, place.bits[PackTestPart::leafBit], out, "leaf");
+        break;
+    case 2:
+        packWriteList<PackTestCounted, &packTestWriteCounted>(located, place.bits[PackTestPart::textsBit], out,
+                                                              "texts");
+        break;
+    default:
+        break;
+    }
+}
+
+// A host writes its part twice, once whole and once as a choice, between its own
+// members. Its required list of Counted is written from a list box.
+void packTestWriteHost(const PackTestHost &host, Emitter &out, const char *tag)
+{
+    out.start(tag);
+    const PackLocated located{host.handle(), kPackTestHostLayout};
+    packWriteOptional<char, &packTestWriteLetter>(located, PackTestHost::letterBit, out, "letter");
+    packWriteOptional<PackTestCounted, &packTestWriteCounted>(located, PackTestHost::ownTextBit, out, "own");
+    packTestWritePartAt(located, kPackTestHostPartPlace, out);
+    packWriteFlag(located, PackTestHost::flagBit, out, "flag");
+    packTestWritePartChoiceAt(located, kPackTestHostPartPlace, out);
+    packWriteList<PackTestCounted, &packTestWriteCounted>(located, PackTestHost::ownTextsBit, out, "owns");
+    out.end();
+}
+
+// The same, through the getters and the views, as the serializers were written
+// before.
+
+void packTestLeafByGetters(const PackTestLeaf &leaf, Emitter &out, const char *tag)
+{
+    out.start(tag);
+    if (const auto letter = leaf.letter())
+    {
+        setAttribute(out, "letter", std::string_view{&*letter, 1});
+    }
+    if (const auto number = leaf.number())
+    {
+        setAttribute(out, "number", formatInt(*number));
+    }
+    if (const auto wide = leaf.wide())
+    {
+        setAttribute(out, "wide", packTestWideText(*wide));
+    }
+    if (leaf.mark())
+    {
+        out.start("mark");
+        out.end();
+    }
+    writeTextElement(out, "margin", leaf.margin().toString());
+    out.end();
+}
+
+void packTestPartByGetters(PackTestPartView part, Emitter &out)
+{
+    writeTextElement(out, "number", formatInt(part.number()));
+    if (const auto text = part.text())
+    {
+        writeTextElement(out, "text", formatInt(text->value()));
+    }
+    if (const auto leaf = part.leaf())
+    {
+        packTestLeafByGetters(*leaf, out, "leaf");
+    }
+    if (part.mark())
+    {
+        out.start("mark");
+        out.end();
+    }
+    for (const PackTestCounted &text : part.texts())
+    {
+        writeTextElement(out, "texts", formatInt(text.value()));
+    }
+    for (const PackTestLeaf &leaf : part.leaves())
+    {
+        packTestLeafByGetters(leaf, out, "leaves");
+    }
+}
+
+void packTestPartChoiceByGetters(PackTestPartView part, Emitter &out)
+{
+    switch (part.kind())
+    {
+    case 0:
+        if (const auto text = part.text())
+        {
+            writeTextElement(out, "text", formatInt(text->value()));
+        }
+        break;
+    case 1:
+        if (const auto leaf = part.leaf())
+        {
+            packTestLeafByGetters(*leaf, out, "leaf");
+        }
+        break;
+    case 2:
+        for (const PackTestCounted &text : part.texts())
+        {
+            writeTextElement(out, "texts", formatInt(text.value()));
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+void packTestHostByGetters(const PackTestHost &host, Emitter &out, const char *tag)
+{
+    out.start(tag);
+    if (const auto letter = host.letter())
+    {
+        setAttribute(out, "letter", std::string_view{&*letter, 1});
+    }
+    if (const auto text = host.ownText())
+    {
+        writeTextElement(out, "own", formatInt(text->value()));
+    }
+    packTestPartByGetters(host.part(), out);
+    if (packHas(host.handle(), kPackTestHostLayout, PackTestHost::flagBit))
+    {
+        out.start("flag");
+        out.end();
+    }
+    packTestPartChoiceByGetters(host.part(), out);
+    for (const PackTestCounted &text : host.ownTexts())
+    {
+        writeTextElement(out, "owns", formatInt(text.value()));
+    }
+    out.end();
+}
+
+// The text that `events` write, from the start of the first element.
+std::string packTestWritten(const std::function<void(Emitter &)> &events)
+{
+    std::ostringstream stream;
+    SerializeOptions options;
+    options.write.flags = mx::xml::SaveFlags::raw;
+    Emitter out{stream, options, DiagnosticHandler{}};
+    events(out);
+    CHECK(out.finish());
+    return stream.str();
+}
+
+bool packTestLeafWritesAsByGetters(const PackTestLeaf &leaf)
+{
+    return packTestWritten([&leaf](Emitter &out) { packTestWriteLeaf(leaf, out, "leaf"); }) ==
+           packTestWritten([&leaf](Emitter &out) { packTestLeafByGetters(leaf, out, "leaf"); });
+}
+
+bool packTestHostWritesAsByGetters(const PackTestHost &host)
+{
+    return packTestWritten([&host](Emitter &out) { packTestWriteHost(host, out, "host"); }) ==
+           packTestWritten([&host](Emitter &out) { packTestHostByGetters(host, out, "host"); });
+}
+
+TEST(LocatedFindsWhatTheGettersFind, Pack)
+{
+    for (const bool sealed : {false, true})
+    {
+        PackTestHost host;
+        host.setOwn();
+        host.setPart(packTestFullPart());
+        if (sealed)
+        {
+            PackParsing::seal(host, nullptr);
+        }
+        const PackLocated located{host.handle(), kPackTestHostLayout};
+        CHECK(located.mask() == packMask(host.handle(), kPackTestHostLayout));
+        for (unsigned bit = 1; bit <= kPackTestHostLayout.fieldCount; ++bit)
+        {
+            switch (kPackTestHostLayout.field(bit).kind)
+            {
+            case PackKind::flag:
+                break;
+            case PackKind::value:
+                CHECK(located.has(bit));
+                CHECK(located.at(bit) == packFindBytes(host.handle(), kPackTestHostLayout, bit));
+                CHECK(located.count(bit) == 1);
+                break;
+            case PackKind::list: {
+                const PackItems items = packItems(host.handle(), kPackTestHostLayout, bit);
+                CHECK(located.has(bit));
+                CHECK(located.at(bit) == items.first);
+                CHECK(located.count(bit) == items.count);
+                break;
+            }
+            }
+        }
+        CHECK(located.bits(PackTestHost::partKindBit, 2) == 2);
+    }
+
+    // Nothing is found in an empty element, and nothing is read from it.
+    const PackLocated empty{kPackEmptyHandle, kPackTestHostLayout};
+    CHECK(empty.mask() == 0);
+}
+
+TEST(WriterFindsTheMembersOfEveryKindOfBlock, Pack)
+{
+    // Empty: the required margin has its default.
+    const PackTestLeaf empty;
+    CHECK(empty.handle().isEmpty());
+    CHECK(packTestWritten([&empty](Emitter &out) { packTestWriteLeaf(empty, out, "leaf"); }) ==
+          "<leaf><margin>0</margin></leaf>");
+
+    // Inline, packed and open, with members of each alignment.
+    const PackTestLeaf small = packTestSealed(packTestLeaf('a'));
+    CHECK(small.handle().isInline());
+    CHECK(packTestWritten([&small](Emitter &out) { packTestWriteLeaf(small, out, "leaf"); }) ==
+          "<leaf letter=\"a\"><margin>0</margin></leaf>");
+    PackTestLeaf full;
+    full.setLetter('b');
+    full.setNumber(-3);
+    full.setWide(2.5);
+    full.setMark(true);
+    full.setMargin(Decimal{1.25});
+    CHECK(full.handle().isOpen());
+    CHECK(packTestLeafWritesAsByGetters(full));
+    CHECK(packTestWritten([&full](Emitter &out) { packTestWriteLeaf(full, out, "leaf"); }) ==
+          "<leaf letter=\"b\" number=\"-3\" wide=\"2.5\"><mark/><margin>1.25</margin></leaf>");
+    const PackTestLeaf packed = packTestSealed(PackTestLeaf{full});
+    CHECK(packed.handle().isPacked());
+    CHECK(packTestLeafWritesAsByGetters(packed));
+    CHECK(packTestLeafWritesAsByGetters(packTestSealed(packTestWideLeaf(0.5))));
+}
+
+TEST(WriterWritesAFlattenedPartWhereverItsMembersAre, Pack)
+{
+    const PackTestHost empty;
+    CHECK(packTestHostWritesAsByGetters(empty));
+    CHECK(packTestWritten([&empty](Emitter &out) { packTestWriteHost(empty, out, "host"); }) ==
+          "<host><number>0</number></host>");
+
+    PackTestHost small;
+    packSetOptional<char>(small.handle(), kPackTestHostLayout, PackTestHost::letterBit, 'x');
+    PackParsing::seal(small, nullptr);
+    CHECK(small.handle().isInline());
+    CHECK(packTestHostWritesAsByGetters(small));
+
+    for (const bool own : {false, true})
+    {
+        for (const bool full : {false, true})
+        {
+            PackTestHost host;
+            if (own)
+            {
+                host.setOwn();
+            }
+            host.setPart(full ? packTestFullPart() : packTestSmallPart());
+            CHECK(host.handle().isOpen());
+            CHECK(packTestHostWritesAsByGetters(host));
+            PackParsing::seal(host, nullptr);
+            CHECK(host.handle().isPacked());
+            CHECK(packTestHostWritesAsByGetters(host));
+        }
+    }
+
+    // The full part, written whole and then as a choice of kind 2.
+    PackTestHost host;
+    host.setPart(packTestFullPart());
+    CHECK(packTestWritten([&host](Emitter &out) { packTestWriteHost(host, out, "host"); }) ==
+          "<host><number>7</number><text>8</text><leaf wide=\"0.5\"><margin>0</margin></leaf><mark/>"
+          "<texts>9</texts><texts>10</texts><leaves wide=\"1.5\"><margin>0</margin></leaves>"
+          "<leaves letter=\"p\"><margin>0</margin></leaves><texts>9</texts><texts>10</texts></host>");
+}
+
+TEST(WriterWritesOnlyTheAlternativeOfAChoice, Pack)
+{
+    for (unsigned kind = 0; kind < 4; ++kind)
+    {
+        PackTestPart part = packTestFullPart();
+        part.setKind(kind);
+        for (const bool sealed : {false, true})
+        {
+            if (sealed)
+            {
+                PackParsing::seal(part, nullptr);
+            }
+            const PackTestPartView view{part.handle(), kPackTestPartOwnPlace};
+            const std::string written = packTestWritten([&part](Emitter &out) {
+                out.start("part");
+                const PackLocated located{part.handle(), kPackTestPartLayout};
+                packTestWritePartChoiceAt(located, kPackTestPartOwnPlace, out);
+                out.end();
+            });
+            CHECK(written == packTestWritten([view](Emitter &out) {
+                      out.start("part");
+                      packTestPartChoiceByGetters(view, out);
+                      out.end();
+                  }));
+            CHECK((written == "<part/>") == (kind == 3));
+        }
+    }
+}
+
+TEST(WriterReadsAPartOnItsOwn, Pack)
+{
+    for (const bool sealed : {false, true})
+    {
+        const PackTestPart part = sealed ? packTestSealed(packTestFullPart()) : packTestFullPart();
+        CHECK(packTestWritten([&part](Emitter &out) {
+                  out.start("part");
+                  const PackLocated located{part.handle(), kPackTestPartLayout};
+                  packTestWritePartAt(located, kPackTestPartOwnPlace, out);
+                  out.end();
+              }) == packTestWritten([&part](Emitter &out) {
+                  out.start("part");
+                  packTestPartByGetters(PackTestPartView{part.handle(), kPackTestPartOwnPlace}, out);
+                  out.end();
+              }));
+    }
+}
+
+TEST(WriterGivesARequiredListThatIsAbsentOneItem, Pack)
+{
+    // Absent; open with two items; packed with two items; and open again after
+    // its items were taken away, which clears its bit.
+    for (int state = 0; state < 4; ++state)
+    {
+        PackTestAtLeastOne element;
+        if (state != 0)
+        {
+            element.addNeeded(Decimal{5.0});
+            element.addNeeded(Decimal{6.0});
+        }
+        if (state == 2)
+        {
+            PackParsing::seal(element, nullptr);
+        }
+        if (state == 3)
+        {
+            element.setNeeded(OneOrMore<Decimal>{});
+        }
+        const std::string written = packTestWritten([&element](Emitter &out) {
+            out.start("e");
+            const PackLocated located{element.handle(), kPackTestAtLeastOneLayout};
+            packWriteRequiredList<Decimal, &packWriteTextElementOf<Decimal>>(located, 1, out, "n");
+            out.end();
+        });
+        const std::string byGetter = packTestWritten([&element](Emitter &out) {
+            out.start("e");
+            for (const Decimal &item : element.needed())
+            {
+                writeTextElement(out, "n", item.toString());
+            }
+            out.end();
+        });
+        CHECK(written == byGetter);
+        const bool hasItems = state == 1 || state == 2;
+        CHECK(written == (hasItems ? "<e><n>5</n><n>6</n></e>" : "<e><n>0</n></e>"));
+    }
 }

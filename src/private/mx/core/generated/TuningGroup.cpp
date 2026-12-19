@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -97,12 +98,12 @@ TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
 
 void serializeTuningGroup(const TuningGroup &v, Emitter &out)
 {
-    writeTextElement(out, "tuning-step", v.tuningStep().toString());
-    if (const auto present = v.tuningAlter())
-    {
-        writeTextElement(out, "tuning-alter", present->toString());
-    }
-    writeTextElement(out, "tuning-octave", v.tuningOctave().toString());
+    const PackLocated located{v};
+    packWriteRequired<Step, &packWriteTextElementOf<Step>>(located, TuningGroupBit::tuningStep, out, "tuning-step");
+    packWriteOptional<Semitones, &packWriteTextElementOf<Semitones>>(located, TuningGroupBit::tuningAlter, out,
+                                                                     "tuning-alter");
+    packWriteRequired<Octave, &packWriteTextElementOf<Octave>>(located, TuningGroupBit::tuningOctave, out,
+                                                               "tuning-octave");
 }
 
 } // namespace mx::core

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -150,32 +151,30 @@ Grouping parseGrouping(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeGroupingContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<Feature, &packWriteElementOf<Feature, &serializeFeature>>(located, GroupingBit::feature, out,
+                                                                            "feature");
+}
+
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", *present);
-    }
-    if (const auto present = v.memberOf())
-    {
-        setAttribute(out, "member-of", *present);
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeGroupingContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStopSingle, &packWriteAttributeOf<StartStopSingle>>(located, GroupingBit::type, out, "type");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, GroupingBit::number, out, "number");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, GroupingBit::memberOf, out,
+                                                                           "member-of");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, GroupingBit::id, out, "id");
+    writeGroupingContent(located, out);
     out.end();
 }
 
 void serializeGroupingContent(const Grouping &v, Emitter &out)
 {
-    for (const auto &item : v.feature())
-    {
-        serializeFeature(item, out, "feature");
-    }
+    const PackLocated located{v};
+    writeGroupingContent(located, out);
 }
 
 } // namespace mx::core

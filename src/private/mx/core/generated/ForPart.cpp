@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -127,28 +128,29 @@ ForPart parseForPart(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeForPartContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<PartClef, &packWriteElementOf<PartClef, &serializePartClef>>(located, ForPartBit::partClef, out,
+                                                                                   "part-clef");
+    packWriteRequired<PartTranspose, &packWriteElementOf<PartTranspose, &serializePartTranspose>>(
+        located, ForPartBit::partTranspose, out, "part-transpose");
+}
+
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeForPartContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<StaffNumber, &packWriteAttributeOf<StaffNumber>>(located, ForPartBit::number, out, "number");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, ForPartBit::id, out, "id");
+    writeForPartContent(located, out);
     out.end();
 }
 
 void serializeForPartContent(const ForPart &v, Emitter &out)
 {
-    if (const auto present = v.partClef())
-    {
-        serializePartClef(*present, out, "part-clef");
-    }
-    serializePartTranspose(v.partTranspose(), out, "part-transpose");
+    const PackLocated located{v};
+    writeForPartContent(located, out);
 }
 
 } // namespace mx::core

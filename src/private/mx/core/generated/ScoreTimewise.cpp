@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -121,24 +122,29 @@ ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeScoreTimewiseContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<ScoreHeaderGroup, &packWriteGroupOf<ScoreHeaderGroup, &serializeScoreHeaderGroup>>(
+        located, ScoreTimewiseBit::scoreHeader, out, nullptr);
+    packWriteRequiredList<TimewiseMeasure, &packWriteElementOf<TimewiseMeasure, &serializeTimewiseMeasure>>(
+        located, ScoreTimewiseBit::measure, out, "measure");
+}
+
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.version())
-    {
-        setAttribute(out, "version", *present);
-    }
-    serializeScoreTimewiseContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, ScoreTimewiseBit::version, out,
+                                                                           "version");
+    writeScoreTimewiseContent(located, out);
     out.end();
 }
 
 void serializeScoreTimewiseContent(const ScoreTimewise &v, Emitter &out)
 {
-    serializeScoreHeaderGroup(v.scoreHeader(), out);
-    for (const auto &item : v.measure())
-    {
-        serializeTimewiseMeasure(item, out, "measure");
-    }
+    const PackLocated located{v};
+    writeScoreTimewiseContent(located, out);
 }
 
 } // namespace mx::core

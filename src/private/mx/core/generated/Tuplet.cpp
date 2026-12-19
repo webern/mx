@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -289,68 +290,40 @@ Tuplet parseTuplet(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeTupletContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteOptional<TupletPortion, &packWriteElementOf<TupletPortion, &serializeTupletPortion>>(
+        located, TupletBit::tupletActual, out, "tuplet-actual");
+    packWriteOptional<TupletPortion, &packWriteElementOf<TupletPortion, &serializeTupletPortion>>(
+        located, TupletBit::tupletNormal, out, "tuplet-normal");
+}
+
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.number())
-    {
-        setAttribute(out, "number", present->toString());
-    }
-    if (const auto present = v.bracket())
-    {
-        setAttribute(out, "bracket", present->toString());
-    }
-    if (const auto present = v.showNumber())
-    {
-        setAttribute(out, "show-number", present->toString());
-    }
-    if (const auto present = v.showType())
-    {
-        setAttribute(out, "show-type", present->toString());
-    }
-    if (const auto present = v.lineShape())
-    {
-        setAttribute(out, "line-shape", present->toString());
-    }
-    if (const auto present = v.defaultX())
-    {
-        setAttribute(out, "default-x", present->toString());
-    }
-    if (const auto present = v.defaultY())
-    {
-        setAttribute(out, "default-y", present->toString());
-    }
-    if (const auto present = v.relativeX())
-    {
-        setAttribute(out, "relative-x", present->toString());
-    }
-    if (const auto present = v.relativeY())
-    {
-        setAttribute(out, "relative-y", present->toString());
-    }
-    if (const auto present = v.placement())
-    {
-        setAttribute(out, "placement", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeTupletContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, TupletBit::type, out, "type");
+    packWriteOptional<NumberLevel, &packWriteAttributeOf<NumberLevel>>(located, TupletBit::number, out, "number");
+    packWriteOptional<YesNo, &packWriteAttributeOf<YesNo>>(located, TupletBit::bracket, out, "bracket");
+    packWriteOptional<ShowTuplet, &packWriteAttributeOf<ShowTuplet>>(located, TupletBit::showNumber, out,
+                                                                     "show-number");
+    packWriteOptional<ShowTuplet, &packWriteAttributeOf<ShowTuplet>>(located, TupletBit::showType, out, "show-type");
+    packWriteOptional<LineShape, &packWriteAttributeOf<LineShape>>(located, TupletBit::lineShape, out, "line-shape");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TupletBit::defaultX, out, "default-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TupletBit::defaultY, out, "default-y");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TupletBit::relativeX, out, "relative-x");
+    packWriteOptional<Tenths, &packWriteAttributeOf<Tenths>>(located, TupletBit::relativeY, out, "relative-y");
+    packWriteOptional<AboveBelow, &packWriteAttributeOf<AboveBelow>>(located, TupletBit::placement, out, "placement");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, TupletBit::id, out, "id");
+    writeTupletContent(located, out);
     out.end();
 }
 
 void serializeTupletContent(const Tuplet &v, Emitter &out)
 {
-    if (const auto present = v.tupletActual())
-    {
-        serializeTupletPortion(*present, out, "tuplet-actual");
-    }
-    if (const auto present = v.tupletNormal())
-    {
-        serializeTupletPortion(*present, out, "tuplet-normal");
-    }
+    const PackLocated located{v};
+    writeTupletContent(located, out);
 }
 
 } // namespace mx::core

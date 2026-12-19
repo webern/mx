@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -48,8 +49,11 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-{{>attributes_serialize}}
-    serialize{{ident}}Content(v, out);
+    const PackLocated located{v};
+{{>write_attributes}}
+{{#value}}
+    packWriteRequired<{{type_ref.ident}}, &packWriteTextOf<{{type_ref.ident}}>>(located, {{type.ident}}Bit::{{ident}}, out, nullptr);
+{{/value}}
     out.end();
 }
 

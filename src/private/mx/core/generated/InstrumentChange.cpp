@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -98,17 +99,27 @@ InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeInstrumentChangeContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<VirtualInstrumentDataGroup,
+                      &packWriteGroupOf<VirtualInstrumentDataGroup, &serializeVirtualInstrumentDataGroup>>(
+        located, InstrumentChangeBit::virtualInstrumentData, out, nullptr);
+}
+
 void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "id", v.id().toString());
-    serializeInstrumentChangeContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<Token, &packWriteAttributeOf<Token>>(located, InstrumentChangeBit::id, out, "id");
+    writeInstrumentChangeContent(located, out);
     out.end();
 }
 
 void serializeInstrumentChangeContent(const InstrumentChange &v, Emitter &out)
 {
-    serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
+    const PackLocated located{v};
+    writeInstrumentChangeContent(located, out);
 }
 
 } // namespace mx::core

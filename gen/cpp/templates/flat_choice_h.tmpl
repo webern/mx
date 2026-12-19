@@ -26,6 +26,7 @@ namespace {{vars.namespace}}
 class Cursor;
 class Emitter;
 class PackStage;
+class PackLocated;
 class ParseContext;
 class {{ident}}View;
 
@@ -147,5 +148,9 @@ void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stag
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
 
 void serialize{{ident}}({{ident}}View v, Emitter &out);
+
+/// Writes the members of {{ident}} from the block of the element that keeps them,
+/// whose members `located` has found. `place` is where they are in it.
+void write{{ident}}At(const PackLocated &located, const PackPlace &place, Emitter &out);
 
 } // namespace {{vars.namespace}}

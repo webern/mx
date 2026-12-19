@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -159,28 +160,17 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
 void serializeOpus(const Opus &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "xlink:href", v.xlinkHref());
-    if (const auto present = v.xlinkType())
-    {
-        setAttribute(out, "xlink:type", present->toString());
-    }
-    if (const auto present = v.xlinkRole())
-    {
-        setAttribute(out, "xlink:role", *present);
-    }
-    if (const auto present = v.xlinkTitle())
-    {
-        setAttribute(out, "xlink:title", *present);
-    }
-    if (const auto present = v.xlinkShow())
-    {
-        setAttribute(out, "xlink:show", present->toString());
-    }
-    if (const auto present = v.xlinkActuate())
-    {
-        setAttribute(out, "xlink:actuate", present->toString());
-    }
-    serializeOpusContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<CompactString, &packWriteAttributeOf<CompactString>>(located, OpusBit::xlinkHref, out,
+                                                                           "xlink:href");
+    packWriteOptional<TypeType, &packWriteAttributeOf<TypeType>>(located, OpusBit::xlinkType, out, "xlink:type");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, OpusBit::xlinkRole, out,
+                                                                           "xlink:role");
+    packWriteOptional<CompactString, &packWriteAttributeOf<CompactString>>(located, OpusBit::xlinkTitle, out,
+                                                                           "xlink:title");
+    packWriteOptional<ShowType, &packWriteAttributeOf<ShowType>>(located, OpusBit::xlinkShow, out, "xlink:show");
+    packWriteOptional<ActuateType, &packWriteAttributeOf<ActuateType>>(located, OpusBit::xlinkActuate, out,
+                                                                       "xlink:actuate");
     out.end();
 }
 

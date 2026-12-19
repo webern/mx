@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -94,12 +95,9 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
 void serializeBarre(const Barre &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    setAttribute(out, "type", v.type().toString());
-    if (const auto present = v.color())
-    {
-        setAttribute(out, "color", present->toString());
-    }
-    serializeBarreContent(v, out);
+    const PackLocated located{v};
+    packWriteRequired<StartStop, &packWriteAttributeOf<StartStop>>(located, BarreBit::type, out, "type");
+    packWriteOptional<Color, &packWriteAttributeOf<Color>>(located, BarreBit::color, out, "color");
     out.end();
 }
 

@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -155,32 +156,33 @@ MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeMetronomeNoteContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<NoteTypeValue, &packWriteTextElementOf<NoteTypeValue>>(located, MetronomeNoteBit::metronomeType,
+                                                                             out, "metronome-type");
+    packWriteList<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(located, MetronomeNoteBit::metronomeDot, out,
+                                                                      "metronome-dot");
+    packWriteList<MetronomeBeam, &packWriteElementOf<MetronomeBeam, &serializeMetronomeBeam>>(
+        located, MetronomeNoteBit::metronomeBeam, out, "metronome-beam");
+    packWriteOptional<MetronomeTied, &packWriteElementOf<MetronomeTied, &serializeMetronomeTied>>(
+        located, MetronomeNoteBit::metronomeTied, out, "metronome-tied");
+    packWriteOptional<MetronomeTuplet, &packWriteElementOf<MetronomeTuplet, &serializeMetronomeTuplet>>(
+        located, MetronomeNoteBit::metronomeTuplet, out, "metronome-tuplet");
+}
+
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeMetronomeNoteContent(v, out);
+    const PackLocated located{v};
+    writeMetronomeNoteContent(located, out);
     out.end();
 }
 
 void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out)
 {
-    writeTextElement(out, "metronome-type", v.metronomeType().toString());
-    for (const auto &item : v.metronomeDot())
-    {
-        serializeEmpty(item, out, "metronome-dot");
-    }
-    for (const auto &item : v.metronomeBeam())
-    {
-        serializeMetronomeBeam(item, out, "metronome-beam");
-    }
-    if (const auto present = v.metronomeTied())
-    {
-        serializeMetronomeTied(*present, out, "metronome-tied");
-    }
-    if (const auto present = v.metronomeTuplet())
-    {
-        serializeMetronomeTuplet(*present, out, "metronome-tuplet");
-    }
+    const PackLocated located{v};
+    writeMetronomeNoteContent(located, out);
 }
 
 } // namespace mx::core

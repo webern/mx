@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -176,36 +177,32 @@ Credit parseCredit(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeCreditContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteList<CompactString, &packWriteTextElementOf<CompactString>>(located, CreditBit::creditType, out,
+                                                                         "credit-type");
+    packWriteList<Link, &packWriteElementOf<Link, &serializeLink>>(located, CreditBit::link, out, "link");
+    packWriteList<Bookmark, &packWriteElementOf<Bookmark, &serializeBookmark>>(located, CreditBit::bookmark, out,
+                                                                               "bookmark");
+    packWriteRequired<CreditChoice, &packWriteGroupOf<CreditChoice, &serializeCreditChoice>>(located, CreditBit::choice,
+                                                                                             out, nullptr);
+}
+
 void serializeCredit(const Credit &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (const auto present = v.page())
-    {
-        setAttribute(out, "page", present->toString());
-    }
-    if (const auto present = v.id())
-    {
-        setAttribute(out, "id", present->toString());
-    }
-    serializeCreditContent(v, out);
+    const PackLocated located{v};
+    packWriteOptional<PositiveInteger, &packWriteAttributeOf<PositiveInteger>>(located, CreditBit::page, out, "page");
+    packWriteOptional<Token, &packWriteAttributeOf<Token>>(located, CreditBit::id, out, "id");
+    writeCreditContent(located, out);
     out.end();
 }
 
 void serializeCreditContent(const Credit &v, Emitter &out)
 {
-    for (const auto &item : v.creditType())
-    {
-        writeTextElement(out, "credit-type", item);
-    }
-    for (const auto &item : v.link())
-    {
-        serializeLink(item, out, "link");
-    }
-    for (const auto &item : v.bookmark())
-    {
-        serializeBookmark(item, out, "bookmark");
-    }
-    serializeCreditChoice(v.choice(), out);
+    const PackLocated located{v};
+    writeCreditContent(located, out);
 }
 
 } // namespace mx::core

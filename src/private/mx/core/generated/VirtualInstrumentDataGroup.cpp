@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -97,18 +98,14 @@ VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const Par
 
 void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out)
 {
-    if (const auto present = v.instrumentSound())
-    {
-        writeTextElement(out, "instrument-sound", present->toString());
-    }
-    if (const auto present = v.choice())
-    {
-        serializeVirtualInstrumentDataGroupChoice(*present, out);
-    }
-    if (const auto present = v.virtualInstrument())
-    {
-        serializeVirtualInstrument(*present, out, "virtual-instrument");
-    }
+    const PackLocated located{v};
+    packWriteOptional<InstrumentSound, &packWriteTextElementOf<InstrumentSound>>(
+        located, VirtualInstrumentDataGroupBit::instrumentSound, out, "instrument-sound");
+    packWriteOptional<VirtualInstrumentDataGroupChoice,
+                      &packWriteGroupOf<VirtualInstrumentDataGroupChoice, &serializeVirtualInstrumentDataGroupChoice>>(
+        located, VirtualInstrumentDataGroupBit::choice, out, nullptr);
+    packWriteOptional<VirtualInstrument, &packWriteElementOf<VirtualInstrument, &serializeVirtualInstrument>>(
+        located, VirtualInstrumentDataGroupBit::virtualInstrument, out, "virtual-instrument");
 }
 
 } // namespace mx::core

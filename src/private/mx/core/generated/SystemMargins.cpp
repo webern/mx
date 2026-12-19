@@ -6,6 +6,7 @@
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
 #include "mx/core/PackStage.h"
+#include "mx/core/PackWrite.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -76,16 +77,25 @@ SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
     return out;
 }
 
+// Writes the children, in the order of the schema. See PackWrite.h.
+static void writeSystemMarginsContent([[maybe_unused]] const PackLocated &located, [[maybe_unused]] Emitter &out)
+{
+    packWriteRequired<LeftRightMarginsGroup, &packWriteGroupOf<LeftRightMarginsGroup, &serializeLeftRightMarginsGroup>>(
+        located, SystemMarginsBit::leftRightMargins, out, nullptr);
+}
+
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    serializeSystemMarginsContent(v, out);
+    const PackLocated located{v};
+    writeSystemMarginsContent(located, out);
     out.end();
 }
 
 void serializeSystemMarginsContent(const SystemMargins &v, Emitter &out)
 {
-    serializeLeftRightMarginsGroup(v.leftRightMargins(), out);
+    const PackLocated located{v};
+    writeSystemMarginsContent(located, out);
 }
 
 } // namespace mx::core
