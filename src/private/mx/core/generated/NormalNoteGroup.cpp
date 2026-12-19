@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -215,6 +216,7 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
 
 void writeNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     writeFullNoteGroupAt(located, *place.inner[NormalNoteGroupInner::fullNote], out);
     packWriteRequired<PositiveDivisions, &packWriteTextElementOf<PositiveDivisions>>(
         located, place.bits[NormalNoteGroupBit::duration], out, "duration");

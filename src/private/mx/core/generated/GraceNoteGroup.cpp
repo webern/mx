@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -284,6 +285,7 @@ GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
 
 void writeGraceNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     packWriteRequired<Grace, &packWriteElementOf<Grace, &serializeGrace>>(located, place.bits[GraceNoteGroupBit::grace],
                                                                           out, "grace");
     writeGraceNoteChoiceAt(located, *place.inner[GraceNoteGroupInner::graceNoteChoice], out);

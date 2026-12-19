@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -188,6 +189,7 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &c
 
 void writeGraceNormalNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     writeFullNoteGroupAt(located, *place.inner[GraceNormalNoteGroupInner::fullNote], out);
     packWriteList<Tie, &packWriteElementOf<Tie, &serializeTie>>(located, place.bits[GraceNormalNoteGroupBit::tie], out,
                                                                 "tie");

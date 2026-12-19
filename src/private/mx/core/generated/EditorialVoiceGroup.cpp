@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -132,6 +133,7 @@ EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &con
 
 void writeEditorialVoiceGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     packWriteOptional<FormattedText, &packWriteElementOf<FormattedText, &serializeFormattedText>>(
         located, place.bits[EditorialVoiceGroupBit::footnote], out, "footnote");
     packWriteOptional<Level, &packWriteElementOf<Level, &serializeLevel>>(

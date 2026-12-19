@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -304,6 +305,7 @@ GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
 
 void writeGraceNoteChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     switch (static_cast<GraceNoteChoice::Kind>(located.bits(place.bits[GraceNoteChoiceBit::graceNoteChoice0], 1)))
     {
     case GraceNoteChoice::Kind::graceNormalNoteGroup:

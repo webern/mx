@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -204,6 +205,7 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
 
 void writeCueNoteGroupAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     packWriteRequired<Empty, &packWriteElementOf<Empty, &serializeEmpty>>(located, place.bits[CueNoteGroupBit::cue],
                                                                           out, "cue");
     writeFullNoteGroupAt(located, *place.inner[CueNoteGroupInner::fullNote], out);

@@ -19,7 +19,7 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class PackStage;
-struct PackLocated;
+class PackLocated;
 class ParseContext;
 class GraceNormalNoteGroupView;
 

@@ -10,6 +10,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace mx::core
@@ -203,6 +204,7 @@ FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &con
 
 void writeFullNoteGroupChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     switch (static_cast<FullNoteGroupChoice::Kind>(
         located.bits(place.bits[FullNoteGroupChoiceBit::fullNoteGroupChoice0], 2)))
     {
