@@ -36,6 +36,7 @@
 #include "mx/core/Pack.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
@@ -47,22 +48,17 @@ namespace mx::core
 class Emitter;
 
 /// The members of one block, found once for a serializer. Reading them does not
-/// add up any sizes.
-struct PackLocated
+/// add up any sizes. It only reads: the members are const through it.
+class PackLocated
 {
-    /// The members that are present, by the bits of the block's layout.
-    PackMask mask;
-
-    /// Where they are. Only the entries of members that are present are set.
-    PackPlaces places;
-
-    MX_PACK_INLINE PackLocated(const PackHandle &handle, const PackLayout &layout) noexcept
+  public:
+    MX_PACK_INLINE PackLocated(const PackHandle &handle, const PackLayout &layout) noexcept : m_layout{&layout}
     {
         const PackBlock block = packBlock(handle, layout);
-        mask = block.mask;
+        m_mask = block.mask;
         if (block.at != nullptr)
         {
-            packLocate(block, layout, places);
+            packLocate(block, layout, m_places);
         }
     }
 
@@ -83,17 +79,52 @@ struct PackLocated
     PackLocated(const PackLocated &) = delete;
     PackLocated &operator=(const PackLocated &) = delete;
 
+    /// The layout of the block, for the asserts of the writers.
+    MX_PACK_INLINE const PackLayout &layout() const noexcept
+    {
+        return *m_layout;
+    }
+
+    /// The members that are present, by the bits of the layout.
+    MX_PACK_INLINE PackMask mask() const noexcept
+    {
+        return m_mask;
+    }
+
     MX_PACK_INLINE bool has(unsigned bit) const noexcept
     {
-        return (mask & packBit(bit)) != 0;
+        return (m_mask & packBit(bit)) != 0;
     }
 
     /// `count` bits of the mask that are next to each other, as a number, as
     /// packBits reads them.
     MX_PACK_INLINE unsigned bits(unsigned first, unsigned count) const noexcept
     {
-        return static_cast<unsigned>((mask >> first) & packBitsBelow(count));
+        return static_cast<unsigned>((m_mask >> first) & packBitsBelow(count));
     }
+
+    /// The address of the value `bit`, or of the first item of the list `bit`. The
+    /// member must be present.
+    MX_PACK_INLINE const std::byte *at(unsigned bit) const noexcept
+    {
+        assert(has(bit));
+        return m_places.items[bit];
+    }
+
+    /// The number of items of the list `bit`, which must be present. It is never
+    /// 0.
+    MX_PACK_INLINE std::uint32_t count(unsigned bit) const noexcept
+    {
+        assert(has(bit));
+        return m_places.count[bit];
+    }
+
+  private:
+    const PackLayout *m_layout;
+    PackMask m_mask;
+
+    /// Only the entries of members that are present are set.
+    PackPlaces m_places;
 };
 
 /// Writes one value, or one item of a list. `name` is the name of the attribute
@@ -109,9 +140,10 @@ using PackWriteItem = void (*)(const void *item, Emitter &out, const char *name)
 template <typename T, PackWriteItem Write>
 MX_PACK_INLINE void packWriteOptional(const PackLocated &located, unsigned bit, Emitter &out, const char *name)
 {
+    assert(packIsMember<T>(located.layout(), bit, PackKind::value));
     if (located.has(bit))
     {
-        Write(located.places.items[bit], out, name);
+        Write(located.at(bit), out, name);
     }
 }
 
@@ -120,17 +152,20 @@ MX_PACK_INLINE void packWriteOptional(const PackLocated &located, unsigned bit, 
 template <typename T, PackWriteItem Write>
 MX_PACK_INLINE void packWriteRequired(const PackLocated &located, unsigned bit, Emitter &out, const char *name)
 {
-    Write(located.has(bit) ? static_cast<const void *>(located.places.items[bit]) : packDefaultValue<T>(), out, name);
+    assert(packIsMember<T>(located.layout(), bit, PackKind::value));
+    assert((located.layout().requiredBits & packBit(bit)) != 0);
+    Write(located.has(bit) ? static_cast<const void *>(located.at(bit)) : packDefaultValue<T>(), out, name);
 }
 
 /// Writes every item of a list.
 template <typename T, PackWriteItem Write>
 MX_PACK_INLINE void packWriteList(const PackLocated &located, unsigned bit, Emitter &out, const char *name)
 {
+    assert(packIsMember<T>(located.layout(), bit, PackKind::list));
     if (located.has(bit))
     {
-        const std::byte *item = located.places.items[bit];
-        for (std::uint32_t left = located.places.count[bit]; left != 0; --left)
+        const std::byte *item = located.at(bit);
+        for (std::uint32_t left = located.count(bit); left != 0; --left)
         {
             Write(item, out, name);
             item += sizeof(T);
@@ -140,9 +175,15 @@ MX_PACK_INLINE void packWriteList(const PackLocated &located, unsigned bit, Emit
 
 /// Writes every item of a list that is never empty. One that is absent has one
 /// item, with the default value of its type.
+///
+/// The getter, packRequiredSpan, gives that item when the list has no items, and
+/// this gives it when the bit is not set. The two are the same because the bit of
+/// a list is never set while it has no items, in an open block too.
 template <typename T, PackWriteItem Write>
 MX_PACK_INLINE void packWriteRequiredList(const PackLocated &located, unsigned bit, Emitter &out, const char *name)
 {
+    assert(packIsMember<T>(located.layout(), bit, PackKind::list));
+    assert((located.layout().requiredBits & packBit(bit)) != 0);
     if (located.has(bit))
     {
         packWriteList<T, Write>(located, bit, out, name);
@@ -159,6 +200,7 @@ void packWriteEmptyElement(Emitter &out, const char *name);
 /// Writes an element without content if its flag is set.
 MX_PACK_INLINE void packWriteFlag(const PackLocated &located, unsigned bit, Emitter &out, const char *name)
 {
+    assert(bit >= 1 && bit <= located.layout().fieldCount && located.layout().field(bit).kind == PackKind::flag);
     if (located.has(bit))
     {
         packWriteEmptyElement(out, name);

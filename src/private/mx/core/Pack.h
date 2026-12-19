@@ -130,7 +130,9 @@
 // -----------------------------
 // - A bit of the mask is set when its member exists in the block. A member is
 //   never constructed on top of another one, and never destroyed twice.
-// - A packed block has at least one member, and a list has at least one item.
+// - A packed block has at least one member. A list that is present has at
+//   least one item, in an open block too: the bit of a list is cleared when its
+//   last item goes.
 // - Every member of an element is finished: an element that is a member of
 //   another one is not open.
 // - A function that can throw does so before it changes what the element holds.
@@ -1460,7 +1462,7 @@ template <const PackLayout &Layout> class Packed
     friend struct PackFlattening;
 
     // A serializer reads the members through PackLocated (PackWrite.h).
-    friend struct PackLocated;
+    friend class PackLocated;
 
     /// See the function of the same name above.
     void packSeal(PackArena *arena)

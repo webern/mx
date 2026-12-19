@@ -419,6 +419,7 @@ void packLocate(const PackBlock &block, const PackLayout &layout, PackPlaces &pl
     {
         const unsigned bit = packTakeLowest(rest);
         const PackOpenList *const list = packOpenList(open, layout.field(bit));
+        assert(list->count != 0);
         places.items[bit] = list->items;
         places.count[bit] = list->count;
     }

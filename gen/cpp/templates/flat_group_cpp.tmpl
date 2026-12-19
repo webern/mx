@@ -9,6 +9,7 @@
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
+#include <cassert>
 #include <utility>
 
 namespace {{vars.namespace}}
@@ -46,6 +47,7 @@ void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stag
 
 void write{{ident}}At(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
 {{>write_fields}}
 }
 

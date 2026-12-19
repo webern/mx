@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -4070,6 +4071,7 @@ void packTestWriteLeaf(const PackTestLeaf &leaf, Emitter &out, const char *tag)
 // mark, texts, leaves.
 void packTestWritePartAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     packWriteRequired<std::int32_t, &packWriteTextElementOf<std::int32_t>>(located, place.bits[PackTestPart::numberBit],
                                                                            out, "number");
     packWriteOptional<PackTestCounted, &packTestWriteCounted>(located, place.bits[PackTestPart::textBit], out, "text");
@@ -4085,6 +4087,7 @@ void packTestWritePartAt(const PackLocated &located, const PackPlace &place, Emi
 // written, and a kind of 3 writes nothing.
 void packTestWritePartChoiceAt(const PackLocated &located, const PackPlace &place, Emitter &out)
 {
+    assert(place.layout == &located.layout());
     switch (located.bits(place.bits[PackTestPart::kindBit], 2))
     {
     case 0:
@@ -4260,7 +4263,7 @@ TEST(LocatedFindsWhatTheGettersFind, Pack)
             PackParsing::seal(host, nullptr);
         }
         const PackLocated located{host.handle(), kPackTestHostLayout};
-        CHECK(located.mask == packMask(host.handle(), kPackTestHostLayout));
+        CHECK(located.mask() == packMask(host.handle(), kPackTestHostLayout));
         for (unsigned bit = 1; bit <= kPackTestHostLayout.fieldCount; ++bit)
         {
             switch (kPackTestHostLayout.field(bit).kind)
@@ -4269,14 +4272,14 @@ TEST(LocatedFindsWhatTheGettersFind, Pack)
                 break;
             case PackKind::value:
                 CHECK(located.has(bit));
-                CHECK(located.places.items[bit] == packFindBytes(host.handle(), kPackTestHostLayout, bit));
-                CHECK(located.places.count[bit] == 1);
+                CHECK(located.at(bit) == packFindBytes(host.handle(), kPackTestHostLayout, bit));
+                CHECK(located.count(bit) == 1);
                 break;
             case PackKind::list: {
                 const PackItems items = packItems(host.handle(), kPackTestHostLayout, bit);
                 CHECK(located.has(bit));
-                CHECK(located.places.items[bit] == items.first);
-                CHECK(located.places.count[bit] == items.count);
+                CHECK(located.at(bit) == items.first);
+                CHECK(located.count(bit) == items.count);
                 break;
             }
             }
@@ -4286,7 +4289,7 @@ TEST(LocatedFindsWhatTheGettersFind, Pack)
 
     // Nothing is found in an empty element, and nothing is read from it.
     const PackLocated empty{kPackEmptyHandle, kPackTestHostLayout};
-    CHECK(empty.mask == 0);
+    CHECK(empty.mask() == 0);
 }
 
 TEST(WriterFindsTheMembersOfEveryKindOfBlock, Pack)
@@ -4407,20 +4410,40 @@ TEST(WriterReadsAPartOnItsOwn, Pack)
 
 TEST(WriterGivesARequiredListThatIsAbsentOneItem, Pack)
 {
-    for (const bool present : {false, true})
+    // Absent; open with two items; packed with two items; and open again after
+    // its items were taken away, which clears its bit.
+    for (int state = 0; state < 4; ++state)
     {
-        PackTestHost host;
-        if (present)
+        PackTestAtLeastOne element;
+        if (state != 0)
         {
-            host.setOwn();
+            element.addNeeded(Decimal{5.0});
+            element.addNeeded(Decimal{6.0});
         }
-        const std::string written = packTestWritten([&host](Emitter &out) {
-            out.start("host");
-            const PackLocated located{host.handle(), kPackTestHostLayout};
-            packWriteRequiredList<PackTestCounted, &packTestWriteCounted>(located, PackTestHost::ownTextsBit, out,
-                                                                          "owns");
+        if (state == 2)
+        {
+            PackParsing::seal(element, nullptr);
+        }
+        if (state == 3)
+        {
+            element.setNeeded(OneOrMore<Decimal>{});
+        }
+        const std::string written = packTestWritten([&element](Emitter &out) {
+            out.start("e");
+            const PackLocated located{element.handle(), kPackTestAtLeastOneLayout};
+            packWriteRequiredList<Decimal, &packWriteTextElementOf<Decimal>>(located, 1, out, "n");
             out.end();
         });
-        CHECK(written == (present ? "<host><owns>71</owns></host>" : "<host><owns>-1</owns></host>"));
+        const std::string byGetter = packTestWritten([&element](Emitter &out) {
+            out.start("e");
+            for (const Decimal &item : element.needed())
+            {
+                writeTextElement(out, "n", item.toString());
+            }
+            out.end();
+        });
+        CHECK(written == byGetter);
+        const bool hasItems = state == 1 || state == 2;
+        CHECK(written == (hasItems ? "<e><n>5</n><n>6</n></e>" : "<e><n>0</n></e>"));
     }
 }
