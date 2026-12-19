@@ -47,8 +47,12 @@ int ScoreData::getNumStavesPerSystem() const
     return numStaves;
 }
 
-template <typename Items, typename Compare> static void scoreDataSortIfNeeded(Items &items, const Compare &compare)
+template <typename Items> static void scoreDataSortByTick(Items &items)
 {
+    const auto compare = [](const auto &inLeft, const auto &inRight) {
+        return inLeft.tickTimePosition < inRight.tickTimePosition;
+    };
+
     if (!std::is_sorted(std::begin(items), std::end(items), compare))
     {
         std::stable_sort(std::begin(items), std::end(items), compare);
@@ -72,26 +76,12 @@ void ScoreData::sort()
         {
             for (auto &staff : measure.staves)
             {
-
-                const auto clefCompare = [](const ClefData &inLeft, const ClefData &inRight) {
-                    return inLeft.tickTimePosition < inRight.tickTimePosition;
-                };
-
-                scoreDataSortIfNeeded(staff.clefs, clefCompare);
-
-                const auto directionCompare = [](const DirectionData &inLeft, const DirectionData &inRight) {
-                    return inLeft.tickTimePosition < inRight.tickTimePosition;
-                };
-
-                scoreDataSortIfNeeded(staff.directions, directionCompare);
+                scoreDataSortByTick(staff.clefs);
+                scoreDataSortByTick(staff.directions);
 
                 for (auto &voice : staff.voices)
                 {
-                    const auto noteCompare = [](const NoteData &inLeft, const NoteData &inRight) {
-                        return inLeft.tickTimePosition < inRight.tickTimePosition;
-                    };
-
-                    scoreDataSortIfNeeded(voice.second.notes, noteCompare);
+                    scoreDataSortByTick(voice.second.notes);
                 }
             }
         }
