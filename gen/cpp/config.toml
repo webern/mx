@@ -32,6 +32,23 @@ variant-scope = "bare"
 # [types] still spells the primitives as int: that is the type the derived
 # number classes (StaffNumber, MIDI16, ...) wrap.
 promote-primitives = ["positive_integer", "non_negative_integer"]
+# The groups and choices at the head of a note: whether it is a grace, cue or
+# normal note, its pitch, unpitched or rest, its duration, its ties, and its
+# voice. A note keeps their members in its own block, so that reading the pitch
+# or the duration does not go through an object for each group. <forward> keeps
+# the members of its editorial-voice group the same way.
+flatten-types = [
+    "note-choice",
+    "note-choice-group",
+    "note-choice-group-2",
+    "note-choice-group-3",
+    "note-choice-group-choice",
+    "note-choice-group-choice-group",
+    "note-choice-group-choice-group-2",
+    "full-note-group",
+    "full-note-group-choice",
+    "editorial-voice-group",
+]
 
 [vars]
 # Freeform, passed verbatim to this target's templates.
@@ -85,8 +102,9 @@ non_negative_integer = "int"
 # The templates name the members of a class in {{ident}}Bit, and a class inherits
 # handle() from the runtime.
 # {{ident}}View is kept free for a class that reads a type's members out of the
-# element that stores them.
-type-suffixes = ["Bit", "View"]
+# element that stores them, and {{ident}}Inner for the numbers of the members of
+# such a type that are stored the same way.
+type-suffixes = ["Bit", "View", "Inner"]
 members = ["handle"]
 
 # C++ keywords (including alternative tokens) a generated identifier must not be.

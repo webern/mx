@@ -5,20 +5,56 @@ struct {{ident}}Bit
     enum : unsigned
     {
         packTagBit,
+{{#slots}}
+{{#from_flattened}}
+{{^is_vector}}
+{{>slot_bits}}
+{{/is_vector}}
+{{/from_flattened}}
+{{/slots}}
 {{>attributes_bits}}
 {{#value}}
         {{ident}},
 {{/value}}
-{{>fields_bits}}
+{{#slots}}
+{{^from_flattened}}
+{{^is_vector}}
+{{>slot_bits}}
+{{/is_vector}}
+{{/from_flattened}}
+{{/slots}}
+{{#slots}}
+{{#is_vector}}
+{{>slot_bits}}
+{{/is_vector}}
+{{/slots}}
     };
 };
 
 constexpr auto k{{ident}}Fields = packFields({
+{{#slots}}
+{{#from_flattened}}
+{{^is_vector}}
+{{>slot_table}}
+{{/is_vector}}
+{{/from_flattened}}
+{{/slots}}
 {{>attributes_table}}
 {{#value}}
     packRequiredValue<{{type_ref.ident}}>(),
 {{/value}}
-{{>fields_table}}
+{{#slots}}
+{{^from_flattened}}
+{{^is_vector}}
+{{>slot_table}}
+{{/is_vector}}
+{{/from_flattened}}
+{{/slots}}
+{{#slots}}
+{{#is_vector}}
+{{>slot_table}}
+{{/is_vector}}
+{{/slots}}
 });
 constinit const PackLayout k{{ident}}Layout = packLayout(k{{ident}}Fields);
 

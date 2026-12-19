@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,276 @@
 namespace mx::core
 {
 
-// In the order of GraceNoteChoice::Kind.
-constexpr PackAlternative kGraceNoteChoiceAlternatives[] = {
-    packAlternative<GraceNormalNoteGroup>(),
-    packAlternative<GraceCueNoteGroup>(),
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceNoteChoiceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        graceNoteChoice0,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
+        cue,
+        tie,
+    };
 };
-constinit const PackChoiceLayout kGraceNoteChoiceLayout = packChoiceLayout(kGraceNoteChoiceAlternatives, 0);
 
-GraceNoteChoice::GraceNoteChoice() = default;
+constexpr auto kGraceNoteChoiceFields = packFields({
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
+    packRequiredValue<Empty>(),
+    packList<Tie>(),
+});
+constinit const PackLayout kGraceNoteChoiceLayout = packLayout(kGraceNoteChoiceFields);
+
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct GraceNoteChoiceInner
+{
+    enum : unsigned
+    {
+        graceNormalNoteGroup,
+        graceCueNoteGroup,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (grace-normal-note-group/full-note/choice)
+// are in the mask of GraceNoteChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteChoiceBits[] = {
+    0,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteChoice =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteChoiceBits>(
+        kGraceNoteChoiceLayout, nullptr);
+
+// Where the members of FullNoteGroup (grace-normal-note-group/full-note)
+// are in the mask of GraceNoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteBits[] = {
+    0,
+    GraceNoteChoiceBit::chord,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+};
+constexpr const PackPlace *kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteInner[] = {
+    &kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceNormalNoteGroupFullNote =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteBits>(
+        kGraceNoteChoiceLayout, kGraceNoteChoicePlaceGraceNormalNoteGroupFullNoteInner);
+
+// Where the members of GraceNormalNoteGroup (grace-normal-note-group)
+// are in the mask of GraceNoteChoice: entry b is the bit of what GraceNormalNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceNormalNoteGroupBits[] = {
+    0,
+    GraceNoteChoiceBit::chord,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+    GraceNoteChoiceBit::tie,
+};
+constexpr const PackPlace *kGraceNoteChoicePlaceGraceNormalNoteGroupInner[] = {
+    &kGraceNoteChoicePlaceGraceNormalNoteGroupFullNote,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceNormalNoteGroup =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceNormalNoteGroupBits>(
+        kGraceNoteChoiceLayout, kGraceNoteChoicePlaceGraceNormalNoteGroupInner);
+
+// Where the members of FullNoteGroupChoice (grace-cue-note-group/full-note/choice)
+// are in the mask of GraceNoteChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteChoiceBits[] = {
+    0,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteChoice =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteChoiceBits>(kGraceNoteChoiceLayout,
+                                                                                                nullptr);
+
+// Where the members of FullNoteGroup (grace-cue-note-group/full-note)
+// are in the mask of GraceNoteChoice: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteBits[] = {
+    0,
+    GraceNoteChoiceBit::chord,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+};
+constexpr const PackPlace *kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteInner[] = {
+    &kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteChoice,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceCueNoteGroupFullNote =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteBits>(
+        kGraceNoteChoiceLayout, kGraceNoteChoicePlaceGraceCueNoteGroupFullNoteInner);
+
+// Where the members of GraceCueNoteGroup (grace-cue-note-group)
+// are in the mask of GraceNoteChoice: entry b is the bit of what GraceCueNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceGraceCueNoteGroupBits[] = {
+    0,
+    GraceNoteChoiceBit::cue,
+    GraceNoteChoiceBit::chord,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+};
+constexpr const PackPlace *kGraceNoteChoicePlaceGraceCueNoteGroupInner[] = {
+    &kGraceNoteChoicePlaceGraceCueNoteGroupFullNote,
+};
+constinit const PackPlace kGraceNoteChoicePlaceGraceCueNoteGroup =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceGraceCueNoteGroupBits>(
+        kGraceNoteChoiceLayout, kGraceNoteChoicePlaceGraceCueNoteGroupInner);
+
+// Where the members of GraceNoteChoice
+// are in the mask of GraceNoteChoice: entry b is the bit of what GraceNoteChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kGraceNoteChoicePlaceBits[] = {
+    0,
+    GraceNoteChoiceBit::graceNoteChoice0,
+    GraceNoteChoiceBit::chord,
+    GraceNoteChoiceBit::fullNoteGroupChoice0,
+    GraceNoteChoiceBit::fullNoteGroupChoice1,
+    GraceNoteChoiceBit::pitch,
+    GraceNoteChoiceBit::unpitched,
+    GraceNoteChoiceBit::rest,
+    GraceNoteChoiceBit::cue,
+    GraceNoteChoiceBit::tie,
+};
+constexpr const PackPlace *kGraceNoteChoicePlaceInner[] = {
+    &kGraceNoteChoicePlaceGraceNormalNoteGroup,
+    &kGraceNoteChoicePlaceGraceCueNoteGroup,
+};
+constinit const PackPlace kGraceNoteChoicePlace =
+    packPlace<kGraceNoteChoiceFields, kGraceNoteChoicePlaceBits>(kGraceNoteChoiceLayout, kGraceNoteChoicePlaceInner);
+
+GraceNoteChoice::GraceNoteChoice(GraceNoteChoiceView view)
+{
+    packCopyOut(handle(), kGraceNoteChoiceLayout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+GraceNoteChoice::operator GraceNoteChoiceView() const noexcept
+{
+    return PackFlattening::view<GraceNoteChoiceView>(handle(), kGraceNoteChoicePlace);
+}
 
 GraceNoteChoice GraceNoteChoice::graceNormalNoteGroup(GraceNormalNoteGroup value)
 {
-    return GraceNoteChoice{Kind::graceNormalNoteGroup, std::move(value)};
+    GraceNoteChoice out;
+    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceNormalNoteGroup, PackFlattening::handle(value),
+                 kGraceNormalNoteGroupLayout);
+    packSetBits(out.handle(), kGraceNoteChoiceLayout, GraceNoteChoiceBit::graceNoteChoice0, 1, 0);
+    return out;
 }
 
 GraceNoteChoice GraceNoteChoice::graceCueNoteGroup(GraceCueNoteGroup value)
 {
-    return GraceNoteChoice{Kind::graceCueNoteGroup, std::move(value)};
+    GraceNoteChoice out;
+    packMoveInto(out.handle(), kGraceNoteChoicePlaceGraceCueNoteGroup, PackFlattening::handle(value),
+                 kGraceCueNoteGroupLayout);
+    packSetBits(out.handle(), kGraceNoteChoiceLayout, GraceNoteChoiceBit::graceNoteChoice0, 1, 1);
+    return out;
 }
 
-GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
+GraceNoteChoice::Kind GraceNoteChoice::kind() const noexcept
+{
+    return static_cast<Kind>(packBits(handle(), kGraceNoteChoiceLayout, GraceNoteChoiceBit::graceNoteChoice0, 1));
+}
+
+bool GraceNoteChoice::isGraceNormalNoteGroup() const noexcept
+{
+    return kind() == Kind::graceNormalNoteGroup;
+}
+
+GraceNormalNoteGroupView GraceNoteChoice::asGraceNormalNoteGroup() const noexcept
+{
+    return PackFlattening::view<GraceNormalNoteGroupView>(
+        kind() == Kind::graceNormalNoteGroup ? handle() : kPackEmptyHandle, kGraceNoteChoicePlaceGraceNormalNoteGroup);
+}
+
+bool GraceNoteChoice::isGraceCueNoteGroup() const noexcept
+{
+    return kind() == Kind::graceCueNoteGroup;
+}
+
+GraceCueNoteGroupView GraceNoteChoice::asGraceCueNoteGroup() const noexcept
+{
+    return PackFlattening::view<GraceCueNoteGroupView>(kind() == Kind::graceCueNoteGroup ? handle() : kPackEmptyHandle,
+                                                       kGraceNoteChoicePlaceGraceCueNoteGroup);
+}
+
+GraceNoteChoiceView::Kind GraceNoteChoiceView::kind() const noexcept
+{
+    return static_cast<Kind>(viewBits(GraceNoteChoiceBit::graceNoteChoice0, 1));
+}
+
+bool GraceNoteChoiceView::isGraceNormalNoteGroup() const noexcept
+{
+    return kind() == Kind::graceNormalNoteGroup;
+}
+
+GraceNormalNoteGroupView GraceNoteChoiceView::asGraceNormalNoteGroup() const noexcept
+{
+    return PackFlattening::view<GraceNormalNoteGroupView>(kind() == Kind::graceNormalNoteGroup ? packHandle()
+                                                                                               : kPackEmptyHandle,
+                                                          inner(GraceNoteChoiceInner::graceNormalNoteGroup));
+}
+
+bool GraceNoteChoiceView::isGraceCueNoteGroup() const noexcept
+{
+    return kind() == Kind::graceCueNoteGroup;
+}
+
+GraceCueNoteGroupView GraceNoteChoiceView::asGraceCueNoteGroup() const noexcept
+{
+    return PackFlattening::view<GraceCueNoteGroupView>(kind() == Kind::graceCueNoteGroup ? packHandle()
+                                                                                         : kPackEmptyHandle,
+                                                       inner(GraceNoteChoiceInner::graceCueNoteGroup));
+}
+
+void parseGraceNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
 {
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        return GraceNoteChoice::graceNormalNoteGroup(parseGraceNormalNoteGroup(in, context));
+        parseGraceNormalNoteGroupInto(in, context, stage, *place.inner[GraceNoteChoiceInner::graceNormalNoteGroup]);
+        stage.setBits(place.bits[GraceNoteChoiceBit::graceNoteChoice0], 1, 0);
+        return;
     }
     if ((in.is("cue")))
     {
-        return GraceNoteChoice::graceCueNoteGroup(parseGraceCueNoteGroup(in, context));
+        parseGraceCueNoteGroupInto(in, context, stage, *place.inner[GraceNoteChoiceInner::graceCueNoteGroup]);
+        stage.setBits(place.bits[GraceNoteChoiceBit::graceNoteChoice0], 1, 1);
+        return;
     }
     if (in.atElement())
     {
@@ -49,7 +292,16 @@ GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
     throwMissingElement(in, "chord");
 }
 
-void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out)
+GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kGraceNoteChoiceLayout};
+    parseGraceNoteChoiceInto(in, context, stage, kGraceNoteChoicePlace);
+    GraceNoteChoice out;
+    PackParsing::build(out, stage);
+    return out;
+}
+
+void serializeGraceNoteChoice(GraceNoteChoiceView v, Emitter &out)
 {
     switch (v.kind())
     {

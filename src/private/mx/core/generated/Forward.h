@@ -36,7 +36,7 @@ class Forward final : public Packed<kForwardLayout>
 
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
-    const EditorialVoiceGroup &editorialVoice() const noexcept;
+    EditorialVoiceGroupView editorialVoice() const noexcept MX_LIFETIMEBOUND;
     void setEditorialVoice(EditorialVoiceGroup value);
     OptRef<PositiveInteger> staff() const noexcept MX_LIFETIMEBOUND;
     void setStaff(std::optional<PositiveInteger> value);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,50 +14,175 @@
 namespace mx::core
 {
 
-// In the order of FullNoteGroupChoice::Kind.
-constexpr PackAlternative kFullNoteGroupChoiceAlternatives[] = {
-    packAlternative<Pitch>(),
-    packAlternative<Unpitched>(),
-    packAlternative<Rest>(),
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FullNoteGroupChoiceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
+    };
 };
-constinit const PackChoiceLayout kFullNoteGroupChoiceLayout = packChoiceLayout(kFullNoteGroupChoiceAlternatives, 0);
 
-FullNoteGroupChoice::FullNoteGroupChoice() = default;
+constexpr auto kFullNoteGroupChoiceFields = packFields({
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
+});
+constinit const PackLayout kFullNoteGroupChoiceLayout = packLayout(kFullNoteGroupChoiceFields);
+
+// Where the members of FullNoteGroupChoice
+// are in the mask of FullNoteGroupChoice: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kFullNoteGroupChoicePlaceBits[] = {
+    0,
+    FullNoteGroupChoiceBit::fullNoteGroupChoice0,
+    FullNoteGroupChoiceBit::fullNoteGroupChoice1,
+    FullNoteGroupChoiceBit::pitch,
+    FullNoteGroupChoiceBit::unpitched,
+    FullNoteGroupChoiceBit::rest,
+};
+constinit const PackPlace kFullNoteGroupChoicePlace =
+    packPlace<kFullNoteGroupChoiceFields, kFullNoteGroupChoicePlaceBits>(kFullNoteGroupChoiceLayout, nullptr);
+
+FullNoteGroupChoice::FullNoteGroupChoice(FullNoteGroupChoiceView view)
+{
+    packCopyOut(handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+FullNoteGroupChoice::operator FullNoteGroupChoiceView() const noexcept
+{
+    return PackFlattening::view<FullNoteGroupChoiceView>(handle(), kFullNoteGroupChoicePlace);
+}
 
 FullNoteGroupChoice FullNoteGroupChoice::pitch(Pitch value)
 {
-    return FullNoteGroupChoice{Kind::pitch, std::move(value)};
+    FullNoteGroupChoice out;
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
+    packSetRequired<Pitch>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::pitch, std::move(value));
+    packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 0);
+    return out;
 }
 
 FullNoteGroupChoice FullNoteGroupChoice::unpitched(Unpitched value)
 {
-    return FullNoteGroupChoice{Kind::unpitched, std::move(value)};
+    FullNoteGroupChoice out;
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
+    packSetRequired<Unpitched>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::unpitched,
+                               std::move(value));
+    packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 1);
+    return out;
 }
 
 FullNoteGroupChoice FullNoteGroupChoice::rest(Rest value)
 {
-    return FullNoteGroupChoice{Kind::rest, std::move(value)};
+    FullNoteGroupChoice out;
+    packOpenLike(out.handle(), kFullNoteGroupChoiceLayout, PackFlattening::handle(value));
+    packSetRequired<Rest>(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::rest, std::move(value));
+    packSetBits(out.handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2, 2);
+    return out;
 }
 
-FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context)
+FullNoteGroupChoice::Kind FullNoteGroupChoice::kind() const noexcept
+{
+    return static_cast<Kind>(
+        packBits(handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2));
+}
+
+bool FullNoteGroupChoice::isPitch() const noexcept
+{
+    return kind() == Kind::pitch;
+}
+
+const Pitch &FullNoteGroupChoice::asPitch() const noexcept
+{
+    return packRequired<Pitch>(handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::pitch);
+}
+
+bool FullNoteGroupChoice::isUnpitched() const noexcept
+{
+    return kind() == Kind::unpitched;
+}
+
+const Unpitched &FullNoteGroupChoice::asUnpitched() const noexcept
+{
+    return packRequired<Unpitched>(handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::unpitched);
+}
+
+bool FullNoteGroupChoice::isRest() const noexcept
+{
+    return kind() == Kind::rest;
+}
+
+const Rest &FullNoteGroupChoice::asRest() const noexcept
+{
+    return packRequired<Rest>(handle(), kFullNoteGroupChoiceLayout, FullNoteGroupChoiceBit::rest);
+}
+
+FullNoteGroupChoiceView::Kind FullNoteGroupChoiceView::kind() const noexcept
+{
+    return static_cast<Kind>(viewBits(FullNoteGroupChoiceBit::fullNoteGroupChoice0, 2));
+}
+
+bool FullNoteGroupChoiceView::isPitch() const noexcept
+{
+    return kind() == Kind::pitch;
+}
+
+const Pitch &FullNoteGroupChoiceView::asPitch() const noexcept
+{
+    return viewRequired<Pitch>(FullNoteGroupChoiceBit::pitch);
+}
+
+bool FullNoteGroupChoiceView::isUnpitched() const noexcept
+{
+    return kind() == Kind::unpitched;
+}
+
+const Unpitched &FullNoteGroupChoiceView::asUnpitched() const noexcept
+{
+    return viewRequired<Unpitched>(FullNoteGroupChoiceBit::unpitched);
+}
+
+bool FullNoteGroupChoiceView::isRest() const noexcept
+{
+    return kind() == Kind::rest;
+}
+
+const Rest &FullNoteGroupChoiceView::asRest() const noexcept
+{
+    return viewRequired<Rest>(FullNoteGroupChoiceBit::rest);
+}
+
+void parseFullNoteGroupChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
 {
     if ((in.is("pitch")))
     {
-        Pitch value = parsePitch(in, context);
+        stage.setRequired<Pitch>(place.bits[FullNoteGroupChoiceBit::pitch], parsePitch(in, context));
         in.next();
-        return FullNoteGroupChoice::pitch(std::move(value));
+        stage.setBits(place.bits[FullNoteGroupChoiceBit::fullNoteGroupChoice0], 2, 0);
+        return;
     }
     if ((in.is("unpitched")))
     {
-        Unpitched value = parseUnpitched(in, context);
+        stage.setRequired<Unpitched>(place.bits[FullNoteGroupChoiceBit::unpitched], parseUnpitched(in, context));
         in.next();
-        return FullNoteGroupChoice::unpitched(std::move(value));
+        stage.setBits(place.bits[FullNoteGroupChoiceBit::fullNoteGroupChoice0], 2, 1);
+        return;
     }
     if ((in.is("rest")))
     {
-        Rest value = parseRest(in, context);
+        stage.setRequired<Rest>(place.bits[FullNoteGroupChoiceBit::rest], parseRest(in, context));
         in.next();
-        return FullNoteGroupChoice::rest(std::move(value));
+        stage.setBits(place.bits[FullNoteGroupChoiceBit::fullNoteGroupChoice0], 2, 2);
+        return;
     }
     if (in.atElement())
     {
@@ -65,7 +191,16 @@ FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &con
     throwMissingElement(in, "pitch");
 }
 
-void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out)
+FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kFullNoteGroupChoiceLayout};
+    parseFullNoteGroupChoiceInto(in, context, stage, kFullNoteGroupChoicePlace);
+    FullNoteGroupChoice out;
+    PackParsing::build(out, stage);
+    return out;
+}
+
+void serializeFullNoteGroupChoice(FullNoteGroupChoiceView v, Emitter &out)
 {
     switch (v.kind())
     {

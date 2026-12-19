@@ -480,10 +480,26 @@ reference to any language:
 - `[target] inheritance = true | false`: selects the `inherit` vs `flatten` derived strategy.
 - `[target] promote-primitives`: numeric primitives whose direct uses project as synthesized
   number types (see Primitive -> target type).
-- `[target] flatten-types`: groups and choices to store in the element that contains them.
-  `ComplexPlate.slots` lists what each complex type then stores, and `ComplexPlate.flattened` maps
-  the members of the listed types to it. A listed type must be a required member wherever it is
-  used, and a group or choice that contains it must be listed too.
+- `[target] flatten-types`: groups and choices to store in the element that contains them
+  (`gen/plates/slots.py`). Every complex, group and choice plate gets `slots`, what it stores. A
+  plate that contains a listed type also gets `flattened`, one `FlattenedPlace` for each place where
+  a listed type was replaced by its members. A listed type is built on its own too, so its own plate
+  has `is_flattened`, its own `slots`, and a `flattened` that ends with the place of itself, whose
+  path is empty. A listed choice also has `alternative_slot`, the slot that records which
+  alternative is active, and its places name it. `PlateRef.is_flattened` marks every reference to a
+  listed type, for a template that renders those differently.
+
+  A target reads a place through `slots` and `inner`. Entry i of `slots` is the plate's slot that
+  holds what the listed type itself keeps in its slot i, so a target can map the type's own storage
+  onto the plate's with one table for each place. `inner` has the paths of the places of the
+  members that are listed types themselves, so a target can go from one place to the next. Places
+  come after the places inside them. The C++ target (`places.tmpl`) is the example.
+
+  A list that cannot be stored this way is refused with a projection error: for example a listed
+  type that is optional or repeated somewhere, or that is in a group or choice that is not listed,
+  a listed choice that does not default to its first alternative, or two members that would share a
+  slot but differ in type, in being required or optional, or in bounds. `gen/plates/slots.py` has
+  all of the checks.
 - `[types]`: primitive -> spelling map. Required for any target emitting typed code.
 - `[reserved] words`, `members`, `type-suffixes`: keyword lists plus names the templates
   synthesize (e.g. Go's `Children` field), fed to the existing collision gate.

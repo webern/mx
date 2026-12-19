@@ -17,29 +17,79 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class GraceCueNoteGroupView;
 
 extern const PackLayout kGraceCueNoteGroupLayout;
+
+/// Where the members of GraceCueNoteGroup are in its own block: each one is at
+/// the bit that it has in kGraceCueNoteGroupLayout.
+extern const PackPlace kGraceCueNoteGroupPlace;
 
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
 class GraceCueNoteGroup final : public Packed<kGraceCueNoteGroupLayout>
 {
   public:
     using Packed::Packed;
 
+    GraceCueNoteGroup() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit GraceCueNoteGroup(GraceCueNoteGroupView view);
+
+    operator GraceCueNoteGroupView() const noexcept MX_LIFETIMEBOUND;
+
     const Empty &cue() const noexcept;
     void setCue(Empty value);
-    const FullNoteGroup &fullNote() const noexcept;
+    FullNoteGroupView fullNote() const noexcept MX_LIFETIMEBOUND;
     void setFullNote(FullNoteGroup value);
 };
 
-/// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end. The
-/// result is in the arena of `in`. See Cursor::pack.
+/// Reads the members of GraceCueNoteGroup in the block of the element that holds
+/// them.
+///
+/// A getter of the element returns a view and not a copy, so
+/// `auto group = element.getter();` is a view too. The view points at the
+/// element's handle and reads what the element has at the time. A setter of
+/// the element does not end it, but the view must not outlive the element. A
+/// reference, OptRef or span that is read through the view ends as one that
+/// the element's own getters return does.
+///
+/// To change the members, copy them out with GraceCueNoteGroup{view}, change the
+/// copy and set it back on the element. The copy does not use the arena of the
+/// element.
+class GraceCueNoteGroupView final : public PackView
+{
+  public:
+    const Empty &cue() const noexcept;
+    FullNoteGroupView fullNote() const noexcept;
+
+  private:
+    friend struct PackFlattening;
+
+    GraceCueNoteGroupView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
+    {
+    }
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parseGraceCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
 GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context);
 
-void serializeGraceCueNoteGroup(const GraceCueNoteGroup &v, Emitter &out);
+void serializeGraceCueNoteGroup(GraceCueNoteGroupView v, Emitter &out);
 
 } // namespace mx::core

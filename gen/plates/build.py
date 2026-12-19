@@ -292,8 +292,9 @@ class PlatesError(Exception):
 
 
 def build_plates(m: ir.Ir, config: Config) -> Plates:
-    plates = _Builder(m, config).build()
-    errors = add_slots(plates, config.target.flatten_types)
+    builder = _Builder(m, config)
+    plates = builder.build()
+    errors = add_slots(plates, config.target.flatten_types, builder.field_ident)
     errors += run_checks(plates)
     if errors:
         raise PlatesError(errors)
@@ -555,6 +556,10 @@ class _Builder:
     def _field_ident(self, name: Name) -> str:
         raw = self.cfg.naming.field_prefix + name.cased[self.cfg.naming.field_convention]
         return self._sanitize(raw)
+
+    def field_ident(self, name: Name) -> str:
+        """The identifier of a field with this name, for gen.plates.slots."""
+        return self._field_ident(name)
 
     def _plate_ref(self, ref: ir.Ref, promote: bool = True) -> PlateRef:
         """Resolve a reference with the referenced type's name bundle and kind

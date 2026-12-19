@@ -67,6 +67,10 @@ class PlateRef:
     # True when the referent is the xs:ID primitive, whose value must be unique
     # within the document. Neutral schema fact.
     unique_id: bool = False
+    # True when the referent is a group or choice that [target] flatten-types
+    # lists: its members are stored by whatever contains it (see
+    # gen.plates.slots). Set by add_slots.
+    is_flattened: bool = False
 
 
 @dataclass
@@ -332,6 +336,9 @@ class ComplexPlate:
     # listed, `slots` has one entry per field and `flattened` is empty.
     slots: list[Slot] = field(default_factory=list)
     flattened: list[FlattenedPlace] = field(default_factory=list)
+    # A complex type is never listed in [target] flatten-types. The flag is
+    # here so that templates shared with groups can ask every plate.
+    is_flattened: bool = False
     kind: str = "complex"
 
     def member(self, wire: str, kind: str | None = None) -> Member:
@@ -436,6 +443,14 @@ class GroupPlate:
     doc: str | None = None
     doc_lines: list[str] = field(default_factory=list)
     deps: list[PlateRef] = field(default_factory=list)
+    # True when [target] flatten-types lists the group. Then `slots` and
+    # `flattened` describe its members stored in its own object, as if it
+    # were a complex type that contains itself; `flattened` ends with the
+    # place whose path is empty, the group itself. An unlisted group has a
+    # slot for each field and no places. Set by add_slots.
+    is_flattened: bool = False
+    slots: list[Slot] = field(default_factory=list)
+    flattened: list[FlattenedPlace] = field(default_factory=list)
     kind: str = "group"
     strategy: str = "group-class"
 
@@ -457,6 +472,12 @@ class ChoicePlate:
     doc: str | None = None
     doc_lines: list[str] = field(default_factory=list)
     deps: list[PlateRef] = field(default_factory=list)
+    # As on GroupPlate. A listed choice also has `alternative_slot`, the slot
+    # of its own that records which alternative is active.
+    is_flattened: bool = False
+    slots: list[Slot] = field(default_factory=list)
+    flattened: list[FlattenedPlace] = field(default_factory=list)
+    alternative_slot: Slot | None = None
     kind: str = "choice"
     strategy: str = "choice-class"
 
@@ -475,24 +496,33 @@ class Slot:
     number of the active alternative of a flattened choice
     (`records_alternative`).
 
-    The name, type and cardinality are those of the first member the slot
-    holds. A slot that came from a flattened choice is only filled while its
-    alternative is active, so read `cardinality` here as a list or not a
-    list. Whether the member is required is said by the fields of the type it
-    came from.
+    The name, type, cardinality and bounds are those of the members the slot
+    holds, which have to agree on them. A slot that came from a flattened
+    choice is only filled while its alternative is active.
+
+    `ident` is the identifier of the slot: the member's for a member, and the
+    choice's name in the field convention for an alternative.
+    `from_flattened` is True when the slot holds something of a listed type,
+    and for every slot of a listed type's own storage.
 
     A slot for an alternative has the name and the type of the choice. The
     `alternatives` are numbered from 0 in schema order, and `bits` is how many
-    bits the largest number needs."""
+    bits the largest number needs, and at least 1. `bit_numbers` counts them,
+    0 to bits - 1, for a template that writes something for each bit."""
 
     name: Name
     kind: str  # "element" | "group" | "choice"
     type_ref: PlateRef
     cardinality: str  # "required" | "optional" | "vector"
+    ident: str = ""
     presence: bool = False  # as in ContentField
+    min1: bool = False  # as in ContentField
+    max: str | None = None  # as in ContentField
+    from_flattened: bool = False
     records_alternative: bool = False
     alternatives: int = 0
     bits: int = 0
+    bit_numbers: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -507,6 +537,13 @@ class SlotMapEntry:
 
 
 @dataclass
+class InnerPlace:
+    """The path of a FlattenedPlace inside another one."""
+
+    path: list[Name]
+
+
+@dataclass
 class FlattenedPlace:
     """One place in a complex type where a flattened type was replaced by its
     members. `path` has the names of the fields that lead to it from the
@@ -515,6 +552,12 @@ class FlattenedPlace:
     or alternatives. For a choice, `alternative_slot` names the slot that
     records the active alternative.
 
+    `slots` has the slots of the complex type that hold the members of the
+    type here, in the order of the type's own `slots`: entry i holds what the
+    type itself stores in its slot i. `inner` has the paths of the places of
+    the type's members that are themselves of a flattened type, in the order
+    of the type's fields or alternatives.
+
     A place comes after the places inside it, so a target that writes out the
     maps in order can refer to the ones it has written."""
 
@@ -522,6 +565,8 @@ class FlattenedPlace:
     path: list[Name]
     alternative_slot: Name | None = None
     slot_map: list[SlotMapEntry] = field(default_factory=list)
+    slots: list[Slot] = field(default_factory=list)
+    inner: list[InnerPlace] = field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- #

@@ -22,17 +22,99 @@ struct CueNoteGroupBit
     {
         packTagBit,
         cue,
-        fullNote,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
         duration,
     };
 };
 
 constexpr auto kCueNoteGroupFields = packFields({
     packRequiredValue<Empty>(),
-    packRequiredValue<FullNoteGroup>(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
     packRequiredValue<PositiveDivisions>(),
 });
 constinit const PackLayout kCueNoteGroupLayout = packLayout(kCueNoteGroupFields);
+
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct CueNoteGroupInner
+{
+    enum : unsigned
+    {
+        fullNote,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (full-note/choice)
+// are in the mask of CueNoteGroup: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kCueNoteGroupPlaceFullNoteChoiceBits[] = {
+    0,
+    CueNoteGroupBit::fullNoteGroupChoice0,
+    CueNoteGroupBit::fullNoteGroupChoice1,
+    CueNoteGroupBit::pitch,
+    CueNoteGroupBit::unpitched,
+    CueNoteGroupBit::rest,
+};
+constinit const PackPlace kCueNoteGroupPlaceFullNoteChoice =
+    packPlace<kCueNoteGroupFields, kCueNoteGroupPlaceFullNoteChoiceBits>(kCueNoteGroupLayout, nullptr);
+
+// Where the members of FullNoteGroup (full-note)
+// are in the mask of CueNoteGroup: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kCueNoteGroupPlaceFullNoteBits[] = {
+    0,
+    CueNoteGroupBit::chord,
+    CueNoteGroupBit::fullNoteGroupChoice0,
+    CueNoteGroupBit::fullNoteGroupChoice1,
+    CueNoteGroupBit::pitch,
+    CueNoteGroupBit::unpitched,
+    CueNoteGroupBit::rest,
+};
+constexpr const PackPlace *kCueNoteGroupPlaceFullNoteInner[] = {
+    &kCueNoteGroupPlaceFullNoteChoice,
+};
+constinit const PackPlace kCueNoteGroupPlaceFullNote = packPlace<kCueNoteGroupFields, kCueNoteGroupPlaceFullNoteBits>(
+    kCueNoteGroupLayout, kCueNoteGroupPlaceFullNoteInner);
+
+// Where the members of CueNoteGroup
+// are in the mask of CueNoteGroup: entry b is the bit of what CueNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kCueNoteGroupPlaceBits[] = {
+    0,
+    CueNoteGroupBit::cue,
+    CueNoteGroupBit::chord,
+    CueNoteGroupBit::fullNoteGroupChoice0,
+    CueNoteGroupBit::fullNoteGroupChoice1,
+    CueNoteGroupBit::pitch,
+    CueNoteGroupBit::unpitched,
+    CueNoteGroupBit::rest,
+    CueNoteGroupBit::duration,
+};
+constexpr const PackPlace *kCueNoteGroupPlaceInner[] = {
+    &kCueNoteGroupPlaceFullNote,
+};
+constinit const PackPlace kCueNoteGroupPlace =
+    packPlace<kCueNoteGroupFields, kCueNoteGroupPlaceBits>(kCueNoteGroupLayout, kCueNoteGroupPlaceInner);
+
+CueNoteGroup::CueNoteGroup(CueNoteGroupView view)
+{
+    packCopyOut(handle(), kCueNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+CueNoteGroup::operator CueNoteGroupView() const noexcept
+{
+    return PackFlattening::view<CueNoteGroupView>(handle(), kCueNoteGroupPlace);
+}
 
 const Empty &CueNoteGroup::cue() const noexcept
 {
@@ -44,14 +126,14 @@ void CueNoteGroup::setCue(Empty value)
     packSetRequired<Empty>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::cue, std::move(value));
 }
 
-const FullNoteGroup &CueNoteGroup::fullNote() const noexcept
+FullNoteGroupView CueNoteGroup::fullNote() const noexcept
 {
-    return packRequired<FullNoteGroup>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::fullNote);
+    return PackFlattening::view<FullNoteGroupView>(handle(), kCueNoteGroupPlaceFullNote);
 }
 
 void CueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packSetRequired<FullNoteGroup>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::fullNote, std::move(value));
+    packMoveInto(handle(), kCueNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 const PositiveDivisions &CueNoteGroup::duration() const noexcept
@@ -64,12 +146,26 @@ void CueNoteGroup::setDuration(PositiveDivisions value)
     packSetRequired<PositiveDivisions>(handle(), kCueNoteGroupLayout, CueNoteGroupBit::duration, std::move(value));
 }
 
-CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
+const Empty &CueNoteGroupView::cue() const noexcept
 {
-    PackStage stage{in.scratch(), kCueNoteGroupLayout};
+    return viewRequired<Empty>(CueNoteGroupBit::cue);
+}
+
+FullNoteGroupView CueNoteGroupView::fullNote() const noexcept
+{
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(CueNoteGroupInner::fullNote));
+}
+
+const PositiveDivisions &CueNoteGroupView::duration() const noexcept
+{
+    return viewRequired<PositiveDivisions>(CueNoteGroupBit::duration);
+}
+
+void parseCueNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if (in.is("cue"))
     {
-        stage.setRequired<Empty>(CueNoteGroupBit::cue, parseEmpty(in, context));
+        stage.setRequired<Empty>(place.bits[CueNoteGroupBit::cue], parseEmpty(in, context));
         in.next();
     }
     else
@@ -78,7 +174,7 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        stage.setRequired<FullNoteGroup>(CueNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
+        parseFullNoteGroupInto(in, context, stage, *place.inner[CueNoteGroupInner::fullNote]);
     }
     else
     {
@@ -86,7 +182,7 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("duration"))
     {
-        stage.setRequired<PositiveDivisions>(CueNoteGroupBit::duration,
+        stage.setRequired<PositiveDivisions>(place.bits[CueNoteGroupBit::duration],
                                              parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
@@ -94,12 +190,18 @@ CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
     {
         throwMissingOrMisplaced(in, "duration");
     }
+}
+
+CueNoteGroup parseCueNoteGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kCueNoteGroupLayout};
+    parseCueNoteGroupInto(in, context, stage, kCueNoteGroupPlace);
     CueNoteGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeCueNoteGroup(const CueNoteGroup &v, Emitter &out)
+void serializeCueNoteGroup(CueNoteGroupView v, Emitter &out)
 {
     serializeEmpty(v.cue(), out, "cue");
     serializeFullNoteGroup(v.fullNote(), out);

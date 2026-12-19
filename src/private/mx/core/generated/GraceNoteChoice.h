@@ -3,14 +3,12 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
-#include "mx/core/PackChoice.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/GraceCueNoteGroup.h"
 #include "mx/core/generated/GraceNormalNoteGroup.h"
 
 #include <span>
 #include <string_view>
-#include <type_traits>
-#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,15 +16,26 @@ namespace mx::core
 
 class Cursor;
 class Emitter;
+class PackStage;
 class ParseContext;
+class GraceNoteChoiceView;
 
-extern const PackChoiceLayout kGraceNoteChoiceLayout;
+extern const PackLayout kGraceNoteChoiceLayout;
+
+/// Where the members of GraceNoteChoice are in its own block: each one is at
+/// the bit that it has in kGraceNoteChoiceLayout.
+extern const PackPlace kGraceNoteChoicePlace;
 
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class GraceNoteChoice final : public PackedChoice<kGraceNoteChoiceLayout>
+///
+/// An element that contains this choice keeps the members of its alternative,
+/// and the number of the alternative, in its own block, and its getter returns
+/// a view of them. This class holds them while the choice is built
+/// on its own, before it is set on the element.
+class GraceNoteChoice final : public Packed<kGraceNoteChoiceLayout>
 {
   public:
     enum class Kind
@@ -35,52 +44,79 @@ class GraceNoteChoice final : public PackedChoice<kGraceNoteChoiceLayout>
         graceCueNoteGroup,
     };
 
+    using Packed::Packed;
+
     /// The natural zero: the first alternative.
-    GraceNoteChoice();
+    GraceNoteChoice() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit GraceNoteChoice(GraceNoteChoiceView view);
+
+    operator GraceNoteChoiceView() const noexcept MX_LIFETIMEBOUND;
 
     static GraceNoteChoice graceNormalNoteGroup(GraceNormalNoteGroup value);
     static GraceNoteChoice graceCueNoteGroup(GraceCueNoteGroup value);
 
-    Kind kind() const noexcept
-    {
-        return static_cast<Kind>(packIndex());
-    }
+    Kind kind() const noexcept;
 
-    bool isGraceNormalNoteGroup() const noexcept
-    {
-        return kind() == Kind::graceNormalNoteGroup;
-    }
+    bool isGraceNormalNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const GraceNormalNoteGroup &asGraceNormalNoteGroup() const noexcept
-    {
-        return packGet<GraceNormalNoteGroup>(0);
-    }
+    GraceNormalNoteGroupView asGraceNormalNoteGroup() const noexcept MX_LIFETIMEBOUND;
 
-    bool isGraceCueNoteGroup() const noexcept
-    {
-        return kind() == Kind::graceCueNoteGroup;
-    }
+    bool isGraceCueNoteGroup() const noexcept;
 
     /// The default value of its type when the choice has another alternative.
-    const GraceCueNoteGroup &asGraceCueNoteGroup() const noexcept
-    {
-        return packGet<GraceCueNoteGroup>(1);
-    }
+    GraceCueNoteGroupView asGraceCueNoteGroup() const noexcept MX_LIFETIMEBOUND;
+};
+
+/// Reads the members of GraceNoteChoice in the block of the element that holds
+/// them.
+///
+/// A getter of the element returns a view and not a copy, so
+/// `auto group = element.getter();` is a view too. The view points at the
+/// element's handle and reads what the element has at the time. A setter of
+/// the element does not end it, but the view must not outlive the element. A
+/// reference, OptRef or span that is read through the view ends as one that
+/// the element's own getters return does.
+///
+/// To change the choice, make a new GraceNoteChoice, or copy it out with
+/// GraceNoteChoice{view} and change the copy, and set it on the element. The copy
+/// does not use the arena of the element.
+class GraceNoteChoiceView final : public PackView
+{
+  public:
+    using Kind = GraceNoteChoice::Kind;
+
+    Kind kind() const noexcept;
+
+    bool isGraceNormalNoteGroup() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+    GraceNormalNoteGroupView asGraceNormalNoteGroup() const noexcept;
+
+    bool isGraceCueNoteGroup() const noexcept;
+
+    /// The default value of its type when the choice has another alternative.
+    GraceCueNoteGroupView asGraceCueNoteGroup() const noexcept;
 
   private:
-    template <typename T>
-        requires(!std::is_reference_v<T>)
-    GraceNoteChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
+    friend struct PackFlattening;
+
+    GraceNoteChoiceView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
     {
     }
 };
 
-/// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end. The result is in the arena of `in`. See
-/// Cursor::pack.
+/// Consumes one alternative and stages its members, and its number, in
+/// `stage`, at the bits that `place` gives for them. `in` starts on its first
+/// element, and ends on the first sibling after it, or at the end.
+void parseGraceNoteChoiceInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a choice on its own.
 GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context);
 
-void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out);
+void serializeGraceNoteChoice(GraceNoteChoiceView v, Emitter &out);
 
 } // namespace mx::core

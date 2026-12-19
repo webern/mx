@@ -22,15 +22,75 @@ struct FullNoteGroupBit
     {
         packTagBit,
         chord,
-        choice,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
     };
 };
 
 constexpr auto kFullNoteGroupFields = packFields({
     packFlag(),
-    packRequiredValue<FullNoteGroupChoice>(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
 });
 constinit const PackLayout kFullNoteGroupLayout = packLayout(kFullNoteGroupFields);
+
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct FullNoteGroupInner
+{
+    enum : unsigned
+    {
+        choice,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (choice)
+// are in the mask of FullNoteGroup: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kFullNoteGroupPlaceChoiceBits[] = {
+    0,
+    FullNoteGroupBit::fullNoteGroupChoice0,
+    FullNoteGroupBit::fullNoteGroupChoice1,
+    FullNoteGroupBit::pitch,
+    FullNoteGroupBit::unpitched,
+    FullNoteGroupBit::rest,
+};
+constinit const PackPlace kFullNoteGroupPlaceChoice =
+    packPlace<kFullNoteGroupFields, kFullNoteGroupPlaceChoiceBits>(kFullNoteGroupLayout, nullptr);
+
+// Where the members of FullNoteGroup
+// are in the mask of FullNoteGroup: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kFullNoteGroupPlaceBits[] = {
+    0,
+    FullNoteGroupBit::chord,
+    FullNoteGroupBit::fullNoteGroupChoice0,
+    FullNoteGroupBit::fullNoteGroupChoice1,
+    FullNoteGroupBit::pitch,
+    FullNoteGroupBit::unpitched,
+    FullNoteGroupBit::rest,
+};
+constexpr const PackPlace *kFullNoteGroupPlaceInner[] = {
+    &kFullNoteGroupPlaceChoice,
+};
+constinit const PackPlace kFullNoteGroupPlace =
+    packPlace<kFullNoteGroupFields, kFullNoteGroupPlaceBits>(kFullNoteGroupLayout, kFullNoteGroupPlaceInner);
+
+FullNoteGroup::FullNoteGroup(FullNoteGroupView view)
+{
+    packCopyOut(handle(), kFullNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+FullNoteGroup::operator FullNoteGroupView() const noexcept
+{
+    return PackFlattening::view<FullNoteGroupView>(handle(), kFullNoteGroupPlace);
+}
 
 bool FullNoteGroup::chord() const noexcept
 {
@@ -42,39 +102,54 @@ void FullNoteGroup::setChord(bool value)
     packSetFlag(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord, value);
 }
 
-const FullNoteGroupChoice &FullNoteGroup::choice() const noexcept
+FullNoteGroupChoiceView FullNoteGroup::choice() const noexcept
 {
-    return packRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice);
+    return PackFlattening::view<FullNoteGroupChoiceView>(handle(), kFullNoteGroupPlaceChoice);
 }
 
 void FullNoteGroup::setChoice(FullNoteGroupChoice value)
 {
-    packSetRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice, std::move(value));
+    packMoveInto(handle(), kFullNoteGroupPlaceChoice, PackFlattening::handle(value), kFullNoteGroupChoiceLayout);
 }
 
-FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
+bool FullNoteGroupView::chord() const noexcept
 {
-    PackStage stage{in.scratch(), kFullNoteGroupLayout};
+    return viewHas(FullNoteGroupBit::chord);
+}
+
+FullNoteGroupChoiceView FullNoteGroupView::choice() const noexcept
+{
+    return PackFlattening::view<FullNoteGroupChoiceView>(packHandle(), inner(FullNoteGroupInner::choice));
+}
+
+void parseFullNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if (in.is("chord"))
     {
         parseEmpty(in, context);
-        stage.setFlag(FullNoteGroupBit::chord);
+        stage.setFlag(place.bits[FullNoteGroupBit::chord]);
         in.next();
     }
     if ((in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        stage.setRequired<FullNoteGroupChoice>(FullNoteGroupBit::choice, parseFullNoteGroupChoice(in, context));
+        parseFullNoteGroupChoiceInto(in, context, stage, *place.inner[FullNoteGroupInner::choice]);
     }
     else
     {
         throwMissingElement(in, "pitch");
     }
+}
+
+FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kFullNoteGroupLayout};
+    parseFullNoteGroupInto(in, context, stage, kFullNoteGroupPlace);
     FullNoteGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out)
+void serializeFullNoteGroup(FullNoteGroupView v, Emitter &out)
 {
     if (const auto present = v.chord())
     {

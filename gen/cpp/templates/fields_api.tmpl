@@ -1,6 +1,11 @@
 {{#fields}}
 {{#is_required}}
+{{#type_ref.is_flattened}}
+    {{type_ref.ident}}View {{ident}}() const noexcept MX_LIFETIMEBOUND;
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
 {{>required_getter_decl}}
+{{/type_ref.is_flattened}}
     void set{{name.pascal}}({{type_ref.ident}} value);
 {{/is_required}}
 {{#is_optional}}

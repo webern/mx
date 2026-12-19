@@ -1,0 +1,21 @@
+{{#fields}}
+{{#is_required}}
+{{#type_ref.is_flattened}}
+    {{type_ref.ident}}View {{ident}}() const noexcept;
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+    {{>required_getter_type}}{{ident}}() const noexcept;
+{{/type_ref.is_flattened}}
+{{/is_required}}
+{{#is_optional}}
+{{#presence}}
+    bool {{ident}}() const noexcept;
+{{/presence}}
+{{^presence}}
+    OptRef<{{type_ref.ident}}> {{ident}}() const noexcept;
+{{/presence}}
+{{/is_optional}}
+{{#is_vector}}
+    std::span<const {{type_ref.ident}}> {{ident}}() const noexcept;
+{{/is_vector}}
+{{/fields}}

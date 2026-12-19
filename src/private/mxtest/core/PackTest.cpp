@@ -3460,3 +3460,559 @@ TEST(ListThatIsTooLong, Pack)
                     std::bad_alloc);
     CHECK(element == packTestFullElement());
 }
+
+// --- Members that are kept in the block of another class ----------------------
+
+// A class whose members can be kept in the block of a host. On its own it is an
+// element like any other.
+extern const PackLayout kPackTestPartLayout;
+
+class PackTestPart final : public Packed<kPackTestPartLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+
+    enum : unsigned
+    {
+        numberBit = 1,
+        textBit,
+        leafBit,
+        markBit,
+        kindBit, // Two flags hold a number from 0 to 3.
+        kindHighBit,
+        textsBit,
+        leavesBit
+    };
+
+    void setNumber(std::int32_t value)
+    {
+        packSetRequired<std::int32_t>(handle(), kPackTestPartLayout, numberBit, std::move(value));
+    }
+
+    void setText(std::optional<PackTestCounted> value)
+    {
+        packSetOptional<PackTestCounted>(handle(), kPackTestPartLayout, textBit, std::move(value));
+    }
+
+    void setLeaf(std::optional<PackTestLeaf> value)
+    {
+        packSetOptional<PackTestLeaf>(handle(), kPackTestPartLayout, leafBit, std::move(value));
+    }
+
+    void setMark(bool value)
+    {
+        packSetFlag(handle(), kPackTestPartLayout, markBit, value);
+    }
+
+    void setKind(unsigned value)
+    {
+        packSetBits(handle(), kPackTestPartLayout, kindBit, 2, value);
+    }
+
+    void addText(PackTestCounted value)
+    {
+        packAdd<PackTestCounted>(handle(), kPackTestPartLayout, textsBit, std::move(value));
+    }
+
+    void addLeaf(PackTestLeaf value)
+    {
+        packAdd<PackTestLeaf>(handle(), kPackTestPartLayout, leavesBit, std::move(value));
+    }
+};
+
+constexpr auto kPackTestPartFields =
+    packFields({packRequiredValue<std::int32_t>(), packValue<PackTestCounted>(), packValue<PackTestLeaf>(), packFlag(),
+                packFlag(), packFlag(), packList<PackTestCounted>(), packList<PackTestLeaf>()});
+const PackLayout kPackTestPartLayout = packLayout(kPackTestPartFields);
+
+// What reads a part: the part itself, or a host that has its members.
+class PackTestPartView final : public PackView
+{
+  public:
+    // The generated views keep this constructor private. The tests make views
+    // with places that the elements here have.
+    PackTestPartView(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
+    {
+    }
+
+    const std::int32_t &number() const noexcept
+    {
+        return viewRequired<std::int32_t>(PackTestPart::numberBit);
+    }
+
+    OptRef<PackTestCounted> text() const noexcept
+    {
+        return viewOptional<PackTestCounted>(PackTestPart::textBit);
+    }
+
+    OptRef<PackTestLeaf> leaf() const noexcept
+    {
+        return viewOptional<PackTestLeaf>(PackTestPart::leafBit);
+    }
+
+    bool mark() const noexcept
+    {
+        return viewHas(PackTestPart::markBit);
+    }
+
+    unsigned kind() const noexcept
+    {
+        return viewBits(PackTestPart::kindBit, 2);
+    }
+
+    std::span<const PackTestCounted> texts() const noexcept
+    {
+        return viewSpan<PackTestCounted>(PackTestPart::textsBit);
+    }
+
+    std::span<const PackTestLeaf> leaves() const noexcept
+    {
+        return viewSpan<PackTestLeaf>(PackTestPart::leavesBit);
+    }
+};
+
+// An element that keeps the members of a part between its own, in another order
+// than the part has them.
+extern const PackLayout kPackTestHostLayout;
+
+class PackTestHost final : public Packed<kPackTestHostLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+
+    enum : unsigned
+    {
+        partKindBit = 1,
+        partKindHighBit,
+        letterBit,
+        partNumberBit,
+        partTextBit,
+        flagBit,
+        partMarkBit,
+        partLeafBit,
+        ownTextBit,
+        ownTextsBit,
+        partLeavesBit,
+        partTextsBit
+    };
+
+    PackTestPartView part() const noexcept;
+    void setPart(PackTestPart value);
+
+    OptRef<char> letter() const noexcept
+    {
+        return packOptional<char>(handle(), kPackTestHostLayout, letterBit);
+    }
+
+    OptRef<PackTestCounted> ownText() const noexcept
+    {
+        return packOptional<PackTestCounted>(handle(), kPackTestHostLayout, ownTextBit);
+    }
+
+    std::span<const PackTestCounted> ownTexts() const noexcept
+    {
+        return packSpan<PackTestCounted>(handle(), kPackTestHostLayout, ownTextsBit);
+    }
+
+    // Gives the host members of its own, around those of the part.
+    void setOwn()
+    {
+        packSetOptional<char>(handle(), kPackTestHostLayout, letterBit, 'h');
+        packSetFlag(handle(), kPackTestHostLayout, flagBit, true);
+        packSetOptional<PackTestCounted>(handle(), kPackTestHostLayout, ownTextBit, PackTestCounted{70});
+        packAdd<PackTestCounted>(handle(), kPackTestHostLayout, ownTextsBit, PackTestCounted{71});
+    }
+
+    bool hasOwn() const noexcept
+    {
+        return letter() == 'h' && packHas(handle(), kPackTestHostLayout, flagBit) && ownText() &&
+               ownText()->value() == 70 && ownTexts().size() == 1 && ownTexts()[0].value() == 71;
+    }
+};
+
+constexpr auto kPackTestHostFields = packFields(
+    {packFlag(), packFlag(), packValue<char>(), packRequiredValue<std::int32_t>(), packValue<PackTestCounted>(),
+     packFlag(), packFlag(), packValue<PackTestLeaf>(), packValue<PackTestCounted>(), packList<PackTestCounted>(),
+     packList<PackTestLeaf>(), packList<PackTestCounted>()});
+const PackLayout kPackTestHostLayout = packLayout(kPackTestHostFields);
+
+// In the order of the bits of the part.
+constexpr std::uint8_t kPackTestHostPartBits[] = {0,
+                                                  PackTestHost::partNumberBit,
+                                                  PackTestHost::partTextBit,
+                                                  PackTestHost::partLeafBit,
+                                                  PackTestHost::partMarkBit,
+                                                  PackTestHost::partKindBit,
+                                                  PackTestHost::partKindHighBit,
+                                                  PackTestHost::partTextsBit,
+                                                  PackTestHost::partLeavesBit};
+const PackPlace kPackTestHostPartPlace =
+    packPlace<kPackTestHostFields, kPackTestHostPartBits>(kPackTestHostLayout, nullptr);
+
+// The place of a part in itself.
+constexpr std::uint8_t kPackTestPartOwnBits[] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+const PackPlace kPackTestPartOwnPlace =
+    packPlace<kPackTestPartFields, kPackTestPartOwnBits>(kPackTestPartLayout, nullptr);
+
+PackTestPartView PackTestHost::part() const noexcept
+{
+    return PackTestPartView{handle(), kPackTestHostPartPlace};
+}
+
+void PackTestHost::setPart(PackTestPart value)
+{
+    packMoveInto(handle(), kPackTestHostPartPlace, value.handle(), kPackTestPartLayout);
+}
+
+PackTestPart packTestPartOf(const PackTestHost &host)
+{
+    PackTestPart part;
+    packCopyOut(part.handle(), kPackTestPartLayout, host.handle(), kPackTestHostPartPlace);
+    return part;
+}
+
+// A part with every member. The leaves with a double need blocks of their own.
+PackTestPart packTestFullPart(PackTestPart part = {})
+{
+    part.setNumber(7);
+    part.setText(PackTestCounted{8});
+    part.setLeaf(packTestWideLeaf(0.5));
+    part.setMark(true);
+    part.setKind(2);
+    part.addText(PackTestCounted{9});
+    part.addText(PackTestCounted{10});
+    part.addLeaf(packTestWideLeaf(1.5));
+    part.addLeaf(packTestLeaf('p'));
+    return part;
+}
+
+// A part with other members than the full one, and without some.
+PackTestPart packTestSmallPart()
+{
+    PackTestPart part;
+    part.setText(PackTestCounted{20});
+    part.setKind(1);
+    part.addLeaf(packTestLeaf('s'));
+    return part;
+}
+
+bool packTestIsFullPart(PackTestPartView part)
+{
+    return part.number() == 7 && part.text() && part.text()->value() == 8 && part.leaf() &&
+           part.leaf()->wide() == 0.5 && part.mark() && part.kind() == 2 && part.texts().size() == 2 &&
+           part.texts()[0].value() == 9 && part.texts()[1].value() == 10 && part.leaves().size() == 2 &&
+           part.leaves()[0].wide() == 1.5 && part.leaves()[1].letter() == 'p';
+}
+
+bool packTestIsSmallPart(PackTestPartView part)
+{
+    return part.number() == 0 && part.text() && part.text()->value() == 20 && !part.leaf() && !part.mark() &&
+           part.kind() == 1 && part.texts().empty() && part.leaves().size() == 1 && part.leaves()[0].letter() == 's';
+}
+
+bool packTestIsEmptyPart(PackTestPartView part)
+{
+    return part.number() == 0 && !part.text() && !part.leaf() && !part.mark() && part.kind() == 0 &&
+           part.texts().empty() && part.leaves().empty();
+}
+
+TEST(ViewReadsAPartWhereverItsMembersAre, Pack)
+{
+    const PackTestPart part = packTestFullPart();
+    CHECK(packTestIsFullPart(PackTestPartView{part.handle(), kPackTestPartOwnPlace}));
+    const PackTestPart packed = packTestSealed(packTestFullPart());
+    CHECK(packed.handle().isPacked());
+    CHECK(packTestIsFullPart(PackTestPartView{packed.handle(), kPackTestPartOwnPlace}));
+    CHECK(packTestIsEmptyPart(PackTestPartView{kPackEmptyHandle, kPackTestPartOwnPlace}));
+    CHECK(packTestIsEmptyPart(PackTestPartView{kPackEmptyHandle, kPackTestHostPartPlace}));
+    static_assert(sizeof(PackTestPartView) == 2 * sizeof(void *));
+}
+
+TEST(MovedPartIsReadThroughTheHost, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
+    for (const bool sealed : {false, true})
+    {
+        PackTestHost host;
+        host.setOwn();
+        if (sealed)
+        {
+            PackParsing::seal(host, nullptr);
+        }
+        host.setPart(sealed ? packTestSealed(packTestFullPart()) : packTestFullPart());
+        CHECK(host.handle().isOpen());
+        CHECK(packTestIsFullPart(host.part()));
+        CHECK(host.hasOwn());
+
+        // The view reads a packed host too, and a copy of the host.
+        const PackTestHost copy{host};
+        PackParsing::seal(host, nullptr);
+        CHECK(host.handle().isPacked());
+        CHECK(packTestIsFullPart(host.part()));
+        CHECK(host.hasOwn());
+        CHECK(packTestIsFullPart(copy.part()));
+        CHECK(copy == host);
+
+        // Another part takes the place, and nothing of the first one is left.
+        host.setPart(packTestSmallPart());
+        CHECK(packTestIsSmallPart(host.part()));
+        CHECK(host.hasOwn());
+        CHECK(!(copy == host));
+
+        // A part without members clears the place.
+        host.setPart(PackTestPart{});
+        CHECK(packTestIsEmptyPart(host.part()));
+        CHECK(host.hasOwn());
+    }
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(PackTestCounted::misplaced == 0);
+    CHECK(packTestLive() == live);
+}
+
+// The functions of a place find each member where the layout of the host says it
+// is, in every state that a host can be in.
+bool packTestPlaceAgrees(const PackHandle &handle, const PackPlace &place, const PackLayout &own)
+{
+    const PackLayout &layout = *place.layout;
+    bool agrees = true;
+    for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
+    {
+        const unsigned at = place.bits[bit];
+        switch (layout.field(at).kind)
+        {
+        case PackKind::flag:
+            agrees = agrees && place.finders[bit] == nullptr;
+            break;
+        case PackKind::value: {
+            const PackItems found = place.finders[bit](handle);
+            const std::byte *const expected = packFindBytes(handle, layout, at);
+            agrees = agrees && found.first == expected && found.count == (expected != nullptr ? 1u : 0u);
+            break;
+        }
+        case PackKind::list: {
+            const PackItems found = place.finders[bit](handle);
+            const PackItems expected = packItems(handle, layout, at);
+            agrees = agrees && found.first == expected.first && found.count == expected.count;
+            break;
+        }
+        }
+    }
+    return agrees;
+}
+
+TEST(PlaceFindsWhatTheLayoutSays, Pack)
+{
+    CHECK(kPackTestHostPartPlace.finders[0] == nullptr);
+    CHECK(kPackTestPartOwnPlace.finders[0] == nullptr);
+
+    // Empty, inline, open and packed hosts, with and without a part.
+    PackTestHost empty;
+    CHECK(packTestPlaceAgrees(empty.handle(), kPackTestHostPartPlace, kPackTestPartLayout));
+    PackTestHost small;
+    packSetOptional<char>(small.handle(), kPackTestHostLayout, PackTestHost::letterBit, 'x');
+    PackParsing::seal(small, nullptr);
+    CHECK(small.handle().isInline());
+    CHECK(packTestPlaceAgrees(small.handle(), kPackTestHostPartPlace, kPackTestPartLayout));
+    for (const bool full : {false, true})
+    {
+        PackTestHost host;
+        host.setOwn();
+        host.setPart(full ? packTestFullPart() : packTestSmallPart());
+        CHECK(host.handle().isOpen());
+        CHECK(packTestPlaceAgrees(host.handle(), kPackTestHostPartPlace, kPackTestPartLayout));
+        PackParsing::seal(host, nullptr);
+        CHECK(host.handle().isPacked());
+        CHECK(packTestPlaceAgrees(host.handle(), kPackTestHostPartPlace, kPackTestPartLayout));
+    }
+
+    // The place of a part in itself.
+    const PackTestPart open = packTestFullPart();
+    CHECK(packTestPlaceAgrees(open.handle(), kPackTestPartOwnPlace, kPackTestPartLayout));
+    const PackTestPart packed = packTestSealed(packTestFullPart());
+    CHECK(packTestPlaceAgrees(packed.handle(), kPackTestPartOwnPlace, kPackTestPartLayout));
+    CHECK(packTestPlaceAgrees(kPackEmptyHandle, kPackTestPartOwnPlace, kPackTestPartLayout));
+}
+
+TEST(MovingAPartLeavesItEmpty, Pack)
+{
+    PackTestPart part = packTestFullPart();
+    PackTestHost host;
+    packMoveInto(host.handle(), kPackTestHostPartPlace, part.handle(), kPackTestPartLayout);
+    CHECK(packTestIsFullPart(host.part()));
+    CHECK(packMask(part.handle(), kPackTestPartLayout) == 0);
+    CHECK(part == PackTestPart{});
+
+    // An empty part and an empty host: nothing happens, and nothing is allocated.
+    PackTestHost empty;
+    PackTestPart nothing;
+    CHECK(packTestAllocations([&empty, &nothing] {
+              packMoveInto(empty.handle(), kPackTestHostPartPlace, nothing.handle(), kPackTestPartLayout);
+          }) == 0);
+    CHECK(empty.handle().isEmpty());
+}
+
+TEST(CopiedOutPartIsEqualToTheOneThatWentIn, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    {
+        for (const bool sealed : {false, true})
+        {
+            PackTestHost host;
+            host.setOwn();
+            host.setPart(packTestFullPart());
+            if (sealed)
+            {
+                PackParsing::seal(host, nullptr);
+            }
+            PackTestPart part = packTestPartOf(host);
+            CHECK(part.handle().isOpen());
+            CHECK(part == packTestFullPart());
+
+            // The copy is independent of the host, and it can go back in.
+            part.setText(PackTestCounted{30});
+            CHECK(host.part().text()->value() == 8);
+            host.setPart(std::move(part));
+            CHECK(host.part().text()->value() == 30);
+            CHECK(host.part().texts().size() == 2);
+            CHECK(host.hasOwn());
+        }
+        PackTestHost without;
+        without.setOwn();
+        CHECK(packTestPartOf(without).handle().isEmpty());
+    }
+    CHECK(PackTestCounted::alive == alive);
+}
+
+TEST(PartWithTheContextOfItsHostStaysInTheArena, Pack)
+{
+    PackContext context;
+    PackTestHost host{context};
+    PackTestPart part = packTestFullPart(PackTestPart{context});
+    CHECK(packTestAllocations([&host, &part] { host.setPart(std::move(part)); }) == 0);
+    CHECK(packTestIsFullPart(host.part()));
+    CHECK(packTestIsInArena(*host.part().leaf(), kPackTestLeafLayoutValue));
+    CHECK(packTestIsInArena(host.part().leaves()[0], kPackTestLeafLayoutValue));
+
+    // An empty host takes the arena of the part.
+    PackTestHost late;
+    late.setPart(packTestFullPart(PackTestPart{context}));
+    CHECK(packArenaOf(late.handle()) == context.arenaIfAny());
+    CHECK(packTestIsInArena(*late.part().leaf(), kPackTestLeafLayoutValue));
+    CHECK(packTestIsFullPart(late.part()));
+}
+
+TEST(PartWithAnotherContextLeavesItsArena, Pack)
+{
+    const std::int64_t live = packTestLive();
+    {
+        // A host that has members already and does not have a context.
+        PackTestHost host;
+        host.setOwn();
+        PackContext second;
+        PackTestHost other{second};
+        {
+            PackContext first;
+            host.setPart(packTestFullPart(PackTestPart{first}));
+            other.setPart(packTestFullPart(PackTestPart{first}));
+
+            // A part that was packed in the arena and opened again.
+            PackTestPart packed = packTestFullPart(PackTestPart{first});
+            PackParsing::seal(packed, first.arena());
+            PackTestHost third;
+            third.setOwn();
+            third.setPart(std::move(packed));
+            CHECK(!packTestIsInArena(*third.part().leaf(), kPackTestLeafLayoutValue));
+            CHECK(packTestIsFullPart(third.part()));
+        }
+        CHECK(packArenaOf(host.handle()) == nullptr);
+        CHECK(!packTestIsInArena(*host.part().leaf(), kPackTestLeafLayoutValue));
+        CHECK(!packTestIsInArena(host.part().leaves()[0], kPackTestLeafLayoutValue));
+        CHECK(packTestIsFullPart(host.part()));
+        CHECK(host.hasOwn());
+
+        // The members are in the arena of the new host, where they fit in.
+        CHECK(packArenaOf(other.handle()) == second.arenaIfAny());
+        CHECK(packTestIsFullPart(other.part()));
+    }
+    CHECK(packTestLive() == live);
+}
+
+TEST(NumberInSeveralFlags, Pack)
+{
+    PackTestHost host;
+    for (unsigned kind = 0; kind < 4; ++kind)
+    {
+        packSetBits(host.handle(), kPackTestHostLayout, PackTestHost::partKindBit, 2, kind);
+        CHECK(packBits(host.handle(), kPackTestHostLayout, PackTestHost::partKindBit, 2) == kind);
+        CHECK(host.part().kind() == kind);
+    }
+
+    PackContext context;
+    PackScratch scratch{context};
+    PackStage stage{scratch, kPackTestHostLayout};
+    stage.setBits(PackTestHost::partKindBit, 2, 3);
+    stage.set<PackTestCounted>(PackTestHost::partTextBit, PackTestCounted{1});
+    PackTestHost staged;
+    PackParsing::build(staged, stage);
+    CHECK(staged.part().kind() == 3);
+    CHECK(staged.part().text()->value() == 1);
+}
+
+TEST(FailedMoveOfAPartChangesNothing, Pack)
+{
+    PackTestHost start;
+    start.setOwn();
+    start.setPart(packTestSmallPart());
+    PackTestHost expected;
+    expected.setOwn();
+    expected.setPart(packTestFullPart());
+    const auto setPart = [](PackTestHost &host, PackTestPart &part) {
+        packMoveInto(host.handle(), kPackTestHostPartPlace, part.handle(), kPackTestPartLayout);
+    };
+
+    // Two open elements without a context: the members change hands.
+    CHECK(packTestFailEach(start, expected, [] { return packTestFullPart(); }, setPart) == 0);
+
+    // A packed part is opened first: its open block and its two lists.
+    CHECK(packTestFailEach(start, expected, [] { return packTestSealed(packTestFullPart()); }, setPart) == 3);
+
+    // A packed host is opened too: its open block and one list.
+    CHECK(packTestFailEach(packTestSealed(start), expected, [] { return packTestFullPart(); }, setPart) >= 2);
+
+    // A part with a context that the host does not have: the two leaves with a
+    // double leave the arena.
+    struct WithContext
+    {
+        PackContext context;
+        PackTestPart part;
+    };
+
+    const auto makeWith = [] {
+        WithContext made;
+        made.part = packTestFullPart(PackTestPart{made.context});
+        return made;
+    };
+    const auto setFrom = [](PackTestHost &host, WithContext &argument) {
+        packMoveInto(host.handle(), kPackTestHostPartPlace, argument.part.handle(), kPackTestPartLayout);
+    };
+    CHECK(packTestFailEach(start, expected, makeWith, setFrom) == 2);
+}
+
+TEST(FailedCopyOfAPartLeavesNothingBehind, Pack)
+{
+    PackTestHost host;
+    host.setOwn();
+    host.setPart(packTestFullPart());
+    // The open block, two lists, three objects of Counted and two leaves with a
+    // double.
+    const int made = packTestFailEach(
+        PackTestPart{}, packTestFullPart(), [&host] { return PackTestHost{kPackPackedCopy, host}; },
+        [](PackTestPart &part, const PackTestHost &from) {
+            packCopyOut(part.handle(), kPackTestPartLayout, from.handle(), kPackTestHostPartPlace);
+        });
+    CHECK(made == 8);
+}

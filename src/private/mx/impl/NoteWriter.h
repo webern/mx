@@ -47,6 +47,9 @@ class NoteWriter
     const std::string &myVoiceLabel;
     mutable core::Note myOutNote;
     mutable core::FullNoteGroup myOutFullNoteGroup;
+    // The note's voice, level and footnote. It is built here and moved into the note once, because
+    // the note keeps these in its own block, and changing them there takes a copy.
+    mutable core::EditorialVoiceGroup myOutEditorialVoice;
     mutable std::vector<core::Tie> myOutTies;
 
   private:
@@ -62,6 +65,8 @@ class NoteWriter
     // The note's octave, reporting a clamp and an unspecified step, which the caller writes as C.
     core::Octave writtenOctave() const;
     void setFullNoteTypeChoice() const;
+    // Sets the note's <staff>, and the <voice> of myOutEditorialVoice, which setEditorial moves
+    // into the note.
     void setStaffAndVoice() const;
     void setDurationNameAndDots() const;
     void setNotehead() const;
@@ -70,7 +75,8 @@ class NoteWriter
     // Writes an <instrument> for each of the note's instruments that is one of the part's, and
     // reports each one that is not.
     void setInstruments() const;
-    // Writes the note's level and footnote, keeping the <voice> that setStaffAndVoice wrote.
+    // Adds the note's level and footnote to the <voice> that setStaffAndVoice wrote, and moves the
+    // group into the note.
     void setEditorial() const;
 };
 } // namespace impl

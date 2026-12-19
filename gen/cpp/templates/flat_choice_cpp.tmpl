@@ -1,0 +1,215 @@
+
+#include "mx/core/generated/{{name.pascal}}.h"
+
+#include "mx/core/Cursor.h"
+#include "mx/core/Emitter.h"
+#include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
+#include "mx/core/ParseContext.h"
+#include "mx/core/Xml.h"
+
+#include <utility>
+
+namespace {{vars.namespace}}
+{
+
+{{>group_layout}}
+
+{{>choice_inner_enum}}
+{{>places}}
+{{ident}}::{{ident}}({{ident}}View view)
+{
+    packCopyOut(handle(), k{{ident}}Layout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+{{ident}}::operator {{ident}}View() const noexcept
+{
+    return PackFlattening::view<{{ident}}View>(handle(), k{{ident}}Place);
+}
+
+{{#alternatives}}
+{{type.ident}} {{type.ident}}::{{ident}}({{>alt_payload_type}} value)
+{
+    {{type.ident}} out;
+{{#type_ref.is_flattened}}
+    packMoveInto(out.handle(), k{{type.ident}}Place{{name.pascal}}, PackFlattening::handle(value), k{{type_ref.ident}}Layout);
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_required}}
+{{#type_ref.is_complex}}
+{{^presence}}
+    packOpenLike(out.handle(), k{{type.ident}}Layout, PackFlattening::handle(value));
+{{/presence}}
+{{/type_ref.is_complex}}
+{{#type_ref.is_group}}
+    packOpenLike(out.handle(), k{{type.ident}}Layout, PackFlattening::handle(value));
+{{/type_ref.is_group}}
+    packSetRequired<{{type_ref.ident}}>(out.handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
+{{/is_required}}
+{{#is_vector}}
+{{#min1}}
+    packSetRequiredList(out.handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
+{{/min1}}
+{{^min1}}
+    packSetList(out.handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
+{{/min1}}
+{{/is_vector}}
+{{/type_ref.is_flattened}}
+    packSetBits(out.handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{type.alternative_slot.ident}}0, {{type.alternative_slot.bits}}, {{index0}});
+    return out;
+}
+
+{{/alternatives}}
+{{ident}}::Kind {{ident}}::kind() const noexcept
+{
+    return static_cast<Kind>(packBits(handle(), k{{ident}}Layout, {{ident}}Bit::{{alternative_slot.ident}}0, {{alternative_slot.bits}}));
+}
+
+{{#alternatives}}
+bool {{type.ident}}::is{{name.pascal}}() const noexcept
+{
+    return kind() == Kind::{{ident}};
+}
+
+{{#type_ref.is_flattened}}
+{{type_ref.ident}}View {{type.ident}}::as{{name.pascal}}() const noexcept
+{
+    return PackFlattening::view<{{type_ref.ident}}View>(kind() == Kind::{{ident}} ? handle() : kPackEmptyHandle,
+                                                    k{{type.ident}}Place{{name.pascal}});
+}
+
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_required}}
+{{>required_getter_type}}{{type.ident}}::as{{name.pascal}}() const noexcept
+{
+    return packRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
+}
+
+{{/is_required}}
+{{#is_vector}}
+std::span<const {{type_ref.ident}}> {{type.ident}}::as{{name.pascal}}() const noexcept
+{
+{{#min1}}
+    return packRequiredSpan<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
+{{/min1}}
+{{^min1}}
+    return packSpan<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
+{{/min1}}
+}
+
+{{/is_vector}}
+{{/type_ref.is_flattened}}
+{{/alternatives}}
+{{ident}}View::Kind {{ident}}View::kind() const noexcept
+{
+    return static_cast<Kind>(viewBits({{ident}}Bit::{{alternative_slot.ident}}0, {{alternative_slot.bits}}));
+}
+
+{{#alternatives}}
+bool {{type.ident}}View::is{{name.pascal}}() const noexcept
+{
+    return kind() == Kind::{{ident}};
+}
+
+{{#type_ref.is_flattened}}
+{{type_ref.ident}}View {{type.ident}}View::as{{name.pascal}}() const noexcept
+{
+    return PackFlattening::view<{{type_ref.ident}}View>(kind() == Kind::{{ident}} ? packHandle() : kPackEmptyHandle,
+                                                    inner({{type.ident}}Inner::{{ident}}));
+}
+
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_required}}
+{{>required_getter_type}}{{type.ident}}View::as{{name.pascal}}() const noexcept
+{
+    return viewRequired<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+}
+
+{{/is_required}}
+{{#is_vector}}
+std::span<const {{type_ref.ident}}> {{type.ident}}View::as{{name.pascal}}() const noexcept
+{
+{{#min1}}
+    return viewRequiredSpan<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+{{/min1}}
+{{^min1}}
+    return viewSpan<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}});
+{{/min1}}
+}
+
+{{/is_vector}}
+{{/type_ref.is_flattened}}
+{{/alternatives}}
+void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
+{{#alternatives}}
+    if ({{>field_first_match}})
+    {
+{{#type_ref.is_flattened}}
+        parse{{type_ref.ident}}Into(in, context, stage, *place.inner[{{type.ident}}Inner::{{ident}}]);
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
+{{#is_element}}
+{{#is_required}}
+        stage.setRequired<{{type_ref.ident}}>(place.bits[{{type.ident}}Bit::{{ident}}], {{>field_parse_expr}});
+        in.next();
+{{/is_required}}
+{{#is_vector}}
+        do
+        {
+{{#max}}
+            if (!stage.addUpTo<{{type_ref.ident}}>({{max}}, place.bits[{{type.ident}}Bit::{{ident}}], {{>field_parse_expr}}))
+            {
+                throwTooManyElements(in);
+            }
+{{/max}}
+{{^max}}
+            stage.add<{{type_ref.ident}}>(place.bits[{{type.ident}}Bit::{{ident}}], {{>field_parse_expr}});
+{{/max}}
+            in.next();
+        } while ({{>field_first_match}});
+{{/is_vector}}
+{{/is_element}}
+{{^is_element}}
+{{#is_required}}
+        stage.setRequired<{{type_ref.ident}}>(place.bits[{{type.ident}}Bit::{{ident}}], parse{{type_ref.ident}}(in, context));
+{{/is_required}}
+{{#is_vector}}
+        do
+        {
+            stage.add<{{type_ref.ident}}>(place.bits[{{type.ident}}Bit::{{ident}}], parse{{type_ref.ident}}(in, context));
+        } while ({{>field_first_match}});
+{{/is_vector}}
+{{/is_element}}
+{{/type_ref.is_flattened}}
+        stage.setBits(place.bits[{{type.ident}}Bit::{{type.alternative_slot.ident}}0], {{type.alternative_slot.bits}}, {{index0}});
+        return;
+    }
+{{/alternatives}}
+    if (in.atElement())
+    {
+        throwUnknownElement(in);
+    }
+    throwMissingElement(in, {{#element_names}}{{#is_first}}{{value_q}}{{/is_first}}{{/element_names}});
+}
+
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), k{{ident}}Layout};
+    parse{{ident}}Into(in, context, stage, k{{ident}}Place);
+    {{ident}} out;
+    PackParsing::build(out, stage);
+    return out;
+}
+
+void serialize{{ident}}({{ident}}View v, Emitter &out)
+{
+    switch (v.kind())
+    {
+{{>choice_serialize_cases}}
+    }
+}
+
+} // namespace {{vars.namespace}}

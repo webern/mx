@@ -1,0 +1,28 @@
+{{#flattened}}
+// Where the members of {{type_ref.ident}}{{#has_path}} ({{#path}}{{^is_first}}/{{/is_first}}{{wire}}{{/path}}){{/has_path}}
+// are in the mask of {{type.ident}}: entry b is the bit of what {{type_ref.ident}}
+// keeps at bit b of its own mask.
+constexpr std::uint8_t k{{type.ident}}Place{{#path}}{{pascal}}{{/path}}Bits[] = {
+    0,
+{{#slots}}
+{{^is_vector}}
+{{>place_bit}}
+{{/is_vector}}
+{{/slots}}
+{{#slots}}
+{{#is_vector}}
+{{>place_bit}}
+{{/is_vector}}
+{{/slots}}
+};
+{{#has_inner}}
+constexpr const PackPlace *k{{type.ident}}Place{{#path}}{{pascal}}{{/path}}Inner[] = {
+{{#inner}}
+    &k{{type.ident}}Place{{#path}}{{pascal}}{{/path}},
+{{/inner}}
+};
+{{/has_inner}}
+constinit const PackPlace k{{type.ident}}Place{{#path}}{{pascal}}{{/path}} = packPlace<k{{type.ident}}Fields, k{{type.ident}}Place{{#path}}{{pascal}}{{/path}}Bits>(
+    k{{type.ident}}Layout, {{#has_inner}}k{{type.ident}}Place{{#path}}{{pascal}}{{/path}}Inner{{/has_inner}}{{^has_inner}}nullptr{{/has_inner}});
+
+{{/flattened}}

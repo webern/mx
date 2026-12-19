@@ -1,4 +1,8 @@
 // {{generated_banner}}
+{{#is_flattened}}
+{{>flat_group_cpp}}
+{{/is_flattened}}
+{{^is_flattened}}
 
 #include "mx/core/generated/{{name.pascal}}.h"
 
@@ -31,3 +35,4 @@ void serialize{{ident}}(const {{ident}} &v, Emitter &out)
 }
 
 } // namespace {{vars.namespace}}
+{{/is_flattened}}

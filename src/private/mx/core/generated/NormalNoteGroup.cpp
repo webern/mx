@@ -21,27 +21,110 @@ struct NormalNoteGroupBit
     enum : unsigned
     {
         packTagBit,
-        fullNote,
+        chord,
+        fullNoteGroupChoice0,
+        fullNoteGroupChoice1,
+        pitch,
+        unpitched,
+        rest,
         duration,
         tie,
     };
 };
 
 constexpr auto kNormalNoteGroupFields = packFields({
-    packRequiredValue<FullNoteGroup>(),
+    packFlag(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<Pitch>(),
+    packRequiredValue<Unpitched>(),
+    packRequiredValue<Rest>(),
     packRequiredValue<PositiveDivisions>(),
     packList<Tie>(),
 });
 constinit const PackLayout kNormalNoteGroupLayout = packLayout(kNormalNoteGroupFields);
 
-const FullNoteGroup &NormalNoteGroup::fullNote() const noexcept
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct NormalNoteGroupInner
 {
-    return packRequired<FullNoteGroup>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::fullNote);
+    enum : unsigned
+    {
+        fullNote,
+    };
+};
+
+// Where the members of FullNoteGroupChoice (full-note/choice)
+// are in the mask of NormalNoteGroup: entry b is the bit of what FullNoteGroupChoice
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNormalNoteGroupPlaceFullNoteChoiceBits[] = {
+    0,
+    NormalNoteGroupBit::fullNoteGroupChoice0,
+    NormalNoteGroupBit::fullNoteGroupChoice1,
+    NormalNoteGroupBit::pitch,
+    NormalNoteGroupBit::unpitched,
+    NormalNoteGroupBit::rest,
+};
+constinit const PackPlace kNormalNoteGroupPlaceFullNoteChoice =
+    packPlace<kNormalNoteGroupFields, kNormalNoteGroupPlaceFullNoteChoiceBits>(kNormalNoteGroupLayout, nullptr);
+
+// Where the members of FullNoteGroup (full-note)
+// are in the mask of NormalNoteGroup: entry b is the bit of what FullNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNormalNoteGroupPlaceFullNoteBits[] = {
+    0,
+    NormalNoteGroupBit::chord,
+    NormalNoteGroupBit::fullNoteGroupChoice0,
+    NormalNoteGroupBit::fullNoteGroupChoice1,
+    NormalNoteGroupBit::pitch,
+    NormalNoteGroupBit::unpitched,
+    NormalNoteGroupBit::rest,
+};
+constexpr const PackPlace *kNormalNoteGroupPlaceFullNoteInner[] = {
+    &kNormalNoteGroupPlaceFullNoteChoice,
+};
+constinit const PackPlace kNormalNoteGroupPlaceFullNote =
+    packPlace<kNormalNoteGroupFields, kNormalNoteGroupPlaceFullNoteBits>(kNormalNoteGroupLayout,
+                                                                         kNormalNoteGroupPlaceFullNoteInner);
+
+// Where the members of NormalNoteGroup
+// are in the mask of NormalNoteGroup: entry b is the bit of what NormalNoteGroup
+// keeps at bit b of its own mask.
+constexpr std::uint8_t kNormalNoteGroupPlaceBits[] = {
+    0,
+    NormalNoteGroupBit::chord,
+    NormalNoteGroupBit::fullNoteGroupChoice0,
+    NormalNoteGroupBit::fullNoteGroupChoice1,
+    NormalNoteGroupBit::pitch,
+    NormalNoteGroupBit::unpitched,
+    NormalNoteGroupBit::rest,
+    NormalNoteGroupBit::duration,
+    NormalNoteGroupBit::tie,
+};
+constexpr const PackPlace *kNormalNoteGroupPlaceInner[] = {
+    &kNormalNoteGroupPlaceFullNote,
+};
+constinit const PackPlace kNormalNoteGroupPlace =
+    packPlace<kNormalNoteGroupFields, kNormalNoteGroupPlaceBits>(kNormalNoteGroupLayout, kNormalNoteGroupPlaceInner);
+
+NormalNoteGroup::NormalNoteGroup(NormalNoteGroupView view)
+{
+    packCopyOut(handle(), kNormalNoteGroupLayout, PackFlattening::handle(view), PackFlattening::place(view));
+}
+
+NormalNoteGroup::operator NormalNoteGroupView() const noexcept
+{
+    return PackFlattening::view<NormalNoteGroupView>(handle(), kNormalNoteGroupPlace);
+}
+
+FullNoteGroupView NormalNoteGroup::fullNote() const noexcept
+{
+    return PackFlattening::view<FullNoteGroupView>(handle(), kNormalNoteGroupPlaceFullNote);
 }
 
 void NormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    packSetRequired<FullNoteGroup>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::fullNote, std::move(value));
+    packMoveInto(handle(), kNormalNoteGroupPlaceFullNote, PackFlattening::handle(value), kFullNoteGroupLayout);
 }
 
 const PositiveDivisions &NormalNoteGroup::duration() const noexcept
@@ -75,12 +158,26 @@ void NormalNoteGroup::clearTie()
     packErase(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::tie);
 }
 
-NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
+FullNoteGroupView NormalNoteGroupView::fullNote() const noexcept
 {
-    PackStage stage{in.scratch(), kNormalNoteGroupLayout};
+    return PackFlattening::view<FullNoteGroupView>(packHandle(), inner(NormalNoteGroupInner::fullNote));
+}
+
+const PositiveDivisions &NormalNoteGroupView::duration() const noexcept
+{
+    return viewRequired<PositiveDivisions>(NormalNoteGroupBit::duration);
+}
+
+std::span<const Tie> NormalNoteGroupView::tie() const noexcept
+{
+    return viewSpan<Tie>(NormalNoteGroupBit::tie);
+}
+
+void parseNormalNoteGroupInto(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place)
+{
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        stage.setRequired<FullNoteGroup>(NormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
+        parseFullNoteGroupInto(in, context, stage, *place.inner[NormalNoteGroupInner::fullNote]);
     }
     else
     {
@@ -88,7 +185,7 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("duration"))
     {
-        stage.setRequired<PositiveDivisions>(NormalNoteGroupBit::duration,
+        stage.setRequired<PositiveDivisions>(place.bits[NormalNoteGroupBit::duration],
                                              parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
@@ -98,18 +195,24 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("tie"))
     {
-        if (!stage.addUpTo<Tie>(2, NormalNoteGroupBit::tie, parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, place.bits[NormalNoteGroupBit::tie], parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+}
+
+NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
+{
+    PackStage stage{in.scratch(), kNormalNoteGroupLayout};
+    parseNormalNoteGroupInto(in, context, stage, kNormalNoteGroupPlace);
     NormalNoteGroup out;
     PackParsing::build(out, stage);
     return out;
 }
 
-void serializeNormalNoteGroup(const NormalNoteGroup &v, Emitter &out)
+void serializeNormalNoteGroup(NormalNoteGroupView v, Emitter &out)
 {
     serializeFullNoteGroup(v.fullNote(), out);
     writeTextElement(out, "duration", v.duration().toString());

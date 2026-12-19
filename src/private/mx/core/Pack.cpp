@@ -702,6 +702,179 @@ void packErase(PackHandle &handle, const PackLayout &layout, unsigned bit)
     open->mask &= ~packBit(bit);
 }
 
+// --- Members that are kept in the block of another class ----------------------
+
+void packSetBits(PackHandle &handle, const PackLayout &layout, unsigned first, unsigned count, unsigned value)
+{
+    assert(value <= packBitsBelow(count));
+    packSetFlags(handle, layout, packBitsBelow(count) << first, PackMask{value} << first);
+}
+
+void packOpenLike(PackHandle &to, const PackLayout &layout, const PackHandle &from)
+{
+    if (to.isEmpty() && from.isOpen() && packOpenOf(from)->arena != nullptr)
+    {
+        to.setOpen(packNewOpen(layout, packOpenOf(from)->arena));
+    }
+}
+
+/// True if the member of a flattened class and the member at its place are
+/// stored the same way.
+[[maybe_unused]] static bool packIsSameMember(const PackField &a, const PackField &b) noexcept
+{
+    return a.kind == b.kind && a.ops == b.ops;
+}
+
+void packMoveInto(PackHandle &to, const PackPlace &place, PackHandle &from, const PackLayout &own)
+{
+    const PackLayout &layout = *place.layout;
+    const PackMask moved = packMask(from, own);
+
+    // The members that `to` has at the place, as bits of `own`.
+    const PackMask before = packMask(to, layout);
+    PackMask held = 0;
+    for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
+    {
+        if ((before & packBit(place.bits[bit])) != 0)
+        {
+            held |= packBit(bit);
+        }
+    }
+    if ((moved | held) == 0)
+    {
+        // An empty element stays empty.
+        return;
+    }
+
+    // What can throw comes first: opening the two, and taking the members that
+    // are elements out of an arena that `to` does not use.
+    const bool wasOpen = from.isOpen();
+    PackOpenHeader *const source = moved != 0 ? packOpened(from, own) : nullptr;
+    if (source != nullptr)
+    {
+        packOpenLike(to, layout, from);
+    }
+    PackOpenHeader *const open = packOpened(to, layout);
+
+    // An element that was open with the arena of `to` has its members in that
+    // arena or in blocks of the allocator, and they can stay where they are.
+    // Other members may be in an arena that `to` does not keep alive.
+    const bool isSettled = source != nullptr && wasOpen && source->arena != nullptr && source->arena == open->arena;
+    if (source != nullptr && !isSettled)
+    {
+        for (PackMask rest = moved & (own.valueBits | own.listBits); rest != 0;)
+        {
+            const PackField &field = own.field(packTakeLowest(rest));
+            if (field.ops->settle == nullptr)
+            {
+                continue;
+            }
+            if (field.kind == PackKind::value)
+            {
+                field.ops->settle(packOpenValue(source, field), open->arena);
+                continue;
+            }
+            const PackOpenList *const list = packOpenList(source, field);
+            for (std::uint32_t i = 0; i < list->count; ++i)
+            {
+                field.ops->settle(list->items + std::size_t{i} * field.size, open->arena);
+            }
+        }
+    }
+
+    // Nothing throws from here on. A member that neither has is left alone: its
+    // bit is clear, and a list without the bit has no items.
+    for (PackMask rest = moved | held; rest != 0;)
+    {
+        const unsigned bit = packTakeLowest(rest);
+        const unsigned at = place.bits[bit];
+        const PackField &field = layout.field(at);
+        assert(packIsSameMember(field, own.field(bit)));
+        const bool isMoved = (moved & packBit(bit)) != 0;
+        if (field.kind == PackKind::value)
+        {
+            if ((open->mask & packBit(at)) != 0)
+            {
+                packDestroyItems(packOpenValue(open, field), 1, field);
+            }
+            if (isMoved)
+            {
+                packMoveItems(packOpenValue(open, field), packOpenValue(source, own.field(bit)), 1, field);
+            }
+        }
+        else if (field.kind == PackKind::list)
+        {
+            PackOpenList *const list = packOpenList(open, field);
+            packDestroyItems(list->items, list->count, field);
+            list->count = 0;
+            if (isMoved)
+            {
+                // The list changes hands with its memory.
+                PackOpenList *const taken = packOpenList(source, own.field(bit));
+                packGiveItems(list, field);
+                *list = *taken;
+                *taken = PackOpenList{nullptr, 0, 0};
+            }
+        }
+        open->mask = isMoved ? open->mask | packBit(at) : open->mask & ~packBit(at);
+    }
+    if (source != nullptr)
+    {
+        source->mask = 0;
+    }
+}
+
+void packCopyOut(PackHandle &to, const PackLayout &own, const PackHandle &from, const PackPlace &place)
+{
+    assert(to.isEmpty());
+    const PackMask mask = packMask(from, *place.layout);
+    PackMask copied = 0;
+    for (unsigned bit = 1; bit <= own.fieldCount; ++bit)
+    {
+        if ((mask & packBit(place.bits[bit])) != 0)
+        {
+            copied |= packBit(bit);
+        }
+    }
+    if (copied == 0)
+    {
+        return;
+    }
+
+    PackOpenHeader *const open = packNewOpen(own, nullptr);
+    try
+    {
+        for (PackMask rest = copied; rest != 0;)
+        {
+            const unsigned bit = packTakeLowest(rest);
+            const PackField &field = own.field(bit);
+            assert(packIsSameMember(field, place.layout->field(place.bits[bit])));
+            if (field.kind == PackKind::list)
+            {
+                const PackItems items = place.finders[bit](from);
+                PackOpenList *const list = packOpenList(open, field);
+                list->items = packTakeItems(items.count, field, list->capacity);
+                packCopyItems(list->items, items.first, items.count, field);
+                list->count = items.count;
+            }
+            else if (field.kind == PackKind::value)
+            {
+                packCopyItems(packOpenValue(open, field), place.finders[bit](from).first, 1, field);
+            }
+            // With its bit set, the member is destroyed with the block if a later
+            // one throws.
+            open->mask |= packBit(bit);
+        }
+    }
+    catch (...)
+    {
+        to.setOpen(open);
+        packDestroy(to, own);
+        throw;
+    }
+    to.setOpen(open);
+}
+
 // --- Building a packed block ------------------------------------------------
 
 /// Makes one packed block for members that are somewhere else, and moves them

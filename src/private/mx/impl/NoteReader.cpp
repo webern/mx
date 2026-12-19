@@ -195,7 +195,7 @@ NoteReader::NoteReader(const core::Note &mxNote)
     setLyric();
 }
 
-const core::FullNoteGroup &NoteReader::findFullNoteGroup(const core::NoteChoice &noteChoice) const
+core::FullNoteGroupView NoteReader::findFullNoteGroup(core::NoteChoiceView noteChoice) const
 {
     switch (noteChoice.kind())
     {
@@ -203,7 +203,7 @@ const core::FullNoteGroup &NoteReader::findFullNoteGroup(const core::NoteChoice 
         return noteChoice.asNormalNoteGroup().fullNote();
     }
     case core::NoteChoice::Kind::graceNoteGroup: {
-        const auto &graceChoice = noteChoice.asGraceNoteGroup().graceNoteChoice();
+        const auto graceChoice = noteChoice.asGraceNoteGroup().graceNoteChoice();
         if (graceChoice.isGraceCueNoteGroup())
         {
             return graceChoice.asGraceCueNoteGroup().fullNote();
@@ -226,14 +226,14 @@ void NoteReader::setNormalGraceCueItems()
     {
     case core::NoteChoice::Kind::normalNoteGroup: {
         myIsNormal = true;
-        const auto &noteGuts = myNoteChoice.asNormalNoteGroup();
+        const auto noteGuts = myNoteChoice.asNormalNoteGroup();
         myDurationValue = noteGuts.duration().value().value();
         setTie(noteGuts.tie());
         break;
     }
     case core::NoteChoice::Kind::graceNoteGroup: {
         myIsGrace = true;
-        const auto &noteGuts = myNoteChoice.asGraceNoteGroup();
+        const auto noteGuts = myNoteChoice.asGraceNoteGroup();
         myDurationValue = 0;
         if (noteGuts.grace().slash().has_value())
         {
@@ -268,7 +268,7 @@ void NoteReader::setNormalGraceCueItems()
     }
     case core::NoteChoice::Kind::cueNoteGroup: {
         myIsCue = true;
-        const auto &noteGuts = myNoteChoice.asCueNoteGroup();
+        const auto noteGuts = myNoteChoice.asCueNoteGroup();
         myDurationValue = noteGuts.duration().value().value();
         // A cue note is silent and has no <tie> slot either; same as grace-cue.
         setTieFromNotations();
@@ -281,7 +281,7 @@ void NoteReader::setNormalGraceCueItems()
 
 void NoteReader::setRestPitchUnpitchedItems()
 {
-    const auto &fullNoteTypeChoice = myFullNoteGroup.choice();
+    const auto fullNoteTypeChoice = myFullNoteGroup.choice();
 
     switch (fullNoteTypeChoice.kind())
     {

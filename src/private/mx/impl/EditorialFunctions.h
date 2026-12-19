@@ -45,8 +45,9 @@ template <typename GROUP> std::optional<api::FootnoteData> getFootnote(const GRO
 }
 
 // Replace the <level> and <footnote> of any of the three core editorial groups; an absent one is
-// removed. The group's <voice> is left as it is. A host returns its group by const reference, so
-// copy the group out of the host, call this on the copy, and set the copy back.
+// removed. The group's <voice> is left as it is. A host returns its group by const reference, or as
+// a view of its own block, so copy the group out of the host, call this on the copy, and set the
+// copy back.
 template <typename GROUP>
 void setEditorial(const std::optional<api::LevelData> &inLevel, const std::optional<api::FootnoteData> &inFootnote,
                   GROUP &ioGroup)

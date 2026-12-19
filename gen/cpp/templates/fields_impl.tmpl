@@ -1,5 +1,18 @@
 {{#fields}}
 {{#is_required}}
+{{#type_ref.is_flattened}}
+{{type_ref.ident}}View {{type.ident}}::{{ident}}() const noexcept
+{
+    return PackFlattening::view<{{type_ref.ident}}View>(handle(), k{{type.ident}}Place{{name.pascal}});
+}
+
+void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
+{
+    packMoveInto(handle(), k{{type.ident}}Place{{name.pascal}}, PackFlattening::handle(value), k{{type_ref.ident}}Layout);
+}
+
+{{/type_ref.is_flattened}}
+{{^type_ref.is_flattened}}
 {{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
     return packRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
@@ -10,6 +23,7 @@ void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
     packSetRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
+{{/type_ref.is_flattened}}
 {{/is_required}}
 {{#is_optional}}
 {{#presence}}

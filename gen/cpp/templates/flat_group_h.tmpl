@@ -1,0 +1,106 @@
+
+#pragma once
+
+{{#deps}}
+#include "mx/core/generated/{{ident}}.h"
+{{/deps}}
+{{#any_string}}
+#include "mx/core/CompactString.h"
+{{/any_string}}
+{{#any_decimal}}
+#include "mx/core/Decimal.h"
+{{/any_decimal}}
+{{#any_min1}}
+#include "mx/core/OneOrMore.h"
+{{/any_min1}}
+{{#any_bounded}}
+#include "mx/core/Result.h"
+{{/any_bounded}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
+
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace {{vars.namespace}}
+{
+
+class Cursor;
+class Emitter;
+class PackStage;
+class ParseContext;
+class {{ident}}View;
+
+extern const PackLayout k{{ident}}Layout;
+
+/// Where the members of {{ident}} are in its own block: each one is at
+/// the bit that it has in k{{ident}}Layout.
+extern const PackPlace k{{ident}}Place;
+
+{{#doc_lines}}
+/// {{value}}
+{{/doc_lines}}
+/// A shared content group{{#synthesized}} (synthesized from an anonymous
+/// particle of the schema){{/synthesized}}: transparent on the wire, its
+/// fields serialize directly into the referencing element.
+///
+/// An element that contains this group keeps the group's members in its own
+/// block, and its getter returns a view of them. This class holds
+/// the members while the group is built on its own, before it is set on the
+/// element.
+class {{ident}} final : public Packed<k{{ident}}Layout>
+{
+public:
+    using Packed::Packed;
+
+    {{ident}}() noexcept = default;
+
+    /// Copies the members that `view` reads.
+    explicit {{ident}}({{ident}}View view);
+
+    operator {{ident}}View() const noexcept MX_LIFETIMEBOUND;
+
+{{>fields_api}}
+};
+
+/// Reads the members of {{ident}} in the block of the element that holds
+/// them.
+///
+/// A getter of the element returns a view and not a copy, so
+/// `auto group = element.getter();` is a view too. The view points at the
+/// element's handle and reads what the element has at the time. A setter of
+/// the element does not end it, but the view must not outlive the element. A
+/// reference, OptRef or span that is read through the view ends as one that
+/// the element's own getters return does.
+///
+/// To change the members, copy them out with {{ident}}{view}, change the
+/// copy and set it back on the element. The copy does not use the arena of the
+/// element.
+class {{ident}}View final : public PackView
+{
+public:
+{{>view_fields_api}}
+
+private:
+    friend struct PackFlattening;
+
+    {{ident}}View(const PackHandle &handle MX_LIFETIMEBOUND, const PackPlace &place) noexcept
+        : PackView{handle, place}
+    {
+    }
+};
+
+/// Consumes matching siblings and stages the group's members in `stage`, at
+/// the bits that `place` gives for them. `in` starts on the first of them,
+/// and ends on the first sibling that does not belong to the group, or at the
+/// end.
+void parse{{ident}}Into(Cursor &in, const ParseContext &context, PackStage &stage, const PackPlace &place);
+
+/// The same, for a group on its own.
+{{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
+
+void serialize{{ident}}({{ident}}View v, Emitter &out);
+
+} // namespace {{vars.namespace}}

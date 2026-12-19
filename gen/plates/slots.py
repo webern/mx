@@ -18,10 +18,17 @@ For such a target this module fills in two lists on every complex plate:
     can be in several places with the members between different neighbours, so
     where its first member is does not tell where the others are.
 
+A listed type also stores its members in an object of its own while it is
+built on its own, so it gets the same two lists, as if it were a complex type
+whose only content is itself. A place then also says, for each slot of the
+listed type's own, which slot of the plate holds the same thing. Every other
+group and choice has one slot for each field or alternative.
+
 A choice has one thing to store besides its members, which is the alternative
 that is active. The members cannot tell, because alternatives share them and
 an alternative may have none present. So a listed choice gets a slot of its
-own to record it.
+own to record it. A choice whose record has no bits set is on its first
+alternative, so that has to be the one that its default value holds.
 
 This runs on the finished plates and reads only the schema facts in them. A
 list that cannot be flattened is reported like any other projection error.
@@ -29,6 +36,8 @@ list that cannot be flattened is reported like any other projection error.
 
 from __future__ import annotations
 
+import dataclasses
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from gen.names import Name
@@ -39,6 +48,7 @@ from gen.plates.model import (
     ContentField,
     FlattenedPlace,
     GroupLikePlate,
+    InnerPlace,
     PlateRef,
     Plates,
     Slot,
@@ -53,10 +63,16 @@ _PlateMember = ContentField | Alternative
 # holds, and the wire name. An element and a group may share a wire name.
 _SlotKey = tuple[bool, str, str]
 
+# Spells a name as the identifier of a field of the target.
+FieldIdent = Callable[[Name], str]
 
-def add_slots(plates: Plates, flatten_types: tuple[str, ...]) -> list[str]:
-    """Fill in `slots` and `flattened` on every complex plate, and return what
-    is wrong with the list. The plates are only usable if nothing is."""
+
+def add_slots(
+    plates: Plates, flatten_types: tuple[str, ...], field_ident: FieldIdent
+) -> list[str]:
+    """Fill in `slots` and `flattened` on every complex, group and choice
+    plate, mark the listed types, and return what is wrong with the list. The
+    plates are only usable if nothing is."""
     by_wire = {p.name.wire: p for p in plates.groups}
     errors = [
         f"[target] flatten-types {wire}: no group or choice by that name"
@@ -66,10 +82,31 @@ def add_slots(plates: Plates, flatten_types: tuple[str, ...]) -> list[str]:
     listed = {wire: by_wire[wire] for wire in flatten_types if wire in by_wire}
     for plate in [*plates.complex_types, *plates.groups]:
         errors += _reference_errors(plate, listed)
+    errors += _default_errors(listed)
     if errors:
         return errors
+    _mark_listed(plates, listed)
+    flatteners = []
+    for plate in plates.groups:
+        if plate.name.wire in listed:
+            flatteners.append(_Flattener(plate, listed, field_ident))
+            flatteners[-1].add_own()
+        else:
+            plate.slots = [_member_slot(m) for m in _members_of(plate)]
     for plate in plates.complex_types:
-        errors += _flatten_plate(plate, listed)
+        if any(f.type_ref.wire in listed for f in plate.fields):
+            flatteners.append(_Flattener(plate, listed, field_ident))
+            for field in plate.fields:
+                flatteners[-1].add_member(field, _Position())
+        else:
+            plate.slots = [_member_slot(f) for f in plate.fields]
+    for flattener in flatteners:
+        errors += flattener.finish()
+    if errors:
+        return errors
+    # Every listed type has its own slots now, which the places refer to.
+    for flattener in flatteners:
+        flattener.add_place_slots()
     return errors
 
 
@@ -102,43 +139,88 @@ def _reference_errors(
     return errors
 
 
-def _flatten_plate(plate: ComplexPlate, listed: dict[str, GroupLikePlate]) -> list[str]:
-    """Fill in one plate and return what is wrong with it."""
-    if not any(f.type_ref.wire in listed for f in plate.fields):
-        plate.slots = [_member_slot(f) for f in plate.fields]
-        return []
-    flattener = _Flattener(plate, listed)
-    for field in plate.fields:
-        flattener.add_member(field, _Position())
-    plate.slots = list(flattener.slots.values())
-    plate.flattened = flattener.flattened
-    return flattener.errors
+def _default_errors(listed: dict[str, GroupLikePlate]) -> list[str]:
+    """A listed choice records its alternative in bits that are all clear in
+    the default value, which is alternative 0."""
+    return [
+        f"[target] flatten-types {wire}: its default value is alternative "
+        f"'{alternative.name.wire}', and a listed choice has to default to "
+        f"its first alternative"
+        for wire, plate in listed.items()
+        if isinstance(plate, ChoicePlate)
+        for number, alternative in enumerate(plate.alternatives)
+        if alternative.default_alt and number != 0
+    ]
 
 
-def _member_slot(member: _PlateMember) -> Slot:
+def _mark_listed(plates: Plates, listed: dict[str, GroupLikePlate]) -> None:
+    """Set `is_flattened` on the listed plates and on every reference to
+    them, wherever in the plates it is."""
+    for plate in listed.values():
+        plate.is_flattened = True
+    seen: set[int] = set()
+    pending: list[object] = [
+        *plates.value_types, *plates.complex_types, *plates.groups, *plates.roots
+    ]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (list, tuple)):
+            pending.extend(item)
+            continue
+        if not dataclasses.is_dataclass(item) or isinstance(item, Name) or id(item) in seen:
+            continue
+        seen.add(id(item))
+        if isinstance(item, PlateRef):
+            item.is_flattened = item.wire in listed
+            continue
+        pending.extend(getattr(item, f.name) for f in dataclasses.fields(item))
+
+
+def _member_slot(member: _PlateMember, ident: str | None = None) -> Slot:
     """The slot that holds a field or an alternative."""
     return Slot(
         name=member.name,
         kind=member.kind,
         type_ref=member.type_ref,
         cardinality=member.cardinality,
+        ident=member.ident if ident is None else ident,
         presence=member.presence,
+        min1=member.min1,
+        max=member.max,
     )
 
 
-def _alternative_slot(choice: ChoicePlate, ref: PlateRef) -> Slot:
+def _alternative_slot(choice: ChoicePlate, ref: PlateRef, ident: str) -> Slot:
     """The slot that records which alternative of `choice` is active."""
     count = len(choice.alternatives)
+    # The alternatives are numbered from 0, so the largest number to hold is
+    # one less than the count. The IR replaces a choice that has one
+    # alternative with the alternative (gen/ir/resolve.py), so a choice plate
+    # has two or more. The slot gets one bit at least anyway: a target names
+    # its bits, and a slot without any would give it nothing to name.
+    bits = max(1, (count - 1).bit_length())
     return Slot(
         name=choice.name,
         kind=choice.kind,
         type_ref=ref,
         cardinality="required",
+        ident=ident,
         records_alternative=True,
         alternatives=count,
-        # The alternatives are numbered from 0, so the largest number to hold
-        # is one less than the count.
-        bits=(count - 1).bit_length(),
+        bits=bits,
+        bit_numbers=list(range(bits)),
+    )
+
+
+def _plate_ref(plate: GroupLikePlate) -> PlateRef:
+    """A reference to a listed group or choice, as its fields have."""
+    return PlateRef(
+        wire=plate.name.wire,
+        category=plate.kind,
+        ident=plate.ident,
+        name=plate.name,
+        kind=plate.kind,
+        is_flattened=True,
     )
 
 
@@ -178,17 +260,51 @@ class _Position:
 
 
 class _Flattener:
-    """Collects the slots and the flattened places of one complex plate."""
+    """Collects the slots and the flattened places of one complex plate, or
+    the own ones of one listed type."""
 
-    def __init__(self, plate: ComplexPlate, listed: dict[str, GroupLikePlate]):
+    def __init__(
+        self,
+        plate: ComplexPlate | GroupLikePlate,
+        listed: dict[str, GroupLikePlate],
+        field_ident: FieldIdent,
+    ):
+        self.plate = plate
         self.plate_wire = plate.name.wire
-        self.attributes = attribute_members(plate.members_view())
+        members = plate.members_view() if isinstance(plate, ComplexPlate) else []
+        self.attributes = attribute_members(members)
         self.listed = listed
+        self.field_ident = field_ident
         self.slots: dict[_SlotKey, Slot] = {}
         self.flattened: list[FlattenedPlace] = []
         self.errors: list[str] = []
         # Every position that uses a slot, the first one first.
         self._users: dict[_SlotKey, list[_Position]] = {}
+        # A listed type's own storage is all of the listed type.
+        self._own = not isinstance(plate, ComplexPlate)
+
+    def add_own(self) -> None:
+        """Store the members of the listed plate itself, at the place with
+        the empty path."""
+        self._add_place(self.plate, _plate_ref(self.plate), _Position(owner=self.plate_wire))
+
+    def finish(self) -> list[str]:
+        """Give the plate what was collected, and return what is wrong."""
+        self.plate.slots = list(self.slots.values())
+        self.plate.flattened = self.flattened
+        if self._own and isinstance(self.plate, ChoicePlate):
+            # The own place stores the alternative first.
+            self.plate.alternative_slot = self.plate.slots[0]
+        return self.errors
+
+    def add_place_slots(self) -> None:
+        """Fill in the `slots` and `inner` of every place. A slot of the
+        plate holds what the listed type's own slot with the same key holds:
+        the plate has one slot for each key, and so has the type."""
+        for place in self.flattened:
+            target = self.listed[place.type_ref.wire]
+            place.slots = [self.slots[_key(slot)] for slot in target.slots]
+            place.inner = [InnerPlace(path=e.place) for e in place.slot_map if e.place]
 
     def add_member(self, member: _PlateMember, at: _Position) -> SlotMapEntry:
         """Store a member, or the members of its type if the type is listed.
@@ -206,7 +322,8 @@ class _Flattener:
         inside it are recorded by add_member, and so come before it."""
         place = FlattenedPlace(type_ref=ref, path=list(at.path))
         if isinstance(target, ChoicePlate):
-            place.alternative_slot = self._store(_alternative_slot(target, ref), at).name
+            ident = self.field_ident(target.name)
+            place.alternative_slot = self._store(_alternative_slot(target, ref, ident), at).name
             place.slot_map = [
                 self.add_member(alternative, at.branch(number))
                 for number, alternative in enumerate(target.alternatives)
@@ -218,11 +335,12 @@ class _Flattener:
     def _store(self, slot: Slot, at: _Position) -> Slot:
         """The slot to use for `slot` at this position: one that is there
         already if they can share it, otherwise a new one."""
-        key = (slot.records_alternative, slot.kind, slot.name.wire)
+        key = _key(slot)
         users = self._users.setdefault(key, [])
         stored = self.slots.get(key)
         if stored is None:
             self._check_name(slot, at)
+            slot.from_flattened = self._own or bool(at.owner)
             stored = self.slots[key] = slot
         else:
             self._check_sharing(stored, slot, users, at)
@@ -238,6 +356,10 @@ class _Flattener:
             problem = "has two different types"
         elif (stored.cardinality == "vector") != (slot.cardinality == "vector"):
             problem = "is a list in one place and a single value in another"
+        elif stored.cardinality != slot.cardinality:
+            problem = "is required in one place and optional in another"
+        elif (stored.min1, stored.max) != (slot.min1, slot.max):
+            problem = "has different bounds in two places"
         elif not all(at.excludes(user) for user in users):
             problem = "can be present twice at once"
         else:
@@ -270,3 +392,8 @@ class _Flattener:
         self.errors.append(
             f"[target] flatten-types {wire}: in '{self.plate_wire}', {problem}"
         )
+
+
+def _key(slot: Slot) -> _SlotKey:
+    """What tells `slot` apart from the other slots of its plate."""
+    return (slot.records_alternative, slot.kind, slot.name.wire)

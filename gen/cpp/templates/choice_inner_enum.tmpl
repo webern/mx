@@ -1,0 +1,20 @@
+{{#flattened}}
+{{^has_path}}
+{{#has_inner}}
+// The members that are themselves stored in the parent's block, numbered as
+// in PackPlace::inner.
+struct {{type.ident}}Inner
+{
+    enum : unsigned
+    {
+{{#alternatives}}
+{{#type_ref.is_flattened}}
+        {{ident}},
+{{/type_ref.is_flattened}}
+{{/alternatives}}
+    };
+};
+
+{{/has_inner}}
+{{/has_path}}
+{{/flattened}}
