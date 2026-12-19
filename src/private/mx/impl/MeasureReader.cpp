@@ -348,7 +348,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     // move the data to a temp then return the temp
     auto temp = api::MeasureData{std::move(myOutMeasureData)};
     myOutMeasureData = api::MeasureData{};
-    return std::make_pair(temp, transpose);
+    return std::make_pair(std::move(temp), std::move(transpose));
 }
 
 impl::MeasureCursor MeasureReader::getCursor() const
@@ -1859,7 +1859,7 @@ void MeasureReader::takeUserRequestedVoiceNumbers(api::StaffData &staff) const
 {
     std::map<int, api::VoiceData> newVoiceData;
     std::map<int, int> newVoiceKeys;
-    for (const auto &voicePair : staff.voices)
+    for (auto &voicePair : staff.voices)
     {
         const int userRequestedVoiceNumber = getUserRequestedVoiceNumber(voicePair.second);
         MX_ASSERT(userRequestedVoiceNumber >= 1);
