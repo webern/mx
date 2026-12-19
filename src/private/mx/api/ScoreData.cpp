@@ -47,11 +47,23 @@ int ScoreData::getNumStavesPerSystem() const
     return numStaves;
 }
 
+template <typename Items, typename Compare> static void scoreDataSortIfNeeded(Items &items, const Compare &compare)
+{
+    if (!std::is_sorted(std::begin(items), std::end(items), compare))
+    {
+        std::stable_sort(std::begin(items), std::end(items), compare);
+    }
+}
+
 // Sorts by tick position only, so items sharing a tick keep the order they were
 // given. That order is meaningful and must not be disturbed: the members of a
 // chord all sit at one tick, and MusicXML encodes a chord by omitting <chord>
 // from its first note. A plain std::sort is unstable, so the chord's spelling
 // would depend on the standard library implementation.
+//
+// std::stable_sort allocates a buffer even when the items are already in order,
+// which they usually are, so each list is checked first and left alone when it
+// is in order. Stable sorting a list that is in order does not change it.
 void ScoreData::sort()
 {
     for (auto &part : parts)
@@ -65,13 +77,13 @@ void ScoreData::sort()
                     return inLeft.tickTimePosition < inRight.tickTimePosition;
                 };
 
-                std::stable_sort(std::begin(staff.clefs), std::end(staff.clefs), clefCompare);
+                scoreDataSortIfNeeded(staff.clefs, clefCompare);
 
                 const auto directionCompare = [](const DirectionData &inLeft, const DirectionData &inRight) {
                     return inLeft.tickTimePosition < inRight.tickTimePosition;
                 };
 
-                std::stable_sort(std::begin(staff.directions), std::end(staff.directions), directionCompare);
+                scoreDataSortIfNeeded(staff.directions, directionCompare);
 
                 for (auto &voice : staff.voices)
                 {
@@ -79,7 +91,7 @@ void ScoreData::sort()
                         return inLeft.tickTimePosition < inRight.tickTimePosition;
                     };
 
-                    std::stable_sort(std::begin(voice.second.notes), std::end(voice.second.notes), noteCompare);
+                    scoreDataSortIfNeeded(voice.second.notes, noteCompare);
                 }
             }
         }
