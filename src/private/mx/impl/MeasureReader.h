@@ -51,7 +51,7 @@ class MeasureReader
                   const MeasureCursor &previousMeasureCursor, DiagnosticsContext diagnostics = {});
 
     std::pair<api::MeasureData, std::optional<api::TransposeData>> getMeasureData() const;
-    impl::MeasureCursor getCursor() const;
+    const impl::MeasureCursor &getCursor() const;
 
   private:
     mutable std::mutex myMutex;

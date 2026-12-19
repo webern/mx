@@ -83,7 +83,7 @@ std::string ornamentsFunctionsHostName(core::OrnamentsGroupChoice::Kind kind)
     }
 }
 
-OrnamentsFunctions::OrnamentsFunctions(const core::Ornaments &inOrnaments, MeasureCursor inCursor,
+OrnamentsFunctions::OrnamentsFunctions(const core::Ornaments &inOrnaments, const MeasureCursor &inCursor,
                                        DiagnosticsContext diagnostics)
     : myOrnaments{inOrnaments}, myCursor{inCursor}, myDiagnostics{diagnostics}
 {

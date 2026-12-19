@@ -127,14 +127,15 @@ static std::optional<std::string> directionReaderText(core::OptRef<core::Compact
     return text ? std::optional<std::string>{*text} : std::nullopt;
 }
 
-DirectionReader::DirectionReader(const core::Direction &inDirection, MeasureCursor inCursor,
+DirectionReader::DirectionReader(const core::Direction &inDirection, const MeasureCursor &inCursor,
                                  DiagnosticsContext diagnostics)
     : myDirection{&inDirection}, myHarmony{nullptr}, myCursor{inCursor}, myConverter{}, myDiagnostics{diagnostics},
       myOutDirectionData{}
 {
 }
 
-DirectionReader::DirectionReader(const core::Harmony &inHarmony, MeasureCursor inCursor, DiagnosticsContext diagnostics)
+DirectionReader::DirectionReader(const core::Harmony &inHarmony, const MeasureCursor &inCursor,
+                                 DiagnosticsContext diagnostics)
     : myDirection{nullptr}, myHarmony{&inHarmony}, myCursor{inCursor}, myConverter{}, myDiagnostics{diagnostics},
       myOutDirectionData{}
 {

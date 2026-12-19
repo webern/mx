@@ -26,14 +26,18 @@ namespace impl
 class DirectionReader
 {
   public:
-    DirectionReader(const core::Direction &inDirection, MeasureCursor inCursor, DiagnosticsContext diagnostics = {});
-    DirectionReader(const core::Harmony &inHarmony, MeasureCursor inCursor, DiagnosticsContext diagnostics = {});
+    // The cursor is held by reference and must outlive this object, so a temporary cursor is refused.
+    DirectionReader(const core::Direction &inDirection, const MeasureCursor &inCursor,
+                    DiagnosticsContext diagnostics = {});
+    DirectionReader(const core::Harmony &inHarmony, const MeasureCursor &inCursor, DiagnosticsContext diagnostics = {});
+    DirectionReader(const core::Direction &, MeasureCursor &&, DiagnosticsContext = {}) = delete;
+    DirectionReader(const core::Harmony &, MeasureCursor &&, DiagnosticsContext = {}) = delete;
     api::DirectionData getDirectionData();
 
   private:
     const core::Direction *const myDirection;
     const core::Harmony *const myHarmony;
-    const MeasureCursor myCursor;
+    const MeasureCursor &myCursor;
     const Converter myConverter;
     DiagnosticsContext myDiagnostics;
     api::DirectionData myOutDirectionData;

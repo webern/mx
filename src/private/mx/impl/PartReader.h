@@ -34,7 +34,7 @@ class PartReader
                int globalTicksPerMeasure, int partIndex, int inDivisionsValue, DiagnosticsContext diagnostics = {});
 
     api::PartData getPartData();
-    impl::MeasureCursor getCursor() const;
+    const impl::MeasureCursor &getCursor() const;
 
   private:
     const core::PartwisePart &myPartwisePart;

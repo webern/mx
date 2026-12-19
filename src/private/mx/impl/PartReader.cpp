@@ -109,7 +109,7 @@ api::PartData PartReader::getPartData()
     return tempReturn;
 }
 
-MeasureCursor PartReader::getCursor() const
+const MeasureCursor &PartReader::getCursor() const
 {
     return myCurrentCursor;
 }

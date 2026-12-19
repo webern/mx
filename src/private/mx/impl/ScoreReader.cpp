@@ -336,8 +336,7 @@ api::ScoreData ScoreReader::getScoreData() const
         const auto partIndex = static_cast<int>(myOutScoreData.parts.size());
         PartReader reader{scorePart, partwisePart, ticksPerQuarter, partIndex, divisionsValue, myDiagnostics};
         myOutScoreData.parts.emplace_back(reader.getPartData());
-        const auto cursorReturn = reader.getCursor();
-        divisionsValue = cursorReturn.ticksPerQuarter;
+        divisionsValue = reader.getCursor().ticksPerQuarter;
     }
 
     readSystemsAndPages(partwiseParts, myOutScoreData, myDiagnostics);

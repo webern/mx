@@ -32,9 +32,9 @@ namespace mx
 {
 namespace impl
 {
-TupletReader::TupletReader(const core::Tuplet &inMxTuplet, MeasureCursor inCursor, const core::Note &inNote,
+TupletReader::TupletReader(const core::Tuplet &inMxTuplet, const MeasureCursor &inCursor, const core::Note &inNote,
                            DiagnosticsContext diagnostics)
-    : myTuplet{inMxTuplet}, myNote{inNote}, myCursor{std::move(inCursor)}, myDiagnostics{std::move(diagnostics)}
+    : myTuplet{inMxTuplet}, myNote{inNote}, myCursor{inCursor}, myDiagnostics{std::move(diagnostics)}
 {
 }
 

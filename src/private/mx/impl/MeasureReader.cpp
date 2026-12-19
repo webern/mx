@@ -351,7 +351,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     return std::make_pair(temp, transpose);
 }
 
-impl::MeasureCursor MeasureReader::getCursor() const
+const impl::MeasureCursor &MeasureReader::getCursor() const
 {
     return myCurrentCursor;
 }

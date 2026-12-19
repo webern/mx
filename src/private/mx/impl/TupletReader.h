@@ -24,14 +24,16 @@ namespace impl
 class TupletReader
 {
   public:
-    TupletReader(const core::Tuplet &inMxTuplet, MeasureCursor inCursor, const core::Note &inNote,
+    // The cursor is held by reference and must outlive this object, so a temporary cursor is refused.
+    TupletReader(const core::Tuplet &inMxTuplet, const MeasureCursor &inCursor, const core::Note &inNote,
                  DiagnosticsContext diagnostics = {});
+    TupletReader(const core::Tuplet &, MeasureCursor &&, const core::Note &, DiagnosticsContext = {}) = delete;
     void parseTuplet(std::vector<api::TupletStart> &outTupletStarts, std::vector<api::TupletStop> &outTupletStops);
 
   private:
     const core::Tuplet &myTuplet;
     const core::Note &myNote;
-    const MeasureCursor myCursor;
+    const MeasureCursor &myCursor;
     DiagnosticsContext myDiagnostics;
 
   private:
