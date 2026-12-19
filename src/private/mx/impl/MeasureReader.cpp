@@ -345,6 +345,18 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
                             myDiagnostics, measureOnlyLocation(myCurrentCursor));
     myMeasureStyleEvents.clear();
 
+    // A list that grew one item at a time has room to spare at its end, and the score would keep
+    // that room for as long as it lives. The lists of notes and directions are where this adds up,
+    // so they are cut to their size here.
+    for (auto &staff : myOutMeasureData.staves)
+    {
+        staff.directions.shrink_to_fit();
+        for (auto &voicePair : staff.voices)
+        {
+            voicePair.second.notes.shrink_to_fit();
+        }
+    }
+
     // move the data to a temp then return the temp
     auto temp = api::MeasureData{std::move(myOutMeasureData)};
     myOutMeasureData = api::MeasureData{};

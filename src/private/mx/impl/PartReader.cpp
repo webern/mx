@@ -81,6 +81,7 @@ api::PartData PartReader::getPartData()
 
     myPreviousCursor = myCurrentCursor;
 
+    myOutPartData.measures.reserve(myPartwisePart.measure().size());
     for (const auto &mxMeasure : myPartwisePart.measure())
     {
         MeasureReader reader{mxMeasure, myCurrentCursor, myPreviousCursor, myDiagnostics};
